@@ -1,0 +1,14 @@
+---
+import AdVisibility from '../../../shared/AdVisibility.astro';
+const {lang}=Astro.props as {lang:string};
+const slot=import.meta.env.PUBLIC_ADSENSE_SLOT || '';
+const enabled=import.meta.env.PUBLIC_ADSENSE_ENABLED === 'true' && /^\d+$/.test(slot);
+const label=({de:'Werbung',en:'Advertisement',es:'Publicidad',fr:'Publicité'} as Record<string,string>)[lang];
+---
+{enabled && <aside class="catalog-ad" data-ad-placement data-ad-state="pending" aria-label={label}>
+ <p>{label}</p>
+ <script is:inline async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5182500947872057" crossorigin="anonymous"></script>
+ <ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-5182500947872057" data-ad-slot={slot} data-ad-format="horizontal" data-full-width-responsive="true"></ins>
+ <script is:inline>(window.adsbygoogle=window.adsbygoogle||[]).push({});</script>
+ <AdVisibility/>
+</aside>}

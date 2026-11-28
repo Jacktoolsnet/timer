@@ -1,0 +1,30 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import {languages,type Language} from '../../lib/i18n';
+import {copy} from '../../lib/copy';
+export function getStaticPaths(){return languages.map(lang=>({params:{lang},props:{lang}}));}
+const {lang}=Astro.props as {lang:Language};
+const t=copy(lang);
+const schema={'@context':'https://schema.org','@type':'VideoGame',name:'Neon Apex',description:t.gameDescription,inLanguage:lang,url:new URL('/'+lang+'/neon-apex/',Astro.site).href,genre:'Arcade racing',gamePlatform:'Web browser',playMode:'SinglePlayer',isAccessibleForFree:true,applicationCategory:'Game',operatingSystem:'Web browser',creativeWorkStatus:'Prototype',image:new URL('/images/neon-apex-concept.png',Astro.site).href};
+---
+<Layout lang={lang} title={t.gameTitle} description={t.gameDescription} route="neon-apex">
+ <script type="application/ld+json" set:html={JSON.stringify(schema).replaceAll('<','\\u003c')}/>
+ <div class="race-heading"><a href={'/'+lang+'/'}>← {t.back}</a><span>{t.stage}</span></div>
+ <div class="race-title"><h1>Neon <em>Apex</em></h1><p>{t.genre}</p></div>
+ <section class="race-shell" id="race-shell" aria-label="Neon Apex" data-copy={JSON.stringify(t)} data-state="loading">
+  <div class="race-stage" id="race-stage" tabindex="0" role="group" aria-label={t.gameDescription}>
+   <canvas id="race-canvas" aria-label={t.gameDescription}></canvas>
+   <div class="race-hud" aria-hidden="true"><div><span>{t.distance}</span><b id="race-distance">0.00 km</b></div><div class="race-hud-center">NEON / APEX</div><div><span>{t.overtakes}</span><b id="race-overtakes">0</b></div></div>
+   <div class="race-speed"><b id="race-speed">0</b><span>KM/H</span></div>
+   <p class="race-feedback" id="race-feedback" role="status" aria-live="polite"></p>
+   <div class="race-overlay" id="race-overlay"><div class="race-overlay-card"><p class="eyebrow">NEON APEX / PROTOTYPE 01</p><h2 id="race-overlay-title">{t.ready}</h2><p id="race-overlay-body">{t.loading}</p><button class="primary" id="race-start" disabled>{t.start} →</button><p class="race-key-hint">{t.help}</p></div></div>
+   <div class="touch-driving" id="touch-driving"><div><button type="button" data-drive="left" aria-label={t.left}>←</button><button type="button" data-drive="right" aria-label={t.right}>→</button></div><div><button type="button" data-drive="brake" aria-label={t.brake}>▰</button><button type="button" data-drive="gas" aria-label={t.accelerate}>↑</button></div></div>
+  </div>
+  <div class="race-toolbar"><span>{t.help}</span><div><button type="button" class="secondary" id="race-pause" disabled>{t.pause}</button><button type="button" class="secondary" id="race-restart" disabled>{t.restart}</button><button type="button" class="secondary" id="race-fullscreen">{t.fullscreen}</button></div></div>
+  <p id="race-status" class="sr-only" role="status" aria-live="polite"></p>
+ </section>
+ <p class="race-notice">{t.motion} <span>{t.noSound}</span></p>
+ <noscript><p class="notice">{t.nojs}</p></noscript>
+ <section class="games-about race-guide"><article><h2>{t.how}</h2><p>{t.howBody}</p></article><article><h2>{t.limits}</h2><p>{t.limitsBody}</p></article></section>
+ <script src="../../scripts/racer.ts"></script>
+</Layout>

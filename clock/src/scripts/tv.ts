@@ -1,9 +1,9 @@
+import {createTvToast} from './tv-toast';
 import {loadReceiverDisplay,saveReceiverDisplay,clearReceiverDisplay} from './tv-receiver-storage';
 import {storageAllowed} from '../lib/storage';
 import {createReceiverApproval} from './tv-approval-controls';
 import {createReceiverControls} from './tv-receiver-controls';
 import {createTvScanner} from './tv-scanner';
-import {createTvKeypad} from './tv-keypad';
 import QRCode from 'qrcode';
 import {tvText} from '../lib/tv-text';
 export type TvSnapshot={version:1;settings:Record<string,string|number|boolean>;appearance:{palette:string;style:string;theme:string;fontSize:string};language:string;senderName?:string;displayScale?:number;coordinates?:{latitude:number;longitude:number}};
@@ -19,6 +19,7 @@ class TvError extends Error{constructor(public status:number,public code:string)
 export function createClockTv(options:{snapshot:(includeLocation?:boolean)=>TvSnapshot;apply:(snapshot:TvSnapshot)=>void}){
  const root=document.getElementById('clock-tv');if(!root)return;
  document.addEventListener('preferences-cleared',clearReceiverDisplay);
+ const toast=createTvToast(root);
  const scaleKey='jacktools-clock-stream-size';
  const validScale=(value:unknown)=>typeof value==='number'&&Number.isInteger(value)&&value>=60&&value<=100;
  let displayScale=100;
@@ -75,7 +76,11 @@ export function createClockTv(options:{snapshot:(includeLocation?:boolean)=>TvSn
  let stopReceiver:()=>Promise<void>=async()=>{};
  const shareLocation=()=>!receiver&&($('tv-share-location') as HTMLInputElement).checked;
  let validityTimer:number|undefined,refreshCountdown:(()=>void)|undefined;
- let keypad:ReturnType<typeof createTvKeypad>|undefined;
+ function syncPairingInput(){
+  if(receiver)return;
+  const input=$('tv-pair-code') as HTMLInputElement;
+  ($('tv-send') as HTMLButtonElement).disabled=busy||(input.required&&input.value.length!==8);
+ }
  let scanner:ReturnType<typeof createTvScanner>|undefined;
  const status=(value:string)=>{ $('tv-status').textContent=value;const live=document.getElementById('tv-live-status');if(live)live.textContent=value;};
  async function api<T=Record<string,never>>(path:string,method='GET',body?:unknown,credential=session?.token):Promise<T>{
@@ -158,8 +163,8 @@ export function createClockTv(options:{snapshot:(includeLocation?:boolean)=>TvSn
   if(!button.hidden&&!button.disabled)button.focus();
  }
  function showRetry(){$('tv-retry').hidden=false;focusRetry();}
- function setSenderConnected(connected:boolean){if(connected)scanner?.close();$('tv-pair-form').hidden=connected;$('tv-pair-hint').hidden=connected;$('tv-size-controls').hidden=!connected;$('tv-detach').hidden=!connected;if(!connected){qrSecret='';const input=$('tv-pair-code') as HTMLInputElement;input.required=true;input.parentElement!.hidden=false;$('tv-code-entry').hidden=false;keypad?.sync();}}
- async function action(button:HTMLButtonElement,work:()=>Promise<void>){if(busy)return;busy=true;button.disabled=true;try{await work();}catch(error){if(error instanceof TvError&&error.code==='invalid_pairing'&&!receiver)setSenderConnected(false);status(error instanceof TvError&&error.code==='invalid_pairing'?t.invalid:t.failed);}finally{busy=false;button.disabled=false;if(receiver&&button.id==='tv-approve'&&!receiverLoading)receiverApproval?.focusDefault();focusRetry();keypad?.sync();schedule();}}
+ function setSenderConnected(connected:boolean){if(connected)scanner?.close();$('tv-pair-form').hidden=connected;$('tv-pair-hint').hidden=connected;$('tv-size-controls').hidden=!connected;$('tv-detach').hidden=!connected;if(!connected){qrSecret='';const input=$('tv-pair-code') as HTMLInputElement;input.required=true;input.parentElement!.hidden=false;$('tv-code-entry').hidden=false;syncPairingInput();}}
+ async function action(button:HTMLButtonElement,work:()=>Promise<void>){if(busy)return;busy=true;button.disabled=true;try{await work();}catch(error){if(error instanceof TvError&&error.code==='invalid_pairing'&&!receiver)setSenderConnected(false);status('');toast.show(error instanceof TvError&&error.code==='invalid_pairing'?t.invalid:t.failed,t.close);}finally{busy=false;button.disabled=false;if(receiver&&button.id==='tv-approve'&&!receiverLoading)receiverApproval?.focusDefault();focusRetry();syncPairingInput();schedule();}}
  if(receiver){
   function startCountdown(seconds:number,requestedAt:number){
    const duration=Number.isFinite(seconds)&&seconds>0?Math.min(seconds,600):600;
@@ -239,12 +244,12 @@ export function createClockTv(options:{snapshot:(includeLocation?:boolean)=>TvSn
   document.addEventListener('clock-location-changed',()=>{syncLocationChoice();if(session)schedule(10);});
   syncLocationChoice();
   const startPairing=()=>{if(!busy&&!session)($('tv-pair-form') as HTMLFormElement).requestSubmit();};
-  keypad=createTvKeypad($('tv-pair-code') as HTMLInputElement,$('tv-keypad'),$('tv-send') as HTMLButtonElement,()=>busy);
+  syncPairingInput();
   scanner=createTvScanner(t,secret=>{
-   qrSecret=secret;($('tv-pair-code') as HTMLInputElement).required=false;$('tv-code-entry').hidden=true;keypad!.sync();status(t.scanReady);startPairing();
+   qrSecret=secret;($('tv-pair-code') as HTMLInputElement).required=false;$('tv-code-entry').hidden=true;syncPairingInput();status(t.scanReady);startPairing();
   });
   const fragment=new URLSearchParams(location.hash.slice(1));const secret=fragment.get('tv');
-  if(secret){history.replaceState(null,'',location.pathname+location.search);if(/^[a-f0-9]{64}$/.test(secret)){qrSecret=secret;($('tv-pair-code') as HTMLInputElement).required=false;$('tv-code-entry').hidden=true;keypad.sync();dialog.showModal();}}
+  if(secret){history.replaceState(null,'',location.pathname+location.search);if(/^[a-f0-9]{64}$/.test(secret)){qrSecret=secret;($('tv-pair-code') as HTMLInputElement).required=false;$('tv-code-entry').hidden=true;syncPairingInput();dialog.showModal();}}
   $('tv-open').addEventListener('click',()=>{syncLocationChoice();dialog.showModal();if(session)sizeInput.focus();else if(!qrSecret)($('tv-pair-code') as HTMLInputElement).focus();});$('tv-close').addEventListener('click',()=>dialog.close());
   $('tv-pair-form').addEventListener('submit',event=>{
    event.preventDefault();void action($('tv-send') as HTMLButtonElement,async()=>{
@@ -254,7 +259,10 @@ export function createClockTv(options:{snapshot:(includeLocation?:boolean)=>TvSn
    });
   });
   $('tv-pair-code').addEventListener('input',()=>{
-   const code=($('tv-pair-code') as HTMLInputElement).value;
+   const input=$('tv-pair-code') as HTMLInputElement;
+   input.value=input.value.replace(/\D/g,'').slice(0,8);
+   syncPairingInput();
+   const code=input.value;
    if(code.length<8){autoCode='';return;}
    if(/^\d{8}$/.test(code)&&code!==autoCode){autoCode=code;startPairing();}
   });

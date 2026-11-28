@@ -1,0 +1,7 @@
+---
+import Catalog from '../../components/Catalog.astro';
+import {languages} from '../../lib/i18n';
+export function getStaticPaths(){return languages.map(lang=>({params:{lang},props:{lang}}));}
+const {lang}=Astro.props;
+---
+<Catalog lang={lang}/>

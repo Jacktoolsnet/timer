@@ -295,7 +295,7 @@ test('failed approval clears the spinner and restores usable focused approval bu
  });
  await page.goto('/en/stream/');await page.locator('#tv-approve').click();
  await expect(page.locator('#tv-loading')).toBeHidden();await expect(page.locator('#tv-receiver-panel')).toHaveAttribute('aria-busy','false');
- await expect(page.locator('#tv-status')).toContainText('Connection unavailable');
+ await expect(page.locator('#tv-toast')).toContainText('Connection unavailable');
  await expect(page.locator('#tv-approve')).toBeEnabled();await expect(page.locator('#tv-approve')).toBeFocused();
  await expect(page.locator('#tv-reject')).toBeVisible();await expect(page.locator('#tv-preview')).toBeVisible();
 });
