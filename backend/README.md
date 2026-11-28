@@ -183,8 +183,10 @@ verwendet den lokalen Komplettstart und führt damit ausdrücklich lokale Migrat
 aus. Der normale Backendstart ohne „lokal komplett“ verwendet hingegen die
 konfigurierte Datenbank und installiert dort ebenfalls automatisch ausstehende Migrationen. Die Launch-Einträge verwenden
 Node 24.17.0 über `npm exec`, entsprechend dem vorhandenen Muster im Repository.
-Der Backendbuild ist nicht Teil von „Build: Alle Seiten“ und wird nicht als statische
-Website verpackt.
+„Build: Alle Seiten“ baut zuerst auch das Backend und erstellt dessen separates
+Deployment-ZIP unter `backend/releases/jacktools-backend.zip`. Anschließend werden
+die statischen Seiten gebaut und verpackt. Das Backend wird nicht als statische
+Website verpackt; bei einem Fehler bricht der Gesamtbuild ab.
 
 ## Tests
 
@@ -293,6 +295,7 @@ für Wartung und Diagnose verfügbar.
 ### Upload-Paket per VS Code oder Terminal
 
 In „Ausführen und Debuggen“ den Eintrag **Build & ZIP: JackTools Backend** wählen.
+Auch **Build: Alle Seiten** führt diesen Backend-Build inklusive ZIP automatisch aus.
 Alternativ im Ordner backend:
 
 ~~~bash

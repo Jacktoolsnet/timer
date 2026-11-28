@@ -44,17 +44,20 @@ export function runCommand(command, args, label, {signal, quietMs = 15000} = {})
 }
 
 export async function buildAll({run=runCommand,log=console.log,signal}={}) {
- const started=Date.now(),total=PROJECTS.length+1;
- log(`\n=== BUILD ALLE SEITEN: ${PROJECTS.length} Builds + ZIP-Archive ===`);
+ const started=Date.now(),total=PROJECTS.length+2;
+ log(`\n=== BUILD ALLE SEITEN: ${PROJECTS.length} Seiten + Backend + ZIP-Archive ===`);
+ log(`\n[1/${total}] START Backend bauen und Deployment-ZIP erstellen`);
+ await run(process.platform==='win32'?'npm.cmd':'npm',['--prefix','backend','run','deploy:zip'],'Backend Build & ZIP',{signal});
+ log(`[1/${total}] OK Backend Build & ZIP`);
  for(const [index,project] of PROJECTS.entries()){
   const label=`Build: ${project}`;
-  log(`\n[${index+1}/${total}] START ${label}`);
+  log(`\n[${index+2}/${total}] START ${label}`);
   await run(process.platform==='win32'?'npm.cmd':'npm',['--prefix',project,'run','build'],label,{signal});
-  log(`[${index+1}/${total}] OK ${label}`);
+  log(`[${index+2}/${total}] OK ${label}`);
  }
  log(`\n[${total}/${total}] START ZIP-Archive erstellen und prüfen`);
  await run('python3',['-u', 'scripts/package-dist.py'],'ZIP-Archive',{signal});
- log(`\n============================================================\n[FERTIG] Alle ${PROJECTS.length} Seiten gebaut und ZIP-Archive erstellt.\nDauer: ${Math.ceil((Date.now()-started)/1000)} Sekunden.\nDie Upload-Archive liegen in <projekt>/dist/<projekt>-deploy.zip.\nBuild erfolgreich beendet (Exit-Code 0).\n============================================================\n`);
+ log(`\n============================================================\n[FERTIG] Alle ${PROJECTS.length} Seiten sowie das Backend gebaut und ZIP-Archive erstellt.\nDauer: ${Math.ceil((Date.now()-started)/1000)} Sekunden.\nSeiten: <projekt>/dist/<projekt>-deploy.zip.\nBackend: backend/releases/jacktools-backend.zip.\nBuild erfolgreich beendet (Exit-Code 0).\n============================================================\n`);
 }
 
 if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){

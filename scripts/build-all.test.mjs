@@ -2,17 +2,19 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {buildAll,runCommand,BuildStepError,PROJECTS} from './build-all.mjs';
 
-test('builds every project, then packages; success is the final message',async()=>{
+test('builds and packages backend first, builds every site, then packages sites',async()=>{
  const calls=[],logs=[];
  await buildAll({run:async(command,args)=>calls.push({command,args}),log:message=>logs.push(message)});
- assert.equal(calls.length,PROJECTS.length+1);
- PROJECTS.forEach((project,index)=>assert.deepEqual(calls[index].args,['--prefix',project,'run','build']));
+ assert.equal(calls.length,PROJECTS.length+2);
+ assert.deepEqual(calls[0].args,['--prefix','backend','run','deploy:zip']);
+ PROJECTS.forEach((project,index)=>assert.deepEqual(calls[index+1].args,['--prefix',project,'run','build']));
  assert.deepEqual(calls.at(-1).args,['-u','scripts/package-dist.py']);
+ assert.ok(logs.at(-1).includes('backend/releases/jacktools-backend.zip'));
  assert.ok(logs.at(-1).includes('[FERTIG]'));assert.ok(logs.at(-1).includes('Exit-Code 0'));
 });
 test('failed build aborts before packaging and never reports success',async()=>{
  const calls=[],logs=[];
- await assert.rejects(buildAll({run:async(command,args)=>{calls.push(args);if(calls.length===2)throw new BuildStepError('Build: timer',2);},log:message=>logs.push(message)}),error=>error.exitCode===2);
+ await assert.rejects(buildAll({run:async(command,args)=>{calls.push(args);if(calls.length===2)throw new BuildStepError('Build: company',2);},log:message=>logs.push(message)}),error=>error.exitCode===2);
  assert.equal(calls.length,2);assert.ok(!logs.some(message=>message.includes('[FERTIG]')));
 });
 test('packaging failure never reports success',async()=>{
@@ -40,4 +42,12 @@ test('a quiet subprocess prints a running indication and then exits normally',as
 test('an already cancelled command never starts',async()=>{
  const controller=new AbortController();controller.abort();
  await assert.rejects(runCommand('/nonexistent/never-started',[],'cancel',{signal:controller.signal}),error=>error.exitCode===130);
+});
+
+
+test('backend build or ZIP failure stops the full build before any website and propagates cancellation signal',async()=>{
+ const calls=[],logs=[],controller=new AbortController();
+ await assert.rejects(buildAll({signal:controller.signal,run:async(command,args,label,options)=>{calls.push(args);assert.equal(options.signal,controller.signal);throw new BuildStepError(label,7);},log:message=>logs.push(message)}),error=>error.exitCode===7);
+ assert.deepEqual(calls,[['--prefix','backend','run','deploy:zip']]);
+ assert.ok(!logs.some(message=>message.includes('[FERTIG]')));
 });
