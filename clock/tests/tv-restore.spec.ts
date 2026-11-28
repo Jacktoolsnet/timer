@@ -5,6 +5,9 @@ const snapshot={version:1 as const,language:'de',displayScale:85,settings:{view:
 test('remembered display has a strict allowlist, no personal data and validated settings',()=>{
  const safe=receiverDisplay({...snapshot,token:'secret',settings:{...snapshot.settings,alarm:'secret',awake:true}})!;
  expect(safe).toBeDefined();expect(safe).not.toHaveProperty('coordinates');expect(safe).not.toHaveProperty('senderName');expect(safe).not.toHaveProperty('token');
+ expect(safe.settings.calendarWeek).toBe(false);
+ expect(receiverDisplay({...snapshot,settings:{...snapshot.settings,calendarWeek:true}})?.settings.calendarWeek).toBe(true);
+ expect(receiverDisplay({...snapshot,settings:{...snapshot.settings,calendarWeek:'true'}})).toBeUndefined();
  expect(safe.settings).not.toHaveProperty('awake');expect(safe.settings).not.toHaveProperty('alarm');
  for(const invalid of [null,[],{}, {...snapshot,version:2},{...snapshot,language:'xx'},{...snapshot,displayScale:300},{...snapshot,appearance:{...snapshot.appearance,palette:'evil'}},{...snapshot,settings:{...snapshot.settings,zone:'invalid/zone'}},{...snapshot,settings:{...snapshot.settings,view:'evil'}},{...snapshot,settings:{...snapshot.settings,seconds:'true'}}])expect(receiverDisplay(invalid)).toBeUndefined();
 });

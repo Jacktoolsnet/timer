@@ -77,7 +77,7 @@ test('English receiver adopts sender language for preview, sundial, date and str
  await page.clock.install({time:new Date('2026-06-21T12:00:00Z')});
  let active=false,revision=1,coordinates:{latitude:number;longitude:number}|undefined;
  let language='de',created=0;
- const settings={view:'sundial',analogReadout:'off',binaryReadout:'off',orbitReadout:'off',sundialReadout:'flip',analogDesign:'standard',background:'mountains',animateBackground:false,hemisphere:'north',transparency:35,date:'long',dateView:'calendarDate',format:'medium',hourCycle:'24',zone:'Europe/Berlin',seconds:true,numbers:true,smooth:true};
+ const settings={view:'sundial',analogReadout:'off',binaryReadout:'off',orbitReadout:'off',sundialReadout:'flip',analogDesign:'standard',background:'mountains',animateBackground:false,hemisphere:'north',transparency:35,date:'long',dateView:'calendarDate',calendarWeek:true,format:'medium',hourCycle:'24',zone:'Europe/Berlin',seconds:true,numbers:true,smooth:true};
  await page.route('**/api/v1/tv/**',route=>{
   const path=new URL(route.request().url()).pathname;
   if(path.endsWith('/receivers/')){created++;return route.fulfill({json:{id:'language',receiverToken:'a'.repeat(64),pairToken:'b'.repeat(64),code:'12345678',pairSeconds:600}});}
@@ -102,7 +102,9 @@ test('English receiver adopts sender language for preview, sundial, date and str
   language=lang;revision++;
   await expect(page.locator('#sundial-time')).toContainText(solar,{timeout:10000});
   await expect(page.locator('html')).toHaveAttribute('lang',lang);
-  await expect(page.locator('.date-month')).toHaveText(new RegExp(month,'i'));
+  await expect(page.locator('.date-footer')).toHaveText(new RegExp(`${month} · 2026`,'i'));
+  await expect(page.locator('.date-month')).toHaveText(new Intl.DateTimeFormat(lang,{weekday:'long',timeZone:'Europe/Berlin'}).format(new Date('2026-06-21T12:00:00Z')));
+  await expect(page.locator('.date-week')).toHaveText(`${lang==='de'?'KW':lang==='en'?'Wk':'Sem.'} 25`);
   await expect(page.locator('#tv-stop')).toHaveAttribute('aria-label',stop);
   await expect(page.locator('#sundial-sunrise-label')).toHaveAttribute('aria-label',new RegExp(sunrise));
  }

@@ -120,3 +120,52 @@ body.tv-receiver.focus-view .clock-display {
  border:1px solid var(--accent); border-radius:8px;
  overflow-wrap:anywhere;
 }
+
+/* TV layouts are clock-first, not two equally prominent calendar/dial columns.
+   Size both against the same unscaled viewport; the overscan slider then preserves
+   their proportions while shrinking foreground content as a single unit. */
+@media screen and (orientation:landscape) and (min-width:600px) {
+ body.tv-receiver.focus-view .clock-display:is([data-view=analog],[data-view=orbit],[data-view=sundial],[data-view=binary],[data-view=binaryDigital],[data-view=binaryFlip]) {
+  --tv-dial-size:min(58vw,calc(100vh - 100px),800px);
+  --tv-dial-size:min(58vw,calc(100dvh - 100px),800px);
+  --tv-date-size:min(26vw,calc((100vh - 100px) * .45),360px);
+  --tv-date-size:min(26vw,calc((100dvh - 100px) * .45),360px);
+  display:grid;
+  grid-template-columns:minmax(0,1.8fr) minmax(0,1fr);
+  align-items:center;
+  justify-items:center;
+  gap:clamp(16px,3vw,48px);
+ }
+ body.tv-receiver.focus-view .clock-display:is([data-view=analog],[data-view=orbit],[data-view=sundial],[data-view=binary],[data-view=binaryDigital],[data-view=binaryFlip]) > :is(#analog-clock,#orbit-view,#sundial-view,#binary-clock) {
+  width:min(100%,var(--tv-dial-size));
+  height:auto;
+  max-height:none;
+  min-width:0;
+  margin:0;
+ }
+ /* Leave room for the optional digital/flip readout below the orbit dial. */
+ body.tv-receiver.focus-view .clock-display[data-view=orbit] > #orbit-view:not([data-readout=off]) {
+  width:min(100%,calc(var(--tv-dial-size) * .8));
+ }
+ body.tv-receiver.focus-view .clock-display:is([data-view=analog],[data-view=orbit],[data-view=sundial],[data-view=binary],[data-view=binaryDigital],[data-view=binaryFlip]) .clock-readout {
+  width:100%;
+  max-width:var(--tv-date-size);
+  min-width:0;
+  margin:0;
+ }
+ body.tv-receiver.focus-view .clock-display:is([data-view=analog],[data-view=orbit],[data-view=sundial],[data-view=binary],[data-view=binaryDigital],[data-view=binaryFlip]) #styled-date[data-style=calendarDate] .date-calendar {
+  width:100%;
+  min-width:0;
+  max-width:var(--tv-date-size);
+  border-radius:14px;
+ }
+ body.tv-receiver.focus-view .clock-display:is([data-view=analog],[data-view=orbit],[data-view=sundial],[data-view=binary],[data-view=binaryDigital],[data-view=binaryFlip]) .date-month {
+  font-size:clamp(12px,1.7vh,22px);padding:6px 12px;
+ }
+ body.tv-receiver.focus-view .clock-display:is([data-view=analog],[data-view=orbit],[data-view=sundial],[data-view=binary],[data-view=binaryDigital],[data-view=binaryFlip]) .date-day {
+  font-size:clamp(32px,6vh,64px);padding:6px 12px;
+ }
+ body.tv-receiver.focus-view .clock-display:is([data-view=analog],[data-view=orbit],[data-view=sundial],[data-view=binary],[data-view=binaryDigital],[data-view=binaryFlip]) .date-footer {
+  font-size:clamp(11px,1.6vh,20px);padding:0 10px 8px;
+ }
+}

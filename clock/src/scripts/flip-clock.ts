@@ -1,5 +1,6 @@
-export function createFlipClock(root: HTMLElement) {
-  let previous = '';
+/** Shared split-flap renderer: text supports Unicode letters, digits and punctuation. */
+function createFlipDisplay(root: HTMLElement, clockSeparators: boolean) {
+  let previous: string[] = [];
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
   function half(value: string, position: string, animated = false) {
     const face = document.createElement('span');
@@ -7,18 +8,17 @@ export function createFlipClock(root: HTMLElement) {
     const glyph = document.createElement('span'); glyph.textContent = value; face.append(glyph);
     return face;
   }
-  return (parts: Intl.DateTimeFormatPart[], animate: boolean) => {
-    const values = parts.filter(p => ['hour','minute','second'].includes(p.type)).map(p => p.value.padStart(2,'0'));
-    const signature = values.join(':');
-    if (signature === previous) return;
+  return (text: string, animate: boolean) => {
+    const signature = Array.from(text.normalize('NFC'));
+    if (signature.join('') === previous.join('')) return;
     const old = previous;
     previous = signature;
     if (old.length !== signature.length || !root.children.length) {
       root.replaceChildren();
       for (const ch of signature) {
         const cell = document.createElement('span');
-        cell.className = ch === ':' ? 'flip-separator' : 'flip-digit';
-        if(ch === ':') cell.textContent = ':';
+        cell.className = clockSeparators && ch === ':' ? 'flip-separator' : 'flip-digit';
+        if(clockSeparators && ch === ':') cell.textContent = ':';
         else { cell.dataset.value = ch; cell.append(half(ch,'top'),half(ch,'bottom')); }
         root.append(cell);
       }
@@ -26,7 +26,7 @@ export function createFlipClock(root: HTMLElement) {
     }
     [...root.children].forEach((element,index) => {
       const cell = element as HTMLElement, ch = signature[index];
-      if(ch === ':' || cell.dataset.value === ch) return;
+      if((clockSeparators && ch === ':') || cell.dataset.value === ch) return;
       const before = cell.dataset.value!;cell.dataset.value = ch;
       cell.replaceChildren(half(ch,'top'),half(ch,'bottom'));
       if(!animate || motion.matches) return;
@@ -50,5 +50,17 @@ export function createFlipClock(root: HTMLElement) {
         bottom.remove();
       },{once:true});
     });
+  };
+}
+
+/** Clock colons remain unboxed; arbitrary text renders every character on a flap. */
+export function createFlipText(root: HTMLElement) {
+  return createFlipDisplay(root, false);
+}
+export function createFlipClock(root: HTMLElement) {
+  const render = createFlipDisplay(root, true);
+  return (parts: Intl.DateTimeFormatPart[], animate: boolean) => {
+    const values = parts.filter(p => ['hour','minute','second'].includes(p.type)).map(p => p.value.padStart(2,'0'));
+    render(values.join(':'), animate);
   };
 }

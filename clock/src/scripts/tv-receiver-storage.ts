@@ -20,6 +20,8 @@ export function receiverDisplay(input:unknown):TvSnapshot|undefined{
  for(const key of ['animateBackground','seconds','numbers','smooth']){
   const value=input.settings[key];if(typeof value!=='boolean')return;settings[key]=value;
  }
+ if(input.settings.calendarWeek!==undefined&&typeof input.settings.calendarWeek!=='boolean')return;
+ settings.calendarWeek=input.settings.calendarWeek??false;
  const transparency=input.settings.transparency,zone=input.settings.zone;
  if(typeof transparency!=='number'||!Number.isInteger(transparency)||transparency<0||transparency>100||typeof zone!=='string'||zone.length>80||zone==='local')return;
  try{new Intl.DateTimeFormat('en',{timeZone:zone});}catch{return;}

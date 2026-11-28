@@ -7,13 +7,15 @@ const enums={
  hemisphere:['north','south'],date:['off','short','medium','long'],dateView:['textDate','calendarDate','elegantDate','flipDate'],format:['short','medium','long'],hourCycle:['auto','12','24']
 };
 const booleans=['animateBackground','seconds','numbers','smooth'];
-const keys=[...Object.keys(enums),...booleans,'transparency','zone'];
+const keys=[...Object.keys(enums),...booleans,'calendarWeek','transparency','zone'];
 export function validateSnapshot(input:unknown){
  const body=object(input,['version','settings','appearance','language','senderName','coordinates','displayScale']);if(body.version!==1)throw new ApiError(400,'invalid_snapshot');
  const settings=object(body.settings,keys);
  for(const [key,values] of Object.entries(enums))if(!values.includes(settings[key] as string))throw new ApiError(400,'invalid_snapshot');
  for(const key of booleans)if(typeof settings[key]!=='boolean')throw new ApiError(400,'invalid_snapshot');
  if(!Number.isInteger(settings.transparency)||Number(settings.transparency)<0||Number(settings.transparency)>100)throw new ApiError(400,'invalid_snapshot');
+ if(settings.calendarWeek!==undefined&&typeof settings.calendarWeek!=='boolean')throw new ApiError(400,'invalid_snapshot');
+ settings.calendarWeek??=false;
  const zone=settings.zone;if(typeof zone!=='string'||zone.length>80||zone==='local')throw new ApiError(400,'invalid_snapshot');
  try{new Intl.DateTimeFormat('en',{timeZone:zone});}catch{throw new ApiError(400,'invalid_snapshot');}
  const appearance=object(body.appearance,['palette','style','theme','fontSize']);

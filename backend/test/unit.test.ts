@@ -93,3 +93,9 @@ test('stream image size is optional and accepts only integer percentages from 60
  for(const displayScale of [60,85,100])assert.equal(validateSnapshot({...tvSnapshot,displayScale}).displayScale,displayScale);
  for(const displayScale of [null,'85',0,59,101,85.5,NaN,Infinity,{}])assert.throws(()=>validateSnapshot({...tvSnapshot,displayScale}));
 });
+
+test('calendar week is optional, normalized and strictly boolean in stream snapshots',()=>{
+ assert.equal(validateSnapshot({...tvSnapshot,settings:{...tvSnapshot.settings,calendarWeek:undefined}}).settings.calendarWeek,false);
+ for(const calendarWeek of [true,false])assert.equal(validateSnapshot({...tvSnapshot,settings:{...tvSnapshot.settings,calendarWeek}}).settings.calendarWeek,calendarWeek);
+ for(const calendarWeek of [null,'true',1,{}])assert.throws(()=>validateSnapshot({...tvSnapshot,settings:{...tvSnapshot.settings,calendarWeek}}));
+});

@@ -24,7 +24,7 @@ const form=$('clock-settings') as HTMLFormElement;
 const syncDialControls=createDialControls(form);
 const viewControls=createViewControls(form);
 const field=(key:string)=>form.elements.namedItem(key) as HTMLInputElement | HTMLSelectElement;
-const defaults={view:'analog',analogReadout:'off',binaryReadout:'off',orbitReadout:'off',sundialReadout:'flip',analogDesign:'standard',background:'none',animateBackground:false,hemisphere:'north',transparency:0,date:'long',dateView:'calendarDate',format:'medium',hourCycle:'auto',zone:'local',seconds:true,numbers:true,smooth:false,awake:false};
+const defaults={view:'analog',analogReadout:'off',binaryReadout:'off',orbitReadout:'off',sundialReadout:'flip',analogDesign:'standard',background:'none',animateBackground:false,hemisphere:'north',transparency:0,date:'long',dateView:'calendarDate',calendarWeek:false,format:'medium',hourCycle:'auto',zone:'local',seconds:true,numbers:true,smooth:false,awake:false};
 let settings={...defaults};
 const backgroundMotion=matchMedia('(prefers-reduced-motion: reduce)');
 try {if(!isReceiver&&storageAllowed()) {const saved=JSON.parse(localStorage.getItem('jacktools.clock.settings.v1')||'null');for(const key of Object.keys(defaults) as (keyof typeof defaults)[]){const value=saved?.[key];if(typeof defaults[key]==='boolean'){if(typeof value==='boolean')Object.assign(settings,{[key]:value});}else if(typeof defaults[key]==='number'){if(typeof value==='number'&&Number.isInteger(value)&&value>=0&&value<=100)Object.assign(settings,{[key]:value});}else if((key==='view'&&['combined','analogFlip','binaryDigital','binaryFlip'].includes(value))||[...((field(key) as HTMLSelectElement).options)].some(o=>o.value===value))Object.assign(settings,{[key]:value});}}}catch{}
@@ -90,7 +90,10 @@ function configure(){
  $('clock-zone').textContent=zone.replaceAll('_',' ');
  $('clock-date').hidden=settings.date==='off'||settings.dateView!=='textDate';
  $('styled-date').hidden=settings.date==='off'||settings.dateView==='textDate';
- styledDate.configure(locale,zone,settings.dateView);
+ const showWeekControl=settings.date!=='off';
+ $('clock-calendar-week').hidden=!showWeekControl;
+ (field('calendarWeek') as HTMLInputElement).disabled=!showWeekControl;
+ styledDate.configure(locale,zone,settings.dateView,settings.calendarWeek);
  const orbit=$('orbit-clock');
  if(orbit.dataset.design!==settings.analogDesign){
   $('orbit-dial-face').innerHTML=dialMarkup(settings.analogDesign as AnalogDesign,0,false,126);
@@ -138,7 +141,7 @@ function render(){const now=new Date();sundial.render(now);if(settings.backgroun
   $(view==='orbit'?'orbit-context':'sundial-flip-context').textContent=companion.filter(p=>p.type==='dayPeriod'||p.type==='timeZoneName').map(p=>p.value).join(' · ');
  }
  updateBinary(now,settings.view.startsWith('binary')?digits.formatToParts(now):[],settings.view,settings.numbers,t.binary);
- const text=digits.format(now);$('orbit-clock').setAttribute('aria-label',text);$('digital-clock').textContent=text;$('digital-clock').setAttribute('datetime',now.toISOString());$('analog-clock').setAttribute('aria-label',text);$('clock-date').textContent=dateFormat.format(now);styledDate.render(now);
+ const text=digits.format(now);$('orbit-clock').setAttribute('aria-label',text);$('digital-clock').textContent=text;$('digital-clock').setAttribute('datetime',now.toISOString());$('analog-clock').setAttribute('aria-label',text);styledDate.render(now);$('clock-date').textContent=dateFormat.format(now)+(styledDate.weekLabel?` · ${styledDate.weekLabel}`:'');
 }
 function save(){if(isReceiver||!storageAllowed())return;try{localStorage.setItem('jacktools.clock.settings.v1',JSON.stringify(settings));}catch{$('clock-settings-status').textContent=t.storageError;}}
 form.addEventListener('submit',e=>e.preventDefault());form.addEventListener('change',()=>{for(const key of Object.keys(defaults)){const input=field(key);Object.assign(settings,{[key]:key==='view'?viewControls.selectedView():input.type==='checkbox'?(input as HTMLInputElement).checked:input.type==='range'?Number(input.value):input.value});}configure();save();});
@@ -169,6 +172,7 @@ createClockTv({snapshot(includeLocation=false){
  return {version:1,settings:{...display,zone:settings.zone==='local'?Intl.DateTimeFormat().resolvedOptions().timeZone:settings.zone},appearance:{palette:root.dataset.palette||'green',style:root.dataset.style||'technical',theme:root.dataset.theme||'light',fontSize:root.dataset.fontSize||'0'},language:root.lang,senderName:senderDeviceName(),...(coordinates?{coordinates}:{})};
 },apply(snapshot:TvSnapshot){
  if(!isReceiver)return;
+ if(!('calendarWeek' in snapshot.settings))settings.calendarWeek=false;
  receiverLocation=snapshot.coordinates;
  const root=document.documentElement;root.lang=snapshot.language;
  if(snapshot.language in clockText){

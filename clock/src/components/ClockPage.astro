@@ -18,6 +18,7 @@ import { alarmText } from '../lib/alarm-text';
 import AnimatedBackgrounds from './AnimatedBackgrounds.astro';
 import AnimatedAurora from './AnimatedAurora.astro';
 import SeasonalBackground from './SeasonalBackground.astro';
+import {calendarWeekText} from '../lib/calendar-week';
 import { clockText } from '../lib/clock-text';
 import { clockBackgrounds, backgroundText, locationText } from '../lib/clock-backgrounds';
 interface Props { lang: Language; receiver?:boolean;pairing?:boolean }
@@ -77,6 +78,7 @@ const seo=toolSeo.clock[lang];
 </div>
 <label>{c.dateAppearance}<select name="dateView">{(['textDate','calendarDate','elegantDate','flipDate'] as const).map(v=><option value={v} selected={v==='calendarDate'}>{c[v]}</option>)}</select></label>
 <label>{c.date}<select name="date">{(['off','short','medium','long'] as const).map(v=><option value={v} selected={v==='long'}>{c[v]}</option>)}</select></label>
+<label id="clock-calendar-week" class="toggle-row"><span><strong>{calendarWeekText[lang].label}</strong><small id="clock-calendar-week-hint">{calendarWeekText[lang].hint}</small></span><input type="checkbox" role="switch" name="calendarWeek" aria-describedby="clock-calendar-week-hint"/><span class="toggle" aria-hidden="true"></span></label>
 {(['seconds','numbers','smooth'] as const).map(k=><label class="toggle-row"><span><strong>{c[k]}</strong></span><input type="checkbox" role="switch" name={k} checked={k==='seconds'||k==='numbers'} /><span class="toggle" aria-hidden="true"></span></label>)}
 </fieldset>
 <fieldset class="clock-settings-group"><legend>{backgrounds.label}</legend>
