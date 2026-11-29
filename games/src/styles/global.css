@@ -643,3 +643,54 @@ body { isolation:isolate; }
 .race-hud .radar-boost{color:#b4ff52}
 .radar-legend{gap:6px}
 @media(max-width:850px){.radar-legend{gap:4px;flex-wrap:wrap}.race-hud .radar-legend span{font-size:6px}}
+
+/* In-game menu: all settings live inside the neon console, never below the track. */
+.race-icon{width:21px;height:21px;flex:0 0 21px}
+.race-menu-trigger{position:absolute;z-index:2;top:12px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:5px;min-height:38px;padding:7px 11px;border:1px solid #54eaff66;border-radius:4px;background:#071322d9;color:#b5f6ff;font:10px ui-monospace,monospace;cursor:pointer}
+.race-shell:not([data-state=running]):not([data-state=countdown]) .race-menu-trigger,
+.race-shell:not([data-state=running]):not([data-state=countdown]) .touch-driving{display:none}
+.race-overlay{padding:16px;background:#030918a6;backdrop-filter:blur(5px)}
+.race-overlay-card{width:min(100%,490px);max-width:490px;max-height:100%;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#245a70 #091322;text-align:left;padding:24px;border:1px solid #45d7ec66;border-top:2px solid #67efff;border-radius:4px 4px 18px 4px;background:linear-gradient(135deg,#10213af5,#080f20fa 70%);box-shadow:0 0 0 4px #05102466,0 0 65px #10b6df20}
+.race-overlay-card .race-menu-brand{display:flex;align-items:center;gap:8px;margin:0 0 16px;font:italic 800 20px/1 ui-monospace,monospace;letter-spacing:2px;color:#effcff}
+.race-menu-brand em{color:#54efff;font-style:inherit}
+.race-menu-brand>span{margin-left:auto;color:#f64abf;font-size:18px;letter-spacing:4px}
+.race-overlay-card h2{font-size:24px;font-weight:600;letter-spacing:-.5px;margin:0 0 9px;color:#e3faff}
+.race-overlay-card #race-overlay-body{margin:0 0 18px;font-size:12px;line-height:1.65;color:#a9c1d6}
+.race-menu-button{display:flex;align-items:center;gap:10px;min-width:0;min-height:46px;padding:11px 13px;border:1px solid #35526b;border-radius:4px;background:#112238;color:#cbe6f4;text-align:left;font:500 12px/1.3 ui-monospace,monospace;cursor:pointer}
+.race-menu-button [data-label]{min-width:0;overflow-wrap:anywhere}
+.race-menu-button .race-icon{color:#7db9d1}
+.race-menu-button:disabled{cursor:wait;opacity:.45}
+.race-menu-button:hover:not(:disabled),.race-menu-trigger:hover:not(:disabled){background:#18334a;border-color:#67efff;color:#edfcff}
+.race-menu-button:focus-visible,.race-menu-trigger:focus-visible{outline:2px solid #f96dce;outline-offset:3px}
+.race-menu-play{width:100%;margin:0 0 10px;background:linear-gradient(100deg,#62f5ff,#36c4ed);border-color:#8dffff;color:#041322;font-size:14px;font-weight:750;box-shadow:0 0 22px #27dcf71c}
+.race-menu-play .race-icon{color:inherit}
+.race-menu-play>span:last-child{margin-left:auto}
+.race-menu-play:hover:not(:disabled){background:#a5fbff;color:#041322}
+.race-menu-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.race-menu-toggle i{margin-left:auto;width:7px;height:7px;flex:0 0 7px;background:#52677c;border-radius:50%}
+.race-menu-toggle[aria-pressed=true]{border-color:#39c3cf88;color:#9dfaff;background:#10343d}
+.race-menu-toggle[aria-pressed=true] .race-icon{color:#72f3f3}
+.race-menu-toggle[aria-pressed=true] i{background:#69f6cf;box-shadow:0 0 8px #69f6cf66}
+.race-menu-toggle[aria-pressed=true] .icon-off,
+.race-menu-toggle[aria-pressed=false] .icon-on,
+#race-fullscreen[aria-pressed=false] .icon-exit,
+#race-fullscreen[aria-pressed=true] .icon-enter{display:none}
+.race-overlay-card .race-key-hint{font-size:9px!important;line-height:1.5;color:#7593ad;margin:15px 0 0;text-align:center}
+@media(max-width:850px){
+ .race-overlay{padding:12px}
+ .race-overlay-card{padding:17px}
+ .race-overlay-card .race-menu-brand{font-size:17px;margin-bottom:12px}
+ .race-overlay-card h2{font-size:21px}
+ .race-overlay-card #race-overlay-body{font-size:11px;margin-bottom:13px}
+ .race-menu-grid{gap:7px}
+ .race-menu-button{font-size:10px;padding:10px;gap:7px}
+ .race-menu-play{font-size:12px}
+ .race-icon{width:19px;height:19px;flex-basis:19px}
+ .race-menu-trigger{top:7px;min-height:30px;padding:4px 8px}
+}
+@media(orientation:landscape) and (max-height:600px){
+ .race-overlay-card{padding:14px 20px}
+ .race-overlay-card .race-menu-brand{margin-bottom:8px}
+ .race-overlay-card #race-overlay-body{margin-bottom:10px}
+ .race-overlay-card .race-key-hint{display:none}
+}

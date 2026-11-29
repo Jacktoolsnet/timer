@@ -81,3 +81,11 @@ test('boost meshes stay bounded and radar uses the same seeded pads',()=>{
  assert.equal(snapshot.boosts.length,boostPadsBetween(run.race.courseSeed,-80,2000).length);
  assert.ok(snapshot.boosts.every(p=>Number.isFinite(p.x)&&Number.isFinite(p.y)));
 });
+test('a long pad activates only once and boosting does not mutate the layout seed',()=>{
+ const {race,pad}=trigger(),seed=race.courseSeed;
+ for(let i=0;i<10;i++){
+  race.offset=pad.offset;race.heading=roadHeading(race.distance);stepRace(race,emptyControls(),FIXED_STEP);
+ }
+ assert.equal(race.boostCount,1);assert.equal(race.boostLast,pad.id);assert.equal(race.courseSeed,seed);
+ assert.ok(race.distance<pad.distance+BOOST_LENGTH);
+});

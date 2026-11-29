@@ -1,5 +1,6 @@
 ---
 import Layout from '../../layouts/Layout.astro';
+import RaceIcon from '../../components/RaceIcon.astro';
 import {languages,type Language} from '../../lib/i18n';
 import {copy} from '../../lib/copy';
 export function getStaticPaths(){return languages.map(lang=>({params:{lang},props:{lang}}));}
@@ -28,10 +29,25 @@ const schema={'@context':'https://schema.org','@type':'VideoGame',name:'Neon Ape
    </div>
    <div class="race-countdown" id="race-countdown" role="status" aria-live="polite" hidden></div>
    <div class="sr-only"><b id="race-speed">0</b><span>KM/H</span><span>{t.section}: <b id="race-section">01</b></span><span>{t.overtakes}: <b id="race-overtakes">0</b></span></div>
-   <div class="race-overlay" id="race-overlay"><div class="race-overlay-card"><p class="eyebrow">NEON APEX / PROTOTYPE 01</p><h2 id="race-overlay-title">{t.ready}</h2><p id="race-overlay-body">{t.loading}</p><dl id="race-results" class="race-results" hidden><div><dt>{t.distance}</dt><dd id="race-result-distance"></dd></div><div><dt>{t.completed}</dt><dd id="race-result-checkpoints"></dd></div><div><dt>{t.overtakes}</dt><dd id="race-result-overtakes"></dd></div></dl><button class="primary" id="race-start" disabled>{t.start} →</button><p class="race-key-hint">{t.help}</p></div></div>
+   <button type="button" class="race-menu-trigger" id="race-pause" aria-label={t.pause} aria-controls="race-overlay" disabled><RaceIcon name="pause"/><span>{t.pause}</span></button>
+   <div class="race-overlay" id="race-overlay">
+    <div class="race-overlay-card" role="dialog" aria-labelledby="race-overlay-title" aria-describedby="race-overlay-body">
+     <p class="race-menu-brand">NEON <em>APEX</em><span aria-hidden="true">///</span></p>
+     <h2 id="race-overlay-title">{t.ready}</h2>
+     <p id="race-overlay-body">{t.loading}</p>
+     <dl id="race-results" class="race-results" hidden><div><dt>{t.distance}</dt><dd id="race-result-distance"></dd></div><div><dt>{t.completed}</dt><dd id="race-result-checkpoints"></dd></div><div><dt>{t.overtakes}</dt><dd id="race-result-overtakes"></dd></div></dl>
+     <button type="button" class="race-menu-button race-menu-play" id="race-start" disabled><RaceIcon name="play"/><span data-label>{t.start}</span><span aria-hidden="true">→</span></button>
+     <div class="race-menu-grid">
+      <button type="button" class="race-menu-button" id="race-restart" disabled><RaceIcon name="restart"/><span data-label>{t.restart}</span></button>
+      <button type="button" class="race-menu-button" id="race-fullscreen" aria-pressed="false"><RaceIcon name="fullscreen"/><span data-label>{t.fullscreen}</span></button>
+      <button type="button" class="race-menu-button race-menu-toggle" id="race-sound" aria-pressed="false"><RaceIcon name="sound"/><span data-label>{t.soundOff}</span><i aria-hidden="true"></i></button>
+      <button type="button" class="race-menu-button race-menu-toggle" id="race-music" aria-pressed="false"><RaceIcon name="music"/><span data-label>{t.musicOff}</span><i aria-hidden="true"></i></button>
+     </div>
+     <p class="race-key-hint">{t.help}</p>
+    </div>
+   </div>
    <div class="touch-driving" id="touch-driving"><div><button type="button" data-drive="left" aria-label={t.left}>←</button><button type="button" data-drive="right" aria-label={t.right}>→</button></div><div><button type="button" data-drive="brake" aria-label={t.brake}>▰</button><button type="button" data-drive="gas" aria-label={t.accelerate}>↑</button></div></div>
   </div>
-  <div class="race-toolbar"><span>{t.help}</span><div><button type="button" class="secondary" id="race-pause" disabled>{t.pause}</button><button type="button" class="secondary" id="race-restart" disabled>{t.restart}</button><button type="button" class="secondary" id="race-sound" aria-pressed="false">{t.soundOff}</button><button type="button" class="secondary" id="race-music" aria-pressed="false">{t.musicOff}</button><button type="button" class="secondary" id="race-fullscreen">{t.fullscreen}</button></div></div>
   <p id="race-status" class="sr-only" role="status" aria-live="polite"></p>
  </section>
  <noscript><p class="notice">{t.nojs}</p></noscript>

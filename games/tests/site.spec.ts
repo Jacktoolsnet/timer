@@ -29,7 +29,7 @@ test('prototype drives, cruises, brakes, steers, pauses, restarts and loads no a
  await page.keyboard.press('KeyP');await expect(page.locator('#race-shell')).toHaveAttribute('data-state','paused');
  const distance=await page.locator('#race-distance').textContent();await page.waitForTimeout(250);await expect(page.locator('#race-distance')).toHaveText(distance!);
  await page.locator('#race-start').click();await page.keyboard.down('ArrowDown');await expect(page.locator('#race-speed')).toHaveText('0',{timeout:20000});await page.keyboard.up('ArrowDown');await expect(page.locator('#race-speed')).toHaveText('0');
- await page.locator('#race-restart').click();await expect(page.locator('#race-speed')).toHaveText('0');await expect(page.locator('#race-distance')).toHaveText('0.00 km');
+ await page.locator('#race-pause').click();await page.locator('#race-restart').click();await expect(page.locator('#race-speed')).toHaveText('0');await expect(page.locator('#race-distance')).toHaveText('0.00 km');
  await page.keyboard.press('Escape');await expect(page.locator('#race-shell')).toHaveAttribute('data-state','paused');
  await page.screenshot({path:testInfo.outputPath('prototype.png'),fullPage:true});expect(errors).toEqual([]);
 });

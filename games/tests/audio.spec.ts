@@ -16,17 +16,18 @@ test('sound and music are independent opt-in channels and both pause with the ga
  await music.click();await expect(music).toHaveAttribute('aria-pressed','true');await expect(sound).toHaveAttribute('aria-pressed','false');
  await expect.poll(states).toEqual(['suspended']);
  await page.locator('#race-start').click();await expect.poll(states).toEqual(['running']);
- await music.click();await expect.poll(states).toEqual(['suspended']);
- // Effects only, then both, then music only again. One shared context, no coupling.
- await sound.click();await expect(sound).toHaveAttribute('aria-pressed','true');await expect(music).toHaveAttribute('aria-pressed','false');await expect.poll(states).toEqual(['running']);
+ // All settings are in the pause menu; toggling them must not resume gameplay.
+ await page.locator('#race-pause').click();await expect.poll(states).toEqual(['suspended']);
+ await music.click();await expect(music).toHaveAttribute('aria-pressed','false');
+ await sound.click();await expect(sound).toHaveAttribute('aria-pressed','true');await expect(music).toHaveAttribute('aria-pressed','false');
  await music.click();await expect(music).toHaveAttribute('aria-pressed','true');
- await sound.click();await expect(sound).toHaveAttribute('aria-pressed','false');await expect(music).toHaveAttribute('aria-pressed','true');await expect.poll(states).toEqual(['running']);
- await expect(page.locator('#race-stage')).toBeFocused();
- await page.locator('#race-pause').click();await expect.poll(states).toEqual(['suspended']);
+ await sound.click();await expect(sound).toHaveAttribute('aria-pressed','false');
+ await expect(page.locator('#race-shell')).toHaveAttribute('data-state','paused');
+ await expect.poll(states).toEqual(['suspended']);await expect(sound).toBeFocused();
  await page.locator('#race-start').click();await expect.poll(states).toEqual(['running']);
- await music.click();await expect.poll(states).toEqual(['suspended']);
- await sound.click();await expect.poll(states).toEqual(['running']);
- await page.locator('#race-pause').click();await expect.poll(states).toEqual(['suspended']);
+ await expect(page.locator('#race-stage')).toBeFocused();await expect(music).toBeHidden();
+ await page.locator('#race-pause').click();await music.click();await sound.click();
+ await expect(sound).toHaveAttribute('aria-pressed','true');await expect(music).toHaveAttribute('aria-pressed','false');
  await page.locator('#race-start').click();await expect.poll(states).toEqual(['running']);
  await page.locator('.race-heading a').focus();await expect.poll(states).toEqual(['suspended']);expect(errors).toEqual([]);
 });
@@ -61,7 +62,8 @@ test('music produces audio, can be muted separately, and the electric motor stay
  await expect(page.locator('#race-shell')).toHaveAttribute('data-state','running',{timeout:30000});
  await expect(page.locator('#race-sound')).toHaveAttribute('aria-pressed','false');
  await expect.poll(level,{timeout:15000}).toBeGreaterThan(.002);
- await page.locator('#race-sound').click();await page.locator('#race-music').click();
+ await page.locator('#race-pause').click();
+ await page.locator('#race-sound').click();await page.locator('#race-music').click();await page.locator('#race-start').click();
  await expect.poll(level,{timeout:15000}).toBeLessThan(.0001);
  await page.keyboard.down('ArrowUp');
  await expect.poll(level,{timeout:15000}).toBeGreaterThan(.0005);

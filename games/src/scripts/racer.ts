@@ -41,14 +41,15 @@ const results=document.querySelector<HTMLElement>('#race-results')!;
 let announcedCheckpoint=0,lastCount='',warned=false;
 let resetFrameClock:()=>void=()=>{};
 const audio=new RaceAudio();
+function buttonLabel(button:HTMLButtonElement,label:string){button.querySelector<HTMLElement>('[data-label]')!.textContent=label;}
 for(const [button,channel] of [[sound,'sound'],[music,'music']] as const){
  button.addEventListener('click',async()=>{
   const requested=!audio.channels[channel],restoreFocus=document.activeElement===button;
   sound.disabled=true;music.disabled=true;
   if(channel==='sound')await audio.setEnabled(requested);else await audio.setMusicEnabled(requested);
   const selected=audio.channels;
-  sound.setAttribute('aria-pressed',String(selected.sound));sound.textContent=selected.sound?t.soundOn:t.soundOff;
-  music.setAttribute('aria-pressed',String(selected.music));music.textContent=selected.music?t.musicOn:t.musicOff;
+  sound.setAttribute('aria-pressed',String(selected.sound));buttonLabel(sound,selected.sound?t.soundOn:t.soundOff);
+  music.setAttribute('aria-pressed',String(selected.music));buttonLabel(music,selected.music?t.musicOn:t.musicOff);
   if(requested&&!selected[channel])status.textContent=t.soundUnavailable;
   sound.disabled=false;music.disabled=false;
   if(restoreFocus&&(document.activeElement===document.body||document.activeElement===button))(running?stage:button).focus({preventScroll:true});
@@ -64,7 +65,7 @@ function syncTouches(){document.querySelectorAll<HTMLButtonElement>('[data-drive
 const controls=():Controls=>{const result={...keyboard};for(const key of pointers.values())result[key]=true;return result;};
 function showOverlay(){
  const finished=run.phase==='finished';overlay.hidden=false;results.hidden=!finished;
- start.textContent=(finished?t.restart:started?t.resume:t.start)+' →';title.textContent=finished?t.timeUp:started?t.paused:t.ready;
+ buttonLabel(start,finished?t.restart:started?t.resume:t.start);title.textContent=finished?t.timeUp:started?t.paused:t.ready;
  body.textContent=finished?t.finishedBody:started?t.pausedBody:t.readyBody;
  if(finished){document.querySelector('#race-result-distance')!.textContent=(race.distance/1000).toFixed(2)+' km';document.querySelector('#race-result-checkpoints')!.textContent=String(run.completed);document.querySelector('#race-result-overtakes')!.textContent=String(race.overtakes);}
 }
@@ -73,7 +74,6 @@ function setRunning(next:boolean,focusButton=false){
  if(failed||(next&&run.phase==='finished'))return;
  running=next;audio.setPlaying(next);clearInput();resetFrameClock();
  shell.dataset.state=next?(run.phase==='countdown'?'countdown':'running'):started?'paused':'ready';
- pause.textContent=next?t.pause:t.resume;
  if(next){started=true;overlay.hidden=true;stage.focus({preventScroll:true});status.textContent=t.start;}
  else {showOverlay();if(focusButton)start.focus({preventScroll:true});status.textContent=t.paused;}
  renderFrame();
@@ -97,7 +97,7 @@ start.addEventListener('click',()=>{if(run.phase==='finished')resetRun();else se
 pause.addEventListener('click',()=>setRunning(!running,true));
 restart.addEventListener('click',resetRun);
 fullscreen.addEventListener('click',async()=>{try{if(document.fullscreenElement===shell)await document.exitFullscreen();else if(shell.requestFullscreen)await shell.requestFullscreen();else status.textContent=t.fullscreenError;}catch{status.textContent=t.fullscreenError;}});
-document.addEventListener('fullscreenchange',()=>{fullscreen.textContent=document.fullscreenElement===shell?t.exitFullscreen:t.fullscreen;});
+document.addEventListener('fullscreenchange',()=>{const active=document.fullscreenElement===shell;buttonLabel(fullscreen,active?t.exitFullscreen:t.fullscreen);fullscreen.setAttribute('aria-pressed',String(active));});
 const keyMap:Record<string,keyof Controls>={ArrowUp:'gas',KeyW:'gas',ArrowDown:'brake',KeyS:'brake',ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right'};
 document.addEventListener('keydown',event=>{
  const target=event.target as HTMLElement;

@@ -170,3 +170,11 @@ Einmaliges Überfahren aktiviert bis 400 km/h, danach 2,2 s Haltezeit und sanfte
 Abbau auf 350 km/h. Bremsen, Bande und Gegnerkontakt unterbrechen den Boost;
 kein erneutes Auslösen auf demselben Streifen, keine Wiederbeschleunigung nach
 einer Kollision. Pause friert auch den Boost ein. Normales Arcade-Cruising bleibt.
+
+## Rennmenü
+Start/Weiterfahren, neue Fahrt, Vollbild sowie getrennte Ton-/Musikschalter
+stehen gemeinsam im Neon-Overlay mit lokalen SVG-Icons. Während der Fahrt
+bleibt nur der kompakte Pause-/Menüknopf sichtbar (alternativ P/Escape).
+Einstellungen im Pausenmenü lassen Uhr und Boost eingefroren; Weiterfahren
+setzt die Fahrt fort. Das Menü ist auch auf kleinen/querformatigen Ansichten
+intern scrollbar; Touch-Fahrknöpfe sind nur während der Fahrt sichtbar.
