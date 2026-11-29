@@ -125,7 +125,7 @@ function updateGameplayHud(){
  assist.hidden=!lineEnabled;if(lineEnabled){const guide=guideSample(race.distance,race.speed,race.courseSeed);assist.dataset.pace=guide.state;document.querySelector('#race-assist-state')!.textContent=guide.state==='brake'?t.brakeNow:guide.state==='perfect'?t.paceGood:t.accelerateNow;document.querySelector('#race-assist-speed')!.textContent=Math.round(guide.target*3.6)+' km/h';}
 
  points.textContent=numberFormat.format(run.score.points);combo.textContent='×'+run.score.multiplier;combo.dataset.active=String(run.score.multiplier>1);
- const seconds=Math.ceil(Math.max(0,run.timeLeft));timer.textContent=String(seconds)+' s';
+ const seconds=Math.ceil(Math.max(0,run.timeLeft));timer.textContent=String(seconds)+' s';timer.dataset.penalty=String(run.penaltyRemaining>0);shell.dataset.collisions=String(run.collisions);shell.dataset.penaltySeconds=String(run.penaltySeconds);
  remaining.textContent=String(Math.ceil(remainingDistance(run)))+' m';section.textContent=String(run.section).padStart(2,'0');
  const label=run.phase==='countdown'?String(Math.ceil(run.countdown)):run.phase==='racing'&&run.goRemaining>0?t.go:'';
  countdown.hidden=!running||!label;

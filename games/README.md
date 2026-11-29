@@ -92,9 +92,15 @@ statischer Ersatz für die 3D-Fahransicht benutzt.
 ## Endlos-Checkpoint-Modus
 
 3–2–1–Los vor jeder neuen Fahrt; Spieler, Gegner und Rennuhr bleiben bis Los stehen.
-Erster Abschnitt: 1500 m in 45 s. Danach wachsen Abschnitte um jeweils 100 m bis
-maximal 1800 m. Checkpoints addieren 28 s, alle drei Checkpoints 1 s weniger,
-minimal 25 s; Restzeit bleibt erhalten, der Zeitvorrat ist auf 60 s begrenzt.
+Erster Abschnitt: 1500 m in 45 s. Danach wachsen Abschnitte um jeweils 200 m bis
+maximal 2500 m. Checkpoints addieren anfangs 30 s, alle zwei Checkpoints 1 s weniger,
+minimal 25 s. Für Kurven im nächsten Abschnitt kommen abhängig von dessen tatsächlicher
+Geometrie bis zu 8 s hinzu. Restzeit bleibt erhalten; die Obergrenze für neue Zeitboni
+ist 45 s. Bereits vorhandene Zeit wird nie nachträglich gekürzt. Jede vom Spieler
+verursachte Autokollision kostet einmalig 2 s, zusätzlich zum Tempoverlust. Anhaltender
+Kontakt wird nicht wiederholt bestraft; klare Trennung erlaubt ein neues Kollisionsereignis.
+Bande und ein von hinten auflaufender Gegner verursachen keine zusätzliche Zeitstrafe.
+Die bestehende Uhr wird nach einer Strafe kurz rot, ohne neues Overlay.
 Leuchtende Tore und eine karierte Querlinie zeigen das Ziel.
 Links bündelt eine Tafel Reststrecke (m), Restzeit (s) und kleiner die Gesamtstrecke (km).
 Rechts zeigt ein Live-Radar die nächsten 2 km mit Kurven, Gegnern, eigener Position

@@ -1,6 +1,6 @@
 import {test,expect} from '@playwright/test';
 test('countdown and clock pause, timeout shows results, restart resets the run',async({page},testInfo)=>{
- test.skip(testInfo.project.name==='mobile','Desktop lifecycle test; touch driving is covered separately.');test.setTimeout(150000);
+ test.skip(testInfo.project.name==='mobile','Desktop lifecycle test; touch driving is covered separately.');test.setTimeout(240000); // Software WebGL, including both mirrors, advances fewer frames per wall-clock second.
  await page.addInitScript(()=>{
   const native=window.requestAnimationFrame.bind(window);let offset=0;
   window.requestAnimationFrame=callback=>native(now=>{if((window as unknown as {fastCheckpointClock?:boolean}).fastCheckpointClock)offset+=250;callback(now+offset);});
@@ -16,7 +16,7 @@ test('countdown and clock pause, timeout shows results, restart resets the run',
  await page.locator('#race-pause').click();const frozenTime=await shell.getAttribute('data-time-left');await page.waitForTimeout(650);await expect(shell).toHaveAttribute('data-time-left',frozenTime!);
  await page.locator('#race-start').click();
  await page.evaluate(()=>(window as unknown as {fastCheckpointClock:boolean}).fastCheckpointClock=true);
- await expect(shell).toHaveAttribute('data-state','finished',{timeout:90000});
+ await expect(shell).toHaveAttribute('data-state','finished',{timeout:180000});
  await expect(page.locator('#race-time')).toHaveText('0 s');await expect(page.locator('#race-results')).toBeVisible();await expect(page.locator('#race-result-points')).toHaveText('0');await expect(page.locator('#race-result-near')).toHaveText('0');await expect(page.locator('#race-result-combo')).toHaveText('×1');await expect(page.locator('#race-run-note')).toBeVisible();await expect(page.locator('#race-result-checkpoints')).toHaveText('0');await expect(page.locator('#race-pause')).toBeDisabled();
  await page.locator('#race-options summary').click();await page.locator('#race-records').click();
  expect(await page.evaluate(()=>JSON.parse(localStorage.getItem('jacktools.neon-racer.records.v1')!).runs)).toBe(1);

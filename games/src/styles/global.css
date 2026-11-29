@@ -777,3 +777,6 @@ body { isolation:isolate; }
 .race-instruments .race-assist{border-left:2px solid #41f4a0;padding-left:7px}.race-assist span{font-size:8px;letter-spacing:0;color:#b5edcf}
 .checkpoint-hud .race-assist b{font-size:13px;color:#65f4ad}.race-assist[data-pace=brake]{border-color:#ff4964}.checkpoint-hud .race-assist[data-pace=brake] b{color:#ff8f9f}.race-assist[data-pace=accelerate]{border-color:#4da2ff}.checkpoint-hud .race-assist[data-pace=accelerate] b{color:#8fc6ff}
 @media(max-width:850px){.race-hud .race-mission>span{font-size:7px}.race-hud .race-mission b{font-size:10px}}
+
+/* A steady, short colour cue on the existing clock, never a crash overlay or flash. */
+.race-shell #race-time[data-penalty=true]{color:#ff617d;text-shadow:0 0 12px #ff385866}

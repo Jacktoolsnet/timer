@@ -15,7 +15,7 @@ export const CAR_WIDTH=2.45;
 export const MAX_SPEED=350/3.6; // Simulation uses m/s; HUD shows km/h.
 export const FIXED_STEP=1/60;
 export type Controls={gas:boolean;brake:boolean;left:boolean;right:boolean;steer?:number;throttle?:number;braking?:number};
-export type Traffic={id:number;distance:number;offset:number;target:number;speed:number;passed:boolean;contact:boolean;driver?:TrafficDriver;tactics?:TrafficTactics;boost?:BoostState&{speed:number;last:number}};
+export type Traffic={id:number;distance:number;offset:number;target:number;speed:number;passed:boolean;contact:boolean;playerHit?:boolean;driver?:TrafficDriver;tactics?:TrafficTactics;boost?:BoostState&{speed:number;last:number}};
 export type Race={draft:Draft;distance:number;speed:number;offset:number;heading:number;steering:number;acceleration:number;impact:number;rail:-1|0|1;elapsed:number;overtakes:number;cooldown:number;feedback:'hit'|'rail'|'';traffic:Traffic[];seed:number;courseSeed:number;boostPhase:BoostState['boostPhase'];boostTime:number;boostBase:number;boostTarget:number;boostLast:number;boostCount:number};
 /** Up to 5× tighter low-speed turning, smoothly returning to the old tuning at 180 km/h. */
 export function steeringGain(speed:number){
@@ -95,7 +95,7 @@ export function stepRace(r:Race,input:Controls,dt:number){
  r.distance+=r.speed*Math.cos(r.heading)*dt;
  r.offset+=r.speed*Math.sin(r.heading)*dt-(roadAt(r.distance,r.courseSeed).x-roadAt(oldDistance,r.courseSeed).x);
  guardrail(r,oldRail);
- const states=r.traffic.map(car=>({car,distance:car.distance,offset:car.offset,pace:car.speed}));
+ const states=r.traffic.map(car=>{car.playerHit=false;return {car,distance:car.distance,offset:car.offset,pace:car.speed};});
  for(const state of states){
   const {car}=state;
   const boost=car.boost;
@@ -136,6 +136,7 @@ export function stepRace(r:Race,input:Controls,dt:number){
  for(const {state,contact} of contacts){
   const {car}=state;const hit=contact!;touched.add(car.id);
   if(hit.axis==='z'&&hit.side<0){
+   car.playerHit=true;
    const worldX=roadAt(r.distance,r.courseSeed).x+r.offset;
    r.distance=Math.max(oldDistance,Math.min(r.distance,car.distance-CAR_GAP-.002));
    car.distance=Math.max(car.distance,r.distance+CAR_GAP+.002);
@@ -147,6 +148,7 @@ export function stepRace(r:Race,input:Controls,dt:number){
    // Rear traffic must brake, not push or drive through a stationary player.
    car.distance=Math.min(car.distance,r.distance-CAR_GAP-.002);
   }else{
+   car.playerHit=true;
    r.offset=car.offset+hit.side*(CAR_WIDTH+.002);
    if(!car.contact){r.speed*=.7;impact(r,'hit',.7);}else r.speed=Math.max(0,r.speed-6*dt);
    if((r.heading-roadHeading(r.distance,r.courseSeed))*hit.side<0)r.heading=roadHeading(r.distance,r.courseSeed);
