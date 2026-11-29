@@ -79,7 +79,7 @@ export function createCheckpointGates(scene:THREE.Scene,label:string){
   gates.forEach(({gate},i)=>{
    const s=targets[i];gate.visible=s!==null&&s-run.race.distance> -35&&s-run.race.distance<1200;
    if(s===null)return;
-   const p=roadAt(s),a=roadAt(s-1),b=roadAt(s+1);
+   const p=roadAt(s,run.race.courseSeed),a=roadAt(s-1,run.race.courseSeed),b=roadAt(s+1,run.race.courseSeed);
    gate.position.set(-p.x,p.y,s-run.race.distance);
    gate.rotation.set(-Math.atan2(b.y-a.y,Math.hypot(2,b.x-a.x)),Math.atan2(a.x-b.x,2),0);
   });

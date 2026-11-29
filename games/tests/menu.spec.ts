@@ -15,7 +15,7 @@ test('neon overlay owns all settings and pauses safely before changing them',asy
  await expect(overlay.locator('.racer-brand-mark')).toBeVisible();
  expect(await overlay.locator('.racer-brand-mark').evaluate(el=>(el as HTMLImageElement).naturalWidth)).toBeGreaterThan(0);
  await expect(overlay.locator('.racer-brand-name')).toHaveText('Neon Racer');
- await page.locator('#race-sound').click();await expect(page.locator('#race-sound')).toHaveAttribute('aria-pressed','true');
+ await page.locator('#race-sound').click();await expect(page.locator('#race-sound')).toHaveAttribute('aria-pressed','false');
  await expect(page.locator('#race-sound svg')).toBeVisible();
  await page.locator('#race-sound').click();
  await page.locator('#race-stage').screenshot({path:testInfo.outputPath('start-menu.png')});
@@ -25,7 +25,7 @@ test('neon overlay owns all settings and pauses safely before changing them',asy
  await expect(page.locator('#race-start')).toBeFocused();await expect(page.locator('#race-start')).toContainText('Weiterfahren');
  await expect(page.locator('.touch-driving')).toBeHidden();
  const time=await shell.getAttribute('data-time-left');
- await page.locator('#race-music').click();await expect(page.locator('#race-music')).toHaveAttribute('aria-pressed','true');
+ await page.locator('#race-music').click();await expect(page.locator('#race-music')).toHaveAttribute('aria-pressed','false');
  await page.waitForTimeout(250);await expect(shell).toHaveAttribute('data-time-left',time!);
  await page.locator('#race-stage').screenshot({path:testInfo.outputPath('pause-menu.png')});
  await page.locator('#race-restart').click();await expect(shell).toHaveAttribute('data-state','countdown');

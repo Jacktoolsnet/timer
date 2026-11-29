@@ -1,9 +1,10 @@
+import {createRaceScore,stepRaceScore} from './race-score.ts';
 import {createRace,stepRace,FIXED_STEP,type Controls} from './race-engine.ts';
 export const START_TIME=45,COUNTDOWN=3,MAX_BANK=60;
 export const sectionLength=(section:number)=>Math.min(1800,1500+100*(Math.max(1,section)-1));
 export const checkpointBonus=(completed:number)=>Math.max(25,28-Math.floor((Math.max(1,completed)-1)/3));
 export function createCheckpointRun(seed=8417){
- return {race:createRace(seed),phase:'countdown' as 'countdown'|'racing'|'finished',countdown:COUNTDOWN,timeLeft:START_TIME,
+ return {race:createRace(seed),score:createRaceScore(),phase:'countdown' as 'countdown'|'racing'|'finished',countdown:COUNTDOWN,timeLeft:START_TIME,
   section:1,completed:0,sectionStart:0,nextDistance:sectionLength(1),previousCheckpoint:null as number|null,
   lastBonus:0,bonusRemaining:0,goRemaining:0};
 }
@@ -27,6 +28,7 @@ export function stepCheckpointRun(run:CheckpointRun,input:Controls,dt:number){
    run.lastBonus=Math.min(checkpointBonus(run.completed),MAX_BANK-run.timeLeft);
    run.timeLeft=Math.min(MAX_BANK,run.timeLeft+run.lastBonus);run.bonusRemaining=2.5;
   }
+  stepRaceScore(run.score,run.race,slice,run.completed);
   // Reaching the gate exactly as the clock hits zero still earns the bonus.
   if(run.timeLeft<=1e-8){run.timeLeft=0;run.phase='finished';}
  }

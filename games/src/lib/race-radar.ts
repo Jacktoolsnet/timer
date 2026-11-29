@@ -1,3 +1,4 @@
+import {biomeAt,BIOME_STYLE} from './race-course.ts';
 import {boostPadsBetween} from './boost-layout.ts';
 import {roadAt} from './race-engine.ts';
 import type {CheckpointRun} from './checkpoint-run.ts';
@@ -10,15 +11,15 @@ const SIZE=200,BEHIND=80,AHEAD=2000;
 export function radarSnapshot(run:CheckpointRun){
  const origin=run.race.distance-BEHIND;
  const samples=Array.from({length:105},(_,i)=>origin+i*(AHEAD+BEHIND)/104);
- const xs=samples.map(s=>-roadAt(s).x),min=Math.min(...xs)-15,max=Math.max(...xs)+15;
+ const xs=samples.map(s=>-roadAt(s,run.race.courseSeed).x),min=Math.min(...xs)-15,max=Math.max(...xs)+15;
  const scale=Math.min(1.5,170/(max-min)),center=(min+max)/2;
  const project=(s:number,offset=0)=>({
-  x:100+(-roadAt(s).x-center+offset)*scale,
+  x:100+(-roadAt(s,run.race.courseSeed).x-center+offset)*scale,
   y:184-(s-origin)/(AHEAD+BEHIND)*168,
  });
  const visible=(s:number)=>s>=origin&&s<=run.race.distance+AHEAD;
  return {
-  road:samples.map(s=>project(s)),
+  road:samples.map(s=>({...project(s),biome:biomeAt(s,run.race.courseSeed)})),
   player:project(run.race.distance,run.race.offset),
   checkpoint:visible(run.nextDistance)?project(run.nextDistance):null,
   boosts:boostPadsBetween(run.race.courseSeed,origin,run.race.distance+AHEAD).filter(pad=>visible(pad.distance)).map(pad=>({...project(pad.distance,pad.offset),id:pad.id})),
@@ -37,7 +38,8 @@ export function createRaceRadar(canvas:HTMLCanvasElement){
   ctx.strokeStyle='#9ee9ff0c';ctx.lineWidth=1;
   ctx.beginPath();for(let i=20;i<SIZE;i+=20){ctx.moveTo(i,10);ctx.lineTo(i,190);ctx.moveTo(10,i);ctx.lineTo(190,i);}ctx.stroke();
   const path=()=>{ctx.beginPath();map.road.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));};
-  path();ctx.strokeStyle='#36d9ee';ctx.lineWidth=17;ctx.stroke();
+  ctx.lineWidth=17;let biome=map.road[0].biome;ctx.strokeStyle=BIOME_STYLE[biome].edge;ctx.beginPath();ctx.moveTo(map.road[0].x,map.road[0].y);
+  for(let i=1;i<map.road.length;i++){const p=map.road[i];if(p.biome!==biome){ctx.stroke();ctx.beginPath();ctx.moveTo(map.road[i-1].x,map.road[i-1].y);biome=p.biome;ctx.strokeStyle=BIOME_STYLE[biome].edge;}ctx.lineTo(p.x,p.y);}ctx.stroke();
   path();ctx.strokeStyle='#14283e';ctx.lineWidth=14;ctx.stroke();
   path();ctx.strokeStyle='#88b9c14a';ctx.lineWidth=1;ctx.setLineDash([2,5]);ctx.stroke();ctx.setLineDash([]);
   ctx.fillStyle='#b4ff52';

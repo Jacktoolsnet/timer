@@ -42,6 +42,10 @@ export class RaceAudio{
  private lastBoost=0;
  private lastImpact=0;
  private lastHit=-1;
+ onUnavailable:(()=>void)|null=null;
+ constructor(defaults:{sound?:boolean;music?:boolean}={}){
+  this.enabled=defaults.sound??false;this.musicEnabled=defaults.music??false;
+ }
  get channels(){return {sound:this.enabled,music:this.musicEnabled};}
  async setEnabled(enabled:boolean):Promise<boolean>{await this.configure('sound',enabled);return this.enabled;}
  async setMusicEnabled(enabled:boolean):Promise<boolean>{await this.configure('music',enabled);return this.musicEnabled;}
@@ -50,8 +54,15 @@ export class RaceAudio{
   if(channel==='sound')this.enabled=enabled;else this.musicEnabled=enabled;
   try{if(this.enabled||this.musicEnabled)this.init();await this.sync();}catch{this.disable();}
  }
- private disable(){this.enabled=false;this.musicEnabled=false;this.music?.setEnabled(false);if(this.effects&&this.ctx)this.effects.gain.setValueAtTime(0,this.ctx.currentTime);this.silence();}
- setPlaying(playing:boolean){this.playing=playing;if(!playing)this.silence();else if(this.enabled||this.musicEnabled)void this.sync().catch(()=>this.disable());}
+ private disable(){this.enabled=false;this.musicEnabled=false;this.music?.setEnabled(false);if(this.effects&&this.ctx)this.effects.gain.setValueAtTime(0,this.ctx.currentTime);this.silence();this.onUnavailable?.();}
+ setPlaying(playing:boolean){
+  this.playing=playing;
+  if(!playing){this.silence();return;}
+  if(this.enabled||this.musicEnabled){
+   // The first explicit Start/Resume gesture creates and resumes the context.
+   try{this.init();void this.sync().catch(()=>this.disable());}catch{this.disable();}
+  }
+ }
  private async sync(){
   if(this.ctx&&this.effects){this.effects.gain.cancelScheduledValues(this.ctx.currentTime);this.effects.gain.setValueAtTime(this.enabled?1:0,this.ctx.currentTime);}
   this.music?.setEnabled(this.musicEnabled);

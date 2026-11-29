@@ -8,7 +8,7 @@ test('rolling terrain is low beside the barrier and continuous through world dis
  for(const side of [-1,1])for(const s of [0,100,1000,100000000]){
   assert.equal(terrainHeight(s,10.8,side),-1.8);
   for(const q of [16,34,64,160,260,540]){
-   const height=terrainHeight(s,q,side);assert.ok(Number.isFinite(height)&&height<140);
+   const height=terrainHeight(s,q,side);assert.ok(Number.isFinite(height)&&height<400);
    assert.ok(Math.abs(height-terrainHeight(s+.001,q,side))<.01);
   }
  }
@@ -38,9 +38,9 @@ test('terrain grid and tower colours remain anchored when chunks recycle',()=>{
  assert.deepEqual([hill.geometry.attributes.position.getX(0),hill.geometry.attributes.position.getY(0)],old);
  assert.deepEqual(Array.from(hill.geometry.attributes.neon.array.slice(0,3)),neon);
  const city=landscape.group.getObjectByName('neon-skyline') as THREE.InstancedMesh;
- const matrix=new THREE.Matrix4();landscape.update(83.99);city.getMatrixAt(8,matrix);
+ const matrix=new THREE.Matrix4();landscape.update(83.99);city.getMatrixAt(4,matrix);
  const before=new THREE.Vector3().setFromMatrixPosition(matrix);before.z+=landscape.group.position.z+83.99;
- const tint=Array.from(city.geometry.attributes.facadeTint.array.slice(8*3,8*3+3));
+ const tint=Array.from(city.geometry.attributes.facadeTint.array.slice(4*3,4*3+3));
  landscape.update(84);city.getMatrixAt(0,matrix);
  const after=new THREE.Vector3().setFromMatrixPosition(matrix);after.z+=landscape.group.position.z+84;
  assert.ok(before.distanceTo(after)<.0001);

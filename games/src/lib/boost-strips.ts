@@ -20,7 +20,7 @@ export function createBoostStrips(scene:THREE.Scene){
    const strip=visible[index];pad.mesh.visible=!!strip;if(!strip)return;
    let cursor=0;
    function vertex(x:number,s:number,color:THREE.Color){
-    const p=roadAt(s);pad.positions.set([-p.x-strip.offset+x,p.y+(color===dark?.06:.09),s-race.distance],cursor);
+    const p=roadAt(s,race.courseSeed);pad.positions.set([-p.x-strip.offset+x,p.y+(color===dark?.06:.09),s-race.distance],cursor);
     pad.colors.set([color.r,color.g,color.b],cursor);cursor+=3;
    }
    function quad(x0:number,s0:number,x1:number,s1:number,color:THREE.Color){

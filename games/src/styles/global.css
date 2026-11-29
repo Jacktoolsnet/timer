@@ -749,3 +749,19 @@ body { isolation:isolate; }
  .race-title{padding:15px;gap:12px}
  .race-title p{display:block;font-size:10px}
 }
+/* The region name belongs to the instrument panel, not an interrupting banner. */
+.checkpoint-hud .race-region{margin:0 0 9px;padding-bottom:7px;border-bottom:1px solid #8edff42b;color:#9ceaf1;font:600 10px/1.3 var(--font-body,system-ui);letter-spacing:1.1px;text-transform:uppercase;max-width:185px}
+@media(max-width:600px){.checkpoint-hud .race-region{font-size:8px;letter-spacing:.6px;max-width:125px;margin-bottom:6px}}
+
+.race-guide .race-regions{grid-column:1/-1}
+
+/* Quiet arcade instruments: no pop-up banners or flashing combo effects. */
+.race-score-line>div{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.race-score-line>span{font-size:8px;letter-spacing:1px;color:#9dbacb}
+.checkpoint-hud .race-score-line b{font-size:17px;color:#d8f4ff;line-height:1.5}
+#race-combo{font:700 11px/1.3 ui-monospace,monospace;color:#9dbacb;border:1px solid #8edff42b;padding:2px 5px;border-radius:3px}
+#race-combo[data-active=true]{color:#ffda85;border-color:#ffda8570;background:#ffda8514}
+.race-overlay-card .race-pad-hint{font-size:10px;line-height:1.5;margin:14px 0 0;color:#8bc8d6}
+.race-overlay-card #race-run-note{font-size:10px;line-height:1.6;margin:0 0 12px;color:#a4c6d3}
+#race-run-note[hidden]{display:none}
+@media(max-width:600px){.checkpoint-hud .race-score-line b{font-size:14px}.race-score-line>span{font-size:7px}.race-score-line>div{gap:5px}}

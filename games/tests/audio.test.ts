@@ -1,7 +1,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {MAX_SPEED} from '../src/lib/race-engine.ts';
-import {electricMotor,MOTOR_PARTIALS,CHECKPOINT_CHIME,BOOST_WHOOSH} from '../src/lib/race-audio.ts';
+import {RaceAudio,electricMotor,MOTOR_PARTIALS,CHECKPOINT_CHIME,BOOST_WHOOSH} from '../src/lib/race-audio.ts';
 import {musicStep,MUSIC_BPM,SIXTEENTH} from '../src/lib/arcade-music.ts';
 
 test('synthetic propulsion stays warm and low across the full 350 km/h range',()=>{
@@ -48,4 +48,11 @@ test('boost whoosh is a short, soft broadband sweep rather than a sustained whis
  assert.ok(BOOST_WHOOSH.attack>.02);
  assert.ok(BOOST_WHOOSH.peak<.6);
  assert.ok(BOOST_WHOOSH.low<BOOST_WHOOSH.high&&BOOST_WHOOSH.high<=2800);
+});
+
+test('audio channel defaults are configurable without creating an AudioContext on page load',()=>{
+ const selected=new RaceAudio({sound:true,music:true});
+ assert.deepEqual(selected.channels,{sound:true,music:true});
+ const muted=new RaceAudio();assert.deepEqual(muted.channels,{sound:false,music:false});
+ selected.dispose();muted.dispose();
 });

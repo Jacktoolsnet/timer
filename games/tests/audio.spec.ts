@@ -1,5 +1,5 @@
 import {test,expect} from '@playwright/test';
-test('sound and music are independent opt-in channels and both pause with the game',async({page})=>{
+test('sound and music default on, start on user gesture and remain independent',async({page})=>{
  test.setTimeout(90000);
  await page.addInitScript(()=>{
   const contexts:AudioContext[]=[];Object.defineProperty(window,'__raceAudioContexts',{value:contexts});
@@ -11,14 +11,13 @@ test('sound and music are independent opt-in channels and both pause with the ga
  await page.goto('/en/neon-racer/');await expect(page.locator('#race-shell')).toHaveAttribute('data-state','ready',{timeout:30000});
  expect(await states()).toEqual([]);
  const music=page.locator('#race-music'),sound=page.locator('#race-sound');
- for(const button of [sound,music]){await expect(button).toBeEnabled();await expect(button).toHaveAttribute('aria-pressed','false');}
- // Music can create the audio context all by itself, without enabling effects.
- await music.click();await expect(music).toHaveAttribute('aria-pressed','true');await expect(sound).toHaveAttribute('aria-pressed','false');
- await expect.poll(states).toEqual(['suspended']);
+ for(const button of [sound,music]){await expect(button).toBeEnabled();await expect(button).toHaveAttribute('aria-pressed','true');}
+ // Defaults are selected, but no audio context exists until Start.
  await page.locator('#race-start').click();await expect.poll(states).toEqual(['running']);
  // All settings are in the pause menu; toggling them must not resume gameplay.
  await page.locator('#race-pause').click();await expect.poll(states).toEqual(['suspended']);
  await music.click();await expect(music).toHaveAttribute('aria-pressed','false');
+ await sound.click();await expect(sound).toHaveAttribute('aria-pressed','false');
  await sound.click();await expect(sound).toHaveAttribute('aria-pressed','true');await expect(music).toHaveAttribute('aria-pressed','false');
  await music.click();await expect(music).toHaveAttribute('aria-pressed','true');
  await sound.click();await expect(sound).toHaveAttribute('aria-pressed','false');
@@ -35,10 +34,12 @@ test('unsupported audio fails gracefully without preventing driving',async({page
  await page.addInitScript(()=>Object.defineProperty(window,'AudioContext',{value:class{constructor(){throw new Error('No audio');}}}));
  const errors:string[]=[];page.on('pageerror',e=>errors.push(e.message));
  await page.goto('/de/neon-racer/');await expect(page.locator('#race-shell')).toHaveAttribute('data-state','ready',{timeout:30000});
- await page.locator('#race-sound').click();await expect(page.locator('#race-status')).toContainText('Audio ist');
+ await page.locator('#race-start').click();await expect(page.locator('#race-status')).toContainText('Audio ist');
  await expect(page.locator('#race-sound')).toHaveAttribute('aria-pressed','false');
- await page.locator('#race-music').click();await expect(page.locator('#race-music')).toHaveAttribute('aria-pressed','false');await expect(page.locator('#race-music')).toBeEnabled();
- await page.locator('#race-start').click();await expect(page.locator('#race-shell')).toHaveAttribute('data-state','running');expect(errors).toEqual([]);
+ await expect(page.locator('#race-music')).toHaveAttribute('aria-pressed','false');
+ await expect(page.locator('#race-shell')).toHaveAttribute('data-state','running',{timeout:30000});
+ await page.locator('#race-pause').click();await page.locator('#race-sound').click();
+ await expect(page.locator('#race-sound')).toHaveAttribute('aria-pressed','false');expect(errors).toEqual([]);
 });
 
 test('music produces audio, can be muted separately, and the electric motor stays audible',async({page})=>{
@@ -58,7 +59,7 @@ test('music produces audio, can be muted separately, and the electric motor stay
   return Math.sqrt(samples.reduce((sum,x)=>sum+x*x,0)/samples.length);
  });
  await page.goto('/en/neon-racer/');await expect(page.locator('#race-shell')).toHaveAttribute('data-state','ready',{timeout:30000});
- await page.locator('#race-music').click();await page.locator('#race-start').click();
+ await page.locator('#race-sound').click();await page.locator('#race-start').click();
  await expect(page.locator('#race-shell')).toHaveAttribute('data-state','running',{timeout:30000});
  await expect(page.locator('#race-sound')).toHaveAttribute('aria-pressed','false');
  await expect.poll(level,{timeout:15000}).toBeGreaterThan(.002);
@@ -68,4 +69,47 @@ test('music produces audio, can be muted separately, and the electric motor stay
  await page.keyboard.down('ArrowUp');
  await expect.poll(level,{timeout:15000}).toBeGreaterThan(.0005);
  await page.keyboard.up('ArrowUp');
+});
+
+test('boost whoosh sounds once per pad and never replays muted or paused boosts',async({page})=>{
+ await page.addInitScript(()=>{
+  const Native=window.AudioContext;
+  Object.defineProperty(window,'AudioContext',{value:class extends Native{
+   createDynamicsCompressor(){
+    const node=super.createDynamicsCompressor(),meter=this.createAnalyser();
+    node.connect(meter);Object.defineProperty(window,'__boostMeter',{value:meter,configurable:true});return node;
+   }
+  }});
+ });
+ await page.goto('/en/');await page.mouse.click(1,1);
+ const result=await page.evaluate(async()=>{
+  const audioPath='/src/lib/race-audio.ts',enginePath='/src/lib/race-engine.ts';
+  const {RaceAudio}=await import(audioPath),{createRace,emptyControls}=await import(enginePath);
+  const audio=new RaceAudio();await audio.setEnabled(true);audio.setPlaying(true);
+  const meter=(window as unknown as {__boostMeter:AnalyserNode}).__boostMeter,ctx=meter.context as AudioContext;
+  await ctx.resume();
+  // Headless audio devices can report "running" before their first render quantum.
+  for(let i=0;i<100&&ctx.currentTime<.15;i++)await new Promise(r=>setTimeout(r,25));
+  let voices=0;const original=ctx.createBufferSource.bind(ctx);
+  ctx.createBufferSource=()=>{voices++;return original();};
+  const race=createRace(),input=emptyControls();
+  audio.update(race,input);race.boostCount=1;audio.update(race,input);
+  const triggered=voices;
+  for(let i=0;i<5;i++)audio.update(race,input);
+  const repeated=voices;
+  let peak=0;
+  const level=()=>{const data=new Float32Array(meter.fftSize);meter.getFloatTimeDomainData(data);return Math.sqrt(data.reduce((sum,n)=>sum+n*n,0)/data.length);};
+  for(let i=0;i<25;i++){await new Promise(r=>setTimeout(r,30));peak=Math.max(peak,level());}
+  await new Promise(r=>setTimeout(r,1100));const tail=level();
+  await audio.setEnabled(false);race.boostCount=2;audio.update(race,input);
+  await audio.setEnabled(true);audio.update(race,input);const afterMuted=voices;
+  audio.setPlaying(false);race.boostCount=3;audio.update(race,input);
+  audio.setPlaying(true);await ctx.resume();audio.update(race,input);const afterPause=voices;
+  race.boostCount=0;audio.update(race,input);race.boostCount=1;audio.update(race,input);
+  const afterRestart=voices;audio.dispose();
+  return {triggered,repeated,peak,tail,afterMuted,afterPause,afterRestart};
+ });
+ expect(result.triggered).toBe(1);expect(result.repeated).toBe(1);
+ expect(result.peak).toBeGreaterThan(.001);expect(result.tail).toBeLessThan(.0001);
+ expect(result.afterMuted).toBe(1);expect(result.afterPause).toBe(1);expect(result.afterRestart).toBe(2);
 });

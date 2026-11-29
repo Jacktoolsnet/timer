@@ -66,7 +66,7 @@ Games ist außerdem im gemeinsamen Build-/ZIP-Runner registriert.
   Snare, Hi-Hats, Synth-Bass, Akkorden, Arpeggio und Lead, mit Echo.
   Fahrgeräusche und Musik sind vollständig unabhängig schaltbar; auch Musik ohne
   Fahrgeräusche ist möglich. Beide sind anfangs aus.
-  Standardmäßig aus; AudioContext erst nach explizitem Einschalten eines der beiden Kanäle. Pause, Fokusverlust
+  Standardmäßig an; AudioContext erst bei Losfahren oder bewusster Audio-Einstellung. Pause, Fokusverlust
   und Stummschaltung stoppen Audio; kein Zugriff auf Mikrofon und keine Downloads.
 - Formel-Cockpit mit silberner Nase, Magenta-Einfassung, Rennlenkrad mit echtem
   Tempo-Display und mitlenkenden Handschuhen. Gegner mit Flügeln, Aufhängung und
@@ -207,3 +207,56 @@ Pause und Countdown frieren auch deren Timer ein.
 Jeder Spieler-Boost löst einmal einen ca. 0,85 s langen, weich gefilterten
 Luft-/Synth-Whoosh auf dem Effektkanal aus. Stumme oder pausierte Ereignisse
 werden nicht später nachgespielt; Gegner-Boosts lösen keinen Spieler-Whoosh aus.
+
+Ton und Musik sind im Spiel standardmäßig eingeschaltet. Ein AudioContext
+wird erst durch Losfahren/Weiterfahren (oder eine bewusste Audio-Einstellung)
+erzeugt; vor dem ersten Klick bleibt die Seite stumm. Beide Kanäle sind weiter
+unabhängig abschaltbar. Ohne Audio-Unterstützung bleibt das Spiel fahrbar.
+
+## Acht Landschaften / endlose Reiseroute
+Nach der vertrauten 1,2-km-Neon-Ebene folgen zufällig gemischte 1,2-km-Abschnitte:
+Neon-Ebene, Stadt, Gebirgspass, Lichttunnel, Küste, Wüste, Wald und Nachthafen.
+Jeder Achterblock enthält alle Landschaften einmal, ohne direkte Wiederholung
+an Blockgrenzen. Ein neuer Lauf erzeugt einen neuen Seed; Neustart erzeugt auch
+eine neue Route. Die Streckengeometrie, Physik, Fahrzeuge, Boosts, Checkpoints und
+Radar verwenden denselben unveränderlichen `courseSeed`.
+
+`race-course.ts` liefert nahtlose Positionen, Tangenten und Krümmung (sin⁴-Hüllkurve)
+sowie 320 m breite Landschafts-/Farbübergänge. Stadt und Wald erhalten andere
+Kurvenrhythmen, Berge engere Kehren und Anstiege, Wüste schnellere Passagen,
+Küste lange Schwünge, Hafen kurze Richtungswechsel. Keine automatische
+Spieler-Kurvenfahrt und keine automatische Spieler-Bremse. KI reduziert vor
+engen Kurven ihr Fahrtempo; auf schnellen Passagen bleiben Boosts möglich.
+
+Instanzierte Bäume, Felsen, Container, Hafenkräne und Leuchttürme sowie animiertes
+Meer und eine echte umschließende Tunnelschale ergänzen die neonbeleuchtete
+Landschaft. Skyline, Himmel, Nebel und Streckenbeleuchtung wechseln passend.
+Feste Geometrie-/Instanzpools begrenzen Speicher und Objekte bei endloser Fahrt;
+Straße und Landschaft werden nur an kleinen Chunk-Grenzen neu aufgebaut.
+Der Landschaftsname steht in der Instrumententafel, die Radar-Ränder zeigen
+auch die Farben kommender Landschaften. Texte sind in allen vier Sprachen vorhanden.
+
+## Arcade-Punkte / saubere Überholserien
+Punkte sind ausschließlich für die aktuelle Fahrt: 1 pro 10 m, 100 pro Überholen,
+500 pro Checkpoint. Ein sauberer Überholvorgang mit höchstens 1,4 m seitlichem
+Karosserieabstand und mindestens 120 km/h ergibt 300 statt 100. Es zählen nur
+vollständig abgeschlossene Überholmanöver; langsam vorbeiziehende KI, bereits
+überholte/recycelte Autos und Kontakte erzeugen keine wiederholbaren Near-Miss-Boni.
+Weitere Überholmanöver innerhalb von 6 Simulationssekunden erhöhen den Multiplikator
+bis ×5. Bande/Kollision unterbricht die Combo, löscht aber keine verdienten Punkte.
+Distanz und Checkpoints werden nicht multipliziert; das Zeitbudget bleibt unverändert.
+HUD und Ergebnis zeigen Punkte/Combo, das Ergebnis zusätzlich knappe Vorbeifahrten
+und Höchsttempo. Keine zusätzlichen Banner, keine Speicherung und kein Score-Upload.
+
+## Gamepad
+Unterstützt wird die [Standard-Belegung der Gamepad API](https://www.w3.org/TR/gamepad/#remapping):
+linker Stick (14 % Totzone) oder Steuerkreuz lenken, RT/R2 gibt Gas, LT/L2 bremst.
+Triggerdruck und Stickausschlag werden analog in die Physik übernommen; Bremse
+hat Vorrang. Tastatur/Touch funktionieren weiterhin und übersteuern nur aktiv
+bediente Achsen. Start/Menu pausiert/setzt fort, A/untere Aktionstaste setzt fort.
+Zum ersten Start/Tonfreischalten ist weiterhin ein Klick auf Losfahren nötig.
+Nach dem Verbinden erst neutral stellen; gehaltene Tasten starten niemals von selbst.
+Controller-Verlust/Wechsel pausiert; Wiederverbinden setzt nicht automatisch fort.
+Unbekannte Mappings, fehlende API und API-Fehler lassen Tastatur/Touch verfügbar.
+Keine Gamepad-IDs werden gespeichert oder übertragen. Browser-Tests simulieren
+einen Standard-Controller; ein echter Hardware-Controller war im Testsystem nicht verfügbar.

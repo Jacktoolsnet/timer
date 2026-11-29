@@ -1,3 +1,5 @@
+import {roadAt,roadHeading,cornerSpeed} from './race-course.ts';
+export {roadAt,roadHeading,roadBend} from './race-course.ts';
 import {createTrafficDriver,stepTrafficDriver,type TrafficDriver} from './traffic-driver.ts';
 import {boostState,activateBoost,advanceBoost,cancelBoost,type BoostState} from './boost-motion.ts';
 export {BOOST_MULTIPLIER,BOOST_HOLD} from './boost-motion.ts';
@@ -9,7 +11,7 @@ export const CAR_GAP=5.2;
 export const CAR_WIDTH=2.45;
 export const MAX_SPEED=350/3.6; // Simulation uses m/s; HUD shows km/h.
 export const FIXED_STEP=1/60;
-export type Controls={gas:boolean;brake:boolean;left:boolean;right:boolean};
+export type Controls={gas:boolean;brake:boolean;left:boolean;right:boolean;steer?:number;throttle?:number;braking?:number};
 export type Traffic={id:number;distance:number;offset:number;target:number;speed:number;passed:boolean;contact:boolean;driver?:TrafficDriver;boost?:BoostState&{speed:number;last:number}};
 export type Race={distance:number;speed:number;offset:number;heading:number;steering:number;acceleration:number;impact:number;rail:-1|0|1;elapsed:number;overtakes:number;cooldown:number;feedback:'hit'|'rail'|'';traffic:Traffic[];seed:number;courseSeed:number;boostPhase:BoostState['boostPhase'];boostTime:number;boostBase:number;boostTarget:number;boostLast:number;boostCount:number};
 /** Up to 5× tighter low-speed turning, smoothly returning to the old tuning at 180 km/h. */
@@ -18,12 +20,9 @@ export function steeringGain(speed:number){
  return 1+4*lowSpeed*lowSpeed;
 }
 export const emptyControls=():Controls=>({gas:false,brake:false,left:false,right:false});
-export function roadAt(s:number){return {x:32*Math.sin(s/230)+16*Math.sin(s/103),y:4*Math.sin(s/145)+1.5*Math.sin(s/67)};}
-export function roadHeading(s:number){return Math.atan(32/230*Math.cos(s/230)+16/103*Math.cos(s/103));}
-export function roadBend(s:number){return -32/230**2*Math.sin(s/230)-16/103**2*Math.sin(s/103);}
 function random(r:Race){r.seed=(Math.imul(1664525,r.seed)+1013904223)>>>0;return r.seed/4294967296;}
 export function createRace(seed=8417):Race{
- const r:Race={distance:0,speed:0,offset:0,heading:roadHeading(0),steering:0,acceleration:0,impact:0,rail:0,elapsed:0,overtakes:0,cooldown:0,feedback:'',traffic:[],seed:seed>>>0,courseSeed:seed>>>0,...boostState(),boostLast:-1,boostCount:0};
+ const r:Race={distance:0,speed:0,offset:0,heading:roadHeading(0,seed),steering:0,acceleration:0,impact:0,rail:0,elapsed:0,overtakes:0,cooldown:0,feedback:'',traffic:[],seed:seed>>>0,courseSeed:seed>>>0,...boostState(),boostLast:-1,boostCount:0};
  for(let i=0;i<9;i++){
   const driver=createTrafficDriver(r.courseSeed,i);
   r.traffic.push({id:i,distance:85+i*65,offset:[-6,0,6][i%3],target:[-6,0,6][i%3],speed:driver.cruise,passed:false,contact:false,driver});
@@ -60,7 +59,7 @@ function guardrail(r:Race,oldRail:number){
  if(r.speed>.1){
   if(oldRail!==side){r.speed*=.72;impact(r,'rail',.6);}else r.feedback='rail';
   // Slide along a solid rail instead of clipping out of the track or bouncing across it.
-  const tangent=roadHeading(r.distance);
+  const tangent=roadHeading(r.distance,r.courseSeed);
   if((r.heading-tangent)*side>0)r.heading=tangent;
  }
  r.speed=Math.min(r.speed,MAX_SPEED*.45);
@@ -70,24 +69,27 @@ export function stepRace(r:Race,input:Controls,dt:number){
  dt=Math.max(0,Math.min(dt,.05));if(!dt)return;
  r.elapsed+=dt;r.cooldown=Math.max(0,r.cooldown-dt);r.impact=Math.max(0,r.impact-dt*2.5);if(!r.cooldown)r.feedback='';
  const oldSpeed=r.speed,oldDistance=r.distance,oldOffset=r.offset,oldRail=r.rail;
- const target=Number(input.right)-Number(input.left);
+ const finite=(value:number)=>Number.isFinite(value)?value:0;
+ const target=Math.max(-1,Math.min(1,finite(input.steer??(Number(input.right)-Number(input.left)))));
+ const throttle=Math.max(0,Math.min(1,finite(input.throttle??Number(input.gas))));
+ const braking=Math.max(0,Math.min(1,finite(input.braking??Number(input.brake))));
  // About 150 ms to settle, including at rest. Wheel angle does not translate a stopped car.
  r.steering+=(target-r.steering)*(1-Math.exp(-dt*11));
  // Normal cruise is unchanged. A boost samples entry speed, not the global speed limit.
- if(input.brake){
+ if(braking>0){
   cancelBoost(r);
-  r.speed=Math.max(0,r.speed-(38.6+(oldRail?12:0))*dt);
+  r.speed=Math.max(0,r.speed-(38.6*braking+(oldRail?12:0))*dt);
  }else if(r.boostPhase!=='idle'){
   r.speed=advanceBoost(r,r.speed,dt);
  }else{
   // Releasing the brake above normal maximum eases down instead of snapping to 350.
-  const acceleration=r.speed>MAX_SPEED?-7:input.gas?15.4:0;
+  const acceleration=r.speed>MAX_SPEED?-7:15.4*throttle;
   const cap=Math.max(MAX_SPEED,r.speed);
   r.speed=Math.max(0,Math.min(cap,r.speed+(acceleration-(oldRail?12:0))*dt));
  }
  r.heading=Math.max(-.65,Math.min(.65,r.heading+r.steering*r.speed*.0045*steeringGain(r.speed)*dt));
  r.distance+=r.speed*Math.cos(r.heading)*dt;
- r.offset+=r.speed*Math.sin(r.heading)*dt-(roadAt(r.distance).x-roadAt(oldDistance).x);
+ r.offset+=r.speed*Math.sin(r.heading)*dt-(roadAt(r.distance,r.courseSeed).x-roadAt(oldDistance,r.courseSeed).x);
  guardrail(r,oldRail);
  const states=r.traffic.map(car=>({car,distance:car.distance,offset:car.offset,pace:car.speed}));
  for(const state of states){
@@ -109,7 +111,8 @@ export function stepRace(r:Race,input:Controls,dt:number){
   }
   const ahead=r.traffic.filter(other=>other!==car&&Math.abs(other.offset-car.offset)<CAR_WIDTH&&other.distance>car.distance&&other.distance-car.distance<lookAhead).sort((a,b)=>a.distance-b.distance)[0];
   const aheadPace=ahead?.boost&&ahead.boost.boostPhase!=='idle'?ahead.boost.speed:ahead?.speed;
-  let pace=ahead?Math.min(desired,Math.max(0,aheadPace!-3)):desired;
+  const corner=cornerSpeed(car.distance,r.courseSeed);
+  let pace=Math.min(corner>=MAX_SPEED-1e-8?desired:corner,ahead?Math.min(desired,Math.max(0,aheadPace!-3)):desired);
   if(Math.abs(oldOffset-car.offset)<CAR_WIDTH&&oldDistance>car.distance&&oldDistance-car.distance<lookAhead)pace=Math.min(pace,Math.max(0,r.speed*Math.cos(r.heading)));
   // A blocked AI must still brake; a boost never overrides its obstacle avoidance.
   if(boost&&pace<desired-1e-8){cancelBoost(boost);boost.speed=Math.min(pace,car.speed);}
@@ -122,10 +125,10 @@ export function stepRace(r:Race,input:Controls,dt:number){
  for(const {state,contact} of contacts){
   const {car}=state;const hit=contact!;touched.add(car.id);
   if(hit.axis==='z'&&hit.side<0){
-   const worldX=roadAt(r.distance).x+r.offset;
+   const worldX=roadAt(r.distance,r.courseSeed).x+r.offset;
    r.distance=Math.max(oldDistance,Math.min(r.distance,car.distance-CAR_GAP-.002));
    car.distance=Math.max(car.distance,r.distance+CAR_GAP+.002);
-   r.offset=worldX-roadAt(r.distance).x;
+   r.offset=worldX-roadAt(r.distance,r.courseSeed).x;
    const pace=state.pace/Math.max(.7,Math.cos(r.heading));
    if(!car.contact){r.speed=Math.min(r.speed*.55,pace);impact(r,'hit',1);}
    else {r.speed=Math.min(r.speed,pace);r.feedback='hit';}
@@ -135,7 +138,7 @@ export function stepRace(r:Race,input:Controls,dt:number){
   }else{
    r.offset=car.offset+hit.side*(CAR_WIDTH+.002);
    if(!car.contact){r.speed*=.7;impact(r,'hit',.7);}else r.speed=Math.max(0,r.speed-6*dt);
-   if((r.heading-roadHeading(r.distance))*hit.side<0)r.heading=roadHeading(r.distance);
+   if((r.heading-roadHeading(r.distance,r.courseSeed))*hit.side<0)r.heading=roadHeading(r.distance,r.courseSeed);
   }
  }
  // Keep the complete body inside the rails after every collision correction too.
@@ -160,7 +163,7 @@ export function stepRace(r:Race,input:Controls,dt:number){
   for(const pad of boostPadsBetween(r.courseSeed,oldDistance,r.distance)){
    if(pad.id<=r.boostLast||!crossesBoost(pad,oldDistance,oldOffset,r.distance,r.offset))continue;
    r.boostLast=pad.id;
-   if(!input.brake&&!r.rail&&!touched.size){activateBoost(r,r.speed);r.boostCount++;}
+   if(!braking&&!r.rail&&!touched.size){activateBoost(r,r.speed);r.boostCount++;}
   }
  }
  for(const state of states){

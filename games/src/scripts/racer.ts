@@ -1,3 +1,5 @@
+import {createGamepadReader,mergeDriving} from '../lib/race-gamepad';
+import {biomeAt} from '../lib/race-course';
 import {createBoostStrips} from '../lib/boost-strips';
 import {createRaceRadar} from '../lib/race-radar';
 import {createCheckpointRun,stepCheckpointRun,remainingDistance} from '../lib/checkpoint-run';
@@ -14,6 +16,7 @@ import {OutputPass} from 'three/addons/postprocessing/OutputPass.js';
 import {roadAt,emptyControls,FIXED_STEP,MAX_SPEED,type Controls} from '../lib/race-engine';
 import {copy} from '../lib/copy';
 
+type DriveKey='gas'|'brake'|'left'|'right';
 type Labels=ReturnType<typeof copy>;
 const shell=document.querySelector<HTMLElement>('#race-shell')!;
 const stage=document.querySelector<HTMLElement>('#race-stage')!;
@@ -27,6 +30,7 @@ const pause=document.querySelector<HTMLButtonElement>('#race-pause')!;
 const restart=document.querySelector<HTMLButtonElement>('#race-restart')!;
 const fullscreen=document.querySelector<HTMLButtonElement>('#race-fullscreen')!;
 const speed=document.querySelector<HTMLElement>('#race-speed')!;
+const region=document.querySelector<HTMLElement>('#race-region')!;
 const distance=document.querySelector<HTMLElement>('#race-distance')!;
 const overtakes=document.querySelector<HTMLElement>('#race-overtakes')!;
 const status=document.querySelector<HTMLElement>('#race-status')!;
@@ -37,19 +41,30 @@ const remaining=document.querySelector<HTMLElement>('#race-remaining')!;
 const section=document.querySelector<HTMLElement>('#race-section')!;
 const radar=createRaceRadar(document.querySelector<HTMLCanvasElement>('#race-radar')!);
 const countdown=document.querySelector<HTMLElement>('#race-countdown')!;
+const numberFormat=new Intl.NumberFormat(document.documentElement.lang);
+const points=document.querySelector<HTMLElement>('#race-points')!;
+const combo=document.querySelector<HTMLElement>('#race-combo')!;
+const runNote=document.querySelector<HTMLElement>('#race-run-note')!;
+const padHint=document.querySelector<HTMLElement>('#race-pad-hint')!;
+const gamepads=createGamepadReader();let padInput=emptyControls(),padConnected=false;
 const results=document.querySelector<HTMLElement>('#race-results')!;
 let announcedCheckpoint=0,lastCount='',warned=false;
 let resetFrameClock:()=>void=()=>{};
-const audio=new RaceAudio();
+const audio=new RaceAudio({sound:true,music:true});
 function buttonLabel(button:HTMLButtonElement,label:string){button.querySelector<HTMLElement>('[data-label]')!.textContent=label;}
+function syncAudioButtons(){
+ const selected=audio.channels;
+ sound.setAttribute('aria-pressed',String(selected.sound));buttonLabel(sound,selected.sound?t.soundOn:t.soundOff);
+ music.setAttribute('aria-pressed',String(selected.music));buttonLabel(music,selected.music?t.musicOn:t.musicOff);
+}
+audio.onUnavailable=()=>{syncAudioButtons();status.textContent=t.soundUnavailable;};
 for(const [button,channel] of [[sound,'sound'],[music,'music']] as const){
  button.addEventListener('click',async()=>{
   const requested=!audio.channels[channel],restoreFocus=document.activeElement===button;
   sound.disabled=true;music.disabled=true;
   if(channel==='sound')await audio.setEnabled(requested);else await audio.setMusicEnabled(requested);
   const selected=audio.channels;
-  sound.setAttribute('aria-pressed',String(selected.sound));buttonLabel(sound,selected.sound?t.soundOn:t.soundOff);
-  music.setAttribute('aria-pressed',String(selected.music));buttonLabel(music,selected.music?t.musicOn:t.musicOff);
+  syncAudioButtons();
   if(requested&&!selected[channel])status.textContent=t.soundUnavailable;
   sound.disabled=false;music.disabled=false;
   if(restoreFocus&&(document.activeElement===document.body||document.activeElement===button))(running?stage:button).focus({preventScroll:true});
@@ -59,28 +74,29 @@ const freshRun=()=>createCheckpointRun(crypto.getRandomValues(new Uint32Array(1)
 let run=freshRun(),race=run.race;
 let running=false,started=false,failed=false;
 const keyboard=emptyControls();
-const pointers=new Map<number,keyof Controls>();
+const pointers=new Map<number,DriveKey>();
 function clearInput(){Object.assign(keyboard,emptyControls());pointers.clear();syncTouches();}
-function syncTouches(){document.querySelectorAll<HTMLButtonElement>('[data-drive]').forEach(button=>button.setAttribute('aria-pressed',String([...pointers.values()].includes(button.dataset.drive as keyof Controls))));}
-const controls=():Controls=>{const result={...keyboard};for(const key of pointers.values())result[key]=true;return result;};
+function syncTouches(){document.querySelectorAll<HTMLButtonElement>('[data-drive]').forEach(button=>button.setAttribute('aria-pressed',String([...pointers.values()].includes(button.dataset.drive as DriveKey))));}
+const controls=():Controls=>{const result={...keyboard};for(const key of pointers.values())result[key]=true;return mergeDriving(result,padInput);};
 function showOverlay(){
- const finished=run.phase==='finished';overlay.hidden=false;results.hidden=!finished;
+ const finished=run.phase==='finished';overlay.hidden=false;results.hidden=!finished;runNote.hidden=!finished;
  buttonLabel(start,finished?t.restart:started?t.resume:t.start);title.textContent=finished?t.timeUp:started?t.paused:t.ready;
  body.textContent=finished?t.finishedBody:started?t.pausedBody:t.readyBody;
- if(finished){document.querySelector('#race-result-distance')!.textContent=(race.distance/1000).toFixed(2)+' km';document.querySelector('#race-result-checkpoints')!.textContent=String(run.completed);document.querySelector('#race-result-overtakes')!.textContent=String(race.overtakes);}
+ if(finished){document.querySelector('#race-result-distance')!.textContent=(race.distance/1000).toFixed(2)+' km';document.querySelector('#race-result-checkpoints')!.textContent=String(run.completed);document.querySelector('#race-result-overtakes')!.textContent=String(race.overtakes);document.querySelector('#race-result-points')!.textContent=numberFormat.format(run.score.points);document.querySelector('#race-result-near')!.textContent=String(run.score.nearMisses);document.querySelector('#race-result-combo')!.textContent='×'+run.score.bestCombo;document.querySelector('#race-result-top')!.textContent=String(Math.round(run.score.maxSpeed));}
 }
 let renderFrame:()=>void=()=>{};
 function setRunning(next:boolean,focusButton=false){
  if(failed||(next&&run.phase==='finished'))return;
- running=next;audio.setPlaying(next);clearInput();resetFrameClock();
+ running=next;clearInput();resetFrameClock();
  shell.dataset.state=next?(run.phase==='countdown'?'countdown':'running'):started?'paused':'ready';
  if(next){started=true;overlay.hidden=true;stage.focus({preventScroll:true});status.textContent=t.start;}
  else {showOverlay();if(focusButton)start.focus({preventScroll:true});status.textContent=t.paused;}
- renderFrame();
+ audio.setPlaying(next);renderFrame();
 }
 function resetRun(){run=freshRun();race=run.race;announcedCheckpoint=0;lastCount='';warned=false;started=false;pause.disabled=false;setRunning(true);}
 function finishRun(){running=false;audio.setPlaying(false);clearInput();shell.dataset.state='finished';pause.disabled=true;countdown.hidden=true;showOverlay();status.textContent=t.timeUp;start.focus({preventScroll:true});}
 function updateGameplayHud(){
+ points.textContent=numberFormat.format(run.score.points);combo.textContent='×'+run.score.multiplier;combo.dataset.active=String(run.score.multiplier>1);
  const seconds=Math.ceil(Math.max(0,run.timeLeft));timer.textContent=String(seconds)+' s';
  remaining.textContent=String(Math.ceil(remainingDistance(run)))+' m';section.textContent=String(run.section).padStart(2,'0');
  const label=run.phase==='countdown'?String(Math.ceil(run.countdown)):run.phase==='racing'&&run.goRemaining>0?t.go:'';
@@ -98,7 +114,7 @@ pause.addEventListener('click',()=>setRunning(!running,true));
 restart.addEventListener('click',resetRun);
 fullscreen.addEventListener('click',async()=>{try{if(document.fullscreenElement===shell)await document.exitFullscreen();else if(shell.requestFullscreen)await shell.requestFullscreen();else status.textContent=t.fullscreenError;}catch{status.textContent=t.fullscreenError;}});
 document.addEventListener('fullscreenchange',()=>{const active=document.fullscreenElement===shell;buttonLabel(fullscreen,active?t.exitFullscreen:t.fullscreen);fullscreen.setAttribute('aria-pressed',String(active));});
-const keyMap:Record<string,keyof Controls>={ArrowUp:'gas',KeyW:'gas',ArrowDown:'brake',KeyS:'brake',ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right'};
+const keyMap:Record<string,DriveKey>={ArrowUp:'gas',KeyW:'gas',ArrowDown:'brake',KeyS:'brake',ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right'};
 document.addEventListener('keydown',event=>{
  const target=event.target as HTMLElement;
  if(target.matches('input,textarea,select')||target.isContentEditable)return;
@@ -114,15 +130,23 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden&&running)se
 shell.addEventListener('focusout',event=>{if(running&&event.relatedTarget instanceof Node&&!shell.contains(event.relatedTarget))setRunning(false);});
 document.querySelectorAll<HTMLButtonElement>('[data-drive]').forEach(button=>{
  button.setAttribute('aria-pressed','false');
- button.addEventListener('pointerdown',event=>{if(!running)return;event.preventDefault();button.setPointerCapture(event.pointerId);pointers.set(event.pointerId,button.dataset.drive as keyof Controls);syncTouches();});
+ button.addEventListener('pointerdown',event=>{if(!running)return;event.preventDefault();button.setPointerCapture(event.pointerId);pointers.set(event.pointerId,button.dataset.drive as DriveKey);syncTouches();});
  const release=(event:PointerEvent)=>{pointers.delete(event.pointerId);syncTouches();};
  button.addEventListener('pointerup',release);button.addEventListener('pointercancel',release);button.addEventListener('lostpointercapture',release);
  button.addEventListener('contextmenu',event=>event.preventDefault());
 });
+function pollGamepad(){
+ let pads:ReturnType<typeof navigator.getGamepads>=[];try{pads=navigator.getGamepads?.()??[];}catch{}
+ const state=gamepads.poll(Array.from(pads));padInput=state.input;
+ if(state.connected!==padConnected){padConnected=state.connected;padHint.textContent=padConnected?t.gamepadDetected:t.gamepadNone;}
+ if(state.disconnected&&running){setRunning(false,true);body.textContent=t.gamepadLost;status.textContent=t.gamepadLost;}
+ if(!started||failed||document.hidden||run.phase==='finished'||!shell.contains(document.activeElement))return;
+ if(state.pause)setRunning(!running,true);else if(state.resume&&!running)setRunning(true);
+}
 canvas.addEventListener('webglcontextlost',event=>{event.preventDefault();fatal(t.lost);});
 
 try{init();}catch(error){console.error('JackTools Neon Racer renderer:',error);fatal(t.error);}
-function renderRoadAt(s:number){const p=roadAt(s);return {x:-p.x,y:p.y};}
+function renderRoadAt(s:number){const p=roadAt(s,race.courseSeed);return {x:-p.x,y:p.y};}
 function init(){
  const renderer=new THREE.WebGLRenderer({canvas,antialias:false,powerPreference:'high-performance'});
  renderer.setPixelRatio(Math.min(window.devicePixelRatio,1.5));
@@ -145,7 +169,7 @@ function init(){
  const aim=new THREE.Vector3();const reducedMotion=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
  let hudTime=0;let portraitOffset=0;
  function draw(){
-  road.update(race.distance);environment.update(race.distance);gates.update(run);boosts.update(race);audio.update(race,controls());updateGameplayHud();radar.update(run);
+  road.update(race.distance,race.courseSeed);environment.update(race.distance,race.courseSeed,reducedMotion?0:race.elapsed);gates.update(run);boosts.update(race);audio.update(race,controls());updateGameplayHud();radar.update(run);
   const here=renderRoadAt(race.distance),ahead=renderRoadAt(race.distance+45);
   camera.position.set(here.x-race.offset,here.y+1.45,0);aim.set(camera.position.x-Math.tan(race.heading)*45,ahead.y-14,45);camera.lookAt(aim);
   if(!reducedMotion&&running)camera.rotateZ(-race.steering*.008*race.speed/MAX_SPEED);
@@ -156,6 +180,7 @@ function init(){
   driver.update(race.speed,race.distance,race.steering,motion);
   race.traffic.forEach((car,i)=>{const p=renderRoadAt(car.distance),p2=renderRoadAt(car.distance+2),m=traffic[i];const z=car.distance-race.distance;m.visible=z> -12&&z<1100;m.position.set(p.x-car.offset,p.y,z);m.rotation.set(-Math.atan2(p2.y-p.y,2),Math.atan2(p2.x-p.x,2),0);});
   composer.render();
+  region.textContent=t.regionNames[biomeAt(race.distance,race.courseSeed)];
   speed.textContent=String(Math.round(race.speed*3.6));distance.textContent=(race.distance/1000).toFixed(2)+' km';overtakes.textContent=String(race.overtakes);
   // Debuggable state on the element also makes browser integration tests independent of rendering pixels.
   hudTime+=FIXED_STEP;if(hudTime>.1){shell.dataset.distance=String(race.distance);shell.dataset.offset=String(race.offset);hudTime=0;}
@@ -170,6 +195,7 @@ function init(){
  start.disabled=false;pause.disabled=false;restart.disabled=false;shell.dataset.state='ready';showOverlay();
  let previous=0,accumulator=0;resetFrameClock=()=>{previous=0;accumulator=0;};
  renderer.setAnimationLoop((now:number)=>{
+  pollGamepad();
   const dt=previous?Math.min((now-previous)/1000,.25):0;previous=now;
   if(!running||failed){accumulator=0;return;}
   accumulator+=dt;const input=controls();while(accumulator>=FIXED_STEP&&running){stepCheckpointRun(run,input,FIXED_STEP);accumulator-=FIXED_STEP;if(run.phase==='finished')finishRun();}

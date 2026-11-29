@@ -1,10 +1,11 @@
+import {biomeBlend,biomeAt,BIOME_STYLE} from './race-course.ts';
 import * as THREE from 'three';
 import {roadAt} from './race-engine.ts';
 const hash=(n:number)=>{const x=Math.sin(n*127.1+311.7)*43758.5453;return x-Math.floor(x);};
 const COLUMNS=[10.8,16,24,34,48,66,90,120,160,210,270,340,430,540];
 const ROWS=72,STEP=20;
 /** Continuous terrain outside the barriers; gentle near hills and a broader far ridge. */
-export function terrainHeight(s:number,lateral:number,side:number){
+export function terrainHeight(s:number,lateral:number,side:number,seed=8417){
  const q=Math.abs(lateral),rise=1-Math.exp(-Math.max(0,q-10.8)/32);
  const hills=(2+5*(.5+.5*Math.sin(s/95+side*1.4)) +1.4*Math.sin(s/43+q/52))*Math.exp(-(((q-62-18*Math.sin(s/140+side))/75)**2));
  const ridge=(14+20*(.5+.5*Math.sin(s/147+side*2.1))+8*Math.abs(Math.sin(s/73+side)))*Math.exp(-(((q-235-60*Math.sin(s/210+side))/110)**2));
@@ -15,7 +16,20 @@ export function terrainHeight(s:number,lateral:number,side:number){
   const across=300+hash(seed+400)*150,height=46+hash(seed+500)*70;
   peaks+=height*Math.exp(-(((s-centre)/72)**2+((q-across)/95)**2));
  }
- return -1.8+rise*(Math.max(1,hills)+ridge*.55+peaks);
+ const original=Math.max(1,hills)+ridge*.55+peaks;
+ let height=0;
+ for(const part of biomeBlend(s,seed)){
+  let h=original;
+  if(part.biome==='city'||part.biome==='harbor')h=1.5+Math.sin(s/180)*.6;
+  if(part.biome==='harbor'&&side<0)h+=(-10-h)*THREE.MathUtils.smoothstep(q,75,100);
+  if(part.biome==='mountains')h=original*1.8+12+18*Math.abs(Math.sin(s/150+side));
+  if(part.biome==='tunnel')h=(original+42)*THREE.MathUtils.smoothstep(q,14,45);
+  if(part.biome==='coast')h=side<0?-9:original*1.4+12;
+  if(part.biome==='desert')h=5+12*Math.sin(s/160+q/95)**2+22*Math.exp(-(((q-250)/110)**2));
+  if(part.biome==='forest')h=original*.45+3;
+  height+=part.weight*h;
+ }
+ return -1.8+rise*height;
 }
 const fogVertex=`#include <fog_pars_vertex>`;
 const fogFragment=`#include <fog_pars_fragment>`;
@@ -83,17 +97,26 @@ export function createLandscape(scene:THREE.Scene){
  const aerials=new THREE.InstancedMesh(new THREE.BoxGeometry(1,1,1),new THREE.MeshBasicMaterial({color:'#ffffff'}),cityCount);aerials.name='skyline-aerials';aerials.instanceMatrix.setUsage(THREE.DynamicDrawUsage);aerials.frustumCulled=false;group.add(aerials);
  const cyan=new THREE.Color('#00cce9'),pink=new THREE.Color('#e61bb4'),purple=new THREE.Color('#7451eb');
  const dummy=new THREE.Object3D(),color=new THREE.Color();
- let lastTerrain=NaN,lastCity=NaN,lastCityOrigin=NaN;
- function update(distance:number){
+ let lastTerrain=NaN,lastCity=NaN,lastCityOrigin=NaN,lastSeed=NaN;
+ function update(distance:number,seed=8417){
+  if(seed!==lastSeed){lastTerrain=lastCity=lastCityOrigin=NaN;lastSeed=seed;}
   const base=Math.floor(distance/STEP)*STEP;
   group.position.z=base-distance;
   if(base!==lastTerrain){
    for(const {side,geometry} of terrain){
     const positions=geometry.attributes.position.array as Float32Array,neon=geometry.attributes.neon.array as Float32Array;let index=0;
+    const vertices=new Map<string,{position:number[];color:number[]}>();
     function vertex(s:number,q:number){
-     const p=roadAt(s);positions.set([-p.x+side*q,p.y+terrainHeight(s,q,side),s-base],index);
+     const key=s+':'+q,cached=vertices.get(key);
+     if(cached){positions.set(cached.position,index);neon.set(cached.color,index);index+=3;return;}
+     const p=roadAt(s,seed);positions.set([-p.x+side*q,p.y+terrainHeight(s,q,side,seed),s-base],index);
      const far=THREE.MathUtils.smoothstep(q,90,190);
-     color.copy(pink).lerp(cyan,far).multiplyScalar(.8+.2*Math.sin(s/130+q/80)**2);color.toArray(neon,index);index+=3;
+     color.setRGB(0,0,0);
+     for(const part of biomeBlend(s,seed)){
+      const style=BIOME_STYLE[part.biome],tone=new THREE.Color(style.near).lerp(new THREE.Color(style.far),far);
+      color.add(tone.multiplyScalar(part.weight));
+     }
+     color.multiplyScalar(.8+.2*Math.sin(s/130+q/80)**2);color.toArray(neon,index);vertices.set(key,{position:Array.from(positions.slice(index,index+3)),color:color.toArray()});index+=3;
     }
     for(let row=0;row<ROWS;row++)for(let column=0;column<COLUMNS.length-1;column++){
      const s=base-80+row*STEP,a=COLUMNS[column],b=COLUMNS[column+1];
@@ -108,15 +131,20 @@ export function createLandscape(scene:THREE.Scene){
   const cityBase=Math.floor(distance/84)*84;
   if(cityBase!==lastCity||base!==lastCityOrigin){
    for(let i=0;i<cityCount;i++){
-    const row=Math.floor(i/4),col=i%4,s=cityBase+570+row*42,seed=Math.floor(s/42)*7+col*73;
-    const side=col===3?1:-1,q=150+hash(seed+10)*245,p=roadAt(s);
-    const h=24+hash(seed+20)**1.6*104,w=5+hash(seed+30)*9;
-    const ground=p.y+Math.max(3,terrainHeight(s,q,side)*.15)-.2,x=-p.x+side*q,z=s-base;
-    dummy.position.set(x,ground+h/2,z);dummy.rotation.set(0,0,0);dummy.scale.set(w,h,w);dummy.updateMatrix();city.setMatrixAt(i,dummy.matrix);
-    sizes.set([w,h],i*2);seeds[i]=hash(seed+40)*70;
-    color.copy(seed%3===0?pink:seed%3===1?cyan:purple);color.toArray(tints,i*3);
-    const aerialHeight=2+hash(seed+50)*8;
-    dummy.position.set(x,ground+h+aerialHeight/2,z);dummy.scale.set(.12,aerialHeight, .12);dummy.updateMatrix();aerials.setMatrixAt(i,dummy.matrix);aerials.setColorAt(i,color.clone().multiplyScalar(1.4));
+    const row=Math.floor(i/4),col=i%4,s=cityBase-84+row*84,lot=Math.floor(s/84)*7+col*73;
+    const biome=biomeAt(s,seed),side=col%2===0?-1:1;
+    const urban=biome==='city',port=biome==='harbor';
+    const q=urban?24+Math.floor(col/2)*25+hash(lot+10)*12:port?48+Math.floor(col/2)*45:150+hash(lot+10)*245;
+    const p=roadAt(s,seed);
+    const h=urban?28+hash(lot+20)*85:port?6+hash(lot+20)*7:24+hash(lot+20)**1.6*104;
+    const w=urban?9+hash(lot+30)*9:port?15+hash(lot+30)*12:5+hash(lot+30)*9;
+    const ground=p.y+(urban||port?-1.2:Math.max(3,terrainHeight(s,q,side,seed)*.15)-.2),x=-p.x+side*q,z=s-base;
+    const skyline=urban||port?1:biome==='neon'?.8:0;dummy.position.set(x,ground+h*skyline/2,z);dummy.rotation.set(0,0,0);
+    dummy.scale.set(w*skyline,h*skyline,w*skyline);dummy.updateMatrix();city.setMatrixAt(i,dummy.matrix);
+    sizes.set([w,h],i*2);seeds[i]=hash(lot+40)*70;
+    color.copy(lot%3===0?pink:lot%3===1?cyan:purple);color.toArray(tints,i*3);
+    const aerialHeight=2+hash(lot+50)*8;
+    dummy.position.set(x,ground+(h+aerialHeight/2)*skyline,z);dummy.scale.set(.12*skyline,aerialHeight*skyline,.12*skyline);dummy.updateMatrix();aerials.setMatrixAt(i,dummy.matrix);aerials.setColorAt(i,color.clone().multiplyScalar(1.4));
    }
    city.instanceMatrix.needsUpdate=true;aerials.instanceMatrix.needsUpdate=true;if(aerials.instanceColor)aerials.instanceColor.needsUpdate=true;
    for(const name of ['facadeSize','facadeTint','facadeSeed'])cityGeometry.attributes[name].needsUpdate=true;

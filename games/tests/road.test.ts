@@ -17,7 +17,7 @@ test('road layers stay aligned with the road and fixed in size over an endless d
   const base=Math.floor(distance/8)*8-16,p=roadAt(base),v=kerb.geometry.attributes.position;
   assert.ok(Math.abs(v.getX(0)-(-p.x-9.02))<.0001);
   assert.ok(Math.abs(v.getY(0)-(p.y+.045))<.0001);
-  assert.ok(Math.abs(v.getZ(0)-(base-distance))<.0001);
+  assert.ok(Math.abs((v.getZ(0)+road.group.position.z)-(base-distance))<.0001);
   assert.ok(Math.abs(face.geometry.attributes.position.getX(0)-(-p.x-10.12))<.0001);
   for(const child of road.group.children){const m=child as THREE.Mesh;assert.ok(Array.from(m.geometry.attributes.position.array).every(Number.isFinite));}
  }

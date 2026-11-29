@@ -18,8 +18,10 @@ const schema={'@context':'https://schema.org','@type':'VideoGame',name:'JackTool
    <canvas id="race-canvas" aria-label={t.gameDescription}></canvas>
    <div class="race-hud checkpoint-hud">
     <div class="race-instruments">
+     <p class="race-region" id="race-region">{t.regionNames.neon}</p>
      <div aria-label={t.nextCheckpoint}><b id="race-remaining">1500 m</b></div>
      <div class="race-timer" role="timer" aria-live="off" aria-label={t.timeLeft}><b id="race-time">45 s</b></div>
+     <div class="race-score-line"><span>{t.points}</span><div><b id="race-points">0</b><small id="race-combo" aria-label="Combo">×1</small></div></div>
      <div class="race-total"><span>{t.totalDistance}</span><b id="race-distance">0.00 km</b></div>
     </div>
     <figure class="race-radar" aria-label={t.trackPreview}>
@@ -36,14 +38,16 @@ const schema={'@context':'https://schema.org','@type':'VideoGame',name:'JackTool
      <p class="race-menu-brand"><RacerBrand/><span class="race-menu-stripes" aria-hidden="true">///</span></p>
      <h2 id="race-overlay-title">{t.ready}</h2>
      <p id="race-overlay-body">{t.loading}</p>
-     <dl id="race-results" class="race-results" hidden><div><dt>{t.distance}</dt><dd id="race-result-distance"></dd></div><div><dt>{t.completed}</dt><dd id="race-result-checkpoints"></dd></div><div><dt>{t.overtakes}</dt><dd id="race-result-overtakes"></dd></div></dl>
+     <dl id="race-results" class="race-results" hidden><div><dt>{t.distance}</dt><dd id="race-result-distance"></dd></div><div><dt>{t.completed}</dt><dd id="race-result-checkpoints"></dd></div><div><dt>{t.overtakes}</dt><dd id="race-result-overtakes"></dd></div><div><dt>{t.points}</dt><dd id="race-result-points"></dd></div><div><dt>{t.nearMisses}</dt><dd id="race-result-near"></dd></div><div><dt>{t.bestCombo}</dt><dd id="race-result-combo"></dd></div></dl>
+     <p id="race-run-note" hidden><span>{t.topSpeed}: <b id="race-result-top"></b> km/h</span><br/>{t.noRecords}</p>
      <button type="button" class="race-menu-button race-menu-play" id="race-start" disabled><RaceIcon name="play"/><span data-label>{t.start}</span><span aria-hidden="true">→</span></button>
      <div class="race-menu-grid">
       <button type="button" class="race-menu-button" id="race-restart" disabled><RaceIcon name="restart"/><span data-label>{t.restart}</span></button>
       <button type="button" class="race-menu-button" id="race-fullscreen" aria-pressed="false"><RaceIcon name="fullscreen"/><span data-label>{t.fullscreen}</span></button>
-      <button type="button" class="race-menu-button race-menu-toggle" id="race-sound" aria-pressed="false"><RaceIcon name="sound"/><span data-label>{t.soundOff}</span><i aria-hidden="true"></i></button>
-      <button type="button" class="race-menu-button race-menu-toggle" id="race-music" aria-pressed="false"><RaceIcon name="music"/><span data-label>{t.musicOff}</span><i aria-hidden="true"></i></button>
+      <button type="button" class="race-menu-button race-menu-toggle" id="race-sound" aria-pressed="true"><RaceIcon name="sound"/><span data-label>{t.soundOn}</span><i aria-hidden="true"></i></button>
+      <button type="button" class="race-menu-button race-menu-toggle" id="race-music" aria-pressed="true"><RaceIcon name="music"/><span data-label>{t.musicOn}</span><i aria-hidden="true"></i></button>
      </div>
+     <p class="race-pad-hint" id="race-pad-hint">{t.gamepadNone}</p>
      <p class="race-key-hint">{t.help}</p>
     </div>
    </div>
@@ -52,6 +56,6 @@ const schema={'@context':'https://schema.org','@type':'VideoGame',name:'JackTool
   <p id="race-status" class="sr-only" role="status" aria-live="polite"></p>
  </section>
  <noscript><p class="notice">{t.nojs}</p></noscript>
- <section class="games-about race-guide"><article><h2>{t.how}</h2><p>{t.howBody}</p></article><article><h2>{t.limits}</h2><p>{t.limitsBody}</p></article></section>
+ <section class="games-about race-guide"><article><h2>{t.how}</h2><p>{t.howBody}</p></article><article><h2>{t.limits}</h2><p>{t.limitsBody}</p></article><article class="race-regions"><h2>{t.regionsTitle}</h2><p>{t.regionsBody}</p></article><article class="race-regions"><h2>{t.arcadeTitle}</h2><p>{t.arcadeHelp}</p><p>{t.gamepadHelp}</p></article></section>
  <script src="../../scripts/racer.ts"></script>
 </Layout>

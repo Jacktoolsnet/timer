@@ -17,7 +17,7 @@ test('countdown and clock pause, timeout shows results, restart resets the run',
  await page.locator('#race-start').click();
  await page.evaluate(()=>(window as unknown as {fastCheckpointClock:boolean}).fastCheckpointClock=true);
  await expect(shell).toHaveAttribute('data-state','finished',{timeout:90000});
- await expect(page.locator('#race-time')).toHaveText('0 s');await expect(page.locator('#race-results')).toBeVisible();await expect(page.locator('#race-result-checkpoints')).toHaveText('0');await expect(page.locator('#race-pause')).toBeDisabled();
+ await expect(page.locator('#race-time')).toHaveText('0 s');await expect(page.locator('#race-results')).toBeVisible();await expect(page.locator('#race-result-points')).toHaveText('0');await expect(page.locator('#race-result-near')).toHaveText('0');await expect(page.locator('#race-result-combo')).toHaveText('×1');await expect(page.locator('#race-run-note')).toBeVisible();await expect(page.locator('#race-result-checkpoints')).toHaveText('0');await expect(page.locator('#race-pause')).toBeDisabled();
  const finalDistance=await page.locator('#race-distance').textContent();await page.waitForTimeout(400);await expect(page.locator('#race-distance')).toHaveText(finalDistance!);
  await page.screenshot({path:testInfo.outputPath('checkpoint-results.png'),fullPage:true});
  await page.locator('#race-start').click();await page.evaluate(()=>(window as unknown as {fastCheckpointClock:boolean}).fastCheckpointClock=false);
