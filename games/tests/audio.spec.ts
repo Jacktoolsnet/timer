@@ -8,7 +8,7 @@ test('sound and music are independent opt-in channels and both pause with the ga
  });
  const errors:string[]=[];page.on('pageerror',e=>errors.push(e.message));
  const states=()=>page.evaluate(()=>(window as unknown as {__raceAudioContexts:AudioContext[]}).__raceAudioContexts.map(context=>context.state));
- await page.goto('/en/neon-apex/');await expect(page.locator('#race-shell')).toHaveAttribute('data-state','ready',{timeout:30000});
+ await page.goto('/en/neon-racer/');await expect(page.locator('#race-shell')).toHaveAttribute('data-state','ready',{timeout:30000});
  expect(await states()).toEqual([]);
  const music=page.locator('#race-music'),sound=page.locator('#race-sound');
  for(const button of [sound,music]){await expect(button).toBeEnabled();await expect(button).toHaveAttribute('aria-pressed','false');}
@@ -34,7 +34,7 @@ test('sound and music are independent opt-in channels and both pause with the ga
 test('unsupported audio fails gracefully without preventing driving',async({page})=>{
  await page.addInitScript(()=>Object.defineProperty(window,'AudioContext',{value:class{constructor(){throw new Error('No audio');}}}));
  const errors:string[]=[];page.on('pageerror',e=>errors.push(e.message));
- await page.goto('/de/neon-apex/');await expect(page.locator('#race-shell')).toHaveAttribute('data-state','ready',{timeout:30000});
+ await page.goto('/de/neon-racer/');await expect(page.locator('#race-shell')).toHaveAttribute('data-state','ready',{timeout:30000});
  await page.locator('#race-sound').click();await expect(page.locator('#race-status')).toContainText('Audio ist');
  await expect(page.locator('#race-sound')).toHaveAttribute('aria-pressed','false');
  await page.locator('#race-music').click();await expect(page.locator('#race-music')).toHaveAttribute('aria-pressed','false');await expect(page.locator('#race-music')).toBeEnabled();
@@ -57,7 +57,7 @@ test('music produces audio, can be muted separately, and the electric motor stay
   const samples=new Float32Array(meter.fftSize);meter.getFloatTimeDomainData(samples);
   return Math.sqrt(samples.reduce((sum,x)=>sum+x*x,0)/samples.length);
  });
- await page.goto('/en/neon-apex/');await expect(page.locator('#race-shell')).toHaveAttribute('data-state','ready',{timeout:30000});
+ await page.goto('/en/neon-racer/');await expect(page.locator('#race-shell')).toHaveAttribute('data-state','ready',{timeout:30000});
  await page.locator('#race-music').click();await page.locator('#race-start').click();
  await expect(page.locator('#race-shell')).toHaveAttribute('data-state','running',{timeout:30000});
  await expect(page.locator('#race-sound')).toHaveAttribute('aria-pressed','false');

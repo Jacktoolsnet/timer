@@ -1,7 +1,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {MAX_SPEED} from '../src/lib/race-engine.ts';
-import {electricMotor,MOTOR_PARTIALS,CHECKPOINT_CHIME} from '../src/lib/race-audio.ts';
+import {electricMotor,MOTOR_PARTIALS,CHECKPOINT_CHIME,BOOST_WHOOSH} from '../src/lib/race-audio.ts';
 import {musicStep,MUSIC_BPM,SIXTEENTH} from '../src/lib/arcade-music.ts';
 
 test('synthetic propulsion stays warm and low across the full 350 km/h range',()=>{
@@ -41,4 +41,11 @@ test('checkpoint reward rises into a short resolving chord with a bounded soft e
  assert.ok(CHECKPOINT_CHIME.filter(note=>note.at===.32).length>=4);
  for(const note of CHECKPOINT_CHIME){assert.ok(note.level>0&&note.level<=.24);assert.ok(note.duration>=.25);assert.ok(note.at+note.duration<=1.2);}
  assert.ok(CHECKPOINT_CHIME.some(note=>note.midi<=60));
+});
+
+test('boost whoosh is a short, soft broadband sweep rather than a sustained whistle',()=>{
+ assert.ok(BOOST_WHOOSH.duration>=.6&&BOOST_WHOOSH.duration<=1);
+ assert.ok(BOOST_WHOOSH.attack>.02);
+ assert.ok(BOOST_WHOOSH.peak<.6);
+ assert.ok(BOOST_WHOOSH.low<BOOST_WHOOSH.high&&BOOST_WHOOSH.high<=2800);
 });

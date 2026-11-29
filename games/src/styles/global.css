@@ -694,3 +694,58 @@ body { isolation:isolate; }
  .race-overlay-card #race-overlay-body{margin-bottom:10px}
  .race-overlay-card .race-key-hint{display:none}
 }
+
+/* One shared game wordmark on the catalogue, game page and in-game console. */
+.racer-brand{display:inline-block;color:#dffaff;font-family:ui-monospace,monospace;line-height:1.05}
+.racer-brand-maker{display:block;margin-bottom:6px;font-size:11px;font-weight:600;font-style:normal;letter-spacing:3px;color:#829cac}
+.racer-brand-name{display:block;font-weight:800;font-style:italic;letter-spacing:-1px;text-transform:uppercase;white-space:nowrap}
+.racer-brand-name em{color:#4ee8f5;font-style:inherit}
+.game-tile h3>.racer-brand{color:var(--text)}
+.game-tile .racer-brand-maker{color:var(--muted)}
+.game-tile .racer-brand-name{font-size:clamp(24px,3vw,39px)}
+.game-tile .racer-brand-name em{color:var(--accent)}
+.race-title h1{margin:20px 0}
+.race-title .racer-brand-name{font-size:30px}
+.race-overlay-card .race-menu-brand .racer-brand{margin:0}
+.race-menu-brand>.racer-brand{margin-left:0;color:#dffaff}
+.race-menu-brand .racer-brand-maker{font-size:9px;letter-spacing:2.5px;margin-bottom:5px;color:#88a9bd}
+.race-menu-brand .racer-brand-name{font-size:23px;letter-spacing:0}
+.race-menu-brand .racer-brand-name em{color:#54efff}
+@media(max-width:850px){
+ .race-title .racer-brand-name{font-size:27px}
+ .race-menu-brand .racer-brand-name{font-size:21px}
+ .race-menu-brand .racer-brand-maker{font-size:8px}
+}
+
+.race-title .racer-brand{color:var(--text)}
+.race-title .racer-brand-maker{color:var(--muted)}
+.race-title .racer-brand-name em{color:var(--accent)}
+
+/* Original open-wheel neon car mark; the SVG stays crisp down to favicon size. */
+.racer-brand{display:inline-flex;align-items:center;gap:12px}
+.racer-brand .racer-brand-mark{display:block;flex:0 0 auto;width:74px;height:auto;min-height:0;object-fit:contain;filter:drop-shadow(0 0 5px #22cfe327)}
+.racer-brand-type{display:block}
+.race-title .racer-brand-mark{width:68px}
+.race-menu-brand .racer-brand{gap:10px}
+.race-menu-brand .racer-brand-mark{width:56px}
+@media(max-width:850px){
+ .racer-brand{gap:9px}
+ .racer-brand .racer-brand-mark{width:56px}
+ .race-title .racer-brand-mark{width:60px}
+ .race-menu-brand .racer-brand{gap:8px}
+ .race-menu-brand .racer-brand-mark{width:44px}
+}
+
+/* The embedded title must not inherit the dark cockpit's colours or sit on
+   moving scenery. Use opaque, high-contrast surfaces in both site themes. */
+.race-title{--race-title-bg:#f5f9fd;--race-title-ink:#142b43;--race-title-muted:#40536a;--race-title-accent:#086b7e;--race-title-line:#c1cfdb;margin:16px 0 18px;padding:18px 20px;border:1px solid var(--race-title-line);border-radius:12px;background:var(--race-title-bg);color:var(--race-title-ink);flex-wrap:wrap}
+[data-theme=dark] .race-title{--race-title-bg:#0c1829;--race-title-ink:#eff8ff;--race-title-muted:#b7cadf;--race-title-accent:#5ce6f3;--race-title-line:#34516b}
+.race-title h1{margin:0}
+.race-title .racer-brand{color:var(--race-title-ink)}
+.race-title .racer-brand-maker{color:var(--race-title-muted);font-size:12px;font-weight:700}
+.race-title .racer-brand-name em{color:var(--race-title-accent)}
+.race-title p{margin:0;color:var(--race-title-muted);font-size:12px;font-weight:600;line-height:1.5;letter-spacing:.06em}
+@media(max-width:850px){
+ .race-title{padding:15px;gap:12px}
+ .race-title p{display:block;font-size:10px}
+}

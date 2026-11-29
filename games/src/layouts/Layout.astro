@@ -42,7 +42,7 @@ const alternateLanguages = legal && route !== 'usage' ? (['en', 'de'] as const) 
     <meta name="color-scheme" content="light dark" />
     {noindex && <meta name="robots" content="noindex, follow" />}
     <title>{title} · Jacktools</title>
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=brand-green-1" />
+    <link rel="icon" type="image/svg+xml" href={route === 'neon-racer' ? '/images/neon-racer-mark.svg' : '/favicon.svg?v=brand-green-1'} />
     <link rel="canonical" href={canonical} />
     {alternateLanguages.map(l => <link rel="alternate" hreflang={l} href={new URL('/' + l + '/' + (route ? route + '/' : ''), Astro.site)} />)}
     <link rel="alternate" hreflang="x-default" href={new URL('/en/' + (route ? route + '/' : ''), Astro.site)} />
@@ -52,12 +52,12 @@ const alternateLanguages = legal && route !== 'usage' ? (['en', 'de'] as const) 
     <meta property="og:url" content={canonical} />
     <meta property="og:site_name" content="JackTools Games" />
     <meta property="og:locale" content={{de:'de_DE',en:'en_GB',es:'es_ES',fr:'fr_FR'}[lang]} />
-    <meta property="og:image" content={new URL('/images/neon-apex-concept.png', Astro.site)} />
-    <meta property="og:image:alt" content="Neon Apex — racing cockpit concept" />
+    <meta property="og:image" content={new URL('/images/neon-racer-concept.png', Astro.site)} />
+    <meta property="og:image:alt" content="JackTools Neon Racer — racing cockpit concept" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content={title} />
     <meta name="twitter:description" content={description} />
-    <meta name="twitter:image" content={new URL('/images/neon-apex-concept.png', Astro.site)} />
+    <meta name="twitter:image" content={new URL('/images/neon-racer-concept.png', Astro.site)} />
     <script is:inline>
       try {
       } catch {}

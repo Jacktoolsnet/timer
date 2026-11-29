@@ -2,10 +2,11 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {Scene,Mesh} from 'three';
 import {boostPadsBetween,crossesBoost,BOOST_LENGTH,BOOST_WIDTH} from '../src/lib/boost-layout.ts';
-import {createRace,stepRace,emptyControls,roadHeading,MAX_SPEED,BOOST_SPEED,BOOST_HOLD,FIXED_STEP,PLAYER_LIMIT,roadAt} from '../src/lib/race-engine.ts';
+import {createRace,stepRace,emptyControls,roadHeading,MAX_SPEED,BOOST_MULTIPLIER,BOOST_HOLD,FIXED_STEP,PLAYER_LIMIT,roadAt} from '../src/lib/race-engine.ts';
 import {createBoostStrips} from '../src/lib/boost-strips.ts';
 import {createCheckpointRun} from '../src/lib/checkpoint-run.ts';
 import {radarSnapshot} from '../src/lib/race-radar.ts';
+const BOOST_SPEED=MAX_SPEED*BOOST_MULTIPLIER;
 
 test('boost layout is seeded, spaced apart and confined to one lane',()=>{
  const a=boostPadsBetween(123,0,45000);
@@ -32,7 +33,7 @@ function trigger(){
 function follow(race:ReturnType<typeof createRace>,input=emptyControls()){
  race.heading=roadHeading(race.distance);race.offset=0;stepRace(race,input,FIXED_STEP);
 }
-test('correct lane triggers once, reaches 400, holds, and returns smoothly to normal cruise',()=>{
+test('correct lane triggers once, reaches 130%, holds, and returns smoothly to normal cruise',()=>{
  const {race,pad}=trigger();
  assert.equal(race.boostPhase,'accelerating');assert.equal(race.boostCount,1);
  race.boostLast=1e9; // Isolate this pad's complete lifecycle from subsequent pads.
@@ -42,23 +43,23 @@ test('correct lane triggers once, reaches 400, holds, and returns smoothly to no
  assert.ok(race.boostTime>0&&race.boostTime<BOOST_HOLD);
  for(let i=0;i<300;i++){
   const previous=race.speed;follow(race,{...emptyControls(),gas:true});
-  assert.ok(race.speed<=BOOST_SPEED);assert.ok(previous-race.speed<.2);
+  assert.ok(race.speed<=BOOST_SPEED);assert.ok(previous-race.speed<.3);
  }
  assert.equal(race.speed,MAX_SPEED);assert.equal(race.boostPhase,'idle');assert.equal(race.boostCount,1);
  const other=createRace();other.traffic=[];other.distance=pad.distance-.5;other.offset=pad.offset===0?6:0;other.speed=MAX_SPEED;other.heading=roadHeading(other.distance);
  stepRace(other,emptyControls(),FIXED_STEP);assert.equal(other.boostPhase,'idle');
 });
 test('braking cancels boost and a stopped car on a pad does not launch by itself',()=>{
- const {race}=trigger();race.boostLast=1e9;race.speed=BOOST_SPEED;race.boostPhase='holding';race.boostTime=BOOST_HOLD;
+ const {race}=trigger();race.boostLast=1e9;race.speed=BOOST_SPEED;race.boostPhase='holding';race.boostTime=BOOST_HOLD;race.boostBase=MAX_SPEED;race.boostTarget=BOOST_SPEED;
  follow(race,{...emptyControls(),brake:true});assert.notEqual(race.boostPhase,'holding');assert.ok(race.speed<BOOST_SPEED);
  for(let i=0;i<240;i++)follow(race,{...emptyControls(),brake:true});assert.equal(race.speed,0);assert.equal(race.boostPhase,'idle');
  const still=createRace(),pad=boostPadsBetween(still.courseSeed,0,600)[0];still.traffic=[];still.distance=pad.distance+2;still.offset=pad.offset;
  for(let i=0;i<30;i++)stepRace(still,emptyControls(),FIXED_STEP);
  assert.equal(still.speed,0);assert.equal(still.boostCount,0);
 });
-test('rail and opponent contact cancel boost without restoring 400 afterwards',()=>{
+test('rail and opponent contact cancel boost without restoring boosted speed afterwards',()=>{
  for(const kind of ['rail','car']){
-  const race=createRace();race.speed=BOOST_SPEED;race.boostPhase='holding';race.boostTime=BOOST_HOLD;
+  const race=createRace();race.speed=BOOST_SPEED;race.boostPhase='holding';race.boostTime=BOOST_HOLD;race.boostBase=MAX_SPEED;race.boostTarget=BOOST_SPEED;
   if(kind==='rail'){race.traffic=[];race.offset=PLAYER_LIMIT-.01;race.heading=roadHeading(0)+.3;}
   else {race.traffic=race.traffic.slice(0,1);race.traffic[0].distance=6;race.traffic[0].offset=race.traffic[0].target=0;}
   stepRace(race,emptyControls(),FIXED_STEP);assert.equal(race.boostPhase,'idle');assert.equal(race.boostTime,0);assert.ok(race.speed<MAX_SPEED);
@@ -88,4 +89,55 @@ test('a long pad activates only once and boosting does not mutate the layout see
  }
  assert.equal(race.boostCount,1);assert.equal(race.boostLast,pad.id);assert.equal(race.courseSeed,seed);
  assert.ok(race.distance<pad.distance+BOOST_LENGTH);
+});
+
+test('boost is 30 percent of entry speed, not a fixed 400 km/h target',()=>{
+ for(const kmh of [30,100,200,350]){
+  const race=createRace();race.traffic=[];
+  const pad=boostPadsBetween(race.courseSeed,0,600)[0];
+  race.distance=pad.distance-.001;race.offset=pad.offset;race.speed=kmh/3.6;race.heading=roadHeading(race.distance);
+  stepRace(race,emptyControls(),FIXED_STEP);
+  assert.ok(Math.abs(race.boostTarget-kmh/3.6*1.3)<1e-10);
+  const target=race.boostTarget;race.boostLast=1e9;
+  for(let i=0;i<100&&race.boostPhase==='accelerating';i++)follow(race);
+  assert.equal(race.speed,target);
+  for(let i=0;i<330;i++)follow(race);
+  assert.ok(Math.abs(race.speed-kmh/3.6)<1e-9);
+ }
+});
+test('AI uses the same pads and 30 percent envelope, once per crossing',()=>{
+ const race=createRace(),pad=boostPadsBetween(race.courseSeed,0,600)[0];
+ const car=race.traffic[0];race.traffic=[car];
+ car.distance=pad.distance-.001;car.offset=car.target=pad.offset;car.speed=30;car.driver=undefined;
+ stepRace(race,emptyControls(),FIXED_STEP);
+ assert.equal(car.boost?.boostTarget,39);assert.equal(car.boost?.boostBase,30);
+ assert.equal(car.boost?.last,pad.id);
+ for(let i=0;i<50;i++)stepRace(race,emptyControls(),FIXED_STEP);
+ assert.equal(car.boost?.boostTarget,39);assert.equal(car.boost?.boostPhase,'holding');
+ assert.equal(car.boost?.speed,39);
+ const before=car.distance;stepRace(race,emptyControls(),FIXED_STEP);
+ assert.ok(Math.abs(car.distance-before-39*FIXED_STEP)<1e-8);
+ for(let i=0;i<300;i++)stepRace(race,emptyControls(),FIXED_STEP);
+ assert.equal(car.boost?.boostPhase,'idle');assert.equal(car.speed,30);
+});
+test('AI in the other lane does not boost, recycled rivals do not sweep over distant pads',()=>{
+ const race=createRace(),pad=boostPadsBetween(race.courseSeed,0,600)[0],car=race.traffic[0];race.traffic=[car];
+ car.distance=pad.distance-.001;car.offset=car.target=pad.offset===0?6:0;
+ stepRace(race,emptyControls(),FIXED_STEP);assert.equal(car.boost,undefined);
+ car.distance=-100;stepRace(race,emptyControls(),FIXED_STEP);
+ assert.equal(car.boost,undefined);
+});
+
+test('boosted AI still brakes behind traffic and cancels its boost on player contact',()=>{
+ const race=createRace(),car=race.traffic[0],ahead=race.traffic[1];
+ car.distance=100;car.offset=car.target=0;car.speed=30;car.driver=undefined;
+ car.boost={boostPhase:'holding',boostTime:2,boostBase:30,boostTarget:39,speed:39,last:0};
+ ahead.distance=116;ahead.offset=ahead.target=0;ahead.speed=15;ahead.driver=undefined;race.traffic=[car,ahead];
+ const before=car.distance;stepRace(race,emptyControls(),FIXED_STEP);
+ assert.ok(car.distance-before<=15*FIXED_STEP);
+ assert.equal(car.boost.boostPhase,'idle');
+ const contact=createRace(),other=contact.traffic[0];contact.traffic=[other];
+ other.distance=4;other.offset=other.target=0;other.speed=30;other.driver=undefined;
+ other.boost={boostPhase:'holding',boostTime:2,boostBase:30,boostTarget:39,speed:39,last:0};
+ stepRace(contact,emptyControls(),FIXED_STEP);assert.equal(other.boost.boostPhase,'idle');
 });

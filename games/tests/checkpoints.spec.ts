@@ -7,7 +7,7 @@ test('countdown and clock pause, timeout shows results, restart resets the run',
  });
  const errors:string[]=[];page.on('pageerror',error=>errors.push(error.message));page.on('console',message=>{if(message.type()==='error')errors.push(message.text());});
  const shell=page.locator('#race-shell');
- await page.goto('/de/neon-apex/');await expect(shell).toHaveAttribute('data-state','ready',{timeout:30000});
+ await page.goto('/de/neon-racer/');await expect(shell).toHaveAttribute('data-state','ready',{timeout:30000});
  await page.locator('#race-start').click();await expect(shell).toHaveAttribute('data-state','countdown');
  await page.keyboard.down('ArrowUp');await page.waitForTimeout(450);await page.locator('#race-pause').click();await page.keyboard.up('ArrowUp');
  await expect(shell).toHaveAttribute('data-state','paused');await expect(page.locator('#race-speed')).toHaveText('0');await expect(page.locator('#race-distance')).toHaveText('0.00 km');
@@ -26,7 +26,7 @@ test('countdown and clock pause, timeout shows results, restart resets the run',
 
 test('HUD groups instruments on the left and shows a live track radar on the right',async({page},testInfo)=>{
  const errors:string[]=[];page.on('pageerror',error=>errors.push(error.message));
- await page.goto('/de/neon-apex/');
+ await page.goto('/de/neon-racer/');
  const shell=page.locator('#race-shell');
  await expect(shell).toHaveAttribute('data-state','ready',{timeout:30000});
  const panel=page.locator('.race-instruments'),radar=page.locator('#race-radar');

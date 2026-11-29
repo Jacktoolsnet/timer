@@ -15,7 +15,7 @@ cd games
 npm ci
 npm run dev -- --port 4438 --ignore-lock
 # http://127.0.0.1:4438/de/
-# http://127.0.0.1:4438/de/neon-apex/
+# http://127.0.0.1:4438/de/neon-racer/
 ```
 
 `--ignore-lock` erlaubt den unabhängigen Server neben anderen Astro-Projekten.
@@ -33,7 +33,7 @@ Build-Ausgabe: `dist/`; Upload-Archiv: `dist/games-deploy.zip` (ZIP-Inhalt in da
 Document Root der Subdomain entpacken, nicht als Unterordner `dist` hochladen).
 Games ist außerdem im gemeinsamen Build-/ZIP-Runner registriert.
 
-## Neon Apex — Prototyp 01
+## JackTools Neon Racer — Prototyp 01
 
 - Three.js / WebGL, lokal gebündelt; keine CDN-Laufzeitabhängigkeit.
 - Echtes 3D-Cockpit mit Vorderreifen, endlose segmentierte Straße mit Kurven/Hügeln,
@@ -86,7 +86,7 @@ Games ist außerdem im gemeinsamen Build-/ZIP-Runner registriert.
 
 Die Gameplay-Grafik ist ein erster technischer Aufbau, **nicht identisch mit dem
 Konzeptbild**. Die Kachel nutzt das vom Nutzer ausgewählte KI-Konzept, deutlich
-als solches beschriftet: `public/images/neon-apex-concept.png`. Es wird nicht als
+als solches beschriftet: `public/images/neon-racer-concept.png`. Es wird nicht als
 statischer Ersatz für die 3D-Fahransicht benutzt.
 
 ## Endlos-Checkpoint-Modus
@@ -166,8 +166,9 @@ berücksichtigt; bei unsichtbarem Tab wird die Animationsschleife angehalten.
 Pro 450-m-Zelle liegt ein 30 m langer, 4,6 m breiter neongrüner Streifen auf
 genau einer der drei Spuren. Lage und Spur sind per Fahrt neu zufällig, innerhalb
 einer Fahrt reproduzierbar und ohne anwachsende Listen. Auch im Radar sichtbar.
-Einmaliges Überfahren aktiviert bis 400 km/h, danach 2,2 s Haltezeit und sanften
-Abbau auf 350 km/h. Bremsen, Bande und Gegnerkontakt unterbrechen den Boost;
+Einmaliges Überfahren erhöht das Eingangstempo um 30 % (z. B. 200 → 260,
+350 → 455 km/h), danach 2,2 s Haltezeit und 2 s sanfter Abbau auf das
+Eingangstempo. Dieselbe Logik gilt für Gegner; deren Hindernisvermeidung hat Vorrang. Bremsen, Bande und Gegnerkontakt unterbrechen den Boost;
 kein erneutes Auslösen auf demselben Streifen, keine Wiederbeschleunigung nach
 einer Kollision. Pause friert auch den Boost ein. Normales Arcade-Cruising bleibt.
 
@@ -178,3 +179,31 @@ bleibt nur der kompakte Pause-/Menüknopf sichtbar (alternativ P/Escape).
 Einstellungen im Pausenmenü lassen Uhr und Boost eingefroren; Weiterfahren
 setzt die Fahrt fort. Das Menü ist auch auf kleinen/querformatigen Ansichten
 intern scrollbar; Touch-Fahrknöpfe sind nur während der Fahrt sichtbar.
+
+
+## Spielname und alte Links
+Spielname: **JackTools Neon Racer**. Der gemeinsame Wordmark zeigt JackTools klein
+über Neon Racer. Kanonische Spielseiten: `/{en,de,es,fr}/neon-racer/`.
+Alte `/{lang}/neon-apex/`-Seiten sind nicht indexierbare Weiterleitungsseiten mit
+neuem Canonical; JavaScript erhält Query/Hash, Meta-Refresh und Link dienen als
+Fallback. Auf Apache liefert die mitgepackte `.htaccess` permanente 301-Redirects
+(auch für die alte Konzeptbild-Adresse). Die Sitemap enthält nur neue URLs.
+
+Das originale Rennwagen-Zeichen liegt als skalierbares SVG unter
+`public/images/neon-racer-mark.svg`. Es erscheint neben dem Wordmark im Katalog,
+auf der Spielseite und im Menü sowie als Favicon der Spielseite.
+
+
+## Gegner-Tempo
+Drei individuelle Fahrertypen starten mit ca. 110–165, 180–235 und 250–300 km/h,
+auf alle Spuren gemischt. Jeder Fahrer wählt unabhängig alle 4–9 Simulationssekunden
+ein neues Zieltempo um sein Grundtempo (±40 km/h, begrenzt auf 90–320 km/h).
+Beschleunigen und Verzögern erfolgen sanft; während eines Boosts hat dessen
+30-%-Profil Vorrang. Frühere Hinderniserkennung, das nächstgelegene Fahrzeug
+und geschwindigkeitsabhängige Sicherheitsabstände beim Spurwechsel vermeiden
+unfaire Ausweichmanöver. Neustart/Recycling erzeugen frische, gesetzte Profile;
+Pause und Countdown frieren auch deren Timer ein.
+
+Jeder Spieler-Boost löst einmal einen ca. 0,85 s langen, weich gefilterten
+Luft-/Synth-Whoosh auf dem Effektkanal aus. Stumme oder pausierte Ereignisse
+werden nicht später nachgespielt; Gegner-Boosts lösen keinen Spieler-Whoosh aus.

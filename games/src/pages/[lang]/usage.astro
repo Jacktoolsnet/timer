@@ -5,6 +5,6 @@ import {copy} from '../../lib/copy';
 export function getStaticPaths(){return languages.map(lang=>({params:{lang},props:{lang}}));}
 const {lang}=Astro.props as {lang:Language};const t=copy(lang);
 ---
-<Layout lang={lang} title={t.usage+' — Neon Apex'} description={t.usage+': '+t.gameDescription} route="usage">
- <article class="legal-page"><p class="eyebrow">JACKTOOLS / GAMES</p><h1>{t.usage}</h1><h2>Neon Apex</h2><p>{t.info}</p><h2>{t.how}</h2><p>{t.howBody}</p><p>{t.motion}</p><h2>{t.limits}</h2><p>{t.limitsBody}</p><h2>{t.privacyTitle}</h2><p>{t.privacyText}</p><p><a class="primary" href={'/'+lang+'/neon-apex/'}>{t.play} →</a></p><p><a href={'/'+lang+'/'}>← {t.back}</a></p></article>
+<Layout lang={lang} title={t.usage+' — JackTools Neon Racer'} description={t.usage+': '+t.gameDescription} route="usage">
+ <article class="legal-page"><p class="eyebrow">JACKTOOLS / GAMES</p><h1>{t.usage}</h1><h2>JackTools Neon Racer</h2><p>{t.info}</p><h2>{t.how}</h2><p>{t.howBody}</p><p>{t.motion}</p><h2>{t.limits}</h2><p>{t.limitsBody}</p><h2>{t.privacyTitle}</h2><p>{t.privacyText}</p><p><a class="primary" href={'/'+lang+'/neon-racer/'}>{t.play} →</a></p><p><a href={'/'+lang+'/'}>← {t.back}</a></p></article>
 </Layout>

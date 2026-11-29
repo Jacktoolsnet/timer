@@ -19,6 +19,7 @@ export const CHECKPOINT_CHIME=[
  {midi:67,at:.32,duration:.72,level:.08},
  {midi:76,at:.32,duration:.68,level:.08},
 ] as const;
+export const BOOST_WHOOSH={duration:.85,attack:.045,peak:.48,low:220,high:2200} as const;
 /** Small synthesiser, created only after an audio channel is explicitly enabled. No downloads. */
 export class RaceAudio{
  private ctx:AudioContext|null=null;
@@ -37,6 +38,8 @@ export class RaceAudio{
  private enabled=false;
  private playing=false;
  private disposed=false;
+ private noise:AudioBuffer|null=null;
+ private lastBoost=0;
  private lastImpact=0;
  private lastHit=-1;
  get channels(){return {sound:this.enabled,music:this.musicEnabled};}
@@ -77,6 +80,7 @@ export class RaceAudio{
   }
   const buffer=ctx.createBuffer(1,ctx.sampleRate,ctx.sampleRate),data=buffer.getChannelData(0);let seed=42;
   for(let i=0;i<data.length;i++){seed=(Math.imul(seed,1664525)+1013904223)|0;data[i]=seed/2147483648;}
+  this.noise=buffer;
   this.music=new ArcadeMusic(ctx,master,buffer);this.music.setEnabled(this.musicEnabled);
   this.regen=ctx.createGain();this.regen.gain.value=0;this.regen.connect(this.engineFilter);
   const regenOsc=this.regenTone=ctx.createOscillator();regenOsc.type='sine';regenOsc.frequency.value=80;regenOsc.connect(this.regen);regenOsc.start();this.sources.push(regenOsc);
@@ -87,7 +91,10 @@ export class RaceAudio{
   }
  }
  update(race:Race,input:Controls){
+  // Consume the event even while muted: enabling effects later must not replay it.
+  const boosted=race.boostCount>this.lastBoost;this.lastBoost=race.boostCount;
   const ctx=this.ctx;if(!ctx||!this.enabled||!this.playing||ctx.state!=='running'){this.lastImpact=race.impact;return;}
+  if(boosted)this.boostWhoosh();
   const now=ctx.currentTime,motor=electricMotor(race.speed,input.gas,input.brake);
   this.engine.forEach((osc,i)=>osc.frequency.setTargetAtTime(motor.pitch*MOTOR_PARTIALS[i].ratio,now,.25));
   this.engineGain!.gain.setTargetAtTime(motor.volume,now,.18);
@@ -123,6 +130,26 @@ export class RaceAudio{
    osc.start(at);osc.stop(at+note.duration+.03);this.sources.push(osc);
    osc.onended=()=>{osc.disconnect();filter.disconnect();gain.disconnect();this.sources=this.sources.filter(source=>source!==osc);};
   }
+ }
+ /** Filtered air sweep plus a low synthetic lift, never a high-pitched whistle. */
+ private boostWhoosh(){
+  const ctx=this.ctx!,now=ctx.currentTime,{duration,attack,peak,low,high}=BOOST_WHOOSH;
+  const air=ctx.createBufferSource(),band=ctx.createBiquadFilter(),soften=ctx.createBiquadFilter(),gain=ctx.createGain();
+  air.buffer=this.noise;
+  band.type='bandpass';band.Q.value=.65;
+  band.frequency.setValueAtTime(low,now);band.frequency.exponentialRampToValueAtTime(high,now+.3);
+  band.frequency.exponentialRampToValueAtTime(700,now+duration);
+  soften.type='lowpass';soften.frequency.value=2800;soften.Q.value=.4;
+  gain.gain.setValueAtTime(0,now);gain.gain.linearRampToValueAtTime(peak,now+attack);
+  gain.gain.linearRampToValueAtTime(peak*.8,now+.24);gain.gain.exponentialRampToValueAtTime(.0001,now+duration);
+  air.connect(band);band.connect(soften);soften.connect(gain);gain.connect(this.effects!);
+  air.start(now);air.stop(now+duration+.03);this.sources.push(air);
+  air.onended=()=>{air.disconnect();band.disconnect();soften.disconnect();gain.disconnect();this.sources=this.sources.filter(source=>source!==air);};
+  const lift=ctx.createOscillator(),body=ctx.createGain();lift.type='sine';
+  lift.frequency.setValueAtTime(90,now);lift.frequency.exponentialRampToValueAtTime(210,now+.32);lift.frequency.exponentialRampToValueAtTime(125,now+duration);
+  body.gain.setValueAtTime(0,now);body.gain.linearRampToValueAtTime(.14,now+.07);body.gain.exponentialRampToValueAtTime(.0001,now+duration);
+  lift.connect(body);body.connect(this.effects!);lift.start(now);lift.stop(now+duration+.03);this.sources.push(lift);
+  lift.onended=()=>{lift.disconnect();body.disconnect();this.sources=this.sources.filter(source=>source!==lift);};
  }
  private hit(strength:number){
   const ctx=this.ctx!,osc=ctx.createOscillator(),gain=ctx.createGain(),now=ctx.currentTime;

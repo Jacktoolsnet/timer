@@ -92,7 +92,7 @@ function updateGameplayHud(){
  if(running)shell.dataset.state=run.phase==='countdown'?'countdown':'running';
  shell.dataset.phase=run.phase;shell.dataset.timeLeft=String(run.timeLeft);shell.dataset.checkpoints=String(run.completed);shell.dataset.boost=run.race.boostPhase;
 }
-function fatal(message:string){failed=true;running=false;audio.setPlaying(false);clearInput();shell.dataset.state='error';countdown.hidden=true;results.hidden=true;overlay.hidden=false;title.textContent='Neon Apex';body.textContent=message;start.disabled=true;pause.disabled=true;restart.disabled=true;status.textContent=message;}
+function fatal(message:string){failed=true;running=false;audio.setPlaying(false);clearInput();shell.dataset.state='error';countdown.hidden=true;results.hidden=true;overlay.hidden=false;title.textContent='JackTools Neon Racer';body.textContent=message;start.disabled=true;pause.disabled=true;restart.disabled=true;status.textContent=message;}
 start.addEventListener('click',()=>{if(run.phase==='finished')resetRun();else setRunning(true);});
 pause.addEventListener('click',()=>setRunning(!running,true));
 restart.addEventListener('click',resetRun);
@@ -121,7 +121,7 @@ document.querySelectorAll<HTMLButtonElement>('[data-drive]').forEach(button=>{
 });
 canvas.addEventListener('webglcontextlost',event=>{event.preventDefault();fatal(t.lost);});
 
-try{init();}catch(error){console.error('Neon Apex renderer:',error);fatal(t.error);}
+try{init();}catch(error){console.error('JackTools Neon Racer renderer:',error);fatal(t.error);}
 function renderRoadAt(s:number){const p=roadAt(s);return {x:-p.x,y:p.y};}
 function init(){
  const renderer=new THREE.WebGLRenderer({canvas,antialias:false,powerPreference:'high-performance'});

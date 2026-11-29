@@ -1,0 +1,5 @@
+# Permanent legacy redirects on Apache. Static HTML fallbacks also work on other hosts.
+<IfModule mod_alias.c>
+  RedirectMatch 301 ^/(en|de|es|fr)/neon-apex/?$ /$1/neon-racer/
+  RedirectMatch 301 ^/images/neon-apex-concept\.png$ /images/neon-racer-concept.png
+</IfModule>

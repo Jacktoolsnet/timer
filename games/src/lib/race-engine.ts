@@ -1,3 +1,6 @@
+import {createTrafficDriver,stepTrafficDriver,type TrafficDriver} from './traffic-driver.ts';
+import {boostState,activateBoost,advanceBoost,cancelBoost,type BoostState} from './boost-motion.ts';
+export {BOOST_MULTIPLIER,BOOST_HOLD} from './boost-motion.ts';
 import {boostPadsBetween,crossesBoost} from './boost-layout.ts';
 /** Pure arcade simulation. Metres, seconds and radians. No rendering or audio dependencies. */
 export const ROAD_HALF_WIDTH=10;
@@ -5,11 +8,10 @@ export const PLAYER_LIMIT=ROAD_HALF_WIDTH-1.25;
 export const CAR_GAP=5.2;
 export const CAR_WIDTH=2.45;
 export const MAX_SPEED=350/3.6; // Simulation uses m/s; HUD shows km/h.
-export const BOOST_SPEED=400/3.6,BOOST_HOLD=2.2;
 export const FIXED_STEP=1/60;
 export type Controls={gas:boolean;brake:boolean;left:boolean;right:boolean};
-export type Traffic={id:number;distance:number;offset:number;target:number;speed:number;passed:boolean;contact:boolean};
-export type Race={distance:number;speed:number;offset:number;heading:number;steering:number;acceleration:number;impact:number;rail:-1|0|1;elapsed:number;overtakes:number;cooldown:number;feedback:'hit'|'rail'|'';traffic:Traffic[];seed:number;courseSeed:number;boostPhase:'idle'|'accelerating'|'holding'|'fading';boostTime:number;boostLast:number;boostCount:number};
+export type Traffic={id:number;distance:number;offset:number;target:number;speed:number;passed:boolean;contact:boolean;driver?:TrafficDriver;boost?:BoostState&{speed:number;last:number}};
+export type Race={distance:number;speed:number;offset:number;heading:number;steering:number;acceleration:number;impact:number;rail:-1|0|1;elapsed:number;overtakes:number;cooldown:number;feedback:'hit'|'rail'|'';traffic:Traffic[];seed:number;courseSeed:number;boostPhase:BoostState['boostPhase'];boostTime:number;boostBase:number;boostTarget:number;boostLast:number;boostCount:number};
 /** Up to 5× tighter low-speed turning, smoothly returning to the old tuning at 180 km/h. */
 export function steeringGain(speed:number){
  const lowSpeed=1-Math.max(0,Math.min(1,speed/(180/3.6)));
@@ -21,8 +23,11 @@ export function roadHeading(s:number){return Math.atan(32/230*Math.cos(s/230)+16
 export function roadBend(s:number){return -32/230**2*Math.sin(s/230)-16/103**2*Math.sin(s/103);}
 function random(r:Race){r.seed=(Math.imul(1664525,r.seed)+1013904223)>>>0;return r.seed/4294967296;}
 export function createRace(seed=8417):Race{
- const r:Race={distance:0,speed:0,offset:0,heading:roadHeading(0),steering:0,acceleration:0,impact:0,rail:0,elapsed:0,overtakes:0,cooldown:0,feedback:'',traffic:[],seed:seed>>>0,courseSeed:seed>>>0,boostPhase:'idle',boostTime:0,boostLast:-1,boostCount:0};
- for(let i=0;i<9;i++)r.traffic.push({id:i,distance:85+i*65,offset:[-6,0,6][i%3],target:[-6,0,6][i%3],speed:23+random(r)*15,passed:false,contact:false});
+ const r:Race={distance:0,speed:0,offset:0,heading:roadHeading(0),steering:0,acceleration:0,impact:0,rail:0,elapsed:0,overtakes:0,cooldown:0,feedback:'',traffic:[],seed:seed>>>0,courseSeed:seed>>>0,...boostState(),boostLast:-1,boostCount:0};
+ for(let i=0;i<9;i++){
+  const driver=createTrafficDriver(r.courseSeed,i);
+  r.traffic.push({id:i,distance:85+i*65,offset:[-6,0,6][i%3],target:[-6,0,6][i%3],speed:driver.cruise,passed:false,contact:false,driver});
+ }
  return r;
 }
 /** Segment against an expanded car box. Continuous contact prevents tunnelling and side swaps. */
@@ -68,20 +73,17 @@ export function stepRace(r:Race,input:Controls,dt:number){
  const target=Number(input.right)-Number(input.left);
  // About 150 ms to settle, including at rest. Wheel angle does not translate a stopped car.
  r.steering+=(target-r.steering)*(1-Math.exp(-dt*11));
- // Boosts override cruise only temporarily; braking wins in every phase.
- if(input.brake&&r.boostPhase!=='idle'){r.boostPhase='fading';r.boostTime=0;}
- let acceleration=input.brake?-38.6:input.gas?15.4:0;
- if(!input.brake&&r.boostPhase==='accelerating')acceleration=48;
- else if(!input.brake&&r.boostPhase==='holding')acceleration=0;
- else if(!input.brake&&r.boostPhase==='fading')acceleration=-7;
- const cap=r.boostPhase==='accelerating'||r.boostPhase==='holding'?BOOST_SPEED:r.boostPhase==='fading'?Math.max(MAX_SPEED,r.speed):MAX_SPEED;
- r.speed=Math.max(0,Math.min(cap,r.speed+(acceleration-(oldRail?12:0))*dt));
- if(r.boostPhase==='accelerating'&&r.speed>=BOOST_SPEED){r.boostPhase='holding';r.boostTime=BOOST_HOLD;}
- else if(r.boostPhase==='holding'){r.boostTime=Math.max(0,r.boostTime-dt);if(!r.boostTime)r.boostPhase='fading';}
- else if(r.boostPhase==='fading'&&r.speed<=MAX_SPEED){
-  // No undershoot after automatic fade; deliberate braking may go below cruising speed.
-  if(!input.brake)r.speed=MAX_SPEED;
-  r.boostPhase='idle';r.boostTime=0;
+ // Normal cruise is unchanged. A boost samples entry speed, not the global speed limit.
+ if(input.brake){
+  cancelBoost(r);
+  r.speed=Math.max(0,r.speed-(38.6+(oldRail?12:0))*dt);
+ }else if(r.boostPhase!=='idle'){
+  r.speed=advanceBoost(r,r.speed,dt);
+ }else{
+  // Releasing the brake above normal maximum eases down instead of snapping to 350.
+  const acceleration=r.speed>MAX_SPEED?-7:input.gas?15.4:0;
+  const cap=Math.max(MAX_SPEED,r.speed);
+  r.speed=Math.max(0,Math.min(cap,r.speed+(acceleration-(oldRail?12:0))*dt));
  }
  r.heading=Math.max(-.65,Math.min(.65,r.heading+r.steering*r.speed*.0045*steeringGain(r.speed)*dt));
  r.distance+=r.speed*Math.cos(r.heading)*dt;
@@ -90,19 +92,27 @@ export function stepRace(r:Race,input:Controls,dt:number){
  const states=r.traffic.map(car=>({car,distance:car.distance,offset:car.offset,pace:car.speed}));
  for(const state of states){
   const {car}=state;
+  const boost=car.boost;
+  if(car.driver&&(!boost||boost.boostPhase==='idle'))car.speed=stepTrafficDriver(car.driver,car.speed,dt);
+  if(boost&&boost.boostPhase!=='idle')boost.speed=advanceBoost(boost,boost.speed,dt);
+  const desired=boost&&boost.boostPhase!=='idle'?boost.speed:car.speed;
+  const lookAhead=Math.max(32,desired*.7);
   if(Math.abs(car.offset-car.target)<.05){
-   const blocked=r.traffic.some(other=>other!==car&&Math.abs(other.offset-car.offset)<CAR_WIDTH&&other.distance>car.distance&&other.distance-car.distance<28)
-    ||(Math.abs(oldOffset-car.offset)<CAR_WIDTH&&oldDistance>car.distance&&oldDistance-car.distance<28);
+   const blocked=r.traffic.some(other=>other!==car&&Math.abs(other.offset-car.offset)<CAR_WIDTH&&other.distance>car.distance&&other.distance-car.distance<lookAhead)
+    ||(Math.abs(oldOffset-car.offset)<CAR_WIDTH&&oldDistance>car.distance&&oldDistance-car.distance<lookAhead);
    if(blocked){
     const next=car.offset<=0?car.offset+6:car.offset-6;
-    const clear=Math.abs(next)<=6&&!r.traffic.some(other=>other!==car&&Math.abs(other.offset-next)<CAR_WIDTH+.15&&Math.abs(other.distance-car.distance)<35)
-      &&!(Math.abs(oldOffset-next)<CAR_WIDTH+.15&&Math.abs(car.distance-oldDistance)<35);
+    const clear=Math.abs(next)<=6&&!r.traffic.some(other=>other!==car&&Math.abs(other.offset-next)<CAR_WIDTH+.15&&Math.abs(other.distance-car.distance)<(35+Math.abs(other.speed-desired)*2))
+      &&!(Math.abs(oldOffset-next)<CAR_WIDTH+.15&&Math.abs(car.distance-oldDistance)<=(35+Math.abs(r.speed-desired)*2.5));
     if(clear)car.target=next;
    }
   }
-  const ahead=r.traffic.find(other=>other!==car&&Math.abs(other.offset-car.offset)<CAR_WIDTH&&other.distance>car.distance&&other.distance-car.distance<22);
-  let pace=ahead?Math.min(car.speed,Math.max(0,ahead.speed-3)):car.speed;
-  if(Math.abs(oldOffset-car.offset)<CAR_WIDTH&&oldDistance>car.distance&&oldDistance-car.distance<20)pace=Math.min(pace,Math.max(0,r.speed*Math.cos(r.heading)));
+  const ahead=r.traffic.filter(other=>other!==car&&Math.abs(other.offset-car.offset)<CAR_WIDTH&&other.distance>car.distance&&other.distance-car.distance<lookAhead).sort((a,b)=>a.distance-b.distance)[0];
+  const aheadPace=ahead?.boost&&ahead.boost.boostPhase!=='idle'?ahead.boost.speed:ahead?.speed;
+  let pace=ahead?Math.min(desired,Math.max(0,aheadPace!-3)):desired;
+  if(Math.abs(oldOffset-car.offset)<CAR_WIDTH&&oldDistance>car.distance&&oldDistance-car.distance<lookAhead)pace=Math.min(pace,Math.max(0,r.speed*Math.cos(r.heading)));
+  // A blocked AI must still brake; a boost never overrides its obstacle avoidance.
+  if(boost&&pace<desired-1e-8){cancelBoost(boost);boost.speed=Math.min(pace,car.speed);}
   state.pace=pace;car.distance+=pace*dt;
   car.offset+=Math.sign(car.target-car.offset)*Math.min(Math.abs(car.target-car.offset),dt*1.3);
  }
@@ -140,16 +150,28 @@ export function stepRace(r:Race,input:Controls,dt:number){
     const candidate=r.distance+350+((first+i)%16)*45;
     if(!r.traffic.some(other=>other!==car&&Math.abs(other.distance-candidate)<20)){car.distance=candidate;break;}
    }
-   car.offset=car.target=[-6,0,6][Math.floor(random(r)*3)];car.passed=false;car.contact=false;car.speed=23+random(r)*15;
+   car.boost=undefined;
+   car.offset=car.target=[-6,0,6][Math.floor(random(r)*3)];car.passed=false;car.contact=false;car.driver=createTrafficDriver((random(r)*4294967296)>>>0,car.id);car.speed=car.driver.cruise;
   }
  }
  // Collisions cancel the boost immediately and never restore its old target speed.
- if(r.rail||touched.size){r.boostPhase='idle';r.boostTime=0;r.speed=Math.min(r.speed,MAX_SPEED);}
+ if(r.rail||touched.size){cancelBoost(r);r.speed=Math.min(r.speed,MAX_SPEED);}
  if(r.distance>oldDistance&&r.speed>.05){
   for(const pad of boostPadsBetween(r.courseSeed,oldDistance,r.distance)){
    if(pad.id<=r.boostLast||!crossesBoost(pad,oldDistance,oldOffset,r.distance,r.offset))continue;
    r.boostLast=pad.id;
-   if(!input.brake&&!r.rail&&!touched.size){r.boostPhase='accelerating';r.boostTime=0;r.boostCount++;}
+   if(!input.brake&&!r.rail&&!touched.size){activateBoost(r,r.speed);r.boostCount++;}
+  }
+ }
+ for(const state of states){
+  const {car}=state;
+  // Recycling teleports a rival: never interpret that as sweeping over every pad.
+  if(touched.has(car.id)){if(car.boost)cancelBoost(car.boost);continue;}
+  if(car.distance-state.distance>state.pace*dt+.001||car.distance<=state.distance)continue;
+  for(const pad of boostPadsBetween(r.courseSeed,state.distance,car.distance)){
+   if(pad.id<=(car.boost?.last??-1)||!crossesBoost(pad,state.distance,state.offset,car.distance,car.offset))continue;
+   car.boost??={...boostState(),speed:state.pace,last:-1};car.boost.last=pad.id;
+   if(state.pace>.05){car.boost.speed=state.pace;activateBoost(car.boost,state.pace);}
   }
  }
  r.acceleration+=(Math.max(-45,Math.min(20,(r.speed-oldSpeed)/dt))-r.acceleration)*(1-Math.exp(-dt*8));
