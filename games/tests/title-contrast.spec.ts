@@ -3,7 +3,7 @@ test('embedded game title stays readable across all palettes, styles and light/d
  // This is a DOM/CSS test; avoid starting an unrelated 3D renderer.
  await page.route('**/src/scripts/racer.ts',route=>route.abort());
  await page.emulateMedia({reducedMotion:'reduce'});
- await page.goto('/de/neon-racer/');
+ await page.goto('/de/jacktools-racer/');
  await expect(page.locator('.race-title p')).toBeVisible();
  const results=await page.evaluate(()=>{
   const root=document.documentElement,panel=document.querySelector<HTMLElement>('.race-title')!;

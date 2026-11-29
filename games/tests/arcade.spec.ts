@@ -10,7 +10,7 @@ test('standard gamepad drives with analog triggers, pauses once per press and sa
   Object.defineProperty(navigator,'getGamepads',{configurable:true,value:()=>pad.connected?[pad]:[]});
  });
  const press=async(index:number,value:number)=>page.evaluate(({index,value})=>{const p=(window as unknown as PadWindow).mockRacePad;p.buttons[index]={value,pressed:value>.5,touched:value>0};},{index,value});
- await page.goto('/de/neon-racer/');const shell=page.locator('#race-shell');
+ await page.goto('/de/jacktools-racer/');const shell=page.locator('#race-shell');
  await expect(shell).toHaveAttribute('data-state','ready',{timeout:30000});
  await expect(page.locator('#race-pad-hint')).toContainText('Gamepad bereit');await expect(page.locator('#race-points')).toHaveText('0');await expect(page.locator('#race-combo')).toHaveText('×1');
  await page.locator('#race-start').click();await expect(shell).toHaveAttribute('data-state','running',{timeout:30000});

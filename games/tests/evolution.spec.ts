@@ -2,7 +2,7 @@ import {test,expect} from '@playwright/test';
 const KEY='jacktools.neon-racer.records.v1';
 test('racing line is optional and session-only; local bests require their own opt-in and can be erased globally',async({page},info)=>{
  test.setTimeout(120000);const errors:string[]=[];page.on('pageerror',e=>errors.push(e.message));
- await page.goto('/de/neon-racer/');const shell=page.locator('#race-shell');await expect(shell).toHaveAttribute('data-state','ready',{timeout:30000});
+ await page.goto('/de/jacktools-racer/');const shell=page.locator('#race-shell');await expect(shell).toHaveAttribute('data-state','ready',{timeout:30000});
  await expect(page.locator('#race-assist')).toBeVisible();expect(await page.evaluate(()=>localStorage.length)).toBe(0);
  await page.locator('#race-options summary').click();await expect(page.locator('#race-line')).toHaveAttribute('aria-pressed','true');
  await page.locator('#race-line').click();await expect(page.locator('#race-assist')).toBeHidden();
@@ -22,7 +22,7 @@ test('racing line is optional and session-only; local bests require their own op
 });
 test('blocked record storage fails gracefully without disabling the racing line or driving',async({page})=>{
  await page.addInitScript(()=>{Storage.prototype.setItem=()=>{throw new DOMException('Blocked','SecurityError');};});
- await page.goto('/en/neon-racer/');await expect(page.locator('#race-shell')).toHaveAttribute('data-state','ready',{timeout:30000});
+ await page.goto('/en/jacktools-racer/');await expect(page.locator('#race-shell')).toHaveAttribute('data-state','ready',{timeout:30000});
  await page.locator('#race-options summary').click();await page.locator('#race-records').click();await expect(page.locator('#race-records')).toHaveAttribute('aria-pressed','false');await expect(page.locator('#race-record-status')).toContainText('unavailable');
  await expect(page.locator('#race-line')).toHaveAttribute('aria-pressed','true');await expect(page.locator('#race-assist')).toBeVisible();await page.locator('#race-start').click();await expect(page.locator('#race-shell')).toHaveAttribute('data-state',/countdown|running/);
 });

@@ -2,7 +2,7 @@
 import {languages,type Language} from '../../lib/i18n';
 export function getStaticPaths(){return languages.map(lang=>({params:{lang},props:{lang}}));}
 const {lang}=Astro.props as {lang:Language};
-const target='/'+lang+'/neon-racer/';
+const target='/'+lang+'/jacktools-racer/';
 ---
 <!doctype html>
 <html lang={lang}>
@@ -11,9 +11,9 @@ const target='/'+lang+'/neon-racer/';
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="robots" content="noindex, follow"/>
   <link rel="canonical" href={new URL(target,Astro.site)}/>
-  <title>JackTools Neon Racer</title>
+  <title>JackTools Racer</title>
   <script is:inline define:vars={{target}}>window.location.replace(target+window.location.search+window.location.hash);</script>
   <meta http-equiv="refresh" content={'0;url='+target}/>
  </head>
- <body><a href={target}>JackTools Neon Racer →</a></body>
+ <body><a href={target}>JackTools Racer →</a></body>
 </html>

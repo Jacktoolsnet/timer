@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {readFileSync,existsSync} from 'node:fs';
 const read=(file:string)=>readFileSync(new URL('../dist/'+file,import.meta.url),'utf8');
 test('all four languages have canonical, reciprocal alternates and real routes',()=>{
- for(const lang of ['en','de','es','fr'])for(const route of ['','usage/','neon-racer/']){
+ for(const lang of ['en','de','es','fr'])for(const route of ['','usage/','jacktools-racer/']){
   const path=lang+'/'+route;const html=read(path+'index.html');
   assert.match(html,new RegExp('<html lang="'+lang+'"'));
   assert.ok(html.includes('rel="canonical" href="https://games.jacktools.net/'+path+'"'));
@@ -20,22 +20,24 @@ test('legal pages exist, are excluded from sitemap and do not load ads',()=>{
  }
  assert.match(read('robots.txt'),/Sitemap: https:\/\/games.jacktools.net\/sitemap.xml/);
  assert.match(read('ads.txt'),/pub-5182500947872057/);
- assert.ok(existsSync(new URL('../dist/images/neon-racer-concept.png',import.meta.url)));
+ assert.ok(existsSync(new URL('../dist/images/jacktools-racer-concept.png',import.meta.url)));
 });
 
 test('new game identity is canonical and legacy URLs redirect without being indexed',()=>{
- const sitemap=read('sitemap.xml');assert.ok(!sitemap.includes('neon-apex'));
+ const sitemap=read('sitemap.xml');assert.ok(!sitemap.includes('neon-apex'));assert.ok(!sitemap.includes('neon-racer'));
  for(const lang of ['en','de','es','fr']){
-  const game=read(lang+'/neon-racer/index.html');
-  assert.ok(game.includes('href="/images/neon-racer-mark.svg"'));
-  assert.ok(game.includes('JackTools Neon Racer'));assert.ok(!game.includes('Apex'));
-  assert.ok(game.includes('name":"JackTools Neon Racer"'));
-  assert.ok(read(lang+'/index.html').includes('/'+lang+'/neon-racer/'));
-  const legacy=read(lang+'/neon-apex/index.html');
+  const game=read(lang+'/jacktools-racer/index.html');
+  assert.ok(game.includes('href="/images/jacktools-racer-mark.svg"'));
+  assert.ok(game.includes('JackTools Racer'));assert.ok(!game.includes('Apex'));
+  assert.ok(game.includes('name":"JackTools Racer"'));
+  assert.ok(read(lang+'/index.html').includes('/'+lang+'/jacktools-racer/'));
+  for(const old of ['neon-apex','neon-racer']){
+  const legacy=read(lang+'/'+old+'/index.html');
   assert.ok(legacy.includes('noindex, follow'));
-  assert.ok(legacy.includes('content="0;url=/'+lang+'/neon-racer/"'));
-  assert.ok(legacy.includes('href="https://games.jacktools.net/'+lang+'/neon-racer/"'));
+  assert.ok(legacy.includes('content="0;url=/'+lang+'/jacktools-racer/"'));
+  assert.ok(legacy.includes('href="https://games.jacktools.net/'+lang+'/jacktools-racer/"'));
   assert.ok(!legacy.includes('race-canvas'));
+  }
  }
  assert.ok(read('.htaccess').includes('RedirectMatch 301'));
 });

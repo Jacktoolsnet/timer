@@ -6,7 +6,7 @@ import {copy} from '../lib/copy';
 import type {Language} from '../lib/i18n';
 const {lang}=Astro.props as {lang:Language};
 const t=copy(lang);
-const schema={'@context':'https://schema.org','@type':'CollectionPage',name:t.title,description:t.description,inLanguage:lang,url:new URL('/'+lang+'/',Astro.site).href,mainEntity:{'@type':'ItemList',numberOfItems:1,itemListElement:[{'@type':'ListItem',position:1,name:'JackTools Neon Racer',url:new URL('/'+lang+'/neon-racer/',Astro.site).href}]}};
+const schema={'@context':'https://schema.org','@type':'CollectionPage',name:t.title,description:t.description,inLanguage:lang,url:new URL('/'+lang+'/',Astro.site).href,mainEntity:{'@type':'ItemList',numberOfItems:1,itemListElement:[{'@type':'ListItem',position:1,name:'JackTools Racer',url:new URL('/'+lang+'/jacktools-racer/',Astro.site).href}]}};
 ---
 <Layout lang={lang} title={t.title} description={t.description} route="">
  <script type="application/ld+json" set:html={JSON.stringify(schema).replaceAll('<','\\u003c')}/>
@@ -14,8 +14,8 @@ const schema={'@context':'https://schema.org','@type':'CollectionPage',name:t.ti
  <section class="games-collection" aria-labelledby="collection-title">
   <div class="collection-heading"><h2 id="collection-title">{t.collection}</h2><span>{t.available}</span></div>
   <article class="game-tile">
-   <figure><img src="/images/neon-racer-concept.png" alt={t.concept} width="1672" height="941" fetchpriority="high"/><figcaption>{t.concept}</figcaption></figure>
-   <div class="game-tile-copy"><p class="eyebrow">{t.genre}</p><h3><RacerBrand/><span class="title-dot" aria-hidden="true">↗</span></h3><p class="game-pitch">{t.pitch}</p><p>{t.body}</p><ul class="game-tags"><li>{t.stage}</li><li>{t.local}</li><li>{t.input}</li></ul><a class="primary game-launch" href={'/'+lang+'/neon-racer/'}>{t.play}<span aria-hidden="true">→</span></a></div>
+   <figure><img src="/images/jacktools-racer-concept.png" alt={t.concept} width="1672" height="941" fetchpriority="high"/><figcaption>{t.concept}</figcaption></figure>
+   <div class="game-tile-copy"><p class="eyebrow">{t.genre}</p><h3><RacerBrand/><span class="title-dot" aria-hidden="true">↗</span></h3><p class="game-pitch">{t.pitch}</p><p>{t.body}</p><ul class="game-tags"><li>{t.stage}</li><li>{t.local}</li><li>{t.input}</li></ul><a class="primary game-launch" href={'/'+lang+'/jacktools-racer/'}>{t.play}<span aria-hidden="true">→</span></a></div>
   </article>
  </section>
  <section class="games-about"><article><span class="eyebrow">01 / JACKTOOLS NEON RACER</span><h2>{t.infoTitle}</h2><p>{t.info}</p></article><article><h2>{t.how}</h2><p>{t.howBody}</p><a href={'/'+lang+'/usage/'}>{t.usage} →</a></article><article><h2>{t.privacyTitle}</h2><p>{t.privacyText}</p></article></section>

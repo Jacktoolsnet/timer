@@ -15,7 +15,7 @@ cd games
 npm ci
 npm run dev -- --port 4438 --ignore-lock
 # http://127.0.0.1:4438/de/
-# http://127.0.0.1:4438/de/neon-racer/
+# http://127.0.0.1:4438/de/jacktools-racer/
 ```
 
 `--ignore-lock` erlaubt den unabhängigen Server neben anderen Astro-Projekten.
@@ -33,7 +33,7 @@ Build-Ausgabe: `dist/`; Upload-Archiv: `dist/games-deploy.zip` (ZIP-Inhalt in da
 Document Root der Subdomain entpacken, nicht als Unterordner `dist` hochladen).
 Games ist außerdem im gemeinsamen Build-/ZIP-Runner registriert.
 
-## JackTools Neon Racer — Prototyp 01
+## JackTools Racer — Prototyp 01
 
 - Three.js / WebGL, lokal gebündelt; keine CDN-Laufzeitabhängigkeit.
 - Echtes 3D-Cockpit mit Vorderreifen, endlose segmentierte Straße mit Kurven/Hügeln,
@@ -86,7 +86,7 @@ Games ist außerdem im gemeinsamen Build-/ZIP-Runner registriert.
 
 Die Gameplay-Grafik ist ein erster technischer Aufbau, **nicht identisch mit dem
 Konzeptbild**. Die Kachel nutzt das vom Nutzer ausgewählte KI-Konzept, deutlich
-als solches beschriftet: `public/images/neon-racer-concept.png`. Es wird nicht als
+als solches beschriftet: `public/images/jacktools-racer-concept.png`. Es wird nicht als
 statischer Ersatz für die 3D-Fahransicht benutzt.
 
 ## Endlos-Checkpoint-Modus
@@ -188,15 +188,15 @@ intern scrollbar; Touch-Fahrknöpfe sind nur während der Fahrt sichtbar.
 
 
 ## Spielname und alte Links
-Spielname: **JackTools Neon Racer**. Der gemeinsame Wordmark zeigt JackTools klein
-über Neon Racer. Kanonische Spielseiten: `/{en,de,es,fr}/neon-racer/`.
+Spielname: **JackTools Racer**. Der gemeinsame Wordmark zeigt JackTools klein
+über Racer. Kanonische Spielseiten: `/{en,de,es,fr}/jacktools-racer/`.
 Alte `/{lang}/neon-apex/`-Seiten sind nicht indexierbare Weiterleitungsseiten mit
 neuem Canonical; JavaScript erhält Query/Hash, Meta-Refresh und Link dienen als
 Fallback. Auf Apache liefert die mitgepackte `.htaccess` permanente 301-Redirects
 (auch für die alte Konzeptbild-Adresse). Die Sitemap enthält nur neue URLs.
 
 Das originale Rennwagen-Zeichen liegt als skalierbares SVG unter
-`public/images/neon-racer-mark.svg`. Es erscheint neben dem Wordmark im Katalog,
+`public/images/jacktools-racer-mark.svg`. Es erscheint neben dem Wordmark im Katalog,
 auf der Spielseite und im Menü sowie als Favicon der Spielseite.
 
 
@@ -355,3 +355,10 @@ Gamepad, auch nach Fokusverlust) startet einen neuen 3-Sekunden-Countdown. Physi
 Gegner, Rennuhr, Boosts und Aufgaben bleiben währenddessen vollständig eingefroren.
 Auch eine während des Countdowns erneut pausierte Fahrt zählt beim Fortsetzen neu
 von 3 herunter, ohne Tempo, Strecke, Zeitreserve oder Fortschritt zurückzusetzen.
+
+Umbenennung zu **JackTools Racer**: kanonische Spieladresse ist
+`/{en,de,es,fr}/jacktools-racer/`. Sowohl `/neon-apex/` als auch `/neon-racer/`
+leiten direkt dorthin weiter, mit Queryparametern und Fragment. Beide alten Routen
+sind noindex und nicht in der Sitemap. Der interne Schlüssel für bereits freiwillig
+gespeicherte Bestwerte bleibt absichtlich `jacktools.neon-racer.records.v1`, damit
+bestehende Bestwerte und die Löschfunktion unverändert funktionieren.

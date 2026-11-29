@@ -1,7 +1,7 @@
 import {test,expect} from '@playwright/test';
 test('Space pauses without leaving fullscreen; Continue counts down three seconds with the race frozen',async({page},info)=>{
  test.setTimeout(180000);const errors:string[]=[];page.on('pageerror',e=>errors.push(e.message));
- await page.goto('/de/neon-racer/');const shell=page.locator('#race-shell'),count=page.locator('#race-countdown');await expect(shell).toHaveAttribute('data-state','ready',{timeout:30000});
+ await page.goto('/de/jacktools-racer/');const shell=page.locator('#race-shell'),count=page.locator('#race-countdown');await expect(shell).toHaveAttribute('data-state','ready',{timeout:30000});
  if(info.project.name==='desktop'){await page.locator('#race-fullscreen').click();await expect.poll(()=>page.evaluate(()=>document.fullscreenElement?.id)).toBe('race-shell');}
  await page.locator('#race-start').click();await expect(shell).toHaveAttribute('data-state','running',{timeout:30000});
  await page.keyboard.down('ArrowUp');await expect.poll(async()=>Number(await page.locator('#race-speed').textContent()),{timeout:20000}).toBeGreaterThan(20);await page.keyboard.up('ArrowUp');

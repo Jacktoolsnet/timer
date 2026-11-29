@@ -2,7 +2,7 @@ import {test,expect} from '@playwright/test';
 test('neon overlay owns all settings and pauses safely before changing them',async({page},testInfo)=>{
  test.setTimeout(90000);
  const errors:string[]=[];page.on('pageerror',error=>errors.push(error.message));
- await page.goto('/de/neon-racer/');
+ await page.goto('/de/jacktools-racer/');
  const shell=page.locator('#race-shell'),overlay=page.locator('#race-overlay');
  await expect(shell).toHaveAttribute('data-state','ready',{timeout:30000});
  await expect(page.locator('.race-toolbar')).toHaveCount(0);
@@ -10,11 +10,11 @@ test('neon overlay owns all settings and pauses safely before changing them',asy
   const button=overlay.locator('#'+id);await expect(button).toBeVisible();await expect(button.locator('svg')).toHaveCount(1);
  }
  await expect(page.locator('#race-pause')).toBeHidden();
- await expect(page.locator('h1 .racer-brand')).toHaveAttribute('aria-label','JackTools Neon Racer');
+ await expect(page.locator('h1 .racer-brand')).toHaveAttribute('aria-label','JackTools Racer');
  await expect(overlay.locator('.racer-brand-maker')).toHaveText('JackTools');
  await expect(overlay.locator('.racer-brand-mark')).toBeVisible();
  expect(await overlay.locator('.racer-brand-mark').evaluate(el=>(el as HTMLImageElement).naturalWidth)).toBeGreaterThan(0);
- await expect(overlay.locator('.racer-brand-name')).toHaveText('Neon Racer');
+ await expect(overlay.locator('.racer-brand-name')).toHaveText('Racer');
  await page.locator('#race-sound').click();await expect(page.locator('#race-sound')).toHaveAttribute('aria-pressed','false');
  await expect(page.locator('#race-sound svg')).toBeVisible();
  await page.locator('#race-sound').click();

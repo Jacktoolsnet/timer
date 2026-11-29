@@ -1,0 +1,73 @@
+---
+import RacerBrand from '../../components/RacerBrand.astro';
+import Layout from '../../layouts/Layout.astro';
+import RaceIcon from '../../components/RaceIcon.astro';
+import {languages,type Language} from '../../lib/i18n';
+import {copy} from '../../lib/copy';
+export function getStaticPaths(){return languages.map(lang=>({params:{lang},props:{lang}}));}
+const {lang}=Astro.props as {lang:Language};
+const t=copy(lang);
+const schema={'@context':'https://schema.org','@type':'VideoGame',name:'JackTools Racer',description:t.gameDescription,inLanguage:lang,url:new URL('/'+lang+'/jacktools-racer/',Astro.site).href,genre:'Arcade racing',gamePlatform:'Web browser',playMode:'SinglePlayer',isAccessibleForFree:true,applicationCategory:'Game',operatingSystem:'Web browser',creativeWorkStatus:'Prototype',image:new URL('/images/jacktools-racer-concept.png',Astro.site).href};
+---
+<Layout lang={lang} title={t.gameTitle} description={t.gameDescription} route="jacktools-racer">
+ <script type="application/ld+json" set:html={JSON.stringify(schema).replaceAll('<','\\u003c')}/>
+ <div class="race-heading"><a href={'/'+lang+'/'}>← {t.back}</a><span>{t.stage}</span></div>
+ <div class="race-title"><h1><RacerBrand/></h1><p>{t.genre}</p></div>
+ <section class="race-shell" id="race-shell" aria-label="JackTools Racer" data-copy={JSON.stringify(t)} data-state="loading">
+  <div class="race-stage" id="race-stage" tabindex="0" role="group" aria-label={t.gameDescription}>
+   <canvas id="race-canvas" aria-label={t.gameDescription}></canvas>
+   <div class="race-hud checkpoint-hud">
+    <div class="race-instruments">
+     <p class="race-region" id="race-region">{t.regionNames.neon}</p>
+     <div aria-label={t.nextCheckpoint}><b id="race-remaining">1500 m</b></div>
+     <div class="race-timer" role="timer" aria-live="off" aria-label={t.timeLeft}><b id="race-time">45 s</b></div>
+     <div class="race-score-line"><span>{t.points}</span><div><b id="race-points">0</b><small id="race-combo" aria-label="Combo">×1</small></div></div>
+     <div id="race-assist" class="race-assist" hidden><span id="race-assist-state"></span><b id="race-assist-speed"></b></div>
+     <div class="race-total"><span>{t.totalDistance}</span><b id="race-distance">0.00 km</b></div>
+    </div>
+    <figure class="race-radar" aria-label={t.trackPreview}>
+     <figcaption>{t.trackPreview}</figcaption>
+     <canvas id="race-radar" role="img" aria-label={t.trackPreview}></canvas>
+     <div class="radar-legend"><span class="radar-you">{t.you}</span><span class="radar-rivals">{t.rivals}</span><span class="radar-checkpoint">CP</span><span class="radar-boost">{t.boostLabel}</span></div>
+    <div class="race-mission"><span id="race-mission-title">{t.missionNames.neon}</span><b id="race-mission-progress">0 / 600 m</b><small id="race-draft" hidden></small></div>
+    </figure>
+   </div>
+   <div class="race-countdown" id="race-countdown" role="status" aria-live="polite" hidden></div>
+   <div class="sr-only"><b id="race-speed">0</b><span>KM/H</span><span>{t.section}: <b id="race-section">01</b></span><span>{t.overtakes}: <b id="race-overtakes">0</b></span></div>
+   <button type="button" class="race-menu-trigger" id="race-pause" aria-label={t.pause} aria-controls="race-overlay" disabled><RaceIcon name="pause"/><span>{t.pause}</span></button>
+   <div class="race-overlay" id="race-overlay">
+    <div class="race-overlay-card" role="dialog" aria-labelledby="race-overlay-title" aria-describedby="race-overlay-body">
+     <p class="race-menu-brand"><RacerBrand/><span class="race-menu-stripes" aria-hidden="true">///</span></p>
+     <h2 id="race-overlay-title">{t.ready}</h2>
+     <p id="race-overlay-body">{t.loading}</p>
+     <dl id="race-results" class="race-results" hidden><div><dt>{t.distance}</dt><dd id="race-result-distance"></dd></div><div><dt>{t.completed}</dt><dd id="race-result-checkpoints"></dd></div><div><dt>{t.overtakes}</dt><dd id="race-result-overtakes"></dd></div><div><dt>{t.points}</dt><dd id="race-result-points"></dd></div><div><dt>{t.nearMisses}</dt><dd id="race-result-near"></dd></div><div><dt>{t.bestCombo}</dt><dd id="race-result-combo"></dd></div></dl>
+     <p id="race-run-note" hidden><span>{t.topSpeed}: <b id="race-result-top"></b> km/h</span><br/><span id="race-record-note">{t.noRecords}</span></p>
+     <button type="button" class="race-menu-button race-menu-play" id="race-start" disabled><RaceIcon name="play"/><span data-label>{t.start}</span><span aria-hidden="true">→</span></button>
+     <div class="race-menu-grid">
+      <button type="button" class="race-menu-button" id="race-restart" disabled><RaceIcon name="restart"/><span data-label>{t.restart}</span></button>
+      <button type="button" class="race-menu-button" id="race-fullscreen" aria-pressed="false"><RaceIcon name="fullscreen"/><span data-label>{t.fullscreen}</span></button>
+      <button type="button" class="race-menu-button race-menu-toggle" id="race-sound" aria-pressed="true"><RaceIcon name="sound"/><span data-label>{t.soundOn}</span><i aria-hidden="true"></i></button>
+      <button type="button" class="race-menu-button race-menu-toggle" id="race-music" aria-pressed="true"><RaceIcon name="music"/><span data-label>{t.musicOn}</span><i aria-hidden="true"></i></button>
+     </div>
+     <details class="race-more" id="race-options"><summary>{t.optionsTitle}</summary>
+      <div class="race-menu-grid">
+       <button type="button" id="race-line" class="race-menu-button race-menu-toggle" aria-pressed="true"><RaceIcon name="line"/><span data-label>{t.lineOn}</span><i aria-hidden="true"></i></button>
+       <button type="button" id="race-records" class="race-menu-button race-menu-toggle" aria-pressed="false" aria-describedby="race-record-hint"><RaceIcon name="trophy"/><span data-label>{t.recordsOff}</span><i aria-hidden="true"></i></button>
+       <button type="button" id="race-clear-records" class="race-menu-button" hidden><RaceIcon name="trash"/><span data-label>{t.clearRecords}</span></button>
+      </div><p>{t.lineHelp}</p><p id="race-record-hint">{t.recordHint}</p><p id="race-record-status" role="status" aria-live="polite"></p>
+     </details>
+     <p class="race-menu-mission" id="race-menu-mission"></p>
+     <details class="race-more" id="race-driving-story"><summary>{t.statsTitle}</summary><dl class="race-story"><div><dt>{t.completedTasks}</dt><dd id="race-stat-missions">0</dd></div><div><dt>{t.longestClean}</dt><dd id="race-stat-clean">0 m</dd></div><div><dt>{t.cleanest}</dt><dd id="race-stat-section"></dd></div><div><dt>{t.streak}</dt><dd id="race-stat-streak">0</dd></div><div><dt>{t.visited}</dt><dd id="race-stat-visited">1 / 8</dd></div></dl><p id="race-visited-names"></p></details>
+     <details class="race-more" id="race-personal-bests" hidden><summary>{t.bestRecords}</summary><p id="race-best-values"></p></details>
+     <p class="race-pad-hint" id="race-pad-hint">{t.gamepadNone}</p>
+     <p class="race-key-hint">{t.help}</p>
+    </div>
+   </div>
+   <div class="touch-driving" id="touch-driving"><div><button type="button" data-drive="left" aria-label={t.left}>←</button><button type="button" data-drive="right" aria-label={t.right}>→</button></div><div><button type="button" data-drive="brake" aria-label={t.brake}>▰</button><button type="button" data-drive="gas" aria-label={t.accelerate}>↑</button></div></div>
+  </div>
+  <p id="race-status" class="sr-only" role="status" aria-live="polite"></p>
+ </section>
+ <noscript><p class="notice">{t.nojs}</p></noscript>
+ <section class="games-about race-guide"><article><h2>{t.how}</h2><p>{t.howBody}</p></article><article><h2>{t.limits}</h2><p>{t.limitsBody}</p></article><article class="race-regions"><h2>{t.regionsTitle}</h2><p>{t.regionsBody}</p></article><article class="race-regions"><h2>{t.arcadeTitle}</h2><p>{t.arcadeHelp}</p><p>{t.gamepadHelp}</p><p>{t.lineHelp}</p><p>{t.missionHelp}</p><p>{t.draftHelp}</p><p>{t.recordHint}</p></article></section>
+ <script src="../../scripts/racer.ts"></script>
+</Layout>

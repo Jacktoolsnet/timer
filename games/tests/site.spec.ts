@@ -1,7 +1,7 @@
 import {test,expect} from '@playwright/test';
 test('catalogue, translations, standard preferences and legal navigation',async({page})=>{
  await page.goto('/de/');await expect(page).toHaveTitle(/Browsergames/);await expect(page.locator('.game-tile')).toHaveCount(1);
- await expect(page.locator('.game-launch')).toHaveAttribute('href','/de/neon-racer/');
+ await expect(page.locator('.game-launch')).toHaveAttribute('href','/de/jacktools-racer/');
  await page.locator('#palette-dropdown summary').click();await expect(page.locator('[name=colorScheme]')).toHaveCount(8);
  await page.getByRole('radio',{name:'Blau',exact:true}).check();await expect(page.locator('html')).toHaveAttribute('data-palette','blue');
  await page.getByRole('radio',{name:'Minimal',exact:true}).check();await expect(page.locator('html')).toHaveAttribute('data-style','minimal');
@@ -13,7 +13,7 @@ test('catalogue, translations, standard preferences and legal navigation',async(
 test('prototype drives, cruises, brakes, steers, pauses, restarts and loads no ads',async({page},testInfo)=>{
  test.setTimeout(90000);
  const errors:string[]=[];page.on('pageerror',error=>errors.push(error.message));
- await page.goto('/de/neon-racer/');await expect(page.locator('#race-shell')).toHaveAttribute('data-state','ready',{timeout:20000});
+ await page.goto('/de/jacktools-racer/');await expect(page.locator('#race-shell')).toHaveAttribute('data-state','ready',{timeout:20000});
  await expect(page.locator('script[src*="googlesyndication"]')).toHaveCount(0);await page.locator('#race-start').click();
  await expect(page.locator('#race-shell')).toHaveAttribute('data-state','running',{timeout:30000});
  if(testInfo.project.name==='mobile'){
@@ -34,7 +34,7 @@ test('prototype drives, cruises, brakes, steers, pauses, restarts and loads no a
  await page.screenshot({path:testInfo.outputPath('prototype.png'),fullPage:true});expect(errors).toEqual([]);
 });
 test('no overflow, accessible links and no default preference writes',async({page})=>{
- for(const path of ['/en/','/de/usage/','/en/terms/','/de/privacy/','/es/neon-racer/']){
+ for(const path of ['/en/','/de/usage/','/en/terms/','/de/privacy/','/es/jacktools-racer/']){
   await page.goto(path);await expect(page.locator('h1')).toHaveCount(1);expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBeTruthy();
  }
  expect(await page.evaluate(()=>Object.keys(localStorage).filter(k=>k.startsWith('jacktools.games')))).toEqual([]);
@@ -42,10 +42,10 @@ test('no overflow, accessible links and no default preference writes',async({pag
 
 test('renderer failure has a useful fallback instead of a broken play button',async({page})=>{
  await page.addInitScript(()=>{const original=HTMLCanvasElement.prototype.getContext;HTMLCanvasElement.prototype.getContext=function(this:HTMLCanvasElement,type:string,...args:unknown[]){if(type.includes('webgl'))return null;return (original as Function).call(this,type,...args);} as typeof original;});
- await page.goto('/en/neon-racer/');await expect(page.locator('#race-shell')).toHaveAttribute('data-state','error');await expect(page.locator('#race-overlay-body')).toContainText('WebGL');await expect(page.locator('#race-start')).toBeDisabled();
+ await page.goto('/en/jacktools-racer/');await expect(page.locator('#race-shell')).toHaveAttribute('data-state','error');await expect(page.locator('#race-overlay-body')).toContainText('WebGL');await expect(page.locator('#race-start')).toBeDisabled();
 });
 test('leaving the game pauses and settings can be cleared',async({page})=>{
- await page.goto('/en/neon-racer/');await expect(page.locator('#race-shell')).toHaveAttribute('data-state','ready',{timeout:20000});await page.locator('#race-start').click();
+ await page.goto('/en/jacktools-racer/');await expect(page.locator('#race-shell')).toHaveAttribute('data-state','ready',{timeout:20000});await page.locator('#race-start').click();
  await page.locator('.race-heading a').focus();await expect(page.locator('#race-shell')).toHaveAttribute('data-state','paused');
  await page.locator('#palette-dropdown summary').click();await page.locator('#remember-preferences').check();await page.locator('#preferences-close').click();await page.locator('#privacy-open').click();await page.locator('#clear-storage').click();
  expect(await page.evaluate(()=>Object.keys(localStorage).filter(k=>k.startsWith('jacktools.games')))).toEqual([]);
