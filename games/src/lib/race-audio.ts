@@ -47,6 +47,8 @@ export class RaceAudio{
  private tunnelWet:GainNode|null=null;
  private lastImpact=0;
  private lastHit=-1;
+ private warningSecond:number|null=null;
+ private warningVoice:{osc:OscillatorNode;gain:GainNode}|null=null;
  onUnavailable:(()=>void)|null=null;
  constructor(defaults:{sound?:boolean;music?:boolean}={}){
   this.enabled=defaults.sound??false;this.musicEnabled=defaults.music??false;
@@ -56,7 +58,7 @@ export class RaceAudio{
  async setMusicEnabled(enabled:boolean):Promise<boolean>{await this.configure('music',enabled);return this.musicEnabled;}
  private async configure(channel:'sound'|'music',enabled:boolean){
   if(this.disposed)return;
-  if(channel==='sound')this.enabled=enabled;else this.musicEnabled=enabled;
+  if(channel==='sound'){this.enabled=enabled;if(!enabled)this.stopWarning();}else this.musicEnabled=enabled;
   try{if(this.enabled||this.musicEnabled)this.init();await this.sync();}catch{this.disable();}
  }
  private disable(){this.enabled=false;this.musicEnabled=false;this.music?.setEnabled(false);if(this.effects&&this.ctx)this.effects.gain.setValueAtTime(0,this.ctx.currentTime);this.silence();this.onUnavailable?.();}
@@ -79,6 +81,7 @@ export class RaceAudio{
   this.music?.setPlaying(true);
  }
  private silence(){
+  this.stopWarning();
   this.music?.setPlaying(false);
   if(!this.ctx||!this.master)return;
   this.master.gain.cancelScheduledValues(this.ctx.currentTime);this.master.gain.setValueAtTime(0,this.ctx.currentTime);
@@ -130,16 +133,29 @@ export class RaceAudio{
   if(race.impact>this.lastImpact+.12&&now-this.lastHit>.2){this.lastHit=now;this.hit(race.impact);}
   this.lastImpact=race.impact;
  }
+ /** One short beep per remaining second, never a queued timer or catch-up burst. */
+ timeWarning(timeLeft:number,active:boolean){
+  if(!active||!Number.isFinite(timeLeft)||timeLeft<=0||timeLeft>10){this.warningSecond=null;this.stopWarning();return;}
+  const second=Math.ceil(timeLeft);
+  if(second!==this.warningSecond){this.warningSecond=second;this.cue('warning');}
+ }
+ private stopWarning(){
+  const voice=this.warningVoice;this.warningVoice=null;if(!voice||!this.ctx)return;
+  voice.gain.gain.cancelScheduledValues(this.ctx.currentTime);voice.gain.gain.setValueAtTime(0,this.ctx.currentTime);
+  try{voice.osc.stop();}catch{}voice.osc.disconnect();voice.gain.disconnect();
+ }
  /** Short non-flashing gameplay cues, only on the effects channel. */
  cue(kind:'countdown'|'go'|'checkpoint'|'warning'){
   const ctx=this.ctx;if(!ctx||!this.enabled||!this.playing||ctx.state!=='running')return;
   if(kind==='checkpoint'){this.checkpointReward();return;}
-  const now=ctx.currentTime,duration=kind==='countdown'?.1:kind==='warning'?.18:.3;
+  if(kind==='warning')this.stopWarning();
+  const now=ctx.currentTime,duration=kind==='countdown'?.1:kind==='warning'?.12:.3;
   const osc=ctx.createOscillator(),gain=ctx.createGain();osc.type='sine';
-  osc.frequency.setValueAtTime(kind==='countdown'?440:kind==='go'?880:330,now);
-  gain.gain.setValueAtTime(0,now);gain.gain.linearRampToValueAtTime(.22,now+.01);gain.gain.exponentialRampToValueAtTime(.0001,now+duration);
+  osc.frequency.setValueAtTime(kind==='countdown'?440:kind==='go'?880:660,now);
+  gain.gain.setValueAtTime(0,now);gain.gain.linearRampToValueAtTime(kind==='warning'?.14:.22,now+.01);gain.gain.exponentialRampToValueAtTime(.0001,now+duration);
   osc.connect(gain);gain.connect(this.effects!);osc.start();osc.stop(now+duration+.02);this.sources.push(osc);
-  osc.onended=()=>{osc.disconnect();gain.disconnect();this.sources=this.sources.filter(source=>source!==osc);};
+  if(kind==='warning')this.warningVoice={osc,gain};
+  osc.onended=()=>{if(this.warningVoice?.osc===osc)this.warningVoice=null;osc.disconnect();gain.disconnect();this.sources=this.sources.filter(source=>source!==osc);};
  }
  /** Soft, ascending layered bells with a warm resolving chord, not a sharp beep. */
  private checkpointReward(){

@@ -131,7 +131,8 @@ function updateGameplayHud(){
  countdown.hidden=!running||!label;
  if(label!==lastCount){countdown.textContent=label;if(running&&label)audio.cue(label===t.go?'go':'countdown');lastCount=label;}
  const warning=run.phase==='racing'&&run.timeLeft<=10;shell.dataset.timeWarning=String(warning);
- if(running&&warning&&!warned){warned=true;status.textContent=t.warning;audio.cue('warning');}else if(!warning)warned=false;
+ if(running&&warning&&!warned){warned=true;status.textContent=t.warning;}else if(!warning)warned=false;
+ audio.timeWarning(run.timeLeft,running&&run.phase==='racing');
  if(run.completed>announcedCheckpoint){announcedCheckpoint=run.completed;status.textContent=t.bonus.replace('{seconds}',String(Math.round(run.lastBonus*10)/10));audio.cue('checkpoint');}
  if(running)shell.dataset.state=run.phase==='countdown'?'countdown':'running';
  shell.dataset.phase=run.phase;shell.dataset.timeLeft=String(run.timeLeft);shell.dataset.checkpoints=String(run.completed);shell.dataset.boost=run.race.boostPhase;

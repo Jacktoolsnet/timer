@@ -341,3 +341,9 @@ Straße, Gelände, Küstenwasser und Tunnel reichen nun ca. 240 m nach hinten.
 nach vorn versetzt zu werden. So bleiben sie in den Spiegeln sichtbar und können
 auch wieder aufschließen. Die festen Geometriepools wurden entsprechend erweitert,
 ohne die bisherige Sichtweite nach vorn zu verkürzen.
+
+Unter bzw. bei 10 Sekunden Restzeit ertönt pro verbleibender Sekunde ein kurzer,
+weicher Warnton (660 Hz, 120 ms). Er gehört ausschließlich zum Effektsound, nicht
+zur Musik. Pause, Rennende und ein Checkpoint über 10 Sekunden stoppen ihn sofort.
+Keine Echtzeit-Intervalle und keine nachgeholten Piepser nach ausgelassenen Frames
+oder stumm geschalteten Abschnitten.

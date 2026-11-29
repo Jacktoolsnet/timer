@@ -56,3 +56,15 @@ test('audio channel defaults are configurable without creating an AudioContext o
  const muted=new RaceAudio();assert.deepEqual(muted.channels,{sound:false,music:false});
  selected.dispose();muted.dispose();
 });
+
+
+test('low-time warning beeps once per remaining second, resets at checkpoints and never catches up skipped ticks',()=>{
+ const audio=new RaceAudio(),cues:string[]=[];audio.cue=kind=>{cues.push(kind);};
+ for(const t of [45,11,10.01])audio.timeWarning(t,true);assert.equal(cues.length,0);
+ for(const t of [10,9.99,9.5,9.01])audio.timeWarning(t,true);assert.equal(cues.length,1);
+ audio.timeWarning(9,true);assert.equal(cues.length,2);audio.timeWarning(5,true);assert.equal(cues.length,3);
+ audio.timeWarning(5,false);assert.equal(cues.length,3);audio.timeWarning(5,true);assert.equal(cues.length,4);
+ audio.timeWarning(20,true);audio.timeWarning(9,true);assert.equal(cues.length,5);
+ for(const t of [0,-1,NaN])audio.timeWarning(t,true);assert.equal(cues.length,5);
+ assert.ok(cues.every(c=>c==='warning'));audio.dispose();
+});
