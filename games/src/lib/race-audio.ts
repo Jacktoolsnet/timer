@@ -1,0 +1,135 @@
+import {MAX_SPEED,type Race,type Controls} from './race-engine.ts';
+import {ArcadeMusic} from './arcade-music.ts';
+
+/** Warm synthetic propulsion, not a simulation of an audible electric motor. */
+export const MOTOR_PARTIALS=[{type:'triangle',ratio:1,level:.65},{type:'sine',ratio:1.5,level:.25},{type:'sine',ratio:2,level:.12}] as const;
+export function electricMotor(speed:number,gas:boolean,brake:boolean){
+ const pace=Math.max(0,Math.min(1,speed/MAX_SPEED));
+ return {pitch:85+pace*95,cutoff:360+pace*220,
+  volume:pace<.003?0:(.065+pace*.025)*(gas?1:brake?.12:.22),
+  regen:brake&&pace>.05?pace*.012:0};
+}
+/** C-major reward flourish, compatible with the A-minor synthwave soundtrack. */
+export const CHECKPOINT_CHIME=[
+ {midi:72,at:0,duration:.28,level:.24},
+ {midi:76,at:.1,duration:.3,level:.24},
+ {midi:79,at:.2,duration:.32,level:.24},
+ {midi:84,at:.32,duration:.7,level:.24},
+ {midi:60,at:.32,duration:.78,level:.12},
+ {midi:67,at:.32,duration:.72,level:.08},
+ {midi:76,at:.32,duration:.68,level:.08},
+] as const;
+/** Small synthesiser, created only after an audio channel is explicitly enabled. No downloads. */
+export class RaceAudio{
+ private ctx:AudioContext|null=null;
+ private master:GainNode|null=null;
+ private effects:GainNode|null=null;
+ private engine:OscillatorNode[]=[];
+ private engineGain:GainNode|null=null;
+ private wind:GainNode|null=null;
+ private regen:GainNode|null=null;
+ private regenTone:OscillatorNode|null=null;
+ private engineFilter:BiquadFilterNode|null=null;
+ private music:ArcadeMusic|null=null;
+ private musicEnabled=false;
+ private skid:GainNode|null=null;
+ private sources:AudioScheduledSourceNode[]=[];
+ private enabled=false;
+ private playing=false;
+ private disposed=false;
+ private lastImpact=0;
+ private lastHit=-1;
+ get channels(){return {sound:this.enabled,music:this.musicEnabled};}
+ async setEnabled(enabled:boolean):Promise<boolean>{await this.configure('sound',enabled);return this.enabled;}
+ async setMusicEnabled(enabled:boolean):Promise<boolean>{await this.configure('music',enabled);return this.musicEnabled;}
+ private async configure(channel:'sound'|'music',enabled:boolean){
+  if(this.disposed)return;
+  if(channel==='sound')this.enabled=enabled;else this.musicEnabled=enabled;
+  try{if(this.enabled||this.musicEnabled)this.init();await this.sync();}catch{this.disable();}
+ }
+ private disable(){this.enabled=false;this.musicEnabled=false;this.music?.setEnabled(false);if(this.effects&&this.ctx)this.effects.gain.setValueAtTime(0,this.ctx.currentTime);this.silence();}
+ setPlaying(playing:boolean){this.playing=playing;if(!playing)this.silence();else if(this.enabled||this.musicEnabled)void this.sync().catch(()=>this.disable());}
+ private async sync(){
+  if(this.ctx&&this.effects){this.effects.gain.cancelScheduledValues(this.ctx.currentTime);this.effects.gain.setValueAtTime(this.enabled?1:0,this.ctx.currentTime);}
+  this.music?.setEnabled(this.musicEnabled);
+  if(!this.ctx||!(this.enabled||this.musicEnabled)||!this.playing||this.disposed){this.silence();return;}
+  await this.ctx.resume();
+  if(!(this.enabled||this.musicEnabled)||!this.playing||this.disposed){this.silence();return;}
+  this.master!.gain.setTargetAtTime(.22,this.ctx.currentTime,.04);
+  this.music?.setPlaying(true);
+ }
+ private silence(){
+  this.music?.setPlaying(false);
+  if(!this.ctx||!this.master)return;
+  this.master.gain.cancelScheduledValues(this.ctx.currentTime);this.master.gain.setValueAtTime(0,this.ctx.currentTime);
+  if(this.ctx.state==='running')void this.ctx.suspend().catch(()=>{});
+ }
+ private init(){
+  if(this.ctx||this.disposed)return;
+  const ctx=this.ctx=new AudioContext();const master=this.master=ctx.createGain();master.gain.value=0;
+  const limiter=ctx.createDynamicsCompressor();limiter.threshold.value=-18;limiter.ratio.value=6;master.connect(limiter);limiter.connect(ctx.destination);
+  this.effects=ctx.createGain();this.effects.gain.value=this.enabled?1:0;this.effects.connect(master);
+  this.engineFilter=ctx.createBiquadFilter();this.engineFilter.type='lowpass';this.engineFilter.frequency.value=360;this.engineFilter.Q.value=.5;this.engineFilter.connect(this.effects);
+  this.engineGain=ctx.createGain();this.engineGain.gain.value=0;this.engineGain.connect(this.engineFilter);
+  for(const {type,ratio,level} of MOTOR_PARTIALS){
+   const oscillator=ctx.createOscillator(),partial=ctx.createGain();oscillator.type=type;oscillator.frequency.value=85*ratio;
+   partial.gain.value=level;oscillator.connect(partial);partial.connect(this.engineGain);oscillator.start();this.engine.push(oscillator);this.sources.push(oscillator);
+  }
+  const buffer=ctx.createBuffer(1,ctx.sampleRate,ctx.sampleRate),data=buffer.getChannelData(0);let seed=42;
+  for(let i=0;i<data.length;i++){seed=(Math.imul(seed,1664525)+1013904223)|0;data[i]=seed/2147483648;}
+  this.music=new ArcadeMusic(ctx,master,buffer);this.music.setEnabled(this.musicEnabled);
+  this.regen=ctx.createGain();this.regen.gain.value=0;this.regen.connect(this.engineFilter);
+  const regenOsc=this.regenTone=ctx.createOscillator();regenOsc.type='sine';regenOsc.frequency.value=80;regenOsc.connect(this.regen);regenOsc.start();this.sources.push(regenOsc);
+  for(const kind of ['wind','skid'] as const){
+   const source=ctx.createBufferSource();source.buffer=buffer;source.loop=true;
+   const filter=ctx.createBiquadFilter();filter.type=kind==='wind'?'lowpass':'bandpass';filter.frequency.value=kind==='wind'?650:1700;filter.Q.value=kind==='wind'?.7:2;
+   const gain=ctx.createGain();gain.gain.value=0;source.connect(filter);filter.connect(gain);gain.connect(this.effects);source.start();this.sources.push(source);this[kind]=gain;
+  }
+ }
+ update(race:Race,input:Controls){
+  const ctx=this.ctx;if(!ctx||!this.enabled||!this.playing||ctx.state!=='running'){this.lastImpact=race.impact;return;}
+  const now=ctx.currentTime,motor=electricMotor(race.speed,input.gas,input.brake);
+  this.engine.forEach((osc,i)=>osc.frequency.setTargetAtTime(motor.pitch*MOTOR_PARTIALS[i].ratio,now,.25));
+  this.engineGain!.gain.setTargetAtTime(motor.volume,now,.18);
+  this.engineFilter!.frequency.setTargetAtTime(motor.cutoff,now,.25);
+  this.regenTone!.frequency.setTargetAtTime(motor.pitch*.75,now,.25);
+  this.regen!.gain.setTargetAtTime(motor.regen,now,.1);
+  this.wind!.gain.setTargetAtTime((race.speed/MAX_SPEED)**2*.2,now,.12);
+  this.skid!.gain.setTargetAtTime(race.rail?Math.min(1,race.speed/12)*.22:(Math.abs(race.steering)*Math.min(1,Math.max(0,race.speed-35)/(MAX_SPEED-35))*.08+(input.brake&&race.speed>12?.06:0)),now,.04);
+  if(race.impact>this.lastImpact+.12&&now-this.lastHit>.2){this.lastHit=now;this.hit(race.impact);}
+  this.lastImpact=race.impact;
+ }
+ /** Short non-flashing gameplay cues, only on the effects channel. */
+ cue(kind:'countdown'|'go'|'checkpoint'|'warning'){
+  const ctx=this.ctx;if(!ctx||!this.enabled||!this.playing||ctx.state!=='running')return;
+  if(kind==='checkpoint'){this.checkpointReward();return;}
+  const now=ctx.currentTime,duration=kind==='countdown'?.1:kind==='warning'?.18:.3;
+  const osc=ctx.createOscillator(),gain=ctx.createGain();osc.type='sine';
+  osc.frequency.setValueAtTime(kind==='countdown'?440:kind==='go'?880:330,now);
+  gain.gain.setValueAtTime(0,now);gain.gain.linearRampToValueAtTime(.22,now+.01);gain.gain.exponentialRampToValueAtTime(.0001,now+duration);
+  osc.connect(gain);gain.connect(this.effects!);osc.start();osc.stop(now+duration+.02);this.sources.push(osc);
+  osc.onended=()=>{osc.disconnect();gain.disconnect();this.sources=this.sources.filter(source=>source!==osc);};
+ }
+ /** Soft, ascending layered bells with a warm resolving chord, not a sharp beep. */
+ private checkpointReward(){
+  const ctx=this.ctx!,now=ctx.currentTime;
+  for(const note of CHECKPOINT_CHIME){
+   const at=now+note.at,osc=ctx.createOscillator(),gain=ctx.createGain(),filter=ctx.createBiquadFilter();
+   osc.type=note.midi>=72?'triangle':'sine';osc.frequency.value=440*2**((note.midi-69)/12);
+   filter.type='lowpass';filter.frequency.value=2200;filter.Q.value=.35;
+   gain.gain.setValueAtTime(0,at);gain.gain.linearRampToValueAtTime(note.level,at+.018);
+   gain.gain.exponentialRampToValueAtTime(.0001,at+note.duration);
+   osc.connect(filter);filter.connect(gain);gain.connect(this.effects!);
+   osc.start(at);osc.stop(at+note.duration+.03);this.sources.push(osc);
+   osc.onended=()=>{osc.disconnect();filter.disconnect();gain.disconnect();this.sources=this.sources.filter(source=>source!==osc);};
+  }
+ }
+ private hit(strength:number){
+  const ctx=this.ctx!,osc=ctx.createOscillator(),gain=ctx.createGain(),now=ctx.currentTime;
+  osc.type='triangle';osc.frequency.setValueAtTime(135,now);osc.frequency.exponentialRampToValueAtTime(28,now+.2);
+  gain.gain.setValueAtTime(.6*strength,now);gain.gain.exponentialRampToValueAtTime(.001,now+.23);
+  osc.connect(gain);gain.connect(this.effects!);osc.start();osc.stop(now+.24);this.sources.push(osc);
+  osc.onended=()=>{osc.disconnect();gain.disconnect();this.sources=this.sources.filter(source=>source!==osc);};
+ }
+ dispose(){this.music?.dispose();this.disposed=true;this.enabled=false;this.musicEnabled=false;this.silence();for(const source of this.sources){try{source.stop();}catch{}source.disconnect();}this.sources=[];if(this.ctx)void this.ctx.close().catch(()=>{});}
+}

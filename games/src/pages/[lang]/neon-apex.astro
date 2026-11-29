@@ -14,16 +14,26 @@ const schema={'@context':'https://schema.org','@type':'VideoGame',name:'Neon Ape
  <section class="race-shell" id="race-shell" aria-label="Neon Apex" data-copy={JSON.stringify(t)} data-state="loading">
   <div class="race-stage" id="race-stage" tabindex="0" role="group" aria-label={t.gameDescription}>
    <canvas id="race-canvas" aria-label={t.gameDescription}></canvas>
-   <div class="race-hud" aria-hidden="true"><div><span>{t.distance}</span><b id="race-distance">0.00 km</b></div><div class="race-hud-center">NEON / APEX</div><div><span>{t.overtakes}</span><b id="race-overtakes">0</b></div></div>
-   <div class="race-speed"><b id="race-speed">0</b><span>KM/H</span></div>
-   <p class="race-feedback" id="race-feedback" role="status" aria-live="polite"></p>
-   <div class="race-overlay" id="race-overlay"><div class="race-overlay-card"><p class="eyebrow">NEON APEX / PROTOTYPE 01</p><h2 id="race-overlay-title">{t.ready}</h2><p id="race-overlay-body">{t.loading}</p><button class="primary" id="race-start" disabled>{t.start} →</button><p class="race-key-hint">{t.help}</p></div></div>
+   <div class="race-hud checkpoint-hud">
+    <div class="race-instruments">
+     <div aria-label={t.nextCheckpoint}><b id="race-remaining">1500 m</b></div>
+     <div class="race-timer" role="timer" aria-live="off" aria-label={t.timeLeft}><b id="race-time">45 s</b></div>
+     <div class="race-total"><span>{t.totalDistance}</span><b id="race-distance">0.00 km</b></div>
+    </div>
+    <figure class="race-radar" aria-label={t.trackPreview}>
+     <figcaption>{t.trackPreview}</figcaption>
+     <canvas id="race-radar" role="img" aria-label={t.trackPreview}></canvas>
+     <div class="radar-legend"><span class="radar-you">{t.you}</span><span class="radar-rivals">{t.rivals}</span><span class="radar-checkpoint">CP</span><span class="radar-boost">{t.boostLabel}</span></div>
+    </figure>
+   </div>
+   <div class="race-countdown" id="race-countdown" role="status" aria-live="polite" hidden></div>
+   <div class="sr-only"><b id="race-speed">0</b><span>KM/H</span><span>{t.section}: <b id="race-section">01</b></span><span>{t.overtakes}: <b id="race-overtakes">0</b></span></div>
+   <div class="race-overlay" id="race-overlay"><div class="race-overlay-card"><p class="eyebrow">NEON APEX / PROTOTYPE 01</p><h2 id="race-overlay-title">{t.ready}</h2><p id="race-overlay-body">{t.loading}</p><dl id="race-results" class="race-results" hidden><div><dt>{t.distance}</dt><dd id="race-result-distance"></dd></div><div><dt>{t.completed}</dt><dd id="race-result-checkpoints"></dd></div><div><dt>{t.overtakes}</dt><dd id="race-result-overtakes"></dd></div></dl><button class="primary" id="race-start" disabled>{t.start} →</button><p class="race-key-hint">{t.help}</p></div></div>
    <div class="touch-driving" id="touch-driving"><div><button type="button" data-drive="left" aria-label={t.left}>←</button><button type="button" data-drive="right" aria-label={t.right}>→</button></div><div><button type="button" data-drive="brake" aria-label={t.brake}>▰</button><button type="button" data-drive="gas" aria-label={t.accelerate}>↑</button></div></div>
   </div>
-  <div class="race-toolbar"><span>{t.help}</span><div><button type="button" class="secondary" id="race-pause" disabled>{t.pause}</button><button type="button" class="secondary" id="race-restart" disabled>{t.restart}</button><button type="button" class="secondary" id="race-fullscreen">{t.fullscreen}</button></div></div>
+  <div class="race-toolbar"><span>{t.help}</span><div><button type="button" class="secondary" id="race-pause" disabled>{t.pause}</button><button type="button" class="secondary" id="race-restart" disabled>{t.restart}</button><button type="button" class="secondary" id="race-sound" aria-pressed="false">{t.soundOff}</button><button type="button" class="secondary" id="race-music" aria-pressed="false">{t.musicOff}</button><button type="button" class="secondary" id="race-fullscreen">{t.fullscreen}</button></div></div>
   <p id="race-status" class="sr-only" role="status" aria-live="polite"></p>
  </section>
- <p class="race-notice">{t.motion} <span>{t.noSound}</span></p>
  <noscript><p class="notice">{t.nojs}</p></noscript>
  <section class="games-about race-guide"><article><h2>{t.how}</h2><p>{t.howBody}</p></article><article><h2>{t.limits}</h2><p>{t.limitsBody}</p></article></section>
  <script src="../../scripts/racer.ts"></script>

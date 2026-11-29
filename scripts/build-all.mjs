@@ -3,7 +3,7 @@ import {spawn} from 'node:child_process';
 import {fileURLToPath, pathToFileURL} from 'node:url';
 
 export const ROOT = fileURLToPath(new URL('../', import.meta.url));
-export const PROJECTS = ['company','timer','clock','metronome','stopwatch','breathe','relax','calculator','scenescript','lava'];
+export const PROJECTS = ['company','timer','clock','metronome','stopwatch','breathe','relax','calculator','scenescript','lava','games'];
 
 export class BuildStepError extends Error {
  constructor(label, code = 1) { super(`${label} fehlgeschlagen (Exit-Code ${code}).`); this.exitCode = code; }

@@ -1,0 +1,37 @@
+import * as THREE from 'three';
+import {createLandscape} from './race-landscape.ts';
+const hash=(n:number)=>{const x=Math.sin(n*127.1+311.7)*43758.5453;return x-Math.floor(x);};
+/** Procedural sky and bounded roadside geometry; no external models or textures. */
+export function createEnvironment(scene:THREE.Scene){
+ const sky=new THREE.Mesh(new THREE.SphereGeometry(1450,32,20),new THREE.ShaderMaterial({
+  side:THREE.BackSide,depthWrite:false,fog:false,
+  vertexShader:'varying vec3 direction; void main(){direction=position; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+  fragmentShader:`varying vec3 direction;
+  void main(){vec3 d=normalize(direction);float h=clamp(d.y*2.6,0.,1.);
+   vec3 horizon=vec3(.095,.022,.14),zenith=vec3(.004,.009,.035);
+   vec3 color=mix(horizon,zenith,pow(h,.55));
+   float glow=exp(-pow(d.y/.11,2.))*max(0.,d.z)*.045;
+   color+=vec3(.3,.13,.7)*glow;
+   float cloud=sin(d.x*14.+sin(d.z*11.))*sin(d.z*19.+d.y*16.);
+   color+=vec3(.02,.006,.036)*max(0.,cloud)*smoothstep(.03,.25,d.y);
+   gl_FragColor=vec4(color,1.);}`,
+ }));sky.renderOrder=-100;scene.add(sky);
+ const sun=new THREE.Mesh(new THREE.CircleGeometry(76,96),new THREE.ShaderMaterial({side:THREE.DoubleSide,fog:false,depthWrite:false,depthTest:false,
+  vertexShader:'varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+  fragmentShader:'varying vec2 vUv;void main(){if(vUv.y<.62 && fract(vUv.y*14.)<.18)discard;vec3 c=mix(vec3(.35,.018,.9),vec3(1.25,.035,.45),vUv.y);gl_FragColor=vec4(c,1.);}',
+ }));sun.position.set(110,155,1050);sun.renderOrder=-90;scene.add(sun);
+ const moon=new THREE.Mesh(new THREE.SphereGeometry(48,24,16),new THREE.MeshBasicMaterial({color:'#192247',fog:false}));moon.position.set(-300,240,1230);scene.add(moon);
+ const orbit=new THREE.Mesh(new THREE.TorusGeometry(77,.55,4,96),new THREE.MeshBasicMaterial({color:'#3d8297',transparent:true,opacity:.6,fog:false}));orbit.position.copy(moon.position);orbit.rotation.set(.75,.3,-.3);scene.add(orbit);
+ const floor=new THREE.Mesh(new THREE.PlaneGeometry(2400,2400),new THREE.MeshBasicMaterial({color:'#101328'}));floor.rotation.x=-Math.PI/2;floor.position.y=-9;scene.add(floor);
+ const landscape=createLandscape(scene);
+ const stars=new Float32Array(650*3);
+ for(let i=0;i<650;i++){stars[i*3]=(hash(i+500)-.5)*2200;stars[i*3+1]=110+hash(i+1500)*650;stars[i*3+2]=100+hash(i+2500)*1200;}
+ const starGeometry=new THREE.BufferGeometry();starGeometry.setAttribute('position',new THREE.BufferAttribute(stars,3));scene.add(new THREE.Points(starGeometry,new THREE.PointsMaterial({color:'#a6bde6',size:1.25,sizeAttenuation:true,fog:false})));
+ function update(distance:number){landscape.update(distance);}
+ return {update};
+}
+export function asphaltTexture(){
+ const canvas=document.createElement('canvas');canvas.width=256;canvas.height=256;const ctx=canvas.getContext('2d');
+ if(ctx){const image=ctx.createImageData(256,256);for(let i=0;i<256*256;i++){const n=hash(i)*13;image.data[i*4]=22+n;image.data[i*4+1]=29+n;image.data[i*4+2]=48+n;image.data[i*4+3]=255;}ctx.putImageData(image,0,0);ctx.strokeStyle='#53627b35';ctx.lineWidth=1;for(let i=0;i<8;i++){ctx.beginPath();ctx.moveTo(i*37,0);ctx.lineTo(i*37-10,256);ctx.stroke();}}
+ const texture=new THREE.CanvasTexture(canvas);texture.wrapS=texture.wrapT=THREE.RepeatWrapping;texture.colorSpace=THREE.SRGBColorSpace;return texture;
+}

@@ -1,0 +1,172 @@
+# JackTools Games
+
+Eigenständige statische Astro-Seite für **https://games.jacktools.net**. Übernimmt
+JackTools-Header, acht Farbpaletten (Terrakotta, Blau, Grün, Orange, Rot, Violett, Türkis, Rosé), vier Darstellungsstile,
+automatische/helle/dunkle Darstellung, Schriftgröße, optionale lokale Einstellungen,
+Seitenanimationen, stilabhängige Hintergrundanimationen und DE/EN/ES/FR. Impressum, Datenschutz und Nutzungsbedingungen
+wie im bisherigen Muster in DE (Original) und EN. Kein Spiele-Backend.
+
+## Entwicklung
+
+Node **24.17.0+**, npm installieren/verwenden (z. B. über das vorhandene nvm).
+
+```bash
+cd games
+npm ci
+npm run dev -- --port 4438 --ignore-lock
+# http://127.0.0.1:4438/de/
+# http://127.0.0.1:4438/de/neon-apex/
+```
+
+`--ignore-lock` erlaubt den unabhängigen Server neben anderen Astro-Projekten.
+VS Code: **Start: Games (Port 4438)**. Keine vorhandenen Dev-Server stoppen.
+
+```bash
+npm run build
+npm test                       # Simulation und SEO des vorherigen Builds
+npx playwright install chromium # einmalig, falls der Browser fehlt
+npm run test:e2e                # Desktop und mobiles Layout / Eingaben
+python3 ../scripts/package-dist.py games
+```
+
+Build-Ausgabe: `dist/`; Upload-Archiv: `dist/games-deploy.zip` (ZIP-Inhalt in das
+Document Root der Subdomain entpacken, nicht als Unterordner `dist` hochladen).
+Games ist außerdem im gemeinsamen Build-/ZIP-Runner registriert.
+
+## Neon Apex — Prototyp 01
+
+- Three.js / WebGL, lokal gebündelt; keine CDN-Laufzeitabhängigkeit.
+- Echtes 3D-Cockpit mit Vorderreifen, endlose segmentierte Straße mit Kurven/Hügeln,
+  Neon-Leitplanken, texturierter Asphalt, Richtungspfeile, facettierte Berge,
+  vorbeiziehende Gebäude, prozeduraler Farbverlauf-Himmel, Neon-Sonne und Planet.
+  Konische Karosseriepaneele, Frontflügel, Radfelgen und dezente Cockpitfederung.
+  Reduzierte Bewegung deaktiviert zusätzlich Wackeln und Kontaktvibrationen.
+- Neun Computerfahrzeuge, unterschiedliche Geschwindigkeiten und einfache
+  ausweichende Spurwahl. Noch keine Renngegner-KI für Rundrennen.
+- Eigene Arcade-Simulation in `src/lib/race-engine.ts`: feste Zeitschritte,
+  weiche, zeitbasierte Lenkung, feste Fahrzeug-/Leitplankenkollisionen, laufende Strecke und Überholzählung.
+  Geschwindigkeitsabhängige Lenkung: unten bis zu fünffache Lenkwirkung,
+  weich auslaufend bis zur unveränderten Hochgeschwindigkeits-Abstimmung ab 180 km/h.
+  Lenkrad, Handschuhe und Vorderräder zeigen bei langsamem Tempo mehr Einschlag;
+  im Stand bleibt das Fahrzeug unverändert stehen.
+  Ohne Gas und Bremse bleibt das erreichte Tempo erhalten; Bremsen hat bei
+  gleichzeitiger Eingabe Vorrang. Leitplanken und Fahrzeugkontakte bremsen weiterhin.
+  Die Fahrtrichtung ändert sich nur durch Lenken; ohne Eingabe fährt das Auto
+  geradeaus statt automatisch der Kurve zu folgen. Leitplanken begrenzen die komplette Fahrzeugbreite und bremsen bei Kontakt.
+  Gegner blockieren physisch auch während des Effekt-Cooldowns: zum Überholen
+  muss man seitlich ausweichen. Rückwärtiger Verkehr bremst vor dem Spieler.
+- W/↑ Gas, S/↓ Bremse, A/D/←/→ lenken, P/Escape Pause; Touch-Tasten mit
+  Pointer-Capture. Vollbild, Neustart, Pause bei Fokus-/Tabwechsel.
+- Fahrt startet nur bewusst; reduzierte Bewegung deaktiviert zusätzlich die
+  Kameraneigung. Das eigentliche Fahrspiel bleibt naturgemäß bewegt.
+- 350 km/h Höchstgeschwindigkeit (Simulation intern in m/s).
+- Zuschaltbarer warmer, tief gefilterter Synth-Antrieb statt hohem Inverter-Pfeifen,
+  mit sanftem Schubklang beim Gasgeben, leisem Ausrollen und dezentem Rekuperationston; Wind, Reifen und Kontaktgeräusche.
+- Eigener prozeduraler Synthwave-/Arcade-Score: 128 BPM, 16 Takte mit Kick,
+  Snare, Hi-Hats, Synth-Bass, Akkorden, Arpeggio und Lead, mit Echo.
+  Fahrgeräusche und Musik sind vollständig unabhängig schaltbar; auch Musik ohne
+  Fahrgeräusche ist möglich. Beide sind anfangs aus.
+  Standardmäßig aus; AudioContext erst nach explizitem Einschalten eines der beiden Kanäle. Pause, Fokusverlust
+  und Stummschaltung stoppen Audio; kein Zugriff auf Mikrofon und keine Downloads.
+- Formel-Cockpit mit silberner Nase, Magenta-Einfassung, Rennlenkrad mit echtem
+  Tempo-Display und mitlenkenden Handschuhen. Gegner mit Flügeln, Aufhängung und
+  kräftigem LED-Rücklicht, hellen Leuchtkonturen und weichem Unterboden-Lichtschein.
+  Leicht selbstleuchtende Karosserien heben Gegner von der Neon-Umgebung ab;
+  alle Erkennungslichter bleiben konstant (kein Blinken). Statische Bauteile sind pro Material gebündelt. Slicks drehen
+  nicht sichtbar, sondern zeigen weiche Lichtreflexe; die Lenkbewegung bleibt erhalten.
+- Durchgehende prozedurale Hügellandschaft mit separaten Bergsilhouetten,
+  Magenta-Gitter im Vordergrund und Cyan-Netz in der Ferne. Skyline mit verschieden
+  gefärbten Lichtkanten, Fensterbändern und Antennen; Gelände und Gebäude bleiben
+  in Weltkoordinaten verankert und verwenden feste Geometrie-/Instanzzahlen.
+- Kein Gamepad, keine auswählbaren Rundstrecken, keine gespeicherten
+  Rekorde. Die Werte einer Fahrt bleiben nur im Arbeitsspeicher.
+- Ziel sind flüssige Frames auf geeigneter Hardware, keine garantierte Leistung.
+  Pixelratio ist begrenzt, Straße und Verkehr verwenden feste Objektanzahlen.
+  Auf echten Mobilgeräten noch Leistungs-/Bedienungsprüfung vor Veröffentlichung.
+
+Die Gameplay-Grafik ist ein erster technischer Aufbau, **nicht identisch mit dem
+Konzeptbild**. Die Kachel nutzt das vom Nutzer ausgewählte KI-Konzept, deutlich
+als solches beschriftet: `public/images/neon-apex-concept.png`. Es wird nicht als
+statischer Ersatz für die 3D-Fahransicht benutzt.
+
+## Endlos-Checkpoint-Modus
+
+3–2–1–Los vor jeder neuen Fahrt; Spieler, Gegner und Rennuhr bleiben bis Los stehen.
+Erster Abschnitt: 1500 m in 45 s. Danach wachsen Abschnitte um jeweils 100 m bis
+maximal 1800 m. Checkpoints addieren 28 s, alle drei Checkpoints 1 s weniger,
+minimal 25 s; Restzeit bleibt erhalten, der Zeitvorrat ist auf 60 s begrenzt.
+Leuchtende Tore und eine karierte Querlinie zeigen das Ziel.
+Links bündelt eine Tafel Reststrecke (m), Restzeit (s) und kleiner die Gesamtstrecke (km).
+Rechts zeigt ein Live-Radar die nächsten 2 km mit Kurven, Gegnern, eigener Position
+und nächstem Checkpoint (gold). Kein Fortschrittsbalken. Checkpoints,
+Kollisionen und Bandenkontakt blenden keine Textbanner ein.
+Checkpoints sind tiefe, doppelte Neon-Portale mit verstrebten Pylonen, goldener
+Timing-Traverse, Schachbrett-Flügeln und beleuchteter Querlinie. Beim Durchfahren
+spielt der Effektkanal eine kurze aufsteigende Glockenfolge mit warmem Schlussakkord
+(ca. 1,1 s); Musik und Effekte bleiben getrennt schaltbar. Unter 10 s statische Farbwarnung und optionaler
+Hinweiston. Keine Blinkwarnung. Bei Zeitablauf: eingefrorene Fahrt und Auswertung
+für Distanz, Checkpoints und Überholmanöver; Neustart beginnt wieder mit Countdown.
+Pause/Tabwechsel halten Countdown, Physik und Rennzeit vollständig an.
+Alles bleibt lokal im Arbeitsspeicher; kein neuer Rekordspeicher und keine Uploads.
+
+## SEO
+
+Eigene Titel/Beschreibungen, Canonicals, hreflang und x-default, Open Graph/Twitter,
+CollectionPage/ItemList sowie VideoGame-JSON-LD (ohne erfundene Bewertungen),
+`robots.txt`, Sitemap mit 12 indexierbaren Sprachseiten. Rechtsseiten noindex.
+`/` verhandelt nur dort die Browsersprache; Sprachseiten werden nicht umgeleitet.
+
+```bash
+python3 ../scripts/check-seo.py games
+python3 ../scripts/check-sitemaps.py
+```
+
+Nach dem Upload HTTPS und den Sitemap-Content-Type prüfen und die Subdomain in
+Search Console anmelden. Es wurde kein DNS geändert und nichts veröffentlicht.
+
+## AdSense: vorbereitet, standardmäßig AUS
+
+Publisher aus dem bestehenden Projekt: `ca-pub-5182500947872057`.
+`public/ads.txt` enthält dessen Verkäuferzeile. Vor Livegang auch die maßgebliche
+`ads.txt` auf der Hauptdomain und die Zuordnung der Subdomain kontrollieren.
+
+1. `games.jacktools.net` im AdSense-Konto prüfen/freigeben lassen.
+2. Zertifizierte CMP / Googles „Datenschutz und Mitteilungen“ für die Subdomain
+   einrichten, mit Ablehnung/Widerruf und regionaler Auslieferung testen.
+   Diese Konfiguration erfolgt im Konto und ist **nicht** durch den lokalen
+   Schalter zum Merken von Design-Einstellungen abgedeckt.
+3. Eine passende Display-Anzeigeneinheit erstellen; Slot-ID eintragen.
+4. `.env.example` nach `.env` kopieren, `PUBLIC_ADSENSE_ENABLED=true` und
+   `PUBLIC_ADSENSE_SLOT=<echte Slot-ID>` setzen, anschließend neu bauen.
+5. Prüfen, dass keine Auto-Ads im Spiel erscheinen: keine Werbeskripte auf der
+   Prototyp-Seite, Rechtsseiten oder Anleitung. Manuelle Werbung wird nur weit
+   unterhalb von Kachel/Spielstart auf der Übersicht eingebunden.
+
+Ohne beide Build-Einstellungen werden **keine Google-Werbeskripte** eingebunden.
+Der Meta-Tag allein lädt keine Anzeigen. Der Datenschutztext beschreibt den
+jeweiligen Build-Zustand. Die bestehenden Betreiber-/Hostingangaben wurden aus
+dem Repository übernommen; Angaben und neue Nutzungsbedingungen vor Livegang
+redaktionell/rechtlich überprüfen. Eine AdSense-Freigabe wird nicht zugesichert.
+
+Offizielle Hinweise:
+- https://support.google.com/adsense/answer/2768340 (Werbung auf Spielseiten)
+- https://support.google.com/adsense/answer/13554116 (CMP-Anforderungen)
+
+## Hintergrundanimationen
+
+Wie auf der Company-Seite: Warm = aufsteigende Partikel, Minimal = gleitende
+Linien, Technisch = Matrix-Zeichen, Soft = sanfte Farbflächen. Die Szenen reagieren
+auf Farbschema und Hell-/Dunkelmodus. Der Schalter „Hintergrundanimation“ gilt
+wie im bestehenden Vorbild für die aktuelle Seite, ohne zusätzliche Speicherung.
+Reduzierte Bewegung, erzwungene Systemfarben und fehlendes Canvas werden
+berücksichtigt; bei unsichtbarem Tab wird die Animationsschleife angehalten.
+
+
+## Boost-Streifen
+Pro 450-m-Zelle liegt ein 30 m langer, 4,6 m breiter neongrüner Streifen auf
+genau einer der drei Spuren. Lage und Spur sind per Fahrt neu zufällig, innerhalb
+einer Fahrt reproduzierbar und ohne anwachsende Listen. Auch im Radar sichtbar.
+Einmaliges Überfahren aktiviert bis 400 km/h, danach 2,2 s Haltezeit und sanften
+Abbau auf 350 km/h. Bremsen, Bande und Gegnerkontakt unterbrechen den Boost;
+kein erneutes Auslösen auf demselben Streifen, keine Wiederbeschleunigung nach
+einer Kollision. Pause friert auch den Boost ein. Normales Arcade-Cruising bleibt.

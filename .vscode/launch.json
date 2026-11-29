@@ -2,6 +2,20 @@
   "version": "0.2.0",
   "configurations": [
     {
+      "name": "Start: Games (Port 4438)",
+      "type": "node-terminal",
+      "request": "launch",
+      "command": "npm exec --yes --package=node@24.17.0 --package=npm@11 -- npm run dev -- --port 4438 --ignore-lock",
+      "cwd": "${workspaceFolder}/games"
+    },
+    {
+      "name": "Build & ZIP: Games",
+      "type": "node-terminal",
+      "request": "launch",
+      "command": "npm exec --yes --package=node@24.17.0 --package=npm@11 -- npm run build && python3 ../scripts/package-dist.py games",
+      "cwd": "${workspaceFolder}/games"
+    },
+    {
       "name": "Prüfung: JackTools Zertifikate einmalig",
       "type": "node-terminal",
       "request": "launch",

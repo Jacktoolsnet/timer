@@ -3,7 +3,7 @@ import { sitemapResponse } from '../lib/sitemap';
 export function GET({ site }: { site: URL | undefined }) {
   if (!site) throw new Error('Configure astro.config.mjs site for the sitemap.');
   // Include only canonical, indexable pages, including usage guides, but not redirects or noindex legal/privacy pages.
-  const modes = ['', 'usage'];
+  const modes = ['', 'usage', 'neon-apex'];
   const url = (language: string, mode: string) => new URL('/' + language + '/' + (mode ? mode + '/' : ''), site);
   return sitemapResponse(modes.flatMap(mode => languages.map(language => ({
     url: url(language, mode),

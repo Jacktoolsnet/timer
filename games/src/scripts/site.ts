@@ -1,14 +1,15 @@
+import { initializeBackgroundAnimation } from './background';
 import { initializeTheme } from '../../../shared/theme';
 import { storageAllowed, CONSENT_KEY } from '../lib/storage';
-import { STORAGE_KEY, type ColorScheme } from '../lib/engine';
+import { type ColorScheme } from '../lib/engine';
 initializeTheme(() => persistAppearance());
+initializeBackgroundAnimation();
 const dialog = document.querySelector<HTMLDialogElement>('#privacy-dialog')!;
 document.querySelector('#privacy-open')?.addEventListener('click', () => dialog.showModal());
 document.querySelector('#clear-storage')?.addEventListener('click', e => {
   try {
     localStorage.removeItem(CONSENT_KEY);
     remember.checked = false;
-    localStorage.removeItem(STORAGE_KEY);
     localStorage.removeItem(APPEARANCE_KEY);
     document.querySelector('#privacy-status')!.textContent = (e.currentTarget as HTMLElement).dataset.message!;
     document.dispatchEvent(new Event('preferences-cleared'));
@@ -120,8 +121,7 @@ remember.addEventListener('change', () => {
       document.dispatchEvent(new Event('storage-enabled'));
     } else {
       localStorage.removeItem(CONSENT_KEY);
-      localStorage.removeItem(STORAGE_KEY);
-      localStorage.removeItem(APPEARANCE_KEY);
+        localStorage.removeItem(APPEARANCE_KEY);
       document.dispatchEvent(new Event('preferences-cleared'));
     }
   } catch {
