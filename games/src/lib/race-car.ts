@@ -13,7 +13,7 @@ export function createCarWorkshop(){
  const magenta=new THREE.MeshBasicMaterial({color:'#e9139b'});
  const cyan=new THREE.MeshBasicMaterial({color:'#09cce4'});
  const rearBeacon=new THREE.MeshBasicMaterial({color:new THREE.Color('#ff5138').multiplyScalar(2.8)});rearBeacon.name='opponent-rear-beacon';
- const mirror=new THREE.MeshStandardMaterial({color:'#546b92',metalness:.7,roughness:.18});
+ const mirror=new THREE.MeshBasicMaterial({color:'#546b92'});
  const cube=new THREE.BoxGeometry(1,1,1),sphere=new THREE.SphereGeometry(1,20,14);
  const geometryCache=new Map<string,THREE.BufferGeometry>();
  function cached(key:string,make:()=>THREE.BufferGeometry){let g=geometryCache.get(key);if(!g){g=make();geometryCache.set(key,g);}return g;}
@@ -113,6 +113,7 @@ export function createCarWorkshop(){
  }
  function cockpit(){
   const group=new THREE.Group();group.name='formula-cockpit';
+  const mirrors:THREE.Mesh[]=[];
   const wheels=[tire(group,-1,-.75,-1.95,.55,.44,magenta),tire(group,1,-.75,-1.95,.55,.44,magenta)];
   // Long silver nose, dark suspension arms and a broad sculpted cockpit surround.
   wedge(group,.26,.78,.22,1.55,[0,-.55,-2.8],paint);
@@ -134,7 +135,9 @@ export function createCarWorkshop(){
    }
    rod(group,[side*.72,-.73,-.94],[side*.96,-.54,-1.13],.022,carbon);
    const mirrorShell=box(group,[.29,.14,.065],[side*.99,-.55,-1.1],carbon);mirrorShell.rotation.z=side*.06;
-   const glass=box(group,[.25,.105,.008],[side*.99,-.55,-1.06],mirror);glass.rotation.z=side*.06;
+   const glass=new THREE.Mesh(new THREE.PlaneGeometry(.25,.105),mirror);glass.position.set(side*.99,-.55,-1.055);glass.rotation.z=side*.06;glass.name=side<0?'left-mirror-glass':'right-mirror-glass';
+   // A real mirror reverses left/right, not top/bottom.
+   const uv=glass.geometry.attributes.uv;for(let i=0;i<uv.count;i++)uv.setX(i,1-uv.getX(i));uv.needsUpdate=true;group.add(glass);mirrors.push(glass);
    box(group,[.28,.014,.07],[side*.99,-.475,-1.1],magenta);
   }
   const steering=new THREE.Group();steering.name='formula-steering-wheel';steering.position.set(0,-.58,-1.05);steering.scale.setScalar(.84);group.add(steering);
@@ -150,7 +153,7 @@ export function createCarWorkshop(){
   }
   for(let i=0;i<9;i++)box(steering,[.018,.009,.009],[(i-4)*.026,.197,.091],i<5?cyan:magenta);
   const screen=makeScreen(steering);
-  return {group,steering,update(speed:number,distance:number,steer:number,animate:boolean){
+  return {group,steering,mirrors,update(speed:number,distance:number,steer:number,animate:boolean){
    const gain=steeringGain(speed);
    steering.rotation.z=-steer*.24*Math.sqrt(gain);screen(speed);
    for(let i=0;i<wheels.length;i++){

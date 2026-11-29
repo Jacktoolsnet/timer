@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import {BIOME_STYLE,biomeBlend} from './race-course.ts';
 import {roadAt,ROAD_HALF_WIDTH} from './race-engine.ts';
 
-const SEGMENT=8,COUNT=140;
+const SEGMENT=8,COUNT=168;
 export const curbIsRed=(s:number)=>Math.floor(s/2)%2===0;
 
 /** Fixed-size, world-anchored road furniture; every layer shares the road's exact endpoints. */
@@ -53,14 +53,14 @@ export function createRaceRoad(scene:THREE.Scene,asphalt:THREE.Material){
  strip('edge-light-wash-right',[7.6,.013,8.9,.013],wash);
  const cube=new THREE.BoxGeometry(1,1,1);
  function instances(name:string,material:THREE.Material,n:number){const mesh=new THREE.InstancedMesh(cube,material,n);mesh.name=name;mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);mesh.frustumCulled=false;group.add(mesh);return mesh;}
- const lamps=48,stems=instances('lamp-housings',recess,lamps*2),lights=instances('luminous-bollards',lamp,lamps*2),feet=instances('bollard-bases',cap,lamps*2);
+ const lamps=58,stems=instances('lamp-housings',recess,lamps*2),lights=instances('luminous-bollards',lamp,lamps*2),feet=instances('bollard-bases',cap,lamps*2);
  const joints=instances('barrier-joints',recess,COUNT*2),lanes=instances('lane-dashes',new THREE.MeshBasicMaterial({color:'#9bafc9'}),COUNT*2);
  const dummy=new THREE.Object3D();
  function box(mesh:THREE.InstancedMesh,i:number,x:number,y:number,z:number,w:number,h:number,d:number,yaw=0,pitch=0){dummy.position.set(x,y,z);dummy.rotation.set(pitch,yaw,0);dummy.scale.set(w,h,d);dummy.updateMatrix();mesh.setMatrixAt(i,dummy.matrix);}
  let lastBase=NaN,lastSeed=NaN;
  function update(distance:number,seed=8417){
   const wet=weatherAt(distance,seed).wet;wash.opacity=1+wet*.8;if(asphalt instanceof THREE.MeshStandardMaterial){asphalt.roughness=.55-wet*.32;asphalt.metalness=.3+wet*.24;}
-  const base=Math.floor(distance/SEGMENT)*SEGMENT-16;
+  const base=Math.floor(distance/SEGMENT)*SEGMENT-240;
   group.position.z=base-distance;
   const tint=new THREE.Color(0,0,0);
   for(const part of biomeBlend(distance,seed))tint.add(new THREE.Color(BIOME_STYLE[part.biome].edge).multiplyScalar(part.weight));
@@ -89,7 +89,7 @@ export function createRaceRoad(scene:THREE.Scene,asphalt:THREE.Material){
    for(const side of [-1,1])box(joints,i*2+(side===1?1:0),a.x+side*10.09,a.y+.55,s-base,.035,.49,.065);
    for(let lane=0;lane<2;lane++)box(lanes,i*2+lane,x+(lane===0?-3.33:3.33),y+.025,z,.1,.02,Math.floor(s/8)%2===0?3.8:.001,yaw,pitch);
   }
-  const lampBase=Math.floor(distance/24)*24-24;
+  const lampBase=Math.floor(distance/24)*24-240;
   for(let i=0;i<lamps;i++){
    const s=lampBase+i*24,p=point(s),z=s-base;
    for(const side of [-1,1]){

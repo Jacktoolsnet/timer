@@ -58,7 +58,7 @@ test('seeded road render and simulation use the same road throughout every regio
  const surface=road.group.getObjectByName('asphalt') as THREE.Mesh;
  for(let region=1;region<=8;region++)for(const seed of [8417,163]){
   const distance=region*1200+605;road.update(distance,seed);
-  const s=Math.floor(distance/8)*8-16,p=roadAt(s,seed),positions=surface.geometry.attributes.position;
+  const s=Math.floor(distance/8)*8-240,p=roadAt(s,seed),positions=surface.geometry.attributes.position;
   assert.ok(Math.abs(positions.getX(0)-(-p.x-10))<.0001);assert.ok(Math.abs(positions.getY(0)-p.y)<.0001);
   assert.equal(positions.getZ(0)+road.group.position.z,s-distance);
   const race=createRace(seed);race.traffic=[];race.distance=distance;race.heading=roadHeading(distance,seed);race.speed=45;

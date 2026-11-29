@@ -15,7 +15,7 @@ export function createBoostStrips(scene:THREE.Scene){
  });
  const green=new THREE.Color('#a8ff38').multiplyScalar(1.5),dark=new THREE.Color('#15381e'),light=new THREE.Color('#e5ffa1').multiplyScalar(1.6);
  function update(race:Race){
-  const visible=boostPadsBetween(race.courseSeed,race.distance-40,race.distance+1150);
+  const visible=boostPadsBetween(race.courseSeed,race.distance-240,race.distance+1150);
   pads.forEach((pad,index)=>{
    const strip=visible[index];pad.mesh.visible=!!strip;if(!strip)return;
    let cursor=0;

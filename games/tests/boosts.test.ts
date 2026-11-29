@@ -124,7 +124,8 @@ test('AI in the other lane does not boost, recycled rivals do not sweep over dis
  const race=createRace(),pad=boostPadsBetween(race.courseSeed,0,600)[0],car=race.traffic[0];race.traffic=[car];
  car.distance=pad.distance-.001;car.offset=car.target=pad.offset===0?6:0;
  stepRace(race,emptyControls(),FIXED_STEP);assert.equal(car.boost,undefined);
- car.distance=-100;stepRace(race,emptyControls(),FIXED_STEP);
+ car.distance=-310;stepRace(race,emptyControls(),FIXED_STEP);
+ assert.ok(car.distance>300);
  assert.equal(car.boost,undefined);
 });
 
@@ -140,4 +141,12 @@ test('boosted AI still brakes behind traffic and cancels its boost on player con
  other.distance=4;other.offset=other.target=0;other.speed=30;other.driver=undefined;
  other.boost={boostPhase:'holding',boostTime:2,boostBase:30,boostTarget:39,speed:39,last:0};
  stepRace(contact,emptyControls(),FIXED_STEP);assert.equal(other.boost.boostPhase,'idle');
+});
+
+test('passed boost strips remain visible across the rear mirror road window',()=>{
+ const strips=createBoostStrips(new Scene()),race=createRace(),pad=boostPadsBetween(race.courseSeed,0,600)[0];
+ race.distance=pad.distance+100;strips.update(race);
+ const behind=strips.group.children.find(mesh=>mesh.visible&&mesh.userData.pad.id===pad.id) as Mesh;
+ assert.ok(behind);assert.ok(behind.geometry.attributes.position.getZ(0)<-90);
+ assert.equal(strips.group.children.length,6);
 });

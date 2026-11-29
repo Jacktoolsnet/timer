@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import {roadAt} from './race-engine.ts';
 const hash=(n:number)=>{const x=Math.sin(n*127.1+311.7)*43758.5453;return x-Math.floor(x);};
 const COLUMNS=[10.8,16,24,34,48,66,90,120,160,210,270,340,430,540];
-const ROWS=72,STEP=20;
+const ROWS=80,STEP=20;
 /** Continuous terrain outside the barriers; gentle near hills and a broader far ridge. */
 export function terrainHeight(s:number,lateral:number,side:number,seed=8417){
  const q=Math.abs(lateral),rise=1-Math.exp(-Math.max(0,q-10.8)/32);
@@ -65,7 +65,7 @@ export function createLandscape(scene:THREE.Scene){
   geometry.setAttribute('neon',new THREE.BufferAttribute(new Float32Array(count*3),3).setUsage(THREE.DynamicDrawUsage));
   const mesh=new THREE.Mesh(geometry,terrainMaterial);mesh.name=side<0?'right-neon-hills':'left-neon-hills';mesh.frustumCulled=false;group.add(mesh);return {side,geometry};
  });
- const cityCount=64,cityGeometry=new THREE.BoxGeometry(1,1,1);
+ const cityCount=72,cityGeometry=new THREE.BoxGeometry(1,1,1);
  const sizes=new Float32Array(cityCount*2),tints=new Float32Array(cityCount*3),seeds=new Float32Array(cityCount);
  cityGeometry.setAttribute('facadeSize',new THREE.InstancedBufferAttribute(sizes,2).setUsage(THREE.DynamicDrawUsage));
  cityGeometry.setAttribute('facadeTint',new THREE.InstancedBufferAttribute(tints,3).setUsage(THREE.DynamicDrawUsage));
@@ -119,7 +119,7 @@ export function createLandscape(scene:THREE.Scene){
      color.multiplyScalar(.8+.2*Math.sin(s/130+q/80)**2);color.toArray(neon,index);vertices.set(key,{position:Array.from(positions.slice(index,index+3)),color:color.toArray()});index+=3;
     }
     for(let row=0;row<ROWS;row++)for(let column=0;column<COLUMNS.length-1;column++){
-     const s=base-80+row*STEP,a=COLUMNS[column],b=COLUMNS[column+1];
+     const s=base-240+row*STEP,a=COLUMNS[column],b=COLUMNS[column+1];
      vertex(s,a);vertex(s+STEP,a);vertex(s,b);vertex(s,b);vertex(s+STEP,a);vertex(s+STEP,b);
     }
     geometry.attributes.position.needsUpdate=true;geometry.attributes.neon.needsUpdate=true;geometry.computeVertexNormals();
@@ -131,7 +131,7 @@ export function createLandscape(scene:THREE.Scene){
   const cityBase=Math.floor(distance/84)*84;
   if(cityBase!==lastCity||base!==lastCityOrigin){
    for(let i=0;i<cityCount;i++){
-    const row=Math.floor(i/4),col=i%4,s=cityBase-84+row*84,lot=Math.floor(s/84)*7+col*73;
+    const row=Math.floor(i/4),col=i%4,s=cityBase-252+row*84,lot=Math.floor(s/84)*7+col*73;
     const biome=biomeAt(s,seed),side=col%2===0?-1:1;
     const urban=biome==='city',port=biome==='harbor';
     const q=urban?24+Math.floor(col/2)*25+hash(lot+10)*12:port?48+Math.floor(col/2)*45:150+hash(lot+10)*245;

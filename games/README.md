@@ -213,6 +213,20 @@ wird erst durch Losfahren/Weiterfahren (oder eine bewusste Audio-Einstellung)
 erzeugt; vor dem ersten Klick bleibt die Seite stumm. Beide Kanäle sind weiter
 unabhängig abschaltbar. Ohne Audio-Unterstützung bleibt das Spiel fahrbar.
 
+### Spurwahl und Überholen
+Gegner erkennen langsamere Fahrzeuge und den Spieler bis zu 190 m voraus und
+prüfen beide Nachbarspuren. Sie überholen bei freiem Fahrweg, bleiben bei belegten
+Lücken zunächst dahinter und kehren erst mit Sicherheitsabstand auf ihre vorige
+Spur zurück. Alle Fahrertypen wechseln gelegentlich auch auf freier Strecke ihre
+Position (vorsichtige Fahrer seltener); ein kleiner Kurvenversatz belebt die eigene
+Fahrlinie. Spurwechsel erfolgen mit 1,7–2,5 m/s und sichtbarer Fahrzeugausrichtung.
+Die Prüfung berücksichtigt den vollständigen Wechselweg, reservierte Zielspuren,
+Annäherungsgeschwindigkeiten und einen größeren Abstand zum Spieler. Gegner
+sind auch untereinander solide; Bremsen und seitliches Warten haben Vorrang vor
+Durchfahren. Kein absichtliches Blockieren, Rammen oder zufälliges Zickzack pro Frame.
+Entscheidungen sind gesetzt reproduzierbar und laufen nur in Simulationszeit;
+Recycling setzt den Manöverzustand zurück.
+
 ## Acht Landschaften / endlose Reiseroute
 Nach der vertrauten 1,2-km-Neon-Ebene folgen zufällig gemischte 1,2-km-Abschnitte:
 Neon-Ebene, Stadt, Gebirgspass, Lichttunnel, Küste, Wüste, Wald und Nachthafen.
@@ -306,3 +320,18 @@ kein Datum, Seed, Name, Controller-ID oder Upload. Ausschalten entfernt den Eint
 Dialog „Lokale Einstellungen“ entfernt auch den Rekordspeicher. Speicherfehler
 und ungültige Daten verhindern keine Fahrt. Ein anderer Tab kann die Einwilligung
 widerrufen; ohne ausdrückliches Aktivieren wird nie geschrieben.
+
+## Funktionierende Außenspiegel
+Die vorhandenen Cockpitspiegel zeigen zwei echte, horizontal gespiegelte Rückansichten
+mit leicht nach außen versetzten Blickrichtungen. Zwei feste 256 × 112-Half-Float-
+Renderziele werden maximal 15-mal je Simulationssekunde aktualisiert; ohne zusätzliche
+Bloom-Pässe. Der eigene Cockpitaufbau wird bei diesen Aufnahmen ausgeblendet, um
+Selbstverdeckung und rekursive Reflexionen zu vermeiden. Pause friert die Ansichten
+ein; Neustart und Layoutänderungen aktualisieren sie sofort. Renderziel und Sichtbarkeit
+werden auch bei einem Renderfehler wiederhergestellt; beim Verlassen werden die Ziele
+und Spiegelmaterialien freigegeben.
+Straße, Gelände, Küstenwasser und Tunnel reichen nun ca. 240 m nach hinten.
+Überholte Gegner bleiben bis 300 m hinter dem Spieler aktiv, statt bereits nach 65 m
+nach vorn versetzt zu werden. So bleiben sie in den Spiegeln sichtbar und können
+auch wieder aufschließen. Die festen Geometriepools wurden entsprechend erweitert,
+ohne die bisherige Sichtweite nach vorn zu verkürzen.

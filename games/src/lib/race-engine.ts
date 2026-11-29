@@ -1,3 +1,4 @@
+import {stepTrafficTactics,laneChangeSpeed,type TrafficTactics} from './traffic-tactics.ts';
 import {createDraft,stepDraft,cancelDraft,type Draft} from './race-draft.ts';
 import {trafficPressure} from './race-director.ts';
 import {roadAt,roadHeading,cornerSpeed} from './race-course.ts';
@@ -14,7 +15,7 @@ export const CAR_WIDTH=2.45;
 export const MAX_SPEED=350/3.6; // Simulation uses m/s; HUD shows km/h.
 export const FIXED_STEP=1/60;
 export type Controls={gas:boolean;brake:boolean;left:boolean;right:boolean;steer?:number;throttle?:number;braking?:number};
-export type Traffic={id:number;distance:number;offset:number;target:number;speed:number;passed:boolean;contact:boolean;driver?:TrafficDriver;boost?:BoostState&{speed:number;last:number}};
+export type Traffic={id:number;distance:number;offset:number;target:number;speed:number;passed:boolean;contact:boolean;driver?:TrafficDriver;tactics?:TrafficTactics;boost?:BoostState&{speed:number;last:number}};
 export type Race={draft:Draft;distance:number;speed:number;offset:number;heading:number;steering:number;acceleration:number;impact:number;rail:-1|0|1;elapsed:number;overtakes:number;cooldown:number;feedback:'hit'|'rail'|'';traffic:Traffic[];seed:number;courseSeed:number;boostPhase:BoostState['boostPhase'];boostTime:number;boostBase:number;boostTarget:number;boostLast:number;boostCount:number};
 /** Up to 5× tighter low-speed turning, smoothly returning to the old tuning at 180 km/h. */
 export function steeringGain(speed:number){
@@ -102,16 +103,7 @@ export function stepRace(r:Race,input:Controls,dt:number){
   if(boost&&boost.boostPhase!=='idle')boost.speed=advanceBoost(boost,boost.speed,dt);
   const desired=boost&&boost.boostPhase!=='idle'?boost.speed:car.speed;
   const lookAhead=Math.max(32,desired*.7);
-  if(Math.abs(car.offset-car.target)<.05){
-   const blocked=r.traffic.some(other=>other!==car&&Math.abs(other.offset-car.offset)<CAR_WIDTH&&other.distance>car.distance&&other.distance-car.distance<lookAhead)
-    ||(Math.abs(oldOffset-car.offset)<CAR_WIDTH&&oldDistance>car.distance&&oldDistance-car.distance<lookAhead);
-   if(blocked){
-    const next=car.offset<=0?car.offset+6:car.offset-6;
-    const clear=Math.abs(next)<=6&&!r.traffic.some(other=>other!==car&&Math.abs(other.offset-next)<CAR_WIDTH+.15&&Math.abs(other.distance-car.distance)<(35+Math.abs(other.speed-desired)*2))
-      &&!(Math.abs(oldOffset-next)<CAR_WIDTH+.15&&Math.abs(car.distance-oldDistance)<=(65+Math.abs(r.speed-desired)*2.5));
-    if(clear)car.target=next;
-   }
-  }
+  stepTrafficTactics(r,car,desired,dt);
   const ahead=r.traffic.filter(other=>other!==car&&Math.abs(other.offset-car.offset)<CAR_WIDTH&&other.distance>car.distance&&other.distance-car.distance<lookAhead).sort((a,b)=>a.distance-b.distance)[0];
   const aheadPace=ahead?.boost&&ahead.boost.boostPhase!=='idle'?ahead.boost.speed:ahead?.speed;
   const corner=cornerSpeed(car.distance,r.courseSeed);
@@ -120,7 +112,23 @@ export function stepRace(r:Race,input:Controls,dt:number){
   // A blocked AI must still brake; a boost never overrides its obstacle avoidance.
   if(boost&&pace<desired-1e-8){cancelBoost(boost);boost.speed=Math.min(pace,car.speed);}
   state.pace=pace;car.distance+=pace*dt;
-  car.offset+=Math.sign(car.target-car.offset)*Math.min(Math.abs(car.target-car.offset),dt*1.3);
+  car.offset+=Math.sign(car.target-car.offset)*Math.min(Math.abs(car.target-car.offset),dt*laneChangeSpeed(car));
+ }
+ // Resolve the field front-to-back: AI cars are solid to each other as well.
+ // Sweeping catches a merging car before it clips sideways through another rival.
+ const ordered=[...states].sort((a,b)=>b.distance-a.distance||a.car.id-b.car.id);
+ for(let i=1;i<ordered.length;i++){
+  const rear=ordered[i];
+  for(let j=0;j<i;j++){
+   const front=ordered[j];
+   const hit=sweepCar(rear.offset-front.offset,rear.distance-front.distance,rear.car.offset-front.car.offset,rear.car.distance-front.car.distance);
+   if(!hit)continue;
+   if(hit.axis==='x'){rear.car.offset=rear.offset;front.car.offset=front.offset;} // Wait laterally; never shove a neighbour into the rail.
+   else rear.car.distance=Math.min(rear.car.distance,front.car.distance-CAR_GAP-.02);
+   rear.pace=Math.max(0,(rear.car.distance-rear.distance)/dt);
+   if(hit.axis==='z')rear.car.speed=Math.min(rear.car.speed,front.pace);
+   if(rear.car.boost)cancelBoost(rear.car.boost);
+  }
  }
  const contacts=states.map(state=>({state,contact:sweepCar(oldOffset-state.offset,oldDistance-state.distance,r.offset-state.car.offset,r.distance-state.car.distance)}))
   .filter(entry=>entry.contact!==null).sort((a,b)=>a.contact!.time-b.contact!.time);
@@ -150,14 +158,14 @@ export function stepRace(r:Race,input:Controls,dt:number){
   const relative=car.distance-r.distance;
   car.contact=touched.has(car.id)||(Math.abs(relative)<CAR_GAP+.08&&Math.abs(car.offset-r.offset)<CAR_WIDTH+.08);
   if(relative< -CAR_GAP&&!car.passed){car.passed=true;r.overtakes++;}
-  if(relative< -65||relative>1100){
+  if(relative< -300||relative>1100){
    const first=Math.floor(random(r)*16);
    for(let i=0;i<16;i++){
     const pressure=trafficPressure(r.distance,r.courseSeed);
     const candidate=r.distance+350+(1-pressure)*170+((first+i)%12)*(40+(1-pressure)*16);
     if(!r.traffic.some(other=>other!==car&&Math.abs(other.distance-candidate)<35)){car.distance=candidate;break;}
    }
-   car.boost=undefined;
+   car.boost=undefined;car.tactics=undefined;
    car.offset=car.target=[-6,0,6][Math.floor(random(r)*3)];car.passed=false;car.contact=false;car.driver=createTrafficDriver((random(r)*4294967296)>>>0,car.id);car.speed=car.driver.cruise;
   }
  }

@@ -1,3 +1,5 @@
+import {createRaceMirrors} from '../lib/race-mirrors';
+import {laneChangeSpeed} from '../lib/traffic-tactics';
 import {createRacingLine} from '../lib/racing-line';
 import {guideSample} from '../lib/driving-guide';
 import {missionGoals} from '../lib/race-missions';
@@ -193,9 +195,10 @@ function init(){
  const boosts=createBoostStrips(scene);
  const racingLine=createRacingLine(scene);
  const traffic=race.traffic.map((_,i)=>{const car=workshop.traffic(i);scene.add(car);return car;});
+ const mirrors=createRaceMirrors(renderer,scene,cockpit,driver.mirrors);
  const aim=new THREE.Vector3();const reducedMotion=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
  let hudTime=0;let portraitOffset=0;
- function draw(){
+ function draw(forceMirrors=false){
   road.update(race.distance,race.courseSeed);environment.update(race.distance,race.courseSeed,reducedMotion?0:race.elapsed);gates.update(run);boosts.update(race);racingLine.update(race,lineEnabled);audio.update(race,controls());updateGameplayHud();radar.update(run);
   const here=renderRoadAt(race.distance),ahead=renderRoadAt(race.distance+45);
   camera.position.set(here.x-race.offset,here.y+1.45,0);aim.set(camera.position.x-Math.tan(race.heading)*45,ahead.y-14,45);camera.lookAt(aim);
@@ -205,19 +208,19 @@ function init(){
   cockpit.rotation.x=motion?race.acceleration*.001:0;
   cockpit.rotation.z=motion?-race.steering*.018*Math.min(1,race.speed/10)+Math.sin(race.elapsed*49)*race.impact*.016:0;
   driver.update(race.speed,race.distance,race.steering,motion);
-  race.traffic.forEach((car,i)=>{const p=renderRoadAt(car.distance),p2=renderRoadAt(car.distance+2),m=traffic[i];const z=car.distance-race.distance;m.visible=z> -12&&z<1100;m.position.set(p.x-car.offset,p.y,z);m.rotation.set(-Math.atan2(p2.y-p.y,2),Math.atan2(p2.x-p.x,2),0);});
-  composer.render();
+  race.traffic.forEach((car,i)=>{const p=renderRoadAt(car.distance),p2=renderRoadAt(car.distance+2),m=traffic[i];const z=car.distance-race.distance;m.visible=z> -300&&z<1100;m.position.set(p.x-car.offset,p.y,z);const lateral=Math.max(-laneChangeSpeed(car),Math.min(laneChangeSpeed(car),(car.target-car.offset)*2));m.rotation.set(-Math.atan2(p2.y-p.y,2),Math.atan2(p2.x-p.x,2)-Math.atan2(lateral,Math.max(20,car.speed)),0);});
+  mirrors.update(race,forceMirrors);composer.render();
   region.textContent=t.regionNames[biomeAt(race.distance,race.courseSeed)];
   speed.textContent=String(Math.round(race.speed*3.6));distance.textContent=(race.distance/1000).toFixed(2)+' km';overtakes.textContent=String(race.overtakes);
   // Debuggable state on the element also makes browser integration tests independent of rendering pixels.
   hudTime+=FIXED_STEP;if(hudTime>.1){shell.dataset.distance=String(race.distance);shell.dataset.offset=String(race.offset);hudTime=0;}
  }
- renderFrame=draw;
+ renderFrame=()=>draw(true);
  function resize(){const w=stage.clientWidth,h=stage.clientHeight;if(!w||!h)return;camera.aspect=w/h;
   const portraitScale=Math.max(1,1.3/camera.aspect);
   camera.fov=THREE.MathUtils.radToDeg(2*Math.atan(Math.tan(THREE.MathUtils.degToRad(70)/2)*portraitScale));
   portraitOffset=-(portraitScale-1)*.22;cockpit.position.y=portraitOffset;
-  camera.updateProjectionMatrix();renderer.setSize(w,h,false);composer.setSize(w,h);if(!running&&!failed)draw();}
+  camera.updateProjectionMatrix();renderer.setSize(w,h,false);composer.setSize(w,h);if(!running&&!failed)draw(true);}
  const observer=new ResizeObserver(resize);observer.observe(stage);resize();
  start.disabled=false;pause.disabled=false;restart.disabled=false;shell.dataset.state='ready';showOverlay();
  let previous=0,accumulator=0;resetFrameClock=()=>{previous=0;accumulator=0;};
@@ -228,7 +231,7 @@ function init(){
   accumulator+=dt;const input=controls();while(accumulator>=FIXED_STEP&&running){stepCheckpointRun(run,input,FIXED_STEP);accumulator-=FIXED_STEP;if(run.phase==='finished')finishRun();}
   draw();
  });
- window.addEventListener('pagehide',()=>{renderer.setAnimationLoop(null);audio.dispose();observer.disconnect();clearInput();const geometries=new Set<THREE.BufferGeometry>(),materials=new Set<THREE.Material>();scene.traverse(object=>{if(object instanceof THREE.Mesh||object instanceof THREE.LineSegments||object instanceof THREE.Points){geometries.add(object.geometry);for(const material of Array.isArray(object.material)?object.material:[object.material])materials.add(material);}});geometries.forEach(g=>g.dispose());materials.forEach(m=>{const map=(m as THREE.MeshStandardMaterial).map;if(map)map.dispose();m.dispose();});bloom.dispose();composer.dispose();renderer.dispose();},{once:true});
+ window.addEventListener('pagehide',()=>{renderer.setAnimationLoop(null);mirrors.dispose();audio.dispose();observer.disconnect();clearInput();const geometries=new Set<THREE.BufferGeometry>(),materials=new Set<THREE.Material>();scene.traverse(object=>{if(object instanceof THREE.Mesh||object instanceof THREE.LineSegments||object instanceof THREE.Points){geometries.add(object.geometry);for(const material of Array.isArray(object.material)?object.material:[object.material])materials.add(material);}});geometries.forEach(g=>g.dispose());materials.forEach(m=>{const map=(m as THREE.MeshStandardMaterial).map;if(map)map.dispose();m.dispose();});bloom.dispose();composer.dispose();renderer.dispose();},{once:true});
  // A back-forward cache restoration reinitializes resources rather than reusing a disposed renderer.
  window.addEventListener('pageshow',event=>{if(event.persisted)window.location.reload();});
 }

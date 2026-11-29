@@ -19,9 +19,9 @@ test('landscape geometry and skyline stay bounded throughout an endless drive',(
  const city=landscape.group.getObjectByName('neon-skyline') as THREE.InstancedMesh;
  const count=hill.geometry.attributes.position.count;
  for(const distance of [0,19.99,20,84,1000,100000000]){
-  landscape.update(distance);assert.equal(landscape.group.children.length,4);assert.equal(city.count,64);
+  landscape.update(distance);assert.equal(landscape.group.children.length,4);assert.equal(city.count,72);
   assert.equal(hill.geometry.attributes.position.count,count);
-  const base=Math.floor(distance/20)*20,p=roadAt(base-80),positions=hill.geometry.attributes.position;
+  const base=Math.floor(distance/20)*20,p=roadAt(base-240),positions=hill.geometry.attributes.position;
   assert.ok(Math.abs(positions.getX(0)-(-p.x-10.8))<.0001);
   assert.ok(Math.abs(positions.getY(0)-(p.y-1.8))<.0001);
   for(const name of ['position','normal','neon'])assert.ok(Array.from(hill.geometry.attributes[name].array).every(Number.isFinite));

@@ -40,11 +40,11 @@ export function createBiomeScenery(scene:THREE.Scene){
   dummy.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),delta.normalize());dummy.updateMatrix();
   pool.mesh.setMatrixAt(pool.used,dummy.matrix);color.set(tint);pool.mesh.setColorAt(pool.used,color);pool.used++;
  }
- const tunnelGeometry=new THREE.BufferGeometry(),tunnelPositions=new Float32Array(100*5*18);
+ const tunnelGeometry=new THREE.BufferGeometry(),tunnelPositions=new Float32Array(116*5*18);
  tunnelGeometry.setAttribute('position',new THREE.BufferAttribute(tunnelPositions,3).setUsage(THREE.DynamicDrawUsage));
  const shell=new THREE.Mesh(tunnelGeometry,new THREE.MeshStandardMaterial({color:'#152137',emissive:'#0d192c',emissiveIntensity:.45,metalness:.35,roughness:.65,side:THREE.DoubleSide}));
  shell.name='tunnel-shell';shell.frustumCulled=false;group.add(shell);
- const seaGeometry=new THREE.BufferGeometry(),seaPositions=new Float32Array(72*18),seaMask=new Float32Array(72*6);
+ const seaGeometry=new THREE.BufferGeometry(),seaPositions=new Float32Array(80*18),seaMask=new Float32Array(80*6);
  seaGeometry.setAttribute('position',new THREE.BufferAttribute(seaPositions,3).setUsage(THREE.DynamicDrawUsage));
  seaGeometry.setAttribute('waterMask',new THREE.BufferAttribute(seaMask,1).setUsage(THREE.DynamicDrawUsage));
  const seaMaterial=new THREE.ShaderMaterial({
@@ -74,8 +74,8 @@ export function createBiomeScenery(scene:THREE.Scene){
   previousBase=base;previousSeed=seed;for(const pool of pools)pool.used=0;
   // Large, gently animated water surface, only on the seaward side of coast/harbor.
   let water=0,maskIndex=0;
-  for(let row=0;row<72;row++){
-   const s=base-80+row*20;
+  for(let row=0;row<80;row++){
+   const s=base-240+row*20;
    for(const [q,d] of [[18,0],[18,20],[950,0],[950,0],[18,20],[950,20]]){
     const at=s+d,p=roadAt(at,seed),blend=biomeBlend(at,seed);
     const strength=blend.reduce((sum,b)=>sum+(b.biome==='coast'?1:b.biome==='harbor'?.8:0)*b.weight,0);
@@ -86,8 +86,8 @@ export function createBiomeScenery(scene:THREE.Scene){
   }
   seaGeometry.attributes.position.needsUpdate=true;seaGeometry.attributes.waterMask.needsUpdate=true;
   // Forest, rock formations, dunes, port cranes and shipping-container stacks.
-  const propBase=Math.floor(distance/40)*40-80;
-  for(let row=0;row<34;row++){
+  const propBase=Math.floor(distance/40)*40-240;
+  for(let row=0;row<38;row++){
    const s=propBase+row*40,p=roadAt(s,seed),biome=biomeAt(s,seed),lot=Math.floor(s/40)+seed;
    const z=s-base,worldRow=Math.floor(s/40);
    if(biome==='forest'){
@@ -136,9 +136,9 @@ export function createBiomeScenery(scene:THREE.Scene){
    }
   }
   // A real enclosing shell follows road height and curvature. Ribs reveal entry/exit.
-  let cursor=0;const tunnelBase=Math.floor((distance-40)/12)*12;
+  let cursor=0;const tunnelBase=Math.floor((distance-240)/12)*12;
   function tunnelVertex(s:number,x:number,y:number){const p=roadAt(s,seed);tunnelPositions.set([-p.x+x,p.y+y,s-base],cursor);cursor+=3;}
-  for(let row=0;row<100;row++){
+  for(let row=0;row<116;row++){
    const s=tunnelBase+row*12;if(!insideTunnel(s+6,seed))continue;
    for(let j=0;j<5;j++){
     const [x,y]=profile[j],[u,v]=profile[j+1];
