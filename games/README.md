@@ -263,8 +263,8 @@ einen Standard-Controller; ein echter Hardware-Controller war im Testsystem nich
 
 
 ## Fahrhilfe, Aufgaben und Streckenregie
-Die Ideallinie ist standardmäßig aus, im Rennmenü unter „Fahrhilfen & lokale Bestwerte“
-zuschaltbar. Sie zeichnet 420 m voraus eine feste, recycelte Ribbon-Geometrie mit
+Die Ideallinie ist standardmäßig an, im Rennmenü unter „Fahrhilfen & lokale Bestwerte“
+abschaltbar. Sie zeichnet 420 m voraus eine feste, recycelte Ribbon-Geometrie mit
 Außen-/Innen-/Ausgangsansatz innerhalb ±3,4 m. Tempoempfehlungen berücksichtigen
 bis zu 300 m Vorschau und eine Bremsreserve (22 statt 38,6 m/s² Vollbremse).
 Blau = langsamer als Zieltempo, Grün = passend, Rot = zu schnell. Der HUD-Hinweis

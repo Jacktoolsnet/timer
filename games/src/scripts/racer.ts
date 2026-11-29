@@ -55,7 +55,7 @@ const results=document.querySelector<HTMLElement>('#race-results')!;
 let announcedCheckpoint=0,lastCount='',warned=false;
 let resetFrameClock:()=>void=()=>{};
 const audio=new RaceAudio({sound:true,music:true});
-let lineEnabled=false,recordedRun=false;
+let lineEnabled=true,recordedRun=false;
 const lineButton=document.querySelector<HTMLButtonElement>('#race-line')!,recordButton=document.querySelector<HTMLButtonElement>('#race-records')!,clearRecordButton=document.querySelector<HTMLButtonElement>('#race-clear-records')!;
 const recordStatus=document.querySelector<HTMLElement>('#race-record-status')!,assist=document.querySelector<HTMLElement>('#race-assist')!;
 const browserStore=()=>{try{return window.localStorage;}catch{return null;}};

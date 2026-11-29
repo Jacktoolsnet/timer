@@ -51,7 +51,7 @@ const schema={'@context':'https://schema.org','@type':'VideoGame',name:'JackTool
      </div>
      <details class="race-more" id="race-options"><summary>{t.optionsTitle}</summary>
       <div class="race-menu-grid">
-       <button type="button" id="race-line" class="race-menu-button race-menu-toggle" aria-pressed="false"><RaceIcon name="line"/><span data-label>{t.lineOff}</span><i aria-hidden="true"></i></button>
+       <button type="button" id="race-line" class="race-menu-button race-menu-toggle" aria-pressed="true"><RaceIcon name="line"/><span data-label>{t.lineOn}</span><i aria-hidden="true"></i></button>
        <button type="button" id="race-records" class="race-menu-button race-menu-toggle" aria-pressed="false" aria-describedby="race-record-hint"><RaceIcon name="trophy"/><span data-label>{t.recordsOff}</span><i aria-hidden="true"></i></button>
        <button type="button" id="race-clear-records" class="race-menu-button" hidden><RaceIcon name="trash"/><span data-label>{t.clearRecords}</span></button>
       </div><p>{t.lineHelp}</p><p id="race-record-hint">{t.recordHint}</p><p id="race-record-status" role="status" aria-live="polite"></p>
