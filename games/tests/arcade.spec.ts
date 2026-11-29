@@ -23,7 +23,7 @@ test('standard gamepad drives with analog triggers, pauses once per press and sa
  await page.locator('#race-stage').screenshot({path:info.outputPath('arcade-driving-hud.png')});
  await press(9,1);await expect(shell).toHaveAttribute('data-state','paused');const points=await page.locator('#race-points').textContent(),time=await shell.getAttribute('data-time-left');
  await page.waitForTimeout(350);await expect(shell).toHaveAttribute('data-state','paused');await expect(shell).toHaveAttribute('data-time-left',time!);await expect(page.locator('#race-points')).toHaveText(points!);
- await press(9,0);await page.waitForTimeout(200);await press(0,1);await expect(shell).toHaveAttribute('data-state','running');await press(0,0);
+ await press(9,0);await page.waitForTimeout(200);await press(0,1);await expect(shell).toHaveAttribute('data-state','countdown');await press(0,0);await expect(shell).toHaveAttribute('data-state','running',{timeout:30000});
  await page.evaluate(()=>(window as unknown as PadWindow).mockRacePad.connected=false);
  await expect(shell).toHaveAttribute('data-state','paused');await expect(page.locator('#race-overlay-body')).toContainText('Controller getrennt');
  await page.locator('#race-stage').screenshot({path:info.outputPath('arcade-controller-pause.png')});

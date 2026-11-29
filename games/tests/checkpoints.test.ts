@@ -1,7 +1,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {Scene} from 'three';
-import {createCheckpointRun,stepCheckpointRun,START_TIME,MAX_BANK,remainingDistance,sectionProgress,sectionLength,checkpointBonus,sectionTimeExtra,COLLISION_PENALTY} from '../src/lib/checkpoint-run.ts';
+import {createCheckpointRun,stepCheckpointRun,resumeCheckpointRun,START_TIME,MAX_BANK,remainingDistance,sectionProgress,sectionLength,checkpointBonus,sectionTimeExtra,COLLISION_PENALTY} from '../src/lib/checkpoint-run.ts';
 import {createCheckpointGates} from '../src/lib/checkpoint-gates.ts';
 import {emptyControls,MAX_SPEED,roadHeading,FIXED_STEP} from '../src/lib/race-engine.ts';
 const gas={...emptyControls(),gas:true,right:true};
@@ -97,4 +97,18 @@ test('checkpoint cap never confiscates time that was already in the bank',()=>{
  const run=launch();run.race.traffic=[];run.timeLeft=59;run.race.distance=run.nextDistance-.5;run.race.speed=MAX_SPEED;run.race.heading=0;
  stepCheckpointRun(run,emptyControls(),FIXED_STEP);assert.equal(run.completed,1);assert.equal(run.lastBonus,0);
  assert.ok(Math.abs(run.timeLeft-(59-FIXED_STEP))<1e-8);
+});
+
+test('resuming preserves progress and freezes the complete race for a fresh three-second countdown',()=>{
+ const run=launch();run.race.traffic=[];run.race.speed=60;
+ for(let i=0;i<60;i++)stepCheckpointRun(run,{...emptyControls(),gas:true},FIXED_STEP);
+ const race=structuredClone(run.race),score=structuredClone(run.score),missions=structuredClone(run.missions),time=run.timeLeft;
+ assert.equal(resumeCheckpointRun(run),true);assert.equal(run.countdown,3);
+ for(let i=0;i<120;i++)stepCheckpointRun(run,gas,FIXED_STEP);
+ assert.equal(run.phase,'countdown');assert.deepEqual(run.race,race);assert.deepEqual(run.score,score);assert.deepEqual(run.missions,missions);assert.equal(run.timeLeft,time);
+ resumeCheckpointRun(run);assert.equal(run.countdown,3,'pausing mid-countdown restarts at three');
+ for(let i=0;i<180;i++)stepCheckpointRun(run,gas,FIXED_STEP);
+ assert.equal(run.phase,'racing');assert.deepEqual(run.race,race);assert.equal(run.timeLeft,time);
+ stepCheckpointRun(run,emptyControls(),FIXED_STEP);assert.ok(run.race.distance>race.distance);assert.ok(run.timeLeft<time);
+ run.phase='finished';const snapshot=structuredClone(run);assert.equal(resumeCheckpointRun(run),false);assert.deepEqual(run,snapshot);
 });

@@ -8,7 +8,7 @@ import {createGamepadReader,mergeDriving} from '../lib/race-gamepad';
 import {biomeAt} from '../lib/race-course';
 import {createBoostStrips} from '../lib/boost-strips';
 import {createRaceRadar} from '../lib/race-radar';
-import {createCheckpointRun,stepCheckpointRun,remainingDistance} from '../lib/checkpoint-run';
+import {createCheckpointRun,stepCheckpointRun,resumeCheckpointRun,remainingDistance} from '../lib/checkpoint-run';
 import {createCheckpointGates} from '../lib/checkpoint-gates';
 import {createEnvironment,asphaltTexture} from '../lib/race-environment';
 import {createRaceRoad} from '../lib/race-road';
@@ -107,6 +107,7 @@ function showOverlay(){
 let renderFrame:()=>void=()=>{};
 function setRunning(next:boolean,focusButton=false){
  if(failed||(next&&run.phase==='finished'))return;
+ if(next&&!running&&started){resumeCheckpointRun(run);lastCount='';}
  running=next;clearInput();resetFrameClock();
  shell.dataset.state=next?(run.phase==='countdown'?'countdown':'running'):started?'paused':'ready';
  if(next){started=true;overlay.hidden=true;stage.focus({preventScroll:true});status.textContent=t.start;}
@@ -147,8 +148,12 @@ const keyMap:Record<string,DriveKey>={ArrowUp:'gas',KeyW:'gas',ArrowDown:'brake'
 document.addEventListener('keydown',event=>{
  const target=event.target as HTMLElement;
  if(target.matches('input,textarea,select')||target.isContentEditable)return;
- if(event.code==='Escape'&&running){event.preventDefault();setRunning(false,true);return;}
  if(!shell.contains(document.activeElement))return;
+ if(event.code==='Space'){
+  // Preserve native Space activation for menu controls (sound, music, links, Continue…).
+  if(!running&&target.closest('button,a,summary,[role="button"]'))return;
+  event.preventDefault();if(!event.repeat&&run.phase!=='finished')setRunning(!running,!running);return;
+ }
  if(event.code==='KeyP'&&!event.repeat){event.preventDefault();setRunning(!running,!running);return;}
  const key=keyMap[event.code];if(!key||!running)return;event.preventDefault();keyboard[key]=true;
 });

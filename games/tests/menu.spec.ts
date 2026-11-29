@@ -31,7 +31,7 @@ test('neon overlay owns all settings and pauses safely before changing them',asy
  await page.locator('#race-restart').click();await expect(shell).toHaveAttribute('data-state','countdown');
  await expect(overlay).toBeHidden();await expect(page.locator('#race-distance')).toHaveText('0.00 km');
  await expect(page.locator('#race-time')).toHaveText('45 s');
- await page.keyboard.press('Escape');await expect(overlay).toBeVisible();
+ await page.keyboard.press('Space');await expect(overlay).toBeVisible();
  await expect(page.locator('#race-start svg')).toBeVisible();
  expect(errors).toEqual([]);
 });

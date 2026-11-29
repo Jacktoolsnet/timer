@@ -55,7 +55,7 @@ Games ist außerdem im gemeinsamen Build-/ZIP-Runner registriert.
   geradeaus statt automatisch der Kurve zu folgen. Leitplanken begrenzen die komplette Fahrzeugbreite und bremsen bei Kontakt.
   Gegner blockieren physisch auch während des Effekt-Cooldowns: zum Überholen
   muss man seitlich ausweichen. Rückwärtiger Verkehr bremst vor dem Spieler.
-- W/↑ Gas, S/↓ Bremse, A/D/←/→ lenken, P/Escape Pause; Touch-Tasten mit
+- W/↑ Gas, S/↓ Bremse, A/D/←/→ lenken, Leertaste/P Pause; Touch-Tasten mit
   Pointer-Capture. Vollbild, Neustart, Pause bei Fokus-/Tabwechsel.
 - Fahrt startet nur bewusst; reduzierte Bewegung deaktiviert zusätzlich die
   Kameraneigung. Das eigentliche Fahrspiel bleibt naturgemäß bewegt.
@@ -181,7 +181,7 @@ einer Kollision. Pause friert auch den Boost ein. Normales Arcade-Cruising bleib
 ## Rennmenü
 Start/Weiterfahren, neue Fahrt, Vollbild sowie getrennte Ton-/Musikschalter
 stehen gemeinsam im Neon-Overlay mit lokalen SVG-Icons. Während der Fahrt
-bleibt nur der kompakte Pause-/Menüknopf sichtbar (alternativ P/Escape).
+bleibt nur der kompakte Pause-/Menüknopf sichtbar (alternativ Leertaste/P).
 Einstellungen im Pausenmenü lassen Uhr und Boost eingefroren; Weiterfahren
 setzt die Fahrt fort. Das Menü ist auch auf kleinen/querformatigen Ansichten
 intern scrollbar; Touch-Fahrknöpfe sind nur während der Fahrt sichtbar.
@@ -347,3 +347,11 @@ weicher Warnton (660 Hz, 120 ms). Er gehört ausschließlich zum Effektsound, ni
 zur Musik. Pause, Rennende und ein Checkpoint über 10 Sekunden stoppen ihn sofort.
 Keine Echtzeit-Intervalle und keine nachgeholten Piepser nach ausgelassenen Frames
 oder stumm geschalteten Abschnitten.
+
+Leertaste öffnet die Pause ohne den Vollbildmodus zu verlassen; P bleibt als Alternative.
+ESC wird nicht mehr vom Spiel abgefangen. In Menüs behalten fokussierte Schaltflächen
+und Links ihre native Leertastenfunktion. Jede Weiterfahrt (Tastatur, Button, Touch oder
+Gamepad, auch nach Fokusverlust) startet einen neuen 3-Sekunden-Countdown. Physik,
+Gegner, Rennuhr, Boosts und Aufgaben bleiben währenddessen vollständig eingefroren.
+Auch eine während des Countdowns erneut pausierte Fahrt zählt beim Fortsetzen neu
+von 3 herunter, ohne Tempo, Strecke, Zeitreserve oder Fortschritt zurückzusetzen.

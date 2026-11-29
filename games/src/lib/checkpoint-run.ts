@@ -19,6 +19,11 @@ export function createCheckpointRun(seed=8417){
   lastBonus:0,bonusRemaining:0,goRemaining:0,collisionContacts:new Set<number>(),collisions:0,penaltySeconds:0,penaltyRemaining:0};
 }
 export type CheckpointRun=ReturnType<typeof createCheckpointRun>;
+/** Resume uses the same frozen pre-race state, preserving the entire ongoing run. */
+export function resumeCheckpointRun(run:CheckpointRun){
+ if(run.phase==='finished')return false;
+ run.phase='countdown';run.countdown=COUNTDOWN;run.goRemaining=0;return true;
+}
 /** Called only while unpaused. Simulation, countdown and clock share the same time base. */
 export function stepCheckpointRun(run:CheckpointRun,input:Controls,dt:number){
  if(run.phase==='finished'||!Number.isFinite(dt)||dt<=0)return;
