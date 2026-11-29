@@ -1,3 +1,5 @@
+import {biomeAt,biomeBlend} from './race-course.ts';
+import {insideTunnel} from './biome-scenery.ts';
 import {MAX_SPEED,type Race,type Controls} from './race-engine.ts';
 import {ArcadeMusic} from './arcade-music.ts';
 
@@ -40,6 +42,9 @@ export class RaceAudio{
  private disposed=false;
  private noise:AudioBuffer|null=null;
  private lastBoost=0;
+ private lastDraft=0;
+ private sea:GainNode|null=null;
+ private tunnelWet:GainNode|null=null;
  private lastImpact=0;
  private lastHit=-1;
  onUnavailable:(()=>void)|null=null;
@@ -65,6 +70,7 @@ export class RaceAudio{
  }
  private async sync(){
   if(this.ctx&&this.effects){this.effects.gain.cancelScheduledValues(this.ctx.currentTime);this.effects.gain.setValueAtTime(this.enabled?1:0,this.ctx.currentTime);}
+  if(this.ctx&&this.tunnelWet&&!this.enabled){this.tunnelWet.gain.cancelScheduledValues(this.ctx.currentTime);this.tunnelWet.gain.setValueAtTime(0,this.ctx.currentTime);}
   this.music?.setEnabled(this.musicEnabled);
   if(!this.ctx||!(this.enabled||this.musicEnabled)||!this.playing||this.disposed){this.silence();return;}
   await this.ctx.resume();
@@ -83,6 +89,7 @@ export class RaceAudio{
   const ctx=this.ctx=new AudioContext();const master=this.master=ctx.createGain();master.gain.value=0;
   const limiter=ctx.createDynamicsCompressor();limiter.threshold.value=-18;limiter.ratio.value=6;master.connect(limiter);limiter.connect(ctx.destination);
   this.effects=ctx.createGain();this.effects.gain.value=this.enabled?1:0;this.effects.connect(master);
+  const echo=ctx.createDelay(.5),damp=ctx.createBiquadFilter(),feedback=ctx.createGain();echo.delayTime.value=.13;damp.type='lowpass';damp.frequency.value=1400;feedback.gain.value=.2;this.tunnelWet=ctx.createGain();this.tunnelWet.gain.value=0;this.effects.connect(echo);echo.connect(damp);damp.connect(this.tunnelWet);this.tunnelWet.connect(master);damp.connect(feedback);feedback.connect(echo);
   this.engineFilter=ctx.createBiquadFilter();this.engineFilter.type='lowpass';this.engineFilter.frequency.value=360;this.engineFilter.Q.value=.5;this.engineFilter.connect(this.effects);
   this.engineGain=ctx.createGain();this.engineGain.gain.value=0;this.engineGain.connect(this.engineFilter);
   for(const {type,ratio,level} of MOTOR_PARTIALS){
@@ -92,6 +99,7 @@ export class RaceAudio{
   const buffer=ctx.createBuffer(1,ctx.sampleRate,ctx.sampleRate),data=buffer.getChannelData(0);let seed=42;
   for(let i=0;i<data.length;i++){seed=(Math.imul(seed,1664525)+1013904223)|0;data[i]=seed/2147483648;}
   this.noise=buffer;
+  const ocean=ctx.createBufferSource(),oceanFilter=ctx.createBiquadFilter();ocean.buffer=buffer;ocean.loop=true;oceanFilter.type='lowpass';oceanFilter.frequency.value=300;this.sea=ctx.createGain();this.sea.gain.value=0;ocean.connect(oceanFilter);oceanFilter.connect(this.sea);this.sea.connect(this.effects);ocean.start();this.sources.push(ocean);
   this.music=new ArcadeMusic(ctx,master,buffer);this.music.setEnabled(this.musicEnabled);
   this.regen=ctx.createGain();this.regen.gain.value=0;this.regen.connect(this.engineFilter);
   const regenOsc=this.regenTone=ctx.createOscillator();regenOsc.type='sine';regenOsc.frequency.value=80;regenOsc.connect(this.regen);regenOsc.start();this.sources.push(regenOsc);
@@ -104,8 +112,13 @@ export class RaceAudio{
  update(race:Race,input:Controls){
   // Consume the event even while muted: enabling effects later must not replay it.
   const boosted=race.boostCount>this.lastBoost;this.lastBoost=race.boostCount;
+  const draft=race.draft.count>this.lastDraft;this.lastDraft=race.draft.count;
+  this.music?.setLandscape(biomeAt(race.distance,race.courseSeed));
   const ctx=this.ctx;if(!ctx||!this.enabled||!this.playing||ctx.state!=='running'){this.lastImpact=race.impact;return;}
-  if(boosted)this.boostWhoosh();
+  if(boosted)this.boostWhoosh();else if(draft)this.boostWhoosh(.45);
+  const coast=biomeBlend(race.distance,race.courseSeed).reduce((sum,p)=>sum+(p.biome==='coast'?p.weight:0),0);
+  this.sea?.gain.setTargetAtTime(coast*.035*(.75+.25*Math.sin(race.elapsed*.65)),ctx.currentTime,.7);
+  this.tunnelWet?.gain.setTargetAtTime(insideTunnel(race.distance,race.courseSeed)?.17:0,ctx.currentTime,.3);
   const now=ctx.currentTime,motor=electricMotor(race.speed,input.gas,input.brake);
   this.engine.forEach((osc,i)=>osc.frequency.setTargetAtTime(motor.pitch*MOTOR_PARTIALS[i].ratio,now,.25));
   this.engineGain!.gain.setTargetAtTime(motor.volume,now,.18);
@@ -143,7 +156,7 @@ export class RaceAudio{
   }
  }
  /** Filtered air sweep plus a low synthetic lift, never a high-pitched whistle. */
- private boostWhoosh(){
+ private boostWhoosh(level=1){
   const ctx=this.ctx!,now=ctx.currentTime,{duration,attack,peak,low,high}=BOOST_WHOOSH;
   const air=ctx.createBufferSource(),band=ctx.createBiquadFilter(),soften=ctx.createBiquadFilter(),gain=ctx.createGain();
   air.buffer=this.noise;
@@ -151,14 +164,14 @@ export class RaceAudio{
   band.frequency.setValueAtTime(low,now);band.frequency.exponentialRampToValueAtTime(high,now+.3);
   band.frequency.exponentialRampToValueAtTime(700,now+duration);
   soften.type='lowpass';soften.frequency.value=2800;soften.Q.value=.4;
-  gain.gain.setValueAtTime(0,now);gain.gain.linearRampToValueAtTime(peak,now+attack);
-  gain.gain.linearRampToValueAtTime(peak*.8,now+.24);gain.gain.exponentialRampToValueAtTime(.0001,now+duration);
+  gain.gain.setValueAtTime(0,now);gain.gain.linearRampToValueAtTime(peak*level,now+attack);
+  gain.gain.linearRampToValueAtTime(peak*.8*level,now+.24);gain.gain.exponentialRampToValueAtTime(.0001,now+duration);
   air.connect(band);band.connect(soften);soften.connect(gain);gain.connect(this.effects!);
   air.start(now);air.stop(now+duration+.03);this.sources.push(air);
   air.onended=()=>{air.disconnect();band.disconnect();soften.disconnect();gain.disconnect();this.sources=this.sources.filter(source=>source!==air);};
   const lift=ctx.createOscillator(),body=ctx.createGain();lift.type='sine';
   lift.frequency.setValueAtTime(90,now);lift.frequency.exponentialRampToValueAtTime(210,now+.32);lift.frequency.exponentialRampToValueAtTime(125,now+duration);
-  body.gain.setValueAtTime(0,now);body.gain.linearRampToValueAtTime(.14,now+.07);body.gain.exponentialRampToValueAtTime(.0001,now+duration);
+  body.gain.setValueAtTime(0,now);body.gain.linearRampToValueAtTime(.14*level,now+.07);body.gain.exponentialRampToValueAtTime(.0001,now+duration);
   lift.connect(body);body.connect(this.effects!);lift.start(now);lift.stop(now+duration+.03);this.sources.push(lift);
   lift.onended=()=>{lift.disconnect();body.disconnect();this.sources=this.sources.filter(source=>source!==lift);};
  }

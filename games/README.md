@@ -78,8 +78,8 @@ Games ist außerdem im gemeinsamen Build-/ZIP-Runner registriert.
   Magenta-Gitter im Vordergrund und Cyan-Netz in der Ferne. Skyline mit verschieden
   gefärbten Lichtkanten, Fensterbändern und Antennen; Gelände und Gebäude bleiben
   in Weltkoordinaten verankert und verwenden feste Geometrie-/Instanzzahlen.
-- Kein Gamepad, keine auswählbaren Rundstrecken, keine gespeicherten
-  Rekorde. Die Werte einer Fahrt bleiben nur im Arbeitsspeicher.
+- Tastatur, Touch und Standard-Gamepad; noch keine auswählbaren Rundstrecken.
+  Laufende Fahrten bleiben im Arbeitsspeicher. Persönliche Bestwerte nur mit separatem Opt-in.
 - Ziel sind flüssige Frames auf geeigneter Hardware, keine garantierte Leistung.
   Pixelratio ist begrenzt, Straße und Verkehr verwenden feste Objektanzahlen.
   Auf echten Mobilgeräten noch Leistungs-/Bedienungsprüfung vor Veröffentlichung.
@@ -107,7 +107,7 @@ spielt der Effektkanal eine kurze aufsteigende Glockenfolge mit warmem Schlussak
 Hinweiston. Keine Blinkwarnung. Bei Zeitablauf: eingefrorene Fahrt und Auswertung
 für Distanz, Checkpoints und Überholmanöver; Neustart beginnt wieder mit Countdown.
 Pause/Tabwechsel halten Countdown, Physik und Rennzeit vollständig an.
-Alles bleibt lokal im Arbeitsspeicher; kein neuer Rekordspeicher und keine Uploads.
+Laufende Fahrten bleiben im Arbeitsspeicher; persönliche Bestwerte nur nach gesondertem Opt-in, keine Uploads.
 
 ## SEO
 
@@ -246,7 +246,7 @@ Weitere Überholmanöver innerhalb von 6 Simulationssekunden erhöhen den Multip
 bis ×5. Bande/Kollision unterbricht die Combo, löscht aber keine verdienten Punkte.
 Distanz und Checkpoints werden nicht multipliziert; das Zeitbudget bleibt unverändert.
 HUD und Ergebnis zeigen Punkte/Combo, das Ergebnis zusätzlich knappe Vorbeifahrten
-und Höchsttempo. Keine zusätzlichen Banner, keine Speicherung und kein Score-Upload.
+und Höchsttempo. Keine zusätzlichen Banner oder Score-Uploads. Standardmäßig keine Speicherung; Bestwerte haben eine getrennte Opt-in-Option.
 
 ## Gamepad
 Unterstützt wird die [Standard-Belegung der Gamepad API](https://www.w3.org/TR/gamepad/#remapping):
@@ -260,3 +260,49 @@ Controller-Verlust/Wechsel pausiert; Wiederverbinden setzt nicht automatisch for
 Unbekannte Mappings, fehlende API und API-Fehler lassen Tastatur/Touch verfügbar.
 Keine Gamepad-IDs werden gespeichert oder übertragen. Browser-Tests simulieren
 einen Standard-Controller; ein echter Hardware-Controller war im Testsystem nicht verfügbar.
+
+
+## Fahrhilfe, Aufgaben und Streckenregie
+Die Ideallinie ist standardmäßig aus, im Rennmenü unter „Fahrhilfen & lokale Bestwerte“
+zuschaltbar. Sie zeichnet 420 m voraus eine feste, recycelte Ribbon-Geometrie mit
+Außen-/Innen-/Ausgangsansatz innerhalb ±3,4 m. Tempoempfehlungen berücksichtigen
+bis zu 300 m Vorschau und eine Bremsreserve (22 statt 38,6 m/s² Vollbremse).
+Blau = langsamer als Zieltempo, Grün = passend, Rot = zu schnell. Der HUD-Hinweis
+zeigt zusätzlich Text und Zieltempo. Kein Autopilot, keine Verkehrsvermeidung,
+keine automatische Bremse. Temporäres Boosttempo verlangt auf geraden Passagen
+keine unnötige Bremsung. Vorschau-Caches und Geometriepools bleiben begrenzt.
+
+Gesetzte Landschaftsblöcke wechseln zwischen Stadt/Berge/Wald/Hafen und
+Ebene/Küste/Wüste/Tunnel; alle acht kommen pro Achterblock einmal vor.
+Die Verkehrsregie verändert die Recycling-Entfernung allmählich über 14 km und
+baut regelmäßige Erholung sowie mehr Platz im Gebirge/Tunnel ein. Gegner werden
+nie direkt neben dem Spieler eingesetzt; Spurwechsel lassen zusätzliche Reserve.
+
+Jede Landschaft erhält eine optionale 750-Punkte-Aufgabe: 600/500/800 m sauber
+(Ebene/Berge/Küste), 3/2 saubere Überholmanöver (Stadt/Hafen), 600 m mit Ø 180 km/h
+(Tunnel), 6 s über 280 km/h (Wüste), 1 knappe Vorbeifahrt (Wald). Keine Zeitstrafe,
+keine Punktabzüge und keine Missions-Banner. Fortschritt steht am Radar und im
+Pausenmenü. Fahrtstatistik zeigt Landschaften, Aufgaben, längste saubere Fahrt,
+sauberste Landschaft und längste Überholserie.
+
+## Windschatten, Wetter und Klang
+Mit Gas, mehr als 100 km/h, 12–65 m Abstand und weniger als 1,6 m seitlicher
+Abweichung lädt sich Windschatten in 2,5 s auf. Seitliches Ausscheren mit Gas
+startet einen 8-%-Schub (höchstens 385 km/h), 1,4 s gehalten, 1,2 s Abbau.
+Bremsen, Kontakt, Gaswegnehmen oder Streifen-Boost beendet ihn. Streifen übernehmen
+weiterhin 30 % des tatsächlichen Eingangstempos; währenddessen lädt kein Draft.
+Soundeffekte respektieren den getrennten Tonkanal und spielen keine stummen
+oder pausierten Ereignisse nach. Coast-Ambiente, kurzer gedämpfter Tunnelhall,
+weich veränderte Musikfilter/Arrangements und passende Nebel-/Nassstraßenoptik
+ergänzen die Biome. Wetter verändert niemals Haftung oder Fahrphysik.
+
+## Freiwillige persönliche Bestwerte
+`jacktools.neon-racer.records.v1` ist ein eigener, standardmäßig nicht geschriebener
+Local-Storage-Eintrag, unabhängig von Erscheinungsbild und Werbung. Aktivieren
+im Rennmenü speichert nur Einwilligung, Anzahl gespeicherter beendeter Läufe und
+Maxima für Distanz/Punkte/Near-Misses/Combo/Tempo/Aufgaben. Keine laufende Fahrt,
+kein Datum, Seed, Name, Controller-ID oder Upload. Ausschalten entfernt den Eintrag;
+„Bestwerte löschen“ leert die Ergebnisse und behält die aktivierte Wahl. Der globale
+Dialog „Lokale Einstellungen“ entfernt auch den Rekordspeicher. Speicherfehler
+und ungültige Daten verhindern keine Fahrt. Ein anderer Tab kann die Einwilligung
+widerrufen; ohne ausdrückliches Aktivieren wird nie geschrieben.

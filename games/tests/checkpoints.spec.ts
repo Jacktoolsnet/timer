@@ -18,6 +18,9 @@ test('countdown and clock pause, timeout shows results, restart resets the run',
  await page.evaluate(()=>(window as unknown as {fastCheckpointClock:boolean}).fastCheckpointClock=true);
  await expect(shell).toHaveAttribute('data-state','finished',{timeout:90000});
  await expect(page.locator('#race-time')).toHaveText('0 s');await expect(page.locator('#race-results')).toBeVisible();await expect(page.locator('#race-result-points')).toHaveText('0');await expect(page.locator('#race-result-near')).toHaveText('0');await expect(page.locator('#race-result-combo')).toHaveText('×1');await expect(page.locator('#race-run-note')).toBeVisible();await expect(page.locator('#race-result-checkpoints')).toHaveText('0');await expect(page.locator('#race-pause')).toBeDisabled();
+ await page.locator('#race-options summary').click();await page.locator('#race-records').click();
+ expect(await page.evaluate(()=>JSON.parse(localStorage.getItem('jacktools.neon-racer.records.v1')!).runs)).toBe(1);
+ await page.locator('#race-records').click();expect(await page.evaluate(()=>localStorage.getItem('jacktools.neon-racer.records.v1'))).toBeNull();
  const finalDistance=await page.locator('#race-distance').textContent();await page.waitForTimeout(400);await expect(page.locator('#race-distance')).toHaveText(finalDistance!);
  await page.screenshot({path:testInfo.outputPath('checkpoint-results.png'),fullPage:true});
  await page.locator('#race-start').click();await page.evaluate(()=>(window as unknown as {fastCheckpointClock:boolean}).fastCheckpointClock=false);
@@ -25,6 +28,7 @@ test('countdown and clock pause, timeout shows results, restart resets the run',
 });
 
 test('HUD groups instruments on the left and shows a live track radar on the right',async({page},testInfo)=>{
+ test.setTimeout(120000); // Software WebGL screenshots can be slow on CI.
  const errors:string[]=[];page.on('pageerror',error=>errors.push(error.message));
  await page.goto('/de/neon-racer/');
  const shell=page.locator('#race-shell');

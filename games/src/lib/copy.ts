@@ -1,4 +1,5 @@
 import type {Language} from './i18n';
+import {featuresCopy} from './features-copy';
 import {arcadeCopy} from './arcade-copy';
 import {courseCopy} from './course-copy';
 import {checkpointCopy} from './checkpoint-copy';
@@ -49,4 +50,4 @@ const driving={
  es:{musicOn:'Música: sí',musicOff:'Música: no',soundOn:'Sonido: sí',soundOff:'Sonido: no',soundUnavailable:'El audio no está disponible en este navegador.',rail:'Barrera — velocidad reducida',tip:'Las barreras te mantienen en la carretera pero te frenan. Los vehículos son sólidos: frena y adelanta por un lado. Sin acelerar ni frenar mantienes la velocidad; frenar y las colisiones te ralentizan. El sonido es opcional.',limitsBody:'Carretera infinita, dirección suave, barreras y vehículos sólidos, cockpit de neón detallado y sonidos opcionales de motor eléctrico, neumáticos e impactos y música arcade synthwave. Sin campeonatos, circuitos seleccionables ni récords guardados todavía.'},
  fr:{musicOn:'Musique : oui',musicOff:'Musique : non',soundOn:'Son : oui',soundOff:'Son : non',soundUnavailable:'Le son est indisponible dans ce navigateur.',rail:'Glissière — perte de vitesse',tip:'Les glissières vous gardent sur la piste mais ralentissent. Les véhicules sont solides : freinez et dépassez sur le côté. Sans accélérer ni freiner, vous gardez votre vitesse ; le frein et les collisions ralentissent. Le son est facultatif.',limitsBody:'Route infinie, direction progressive, glissières et véhicules solides, cockpit néon détaillé et sons facultatifs de moteur électrique, pneus et chocs, avec musique arcade synthwave. Pas encore de championnat, de choix de circuit ni de records sauvegardés.'},
 };
-export function copy(lang:Language){const base={en,de,es,fr}[lang];return {...base,...courseCopy[lang],...driving[lang],...arcadeCopy[lang],...checkpointCopy[lang],howBody:base.howBody+' '+driving[lang].tip+' '+checkpointCopy[lang].modeHelp};}
+export function copy(lang:Language){const base={en,de,es,fr}[lang];return {...base,...courseCopy[lang],...driving[lang],...arcadeCopy[lang],...checkpointCopy[lang],...featuresCopy[lang],howBody:base.howBody+' '+driving[lang].tip+' '+checkpointCopy[lang].modeHelp};}

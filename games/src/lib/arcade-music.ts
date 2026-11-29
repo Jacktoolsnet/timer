@@ -13,6 +13,8 @@ export function musicStep(step:number){
 const hz=(midi:number)=>440*2**((midi-69)/12);
 export class ArcadeMusic{
  private bus:GainNode;
+ private toneFilter:BiquadFilterNode;
+ private landscape='neon';
  private echo:DelayNode;
  private timer:ReturnType<typeof setInterval>|null=null;
  private sources=new Set<AudioScheduledSourceNode>();
@@ -25,11 +27,12 @@ export class ArcadeMusic{
  private noise:AudioBuffer;
  constructor(ctx:AudioContext,output:AudioNode,noise:AudioBuffer){
   this.ctx=ctx;this.noise=noise;
-  this.bus=ctx.createGain();this.bus.gain.value=.6;this.bus.connect(output);
+  this.bus=ctx.createGain();this.bus.gain.value=.6;this.toneFilter=ctx.createBiquadFilter();this.toneFilter.type='lowpass';this.toneFilter.frequency.value=6500;this.bus.connect(this.toneFilter);this.toneFilter.connect(output);
   this.echo=ctx.createDelay(1);this.echo.delayTime.value=60/MUSIC_BPM*.75;
   const feedback=ctx.createGain(),wet=ctx.createGain();feedback.gain.value=.28;wet.gain.value=.17;
   this.echo.connect(feedback);feedback.connect(this.echo);this.echo.connect(wet);wet.connect(this.bus);
  }
+ setLandscape(biome:string){if(this.landscape===biome)return;this.landscape=biome;this.toneFilter.frequency.setTargetAtTime(biome==='forest'?2000:biome==='tunnel'?2800:biome==='coast'?3800:6500,this.ctx.currentTime,1.8);}
  setEnabled(enabled:boolean){this.enabled=enabled;this.bus.gain.setTargetAtTime(enabled?.6:0,this.ctx.currentTime,.025);this.sync();}
  setPlaying(playing:boolean){this.playing=playing;this.sync();}
  private sync(){
@@ -72,10 +75,10 @@ export class ArcadeMusic{
   if(this.next<now)this.next=now+.03;
   while(this.next<now+.12){
    const s=musicStep(this.step),time=this.next;
-   if(s.kick)this.drum('kick',time);if(s.snare)this.drum('snare',time);if(s.hat)this.drum('hat',time);
+   if(s.kick)this.drum('kick',time);if(s.snare)this.drum('snare',time);if(s.hat&&(this.landscape!=='forest'||s.beat%4===0))this.drum('hat',time);
    if(s.bass!==null)this.tone(s.bass,time,SIXTEENTH*1.65,.35,'sawtooth',440);
    if(s.arp!==null)this.tone(s.arp,time,SIXTEENTH*1.6,.07,'triangle',3600,true);
-   if(s.lead!==null)this.tone(s.lead,time,SIXTEENTH*2.5,.06,'sawtooth',1900,true);
+   if(s.lead!==null&&this.landscape!=='forest'&&this.landscape!=='tunnel')this.tone(s.lead,time,SIXTEENTH*2.5,.06,'sawtooth',1900,true);
    if(s.beat===0){
     const third=s.root===45?3:4;
     for(const interval of [12,12+third,19])this.tone(s.root+interval,time,SIXTEENTH*14,.035,'triangle',1400,true);
@@ -83,5 +86,5 @@ export class ArcadeMusic{
    this.step=(this.step+1)%256;this.next+=SIXTEENTH;
   }
  }
- dispose(){this.disposed=true;if(this.timer!==null)clearInterval(this.timer);this.timer=null;for(const source of this.sources){try{source.stop();}catch{}source.disconnect();}this.sources.clear();this.bus.disconnect();this.echo.disconnect();}
+ dispose(){this.disposed=true;if(this.timer!==null)clearInterval(this.timer);this.timer=null;for(const source of this.sources){try{source.stop();}catch{}source.disconnect();}this.sources.clear();this.bus.disconnect();this.echo.disconnect();this.toneFilter.disconnect();}
 }

@@ -82,16 +82,17 @@ test('slowing for the pass avoids rails that a full-speed line clips',()=>{
 test('habitat props and water stay world-anchored when their moving window recycles',()=>{
  const scenery=createBiomeScenery(new THREE.Scene());
  const sea=scenery.group.getObjectByName('coastal-sea') as THREE.Mesh;
- scenery.update(1800);const positions=sea.geometry.attributes.position;
+ const coast=Array.from({length:9},(_,i)=>i*1200+600).find(s=>biomeAt(s)==='coast')!,tunnelAt=Array.from({length:9},(_,i)=>i*1200+600).find(s=>biomeAt(s)==='tunnel')!;
+ scenery.update(coast);const positions=sea.geometry.attributes.position;
  const old=[positions.getX(6),positions.getY(6)];
- scenery.update(1820);assert.deepEqual([positions.getX(0),positions.getY(0)],old);
+ scenery.update(coast+20);assert.deepEqual([positions.getX(0),positions.getY(0)],old);
  const lamps=scenery.group.getObjectByName('habitat-neon-trim') as THREE.InstancedMesh;
  // Every tunnel rib is anchored to absolute 24 m spacing, not its recycled row number.
- scenery.update(7800);const before=new Map<string,THREE.Matrix4>();
- for(let i=0;i<lamps.count;i++){const m=new THREE.Matrix4();lamps.getMatrixAt(i,m);m.elements[14]+=7800+scenery.group.position.z;before.set(m.elements[14]+':'+m.elements[12]+':'+m.elements[13],m);}
- scenery.update(7820);let shared=0;
+ scenery.update(tunnelAt);const before=new Map<string,THREE.Matrix4>();
+ for(let i=0;i<lamps.count;i++){const m=new THREE.Matrix4();lamps.getMatrixAt(i,m);m.elements[14]+=tunnelAt+scenery.group.position.z;before.set(m.elements[14]+':'+m.elements[12]+':'+m.elements[13],m);}
+ scenery.update(tunnelAt+20);let shared=0;
  for(let i=0;i<lamps.count;i++){
-  const m=new THREE.Matrix4();lamps.getMatrixAt(i,m);m.elements[14]+=7820+scenery.group.position.z;
+  const m=new THREE.Matrix4();lamps.getMatrixAt(i,m);m.elements[14]+=tunnelAt+20+scenery.group.position.z;
   const previous=before.get(m.elements[14]+':'+m.elements[12]+':'+m.elements[13]);if(previous){for(let j=0;j<16;j++)assert.ok(Math.abs(m.elements[j]-previous.elements[j])<.0001);shared++;}
  }
  assert.ok(shared>100);

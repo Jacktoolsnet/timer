@@ -1,5 +1,5 @@
 ---
-interface Props { name:'play'|'pause'|'restart'|'sound'|'music'|'fullscreen' }
+interface Props { name:'play'|'pause'|'restart'|'sound'|'music'|'fullscreen'|'line'|'trophy'|'trash' }
 const {name}=Astro.props;
 ---
 <svg class="race-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
@@ -9,4 +9,7 @@ const {name}=Astro.props;
  {name==='sound' && <><path d="m11 4-6 5H2v6h3l6 5Z"/><path class="icon-on" d="M15 8a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14"/><path class="icon-off" d="m16 9 6 6m0-6-6 6"/></>}
  {name==='music' && <><path d="M9 17V5l12-2v12M9 8l12-2"/><ellipse cx="6" cy="17" rx="3" ry="2"/><ellipse cx="18" cy="15" rx="3" ry="2"/><path class="icon-off" d="m3 3 18 18"/></>}
  {name==='fullscreen' && <><path class="icon-enter" d="M8 3H3v5m13-5h5v5M3 16v5h5m13-5v5h-5"/><path class="icon-exit" d="M3 8h5V3m8 0v5h5M8 21v-5H3m13 5v-5h5"/></>}
+ {name==='line' && <><path d="M4 21 8 3m12 18L16 3M12 20v-3m0-4v-3m0-4V3"/></>}
+ {name==='trophy' && <><path d="M7 3h10v7a5 5 0 0 1-10 0ZM7 5H3v3a4 4 0 0 0 4 4m10-7h4v3a4 4 0 0 1-4 4M12 15v6m-4 0h8"/></>}
+ {name==='trash' && <><path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7m4-7v7"/></>}
 </svg>

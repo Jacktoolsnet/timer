@@ -1,3 +1,4 @@
+import {RECORDS_KEY} from '../lib/race-records';
 import { initializeBackgroundAnimation } from './background';
 import { initializeTheme } from '../../../shared/theme';
 import { storageAllowed, CONSENT_KEY } from '../lib/storage';
@@ -9,6 +10,7 @@ document.querySelector('#privacy-open')?.addEventListener('click', () => dialog.
 document.querySelector('#clear-storage')?.addEventListener('click', e => {
   try {
     localStorage.removeItem(CONSENT_KEY);
+    localStorage.removeItem(RECORDS_KEY);
     remember.checked = false;
     localStorage.removeItem(APPEARANCE_KEY);
     document.querySelector('#privacy-status')!.textContent = (e.currentTarget as HTMLElement).dataset.message!;

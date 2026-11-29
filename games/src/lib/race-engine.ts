@@ -1,3 +1,5 @@
+import {createDraft,stepDraft,cancelDraft,type Draft} from './race-draft.ts';
+import {trafficPressure} from './race-director.ts';
 import {roadAt,roadHeading,cornerSpeed} from './race-course.ts';
 export {roadAt,roadHeading,roadBend} from './race-course.ts';
 import {createTrafficDriver,stepTrafficDriver,type TrafficDriver} from './traffic-driver.ts';
@@ -13,7 +15,7 @@ export const MAX_SPEED=350/3.6; // Simulation uses m/s; HUD shows km/h.
 export const FIXED_STEP=1/60;
 export type Controls={gas:boolean;brake:boolean;left:boolean;right:boolean;steer?:number;throttle?:number;braking?:number};
 export type Traffic={id:number;distance:number;offset:number;target:number;speed:number;passed:boolean;contact:boolean;driver?:TrafficDriver;boost?:BoostState&{speed:number;last:number}};
-export type Race={distance:number;speed:number;offset:number;heading:number;steering:number;acceleration:number;impact:number;rail:-1|0|1;elapsed:number;overtakes:number;cooldown:number;feedback:'hit'|'rail'|'';traffic:Traffic[];seed:number;courseSeed:number;boostPhase:BoostState['boostPhase'];boostTime:number;boostBase:number;boostTarget:number;boostLast:number;boostCount:number};
+export type Race={draft:Draft;distance:number;speed:number;offset:number;heading:number;steering:number;acceleration:number;impact:number;rail:-1|0|1;elapsed:number;overtakes:number;cooldown:number;feedback:'hit'|'rail'|'';traffic:Traffic[];seed:number;courseSeed:number;boostPhase:BoostState['boostPhase'];boostTime:number;boostBase:number;boostTarget:number;boostLast:number;boostCount:number};
 /** Up to 5× tighter low-speed turning, smoothly returning to the old tuning at 180 km/h. */
 export function steeringGain(speed:number){
  const lowSpeed=1-Math.max(0,Math.min(1,speed/(180/3.6)));
@@ -22,7 +24,7 @@ export function steeringGain(speed:number){
 export const emptyControls=():Controls=>({gas:false,brake:false,left:false,right:false});
 function random(r:Race){r.seed=(Math.imul(1664525,r.seed)+1013904223)>>>0;return r.seed/4294967296;}
 export function createRace(seed=8417):Race{
- const r:Race={distance:0,speed:0,offset:0,heading:roadHeading(0,seed),steering:0,acceleration:0,impact:0,rail:0,elapsed:0,overtakes:0,cooldown:0,feedback:'',traffic:[],seed:seed>>>0,courseSeed:seed>>>0,...boostState(),boostLast:-1,boostCount:0};
+ const r:Race={draft:createDraft(),distance:0,speed:0,offset:0,heading:roadHeading(0,seed),steering:0,acceleration:0,impact:0,rail:0,elapsed:0,overtakes:0,cooldown:0,feedback:'',traffic:[],seed:seed>>>0,courseSeed:seed>>>0,...boostState(),boostLast:-1,boostCount:0};
  for(let i=0;i<9;i++){
   const driver=createTrafficDriver(r.courseSeed,i);
   r.traffic.push({id:i,distance:85+i*65,offset:[-6,0,6][i%3],target:[-6,0,6][i%3],speed:driver.cruise,passed:false,contact:false,driver});
@@ -87,6 +89,7 @@ export function stepRace(r:Race,input:Controls,dt:number){
   const cap=Math.max(MAX_SPEED,r.speed);
   r.speed=Math.max(0,Math.min(cap,r.speed+(acceleration-(oldRail?12:0))*dt));
  }
+ stepDraft(r,dt,throttle,braking);
  r.heading=Math.max(-.65,Math.min(.65,r.heading+r.steering*r.speed*.0045*steeringGain(r.speed)*dt));
  r.distance+=r.speed*Math.cos(r.heading)*dt;
  r.offset+=r.speed*Math.sin(r.heading)*dt-(roadAt(r.distance,r.courseSeed).x-roadAt(oldDistance,r.courseSeed).x);
@@ -105,7 +108,7 @@ export function stepRace(r:Race,input:Controls,dt:number){
    if(blocked){
     const next=car.offset<=0?car.offset+6:car.offset-6;
     const clear=Math.abs(next)<=6&&!r.traffic.some(other=>other!==car&&Math.abs(other.offset-next)<CAR_WIDTH+.15&&Math.abs(other.distance-car.distance)<(35+Math.abs(other.speed-desired)*2))
-      &&!(Math.abs(oldOffset-next)<CAR_WIDTH+.15&&Math.abs(car.distance-oldDistance)<=(35+Math.abs(r.speed-desired)*2.5));
+      &&!(Math.abs(oldOffset-next)<CAR_WIDTH+.15&&Math.abs(car.distance-oldDistance)<=(65+Math.abs(r.speed-desired)*2.5));
     if(clear)car.target=next;
    }
   }
@@ -150,15 +153,16 @@ export function stepRace(r:Race,input:Controls,dt:number){
   if(relative< -65||relative>1100){
    const first=Math.floor(random(r)*16);
    for(let i=0;i<16;i++){
-    const candidate=r.distance+350+((first+i)%16)*45;
-    if(!r.traffic.some(other=>other!==car&&Math.abs(other.distance-candidate)<20)){car.distance=candidate;break;}
+    const pressure=trafficPressure(r.distance,r.courseSeed);
+    const candidate=r.distance+350+(1-pressure)*170+((first+i)%12)*(40+(1-pressure)*16);
+    if(!r.traffic.some(other=>other!==car&&Math.abs(other.distance-candidate)<35)){car.distance=candidate;break;}
    }
    car.boost=undefined;
    car.offset=car.target=[-6,0,6][Math.floor(random(r)*3)];car.passed=false;car.contact=false;car.driver=createTrafficDriver((random(r)*4294967296)>>>0,car.id);car.speed=car.driver.cruise;
   }
  }
  // Collisions cancel the boost immediately and never restore its old target speed.
- if(r.rail||touched.size){cancelBoost(r);r.speed=Math.min(r.speed,MAX_SPEED);}
+ if(r.rail||touched.size){cancelDraft(r.draft);cancelBoost(r);r.speed=Math.min(r.speed,MAX_SPEED);}
  if(r.distance>oldDistance&&r.speed>.05){
   for(const pad of boostPadsBetween(r.courseSeed,oldDistance,r.distance)){
    if(pad.id<=r.boostLast||!crossesBoost(pad,oldDistance,oldOffset,r.distance,r.offset))continue;

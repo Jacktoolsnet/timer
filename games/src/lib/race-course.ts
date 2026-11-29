@@ -17,7 +17,8 @@ function shuffled(seed:number,cycle:number){
  let rng=(seed^Math.imul(cycle+1,0x9e3779b9))>>>0;
  const values:Biome[]=[...BIOMES];
  for(let i=7;i>0;i--){rng=(Math.imul(rng,1664525)+1013904223)>>>0;const j=rng%(i+1);[values[i],values[j]]=[values[j],values[i]];}
- return values;
+ const hard=values.filter(v=>['city','mountains','forest','harbor'].includes(v)),rest=values.filter(v=>!hard.includes(v));
+ return hard.flatMap((v,i)=>[v,rest[i]]);
 }
 function bag(seed:number,cycle:number){
  const key=seed+':'+cycle;let values=cache.get(key);

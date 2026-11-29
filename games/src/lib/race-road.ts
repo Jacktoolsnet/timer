@@ -1,3 +1,4 @@
+import {weatherAt} from './race-director.ts';
 import * as THREE from 'three';
 import {BIOME_STYLE,biomeBlend} from './race-course.ts';
 import {roadAt,ROAD_HALF_WIDTH} from './race-engine.ts';
@@ -58,6 +59,7 @@ export function createRaceRoad(scene:THREE.Scene,asphalt:THREE.Material){
  function box(mesh:THREE.InstancedMesh,i:number,x:number,y:number,z:number,w:number,h:number,d:number,yaw=0,pitch=0){dummy.position.set(x,y,z);dummy.rotation.set(pitch,yaw,0);dummy.scale.set(w,h,d);dummy.updateMatrix();mesh.setMatrixAt(i,dummy.matrix);}
  let lastBase=NaN,lastSeed=NaN;
  function update(distance:number,seed=8417){
+  const wet=weatherAt(distance,seed).wet;wash.opacity=1+wet*.8;if(asphalt instanceof THREE.MeshStandardMaterial){asphalt.roughness=.55-wet*.32;asphalt.metalness=.3+wet*.24;}
   const base=Math.floor(distance/SEGMENT)*SEGMENT-16;
   group.position.z=base-distance;
   const tint=new THREE.Color(0,0,0);

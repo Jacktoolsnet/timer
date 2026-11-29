@@ -1,3 +1,4 @@
+import {weatherAt} from './race-director.ts';
 import {biomeBlend,BIOME_STYLE} from './race-course.ts';
 import {createBiomeScenery,insideTunnel} from './biome-scenery.ts';
 import * as THREE from 'three';
@@ -41,7 +42,7 @@ export function createEnvironment(scene:THREE.Scene){
    fog.add(new THREE.Color(style.fog).multiplyScalar(part.weight));
   }
   sky.material.uniforms.horizon.value.copy(horizon);sky.material.uniforms.zenith.value.copy(zenith);sun.material.uniforms.sunColor.value.copy(sunColor);
-  if(scene.fog){scene.fog.color.copy(fog);if(scene.fog instanceof THREE.FogExp2)scene.fog.density=insideTunnel(distance,seed)?.002:.0011;}
+  if(scene.fog){scene.fog.color.copy(fog);if(scene.fog instanceof THREE.FogExp2)scene.fog.density=insideTunnel(distance,seed)?.002:.0011+weatherAt(distance,seed).mist;}
  }
  return {update};
 }
