@@ -49,7 +49,8 @@ Games ist außerdem im gemeinsamen Build-/ZIP-Runner registriert.
   weich auslaufend bis zur unveränderten Hochgeschwindigkeits-Abstimmung ab 180 km/h.
   Lenkrad, Handschuhe und Vorderräder zeigen bei langsamem Tempo mehr Einschlag;
   im Stand bleibt das Fahrzeug unverändert stehen.
-  Ohne Gas und Bremse bleibt das erreichte Tempo erhalten; Bremsen hat bei
+  Ohne Gas verlangsamt sich das Auto standardmäßig sanft (4 m/s²). Optionales
+  „Tempo halten“ im Rennmenü behält das erreichte Tempo ohne Gas bei; Bremsen hat bei
   gleichzeitiger Eingabe Vorrang. Leitplanken und Fahrzeugkontakte bremsen weiterhin.
   Die Fahrtrichtung ändert sich nur durch Lenken; ohne Eingabe fährt das Auto
   geradeaus statt automatisch der Kurve zu folgen. Leitplanken begrenzen die komplette Fahrzeugbreite und bremsen bei Kontakt.
@@ -362,3 +363,9 @@ leiten direkt dorthin weiter, mit Queryparametern und Fragment. Beide alten Rout
 sind noindex und nicht in der Sitemap. Der interne Schlüssel für bereits freiwillig
 gespeicherte Bestwerte bleibt absichtlich `jacktools.neon-racer.records.v1`, damit
 bestehende Bestwerte und die Löschfunktion unverändert funktionieren.
+
+„Tempo halten“ ist unabhängig von der Ideallinie und standardmäßig ausgeschaltet.
+Der Schalter unter „Fahrhilfen & lokale Bestwerte“ gilt für Tastatur, Touch und
+Gamepad. Die Wahl bleibt während dieser Seitensitzung auch bei Neustarts erhalten,
+wird aber nicht gespeichert. Bremsen, Bande und Kollisionen haben immer Vorrang;
+Boosts behalten ihre bisherigen Halte- und Abklingphasen.

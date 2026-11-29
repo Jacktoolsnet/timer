@@ -13,8 +13,9 @@ export const PLAYER_LIMIT=ROAD_HALF_WIDTH-1.25;
 export const CAR_GAP=5.2;
 export const CAR_WIDTH=2.45;
 export const MAX_SPEED=350/3.6; // Simulation uses m/s; HUD shows km/h.
+export const COAST_DECELERATION=4; // m/s²: gentle lift-off, much weaker than the brake.
 export const FIXED_STEP=1/60;
-export type Controls={gas:boolean;brake:boolean;left:boolean;right:boolean;steer?:number;throttle?:number;braking?:number};
+export type Controls={gas:boolean;brake:boolean;left:boolean;right:boolean;steer?:number;throttle?:number;braking?:number;holdSpeed?:boolean};
 export type Traffic={id:number;distance:number;offset:number;target:number;speed:number;passed:boolean;contact:boolean;playerHit?:boolean;driver?:TrafficDriver;tactics?:TrafficTactics;boost?:BoostState&{speed:number;last:number}};
 export type Race={draft:Draft;distance:number;speed:number;offset:number;heading:number;steering:number;acceleration:number;impact:number;rail:-1|0|1;elapsed:number;overtakes:number;cooldown:number;feedback:'hit'|'rail'|'';traffic:Traffic[];seed:number;courseSeed:number;boostPhase:BoostState['boostPhase'];boostTime:number;boostBase:number;boostTarget:number;boostLast:number;boostCount:number};
 /** Up to 5× tighter low-speed turning, smoothly returning to the old tuning at 180 km/h. */
@@ -78,7 +79,7 @@ export function stepRace(r:Race,input:Controls,dt:number){
  const braking=Math.max(0,Math.min(1,finite(input.braking??Number(input.brake))));
  // About 150 ms to settle, including at rest. Wheel angle does not translate a stopped car.
  r.steering+=(target-r.steering)*(1-Math.exp(-dt*11));
- // Normal cruise is unchanged. A boost samples entry speed, not the global speed limit.
+ // Optional pedal-free cruise never overrides braking, impacts or the boost profile.
  if(braking>0){
   cancelBoost(r);
   r.speed=Math.max(0,r.speed-(38.6*braking+(oldRail?12:0))*dt);
@@ -86,7 +87,7 @@ export function stepRace(r:Race,input:Controls,dt:number){
   r.speed=advanceBoost(r,r.speed,dt);
  }else{
   // Releasing the brake above normal maximum eases down instead of snapping to 350.
-  const acceleration=r.speed>MAX_SPEED?-7:15.4*throttle;
+  const acceleration=r.speed>MAX_SPEED?-7:throttle>0?15.4*throttle:input.holdSpeed===true?0:-COAST_DECELERATION;
   const cap=Math.max(MAX_SPEED,r.speed);
   r.speed=Math.max(0,Math.min(cap,r.speed+(acceleration-(oldRail?12:0))*dt));
  }

@@ -52,13 +52,23 @@ const schema={'@context':'https://schema.org','@type':'VideoGame',name:'JackTool
      <details class="race-more" id="race-options"><summary>{t.optionsTitle}</summary>
       <div class="race-menu-grid">
        <button type="button" id="race-line" class="race-menu-button race-menu-toggle" aria-pressed="true"><RaceIcon name="line"/><span data-label>{t.lineOn}</span><i aria-hidden="true"></i></button>
+       <button type="button" id="race-hold-speed" class="race-menu-button race-menu-toggle" aria-pressed="false" aria-describedby="race-hold-speed-hint"><RaceIcon name="speed"/><span data-label>{t.holdSpeedOff}</span><i aria-hidden="true"></i></button>
        <button type="button" id="race-records" class="race-menu-button race-menu-toggle" aria-pressed="false" aria-describedby="race-record-hint"><RaceIcon name="trophy"/><span data-label>{t.recordsOff}</span><i aria-hidden="true"></i></button>
        <button type="button" id="race-clear-records" class="race-menu-button" hidden><RaceIcon name="trash"/><span data-label>{t.clearRecords}</span></button>
-      </div><p>{t.lineHelp}</p><p id="race-record-hint">{t.recordHint}</p><p id="race-record-status" role="status" aria-live="polite"></p>
+      </div><p>{t.lineHelp}</p><p id="race-hold-speed-hint">{t.holdSpeedHelp}</p><p id="race-record-hint">{t.recordHint}</p><p id="race-record-status" role="status" aria-live="polite"></p>
      </details>
      <p class="race-menu-mission" id="race-menu-mission"></p>
-     <details class="race-more" id="race-driving-story"><summary>{t.statsTitle}</summary><dl class="race-story"><div><dt>{t.completedTasks}</dt><dd id="race-stat-missions">0</dd></div><div><dt>{t.longestClean}</dt><dd id="race-stat-clean">0 m</dd></div><div><dt>{t.cleanest}</dt><dd id="race-stat-section"></dd></div><div><dt>{t.streak}</dt><dd id="race-stat-streak">0</dd></div><div><dt>{t.visited}</dt><dd id="race-stat-visited">1 / 8</dd></div></dl><p id="race-visited-names"></p></details>
-     <details class="race-more" id="race-personal-bests" hidden><summary>{t.bestRecords}</summary><p id="race-best-values"></p></details>
+     <details class="race-more race-stats-section" id="race-driving-story"><summary>{t.statsTitle}</summary><dl class="race-results race-story"><div><dt>{t.completedTasks}</dt><dd id="race-stat-missions">0</dd></div><div><dt>{t.longestClean}</dt><dd id="race-stat-clean">0 m</dd></div><div><dt>{t.cleanest}</dt><dd class="race-result-text" id="race-stat-section"></dd></div><div><dt>{t.streak}</dt><dd id="race-stat-streak">0</dd></div><div><dt>{t.visited}</dt><dd id="race-stat-visited">1 / 8</dd></div></dl><p id="race-visited-names"></p></details>
+     <details class="race-more race-stats-section" id="race-personal-bests" hidden><summary>{t.bestRecords}</summary>
+      <dl class="race-results" id="race-best-values">
+       <div><dt>{t.points}</dt><dd id="race-best-points">0</dd></div>
+       <div><dt>{t.distance}</dt><dd id="race-best-distance">0.00 km</dd></div>
+       <div><dt>{t.bestCombo}</dt><dd id="race-best-combo">×1</dd></div>
+       <div><dt>{t.completedTasks}</dt><dd id="race-best-missions">0</dd></div>
+       <div><dt>{t.nearMisses}</dt><dd id="race-best-near">0</dd></div>
+       <div><dt>{t.topSpeed}</dt><dd id="race-best-speed">0 km/h</dd></div>
+      </dl>
+     </details>
      <p class="race-pad-hint" id="race-pad-hint">{t.gamepadNone}</p>
      <p class="race-key-hint">{t.help}</p>
     </div>

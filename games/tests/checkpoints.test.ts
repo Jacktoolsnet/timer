@@ -32,7 +32,7 @@ test('time reserve is capped, sections stay achievable, and expired runs freeze'
 test('a gate reached at the deadline wins, but a gate beyond it never grants overtime',()=>{
  for(const [gap,success] of [[MAX_SPEED*.005,true],[2,false]] as const){
   const run=launch();run.race.traffic=[];run.race.distance=1500-gap;run.race.heading=0;run.race.speed=MAX_SPEED;run.timeLeft=.005;
-  stepCheckpointRun(run,emptyControls(),FIXED_STEP);assert.equal(run.completed,success?1:0);assert.equal(run.phase,success?'racing':'finished');
+  stepCheckpointRun(run,{...emptyControls(),holdSpeed:true},FIXED_STEP);assert.equal(run.completed,success?1:0);assert.equal(run.phase,success?'racing':'finished');
  }
 });
 test('gates recycle without changing scene size and remain outside the collision corridor',()=>{

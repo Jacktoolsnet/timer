@@ -71,7 +71,7 @@ test('slowing for the pass avoids rails that a full-speed line clips',()=>{
   const race=createRace();race.distance=3600;race.traffic=[];race.heading=roadHeading(race.distance);race.speed=kmh/3.6;race.boostLast=Infinity;let rails=0;
   while(race.distance<4800&&race.elapsed<60){
    const target=roadHeading(race.distance+race.speed*.4)-race.offset*.02,error=target-race.heading;
-   stepRace(race,{...emptyControls(),left:error<-.012,right:error>.012},FIXED_STEP);
+   stepRace(race,{...emptyControls(),left:error<-.012,right:error>.012,holdSpeed:true},FIXED_STEP);
    if(race.rail)rails++;
   }
   return {race,rails};

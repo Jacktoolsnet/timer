@@ -57,13 +57,15 @@ const results=document.querySelector<HTMLElement>('#race-results')!;
 let announcedCheckpoint=0,lastCount='',warned=false;
 let resetFrameClock:()=>void=()=>{};
 const audio=new RaceAudio({sound:true,music:true});
-let lineEnabled=true,recordedRun=false;
+let lineEnabled=true,holdSpeedEnabled=false,recordedRun=false;
 const lineButton=document.querySelector<HTMLButtonElement>('#race-line')!,recordButton=document.querySelector<HTMLButtonElement>('#race-records')!,clearRecordButton=document.querySelector<HTMLButtonElement>('#race-clear-records')!;
+const holdSpeedButton=document.querySelector<HTMLButtonElement>('#race-hold-speed')!;
+holdSpeedButton.addEventListener('click',()=>{holdSpeedEnabled=!holdSpeedEnabled;holdSpeedButton.setAttribute('aria-pressed',String(holdSpeedEnabled));buttonLabel(holdSpeedButton,holdSpeedEnabled?t.holdSpeedOn:t.holdSpeedOff);});
 const recordStatus=document.querySelector<HTMLElement>('#race-record-status')!,assist=document.querySelector<HTMLElement>('#race-assist')!;
 const browserStore=()=>{try{return window.localStorage;}catch{return null;}};
 let records=createRecords(browserStore());
 function runBests():Bests{return {distance:race.distance,points:run.score.points,nearMisses:run.score.nearMisses,combo:run.score.bestCombo,maxSpeed:run.score.maxSpeed,missions:run.missions.completed};}
-function syncRecords(){const state=records.state;recordButton.setAttribute('aria-pressed',String(state.enabled));buttonLabel(recordButton,state.enabled?t.recordsOn:t.recordsOff);clearRecordButton.hidden=!state.enabled;document.querySelector<HTMLElement>('#race-personal-bests')!.hidden=!state.enabled;document.querySelector('#race-best-values')!.textContent=t.points+': '+numberFormat.format(state.best.points)+' · '+(state.best.distance/1000).toFixed(2)+' km · '+t.bestCombo+': ×'+state.best.combo+' · '+t.completedTasks+': '+state.best.missions+' · '+t.nearMisses+': '+state.best.nearMisses+' · '+t.topSpeed+': '+Math.round(state.best.maxSpeed)+' km/h';document.querySelector('#race-record-note')!.textContent=state.enabled?t.recordSaved:state.available?t.recordNone:t.recordUnavailable;}
+function syncRecords(){const state=records.state;recordButton.setAttribute('aria-pressed',String(state.enabled));buttonLabel(recordButton,state.enabled?t.recordsOn:t.recordsOff);clearRecordButton.hidden=!state.enabled;document.querySelector<HTMLElement>('#race-personal-bests')!.hidden=!state.enabled;const values:Record<string,string>={points:numberFormat.format(state.best.points),distance:(state.best.distance/1000).toFixed(2)+' km',combo:'×'+state.best.combo,missions:numberFormat.format(state.best.missions),near:numberFormat.format(state.best.nearMisses),speed:Math.round(state.best.maxSpeed)+' km/h'};for(const [key,value] of Object.entries(values))document.querySelector('#race-best-'+key)!.textContent=value;document.querySelector('#race-record-note')!.textContent=state.enabled?t.recordSaved:state.available?t.recordNone:t.recordUnavailable;}
 lineButton.addEventListener('click',()=>{lineEnabled=!lineEnabled;lineButton.setAttribute('aria-pressed',String(lineEnabled));buttonLabel(lineButton,lineEnabled?t.lineOn:t.lineOff);renderFrame();});
 recordButton.addEventListener('click',()=>{const ok=records.enable(!records.state.enabled);if(ok&&records.state.enabled&&run.phase==='finished'&&!recordedRun)recordedRun=records.finish(runBests());recordStatus.textContent=ok&&records.state.available?'':t.recordUnavailable;syncRecords();});
 clearRecordButton.addEventListener('click',()=>{recordStatus.textContent=records.clear()?'':t.recordUnavailable;syncRecords();});
@@ -96,7 +98,7 @@ const keyboard=emptyControls();
 const pointers=new Map<number,DriveKey>();
 function clearInput(){Object.assign(keyboard,emptyControls());pointers.clear();syncTouches();}
 function syncTouches(){document.querySelectorAll<HTMLButtonElement>('[data-drive]').forEach(button=>button.setAttribute('aria-pressed',String([...pointers.values()].includes(button.dataset.drive as DriveKey))));}
-const controls=():Controls=>{const result={...keyboard};for(const key of pointers.values())result[key]=true;return mergeDriving(result,padInput);};
+const controls=():Controls=>{const result={...keyboard};for(const key of pointers.values())result[key]=true;return {...mergeDriving(result,padInput),holdSpeed:holdSpeedEnabled};};
 function showOverlay(){
  const finished=run.phase==='finished';overlay.hidden=false;results.hidden=!finished;runNote.hidden=!finished;
  buttonLabel(start,finished?t.restart:started?t.resume:t.start);title.textContent=finished?t.timeUp:started?t.paused:t.ready;

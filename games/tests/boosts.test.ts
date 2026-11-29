@@ -27,10 +27,10 @@ function trigger(){
  const race=createRace();race.traffic=[];
  const pad=boostPadsBetween(race.courseSeed,0,600)[0];
  race.distance=pad.distance-.5;race.offset=pad.offset;race.speed=MAX_SPEED;race.heading=roadHeading(race.distance);
- stepRace(race,emptyControls(),FIXED_STEP);
+ stepRace(race,{...emptyControls(),holdSpeed:true},FIXED_STEP);
  return {race,pad};
 }
-function follow(race:ReturnType<typeof createRace>,input=emptyControls()){
+function follow(race:ReturnType<typeof createRace>,input:Parameters<typeof stepRace>[1]={...emptyControls(),holdSpeed:true}){
  race.heading=roadHeading(race.distance);race.offset=0;stepRace(race,input,FIXED_STEP);
 }
 test('correct lane triggers once, reaches 130%, holds, and returns smoothly to normal cruise',()=>{
@@ -96,7 +96,7 @@ test('boost is 30 percent of entry speed, not a fixed 400 km/h target',()=>{
   const race=createRace();race.traffic=[];
   const pad=boostPadsBetween(race.courseSeed,0,600)[0];
   race.distance=pad.distance-.001;race.offset=pad.offset;race.speed=kmh/3.6;race.heading=roadHeading(race.distance);
-  stepRace(race,emptyControls(),FIXED_STEP);
+  stepRace(race,{...emptyControls(),holdSpeed:true},FIXED_STEP);
   assert.ok(Math.abs(race.boostTarget-kmh/3.6*1.3)<1e-10);
   const target=race.boostTarget;race.boostLast=1e9;
   for(let i=0;i<100&&race.boostPhase==='accelerating';i++)follow(race);

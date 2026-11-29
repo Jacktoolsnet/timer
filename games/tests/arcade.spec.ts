@@ -13,6 +13,8 @@ test('standard gamepad drives with analog triggers, pauses once per press and sa
  await page.goto('/de/jacktools-racer/');const shell=page.locator('#race-shell');
  await expect(shell).toHaveAttribute('data-state','ready',{timeout:30000});
  await expect(page.locator('#race-pad-hint')).toContainText('Gamepad bereit');await expect(page.locator('#race-points')).toHaveText('0');await expect(page.locator('#race-combo')).toHaveText('×1');
+ // Isolate analogue steering/trigger integration from lift-off deceleration.
+ await page.locator('#race-options summary').click();await page.locator('#race-hold-speed').click();
  await page.locator('#race-start').click();await expect(shell).toHaveAttribute('data-state','running',{timeout:30000});
  await press(7,.55);await expect.poll(async()=>Number(await page.locator('#race-speed').textContent()),{timeout:25000}).toBeGreaterThan(20);await press(7,0);
  await expect.poll(async()=>Number((await page.locator('#race-points').textContent())?.replace(/\D/g,'')||0),{timeout:20000}).toBeGreaterThan(0);

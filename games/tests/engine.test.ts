@@ -100,24 +100,35 @@ test('actual turning per metre is stronger at low speed in both directions, with
 });
 
 
-test('releasing both pedals preserves the exact speed, including maximum speed',()=>{
+test('optional hold-speed preserves the exact speed, including maximum speed',()=>{
  for(const speed of [0,5,20,50,MAX_SPEED]){
   const race=createRace();race.traffic=[];race.speed=speed;
   for(let i=0;i<60;i++){
-   stepRace(race,emptyControls(),FIXED_STEP);
+   stepRace(race,{...emptyControls(),holdSpeed:true},FIXED_STEP);
    assert.equal(race.rail,0);assert.equal(race.speed,speed);
   }
  }
  const race=createRace();race.traffic=[];
  for(let i=0;i<120;i++)stepRace(race,{...emptyControls(),gas:true},FIXED_STEP);
  const attained=race.speed;
- for(let i=0;i<120;i++){stepRace(race,emptyControls(),FIXED_STEP);assert.equal(race.speed,attained);}
+ for(let i=0;i<120;i++){stepRace(race,{...emptyControls(),holdSpeed:true},FIXED_STEP);assert.equal(race.speed,attained);}
 });
-test('steering alone holds cruising speed, while braking takes priority over gas',()=>{
+test('optional hold-speed also works while steering, while braking takes priority over gas',()=>{
  const race=createRace();race.traffic=[];race.speed=12;
- for(let i=0;i<30;i++){stepRace(race,{...emptyControls(),left:true},FIXED_STEP);assert.equal(race.speed,12);}
+ for(let i=0;i<30;i++){stepRace(race,{...emptyControls(),left:true,holdSpeed:true},FIXED_STEP);assert.equal(race.speed,12);}
  const brake=createRace(),both=createRace();brake.traffic=[];both.traffic=[];brake.speed=both.speed=30;
  stepRace(brake,{...emptyControls(),brake:true},FIXED_STEP);
  stepRace(both,{...emptyControls(),gas:true,brake:true},FIXED_STEP);
  assert.ok(brake.speed<30);assert.equal(brake.speed,both.speed);
+});
+
+test('default lift-off slows smoothly to rest; hold-speed can be changed without a speed jump',()=>{
+ const r=createRace();r.traffic=[];r.speed=20;r.boostLast=Infinity;
+ for(let i=0;i<60;i++)stepRace(r,emptyControls(),FIXED_STEP);
+ assert.ok(Math.abs(r.speed-16)<1e-8);
+ const held=r.speed;for(let i=0;i<60;i++)stepRace(r,{...emptyControls(),holdSpeed:true},FIXED_STEP);assert.equal(r.speed,held);
+ stepRace(r,emptyControls(),FIXED_STEP);assert.ok(r.speed<held);assert.ok(held-r.speed<.1);
+ for(let i=0;i<400;i++)stepRace(r,emptyControls(),FIXED_STEP);assert.equal(r.speed,0);
+ stepRace(r,{...emptyControls(),holdSpeed:true,brake:true,gas:true},FIXED_STEP);assert.equal(r.speed,0);
+ stepRace(r,{...emptyControls(),throttle:.5},FIXED_STEP);assert.ok(r.speed>0);
 });

@@ -22,8 +22,7 @@ test('prototype drives, cruises, brakes, steers, pauses, restarts and loads no a
   await page.mouse.move(bounds!.x+bounds!.width/2,bounds!.y+bounds!.height/2);await page.mouse.down();
   await expect.poll(async()=>Number(await page.locator('#race-speed').textContent()),{timeout:20000}).toBeGreaterThan(30);await page.mouse.up();await page.locator('#race-stage').focus();
  }else {await page.keyboard.down('ArrowUp');await expect.poll(async()=>Number(await page.locator('#race-speed').textContent()),{timeout:20000}).toBeGreaterThan(30);await page.keyboard.up('ArrowUp');}
- await expect.poll(async()=>Number(await page.locator('#race-speed').textContent())).toBeGreaterThan(30);
- const cruisingSpeed=await page.locator('#race-speed').textContent();await page.waitForTimeout(600);await expect(page.locator('#race-speed')).toHaveText(cruisingSpeed!);
+ const cruisingSpeed=Number(await page.locator('#race-speed').textContent());await expect.poll(async()=>Number(await page.locator('#race-speed').textContent())).toBeLessThan(cruisingSpeed);
  const offset=Number(await page.locator('#race-shell').getAttribute('data-offset'));await page.keyboard.down('ArrowRight');await expect.poll(async()=>Number(await page.locator('#race-shell').getAttribute('data-offset')),{timeout:15000}).toBeGreaterThan(offset+.3);await page.keyboard.up('ArrowRight');
  expect(Number(await page.locator('#race-shell').getAttribute('data-offset'))).toBeGreaterThan(offset);
  await page.keyboard.press('KeyP');await expect(page.locator('#race-shell')).toHaveAttribute('data-state','paused');

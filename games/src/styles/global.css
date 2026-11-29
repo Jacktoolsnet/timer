@@ -770,7 +770,13 @@ body { isolation:isolate; }
 .race-more>summary{cursor:pointer;font:600 11px/1.6 ui-monospace,monospace;color:#8debf1}
 .race-more .race-menu-grid{margin-top:10px}.race-more p,.race-overlay-card .race-menu-mission{font-size:10px;line-height:1.6;color:#a9c9d9}
 .race-more[hidden],#race-clear-records[hidden],.race-assist[hidden],#race-draft[hidden]{display:none}
-#race-clear-records{grid-column:1/-1}.race-story{font-size:10px}.race-story div{display:flex;justify-content:space-between;gap:10px;margin:5px 0}.race-story dd{margin:0;color:#baf1f5}
+#race-clear-records{grid-column:1/-1}
+.race-stats-section>summary{font-size:12px;letter-spacing:.035em}
+.race-results>div{min-width:0}
+.race-results dt{line-height:1.5}
+.race-results dd{overflow-wrap:anywhere;line-height:1.35;font-variant-numeric:tabular-nums}
+.race-results .race-result-text{font-size:14px}
+@media(max-width:500px){.race-results{grid-template-columns:repeat(2,minmax(0,1fr))}.race-results .race-result-text{font-size:13px}}
 .race-mission{border-top:1px solid #8edff42b;margin-top:7px;padding-top:5px;text-align:left}
 .race-hud .race-mission>span{font-size:8px;letter-spacing:0;text-transform:none;color:#c6dce6;line-height:1.4}
 .race-hud .race-mission b{font-size:11px;color:#a5f5cd}.race-mission small{display:block;color:#ffd995;font-size:8px;margin-top:4px}
