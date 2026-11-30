@@ -21,7 +21,7 @@ function cornerAt(distance:number,racingLine:boolean){
 }
 export function circuitRacePace(distance:number,id:number,racingLine=true){
  const index=((id-1)%CIRCUIT_RACE_PROFILES.length+CIRCUIT_RACE_PROFILES.length)%CIRCUIT_RACE_PROFILES.length;
- const segment=Math.floor(wrap(distance)/2),key=(segment*7+index)*2+Number(racingLine),cached=targets.get(key);if(cached!==undefined)return cached;
+ const segment=Math.floor(wrap(distance)/2),key=(segment*CIRCUIT_RACE_PROFILES.length+index)*2+Number(racingLine),cached=targets.get(key);if(cached!==undefined)return cached;
  const profile=CIRCUIT_RACE_PROFILES[index];let speed=MAX_SPEED;
  for(let ahead=0;ahead<=240;ahead+=10){
   const corner=Math.min(MAX_SPEED,Math.min(cornerAt(segment*2+ahead,racingLine),cornerAt(segment*2+ahead+5,racingLine))*profile.corner);
@@ -36,6 +36,7 @@ export function steerCircuitRaceLine(car:CircuitCar,target:number){
  const a=circuitRacingPoint(car.distance-2),b=circuitRacingPoint(car.distance+2);
  const heading=Math.atan2(b.x-a.x,b.z-a.z);
  const desired=heading+Math.atan2((target-car.offset)*1.5,Math.max(12,car.speed));
+ // X/Z signed cross-product curvature has the opposite sign to atan2(X,Z).
  const yaw=-circuitLineCurvature(car.distance)*car.speed+angleDifference(desired,car.heading)*3.5;
  return Math.max(-1,Math.min(1,yaw/(Math.max(3,car.speed)*CIRCUIT_STEERING_CURVATURE*steeringGain(car.speed))));
 }

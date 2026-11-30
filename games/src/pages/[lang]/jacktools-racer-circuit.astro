@@ -5,6 +5,7 @@ import RaceEntryDialog from '../../components/RaceEntryDialog.astro';
 import RacerBrand from '../../components/RacerBrand.astro';
 import RaceIcon from '../../components/RaceIcon.astro';
 import {languages,type Language} from '../../lib/i18n';
+import {circuitSelectionCopy} from '../../lib/circuit-selection-copy';
 import {circuitCopy} from '../../lib/circuit-copy';
 import {copy} from '../../lib/copy';
 import RaceMenuFooter from '../../components/RaceMenuFooter.astro';
@@ -17,7 +18,7 @@ const actions={gas:common.accelerate,brake:common.brake,left:common.left,right:c
 ---
 <Layout lang={lang} title={'JackTools Racer · '+t.circuit} description={t.circuitBody} route="jacktools-racer-circuit">
  <script type="application/ld+json" set:html={JSON.stringify(schema).replaceAll('<','\\u003c')}/>
- <div class="race-heading"><a href={'/'+lang+'/jacktools-racer-modes/'}>← {t.modes}</a><span>{t.phase}</span></div>
+ <div class="race-heading"><a href={'/'+lang+'/jacktools-racer-circuits/'}>← {circuitSelectionCopy[lang].select}</a><span>{t.phase}</span></div>
  <div class="race-title"><h1><RacerBrand/></h1><p>{t.circuit} / {t.track}</p></div>
  <section class="race-shell circuit-shell" id="circuit-shell" data-api-base={import.meta.env.DEV?'':(import.meta.env.PUBLIC_BACKEND_URL||'https://backend.jacktools.net')} data-state="loading" data-copy={JSON.stringify(t)} data-common={JSON.stringify(common)} aria-label={t.circuit}>
   <div class="race-stage" id="circuit-stage" tabindex="0" role="group" aria-label={t.circuit}>

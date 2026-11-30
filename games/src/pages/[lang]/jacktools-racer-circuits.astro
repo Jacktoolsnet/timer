@@ -1,0 +1,47 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import RacerBrand from '../../components/RacerBrand.astro';
+import {languages,type Language} from '../../lib/i18n';
+import {circuitCopy} from '../../lib/circuit-copy';
+import {circuitSelectionCopy} from '../../lib/circuit-selection-copy';
+import {NEON_CIRCUIT} from '../../lib/circuit-course';
+export function getStaticPaths(){return languages.map(lang=>({params:{lang},props:{lang}}));}
+const {lang}=Astro.props as {lang:Language},t=circuitCopy[lang],selection=circuitSelectionCopy[lang];
+// Sample the actual physics course, not a decorative approximation of the track.
+const points=Array.from({length:360},(_,i)=>NEON_CIRCUIT.sample(i/360*NEON_CIRCUIT.length));
+const minX=Math.min(...points.map(p=>p.x)),maxX=Math.max(...points.map(p=>p.x));
+const minZ=Math.min(...points.map(p=>p.z)),maxZ=Math.max(...points.map(p=>p.z));
+const scale=Math.min(480/(maxX-minX),260/(maxZ-minZ));
+const map=(p:{x:number,z:number})=>({x:300+(p.x-(minX+maxX)/2)*scale,y:160-(p.z-(minZ+maxZ)/2)*scale});
+const path=points.map((p,i)=>{const q=map(p);return (i?'L':'M')+q.x.toFixed(2)+','+q.y.toFixed(2);}).join(' ')+' Z';
+const start=map(points[0]);
+const raceUrl='/'+lang+'/jacktools-racer-circuit/';
+---
+<Layout lang={lang} title={'JackTools Racer · '+selection.title} description={selection.intro+' '+selection.description} route="jacktools-racer-circuits">
+ <script type="application/ld+json" set:html={JSON.stringify({'@context':'https://schema.org','@type':'CollectionPage',name:selection.title,inLanguage:lang,url:new URL('/'+lang+'/jacktools-racer-circuits/',Astro.site).href,mainEntity:{'@type':'ItemList',numberOfItems:1,itemListElement:[{'@type':'ListItem',position:1,name:t.track,url:new URL(raceUrl,Astro.site).href}]}}).replaceAll('<','\\u003c')}/>
+ <div class="race-heading"><a href={'/'+lang+'/jacktools-racer-modes/'}>← {t.select}</a></div>
+ <section class="intro"><p class="eyebrow"><RacerBrand/></p><h1>{selection.title}</h1><p class="intro-copy">{selection.intro}</p></section>
+ <div class="circuit-catalog">
+  <article class="track-card" data-track={NEON_CIRCUIT.id}>
+   <figure class="track-preview">
+    <svg viewBox="0 0 600 320" role="img" aria-label={t.map+' · '+t.track}>
+     <defs><pattern id="track-grid" width="30" height="30" patternUnits="userSpaceOnUse"><path d="M 30 0 L 0 0 0 30" fill="none" stroke="#24485f" stroke-width=".6"/></pattern></defs>
+     <rect width="600" height="320" fill="url(#track-grid)"/>
+     <path d={path} class="track-glow"/><path d={path} class="track-edge"/><path d={path} class="track-asphalt"/>
+     <circle cx={start.x} cy={start.y} r="6" fill="#ff67d9" stroke="#fff" stroke-width="2"/>
+    </svg>
+    <figcaption>NEON RING / 01</figcaption>
+   </figure>
+   <div class="track-content"><p class="eyebrow">{selection.available}</p><h2>{t.track}</h2><p class="track-description">{selection.description}</p>
+    <dl class="track-stats">
+     <div><dt>{t.length}</dt><dd>{(NEON_CIRCUIT.length/1000).toLocaleString(lang,{minimumFractionDigits:2,maximumFractionDigits:2})} km</dd></div>
+     <div><dt>{selection.laps}</dt><dd>3</dd></div><div><dt>{selection.cars}</dt><dd>8</dd></div><div><dt>{selection.grid}</dt><dd>6 / 8</dd></div>
+    </dl>
+    <a class="primary" data-track-start href={raceUrl}>{t.start} →</a>
+   </div>
+  </article>
+ </div>
+</Layout>
+<style>
+ .circuit-catalog{max-width:1000px;margin:35px auto 60px}.track-card{overflow:hidden;border:1px solid var(--line);border-radius:18px;background:var(--surface);box-shadow:var(--shadow);display:grid;grid-template-columns:1fr 1fr}.track-preview{position:relative;display:flex;align-items:center;justify-content:center;margin:0;min-height:320px;padding:20px;background:radial-gradient(ellipse at 50% 40%,#163448,#080e26 80%);overflow:hidden}.track-preview svg{width:100%;height:auto;overflow:visible}.track-preview figcaption{position:absolute;left:24px;bottom:18px;color:#86ddea;letter-spacing:3px;font:11px ui-monospace,monospace}.track-preview path:not(defs path){fill:none;stroke-linejoin:round;stroke-linecap:round}.track-glow{stroke:#33dfff;stroke-width:15;opacity:.22;filter:blur(6px)}.track-edge{stroke:#65edff;stroke-width:10}.track-asphalt{stroke:#112337;stroke-width:6}.track-content{padding:32px}.track-content h2{font-size:28px;margin-top:8px}.track-description{color:var(--muted);line-height:1.8}.track-stats{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin:24px 0}.track-stats dt{font-size:12px;color:var(--muted)}.track-stats dd{margin:6px 0 0;font:600 20px ui-monospace,monospace;font-variant-numeric:tabular-nums}.track-content .primary{margin-top:8px}@media(max-width:650px){.track-card{grid-template-columns:1fr}.track-preview{min-height:220px;padding:10px 22px 30px}.track-content{padding:24px}.track-preview svg{max-height:260px}}
+</style>

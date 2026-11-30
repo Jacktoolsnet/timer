@@ -1,18 +1,21 @@
 ---
 import RaceIcon from './RaceIcon.astro';
 import {entryCopy} from '../lib/entry-copy';
+import {circuitSelectionCopy} from '../lib/circuit-selection-copy';
 import {circuitCopy} from '../lib/circuit-copy';
 import type {Language} from '../lib/i18n';
 interface Props {lang:Language;prefix:'race'|'circuit'}
 const {lang,prefix}=Astro.props;
 ---
 <div class="race-menu-footer">
+ {prefix==='circuit' && <a class="race-menu-button change-track" id="circuit-change-track" href={'/'+lang+'/jacktools-racer-circuits/'}><RaceIcon name="map"/><span>{circuitSelectionCopy[lang].change}</span></a>}
  <button type="button" class="race-menu-button" id={prefix+'-privacy'} aria-haspopup="dialog" aria-controls="race-entry-dialog"><RaceIcon name="privacy"/><span>{entryCopy[lang].manage}</span></button>
  <a class="race-menu-button" id={prefix+'-change-mode'} href={'/'+lang+'/jacktools-racer-modes/'}><RaceIcon name="modes"/><span>{circuitCopy[lang].modes}</span></a>
 </div>
 <style>
  .race-menu-footer{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:9px;border-top:1px solid #35526b;margin-top:16px;padding-top:14px}
  .race-menu-footer .race-menu-button{width:100%;height:100%;min-height:48px;margin:0;justify-content:flex-start;align-items:center;background:#0b1b2f;color:#a9cbdc;text-decoration:none}
+ .race-menu-footer .change-track{grid-column:1/-1}
  .race-menu-footer span{min-width:0;overflow-wrap:anywhere;line-height:1.5}
  @media(max-width:540px){.race-menu-footer{grid-template-columns:minmax(0,1fr);gap:8px;margin-top:14px;padding-top:12px}}
 </style>

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {readFileSync,existsSync} from 'node:fs';
 const read=(file:string)=>readFileSync(new URL('../dist/'+file,import.meta.url),'utf8');
 test('all four languages have canonical, reciprocal alternates and real routes',()=>{
- for(const lang of ['en','de','es','fr'])for(const route of ['','usage/','jacktools-racer/','jacktools-racer-info/','jacktools-racer-modes/','jacktools-racer-circuit/']){
+ for(const lang of ['en','de','es','fr'])for(const route of ['','usage/','jacktools-racer/','jacktools-racer-info/','jacktools-racer-modes/','jacktools-racer-circuits/','jacktools-racer-circuit/']){
   const path=lang+'/'+route;const html=read(path+'index.html');
   assert.match(html,new RegExp('<html lang="'+lang+'"'));
   assert.ok(html.includes('rel="canonical" href="https://games.jacktools.net/'+path+'"'));
@@ -14,7 +14,7 @@ test('all four languages have canonical, reciprocal alternates and real routes',
  }
 });
 test('legal pages exist, are excluded from sitemap and do not load ads',()=>{
- const sitemap=read('sitemap.xml');assert.equal((sitemap.match(/<loc>/g)||[]).length,24);
+ const sitemap=read('sitemap.xml');assert.equal((sitemap.match(/<loc>/g)||[]).length,28);
  for(const lang of ['de','en'])for(const route of ['legal','privacy','terms']){
   const html=read(lang+'/'+route+'/index.html');assert.match(html,/noindex, follow/);assert.ok(!sitemap.includes('/'+route+'/'));assert.ok(!html.includes('googlesyndication.com/pagead/js'));
  }

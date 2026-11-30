@@ -17,7 +17,7 @@ test('drivers change pace independently and smoothly while staying within sensib
   for(let i=0;i<3600;i++){
    const old=speed;speed=stepTrafficDriver(driver,speed,FIXED_STEP);mirror=stepTrafficDriver(copy,mirror,FIXED_STEP);
    assert.equal(speed,mirror);assert.ok(Math.abs(speed-old)<=6.2*FIXED_STEP+1e-10);
-   assert.ok(speed>=90/3.6&&speed<=320/3.6);
+   assert.ok(speed>=90/3.6&&speed<=350/3.6);
    if(driver.target!==previousTarget){changes++;previousTarget=driver.target;}
    min=Math.min(min,speed);max=Math.max(max,speed);
   }
@@ -46,4 +46,13 @@ test('faster drivers look ahead and do not swerve into a closing player',()=>{
  assert.ok(fast.distance-before<=30*FIXED_STEP);
  assert.equal(fast.target,0,'target lane is unsafe with a fast player closing from behind');
  assert.ok(Math.abs(fast.offset-slow.offset)<CAR_WIDTH);
+});
+test('endless mode keeps slower traffic but raises sporty/fast cruising and recovery acceleration',()=>{
+ const race=createRace();
+ for(const car of race.traffic){
+  const d=car.driver!,kmh=d.cruise*3.6;
+  if(d.style==='steady')assert.ok(kmh>=110&&kmh<=165);
+  if(d.style==='sporty'){assert.ok(kmh>=205&&kmh<=270);assert.ok(d.acceleration>=4);}
+  if(d.style==='fast'){assert.ok(kmh>=290&&kmh<=335);assert.ok(d.acceleration>=6);}
+ }
 });
