@@ -1,3 +1,4 @@
+import {playerDrive,type PlayerGear} from './player-drive.ts';
 import {planCircuitTraffic,type CircuitAiState} from './circuit-ai.ts';
 import {circuitFrame,CIRCUIT_LENGTH,NEON_CIRCUIT} from './circuit-course.ts';
 import {FIXED_STEP,PLAYER_LIMIT,type Controls} from './race-engine.ts';
@@ -5,7 +6,7 @@ import {moveCircuitCar,circuitContact} from './circuit-motion.ts';
 import {emptyGForces,stepGForces} from './race-g-forces.ts';
 import {stepTrafficBrake,type TrafficBrake} from './traffic-brakes.ts';
 export const CIRCUIT_LAPS=3,CIRCUIT_GRID_POSITION=6;
-export type CircuitCar={ai?:CircuitAiState;reversing?:boolean;id:number;distance:number;offset:number;speed:number;heading:number;steering:number;gForces:ReturnType<typeof emptyGForces>;brake?:TrafficBrake;finishTime:number|null;lapTimes:number[];lapStarted:number;gates:number;completed:number;target:number};
+export type CircuitCar=PlayerGear&{ai?:CircuitAiState;id:number;distance:number;offset:number;speed:number;heading:number;steering:number;gForces:ReturnType<typeof emptyGForces>;brake?:TrafficBrake;finishTime:number|null;lapTimes:number[];lapStarted:number;gates:number;completed:number;target:number};
 function car(id:number,slot:number):CircuitCar{
  const distance=-Math.floor(slot/2)*11-(slot%2)*2,offset=slot%2?3:-3;
  return {id,distance,offset,speed:0,heading:circuitFrame(distance).heading,steering:0,gForces:emptyGForces(),finishTime:null,lapTimes:[],lapStarted:0,gates:0,completed:0,target:offset};
@@ -49,7 +50,7 @@ export function stepCircuitRun(run:CircuitRun,input:Controls,dt:number){
   const slice=Math.min(FIXED_STEP,remaining);remaining-=slice;run.elapsed+=slice;run.impact=Math.max(0,run.impact-slice*2);
   const old=run.cars.map(c=>({distance:c.distance,offset:c.offset,speed:c.speed,heading:c.heading,reversing:c.reversing}));
   const trafficInputs=planCircuitTraffic(run,slice);
-  run.cars.forEach(c=>moveCircuitCar(c,c.id===0?input:trafficInputs.get(c.id)!,slice));
+  run.cars.forEach(c=>moveCircuitCar(c,c.id===0?playerDrive(c,c.speed,input,slice):trafficInputs.get(c.id)!,slice));
   const touching=new Set<number>();
   for(let i=0;i<run.cars.length;i++)for(let j=i+1;j<run.cars.length;j++){
    const a=run.cars[i],b=run.cars[j];

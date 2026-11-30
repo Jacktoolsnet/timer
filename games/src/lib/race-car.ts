@@ -1,3 +1,4 @@
+import {speedLabel} from './player-drive.ts';
 import {trafficBrakeBrightness,type TrafficBrake} from './traffic-brakes.ts';
 import * as THREE from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
@@ -82,13 +83,13 @@ export function createCarWorkshop(){
   if(texture)texture.colorSpace=THREE.SRGBColorSpace;
   const material=new THREE.MeshBasicMaterial({color:'#ffffff',map:texture,toneMapped:false});
   const screen=new THREE.Mesh(new THREE.PlaneGeometry(.37,.217),material);screen.position.set(0,.035,.087);screen.name='steering-speed-display';parent.add(screen);
-  let previous=-1,previousLateral=NaN,previousLongitudinal=NaN;
-  return (speed:number,lateral:number,longitudinal:number)=>{
-   const kmh=Math.round(speed*3.6);if(!ctx||!texture||(kmh===previous&&lateral===previousLateral&&longitudinal===previousLongitudinal))return;previous=kmh;previousLateral=lateral;previousLongitudinal=longitudinal;
+  let previous=-1,previousLateral=NaN,previousLongitudinal=NaN,previousReverse=false;
+  return (speed:number,lateral:number,longitudinal:number,reverse=false)=>{
+   const kmh=Math.round(speed*3.6);if(!ctx||!texture||(kmh===previous&&lateral===previousLateral&&longitudinal===previousLongitudinal&&reverse===previousReverse))return;previous=kmh;previousLateral=lateral;previousLongitudinal=longitudinal;previousReverse=reverse;
    ctx.fillStyle='#04111d';ctx.fillRect(0,0,512,300);ctx.strokeStyle='#13d8ed';ctx.lineWidth=5;
    ctx.beginPath();ctx.moveTo(28,10);ctx.lineTo(484,10);ctx.lineTo(502,28);ctx.lineTo(502,272);ctx.lineTo(484,290);ctx.lineTo(28,290);ctx.lineTo(10,272);ctx.lineTo(10,28);ctx.closePath();ctx.stroke();
    ctx.textAlign='center';ctx.fillStyle='#d9f5ff';ctx.font='bold 25px monospace';ctx.fillText('↔ '+lateral.toFixed(1)+' G',140,42);ctx.fillText('↕ '+longitudinal.toFixed(1)+' G',375,42);
-   ctx.textAlign='center';ctx.fillStyle='#28eeff';ctx.font='italic bold 145px monospace';ctx.fillText(String(kmh).padStart(3,'0'),256,177);
+   ctx.textAlign='center';ctx.fillStyle='#28eeff';ctx.font='italic bold 145px monospace';ctx.fillText(reverse?speedLabel(speed,true):String(kmh).padStart(3,'0'),256,177);
    ctx.fillStyle='#8cb7c9';ctx.font='18px monospace';ctx.fillText('KM/H',256,211);
    for(let i=0;i<16;i++){ctx.fillStyle=i<Math.round(speed/MAX_SPEED*16)?(i<11?'#0fe1ed':'#f525ba'):'#193044';ctx.fillRect(45+i*27,244,20,22);}
    texture.needsUpdate=true;
@@ -238,12 +239,12 @@ export function createCarWorkshop(){
   const gLeds=makeGBar(false),longitudinalLeds=makeGBar(true);
   let lastLateral=NaN,lastLongitudinal=NaN;
   const screen=makeScreen(steering);
-  return {group,steering,mirrors,update(speed:number,distance:number,steer:number,animate:boolean,forces?:GForces){
+  return {group,steering,mirrors,update(speed:number,distance:number,steer:number,animate:boolean,forces?:GForces,reverse=false){
    const gain=steeringGain(speed);
    const lateral=signedGReading(forces?.lateral??0),longitudinal=signedGReading(forces?.longitudinal??0);
    if(lastLateral!==lateral){gLeds.forEach((led,i)=>led.color.set(centeredGColor(i,lateral,LATERAL_G_MAX)));lastLateral=lateral;}
    if(lastLongitudinal!==longitudinal){longitudinalLeds.forEach((led,i)=>led.color.set(centeredGColor(i,longitudinal)));lastLongitudinal=longitudinal;}
-   steering.rotation.z=-steer*.24*Math.sqrt(gain);screen(speed,lateral,longitudinal);
+   steering.rotation.z=-steer*.24*Math.sqrt(gain);screen(speed,lateral,longitudinal,reverse);
    for(let i=0;i<wheels.length;i++){
     updateWheelRig(wheels[i].rig,distance,-steer*.14*gain);
     wheels[i].highlightMaterial.opacity=.21+(animate?Math.min(1,speed/12)*(.035+.035*Math.sin(distance*.28+i*.9)):0);

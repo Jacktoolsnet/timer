@@ -58,7 +58,7 @@ export function createCircuitScene(canvas:HTMLCanvasElement,stage:HTMLElement){
   const car=run.player,p=circuitPoint(car.distance,car.offset),forward=circuitFrame(car.distance+45);
   environment.update(-p.x,p.z);
   camera.position.set(-p.x,p.y+1.45,p.z);camera.lookAt(-p.x-Math.sin(car.heading)*45,forward.y-12,p.z+Math.cos(car.heading)*45);
-  driver.group.position.y=portraitOffset;driver.update(car.speed,car.distance,car.steering,true,car.gForces);
+  driver.group.position.y=portraitOffset;driver.update(car.speed,car.distance,car.steering,true,car.gForces,car.reversing);
   run.cars.filter(c=>c.id!==0).forEach((c,i)=>{const q=circuitPoint(c.distance,c.offset),model=opponents[i];model.position.set(-q.x,q.y,q.z);model.rotation.y=-c.heading;workshop.updateTrafficBrake(model,c.brake,run.elapsed,matchMedia('(prefers-reduced-motion: reduce)').matches);});
   line.visible=lineEnabled;
   if(lineEnabled&&(Math.abs(lastLine-car.speed)>.3||!Number.isFinite(lastLine))){

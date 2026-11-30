@@ -25,10 +25,11 @@ export function safeTrafficLane(r:Race,car:Traffic,lane:number,pace:number){
   }
  }
  // Wider player margin: no last-second cuts into their lane, even before physical overlap.
- const gap=r.distance-car.distance,relative=r.speed*Math.cos(r.heading)-pace;
+ const direction=r.reversing?-1:1;
+ const gap=r.distance-car.distance,relative=direction*r.speed*Math.cos(r.heading)-pace;
  if(Math.abs(r.offset-lane)<2.95&&Math.abs(gap)<65+Math.max(0,gap<0?relative:-relative)*2.5)return false;
  for(let t=0;t<=horizon;t+=.25){
-  const playerX=r.offset+Math.max(-2.5,Math.min(2.5,r.speed*Math.sin(r.heading)))*Math.min(t,1);
+  const playerX=r.offset+Math.max(-2.5,Math.min(2.5,direction*r.speed*Math.sin(r.heading)))*Math.min(t,1);
   if(Math.abs(gap+relative*t)<16&&Math.abs(futureX(car.offset,lane,laneChangeSpeed(car),t)-playerX)<3)return false;
  }
  return true;
@@ -36,6 +37,7 @@ export function safeTrafficLane(r:Race,car:Traffic,lane:number,pace:number){
 /** Seeded decisions only: no teleporting, random per-frame weaving or intentional blocking. */
 export function stepTrafficTactics(r:Race,car:Traffic,desired:number,dt:number){
  if(!car.driver)return; // Passive obstacles/test fixtures retain their explicit path.
+ const playerSpeed=(r.reversing?-1:1)*r.speed*Math.cos(r.heading);
  const t=car.tactics??=createTrafficTactics(car,r.courseSeed);
  t.cooldown=Math.max(0,t.cooldown-dt);t.wanderIn-=dt;t.age+=dt;
  const settled=Math.abs(car.offset-t.lane)<.65;
@@ -43,7 +45,7 @@ export function stepTrafficTactics(r:Race,car:Traffic,desired:number,dt:number){
  const lookAhead=Math.min(190,Math.max(65,desired*1.6));
  const blockers=r.traffic.filter(o=>o!==car&&Math.abs(o.offset-car.offset)<2.9&&o.distance>car.distance&&o.distance-car.distance<lookAhead&&desired-o.speed>2)
   .map(o=>({id:o.id as number|'player',gap:o.distance-car.distance,speed:o.speed}));
- if(Math.abs(r.offset-car.offset)<2.9&&r.distance>car.distance&&r.distance-car.distance<lookAhead&&desired-r.speed>2)blockers.push({id:'player',gap:r.distance-car.distance,speed:r.speed});
+ if(Math.abs(r.offset-car.offset)<2.9&&r.distance>car.distance&&r.distance-car.distance<lookAhead&&desired-playerSpeed>2)blockers.push({id:'player',gap:r.distance-car.distance,speed:playerSpeed});
  blockers.sort((a,b)=>a.gap-b.gap);
  const blocker=blockers[0];
  if(t.cooldown<=0&&blocker){

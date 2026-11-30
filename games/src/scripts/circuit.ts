@@ -1,3 +1,4 @@
+import {speedLabel} from '../lib/player-drive';
 import {renderCircuitClassification} from '../lib/circuit-results';
 import type {Language} from '../lib/i18n';
 import {createLeaderboardApi,CIRCUIT_BOARD,type LeaderboardPeriod} from '../lib/racer-leaderboard';
@@ -81,7 +82,7 @@ document.addEventListener('keyup',e=>{const action=boundAction(bindings,e.code);
 window.addEventListener('blur',()=>{pause();clear();binding=null;syncBindings();});document.addEventListener('visibilitychange',()=>{if(document.hidden)pause();});shell.addEventListener('focusout',e=>{if(e.relatedTarget instanceof Node&&!shell.contains(e.relatedTarget))pause();});
 document.querySelectorAll<HTMLButtonElement>('[data-drive]').forEach(b=>{b.addEventListener('pointerdown',e=>{if(!running)return;e.preventDefault();b.setPointerCapture(e.pointerId);touches.set(e.pointerId,b.dataset.drive as keyof Controls);syncTouch();});const release=(e:PointerEvent)=>{touches.delete(e.pointerId);syncTouch();};b.addEventListener('pointerup',release);b.addEventListener('pointercancel',release);b.addEventListener('lostpointercapture',release);b.addEventListener('contextmenu',e=>e.preventDefault());});
 function hud(){
- const p=run.player;maxSpeed=Math.max(maxSpeed,p.speed);el('position').textContent=circuitPosition(run)+' / 8';el('lap').textContent=Math.min(CIRCUIT_LAPS,p.completed+1)+' / 3';el('lap-time').textContent=raceTime(run.phase==='finished'?p.lapTimes.at(-1)!:run.elapsed-p.lapStarted);el('best').textContent=raceTime(p.lapTimes.length?Math.min(...p.lapTimes):Number.isFinite(bestVisit)?bestVisit:null);el('gap').textContent=circuitPosition(run)===1?'—':Math.round(circuitGap(run))+' m';el('speed').textContent=String(Math.round(p.speed*3.6));
+ const p=run.player;maxSpeed=Math.max(maxSpeed,p.speed);el('position').textContent=circuitPosition(run)+' / 8';el('lap').textContent=Math.min(CIRCUIT_LAPS,p.completed+1)+' / 3';el('lap-time').textContent=raceTime(run.phase==='finished'?p.lapTimes.at(-1)!:run.elapsed-p.lapStarted);el('best').textContent=raceTime(p.lapTimes.length?Math.min(...p.lapTimes):Number.isFinite(bestVisit)?bestVisit:null);el('gap').textContent=circuitPosition(run)===1?'—':Math.round(circuitGap(run))+' m';el('speed').textContent=speedLabel(p.speed,p.reversing);
  const count=el('countdown');count.hidden=!running||run.phase!=='countdown';const cue=run.phase==='countdown'?String(Math.ceil(run.countdown)):'GO';if(count.textContent!==cue)count.textContent=cue;
  if(running&&lastCue!==cue){audio.cue(cue==='GO'?'go':'countdown');lastCue=cue;}
  if(run.lapEvents>laps){laps=run.lapEvents;audio.cue('checkpoint');}
@@ -100,7 +101,7 @@ try{
   if(running&&!failed){
    accumulator+=dt;const input=controls();while(accumulator>=FIXED_STEP&&running){stepCircuitRun(run,input,FIXED_STEP);accumulator-=FIXED_STEP;if(run.phase==='finished')finish();}
    if(running)shell.dataset.state=run.phase==='countdown'?'countdown':'running';
-   Object.assign(audioRace,{speed:run.player.speed,distance:0,heading:run.player.heading,steering:run.player.steering,elapsed:run.elapsed,impact:run.impact,rail:run.rail});audio.update(audioRace,input);
+   Object.assign(audioRace,{speed:run.player.speed,reversing:run.player.reversing,distance:0,heading:run.player.heading,steering:run.player.steering,elapsed:run.elapsed,impact:run.impact,rail:run.rail});audio.update(audioRace,input);
   }else accumulator=0;
   hud();if(running||scene!.dirty)scene!.draw(run,lineEnabled);
  });

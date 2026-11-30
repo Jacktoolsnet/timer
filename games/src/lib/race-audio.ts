@@ -146,9 +146,9 @@ export class RaceAudio{
   const coast=biomeBlend(race.distance,race.courseSeed).reduce((sum,p)=>sum+(p.biome==='coast'?p.weight:0),0);
   this.sea?.gain.setTargetAtTime(coast*.035*(.75+.25*Math.sin(race.elapsed*.65)),ctx.currentTime,.7);
   this.tunnelWet?.gain.setTargetAtTime(insideTunnel(race.distance,race.courseSeed)?.17:0,ctx.currentTime,.3);
-  const requestedBrake=input.braking??Number(input.brake);
+  const requestedBrake=race.reversing?(input.throttle??Number(input.gas)):(input.braking??Number(input.brake));
   const pressure=Number.isFinite(requestedBrake)?Math.max(0,Math.min(1,requestedBrake)):0;
-  const now=ctx.currentTime,motor=electricMotor(race.speed,input.gas&&pressure===0,pressure>0),brake=reverseThrust(race.speed,pressure);
+  const now=ctx.currentTime,motor=electricMotor(race.speed,(race.reversing?input.brake:input.gas)&&pressure===0,pressure>0),brake=reverseThrust(race.speed,pressure);
   this.engine.forEach((osc,i)=>osc.frequency.setTargetAtTime(motor.pitch*MOTOR_PARTIALS[i].ratio,now,.25));
   this.engineGain!.gain.setTargetAtTime(motor.volume,now,.18);
   this.engineFilter!.frequency.setTargetAtTime(motor.cutoff,now,.25);

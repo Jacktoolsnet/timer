@@ -1,3 +1,4 @@
+import {PLAYER_REVERSE_SPEED} from './player-drive.ts';
 import {circuitFrame,angleDifference,CIRCUIT_STEERING_CURVATURE} from './circuit-course.ts';
 import {MAX_SPEED,BRAKE_DECELERATION,COAST_DECELERATION,PLAYER_LIMIT,CAR_WIDTH,CAR_GAP,sweepCar,type Controls} from './race-engine.ts';
 import {gripLimitedYaw,steeringGain} from './race-handling.ts';
@@ -9,11 +10,11 @@ export function moveCircuitCar(c:CircuitCar,input:CircuitDrive,dt:number){
  const requested=input.steer??(Number(input.right)-Number(input.left));
  const target=Number.isFinite(requested)?Math.max(-1,Math.min(1,requested)):0;
  c.steering+=(target-c.steering)*(1-Math.exp(-dt*11));
- const reverse=c.id!==0&&input.reverse===true;
+ const reverse=input.reverse===true;
  const changing=reverse!==Boolean(c.reversing)&&c.speed>.01;
  if(!changing)c.reversing=reverse;
  const direction=c.reversing?-1:1;
- c.speed=Math.max(0,Math.min(c.reversing?3:MAX_SPEED,c.speed+(changing?-BRAKE_DECELERATION:brake?-BRAKE_DECELERATION*brake:gas?15.4*gas:input.holdSpeed?0:-COAST_DECELERATION)*dt));
+ c.speed=Math.max(0,Math.min(c.reversing?(c.id===0?PLAYER_REVERSE_SPEED:3):MAX_SPEED,c.speed+(changing?-BRAKE_DECELERATION:brake?-BRAKE_DECELERATION*brake:gas?(c.reversing&&c.id===0?5:15.4)*gas:input.holdSpeed?0:-COAST_DECELERATION)*dt));
  const frame=circuitFrame(c.distance),yaw=gripLimitedYaw(c.steering*c.speed*CIRCUIT_STEERING_CURVATURE*steeringGain(c.speed),c.speed);
  c.heading+=direction*yaw*dt;const error=angleDifference(c.heading,frame.heading);
  const progress=direction*Math.max(0,c.speed*Math.cos(error))/Math.max(.4,1-frame.curvature*c.offset);

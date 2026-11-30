@@ -7,7 +7,7 @@ export type RaceScore=ReturnType<typeof createRaceScore>;
 export function stepRaceScore(score:RaceScore,race:Race,dt:number,completed:number){
  if(!Number.isFinite(dt)||dt<=0)return;
  score.maxSpeed=Math.max(score.maxSpeed,race.speed*3.6);
- score.remainder+=Math.max(0,race.distance-score.lastDistance);score.lastDistance=race.distance;
+ score.remainder+=Math.max(0,race.distance-score.lastDistance);score.lastDistance=Math.max(score.lastDistance,race.distance);
  const metres=Math.floor(score.remainder/10);score.points+=metres;score.remainder-=metres*10;
  score.comboRemaining=Math.max(0,score.comboRemaining-dt);
  const contact=!!race.rail||!!race.feedback||race.traffic.some(car=>car.contact);

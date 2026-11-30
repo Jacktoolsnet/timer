@@ -58,7 +58,7 @@ test('reversing brakes to a standstill before changing gear and is limited to wa
  for(let i=0;i<120;i++)moveCircuitCar(car,input,FIXED_STEP);
  assert.equal(car.reversing,true);assert.ok(car.speed<=3);
  const distance=car.distance;moveCircuitCar(car,input,FIXED_STEP);assert.ok(car.distance<distance);
- moveCircuitCar(run.player,input,FIXED_STEP);assert.ok(!run.player.reversing,'AI manoeuvres must not change the player controls');
+ moveCircuitCar(run.player,{...emptyControls(),gas:true},FIXED_STEP);assert.ok(!run.player.reversing,'ordinary player throttle remains forward');
 });
 
 test('solid contacts allow separation but never deeper penetration or driving through a car',async()=>{

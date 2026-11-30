@@ -7,8 +7,8 @@ export function createMissions(race:Race,score:RaceScore){return {active:task(Ma
 export type Missions=ReturnType<typeof createMissions>;
 /** No clock bonuses. One optional 750-point task per 1.2 km landscape. */
 export function stepMissions(m:Missions,race:Race,score:RaceScore,dt:number){
- const distance=Math.max(0,race.distance-m.previousDistance);m.previousDistance=race.distance;
- const region=Math.floor(race.distance/REGION_LENGTH);
+ const distance=Math.max(0,race.distance-m.previousDistance);m.previousDistance=Math.max(m.previousDistance,race.distance);
+ const region=Math.floor(m.previousDistance/REGION_LENGTH);
  if(region!==m.active.region)m.active=task(region,race,score);
  const a=m.active,contact=!!race.rail||!!race.feedback||race.traffic.some(car=>car.contact);m.visited.add(a.biome);a.elapsed+=dt;
  m.cleanStreak=contact?0:m.cleanStreak+distance;m.longestClean=Math.max(m.longestClean,m.cleanStreak);

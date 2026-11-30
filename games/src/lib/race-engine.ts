@@ -1,3 +1,4 @@
+import {playerDrive,PLAYER_REVERSE_SPEED,type PlayerGear} from './player-drive.ts';
 import {stepTrafficBrake,type TrafficBrake} from './traffic-brakes.ts';
 import {stepTrafficTactics,laneChangeSpeed,type TrafficTactics} from './traffic-tactics.ts';
 import {createDraft,stepDraft,cancelDraft,type Draft} from './race-draft.ts';
@@ -22,7 +23,7 @@ export const BRAKE_DECELERATION=48; // m/s²: about 24% stronger than the origin
 export const FIXED_STEP=1/60;
 export type Controls={gas:boolean;brake:boolean;left:boolean;right:boolean;steer?:number;throttle?:number;braking?:number;holdSpeed?:boolean};
 export type Traffic={motionSpeed?:number;brake?:TrafficBrake;id:number;distance:number;offset:number;target:number;speed:number;passed:boolean;contact:boolean;playerHit?:boolean;driver?:TrafficDriver;tactics?:TrafficTactics;boost?:BoostState&{speed:number;last:number}};
-export type Race={gForces:GForces;draft:Draft;distance:number;speed:number;offset:number;heading:number;steering:number;acceleration:number;impact:number;rail:-1|0|1;elapsed:number;overtakes:number;cooldown:number;feedback:'hit'|'rail'|'';traffic:Traffic[];seed:number;courseSeed:number;boostPhase:BoostState['boostPhase'];boostTime:number;boostBase:number;boostTarget:number;boostLast:number;boostCount:number};
+export type Race=PlayerGear&{gForces:GForces;draft:Draft;distance:number;speed:number;offset:number;heading:number;steering:number;acceleration:number;impact:number;rail:-1|0|1;elapsed:number;overtakes:number;cooldown:number;feedback:'hit'|'rail'|'';traffic:Traffic[];seed:number;courseSeed:number;boostPhase:BoostState['boostPhase'];boostTime:number;boostBase:number;boostTarget:number;boostLast:number;boostCount:number};
 export const emptyControls=():Controls=>({gas:false,brake:false,left:false,right:false});
 function random(r:Race){r.seed=(Math.imul(1664525,r.seed)+1013904223)>>>0;return r.seed/4294967296;}
 export function createRace(seed=8417):Race{
@@ -64,7 +65,7 @@ function guardrail(r:Race,oldRail:number){
   if(oldRail!==side){r.speed*=.72;impact(r,'rail',.6);}else r.feedback='rail';
   // Slide along a solid rail instead of clipping out of the track or bouncing across it.
   const tangent=roadHeading(r.distance,r.courseSeed);
-  if((r.heading-tangent)*side>0)r.heading=tangent;
+  if((r.heading-tangent)*side*(r.reversing?-1:1)>0)r.heading=tangent;
  }
  r.speed=Math.min(r.speed,MAX_SPEED*.45);
  r.rail=side;
@@ -72,7 +73,9 @@ function guardrail(r:Race,oldRail:number){
 export function stepRace(r:Race,input:Controls,dt:number){
  dt=Math.max(0,Math.min(dt,.05));if(!dt)return;
  r.elapsed+=dt;r.cooldown=Math.max(0,r.cooldown-dt);r.impact=Math.max(0,r.impact-dt*2.5);if(!r.cooldown)r.feedback='';
- const oldSpeed=r.speed,oldHeading=r.heading,oldDistance=r.distance,oldOffset=r.offset,oldRail=r.rail;
+ const oldSpeed=r.speed*(r.reversing?-1:1),oldHeading=r.heading,oldDistance=r.distance,oldOffset=r.offset,oldRail=r.rail;
+ input=playerDrive(r,r.speed,input,dt);
+ const direction=r.reversing?-1:1;
  const finite=(value:number)=>Number.isFinite(value)?value:0;
  const target=Math.max(-1,Math.min(1,finite(input.steer??(Number(input.right)-Number(input.left)))));
  const throttle=Math.max(0,Math.min(1,finite(input.throttle??Number(input.gas))));
@@ -84,7 +87,10 @@ export function stepRace(r:Race,input:Controls,dt:number){
  // speed. Above it, retain the temporary hold/fade instead of cancelling boost.
  if(throttle>0&&r.speed<MAX_SPEED&&(r.boostPhase==='holding'||r.boostPhase==='fading'))cancelBoost(r);
  // Optional pedal-free cruise never overrides braking, impacts or the boost profile.
- if(braking>0){
+ if(r.reversing){
+  cancelBoost(r);cancelDraft(r.draft);
+  r.speed=Math.max(0,Math.min(PLAYER_REVERSE_SPEED,r.speed+(braking>0?-BRAKE_DECELERATION*braking:throttle>0?5*throttle:-COAST_DECELERATION)*dt));
+ }else if(braking>0){
   cancelBoost(r);
   r.speed=Math.max(0,r.speed-(BRAKE_DECELERATION*braking+(oldRail?12:0))*dt);
  }else if(r.boostPhase!=='idle'){
@@ -95,11 +101,12 @@ export function stepRace(r:Race,input:Controls,dt:number){
   const cap=Math.max(MAX_SPEED,r.speed);
   r.speed=Math.max(0,Math.min(cap,r.speed+(acceleration-(oldRail?12:0))*dt));
  }
- stepDraft(r,dt,throttle,braking);
+ if(!r.reversing)stepDraft(r,dt,throttle,braking);
  const yaw=gripLimitedYaw(r.steering*r.speed*STEERING_CURVATURE*steeringGain(r.speed),r.speed);
- r.heading=Math.max(-.65,Math.min(.65,r.heading+yaw*dt));
- r.distance+=r.speed*Math.cos(r.heading)*dt;
- r.offset+=r.speed*Math.sin(r.heading)*dt-(roadAt(r.distance,r.courseSeed).x-roadAt(oldDistance,r.courseSeed).x);
+ r.heading=Math.max(-.65,Math.min(.65,r.heading+direction*yaw*dt));
+ r.distance+=direction*r.speed*Math.cos(r.heading)*dt;
+ r.offset+=direction*r.speed*Math.sin(r.heading)*dt-(roadAt(r.distance,r.courseSeed).x-roadAt(oldDistance,r.courseSeed).x);
+ if(r.distance<0){r.distance=0;r.offset=oldOffset;r.heading=oldHeading;r.speed=0;}
  guardrail(r,oldRail);
  const states=r.traffic.map(car=>{car.playerHit=false;return {car,distance:car.distance,offset:car.offset,pace:car.speed,previousSpeed:car.motionSpeed??car.speed};});
  for(const state of states){
@@ -114,7 +121,7 @@ export function stepRace(r:Race,input:Controls,dt:number){
   const aheadPace=ahead?.boost&&ahead.boost.boostPhase!=='idle'?ahead.boost.speed:ahead?.speed;
   const corner=cornerSpeed(car.distance,r.courseSeed);
   let pace=Math.min(corner>=MAX_SPEED-1e-8?desired:corner,ahead?Math.min(desired,Math.max(0,aheadPace!-3)):desired);
-  if(Math.abs(oldOffset-car.offset)<CAR_WIDTH&&oldDistance>car.distance&&oldDistance-car.distance<lookAhead)pace=Math.min(pace,Math.max(0,r.speed*Math.cos(r.heading)));
+  if(Math.abs(oldOffset-car.offset)<CAR_WIDTH&&oldDistance>car.distance&&oldDistance-car.distance<lookAhead)pace=Math.min(pace,Math.max(0,(r.reversing?-1:1)*r.speed*Math.cos(r.heading)));
   // A blocked AI must still brake; a boost never overrides its obstacle avoidance.
   if(boost&&pace<desired-1e-8){cancelBoost(boost);boost.speed=Math.min(pace,car.speed);}
   state.pace=pace;car.distance+=pace*dt;
@@ -151,6 +158,10 @@ export function stepRace(r:Race,input:Controls,dt:number){
    if(!car.contact){r.speed=Math.min(r.speed*.55,pace);impact(r,'hit',1);}
    else {r.speed=Math.min(r.speed,pace);r.feedback='hit';}
   }else if(hit.axis==='z'){
+   // A player reversing into rear traffic must stop too, not push it backwards.
+   if(r.reversing&&r.distance<oldDistance-1e-9){
+    r.distance=oldDistance+(r.distance-oldDistance)*hit.time;r.speed=0;car.playerHit=true;impact(r,'hit',.7);
+   }
    // Rear traffic must brake, not push or drive through a stationary player.
    car.distance=Math.min(car.distance,r.distance-CAR_GAP-.002);
   }else{
@@ -181,7 +192,7 @@ export function stepRace(r:Race,input:Controls,dt:number){
  }
  // Collisions cancel the boost immediately and never restore its old target speed.
  if(r.rail||touched.size){cancelDraft(r.draft);cancelBoost(r);r.speed=Math.min(r.speed,MAX_SPEED);}
- if(r.distance>oldDistance&&r.speed>.05){
+ if(!r.reversing&&r.distance>oldDistance&&r.speed>.05){
   for(const pad of boostPadsBetween(r.courseSeed,oldDistance,r.distance)){
    if(pad.id<=r.boostLast||!crossesBoost(pad,oldDistance,oldOffset,r.distance,r.offset))continue;
    r.boostLast=pad.id;
@@ -199,6 +210,6 @@ export function stepRace(r:Race,input:Controls,dt:number){
    if(state.pace>.05){car.boost.speed=state.pace;activateBoost(car.boost,state.pace);}
   }
  }
- r.acceleration+=(Math.max(-45,Math.min(20,(r.speed-oldSpeed)/dt))-r.acceleration)*(1-Math.exp(-dt*8));
- r.gForces=stepGForces(r.gForces,oldSpeed,oldHeading,r.speed,r.heading,dt);
+ r.acceleration+=(Math.max(-45,Math.min(20,(direction*r.speed-oldSpeed)/dt))-r.acceleration)*(1-Math.exp(-dt*8));
+ r.gForces=stepGForces(r.gForces,oldSpeed,oldHeading,direction*r.speed,r.heading,dt);
 }

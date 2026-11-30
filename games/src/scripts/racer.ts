@@ -1,3 +1,4 @@
+import {speedLabel} from '../lib/player-drive';
 import {createRaceEntry} from '../lib/race-entry';
 import {createLeaderboardMenu} from './racer-leaderboard-menu';
 import {bindingActions,DEFAULT_BINDINGS,assignKey,boundAction,keyLabel,type BindingAction,type KeyBindings} from '../lib/race-keyboard';
@@ -79,7 +80,7 @@ holdSpeedButton.addEventListener('click',()=>{holdSpeedEnabled=!holdSpeedEnabled
 const recordStatus=document.querySelector<HTMLElement>('#race-record-status')!,assist=document.querySelector<HTMLElement>('#race-assist')!;
 const browserStore=()=>{try{return window.localStorage;}catch{return null;}};
 let records=createRecords(browserStore());
-function runBests():Bests{return {distance:race.distance,points:run.score.points,nearMisses:run.score.nearMisses,combo:run.score.bestCombo,maxSpeed:run.score.maxSpeed,missions:run.missions.completed};}
+function runBests():Bests{return {distance:run.score.lastDistance,points:run.score.points,nearMisses:run.score.nearMisses,combo:run.score.bestCombo,maxSpeed:run.score.maxSpeed,missions:run.missions.completed};}
 function syncRecords(){const state=records.state;recordButton.setAttribute('aria-pressed',String(state.enabled));buttonLabel(recordButton,state.enabled?t.recordsOn:t.recordsOff);clearRecordButton.hidden=!state.enabled;document.querySelector<HTMLElement>('#race-personal-bests')!.hidden=!state.enabled;const values:Record<string,string>={points:numberFormat.format(state.best.points),distance:(state.best.distance/1000).toFixed(2)+' km',combo:'×'+state.best.combo,missions:numberFormat.format(state.best.missions),near:numberFormat.format(state.best.nearMisses),speed:Math.round(state.best.maxSpeed)+' km/h'};for(const [key,value] of Object.entries(values))document.querySelector('#race-best-'+key)!.textContent=value;document.querySelector('#race-record-note')!.textContent=state.enabled?t.recordSaved:state.available?t.recordNone:t.recordUnavailable;}
 lineButton.addEventListener('click',()=>{lineEnabled=!lineEnabled;lineButton.setAttribute('aria-pressed',String(lineEnabled));buttonLabel(lineButton,lineEnabled?t.lineOn:t.lineOff);renderFrame();});
 recordButton.addEventListener('click',()=>{const ok=records.enable(!records.state.enabled);if(ok&&records.state.enabled&&run.phase==='finished'&&!recordedRun)recordedRun=records.finish(runBests());recordStatus.textContent=ok&&records.state.available?'':t.recordUnavailable;syncRecords();});
@@ -122,7 +123,7 @@ function showOverlay(){
  buttonLabel(start,finished?t.restart:started?t.resume:t.start);title.textContent=finished?t.timeUp:started?t.paused:t.ready;
  body.textContent='';body.hidden=true;
  updateStory();
- if(finished){document.querySelector('#race-result-distance')!.textContent=(race.distance/1000).toFixed(2)+' km';document.querySelector('#race-result-checkpoints')!.textContent=String(run.completed);document.querySelector('#race-result-overtakes')!.textContent=String(race.overtakes);document.querySelector('#race-result-points')!.textContent=numberFormat.format(run.score.points);document.querySelector('#race-result-near')!.textContent=String(run.score.nearMisses);document.querySelector('#race-result-combo')!.textContent='×'+run.score.bestCombo;document.querySelector('#race-result-top')!.textContent=String(Math.round(run.score.maxSpeed));}
+ if(finished){document.querySelector('#race-result-distance')!.textContent=(run.score.lastDistance/1000).toFixed(2)+' km';document.querySelector('#race-result-checkpoints')!.textContent=String(run.completed);document.querySelector('#race-result-overtakes')!.textContent=String(race.overtakes);document.querySelector('#race-result-points')!.textContent=numberFormat.format(run.score.points);document.querySelector('#race-result-near')!.textContent=String(run.score.nearMisses);document.querySelector('#race-result-combo')!.textContent='×'+run.score.bestCombo;document.querySelector('#race-result-top')!.textContent=String(Math.round(run.score.maxSpeed));}
 }
 let renderFrame:()=>void=()=>{};
 function setRunning(next:boolean,focusButton=false){
@@ -139,7 +140,7 @@ function setRunning(next:boolean,focusButton=false){
 }
 function resetRun(){recordedRun=false;run=freshRun();race=run.race;announcedCheckpoint=0;lastCount='';warned=false;started=false;pause.disabled=false;setRunning(true);}
 function finishRun(){
- leaderboard.finish({points:run.score.points,distanceMm:Math.round(race.distance*1000),checkpoints:run.completed,elapsedMs:Math.round(race.elapsed*1000),overtakes:race.overtakes,nearMisses:run.score.nearMisses,missions:run.missions.completed,collisions:run.collisions,maxSpeedKmh:Math.ceil(run.score.maxSpeed)});
+ leaderboard.finish({points:run.score.points,distanceMm:Math.round(run.score.lastDistance*1000),checkpoints:run.completed,elapsedMs:Math.round(race.elapsed*1000),overtakes:race.overtakes,nearMisses:run.score.nearMisses,missions:run.missions.completed,collisions:run.collisions,maxSpeedKmh:Math.ceil(run.score.maxSpeed)});
  if(records.state.enabled&&!recordedRun){recordedRun=records.finish(runBests());if(!recordedRun&&!records.state.available)recordStatus.textContent=t.recordUnavailable;syncRecords();}running=false;audio.setPlaying(false);clearInput();shell.dataset.state='finished';pause.disabled=true;countdown.hidden=true;showOverlay();status.textContent=t.timeUp;start.focus({preventScroll:true});}
 function updateStory(){
  const m=run.missions;
@@ -281,11 +282,11 @@ function init(){
   cockpit.rotation.x=motion?race.acceleration*.001:0;
   // Steering articulates wheels/hands only. No steering-driven chassis/wing roll.
   cockpit.rotation.z=motion?Math.sin(race.elapsed*49)*race.impact*.016:0;
-  driver.update(race.speed,race.distance,race.steering,motion,race.gForces);
+  driver.update(race.speed,race.distance,race.steering,motion,race.gForces,race.reversing);
   race.traffic.forEach((car,i)=>{const p=renderRoadAt(car.distance),p2=renderRoadAt(car.distance+2),m=traffic[i];workshop.updateTrafficBrake(m,car.brake,race.elapsed,reducedMotion);const z=car.distance-race.distance;m.visible=z> -300&&z<1100;m.position.set(p.x-car.offset,p.y,z);const lateral=Math.max(-laneChangeSpeed(car),Math.min(laneChangeSpeed(car),(car.target-car.offset)*2));m.rotation.set(-Math.atan2(p2.y-p.y,2),Math.atan2(p2.x-p.x,2)-Math.atan2(lateral,Math.max(20,car.speed)),0);});
   camera.updateMatrixWorld(true);mirrors.update(race,forceMirrors);composer.render();
   region.textContent=t.regionNames[biomeAt(race.distance,race.courseSeed)];
-  speed.textContent=String(Math.round(race.speed*3.6));distance.textContent=(race.distance/1000).toFixed(2)+' km';overtakes.textContent=String(race.overtakes);
+  speed.textContent=speedLabel(race.speed,race.reversing);distance.textContent=(race.distance/1000).toFixed(2)+' km';overtakes.textContent=String(race.overtakes);
   gForce.textContent=gMeterReading(race.gForces.total).value.toFixed(1);
  document.querySelector('#race-g-lateral')!.textContent=signedGReading(race.gForces.lateral).toFixed(1);
  document.querySelector('#race-g-longitudinal')!.textContent=signedGReading(race.gForces.longitudinal).toFixed(1);

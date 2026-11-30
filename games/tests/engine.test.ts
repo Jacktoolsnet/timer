@@ -6,7 +6,7 @@ import {recommendedSpeed} from '../src/lib/driving-guide.ts';
 import {BRAKE_DECELERATION} from '../src/lib/race-engine.ts';
 function drive(seconds:number,input={...emptyControls(),gas:true}){const race=createRace();for(let i=0;i<seconds/FIXED_STEP;i++)stepRace(race,input,FIXED_STEP);return race;}
 test('starts stationary and accelerates within speed limit',()=>{const r=drive(3);assert.ok(r.speed>30);assert.ok(r.distance>40);assert.ok(r.speed<=MAX_SPEED);});
-test('braking stops the car and it never reverses',()=>{const r=drive(3);for(let i=0;i<300;i++)stepRace(r,{...emptyControls(),brake:true},FIXED_STEP);assert.equal(r.speed,0);});
+test('braking stops the car before reverse can engage',()=>{const r=drive(3);while(r.speed>0)stepRace(r,{...emptyControls(),brake:true},FIXED_STEP);assert.equal(r.speed,0);assert.ok(!r.reversing);});
 test('stronger full brake stops from 350 km/h in roughly two seconds without reversing or requiring a collision',()=>{
  assert.ok(BRAKE_DECELERATION/38.6>1.2&&BRAKE_DECELERATION/38.6<1.3);
  const race=createRace();race.traffic=[];race.boostLast=Infinity;race.speed=MAX_SPEED;
@@ -41,7 +41,7 @@ test('waiting traffic recycles within the visible world instead of running away'
  });
  test('steering after braking to a complete stop keeps the final position',()=>{
   const r=drive(2);
-  for(let i=0;i<300;i++)stepRace(r,{...emptyControls(),brake:true,right:true},FIXED_STEP);
+  while(r.speed>0)stepRace(r,{...emptyControls(),brake:true,right:true},FIXED_STEP);
   assert.equal(r.speed,0);const stopped={distance:r.distance,offset:r.offset};
   for(let i=0;i<180;i++)stepRace(r,{...emptyControls(),left:true},FIXED_STEP);
   assert.equal(r.distance,stopped.distance);assert.equal(r.offset,stopped.offset);
