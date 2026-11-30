@@ -872,7 +872,6 @@ body { isolation:isolate; }
 @media(max-width:500px){.race-rank-dialog{padding:18px}.race-rank-actions{grid-template-columns:1fr}.race-rank-dialog .race-board-periods{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .race-rank-actions .race-menu-play>[data-label]{margin-left:0}
 
-.race-privacy-menu{width:100%;margin-top:10px;justify-content:center;color:#a9cbdc;font-size:11px}
 
 /* Persistent status lines and result envelopes prevent period filters from
    collapsing the overlay or moving controls/footer during network requests. */

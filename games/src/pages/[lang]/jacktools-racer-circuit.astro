@@ -6,7 +6,7 @@ import RaceIcon from '../../components/RaceIcon.astro';
 import {languages,type Language} from '../../lib/i18n';
 import {circuitCopy} from '../../lib/circuit-copy';
 import {copy} from '../../lib/copy';
-import {entryCopy} from '../../lib/entry-copy';
+import RaceMenuFooter from '../../components/RaceMenuFooter.astro';
 import {bindingActions,DEFAULT_BINDINGS,keyLabel} from '../../lib/race-keyboard';
 import {CIRCUIT_LENGTH} from '../../lib/circuit-course';
 export function getStaticPaths(){return languages.map(lang=>({params:{lang},props:{lang}}));}
@@ -33,7 +33,7 @@ const actions={gas:common.accelerate,brake:common.brake,left:common.left,right:c
     {[['sound',t.sound,'sound',true],['music',t.music,'music',true],['line',t.line,'line',true],['hold',t.hold,'speed',false]].map(([id,label,icon,on])=><button type="button" class="race-menu-button race-menu-toggle" id={'circuit-'+id} aria-pressed={on?'true':'false'}><RaceIcon name={icon as 'sound'}/><span>{label}</span><i aria-hidden="true"></i></button>)}</div>
     <details class="race-more"><summary>{t.controls}</summary><div class="race-key-grid">{bindingActions.map(action=><button type="button" class="race-menu-button race-key-button" data-circuit-bind={action} aria-pressed="false"><span>{actions[action]}</span><kbd class="race-keycap">{keyLabel(DEFAULT_BINDINGS[action],common.spaceKey)}</kbd></button>)}<button type="button" class="race-menu-button" id="circuit-reset-keys"><RaceIcon name="restart"/>{t.reset}</button></div><p id="circuit-key-status" role="status"></p></details>
     <details class="race-more" id="circuit-board"><summary>{t.board}</summary><div class="race-menu-grid" id="circuit-periods">{['today','week','month','all'].map((value,i)=><button type="button" class="race-menu-button" data-period={value} aria-pressed={value==='all'?'true':'false'}>{common.leaderboardPeriods[i]}</button>)}</div><p id="circuit-board-status" role="status"></p><ol id="circuit-board-list"></ol></details>
-    <button type="button" class="race-menu-button" id="circuit-privacy">{entryCopy[lang].manage}</button><a class="race-menu-button" href={'/'+lang+'/jacktools-racer-modes/'}>← {t.modes}</a>
+    <RaceMenuFooter lang={lang} prefix="circuit"/>
    </div></div>
    <RaceEntryDialog lang={lang}/>
    <div class="touch-driving"><div><button type="button" data-drive="left" aria-label={common.left}>←</button><button type="button" data-drive="right" aria-label={common.right}>→</button></div><div><button type="button" data-drive="brake" aria-label={common.brake}>▰</button><button type="button" data-drive="gas" aria-label={common.accelerate}>↑</button></div></div>

@@ -8,7 +8,7 @@ import {bindingActions,DEFAULT_BINDINGS,keyLabel} from '../../lib/race-keyboard'
 import Layout from '../../layouts/Layout.astro';
 import RaceIcon from '../../components/RaceIcon.astro';
 import {languages,type Language} from '../../lib/i18n';
-import {entryCopy} from '../../lib/entry-copy';
+import RaceMenuFooter from '../../components/RaceMenuFooter.astro';
 import {copy} from '../../lib/copy';
 export function getStaticPaths(){return languages.map(lang=>({params:{lang},props:{lang}}));}
 const {lang}=Astro.props as {lang:Language};
@@ -58,8 +58,6 @@ const keyActions={gas:t.accelerate,brake:t.brake,left:t.left,right:t.right,pause
       <button type="button" class="race-menu-button race-menu-toggle" id="race-sound" aria-pressed="true"><RaceIcon name="sound"/><span data-label>{t.soundOn}</span><i aria-hidden="true"></i></button>
       <button type="button" class="race-menu-button race-menu-toggle" id="race-music" aria-pressed="true"><RaceIcon name="music"/><span data-label>{t.musicOn}</span><i aria-hidden="true"></i></button>
      </div>
-     <a class="race-menu-button" href={'/'+lang+'/jacktools-racer-modes/'}>← {circuitCopy[lang].modes}</a>
-     <button type="button" class="race-menu-button race-privacy-menu" id="race-privacy" aria-haspopup="dialog" aria-controls="race-entry-dialog">{entryCopy[lang].manage}</button>
      <details class="race-more" id="race-options"><summary>{t.optionsTitle}</summary>
       <div class="race-menu-grid">
        <button type="button" id="race-line" class="race-menu-button race-menu-toggle" aria-pressed="true"><RaceIcon name="line"/><span data-label>{t.lineOn}</span><i aria-hidden="true"></i></button>
@@ -76,6 +74,7 @@ const keyActions={gas:t.accelerate,brake:t.brake,left:t.left,right:t.right,pause
       <p id="race-key-status" role="status" aria-live="polite"></p>
      </details>
      <p class="race-pad-hint" id="race-pad-hint" hidden></p>
+     <RaceMenuFooter lang={lang} prefix="race"/>
      </div>
      <div class="race-menu-secondary">
      <RacerLeaderboard t={t}/>
