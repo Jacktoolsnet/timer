@@ -245,14 +245,20 @@ function init(){
  renderer.setPixelRatio(Math.min(window.devicePixelRatio,1.5));
  renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.18;
  const scene=new THREE.Scene();scene.background=new THREE.Color('#070b1e');scene.fog=new THREE.FogExp2('#241736',.0011);
- const camera=new THREE.PerspectiveCamera(70,16/9,.08,1600);scene.add(camera);
+ const camera=new THREE.PerspectiveCamera(70,16/9,.08,1600);
+ // Camera-space bodywork needs its own depth buffer: otherwise the downward
+ // road camera buries low chassis parts under the asphalt. Do not raise the wing
+ // to compensate. Keep normal depth testing *within* the cockpit.
+ const cockpitScene=new THREE.Scene();cockpitScene.add(camera);
  scene.add(new THREE.HemisphereLight('#b0d0ff','#342446',2.6));
  const light=new THREE.DirectionalLight('#ffcee9',3.1);light.position.set(-20,60,20);scene.add(light);
  const renderTarget=new THREE.WebGLRenderTarget(1,1,{type:THREE.HalfFloatType,samples:4});
  const composer=new EffectComposer(renderer,renderTarget);composer.addPass(new RenderPass(scene,camera));
+ const cockpitPass=new RenderPass(cockpitScene,camera);cockpitPass.clear=false;cockpitPass.clearDepth=true;composer.addPass(cockpitPass);
  const bloom=new UnrealBloomPass(new THREE.Vector2(1,1),.35,.25,.85);composer.addPass(bloom);composer.addPass(new OutputPass());
  const asphalt=new THREE.MeshStandardMaterial({color:'#9ba7c7',map:asphaltTexture(),roughness:.55,metalness:.3,side:THREE.DoubleSide});
  const workshop=createCarWorkshop(),driver=workshop.cockpit(),cockpit=driver.group;camera.add(cockpit);
+ cockpitScene.add(new THREE.HemisphereLight('#b0d0ff','#342446',2.6));cockpitScene.add(light.clone());
  const cockpitFill=new THREE.PointLight('#9abaff',1.2,5,1);cockpitFill.position.set(0,.35,-.35);camera.add(cockpitFill);
  const road=createRaceRoad(scene,asphalt);
  const environment=createEnvironment(scene);
@@ -271,10 +277,11 @@ function init(){
   const motion=!reducedMotion&&running;
   cockpit.position.y=portraitOffset+(motion?Math.sin(race.distance*1.6)*.003*race.speed/MAX_SPEED+Math.sin(race.elapsed*58)*race.impact*.012:0);
   cockpit.rotation.x=motion?race.acceleration*.001:0;
-  cockpit.rotation.z=motion?-race.steering*.018*Math.min(1,race.speed/10)+Math.sin(race.elapsed*49)*race.impact*.016:0;
+  // Steering articulates wheels/hands only. No steering-driven chassis/wing roll.
+  cockpit.rotation.z=motion?Math.sin(race.elapsed*49)*race.impact*.016:0;
   driver.update(race.speed,race.distance,race.steering,motion);
   race.traffic.forEach((car,i)=>{const p=renderRoadAt(car.distance),p2=renderRoadAt(car.distance+2),m=traffic[i];workshop.updateTrafficBrake(m,car.brake,race.elapsed,reducedMotion);const z=car.distance-race.distance;m.visible=z> -300&&z<1100;m.position.set(p.x-car.offset,p.y,z);const lateral=Math.max(-laneChangeSpeed(car),Math.min(laneChangeSpeed(car),(car.target-car.offset)*2));m.rotation.set(-Math.atan2(p2.y-p.y,2),Math.atan2(p2.x-p.x,2)-Math.atan2(lateral,Math.max(20,car.speed)),0);});
-  mirrors.update(race,forceMirrors);composer.render();
+  camera.updateMatrixWorld(true);mirrors.update(race,forceMirrors);composer.render();
   region.textContent=t.regionNames[biomeAt(race.distance,race.courseSeed)];
   speed.textContent=String(Math.round(race.speed*3.6));distance.textContent=(race.distance/1000).toFixed(2)+' km';overtakes.textContent=String(race.overtakes);
   // Debuggable state on the element also makes browser integration tests independent of rendering pixels.
@@ -296,7 +303,7 @@ function init(){
   accumulator+=dt;const input=controls();while(accumulator>=FIXED_STEP&&running){stepCheckpointRun(run,input,FIXED_STEP);accumulator-=FIXED_STEP;if(run.phase==='finished')finishRun();}
   draw();
  });
- window.addEventListener('pagehide',()=>{renderer.setAnimationLoop(null);mirrors.dispose();audio.dispose();observer.disconnect();clearInput();const geometries=new Set<THREE.BufferGeometry>(),materials=new Set<THREE.Material>();scene.traverse(object=>{if(object instanceof THREE.Mesh||object instanceof THREE.LineSegments||object instanceof THREE.Points){geometries.add(object.geometry);for(const material of Array.isArray(object.material)?object.material:[object.material])materials.add(material);}});geometries.forEach(g=>g.dispose());materials.forEach(m=>{const map=(m as THREE.MeshStandardMaterial).map;if(map)map.dispose();m.dispose();});bloom.dispose();composer.dispose();renderer.dispose();},{once:true});
+ window.addEventListener('pagehide',()=>{renderer.setAnimationLoop(null);mirrors.dispose();audio.dispose();observer.disconnect();clearInput();const geometries=new Set<THREE.BufferGeometry>(),materials=new Set<THREE.Material>();[scene,cockpitScene].forEach(root=>root.traverse(object=>{if(object instanceof THREE.Mesh||object instanceof THREE.LineSegments||object instanceof THREE.Points){geometries.add(object.geometry);for(const material of Array.isArray(object.material)?object.material:[object.material])materials.add(material);}}));geometries.forEach(g=>g.dispose());materials.forEach(m=>{const map=(m as THREE.MeshStandardMaterial).map;if(map)map.dispose();m.dispose();});bloom.dispose();composer.dispose();renderer.dispose();},{once:true});
  // A back-forward cache restoration reinitializes resources rather than reusing a disposed renderer.
  window.addEventListener('pageshow',event=>{if(event.persisted)window.location.reload();});
 }

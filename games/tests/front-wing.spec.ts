@@ -6,5 +6,8 @@ test('front wing is visible from the driving seat on desktop and mobile',async({
  await page.locator('#race-start').click();
  await expect(page.locator('#race-shell')).toHaveAttribute('data-state','running',{timeout:30000});
  await page.locator('#race-stage').screenshot({path:info.outputPath('front-wing-cockpit.png')});
+ await page.keyboard.down('ArrowRight');await page.waitForTimeout(250);
+ await page.locator('#race-stage').screenshot({path:info.outputPath('front-wing-steering.png')});
+ await page.keyboard.up('ArrowRight');
  expect(errors).toEqual([]);
 });

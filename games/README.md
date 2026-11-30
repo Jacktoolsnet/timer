@@ -73,9 +73,13 @@ Games ist außerdem im gemeinsamen Build-/ZIP-Runner registriert.
   Tempo-Display und mitlenkenden Handschuhen. Gegner mit Flügeln, Aufhängung und
   kräftigem LED-Rücklicht, hellen Leuchtkonturen und weichem Unterboden-Lichtschein.
   Beide Fahrzeugtypen haben einen mehrteiligen Frontflügel mit geschwungener
-  Grundplatte, zwei erhöhten Flaps, Endplatten und Neon-Kanten. Im Cockpit sitzt
-  er sichtbar vor der Nase oberhalb des Asphalts. Die starren Flügel sind in je
-  drei Material-Meshes gebündelt; keine neuen Echtzeitlichter oder Physikänderungen.
+  Grundplatte, zwei flach gestaffelten Flaps, kurzen Endplatten und Neon-Kanten.
+  Die Frontflügel sitzen bodennah unter der Nase, nicht erhöht wie Heckflügel.
+  Ein separater Cockpit-Tiefenpass verhindert, dass die Kameraneigung den niedrigen
+  Flügel im Asphalt verschwinden lässt; innerhalb des Cockpits bleibt die Tiefenprüfung
+  aktiv (Reifen/Nase verdecken ihn korrekt). Nur Reifen und Lenkrad lenken, keine
+  lenkabhängige Chassis-/Flügelneigung. Die starren Flügel sind in je drei Material-
+  Meshes gebündelt; die Fahrphysik bleibt unverändert.
   Leicht selbstleuchtende Karosserien heben Gegner von der Neon-Umgebung ab;
   alle Erkennungslichter bleiben konstant (kein Blinken). Statische Bauteile sind pro Material gebündelt. Slicks drehen
   nicht sichtbar, sondern zeigen weiche Lichtreflexe; die Lenkbewegung bleibt erhalten.

@@ -115,7 +115,7 @@ export function createCarWorkshop(){
  /** Shared multi-element front wing. Local +Z is the nose direction. Build at
   * the origin before batching so cockpit/world transforms are applied once.
   */
- function frontWing(accent:THREE.Material,body:THREE.Material,lowNose=false){
+ function frontWing(accent:THREE.Material,body:THREE.Material){
   const wing=new THREE.Group();wing.name='formula-front-wing';
   const mainplane=cached('front-wing-mainplane',()=>{
    const shape=new THREE.Shape();
@@ -128,18 +128,18 @@ export function createCarWorkshop(){
    geometry.rotateX(Math.PI/2);return geometry;
   });
   const base=new THREE.Mesh(mainplane,carbon);base.position.y=.055;wing.add(base);
-  // The elevated, swept flaps remain readable above the mainplane from the seat.
+  // Closely stacked low flaps, not a tall rear-wing arrangement.
   for(const side of [-1,1]){
    for(let layer=0;layer<2;layer++){
-    const flap=wedge(wing,.9,.99,.045,.16,[side*.69,.13+layer*.085,-.07-layer*.14],layer?body:carbon);
+    const flap=wedge(wing,.9,.99,.035,.16,[side*.69,.085+layer*.045,-.07-layer*.14],layer?body:carbon);
     flap.rotation.z=side*.035;flap.rotation.x=-.11;
-    tube(wing,[[side*.23,.16+layer*.085,-.13-layer*.14],[side*.72,.18+layer*.085,-.14-layer*.14],[side*1.16,.195+layer*.085,-.19-layer*.14]],.012,accent);
+    tube(wing,[[side*.23,.11+layer*.045,-.13-layer*.14],[side*.72,.12+layer*.045,-.14-layer*.14],[side*1.16,.13+layer*.045,-.19-layer*.14]],.012,accent);
    }
-   // Tall endplates and their luminous top/front edges give a clear F1 silhouette.
-   wedge(wing,.045,.045,.3,.58,[side*1.17,.18,-.015],body);
-   tube(wing,[[side*1.17,.04,.28],[side*1.17,.33,.24],[side*1.17,.33,-.28]],.016,accent);
+   // Short endplates stay below the wheel axles; mounts hang from the nose.
+   wedge(wing,.045,.045,.2,.58,[side*1.17,.12,-.015],body);
+   tube(wing,[[side*1.17,.04,.28],[side*1.17,.22,.24],[side*1.17,.22,-.28]],.016,accent);
    box(wing,[.2,.025,.3],[side*1.08,.075,.02],carbon);
-   box(wing,[.045,.32,.12],[side*.145,lowNose?-.13:.22,-.22],carbon);
+   box(wing,[.045,.38,.12],[side*.145,.24,-.22],carbon);
   }
   tube(wing,[[-1.15,.072,.16],[-.82,.072,.25],[-.55,.072,.23],[-.2,.072,.14],[0,.072,.12],[.2,.072,.14],[.55,.072,.23],[.82,.072,.25],[1.15,.072,.16]],.014,accent);
   batchStaticModel(wing);
@@ -150,14 +150,13 @@ export function createCarWorkshop(){
   const mirrors:THREE.Mesh[]=[];
   const wheels=[tire(group,-1,-.75,-1.95,.55,.44,magenta),tire(group,1,-.75,-1.95,.55,.44,magenta)];
   // Long silver nose, dark suspension arms and a broad sculpted cockpit surround.
-  wedge(group,.26,.78,.22,1.55,[0,-.55,-2.8],paint);
+  wedge(group,.26,.78,.22,1.975,[0,-.55,-3.0125],paint);
   wedge(group,.6,.98,.09,1.2,[0,-.87,-1.35],carbon);
-  tube(group,[[-.13,-.425,-3.575],[-.23,-.425,-2.8],[-.38,-.425,-2.025]],.012,magenta);
-  tube(group,[[.13,-.425,-3.575],[.23,-.425,-2.8],[.38,-.425,-2.025]],.012,magenta);
+  tube(group,[[-.13,-.425,-4],[-.23,-.425,-3.0125],[-.38,-.425,-2.025]],.012,magenta);
+  tube(group,[[.13,-.425,-4],[.23,-.425,-3.0125],[.38,-.425,-2.025]],.012,magenta);
   rod(group,[0,-.42,-2.9],[0,-.16,-2.94],.009,carbon);
-  // Camera looks down towards the road: the old low bar was buried beneath the
-  // asphalt. Put the wing farther forward and above that plane, not behind it.
-  const wing=frontWing(magenta,paint,true);wing.position.set(0,-.18,-3.6);wing.rotation.y=Math.PI;group.add(wing);
+  // Rigid chassis part, just above the slicks' ground plane (-1.3), below the nose.
+  const wing=frontWing(magenta,paint);wing.position.set(0,-1.12,-4.15);wing.rotation.y=Math.PI;group.add(wing);
   for(const side of [-1,1]){
    const surround=[[side*1.12,-1.02,-.82],[side*.78,-.79,-1.05],[side*.57,-.58,-1.55],[side*.32,-.54,-1.95],[0,-.54,-2.05]];
    tube(group,surround,.092,paint);
@@ -247,7 +246,7 @@ export function createCarWorkshop(){
   brakeMaterial.name='opponent-brake-light';brakeLights.set(group,brakeMaterial);
   for(let x=0;x<4;x++)for(let y=0;y<3;y++)box(group,[.05,.05,.025],[(x-1.5)*.065,.46+y*.065,-1.672],brakeMaterial);
   batchStaticModel(group);
-  const wing=frontWing(accent,body);wing.position.set(0,.23,1.64);group.add(wing);
+  const wing=frontWing(accent,body);wing.position.set(0,.12,1.64);group.add(wing);
   const glow=new THREE.Mesh(cached('opponent-glow-plane',()=>new THREE.PlaneGeometry(3.1,4.8)),new THREE.MeshBasicMaterial({map:underglowTexture,color:tint,transparent:true,opacity:.36,depthWrite:false,side:THREE.DoubleSide,blending:THREE.AdditiveBlending}));
   glow.name='opponent-underglow';glow.rotation.x=-Math.PI/2;glow.position.set(0,.025,-.1);group.add(glow);
   return group;

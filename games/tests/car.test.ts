@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {Mesh,MeshBasicMaterial,MeshStandardMaterial,Box3,Vector3,PerspectiveCamera,Raycaster,PlaneGeometry} from 'three';
+import {Mesh,MeshBasicMaterial,MeshStandardMaterial,Box3,Vector3,PerspectiveCamera,Raycaster} from 'three';
 import {createCarWorkshop} from '../src/lib/race-car.ts';
 import {CAR_WIDTH,roadAt} from '../src/lib/race-engine.ts';
 
@@ -88,21 +88,21 @@ test('player and all opponent colours share a rigid multi-element front wing wit
   let meshes=0,lit=false;
   wing.traverse(object=>{if(object instanceof Mesh){meshes++;if(object.material instanceof MeshBasicMaterial)lit=true;}});
   assert.equal(meshes,3);assert.ok(lit);
-  if(car===driver.group)assert.ok(bounds.max.z<-3,'wing is ahead of the front tyres');
-  else {assert.ok(bounds.min.y>0,'wing stays above the road');assert.ok(bounds.max.z<2,'collision footprint is unchanged');}
+  if(car===driver.group){assert.ok(bounds.max.z<-3,'wing is ahead of the front tyres');assert.ok(bounds.min.y> -1.3&&bounds.max.y<-.65,'wing is near the tyre ground plane, below the nose');}
+  else {assert.ok(bounds.min.y>0&&bounds.min.y<.15,'wing stays just above the road');assert.ok(bounds.max.z<2,'collision footprint is unchanged');}
  }
  const wing=driver.group.getObjectByName('formula-front-wing')!;
  const before=new Box3().setFromObject(wing);
  for(const steer of [-1,0,1]){driver.update(90,1234,steer,true);assert.deepEqual(new Box3().setFromObject(wing),before);}
 });
 
-test('both halves of the cockpit wing are exposed above the asphalt, not hidden behind the nose or tyres',()=>{
+test('low cockpit wing has exposed tips without drawing over the nose or tyres',()=>{
  for(const aspect of [16/9,348/420]){
   const driver=createCarWorkshop().cockpit(),scale=Math.max(1,1.3/aspect);
   const camera=new PerspectiveCamera(2*Math.atan(Math.tan(70*Math.PI/360)*scale)*180/Math.PI,aspect,.08,1600);
   camera.position.set(0,1.45,0);camera.lookAt(0,roadAt(45).y-14,45);camera.add(driver.group);
   driver.group.position.y=-(scale-1)*.22;camera.updateMatrixWorld(true);
-  const asphalt=new Mesh(new PlaneGeometry(200,200),new MeshBasicMaterial());asphalt.rotation.x=-Math.PI/2;asphalt.updateMatrixWorld(true);
+  // Cockpit has a separate depth pass; test its internal self-occlusion, not world asphalt.
   const wing=driver.group.getObjectByName('formula-front-wing')!,visible=[0,0],ray=new Raycaster();
   wing.traverse(object=>{
    if(!(object instanceof Mesh))return;
@@ -112,7 +112,7 @@ test('both halves of the cockpit wing are exposed above the asphalt, not hidden 
     point.multiplyScalar(1/3).applyMatrix4(object.matrixWorld);
     const projected=point.clone().project(camera);if(Math.abs(projected.x)>=1||Math.abs(projected.y)>=1)continue;
     ray.set(camera.position,point.clone().sub(camera.position).normalize());
-    const hit=ray.intersectObjects([driver.group,asphalt],true)[0];
+    const hit=ray.intersectObjects([driver.group],true)[0];
     if(hit?.object.parent===wing)visible[projected.x<0?0:1]++;
    }
   });
