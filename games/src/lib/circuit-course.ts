@@ -53,7 +53,7 @@ function idealAt(distance:number){
  const sign=Math.sign(Math.abs(here)>.0003?here:Math.abs(before)>Math.abs(after)?before:after);
  const value=sign*4.8*(2*Math.abs(here)/peak-1)*Math.min(1,peak*180);idealCache.set(key,value);return value;
 }
-export function circuitIdealOffset(distance:number){
+export function circuitTrafficOffset(distance:number){
  // Smooth the entry/apex/exit corridor, including across the lap seam.
  let sum=0,weight=0;
  for(let i=-4;i<=4;i++){const w=5-Math.abs(i);sum+=idealAt(distance+i*8)*w;weight+=w;}

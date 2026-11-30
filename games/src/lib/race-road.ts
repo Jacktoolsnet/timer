@@ -1,3 +1,4 @@
+import {createRoadMaterials,ROAD_EDGE_PROFILE,mirroredRoadEdge} from './race-road-style.ts';
 import {weatherAt} from './race-director.ts';
 import * as THREE from 'three';
 import {BIOME_STYLE,biomeBlend} from './race-course.ts';
@@ -9,14 +10,8 @@ export const curbIsRed=(s:number)=>Math.floor(s/2)%2===0;
 /** Fixed-size, world-anchored road furniture; every layer shares the road's exact endpoints. */
 export function createRaceRoad(scene:THREE.Scene,asphalt:THREE.Material){
  const group=new THREE.Group();group.name='neon-road';scene.add(group);
- const metal=new THREE.MeshStandardMaterial({color:'#526984',metalness:.65,roughness:.37,side:THREE.DoubleSide});
- const recess=new THREE.MeshStandardMaterial({color:'#101d32',metalness:.5,roughness:.5,side:THREE.DoubleSide});
- const cap=new THREE.MeshStandardMaterial({color:'#8ba6bf',metalness:.65,roughness:.3,side:THREE.DoubleSide});
- const cyan=new THREE.MeshBasicMaterial({color:new THREE.Color('#00c3ef').multiplyScalar(1.6),toneMapped:false,side:THREE.DoubleSide});
- const lamp=new THREE.MeshBasicMaterial({color:new THREE.Color('#a0faff').multiplyScalar(2)});
- const violet=new THREE.MeshBasicMaterial({color:'#862cb6',side:THREE.DoubleSide});
- const curb=new THREE.MeshStandardMaterial({vertexColors:true,metalness:.05,roughness:.7,side:THREE.DoubleSide});
- const red=new THREE.Color('#c51c34'),white=new THREE.Color('#aab7cc');
+ const materials=createRoadMaterials();
+ const {recess,cap,cyan,lamp,red,white,wash}=materials;
  const strips:{geometry:THREE.BufferGeometry;positions:Float32Array;ends:number[];step:number;count:number;colors?:Float32Array}[]=[];
  function strip(name:string,ends:number[],material:THREE.Material,step=SEGMENT,colored=false){
   const count=COUNT*SEGMENT/step,positions=new Float32Array(count*18),geometry=new THREE.BufferGeometry();
@@ -29,26 +24,8 @@ export function createRaceRoad(scene:THREE.Scene,asphalt:THREE.Material){
   strips.push({geometry,positions,ends,step,count,colors});return geometry;
  }
  const road=strip('asphalt',[-ROAD_HALF_WIDTH,0,ROAD_HALF_WIDTH,0],asphalt);
- // Broad alternating kerbs, then a solid layered metal barrier. Its inner face stays
- // outside the existing physics boundary: this is a visual upgrade, not a narrower track.
- for(const side of [-1,1]){
-  const edge=(a:number,y:number,b:number,h:number)=>[side*a,y,side*b,h];
-  strip('red-white-kerb',edge(9.02,.045,10.1,.045),curb,2,true);
-  strip('kerb-lip',edge(9.02,.005,9.02,.045),curb,2,true);
-  strip('barrier-face',edge(10.12,.08,10.12,.87),metal);
-  strip('barrier-top',edge(10.12,.87,10.62,.87),cap);
-  strip('barrier-back',edge(10.62,.08,10.62,.87),recess);
-  strip('lower-light',edge(10.105,.1,10.105,.23),cyan);
-  strip('panel-seam',edge(10.10,.45,10.10,.49),recess);
-  strip('cap-light',edge(10.10,.82,10.10,.855),cyan);
-  strip('track-edge-light',edge(8.92,.022,9.015,.022),cyan);
-  strip('outer-light',edge(10.62,.875,10.72,.875),violet);
- }
- // A soft, transparent light wash suggests reflected neon without costly mirrors.
- const pixels=new Uint8Array(64*4);
- for(let i=0;i<64;i++){const a=i*4;pixels[a]=12;pixels[a+1]=205;pixels[a+2]=240;pixels[a+3]=Math.round(70*Math.pow(i/63,3));}
- const glowTexture=new THREE.DataTexture(pixels,64,1);glowTexture.colorSpace=THREE.SRGBColorSpace;glowTexture.needsUpdate=true;
- const wash=new THREE.MeshBasicMaterial({map:glowTexture,transparent:true,depthWrite:false,side:THREE.DoubleSide,blending:THREE.AdditiveBlending});
+ // Identical cross-section/materials are used on closed circuits.
+ for(const side of [-1,1])for(const profile of ROAD_EDGE_PROFILE)strip(profile.name,mirroredRoadEdge(profile.ends,side),materials[profile.material],profile.step??SEGMENT,profile.colored);
  strip('edge-light-wash-left',[-7.6,.013,-8.9,.013],wash);
  strip('edge-light-wash-right',[7.6,.013,8.9,.013],wash);
  const cube=new THREE.BoxGeometry(1,1,1);

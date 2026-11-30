@@ -5,8 +5,8 @@ const hash=(n:number)=>{const x=Math.sin(n*127.1+311.7)*43758.5453;return x-Math
 const COLUMNS=[10.8,16,24,34,48,66,90,120,160,210,270,340,430,540];
 const ROWS=80,STEP=20;
 /** Continuous terrain outside the barriers; gentle near hills and a broader far ridge. */
-export function terrainHeight(s:number,lateral:number,side:number,seed=8417){
- const q=Math.abs(lateral),rise=1-Math.exp(-Math.max(0,q-10.8)/32);
+function neonRelief(s:number,lateral:number,side:number){
+ const q=Math.abs(lateral);
  const hills=(2+5*(.5+.5*Math.sin(s/95+side*1.4)) +1.4*Math.sin(s/43+q/52))*Math.exp(-(((q-62-18*Math.sin(s/140+side))/75)**2));
  const ridge=(14+20*(.5+.5*Math.sin(s/147+side*2.1))+8*Math.abs(Math.sin(s/73+side)))*Math.exp(-(((q-235-60*Math.sin(s/210+side))/110)**2));
  // Overlapping rounded peaks create separate silhouettes, not a continuous wall.
@@ -16,7 +16,14 @@ export function terrainHeight(s:number,lateral:number,side:number,seed=8417){
   const across=300+hash(seed+400)*150,height=46+hash(seed+500)*70;
   peaks+=height*Math.exp(-(((s-centre)/72)**2+((q-across)/95)**2));
  }
- const original=Math.max(1,hills)+ridge*.55+peaks;
+ return Math.max(1,hills)+ridge*.55+peaks;
+}
+
+export function neonTerrainHeight(s:number,lateral:number,side:number){
+ const rise=1-Math.exp(-Math.max(0,Math.abs(lateral)-10.8)/32);return -1.8+rise*neonRelief(s,lateral,side);
+}
+export function terrainHeight(s:number,lateral:number,side:number,seed=8417){
+ const q=Math.abs(lateral),rise=1-Math.exp(-Math.max(0,q-10.8)/32),original=neonRelief(s,lateral,side);
  let height=0;
  for(const part of biomeBlend(s,seed)){
   let h=original;
@@ -37,10 +44,8 @@ const finish=`#include <fog_fragment>
  #include <tonemapping_fragment>
  #include <colorspace_fragment>`;
 
-/** Bounded, world-anchored terrain and skyline. Geometry updates only at chunk boundaries. */
-export function createLandscape(scene:THREE.Scene){
- const group=new THREE.Group();group.name='neon-landscape';scene.add(group);
- const terrainMaterial=new THREE.ShaderMaterial({side:THREE.DoubleSide,fog:true,uniforms:THREE.UniformsUtils.clone(THREE.UniformsLib.fog),
+export function createNeonTerrainMaterial(){
+ return new THREE.ShaderMaterial({side:THREE.DoubleSide,fog:true,uniforms:THREE.UniformsUtils.clone(THREE.UniformsLib.fog),
   vertexShader:`attribute vec3 barycentric;attribute vec3 neon;varying vec3 vBary;varying vec3 vNeon;varying vec3 vNormal;varying float vDepth;
    ${fogVertex}
    void main(){vBary=barycentric;vNeon=neon;vNormal=normal;vec4 mvPosition=modelViewMatrix*vec4(position,1.);vDepth=length(mvPosition.xyz);gl_Position=projectionMatrix*mvPosition;
@@ -57,20 +62,9 @@ export function createLandscape(scene:THREE.Scene){
     ${finish}
    }`,
  });
- const terrain=[-1,1].map(side=>{
-  const count=ROWS*(COLUMNS.length-1)*6,geometry=new THREE.BufferGeometry();
-  geometry.setAttribute('position',new THREE.BufferAttribute(new Float32Array(count*3),3).setUsage(THREE.DynamicDrawUsage));
-  const bary=new Float32Array(count*3);for(let i=0;i<count;i++)bary[i*3+i%3]=1;
-  geometry.setAttribute('barycentric',new THREE.BufferAttribute(bary,3));
-  geometry.setAttribute('neon',new THREE.BufferAttribute(new Float32Array(count*3),3).setUsage(THREE.DynamicDrawUsage));
-  const mesh=new THREE.Mesh(geometry,terrainMaterial);mesh.name=side<0?'right-neon-hills':'left-neon-hills';mesh.frustumCulled=false;group.add(mesh);return {side,geometry};
- });
- const cityCount=72,cityGeometry=new THREE.BoxGeometry(1,1,1);
- const sizes=new Float32Array(cityCount*2),tints=new Float32Array(cityCount*3),seeds=new Float32Array(cityCount);
- cityGeometry.setAttribute('facadeSize',new THREE.InstancedBufferAttribute(sizes,2).setUsage(THREE.DynamicDrawUsage));
- cityGeometry.setAttribute('facadeTint',new THREE.InstancedBufferAttribute(tints,3).setUsage(THREE.DynamicDrawUsage));
- cityGeometry.setAttribute('facadeSeed',new THREE.InstancedBufferAttribute(seeds,1).setUsage(THREE.DynamicDrawUsage));
- const cityMaterial=new THREE.ShaderMaterial({fog:true,uniforms:THREE.UniformsUtils.clone(THREE.UniformsLib.fog),
+}
+export function createSkylineMaterial(){
+ return new THREE.ShaderMaterial({fog:true,uniforms:THREE.UniformsUtils.clone(THREE.UniformsLib.fog),
   vertexShader:`attribute vec2 facadeSize;attribute vec3 facadeTint;attribute float facadeSeed;
    varying vec2 vUv;varying vec2 vSize;varying vec3 vTint;varying vec3 vNormal;varying float vSeed;
    ${fogVertex}
@@ -93,6 +87,26 @@ export function createLandscape(scene:THREE.Scene){
     ${finish}
    }`,
  });
+}
+
+/** Bounded, world-anchored terrain and skyline. Geometry updates only at chunk boundaries. */
+export function createLandscape(scene:THREE.Scene){
+ const group=new THREE.Group();group.name='neon-landscape';scene.add(group);
+ const terrainMaterial=createNeonTerrainMaterial();
+ const terrain=[-1,1].map(side=>{
+  const count=ROWS*(COLUMNS.length-1)*6,geometry=new THREE.BufferGeometry();
+  geometry.setAttribute('position',new THREE.BufferAttribute(new Float32Array(count*3),3).setUsage(THREE.DynamicDrawUsage));
+  const bary=new Float32Array(count*3);for(let i=0;i<count;i++)bary[i*3+i%3]=1;
+  geometry.setAttribute('barycentric',new THREE.BufferAttribute(bary,3));
+  geometry.setAttribute('neon',new THREE.BufferAttribute(new Float32Array(count*3),3).setUsage(THREE.DynamicDrawUsage));
+  const mesh=new THREE.Mesh(geometry,terrainMaterial);mesh.name=side<0?'right-neon-hills':'left-neon-hills';mesh.frustumCulled=false;group.add(mesh);return {side,geometry};
+ });
+ const cityCount=72,cityGeometry=new THREE.BoxGeometry(1,1,1);
+ const sizes=new Float32Array(cityCount*2),tints=new Float32Array(cityCount*3),seeds=new Float32Array(cityCount);
+ cityGeometry.setAttribute('facadeSize',new THREE.InstancedBufferAttribute(sizes,2).setUsage(THREE.DynamicDrawUsage));
+ cityGeometry.setAttribute('facadeTint',new THREE.InstancedBufferAttribute(tints,3).setUsage(THREE.DynamicDrawUsage));
+ cityGeometry.setAttribute('facadeSeed',new THREE.InstancedBufferAttribute(seeds,1).setUsage(THREE.DynamicDrawUsage));
+ const cityMaterial=createSkylineMaterial();
  const city=new THREE.InstancedMesh(cityGeometry,cityMaterial,cityCount);city.name='neon-skyline';city.instanceMatrix.setUsage(THREE.DynamicDrawUsage);city.frustumCulled=false;group.add(city);
  const aerials=new THREE.InstancedMesh(new THREE.BoxGeometry(1,1,1),new THREE.MeshBasicMaterial({color:'#ffffff'}),cityCount);aerials.name='skyline-aerials';aerials.instanceMatrix.setUsage(THREE.DynamicDrawUsage);aerials.frustumCulled=false;group.add(aerials);
  const cyan=new THREE.Color('#00cce9'),pink=new THREE.Color('#e61bb4'),purple=new THREE.Color('#7451eb');

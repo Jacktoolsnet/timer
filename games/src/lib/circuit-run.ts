@@ -1,4 +1,4 @@
-import {circuitFrame,circuitTargetSpeed,circuitIdealOffset,angleDifference,CIRCUIT_LENGTH,NEON_CIRCUIT,CIRCUIT_STEERING_CURVATURE} from './circuit-course.ts';
+import {circuitFrame,circuitTargetSpeed,circuitTrafficOffset,angleDifference,CIRCUIT_LENGTH,NEON_CIRCUIT,CIRCUIT_STEERING_CURVATURE} from './circuit-course.ts';
 import {MAX_SPEED,BRAKE_DECELERATION,COAST_DECELERATION,FIXED_STEP,PLAYER_LIMIT,CAR_WIDTH,sweepCar,type Controls} from './race-engine.ts';
 import {gripLimitedYaw,steeringGain} from './race-handling.ts';
 import {emptyGForces,stepGForces} from './race-g-forces.ts';
@@ -24,7 +24,7 @@ export function circuitGap(run:CircuitRun){const order=circuitStandings(run),ind
 function aiInput(run:CircuitRun,c:CircuitCar):Controls{
  const frame=circuitFrame(c.distance),pace=circuitTargetSpeed(c.distance)*( .85+(c.id%5)*.025+.015*Math.sin(run.elapsed*.31+c.id));
  const ahead=run.cars.filter(other=>other!==c&&other.finishTime===null).map(other=>({car:other,gap:((other.distance-c.distance)%CIRCUIT_LENGTH+CIRCUIT_LENGTH)%CIRCUIT_LENGTH})).filter(other=>other.gap>0&&other.gap<40).sort((a,b)=>a.gap-b.gap)[0];
- const ideal=circuitIdealOffset(c.distance);
+ const ideal=circuitTrafficOffset(c.distance);
  let target=ideal;
  if(ahead&&Math.abs(ahead.car.offset-c.offset)<CAR_WIDTH+1){
   const options=[-5.5,0,5.5].filter(offset=>!run.cars.some(other=>other!==c&&Math.abs(angleDistance(other.distance-c.distance))<20&&Math.abs(other.offset-offset)<CAR_WIDTH+.6));

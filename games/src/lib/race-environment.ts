@@ -4,8 +4,8 @@ import {createBiomeScenery,insideTunnel} from './biome-scenery.ts';
 import * as THREE from 'three';
 import {createLandscape} from './race-landscape.ts';
 const hash=(n:number)=>{const x=Math.sin(n*127.1+311.7)*43758.5453;return x-Math.floor(x);};
-/** Procedural sky and bounded roadside geometry; no external models or textures. */
-export function createEnvironment(scene:THREE.Scene){
+/** Shared sky assets: graded neon atmosphere, striped sun, ringed moon and stars. */
+export function createRaceSky(scene:THREE.Scene,panoramic=false){
  const sky=new THREE.Mesh(new THREE.SphereGeometry(1450,32,20),new THREE.ShaderMaterial({
   side:THREE.BackSide,depthWrite:false,fog:false,uniforms:{horizon:{value:new THREE.Color('#241035')},zenith:{value:new THREE.Color('#020617')}},
   vertexShader:'varying vec3 direction; void main(){direction=position; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
@@ -24,12 +24,27 @@ export function createEnvironment(scene:THREE.Scene){
  }));sun.position.set(110,155,1050);sun.renderOrder=-90;scene.add(sun);
  const moon=new THREE.Mesh(new THREE.SphereGeometry(48,24,16),new THREE.MeshBasicMaterial({color:'#192247',fog:false}));moon.position.set(-300,240,1230);scene.add(moon);
  const orbit=new THREE.Mesh(new THREE.TorusGeometry(77,.55,4,96),new THREE.MeshBasicMaterial({color:'#3d8297',transparent:true,opacity:.6,fog:false}));orbit.position.copy(moon.position);orbit.rotation.set(.75,.3,-.3);scene.add(orbit);
+ const starCount=panoramic?1800:650,stars=new Float32Array(starCount*3);
+ for(let i=0;i<starCount;i++){
+  if(panoramic){const angle=hash(i+500)*Math.PI*2,radius=900+hash(i+2500)*400;stars[i*3]=Math.sin(angle)*radius;stars[i*3+2]=Math.cos(angle)*radius;}
+  else{stars[i*3]=(hash(i+500)-.5)*2200;stars[i*3+2]=100+hash(i+2500)*1200;}
+  stars[i*3+1]=110+hash(i+1500)*650;
+ }
+ const starGeometry=new THREE.BufferGeometry();starGeometry.setAttribute('position',new THREE.BufferAttribute(stars,3));const starField=new THREE.Points(starGeometry,new THREE.PointsMaterial({color:'#a6bde6',size:1.25,sizeAttenuation:true,fog:false}));scene.add(starField);
+ sky.name='neon-atmosphere';sun.name='striped-neon-sun';moon.name='neon-moon';orbit.name='moon-orbit';
+ starField.name='neon-stars';
+ return {sky,sun,follow(x:number,y:number,z:number){
+  sky.position.set(x,y,z);sun.position.set(x+110,y+155,z+1050);sun.lookAt(x,y,z);
+  moon.position.set(x-300,y+240,z+1230);orbit.position.copy(moon.position);starField.position.set(x,y,z);
+ }};
+}
+
+/** Procedural sky and bounded roadside geometry; no external models or textures. */
+export function createEnvironment(scene:THREE.Scene){
+ const {sky,sun}=createRaceSky(scene);
  const floor=new THREE.Mesh(new THREE.PlaneGeometry(2400,2400),new THREE.MeshBasicMaterial({color:'#101328'}));floor.rotation.x=-Math.PI/2;floor.position.y=-100;scene.add(floor);
  const landscape=createLandscape(scene);
  const scenery=createBiomeScenery(scene);
- const stars=new Float32Array(650*3);
- for(let i=0;i<650;i++){stars[i*3]=(hash(i+500)-.5)*2200;stars[i*3+1]=110+hash(i+1500)*650;stars[i*3+2]=100+hash(i+2500)*1200;}
- const starGeometry=new THREE.BufferGeometry();starGeometry.setAttribute('position',new THREE.BufferAttribute(stars,3));scene.add(new THREE.Points(starGeometry,new THREE.PointsMaterial({color:'#a6bde6',size:1.25,sizeAttenuation:true,fog:false})));
  const horizon=new THREE.Color(),zenith=new THREE.Color(),sunColor=new THREE.Color(),fog=new THREE.Color();
  function update(distance:number,seed=8417,elapsed=0){
   landscape.update(distance,seed);scenery.update(distance,seed,elapsed);

@@ -26,7 +26,7 @@ test('the racing line is opt-in, world-aligned, bounded and changes speed colour
  line.update(race,false);assert.equal(line.mesh.visible,false);line.update(race,true);assert.equal(line.mesh.visible,true);assert.deepEqual(race,unchanged);
  const geometry=line.mesh.geometry,count=geometry.attributes.position.count,blue=Array.from(geometry.attributes.color.array);
  race.speed=MAX_SPEED;line.update(race,true);assert.notDeepEqual(Array.from(geometry.attributes.color.array),blue);
- for(const d of [605,start('mountains')+600,1e8]){race.distance=d;line.update(race,true);assert.equal(geometry.attributes.position.count,count);assert.ok(Array.from(geometry.attributes.position.array).every(Number.isFinite));const s=Math.floor(d/5)*5+5,p=roadAt(s);assert.ok(Math.abs(geometry.attributes.position.getY(0)-(p.y+.12))<.0001);}
+ for(const d of [605,start('mountains')+600,1e8]){race.distance=d;line.update(race,true);assert.equal(geometry.attributes.position.count,count);assert.ok(Array.from(geometry.attributes.position.array).every(Number.isFinite));const s=Math.floor(d/2)*2-8,p=roadAt(s);assert.ok(Math.abs(geometry.attributes.position.getY(0)-(p.y+.12))<.0001);}
 });
 test('all eight biomes alternate demanding and recovery stretches without repeated neighbours',()=>{
  for(const seed of [0,1,8417,998181])for(let i=1;i<65;i++){

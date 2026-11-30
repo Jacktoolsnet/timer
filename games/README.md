@@ -316,7 +316,10 @@ einen Standard-Controller; ein echter Hardware-Controller war im Testsystem nich
 
 ## Fahrhilfe, Aufgaben und Streckenregie
 Die Ideallinie ist standardmäßig an, im Rennmenü unter „Fahrhilfen & lokale Bestwerte“
-abschaltbar. Sie zeichnet 420 m voraus eine feste, recycelte Ribbon-Geometrie mit
+abschaltbar. In beiden Modi ist sie ein durchgängiges, 90 cm breites Band mit
+gemeinsam genutzten Querschnitten und interpolierten Farben, keine losen oder
+verdrehten Rechtecke. Die Breite folgt der tatsächlichen Fahrlinien-Tangente.
+Im Endlosmodus zeichnet sie ca. 420 m voraus eine feste, recycelte Ribbon-Geometrie mit
 einer angenäherten Minimum-Krümmungs-Linie innerhalb ±6 m. Sie nutzt außen–innen
 (Scheitelpunkt)–außen statt nur schwach um die Mittellinie zu pendeln. Verbundene
 Kurven werden gemeinsam geglättet, damit S-Kurven fließend ineinander übergehen.
@@ -677,3 +680,38 @@ schnelle Antworten, langsame Antworten (>2 s) und stabile Höhen auf Desktop/Mob
   Ohne Backend bleibt das Rennen spielbar. Einzelrunden/Bestwert dieses Besuchs
   bleiben nur im Arbeitsspeicher. Wie die vorhandene Endlosliste ist die API eine
   Plausibilitätsprüfung, keine serverautoritativ verifizierte Fahrwiederholung.
+
+
+### Durchgängige Rundkurs-Ideallinie
+Die Fahrlinie des Neon-Rings wird als ganzer geschlossener Bogen innerhalb ±5,5 m
+optimiert (geometrische Krümmungsenergie, ca. 12-m-Stützstellen), anschließend mit
+periodischen kubischen B-Splines C²-stetig interpoliert. Keine Wechsel der Linie
+an willkürlichen Krümmungsschwellen, auch keine sichtbare Naht an Start/Ziel.
+Das gemeinsame indexierte Band verbindet alle Querschnitte mit ca. 2-m-Auflösung;
+benachbarte Dreiecke teilen ihre Eckpunkte, Breite und Farbe. Tempo-/Bremsfarben
+berücksichtigen auch die Krümmung der tatsächlich angezeigten Linie, mit einer
+konservativen Krümmungshülle zwischen den Abtastpunkten. Der Kurs, die Renndistanz,
+die KI-Fahrweise und das Regelwerk `neon-ring-v1` bleiben dabei unverändert.
+Die KI nutzt weiterhin ihre eigenen bisherigen Linien und darf die sichtbare
+Fahrlinie zum Überholen verlassen. Die Straße wurde nicht nachträglich verschoben.
+
+### Gleiche Bildsprache in Rundkurs und Endlosfahrt
+
+Beide Modi verwenden jetzt denselben Straßenquerschnitt (`race-road-style.ts`):
+Randsteine mit 2-m-Rot/Weiß-Muster, Metallfront/-rückseite und Deckel der Bande,
+vertiefte Fuge, unteres/oberes Neonband, Fahrbahnkanten, violette Außenlinie,
+weicher Licht-Wash, dreiteilige Leuchtpfosten und graue Fahrspurmarkierungen.
+Materialfarben, Rauheit, Metallanteil, Leuchtintensität und Texturen stammen aus
+**gemeinsamen** Material-Fabriken, nicht aus nachgebauten ungefähren Kopien.
+Die geschlossene Straße folgt weiterhin exakt der bestehenden Kursgeometrie.
+
+Der Rundkurs verwendet den gleichen Atmosphären-/Sonnen-Shader (gestreifte Sonne,
+ringförmiger Mond, Sterne), dieselben Terrain- und Hochhausfassaden-Shader sowie
+die runden Relief-Funktionen der Neon-Eröffnungslandschaft. Lediglich die Anordnung
+ist auf eine feste, geschlossene Welt ausgelegt: Gelände in statischen, frustum-
+gekürzten Chunks; Abstand zu **allen** Streckenästen hält Gelände und Skyline von
+der Fahrbahn fern. Raycasts prüfen auch die interpolierten Geländedreiecke.
+Keine Kegelberge und keine vereinfachten Neon-Quader mehr. Ein panoramisches
+Sternenfeld deckt alle Fahrtrichtungen ab. Der bisherige Endlos-Himmel, seine
+acht Landschaften und Biome-Übergänge bleiben erhalten. Kurslänge, Physik,
+Rundenzählung, KI und Bestenlisten-Regelwerk bleiben unverändert.
