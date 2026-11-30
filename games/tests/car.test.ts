@@ -2,7 +2,7 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {Mesh,MeshBasicMaterial,MeshStandardMaterial,Box3,Vector3,PerspectiveCamera,Raycaster} from 'three';
 import {createCarWorkshop} from '../src/lib/race-car.ts';
-import {CAR_WIDTH,roadAt} from '../src/lib/race-engine.ts';
+import {CAR_WIDTH,PLAYER_LIMIT,ROAD_HALF_WIDTH,roadAt} from '../src/lib/race-engine.ts';
 
 test('cockpit gloves and live instrument screen are mounted to the steering wheel',()=>{
  const driver=createCarWorkshop().cockpit();
@@ -83,7 +83,7 @@ test('player and all opponent colours share a rigid multi-element front wing wit
  for(const car of [driver.group,...[0,1,2].map(i=>workshop.traffic(i))]){
   const wing=car.getObjectByName('formula-front-wing');assert.ok(wing);
   const bounds=new Box3().setFromObject(wing),size=bounds.getSize(new Vector3());
-  assert.ok(size.x>2.3&&size.x<CAR_WIDTH);
+  assert.ok(size.x>2.65&&size.x<CAR_WIDTH);
   assert.ok(size.z>.6&&size.z<.7);assert.ok(size.y>.35);
   let meshes=0,lit=false;
   wing.traverse(object=>{if(object instanceof Mesh){meshes++;if(object.material instanceof MeshBasicMaterial)lit=true;}});
@@ -94,6 +94,48 @@ test('player and all opponent colours share a rigid multi-element front wing wit
  const wing=driver.group.getObjectByName('formula-front-wing')!;
  const before=new Box3().setFromObject(wing);
  for(const steer of [-1,0,1]){driver.update(90,1234,steer,true);assert.deepEqual(new Box3().setFromObject(wing),before);}
+});
+
+test('front-wing tips extend slightly beyond straight tyres while fitting inside the solid collision width',()=>{
+ const driver=createCarWorkshop().cockpit(),tyres=new Box3();
+ driver.group.traverse(object=>{if(object.name==='steerable-slick')tyres.union(new Box3().setFromObject(object));});
+ const wing=new Box3().setFromObject(driver.group.getObjectByName('formula-front-wing')!);
+ for(const excess of [tyres.min.x-wing.min.x,wing.max.x-tyres.max.x])assert.ok(excess>.08&&excess<.2);
+ assert.ok(wing.max.x<CAR_WIDTH/2&&wing.min.x> -CAR_WIDTH/2);
+ assert.ok(PLAYER_LIMIT+wing.max.x<=ROAD_HALF_WIDTH);
+});
+
+test('aerodynamic nose is closed, narrows and slopes down to the low front wing',()=>{
+ const nose=createCarWorkshop().cockpit().group.getObjectByName('formula-aero-nose') as Mesh;
+ assert.ok(nose);const positions=nose.geometry.attributes.position,index=nose.geometry.index!;
+ const tip=new Box3(),base=new Box3(),edges=new Map<string,number>();
+ for(let i=0;i<positions.count;i++){
+  const point=new Vector3().fromBufferAttribute(positions,i);assert.ok(point.toArray().every(Number.isFinite));
+  if(point.z< -3.8)tip.expandByPoint(point);if(point.z> -2.8)base.expandByPoint(point);
+ }
+ assert.ok(tip.max.y<base.max.y-.3);assert.ok(tip.getSize(new Vector3()).x<base.getSize(new Vector3()).x*.5);
+ assert.ok(tip.min.y> -1.12,'tip joins above the wing, never through its underside');
+ for(let i=0;i<index.count;i+=3)for(let j=0;j<3;j++){
+  const a=index.getX(i+j),b=index.getX(i+(j+1)%3),key=Math.min(a,b)+':'+Math.max(a,b);edges.set(key,(edges.get(key)??0)+1);
+ }
+ assert.ok([...edges.values()].every(count=>count===2),'nose has no open ends or missing faces');
+});
+
+test('opaque safety cell blocks road sightlines behind and below the wheel in every steering position',()=>{
+ const driver=createCarWorkshop().cockpit(),cell=driver.group.getObjectByName('formula-safety-cell')!;
+ assert.ok(cell&&cell.parent===driver.group);
+ cell.traverse(object=>{if(object instanceof Mesh){
+  const material=object.material as MeshStandardMaterial;assert.equal(material.transparent,false);assert.equal(material.opacity,1);
+ }});
+ for(const steer of [-1,0,1]){
+  driver.update(0,123,steer,true);driver.group.updateMatrixWorld(true);let cellHits=0;
+  for(let x=-.3;x<=.301;x+=.05)for(let y=-.8;y<=-.349;y+=.05){
+   const hit=new Raycaster(new Vector3(),new Vector3(x,y,-1).normalize()).intersectObject(driver.group,true)[0];
+   assert.ok(hit,`road must not be visible inside the cockpit (${steer}, ${x}, ${y})`);
+   if(hit.object.parent===cell)cellHits++;
+  }
+  assert.ok(cellHits>=5,'new interior itself closes the gaps, not just the steering wheel');
+ }
 });
 
 test('low cockpit wing has exposed tips without drawing over the nose or tyres',()=>{

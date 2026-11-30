@@ -61,13 +61,19 @@ Games ist außerdem im gemeinsamen Build-/ZIP-Runner registriert.
 - Fahrt startet nur bewusst; reduzierte Bewegung deaktiviert zusätzlich die
   Kameraneigung. Das eigentliche Fahrspiel bleibt naturgemäß bewegt.
 - 350 km/h Höchstgeschwindigkeit (Simulation intern in m/s).
+- Kräftigere Bremse mit 48 statt 38,6 m/s² Verzögerung (ca. 24 % mehr);
+  analoger Bremsdruck bleibt proportional. Die Ideallinie behält ihre
+  konservative Bremsvorschau von 22 m/s².
 - Zuschaltbarer warmer, tief gefilterter Synth-Antrieb statt hohem Inverter-Pfeifen,
-  mit sanftem Schubklang beim Gasgeben, leisem Ausrollen und dezentem Rekuperationston; Wind, Reifen und Kontaktgeräusche.
+  mit sanftem Schubklang beim Gasgeben und leisem Ausrollen. Beim Bremsen erklingt
+  ein tiefer, mit dem Tempo absinkender Gegen-Schub aus gefiltertem Luftrauschen
+  und weichem Synth-Bass, proportional zum Bremsdruck – kein Brems-Quietschen.
+  Im Stand, bei Pause und bei ausgeschalteten Fahrgeräuschen bleibt er still;
+  Musik ist unabhängig. Wind, Kurven- und Kontaktgeräusche bleiben erhalten.
 - Eigener prozeduraler Synthwave-/Arcade-Score: 128 BPM, 16 Takte mit Kick,
   Snare, Hi-Hats, Synth-Bass, Akkorden, Arpeggio und Lead, mit Echo.
   Fahrgeräusche und Musik sind vollständig unabhängig schaltbar; auch Musik ohne
-  Fahrgeräusche ist möglich. Beide sind anfangs aus.
-  Standardmäßig an; AudioContext erst bei Losfahren oder bewusster Audio-Einstellung. Pause, Fokusverlust
+  Fahrgeräusche ist möglich. Beide sind standardmäßig an; AudioContext erst bei Losfahren oder bewusster Audio-Einstellung. Pause, Fokusverlust
   und Stummschaltung stoppen Audio; kein Zugriff auf Mikrofon und keine Downloads.
 - Formel-Cockpit mit silberner Nase, Magenta-Einfassung, Rennlenkrad mit echtem
   Tempo-Display und mitlenkenden Handschuhen. Gegner mit Flügeln, Aufhängung und
@@ -75,11 +81,16 @@ Games ist außerdem im gemeinsamen Build-/ZIP-Runner registriert.
   Beide Fahrzeugtypen haben einen mehrteiligen Frontflügel mit geschwungener
   Grundplatte, zwei flach gestaffelten Flaps, kurzen Endplatten und Neon-Kanten.
   Die Frontflügel sitzen bodennah unter der Nase, nicht erhöht wie Heckflügel.
+  Ihre Spitzen stehen bei geraden Rädern beidseitig ca. 13 cm über die Reifen;
+  Kollisionsbreite (2,75 m) und Bandenabstand schließen diese Spitzen mit ein.
+  Die silberne Nase verjüngt sich mit abgerundetem Querschnitt und fällt zum
+  Flügel hin ab. Eine undurchsichtige Carbon-Cockpitwanne mit Seitenwänden,
+  geschlossenem Fußraum/Boden und Lenksäule verdeckt die Straße hinter dem Lenkrad.
   Ein separater Cockpit-Tiefenpass verhindert, dass die Kameraneigung den niedrigen
   Flügel im Asphalt verschwinden lässt; innerhalb des Cockpits bleibt die Tiefenprüfung
   aktiv (Reifen/Nase verdecken ihn korrekt). Nur Reifen und Lenkrad lenken, keine
   lenkabhängige Chassis-/Flügelneigung. Die starren Flügel sind in je drei Material-
-  Meshes gebündelt; die Fahrphysik bleibt unverändert.
+  Meshes gebündelt; Grip und Antriebsphysik bleiben unverändert.
   Leicht selbstleuchtende Karosserien heben Gegner von der Neon-Umgebung ab;
   alle Erkennungslichter bleiben konstant (kein Blinken). Statische Bauteile sind pro Material gebündelt. Slicks drehen
   nicht sichtbar, sondern zeigen weiche Lichtreflexe; die Lenkbewegung bleibt erhalten.
@@ -293,12 +304,22 @@ einen Standard-Controller; ein echter Hardware-Controller war im Testsystem nich
 ## Fahrhilfe, Aufgaben und Streckenregie
 Die Ideallinie ist standardmäßig an, im Rennmenü unter „Fahrhilfen & lokale Bestwerte“
 abschaltbar. Sie zeichnet 420 m voraus eine feste, recycelte Ribbon-Geometrie mit
-Außen-/Innen-/Ausgangsansatz innerhalb ±3,4 m. Tempoempfehlungen berücksichtigen
-bis zu 300 m Vorschau und eine Bremsreserve (22 statt 38,6 m/s² Vollbremse).
+einer angenäherten Minimum-Krümmungs-Linie innerhalb ±6 m. Sie nutzt außen–innen
+(Scheitelpunkt)–außen statt nur schwach um die Mittellinie zu pendeln. Verbundene
+Kurven werden gemeinsam geglättet, damit S-Kurven fließend ineinander übergehen.
+Pro festem Weltfenster wird eine seitlich begrenzte Biegelinien-Optimierung mit
+20-m-Stützstellen gelöst; gepolsterte 640-m-Fenster, kubische B-Splines und
+quintische Überblendung vermeiden Sprünge in Position, Richtung und Krümmung.
+Maximal 24 Fenster bleiben im Cache. Das ist eine geometrisch optimierte
+Arcade-Fahrlinie, keine garantiert global rundenzeitoptimale Rennsimulation.
+Tempoempfehlungen berücksichtigen die tatsächliche Krümmung dieser Fahrlinie,
+bis zu 300 m Vorschau und eine Bremsreserve (22 statt 48 m/s² Vollbremse).
 Lenkung und Tempoempfehlung teilen sich ein Reifenmodell: maximal 18 m/s²
 Querbeschleunigung, die Empfehlung nutzt davon 90 % als Korrekturreserve.
-Die Kurvengeschwindigkeit folgt aus der tatsächlichen Straßenkrümmung
-(`v = √(0,9 · 18 / |Krümmung|)`). Bei hohem Tempo ist die mögliche Gierrate
+Die Grip-Grenze folgt aus der tatsächlichen Fahrlinienkrümmung
+(`v = √(0,9 · 18 / |Krümmung|)`); zusätzlich begrenzt der verfügbare
+geschwindigkeitsabhängige Lenkeinschlag das Zieltempo, ebenfalls mit Reserve.
+Die Empfehlung gilt für das Folgen dieser Linie, nicht für beliebige engere Radien. Bei hohem Tempo ist die mögliche Gierrate
 auf `18 / v` begrenzt – auch mit Boost und „Tempo halten“. Zu schnelles Einlenken
 führt dadurch zu Untersteuern und einer weiteren Linie Richtung Außenbande;
 Bremsen ermöglicht wieder einen engeren Radius. Kein künstlicher Seitenschub

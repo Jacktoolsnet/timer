@@ -3,9 +3,26 @@ import assert from 'node:assert/strict';
 import {createRace,stepRace,emptyControls,steeringGain,MAX_SPEED,FIXED_STEP,roadAt,roadHeading,PLAYER_LIMIT} from '../src/lib/race-engine.ts';
 import {LATERAL_GRIP} from '../src/lib/race-handling.ts';
 import {recommendedSpeed} from '../src/lib/driving-guide.ts';
+import {BRAKE_DECELERATION} from '../src/lib/race-engine.ts';
 function drive(seconds:number,input={...emptyControls(),gas:true}){const race=createRace();for(let i=0;i<seconds/FIXED_STEP;i++)stepRace(race,input,FIXED_STEP);return race;}
 test('starts stationary and accelerates within speed limit',()=>{const r=drive(3);assert.ok(r.speed>30);assert.ok(r.distance>40);assert.ok(r.speed<=MAX_SPEED);});
 test('braking stops the car and it never reverses',()=>{const r=drive(3);for(let i=0;i<300;i++)stepRace(r,{...emptyControls(),brake:true},FIXED_STEP);assert.equal(r.speed,0);});
+test('stronger full brake stops from 350 km/h in roughly two seconds without reversing or requiring a collision',()=>{
+ assert.ok(BRAKE_DECELERATION/38.6>1.2&&BRAKE_DECELERATION/38.6<1.3);
+ const race=createRace();race.traffic=[];race.boostLast=Infinity;race.speed=MAX_SPEED;
+ for(let i=0;i<126;i++)stepRace(race,{...emptyControls(),brake:true},FIXED_STEP);
+ assert.equal(race.speed,0);assert.equal(race.rail,0);assert.ok(race.distance>85&&race.distance<105);
+ stepRace(race,{...emptyControls(),brake:true},FIXED_STEP);assert.equal(race.speed,0);
+});
+test('analog braking scales the stronger deceleration and still overrides throttle and cancels boost',()=>{
+ for(const pressure of [.25,.5,1]){
+  const race=createRace();race.traffic=[];race.speed=80;
+  race.boostPhase='holding';race.boostTime=1;race.boostTarget=104;race.boostBase=80;
+  stepRace(race,{...emptyControls(),throttle:1,braking:pressure},FIXED_STEP);
+  assert.ok(Math.abs(race.speed-(80-BRAKE_DECELERATION*pressure*FIXED_STEP))<1e-10);
+  assert.equal(race.boostPhase,'idle');
+ }
+});
 test('steering moves in the expected direction and stays bounded',()=>{const left=drive(1,{...emptyControls(),gas:true,left:true}),right=drive(1,{...emptyControls(),gas:true,right:true});assert.ok(left.offset<0);assert.ok(right.offset>0);assert.ok(Math.abs(drive(30,{...emptyControls(),gas:true,left:true}).offset)<=13);});
 test('traffic and road simulation are repeatable and finite',()=>{assert.deepEqual(drive(80),drive(80));const r=drive(80);assert.equal(r.traffic.length,9);assert.ok(r.traffic.every(c=>Number.isFinite(c.distance)&&Math.abs(c.offset)<=6));for(const s of [0,100,1000,1e8])assert.ok(Number.isFinite(roadAt(s).x));});
 test('swept collision reduces speed and reports contact',()=>{const r=createRace();r.speed=70;r.traffic[0].distance=3;r.traffic[0].offset=0;r.traffic[0].target=0;stepRace(r,{...emptyControls(),gas:true},FIXED_STEP);assert.ok(r.speed<40);assert.equal(r.feedback,'hit');});

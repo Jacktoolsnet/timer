@@ -3,7 +3,8 @@ import {stepTrafficTactics,laneChangeSpeed,type TrafficTactics} from './traffic-
 import {createDraft,stepDraft,cancelDraft,type Draft} from './race-draft.ts';
 import {trafficPressure} from './race-director.ts';
 import {roadAt,roadHeading,cornerSpeed} from './race-course.ts';
-import {gripLimitedYaw} from './race-handling.ts';
+import {gripLimitedYaw,steeringGain,STEERING_CURVATURE} from './race-handling.ts';
+export {steeringGain} from './race-handling.ts';
 export {roadAt,roadHeading,roadBend} from './race-course.ts';
 import {createTrafficDriver,stepTrafficDriver,type TrafficDriver} from './traffic-driver.ts';
 import {boostState,activateBoost,advanceBoost,cancelBoost,type BoostState} from './boost-motion.ts';
@@ -11,20 +12,16 @@ export {BOOST_MULTIPLIER,BOOST_HOLD} from './boost-motion.ts';
 import {boostPadsBetween,crossesBoost} from './boost-layout.ts';
 /** Pure arcade simulation. Metres, seconds and radians. No rendering or audio dependencies. */
 export const ROAD_HALF_WIDTH=10;
-export const PLAYER_LIMIT=ROAD_HALF_WIDTH-1.25;
+export const CAR_WIDTH=2.75; // Includes the slightly wider front-wing tips.
+export const PLAYER_LIMIT=ROAD_HALF_WIDTH-CAR_WIDTH/2;
 export const CAR_GAP=5.2;
-export const CAR_WIDTH=2.45;
 export const MAX_SPEED=350/3.6; // Simulation uses m/s; HUD shows km/h.
 export const COAST_DECELERATION=4; // m/s²: gentle lift-off, much weaker than the brake.
+export const BRAKE_DECELERATION=48; // m/s²: about 24% stronger than the original 38.6.
 export const FIXED_STEP=1/60;
 export type Controls={gas:boolean;brake:boolean;left:boolean;right:boolean;steer?:number;throttle?:number;braking?:number;holdSpeed?:boolean};
 export type Traffic={motionSpeed?:number;brake?:TrafficBrake;id:number;distance:number;offset:number;target:number;speed:number;passed:boolean;contact:boolean;playerHit?:boolean;driver?:TrafficDriver;tactics?:TrafficTactics;boost?:BoostState&{speed:number;last:number}};
 export type Race={draft:Draft;distance:number;speed:number;offset:number;heading:number;steering:number;acceleration:number;impact:number;rail:-1|0|1;elapsed:number;overtakes:number;cooldown:number;feedback:'hit'|'rail'|'';traffic:Traffic[];seed:number;courseSeed:number;boostPhase:BoostState['boostPhase'];boostTime:number;boostBase:number;boostTarget:number;boostLast:number;boostCount:number};
-/** Up to 5× tighter low-speed turning, smoothly returning to the old tuning at 180 km/h. */
-export function steeringGain(speed:number){
- const lowSpeed=1-Math.max(0,Math.min(1,speed/(180/3.6)));
- return 1+4*lowSpeed*lowSpeed;
-}
 export const emptyControls=():Controls=>({gas:false,brake:false,left:false,right:false});
 function random(r:Race){r.seed=(Math.imul(1664525,r.seed)+1013904223)>>>0;return r.seed/4294967296;}
 export function createRace(seed=8417):Race{
@@ -84,7 +81,7 @@ export function stepRace(r:Race,input:Controls,dt:number){
  // Optional pedal-free cruise never overrides braking, impacts or the boost profile.
  if(braking>0){
   cancelBoost(r);
-  r.speed=Math.max(0,r.speed-(38.6*braking+(oldRail?12:0))*dt);
+  r.speed=Math.max(0,r.speed-(BRAKE_DECELERATION*braking+(oldRail?12:0))*dt);
  }else if(r.boostPhase!=='idle'){
   r.speed=advanceBoost(r,r.speed,dt);
  }else{
@@ -94,7 +91,7 @@ export function stepRace(r:Race,input:Controls,dt:number){
   r.speed=Math.max(0,Math.min(cap,r.speed+(acceleration-(oldRail?12:0))*dt));
  }
  stepDraft(r,dt,throttle,braking);
- const yaw=gripLimitedYaw(r.steering*r.speed*.0045*steeringGain(r.speed),r.speed);
+ const yaw=gripLimitedYaw(r.steering*r.speed*STEERING_CURVATURE*steeringGain(r.speed),r.speed);
  r.heading=Math.max(-.65,Math.min(.65,r.heading+yaw*dt));
  r.distance+=r.speed*Math.cos(r.heading)*dt;
  r.offset+=r.speed*Math.sin(r.heading)*dt-(roadAt(r.distance,r.courseSeed).x-roadAt(oldDistance,r.courseSeed).x);

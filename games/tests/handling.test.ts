@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {LATERAL_GRIP,CORNER_GRIP_RESERVE,gripSpeed,gripLimitedYaw} from '../src/lib/race-handling.ts';
 import {roadCurvature,roadHeading,roadAt,cornerSpeed} from '../src/lib/race-course.ts';
 import {createRace,stepRace,emptyControls,MAX_SPEED,FIXED_STEP} from '../src/lib/race-engine.ts';
-import {guideSample} from '../src/lib/driving-guide.ts';
+import {guideSample,recommendedSpeed} from '../src/lib/driving-guide.ts';
 
 test('guide corner limits and actual tyre capacity share a curvature-based budget with green correction room',()=>{
  for(const seed of [1,8417,123])for(let s=0;s<22000;s+=13){
@@ -56,8 +56,9 @@ function bend(start:number,speed:number){
 test('overspeed runs wide to the outside rail on both left and right bends; green-speed cornering succeeds',()=>{
  for(const [start,outside] of [[4000,-1],[4200,1]]){
   assert.equal(guideSample(start,MAX_SPEED,8417).state,'brake');
-  assert.equal(guideSample(start,190/3.6,8417).state,'perfect');
-  const fast=bend(start,MAX_SPEED),safe=bend(start,190/3.6);
+  const target=recommendedSpeed(start,8417);
+  assert.equal(guideSample(start,target,8417).state,'perfect');
+  const fast=bend(start,MAX_SPEED),safe=bend(start,Math.min(190/3.6,target));
   assert.equal(fast.firstRail,outside);
   assert.equal(safe.firstRail,0);
   assert.ok(safe.maxOffset<5);

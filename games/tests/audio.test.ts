@@ -1,7 +1,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {MAX_SPEED} from '../src/lib/race-engine.ts';
-import {RaceAudio,electricMotor,MOTOR_PARTIALS,CHECKPOINT_CHIME,BOOST_WHOOSH} from '../src/lib/race-audio.ts';
+import {RaceAudio,electricMotor,reverseThrust,MOTOR_PARTIALS,CHECKPOINT_CHIME,BOOST_WHOOSH} from '../src/lib/race-audio.ts';
 import {musicStep,MUSIC_BPM,SIXTEENTH} from '../src/lib/arcade-music.ts';
 
 test('synthetic propulsion stays warm and low across the full 350 km/h range',()=>{
@@ -48,6 +48,24 @@ test('boost whoosh is a short, soft broadband sweep rather than a sustained whis
  assert.ok(BOOST_WHOOSH.attack>.02);
  assert.ok(BOOST_WHOOSH.peak<.6);
  assert.ok(BOOST_WHOOSH.low<BOOST_WHOOSH.high&&BOOST_WHOOSH.high<=2800);
+});
+
+test('counter-thrust braking is warm, speed-dependent, proportional to pedal pressure and silent at rest',()=>{
+ let pitch=0,cutoff=0;
+ for(const speed of [1,10,30,MAX_SPEED,MAX_SPEED*1.3]){
+  const full=reverseThrust(speed,1),half=reverseThrust(speed,.5),off=reverseThrust(speed,0);
+  assert.ok(full.air>0&&full.air<.4&&full.body>0&&full.body<.1);
+  assert.equal(half.air,full.air/2);assert.equal(half.body,full.body/2);
+  assert.equal(off.air,0);assert.equal(off.body,0);
+  assert.ok(full.pitch>pitch&&full.pitch<150);pitch=full.pitch;
+  assert.ok(full.cutoff>cutoff&&full.cutoff<1300);cutoff=full.cutoff;
+ }
+ for(const speed of [0,-1,NaN,Infinity]){
+  const quiet=reverseThrust(speed,1);assert.equal(quiet.air,0);assert.equal(quiet.body,0);
+  assert.ok(Object.values(quiet).every(Number.isFinite));
+ }
+ assert.equal(reverseThrust(60,NaN).air,0);
+ assert.deepEqual(reverseThrust(60,2),reverseThrust(60,1));
 });
 
 test('audio channel defaults are configurable without creating an AudioContext on page load',()=>{

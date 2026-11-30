@@ -2,6 +2,7 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import * as THREE from 'three';
 import {recommendedSpeed,guideSample,idealOffset,paceRatio} from '../src/lib/driving-guide.ts';
+import {RACING_LINE_LIMIT} from '../src/lib/racing-path.ts';
 import {createRacingLine} from '../src/lib/racing-line.ts';
 import {biomeAt,BIOMES,roadAt,cornerSpeed} from '../src/lib/race-course.ts';
 import {createRace,emptyControls,stepRace,FIXED_STEP,MAX_SPEED,roadHeading} from '../src/lib/race-engine.ts';
@@ -18,7 +19,7 @@ test('the guide starts braking before the tight bend and leaves margin below the
  assert.equal(guideSample(sharp,MAX_SPEED,8417).state,'brake');assert.equal(guideSample(sharp,0,8417).state,'accelerate');
  const target=recommendedSpeed(sharp,8417);assert.equal(guideSample(sharp,target,8417).state,'perfect');
  assert.equal(paceRatio(455/3.6,MAX_SPEED),1); // A straight-road boost never demands pointless braking.
- for(let s=0;s<12000;s+=13)assert.ok(Math.abs(idealOffset(s,8417))<=3.4);
+ for(let s=0;s<12000;s+=13)assert.ok(Math.abs(idealOffset(s,8417))<=RACING_LINE_LIMIT);
 });
 test('the racing line is opt-in, world-aligned, bounded and changes speed colours without moving the car',()=>{
  const scene=new THREE.Scene(),line=createRacingLine(scene),race=createRace();const unchanged=structuredClone(race);

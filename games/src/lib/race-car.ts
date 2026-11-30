@@ -117,6 +117,7 @@ export function createCarWorkshop(){
   */
  function frontWing(accent:THREE.Material,body:THREE.Material){
   const wing=new THREE.Group();wing.name='formula-front-wing';
+  const surfaces=new THREE.Group();surfaces.scale.x=1.14;wing.add(surfaces);
   const mainplane=cached('front-wing-mainplane',()=>{
    const shape=new THREE.Shape();
    shape.moveTo(-1.17,-.28);shape.lineTo(-1.17,.15);
@@ -127,34 +128,75 @@ export function createCarWorkshop(){
    const geometry=new THREE.ExtrudeGeometry(shape,{depth:.045,bevelEnabled:true,bevelSize:.012,bevelThickness:.008,bevelSegments:1,steps:1,curveSegments:8});
    geometry.rotateX(Math.PI/2);return geometry;
   });
-  const base=new THREE.Mesh(mainplane,carbon);base.position.y=.055;wing.add(base);
+  const base=new THREE.Mesh(mainplane,carbon);base.position.y=.055;surfaces.add(base);
   // Closely stacked low flaps, not a tall rear-wing arrangement.
   for(const side of [-1,1]){
    for(let layer=0;layer<2;layer++){
-    const flap=wedge(wing,.9,.99,.035,.16,[side*.69,.085+layer*.045,-.07-layer*.14],layer?body:carbon);
+    const flap=wedge(surfaces,.9,.99,.035,.16,[side*.69,.085+layer*.045,-.07-layer*.14],layer?body:carbon);
     flap.rotation.z=side*.035;flap.rotation.x=-.11;
-    tube(wing,[[side*.23,.11+layer*.045,-.13-layer*.14],[side*.72,.12+layer*.045,-.14-layer*.14],[side*1.16,.13+layer*.045,-.19-layer*.14]],.012,accent);
+    tube(surfaces,[[side*.23,.11+layer*.045,-.13-layer*.14],[side*.72,.12+layer*.045,-.14-layer*.14],[side*1.16,.13+layer*.045,-.19-layer*.14]],.012,accent);
    }
    // Short endplates stay below the wheel axles; mounts hang from the nose.
-   wedge(wing,.045,.045,.2,.58,[side*1.17,.12,-.015],body);
-   tube(wing,[[side*1.17,.04,.28],[side*1.17,.22,.24],[side*1.17,.22,-.28]],.016,accent);
-   box(wing,[.2,.025,.3],[side*1.08,.075,.02],carbon);
+   wedge(surfaces,.045,.045,.2,.58,[side*1.17,.12,-.015],body);
+   tube(surfaces,[[side*1.17,.04,.28],[side*1.17,.22,.24],[side*1.17,.22,-.28]],.016,accent);
+   box(surfaces,[.2,.025,.3],[side*1.08,.075,.02],carbon);
+   // Keep the supports under the nose when widening only the aerodynamic surfaces.
    box(wing,[.045,.38,.12],[side*.145,.24,-.22],carbon);
   }
-  tube(wing,[[-1.15,.072,.16],[-.82,.072,.25],[-.55,.072,.23],[-.2,.072,.14],[0,.072,.12],[.2,.072,.14],[.55,.072,.23],[.82,.072,.25],[1.15,.072,.16]],.014,accent);
+  tube(surfaces,[[-1.15,.072,.16],[-.82,.072,.25],[-.55,.072,.23],[-.2,.072,.14],[0,.072,.12],[.2,.072,.14],[.55,.072,.23],[.82,.072,.25],[1.15,.072,.16]],.014,accent);
   batchStaticModel(wing);
   return wing;
+ }
+ function aeroNose(parent:THREE.Group){
+  // z, half width, top, underside: a rounded tip drops down to the low wing.
+  const sections=[[-4.08,.1,-.92,-1.065],[-3.86,.145,-.8,-1.015],[-3.35,.205,-.61,-.88],[-2.75,.285,-.48,-.74],[-2.025,.39,-.43,-.68]];
+  const geometry=cached('aero-nose',()=>{
+   const vertices:number[]=[],indices:number[]=[],sides=20;
+   for(const [z,width,top,bottom] of sections)for(let j=0;j<sides;j++){
+    const angle=j/sides*Math.PI*2;
+    vertices.push(Math.cos(angle)*width,(top+bottom)/2+Math.sin(angle)*(top-bottom)/2,z);
+   }
+   for(let row=0;row<sections.length-1;row++)for(let j=0;j<sides;j++){
+    const a=row*sides+j,b=row*sides+(j+1)%sides,c=a+sides,d=b+sides;
+    indices.push(a,b,c,b,d,c);
+   }
+   for(let j=1;j<sides-1;j++){indices.push(0,j+1,j);const end=(sections.length-1)*sides;indices.push(end,end+j,end+j+1);}
+   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(vertices,3));g.setIndex(indices);g.computeVertexNormals();return g;
+  });
+  const mesh=new THREE.Mesh(geometry,paint);mesh.name='formula-aero-nose';parent.add(mesh);
+  for(const side of [-1,1])tube(parent,sections.map(([z,width,top,bottom])=>[side*width*.8,(top+bottom)/2+(top-bottom)*.31,z]),.012,magenta);
+ }
+ function safetyCell(){
+  const cell=new THREE.Group();cell.name='formula-safety-cell';
+  const interior=carbon.clone();interior.side=THREE.DoubleSide;interior.name='cockpit-carbon-interior';
+  const geometry=cached('cockpit-monocoque',()=>{
+   // Open at the top, closed underneath, at the footwell and behind the driver.
+   const rings=[[-2.05,.12,-.54,-1.15],[-1.95,.31,-.55,-1.17],[-1.55,.52,-.61,-1.2],[-1.05,.72,-.83,-1.25],[-.35,1.14,-1.08,-1.35]];
+   const vertices:number[]=[],indices:number[]=[];
+   for(const [z,width,top,bottom] of rings)vertices.push(-width,top,z,-width*.62,bottom,z,width*.62,bottom,z,width,top,z);
+   for(let row=0;row<rings.length-1;row++)for(let j=0;j<3;j++){
+    const a=row*4+j,b=a+1,c=a+4,d=b+4;indices.push(a,c,b,b,c,d);
+   }
+   indices.push(0,1,2,0,2,3);const last=(rings.length-1)*4;indices.push(last,last+2,last+1,last,last+3,last+2);
+   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(vertices,3));g.setIndex(indices);g.setAttribute('uv',new THREE.Float32BufferAttribute(new Float32Array(vertices.length/3*2),2));g.computeVertexNormals();return g;
+  });
+  cell.add(new THREE.Mesh(geometry,interior));
+  wedge(cell,.48,.72,.15,.3,[0,-.69,-1.65],interior);
+  rod(cell,[0,-.58,-1.07],[0,-.76,-1.76],.035,alloy);
+  for(const side of [-1,1]){
+   tube(cell,[[side*.23,-.6,-1.91],[side*.45,-.68,-1.52],[side*.66,-.9,-.98]],.027,interior);
+   box(cell,[.08,.1,.04],[side*.3,-.75,-1.48],alloy);
+  }
+  batchStaticModel(cell);return cell;
  }
  function cockpit(){
   const group=new THREE.Group();group.name='formula-cockpit';
   const mirrors:THREE.Mesh[]=[];
   const wheels=[tire(group,-1,-.75,-1.95,.55,.44,magenta),tire(group,1,-.75,-1.95,.55,.44,magenta)];
-  // Long silver nose, dark suspension arms and a broad sculpted cockpit surround.
-  wedge(group,.26,.78,.22,1.975,[0,-.55,-3.0125],paint);
+  // Tapered, descending nose and a closed monocoque behind the steering wheel.
+  aeroNose(group);group.add(safetyCell());
   wedge(group,.6,.98,.09,1.2,[0,-.87,-1.35],carbon);
-  tube(group,[[-.13,-.425,-4],[-.23,-.425,-3.0125],[-.38,-.425,-2.025]],.012,magenta);
-  tube(group,[[.13,-.425,-4],[.23,-.425,-3.0125],[.38,-.425,-2.025]],.012,magenta);
-  rod(group,[0,-.42,-2.9],[0,-.16,-2.94],.009,carbon);
+  rod(group,[0,-.49,-2.9],[0,-.23,-2.94],.009,carbon);
   // Rigid chassis part, just above the slicks' ground plane (-1.3), below the nose.
   const wing=frontWing(magenta,paint);wing.position.set(0,-1.12,-4.15);wing.rotation.y=Math.PI;group.add(wing);
   for(const side of [-1,1]){

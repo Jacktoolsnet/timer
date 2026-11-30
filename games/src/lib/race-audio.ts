@@ -11,6 +11,13 @@ export function electricMotor(speed:number,gas:boolean,brake:boolean){
   volume:pace<.003?0:(.065+pace*.025)*(gas?1:brake?.12:.22),
   regen:brake&&pace>.05?pace*.012:0};
 }
+/** Soft counter-thrust air and low synthetic body; never tyre squeal. */
+export function reverseThrust(speed:number,pressure:number){
+ const finite=(n:number)=>Number.isFinite(n)?n:0;
+ const pace=Math.max(0,Math.min(1.3,finite(speed)/MAX_SPEED));
+ const level=Math.max(0,Math.min(1,finite(pressure)))*Math.max(0,Math.min(1,(finite(speed)-.25)/4));
+ return {air:level*(.09+pace*.21),body:level*(.025+pace*.045),pitch:48+pace*72,cutoff:280+pace*760};
+}
 /** C-major reward flourish, compatible with the A-minor synthwave soundtrack. */
 export const CHECKPOINT_CHIME=[
  {midi:72,at:0,duration:.28,level:.24},
@@ -32,6 +39,9 @@ export class RaceAudio{
  private wind:GainNode|null=null;
  private regen:GainNode|null=null;
  private regenTone:OscillatorNode|null=null;
+ private brakeAir:GainNode|null=null;
+ private brakeFilter:BiquadFilterNode|null=null;
+ private brakeBand:BiquadFilterNode|null=null;
  private engineFilter:BiquadFilterNode|null=null;
  private music:ArcadeMusic|null=null;
  private musicEnabled=false;
@@ -71,6 +81,7 @@ export class RaceAudio{
   }
  }
  private async sync(){
+  if(!this.enabled)this.clearBrake();
   if(this.ctx&&this.effects){this.effects.gain.cancelScheduledValues(this.ctx.currentTime);this.effects.gain.setValueAtTime(this.enabled?1:0,this.ctx.currentTime);}
   if(this.ctx&&this.tunnelWet&&!this.enabled){this.tunnelWet.gain.cancelScheduledValues(this.ctx.currentTime);this.tunnelWet.gain.setValueAtTime(0,this.ctx.currentTime);}
   this.music?.setEnabled(this.musicEnabled);
@@ -82,10 +93,15 @@ export class RaceAudio{
  }
  private silence(){
   this.stopWarning();
+  this.clearBrake();
   this.music?.setPlaying(false);
   if(!this.ctx||!this.master)return;
   this.master.gain.cancelScheduledValues(this.ctx.currentTime);this.master.gain.setValueAtTime(0,this.ctx.currentTime);
   if(this.ctx.state==='running')void this.ctx.suspend().catch(()=>{});
+ }
+ private clearBrake(){
+  if(!this.ctx)return;
+  for(const gain of [this.regen,this.brakeAir])if(gain){gain.gain.cancelScheduledValues(this.ctx.currentTime);gain.gain.setValueAtTime(0,this.ctx.currentTime);}
  }
  private init(){
   if(this.ctx||this.disposed)return;
@@ -104,8 +120,16 @@ export class RaceAudio{
   this.noise=buffer;
   const ocean=ctx.createBufferSource(),oceanFilter=ctx.createBiquadFilter();ocean.buffer=buffer;ocean.loop=true;oceanFilter.type='lowpass';oceanFilter.frequency.value=300;this.sea=ctx.createGain();this.sea.gain.value=0;ocean.connect(oceanFilter);oceanFilter.connect(this.sea);this.sea.connect(this.effects);ocean.start();this.sources.push(ocean);
   this.music=new ArcadeMusic(ctx,master,buffer);this.music.setEnabled(this.musicEnabled);
-  this.regen=ctx.createGain();this.regen.gain.value=0;this.regen.connect(this.engineFilter);
+  this.regen=ctx.createGain();this.regen.gain.value=0;this.regen.connect(this.effects);
   const regenOsc=this.regenTone=ctx.createOscillator();regenOsc.type='sine';regenOsc.frequency.value=80;regenOsc.connect(this.regen);regenOsc.start();this.sources.push(regenOsc);
+  // One reusable filtered-noise bed. Continuous braking never creates repeated
+  // whoosh voices; speed/pedal changes smoothly lower its pitch and intensity.
+  const brakeNoise=ctx.createBufferSource();brakeNoise.buffer=buffer;brakeNoise.loop=true;
+  this.brakeBand=ctx.createBiquadFilter();this.brakeBand.type='bandpass';this.brakeBand.Q.value=.45;this.brakeBand.frequency.value=300;
+  this.brakeFilter=ctx.createBiquadFilter();this.brakeFilter.type='lowpass';this.brakeFilter.frequency.value=500;this.brakeFilter.Q.value=.35;
+  this.brakeAir=ctx.createGain();this.brakeAir.gain.value=0;
+  brakeNoise.connect(this.brakeBand);this.brakeBand.connect(this.brakeFilter);this.brakeFilter.connect(this.brakeAir);this.brakeAir.connect(this.effects);
+  brakeNoise.start();this.sources.push(brakeNoise);
   for(const kind of ['wind','skid'] as const){
    const source=ctx.createBufferSource();source.buffer=buffer;source.loop=true;
    const filter=ctx.createBiquadFilter();filter.type=kind==='wind'?'lowpass':'bandpass';filter.frequency.value=kind==='wind'?650:1700;filter.Q.value=kind==='wind'?.7:2;
@@ -122,14 +146,19 @@ export class RaceAudio{
   const coast=biomeBlend(race.distance,race.courseSeed).reduce((sum,p)=>sum+(p.biome==='coast'?p.weight:0),0);
   this.sea?.gain.setTargetAtTime(coast*.035*(.75+.25*Math.sin(race.elapsed*.65)),ctx.currentTime,.7);
   this.tunnelWet?.gain.setTargetAtTime(insideTunnel(race.distance,race.courseSeed)?.17:0,ctx.currentTime,.3);
-  const now=ctx.currentTime,motor=electricMotor(race.speed,input.gas,input.brake);
+  const requestedBrake=input.braking??Number(input.brake);
+  const pressure=Number.isFinite(requestedBrake)?Math.max(0,Math.min(1,requestedBrake)):0;
+  const now=ctx.currentTime,motor=electricMotor(race.speed,input.gas&&pressure===0,pressure>0),brake=reverseThrust(race.speed,pressure);
   this.engine.forEach((osc,i)=>osc.frequency.setTargetAtTime(motor.pitch*MOTOR_PARTIALS[i].ratio,now,.25));
   this.engineGain!.gain.setTargetAtTime(motor.volume,now,.18);
   this.engineFilter!.frequency.setTargetAtTime(motor.cutoff,now,.25);
-  this.regenTone!.frequency.setTargetAtTime(motor.pitch*.75,now,.25);
-  this.regen!.gain.setTargetAtTime(motor.regen,now,.1);
+  this.regenTone!.frequency.setTargetAtTime(brake.pitch,now,.08);
+  this.regen!.gain.setTargetAtTime(brake.body,now,.06);
+  this.brakeBand!.frequency.setTargetAtTime(brake.cutoff*.55,now,.06);
+  this.brakeFilter!.frequency.setTargetAtTime(brake.cutoff,now,.06);
+  this.brakeAir!.gain.setTargetAtTime(brake.air,now,pressure>0?.045:.09);
   this.wind!.gain.setTargetAtTime((race.speed/MAX_SPEED)**2*.2,now,.12);
-  this.skid!.gain.setTargetAtTime(race.rail?Math.min(1,race.speed/12)*.22:(Math.abs(race.steering)*Math.min(1,Math.max(0,race.speed-35)/(MAX_SPEED-35))*.08+(input.brake&&race.speed>12?.06:0)),now,.04);
+  this.skid!.gain.setTargetAtTime(race.rail?Math.min(1,race.speed/12)*.22:pressure>0?0:Math.abs(race.steering)*Math.min(1,Math.max(0,race.speed-35)/(MAX_SPEED-35))*.08,now,.04);
   if(race.impact>this.lastImpact+.12&&now-this.lastHit>.2){this.lastHit=now;this.hit(race.impact);}
   this.lastImpact=race.impact;
  }
