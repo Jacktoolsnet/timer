@@ -1,3 +1,4 @@
+import {blindSpots} from '../lib/blind-spot';
 import {speedLabel} from '../lib/player-drive';
 import {createRaceEntry} from '../lib/race-entry';
 import {createLeaderboardMenu} from './racer-leaderboard-menu';
@@ -284,6 +285,7 @@ function init(){
   cockpit.rotation.z=motion?Math.sin(race.elapsed*49)*race.impact*.016:0;
   driver.update(race.speed,race.distance,race.steering,motion,race.gForces,race.reversing);
   race.traffic.forEach((car,i)=>{const p=renderRoadAt(car.distance),p2=renderRoadAt(car.distance+2),m=traffic[i];workshop.updateTrafficBrake(m,car.brake,race.elapsed,reducedMotion);const z=car.distance-race.distance;m.visible=z> -300&&z<1100;m.position.set(p.x-car.offset,p.y,z);const lateral=Math.max(-laneChangeSpeed(car),Math.min(laneChangeSpeed(car),(car.target-car.offset)*2));m.rotation.set(-Math.atan2(p2.y-p.y,2),Math.atan2(p2.x-p.x,2)-Math.atan2(lateral,Math.max(20,car.speed)),0);});
+  driver.updateBlindSpots(blindSpots(race,race.traffic,(distance,offset)=>{const p=roadAt(distance,race.courseSeed);return {x:p.x+offset,y:p.y,z:distance};}),race.elapsed,reducedMotion);
   camera.updateMatrixWorld(true);mirrors.update(race,forceMirrors);composer.render();
   region.textContent=t.regionNames[biomeAt(race.distance,race.courseSeed)];
   speed.textContent=speedLabel(race.speed,race.reversing);distance.textContent=(race.distance/1000).toFixed(2)+' km';overtakes.textContent=String(race.overtakes);

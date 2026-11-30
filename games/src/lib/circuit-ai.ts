@@ -1,5 +1,6 @@
+import {circuitRacePace,steerCircuitRaceLine} from './circuit-race-pace.ts';
 import {circuitIdealOffset} from './circuit-racing-path.ts';
-import {circuitFrame,circuitTargetSpeed,angleDifference,CIRCUIT_LENGTH} from './circuit-course.ts';
+import {circuitFrame,angleDifference,CIRCUIT_LENGTH} from './circuit-course.ts';
 import {CAR_GAP,CAR_WIDTH,PLAYER_LIMIT} from './race-engine.ts';
 import {circuitForward as forward,steerCircuitCar as steerTo,type CircuitDrive} from './circuit-motion.ts';
 import {planCircuitRecovery,type CircuitRecovery,type RecoveryPath} from './circuit-recovery.ts';
@@ -36,8 +37,10 @@ export function planCircuitTraffic(run:CircuitRun,dt:number){
    const state:CircuitAiState={...previous,goal:plan.goal,target:plan.goal,commitUntil:0,mode:'recover',stalledFor,recovery};
    inputs.set(car.id,plan.input);reservations.set(car.id,plan.goal);recoveryPaths.set(car.id,plan.points);plans.push({car,state});continue;
   }
-  const pace=circuitTargetSpeed(car.distance)*(.85+(car.id%5)*.025+.015*Math.sin(run.elapsed*.31+car.id)),velocity=speeds.get(car.id)!;
-  const release=smooth((run.elapsed-2.8)/4),preferred=previous.gridOffset*(1-release)+circuitIdealOffset(car.distance+25)*release;
+  const clearLine=run.elapsed>=6.8&&!neighbors.some(n=>Math.abs(n.gap)<60);
+  const ideal=circuitIdealOffset(car.distance+(clearLine?0:25)),onLine=clearLine&&Math.abs(car.offset-ideal)<1.5;
+  const pace=circuitRacePace(car.distance,car.id,onLine),velocity=speeds.get(car.id)!;
+  const release=smooth((run.elapsed-2.8)/4),preferred=previous.gridOffset*(1-release)+ideal*release;
   const committed=run.elapsed<previous.commitUntil&&Math.abs(previous.goal-preferred)>1;
   const blocker=neighbors.filter(n=>n.gap>0&&n.gap<Math.max(45,velocity*6+25)&&
    (n.forward<velocity-3||(n.car.id===0&&n.forward<.5&&run.elapsed>2.8))&&Math.abs(n.lateral)<CAR_WIDTH+1.5).sort((a,b)=>a.gap-b.gap)[0];
@@ -87,13 +90,15 @@ export function planCircuitTraffic(run:CircuitRun,dt:number){
    // wait rather than creep into its bodywork. Early detection permits passing.
    if(n.forward<.5&&n.gap<CAR_GAP+4)limit=0;
   }
+  const followingLine=clearLine&&release===1&&Math.abs(goal-ideal)<.1&&Math.abs(car.offset-ideal)<2;
+  const targetRate=followingLine?6:3;
   const passing=Math.abs(goal-preferred)>1;
-  const state:CircuitAiState={stalledFor,recovery,gridOffset:previous.gridOffset,goal,target:options.length?previous.target+clamp(goal-previous.target,-3*dt,3*dt):goal,
+  const state:CircuitAiState={stalledFor,recovery,gridOffset:previous.gridOffset,goal,target:options.length?previous.target+clamp(goal-previous.target,-targetRate*dt,targetRate*dt):goal,
    commitUntil:passing?(Math.abs(goal-previous.goal)>.4?run.elapsed+2.2:previous.commitUntil):0,
    mode:limit<pace-1?'yield':passing?'pass':release<1?'grid':'follow'};
   reservations.set(car.id,goal);plans.push({car,state});
   const braking=car.speed>limit+.01?(limit===0?1:clamp((car.speed-limit)*5/48,.08,1)):0;
-  inputs.set(car.id,{gas:braking===0&&car.speed<limit-.01,brake:braking>0,left:false,right:false,steer:steerTo(car,state.target),braking,holdSpeed:true});
+  inputs.set(car.id,{gas:braking===0&&car.speed<limit-.01,brake:braking>0,left:false,right:false,steer:followingLine?steerCircuitRaceLine(car,state.target):steerTo(car,state.target),braking,holdSpeed:true});
  }
  for(const {car,state} of plans){car.ai=state;car.target=state.target;}
  return inputs;

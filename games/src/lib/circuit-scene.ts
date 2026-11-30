@@ -1,3 +1,4 @@
+import {blindSpots} from './blind-spot';
 import {createCircuitRoad} from './circuit-road';
 import {createCircuitEnvironment} from './circuit-environment';
 import {circuitRacingPoint,circuitLineTargetSpeed} from './circuit-racing-path';
@@ -64,6 +65,7 @@ export function createCircuitScene(canvas:HTMLCanvasElement,stage:HTMLElement){
   if(lineEnabled&&(Math.abs(lastLine-car.speed)>.3||!Number.isFinite(lastLine))){
    ribbon.pace(car.speed,lineTargets,true);lastLine=car.speed;
   }
+  driver.updateBlindSpots(blindSpots(car,run.cars,circuitPoint,CIRCUIT_LENGTH),run.elapsed,matchMedia('(prefers-reduced-motion: reduce)').matches);
   Object.assign(mirrorRace,{speed:car.speed,heading:car.heading,distance:car.distance,elapsed:run.elapsed});camera.updateMatrixWorld(true);mirrors.update(mirrorRace);composer.render();
   if(ctx){
    ctx.setTransform(2,0,0,2,0,0);ctx.clearRect(0,0,200,200);ctx.lineJoin='round';ctx.beginPath();mapPoints.forEach((q,i)=>{const p=project(q);if(i)ctx.lineTo(p.x,p.y);else ctx.moveTo(p.x,p.y);});ctx.closePath();ctx.strokeStyle='#47ddeb';ctx.lineWidth=5;ctx.stroke();
