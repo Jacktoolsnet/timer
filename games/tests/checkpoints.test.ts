@@ -4,6 +4,7 @@ import {Scene} from 'three';
 import {createCheckpointRun,stepCheckpointRun,resumeCheckpointRun,START_TIME,MAX_BANK,remainingDistance,sectionProgress,sectionLength,checkpointBonus,sectionTimeExtra,COLLISION_PENALTY} from '../src/lib/checkpoint-run.ts';
 import {createCheckpointGates} from '../src/lib/checkpoint-gates.ts';
 import {emptyControls,MAX_SPEED,roadHeading,FIXED_STEP} from '../src/lib/race-engine.ts';
+import {recommendedSpeed} from '../src/lib/driving-guide.ts';
 const gas={...emptyControls(),gas:true,right:true};
 function launch(){const run=createCheckpointRun();for(let i=0;i<180;i++)stepCheckpointRun(run,gas,FIXED_STEP);assert.equal(run.phase,'racing');return run;}
 test('countdown freezes player, opponents and race time despite held driving input',()=>{
@@ -48,9 +49,10 @@ test('gates recycle without changing scene size and remain outside the collision
 
 test('a clean driving line can sustain several checkpoints within the time budget',()=>{
  const run=createCheckpointRun();run.race.traffic=[];
- for(let i=0;i<90/FIXED_STEP&&run.phase!=='finished';i++){
+ for(let i=0;i<105/FIXED_STEP&&run.phase!=='finished';i++){
   const r=run.race,target=roadHeading(r.distance+18)+Math.atan(-r.offset/25);
-  stepCheckpointRun(run,{gas:true,brake:false,left:r.heading>target+.004,right:r.heading<target-.004},FIXED_STEP);
+  const speed=recommendedSpeed(r.distance,r.courseSeed);
+  stepCheckpointRun(run,{gas:r.speed<speed-1,brake:r.speed>speed+1,left:r.heading>target+.004,right:r.heading<target-.004},FIXED_STEP);
  }
  assert.equal(run.phase,'racing');assert.ok(run.completed>=4);assert.ok(run.timeLeft>0&&run.timeLeft<=MAX_BANK);
 });

@@ -19,7 +19,7 @@ test('original SVG diagrams accurately encode each digit of 14:25:36',()=>{
 });
 for(const lang of ['de','en','es','fr'] as const)test(`${lang}: binary article is discoverable, localized and illustrated without screenshots`,async({page,request},info)=>{
  await page.route('**/*',r=>['localhost','127.0.0.1'].includes(new URL(r.request().url()).hostname)?r.continue():r.fulfill({body:''}));
- await page.goto(`/${lang}/`);await page.locator('.blog-home .blog-post-card').click();
+ await page.goto(`/${lang}/blog/`);await page.locator(`.blog-post-card[href="${getBlogPath(lang,'binary')}"]`).click();
  const post=getBlogPost(lang,'binary');await expect(page).toHaveURL(new RegExp(post.path+'$'));await expect(page.locator('h1')).toHaveText(post.title);
  await expect(page.locator('link[rel=canonical]')).toHaveAttribute('href','https://jacktools.net'+post.path);
  for(const other of ['de','en','es','fr'] as const)await expect(page.locator(`link[hreflang="${other}"]`)).toHaveAttribute('href','https://jacktools.net'+getBlogPath(other,'binary'));

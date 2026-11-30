@@ -1,4 +1,4 @@
-import {test,expect} from '@playwright/test';
+import {test,expect} from './fixtures';
 test('low-time beeps repeat without bursts and stop on checkpoint, pause, finish and effects mute',async({page})=>{
  const errors:string[]=[];page.on('pageerror',e=>errors.push(e.message));await page.goto('/en/');await page.mouse.click(1,1);
  const result=await page.evaluate(async()=>{

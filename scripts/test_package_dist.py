@@ -49,10 +49,11 @@ class PackageDistTests(unittest.TestCase):
 
     def test_build_all_packages_the_same_projects_after_successful_builds(self):
         launch = json.loads((module.ROOT / '.vscode/launch.json').read_text())
-        config = next(item for item in launch['configurations'] if item['name'] == 'Build: Alle Seiten')
-        self.assertEqual(config['type'], 'node')
-        self.assertEqual(config['program'], '${workspaceFolder}/scripts/build-all.mjs')
-        self.assertFalse(config['autoAttachChildProcesses'])
+        config = next(item for item in launch['configurations'] if item['name'] == 'Build: Alle Projekte')
+        self.assertEqual(config['type'], 'node-terminal')
+        self.assertIn('--package=node@24.17.0', config['command'])
+        self.assertTrue(config['command'].endswith('-- node scripts/build-all.mjs'))
+        self.assertEqual(config['cwd'], '${workspaceFolder}')
         runner = (module.ROOT / 'scripts/build-all.mjs').read_text()
         for project in module.PROJECTS:
             self.assertIn("'" + project + "'", runner)

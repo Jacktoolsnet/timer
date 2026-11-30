@@ -1,4 +1,4 @@
-import {test,expect} from '@playwright/test';
+import {test,expect} from './fixtures';
 test('legacy bookmarks redirect to the renamed game and catalogue uses the new identity',async({page})=>{
  test.setTimeout(90000);
  for(const old of ['neon-apex','neon-racer']){

@@ -131,7 +131,7 @@ html{scroll-behavior:smooth;scroll-padding-top:30px}.header-tools{display:flex;a
 [data-style=soft] .header-nav-links a { border-radius:22px; }
 .skip-link { z-index:60; }
 html { scroll-padding-top:calc(var(--masthead-height,150px) + 16px); }
-@media(max-width:760px) {
+@media(max-width:1000px) {
   .site-shell > .site-header { grid-template-columns:minmax(0,1fr) auto; gap:12px; padding-block:12px; }
   .site-header > .header-tools { grid-column:2; }
   .site-header > .header-nav { grid-column:1/-1; grid-row:2; width:100%; }

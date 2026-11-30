@@ -1,3 +1,4 @@
+import {gripSpeed} from './race-handling.ts';
 /** Seeded endless itinerary. Each shuffled bag contains all eight regions once. */
 export const REGION_LENGTH=1200,TRANSITION=160;
 export const BIOMES=['neon','city','mountains','tunnel','coast','desert','forest','harbor'] as const;
@@ -69,8 +70,14 @@ export function roadHeading(s:number,seed=8417){return Math.atan((roadAt(s+.5,se
 export function roadBend(s:number,seed=8417){
  return (roadAt(s+1,seed).x-2*roadAt(s,seed).x+roadAt(s-1,seed).x);
 }
-/** Advisory, not automatic braking for the player. AI uses it to respect hairpins. */
+/** Curvature per travelled metre, rather than per forward-axis metre. */
+export function roadCurvature(s:number,seed=8417){
+ return roadBend(s,seed)*Math.cos(roadHeading(s,seed))**3;
+}
+/** Same tyre budget as player steering, with correction reserve and short preview.
+ * Advisory only for the player; AI uses it to respect hairpins.
+ */
 export function cornerSpeed(s:number,seed=8417){
- const bend=Math.max(...[0,25,55].map(a=>Math.abs(roadBend(s+a,seed))));
- return Math.max(95,Math.min(350,350-Math.max(0,bend-.0025)*55000))/3.6;
+ const bend=Math.max(...[0,25,55].map(a=>Math.abs(roadCurvature(s+a,seed))));
+ return Math.min(350/3.6,gripSpeed(bend));
 }

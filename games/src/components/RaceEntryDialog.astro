@@ -1,0 +1,46 @@
+---
+import {entryCopy} from '../lib/entry-copy';
+import type {Language} from '../lib/i18n';
+const {lang}=Astro.props as {lang:Language};const t=entryCopy[lang],legalLang=lang==='de'?'de':'en';
+---
+<dialog id="race-entry-dialog" closedby="none" data-save-unavailable={t.saveUnavailable} class="race-entry-dialog" aria-labelledby="race-entry-title" aria-describedby="race-entry-intro">
+ <form id="race-entry-form">
+  <p class="eyebrow">JACKTOOLS / RACER</p><h2 id="race-entry-title" tabindex="-1" autofocus>{t.title}</h2><p id="race-entry-intro">{t.intro}</p>
+  <section class="entry-safety"><h3>{t.road}</h3><p>{t.safety}</p></section>
+  <div class="entry-checks">
+   <label><input type="checkbox" role="switch" name="age" required/><span>{t.age}</span></label>
+   <label><input type="checkbox" role="switch" name="terms" required/><span>{t.accept}</span></label>
+   <div class="entry-links"><a href={'/'+legalLang+'/terms/'} target="_blank" rel="noopener">{t.terms} ↗</a><a href={'/'+lang+'/usage/'} target="_blank" rel="noopener">{t.usage} ↗</a></div>
+   <label><input type="checkbox" role="switch" name="privacy" required/><span>{t.privacy}</span></label>
+   <div class="entry-links"><a href={'/'+legalLang+'/privacy/'} target="_blank" rel="noopener">{t.privacyLink} ↗</a></div>
+  </div>
+  {t.legalNote&&<p class="entry-note">{t.legalNote}</p>}<p class="entry-note">{t.note}</p>
+  <p id="race-entry-save-status" class="entry-note" role="status" aria-live="polite"></p>
+  <button type="button" id="race-entry-revoke" hidden>{t.revoke}</button>
+  <div class="entry-actions"><a id="race-entry-back" href={'/'+lang+'/jacktools-racer-info/'}>{t.cancel}</a><button type="submit" id="race-entry-confirm" disabled>{t.start}</button></div>
+ </form>
+</dialog>
+<style>
+ .race-entry-dialog{width:min(92vw,580px);max-height:90dvh;overflow:auto;overscroll-behavior:contain;border:1px solid #427c96;border-radius:18px;padding:28px;background:#0c1728;color:#e8f5ff;box-shadow:0 0 70px #0008}
+ .race-entry-dialog::backdrop{background:#030917c9;backdrop-filter:blur(5px)}
+ .eyebrow{color:#6be9ef;font-size:10px;letter-spacing:2px;justify-content:flex-start}
+ h2{font-size:25px;line-height:1.35;margin:14px 0}p{font-size:13px;line-height:1.8;color:#b8cadd}
+ .entry-safety{border-left:3px solid #67e5ee;background:#14283b;padding:14px 16px;margin:20px 0}
+ h3{font-size:15px;line-height:1.5;margin:0;color:#8cf5f3}.entry-safety p{margin-bottom:0}
+ .entry-checks label{display:flex;align-items:flex-start;gap:12px;padding:12px 0;font-size:14px;line-height:1.6;cursor:pointer}
+ input[type=checkbox]{appearance:none;-webkit-appearance:none;position:relative;width:44px;height:26px;flex:0 0 44px;margin:1px 0 0;border:1px solid #6b829a;border-radius:99px;background:#233247;cursor:pointer}
+ input[type=checkbox]::before{content:'';position:absolute;width:18px;height:18px;left:3px;top:3px;border-radius:50%;background:#c7d4e4;box-shadow:0 1px 3px #0005}
+ input[type=checkbox]:checked{border-color:#76eff0;background:#76eff0}
+ input[type=checkbox]:checked::before{transform:translateX(18px);background:#092231}
+ input[type=checkbox]:focus-visible{outline:3px solid #fff;outline-offset:4px}
+ @media(prefers-reduced-motion:no-preference){input[type=checkbox]{transition:background .18s,border-color .18s}input[type=checkbox]::before{transition:transform .18s,background .18s}}
+ @media(forced-colors:active){input[type=checkbox]{background:Canvas;border-color:ButtonText}input[type=checkbox]::before{background:ButtonText}input[type=checkbox]:checked{background:Highlight;border-color:Highlight}input[type=checkbox]:checked::before{background:HighlightText}}
+ .entry-links{display:flex;flex-wrap:wrap;gap:10px 18px;margin:0 0 5px 56px;font-size:12px;color:#8bf4ff;text-decoration:underline;text-underline-offset:3px}
+ .entry-note{font-size:11px;color:#a7b7cb}
+ #race-entry-revoke{width:100%;margin-top:10px;border-color:#dba27f;color:#ffcead;background:#322337}
+ #race-entry-revoke[hidden]{display:none!important}
+ .entry-actions{display:grid;grid-template-columns:1fr 1.5fr;gap:10px;margin-top:20px}
+ button,.entry-actions a{display:flex;align-items:center;justify-content:center;text-align:center;padding:13px 12px;border:1px solid #3b5872;border-radius:10px;background:#192a40;color:#e2efff;font-size:13px;font-weight:650;min-height:46px}
+ button[type=submit]{background:#76eff0;color:#081826;border-color:#76eff0}
+ @media(max-width:500px){.race-entry-dialog{padding:20px}.entry-actions{grid-template-columns:1fr}h2{font-size:22px}}
+</style>

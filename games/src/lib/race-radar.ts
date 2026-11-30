@@ -3,35 +3,51 @@ import {boostPadsBetween} from './boost-layout.ts';
 import {roadAt} from './race-engine.ts';
 import type {CheckpointRun} from './checkpoint-run.ts';
 
-const SIZE=200,BEHIND=80,AHEAD=2000;
-/** Shared projection keeps the road, checkpoint and traffic in the same coordinate system.
- * Horizontal bends are exaggerated intentionally: this is a preview, not a scale map.
- * Positive simulation offsets are to the driver's right (the 3D camera faces +Z).
+const SIZE=200,BEHIND=80,AHEAD=2000,Y_SCALE=168/(AHEAD+BEHIND),PLAYER_Y=184-BEHIND*Y_SCALE;
+export type RadarOrientation='heading'|'north';
+/** Project in world metres BEFORE exaggerating lateral bends. Rotating already
+ * stretched canvas coordinates would skew navigation and reverse nearby turns.
+ * Simulation +X is the driver's right; +distance is our fixed map north.
  */
-export function radarSnapshot(run:CheckpointRun){
- const origin=run.race.distance-BEHIND;
+export function radarSnapshot(run:CheckpointRun,orientation:RadarOrientation='heading'){
+ const race=run.race,origin=race.distance-BEHIND;
  const samples=Array.from({length:105},(_,i)=>origin+i*(AHEAD+BEHIND)/104);
- const xs=samples.map(s=>-roadAt(s,run.race.courseSeed).x),min=Math.min(...xs)-15,max=Math.max(...xs)+15;
- const scale=Math.min(1.5,170/(max-min)),center=(min+max)/2;
- const project=(s:number,offset=0)=>({
-  x:100+(-roadAt(s,run.race.courseSeed).x-center+offset)*scale,
-  y:184-(s-origin)/(AHEAD+BEHIND)*168,
- });
- const visible=(s:number)=>s>=origin&&s<=run.race.distance+AHEAD;
+ const heading=orientation==='heading'?race.heading:0;
+ const c=Math.cos(heading),s=Math.sin(heading);
+ const originX=roadAt(race.distance,race.courseSeed).x+(orientation==='heading'?race.offset:0);
+ const local=(distance:number,offset=0)=>{
+  const dx=roadAt(distance,race.courseSeed).x+offset-originX,dz=distance-race.distance;
+  return {right:dx*c-dz*s,forward:dx*s+dz*c};
+ };
+ const localRoad=samples.map(distance=>local(distance));
+ const xs=localRoad.map(p=>p.right);
+ const forward=Math.max(1,...localRoad.map(p=>p.forward)),behind=Math.max(1,...localRoad.map(p=>-p.forward));
+ const yScale=Math.min(Y_SCALE,168/forward,14/behind);
+ const min=Math.min(...xs)-15,max=Math.max(...xs)+15;
+ const center=orientation==='heading'?0:(min+max)/2;
+ const extent=orientation==='heading'?2*Math.max(Math.abs(min),Math.abs(max)):max-min;
+ const scale=Math.min(1.5,170/extent);
+ const project=(distance:number,offset=0)=>{
+  const p=local(distance,offset);
+  return {x:100+(p.right-center)*scale,y:PLAYER_Y-p.forward*yScale};
+ };
+ const visible=(distance:number)=>distance>=origin&&distance<=race.distance+AHEAD;
+ const relativeHeading=race.heading-heading;
  return {
-  road:samples.map(s=>({...project(s),biome:biomeAt(s,run.race.courseSeed)})),
-  player:project(run.race.distance,run.race.offset),
+  orientation,playerAngle:Math.atan2(Math.sin(relativeHeading)*scale,Math.cos(relativeHeading)*yScale),
+  road:samples.map(distance=>({...project(distance),biome:biomeAt(distance,race.courseSeed)})),
+  player:project(race.distance,race.offset),
   checkpoint:visible(run.nextDistance)?project(run.nextDistance):null,
-  boosts:boostPadsBetween(run.race.courseSeed,origin,run.race.distance+AHEAD).filter(pad=>visible(pad.distance)).map(pad=>({...project(pad.distance,pad.offset),id:pad.id})),
-  traffic:run.race.traffic.filter(car=>visible(car.distance)).map(car=>({...project(car.distance,car.offset),id:car.id})),
+  boosts:boostPadsBetween(race.courseSeed,origin,race.distance+AHEAD).filter(pad=>visible(pad.distance)).map(pad=>({...project(pad.distance,pad.offset),id:pad.id})),
+  traffic:race.traffic.filter(car=>visible(car.distance)).map(car=>({...project(car.distance,car.offset),id:car.id})),
  };
 }
 export function createRaceRadar(canvas:HTMLCanvasElement){
  const ctx=canvas.getContext('2d');
  canvas.width=SIZE*2;canvas.height=SIZE*2;
- function update(run:CheckpointRun){
+ function update(run:CheckpointRun,orientation:RadarOrientation='heading'){
   if(!ctx)return;
-  const map=radarSnapshot(run);
+  const map=radarSnapshot(run,orientation);
   ctx.setTransform(2,0,0,2,0,0);ctx.clearRect(0,0,SIZE,SIZE);
   ctx.lineJoin='round';ctx.lineCap='round';
   // Restrained grid, wide dark road, cyan edges and a fine centre line.
@@ -56,8 +72,9 @@ export function createRaceRadar(canvas:HTMLCanvasElement){
   ctx.shadowColor='#ff60ba';ctx.shadowBlur=5;
   for(const car of map.traffic){ctx.fillStyle='#ff60ba';ctx.fillRect(car.x-2.3,car.y-3,4.6,6);ctx.strokeStyle='#ffe1f4';ctx.lineWidth=.6;ctx.strokeRect(car.x-2.3,car.y-3,4.6,6);}
   ctx.shadowColor='#b7fbff';ctx.shadowBlur=7;
-  const p=map.player;ctx.beginPath();ctx.moveTo(p.x,p.y-6);ctx.lineTo(p.x+4.5,p.y+4);ctx.lineTo(p.x,p.y+2);ctx.lineTo(p.x-4.5,p.y+4);ctx.closePath();ctx.fillStyle='#d7ffff';ctx.fill();ctx.shadowBlur=0;
+  const p=map.player;ctx.save();ctx.translate(p.x,p.y);ctx.rotate(map.playerAngle);ctx.beginPath();ctx.moveTo(0,-6);ctx.lineTo(4.5,4);ctx.lineTo(0,2);ctx.lineTo(-4.5,4);ctx.closePath();ctx.fillStyle='#d7ffff';ctx.fill();ctx.restore();ctx.shadowBlur=0;
   // Stable attributes make it possible to verify the live map without pixel matching.
+  canvas.dataset.orientation=orientation;canvas.dataset.heading=String(run.race.heading);
   canvas.dataset.checkpoint=String(run.nextDistance);
   canvas.dataset.opponents=String(map.traffic.length);canvas.dataset.boosts=String(map.boosts.length);
   canvas.dataset.distance=String(run.race.distance);

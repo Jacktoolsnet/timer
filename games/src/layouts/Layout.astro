@@ -72,7 +72,7 @@ const alternateLanguages = legal && route !== 'usage' ? (['en', 'de'] as const) 
     </script>
     <ThemeInit namespace="jacktools.games" />
   </head>
-  <body class:list={{ "legal-document": legal }}>
+  <body class:list={{ "legal-document": legal || route === 'usage' }}>
     <a class="skip-link" href="#main">{lang === 'de' ? 'Zum Inhalt' : lang === 'es' ? 'Ir al contenido' : lang === 'fr' ? 'Aller au contenu' : 'Skip to content'}</a>
     <canvas id="ambient-background" class="ambient-background" aria-hidden="true" hidden></canvas>
     <div class="site-shell">

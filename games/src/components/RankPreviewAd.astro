@@ -1,0 +1,20 @@
+---
+const {lang}=Astro.props as {lang:string};
+const enabled=import.meta.env.PUBLIC_RANK_ADSENSE_ENABLED==='true';
+const slot=import.meta.env.PUBLIC_RANK_ADSENSE_SLOT||'';
+const label=({de:'Werbung',en:'Advertisement',es:'Publicidad',fr:'Publicité'} as Record<string,string>)[lang]||'Advertisement';
+---
+{enabled && /^\d+$/.test(slot) && <aside class="race-rank-ad" data-rank-ad data-slot={slot} hidden aria-label={label}><p>{label}</p></aside>}
+<script>
+ if(import.meta.env.PUBLIC_RANK_ADSENSE_ENABLED==='true'){
+  const dialog=document.querySelector<HTMLDialogElement>('#race-rank-dialog');
+  const placement=dialog?.querySelector<HTMLElement>('[data-rank-ad]');
+  if(dialog&&placement)import('../lib/rank-ad').then(({setupRankAd})=>setupRankAd(placement,dialog));
+ }
+</script>
+<style>
+ .race-rank-ad[hidden]{display:none!important}
+ /* Separate the ad from every game action; no blinking neon or click incentive. */
+ .race-rank-ad{margin-top:150px;padding-top:16px;border-top:1px solid #405066;min-height:100px;width:100%;text-align:center}
+ .race-rank-ad>p{font:11px system-ui,sans-serif;color:#b9c7d5;margin:0 0 10px}
+</style>

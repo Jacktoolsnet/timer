@@ -2,7 +2,7 @@
 """Create upload-ready ZIPs from completed static builds (standard library only).
 
 Run from any directory: python3 scripts/package-dist.py [company timer ...]
-Without arguments, package every project used by VS Code's Build: Alle Seiten.
+Without arguments, package every project used by VS Code's Build: Alle Projekte.
 """
 from pathlib import Path
 import argparse

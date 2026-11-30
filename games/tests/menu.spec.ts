@@ -1,4 +1,4 @@
-import {test,expect} from '@playwright/test';
+import {test,expect} from './fixtures';
 test('neon overlay owns all settings and pauses safely before changing them',async({page},testInfo)=>{
  test.setTimeout(90000);
  const errors:string[]=[];page.on('pageerror',error=>errors.push(error.message));
@@ -15,7 +15,11 @@ test('neon overlay owns all settings and pauses safely before changing them',asy
  await expect(overlay.locator('.racer-brand-mark')).toBeVisible();
  expect(await overlay.locator('.racer-brand-mark').evaluate(el=>(el as HTMLImageElement).naturalWidth)).toBeGreaterThan(0);
  await expect(overlay.locator('.racer-brand-name')).toHaveText('Racer');
+ const toggle=page.locator('#race-sound i');
+ expect(await toggle.evaluate(el=>parseFloat(getComputedStyle(el).width))).toBe(34);
+ expect(await toggle.evaluate(el=>getComputedStyle(el,'::before').transform)).not.toBe('none');
  await page.locator('#race-sound').click();await expect(page.locator('#race-sound')).toHaveAttribute('aria-pressed','false');
+ await expect.poll(()=>toggle.evaluate(el=>getComputedStyle(el,'::before').transform)).toBe('none');
  await expect(page.locator('#race-sound svg')).toBeVisible();
  await page.locator('#race-sound').click();
  await page.locator('#race-stage').screenshot({path:testInfo.outputPath('start-menu.png')});

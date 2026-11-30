@@ -1,3 +1,6 @@
+import {createRaceEntry} from '../lib/race-entry';
+import {createLeaderboardMenu} from './racer-leaderboard-menu';
+import {bindingActions,DEFAULT_BINDINGS,assignKey,boundAction,keyLabel,type BindingAction,type KeyBindings} from '../lib/race-keyboard';
 import {createRaceMirrors} from '../lib/race-mirrors';
 import {laneChangeSpeed} from '../lib/traffic-tactics';
 import {createRacingLine} from '../lib/racing-line';
@@ -7,7 +10,7 @@ import {createRecords,RECORDS_KEY,type Bests} from '../lib/race-records';
 import {createGamepadReader,mergeDriving} from '../lib/race-gamepad';
 import {biomeAt} from '../lib/race-course';
 import {createBoostStrips} from '../lib/boost-strips';
-import {createRaceRadar} from '../lib/race-radar';
+import {createRaceRadar,type RadarOrientation} from '../lib/race-radar';
 import {createCheckpointRun,stepCheckpointRun,resumeCheckpointRun,remainingDistance} from '../lib/checkpoint-run';
 import {createCheckpointGates} from '../lib/checkpoint-gates';
 import {createEnvironment,asphaltTexture} from '../lib/race-environment';
@@ -28,10 +31,13 @@ const shell=document.querySelector<HTMLElement>('#race-shell')!;
 const stage=document.querySelector<HTMLElement>('#race-stage')!;
 const canvas=document.querySelector<HTMLCanvasElement>('#race-canvas')!;
 const t=JSON.parse(shell.dataset.copy!) as Labels;
+const leaderboard=createLeaderboardMenu(shell,t);
+const entry=createRaceEntry(shell.querySelector<HTMLDialogElement>('#race-entry-dialog')!,()=>{if(running)setRunning(false);clearInput();});
 const overlay=document.querySelector<HTMLElement>('#race-overlay')!;
 const title=document.querySelector<HTMLElement>('#race-overlay-title')!;
 const body=document.querySelector<HTMLElement>('#race-overlay-body')!;
 const start=document.querySelector<HTMLButtonElement>('#race-start')!;
+entry.request(()=>start.focus({preventScroll:true}));
 const pause=document.querySelector<HTMLButtonElement>('#race-pause')!;
 const restart=document.querySelector<HTMLButtonElement>('#race-restart')!;
 const fullscreen=document.querySelector<HTMLButtonElement>('#race-fullscreen')!;
@@ -58,6 +64,13 @@ let announcedCheckpoint=0,lastCount='',warned=false;
 let resetFrameClock:()=>void=()=>{};
 const audio=new RaceAudio({sound:true,music:true});
 let lineEnabled=true,holdSpeedEnabled=false,recordedRun=false;
+let radarOrientation:RadarOrientation='heading';
+const mapButton=document.querySelector<HTMLButtonElement>('#race-map-orientation')!;
+mapButton.addEventListener('click',()=>{
+ radarOrientation=radarOrientation==='heading'?'north':'heading';const heading=radarOrientation==='heading';
+ mapButton.setAttribute('aria-pressed',String(heading));buttonLabel(mapButton,heading?t.radarHeading:t.radarNorth);
+ document.querySelector('#race-radar-mode')!.textContent=heading?t.radarHeadingShort:t.radarNorthShort;renderFrame();
+});
 const lineButton=document.querySelector<HTMLButtonElement>('#race-line')!,recordButton=document.querySelector<HTMLButtonElement>('#race-records')!,clearRecordButton=document.querySelector<HTMLButtonElement>('#race-clear-records')!;
 const holdSpeedButton=document.querySelector<HTMLButtonElement>('#race-hold-speed')!;
 holdSpeedButton.addEventListener('click',()=>{holdSpeedEnabled=!holdSpeedEnabled;holdSpeedButton.setAttribute('aria-pressed',String(holdSpeedEnabled));buttonLabel(holdSpeedButton,holdSpeedEnabled?t.holdSpeedOn:t.holdSpeedOff);});
@@ -95,6 +108,9 @@ const freshRun=()=>createCheckpointRun(crypto.getRandomValues(new Uint32Array(1)
 let run=freshRun(),race=run.race;
 let running=false,started=false,failed=false;
 const keyboard=emptyControls();
+const bindings:KeyBindings={...DEFAULT_BINDINGS};
+const capturedKeyLabels=new Map<string,string>();
+let bindingAction:BindingAction|null=null;
 const pointers=new Map<number,DriveKey>();
 function clearInput(){Object.assign(keyboard,emptyControls());pointers.clear();syncTouches();}
 function syncTouches(){document.querySelectorAll<HTMLButtonElement>('[data-drive]').forEach(button=>button.setAttribute('aria-pressed',String([...pointers.values()].includes(button.dataset.drive as DriveKey))));}
@@ -102,14 +118,17 @@ const controls=():Controls=>{const result={...keyboard};for(const key of pointer
 function showOverlay(){
  const finished=run.phase==='finished';overlay.hidden=false;results.hidden=!finished;runNote.hidden=!finished;
  buttonLabel(start,finished?t.restart:started?t.resume:t.start);title.textContent=finished?t.timeUp:started?t.paused:t.ready;
- body.textContent=finished?t.finishedBody:started?t.pausedBody:t.readyBody;
+ body.textContent='';body.hidden=true;
  updateStory();
  if(finished){document.querySelector('#race-result-distance')!.textContent=(race.distance/1000).toFixed(2)+' km';document.querySelector('#race-result-checkpoints')!.textContent=String(run.completed);document.querySelector('#race-result-overtakes')!.textContent=String(race.overtakes);document.querySelector('#race-result-points')!.textContent=numberFormat.format(run.score.points);document.querySelector('#race-result-near')!.textContent=String(run.score.nearMisses);document.querySelector('#race-result-combo')!.textContent='×'+run.score.bestCombo;document.querySelector('#race-result-top')!.textContent=String(Math.round(run.score.maxSpeed));}
 }
 let renderFrame:()=>void=()=>{};
 function setRunning(next:boolean,focusButton=false){
- if(failed||(next&&run.phase==='finished'))return;
+ if(failed||(next&&(run.phase==='finished'||entry.open)))return;
+ if(next&&!entry.accepted){clearInput();entry.request(()=>setRunning(true));return;}
+ if(next&&!started)leaderboard.start(race.courseSeed);
  if(next&&!running&&started){resumeCheckpointRun(run);lastCount='';}
+ cancelBindingCapture();
  running=next;clearInput();resetFrameClock();
  shell.dataset.state=next?(run.phase==='countdown'?'countdown':'running'):started?'paused':'ready';
  if(next){started=true;overlay.hidden=true;stage.focus({preventScroll:true});status.textContent=t.start;}
@@ -117,9 +136,11 @@ function setRunning(next:boolean,focusButton=false){
  audio.setPlaying(next);renderFrame();
 }
 function resetRun(){recordedRun=false;run=freshRun();race=run.race;announcedCheckpoint=0;lastCount='';warned=false;started=false;pause.disabled=false;setRunning(true);}
-function finishRun(){if(records.state.enabled&&!recordedRun){recordedRun=records.finish(runBests());if(!recordedRun&&!records.state.available)recordStatus.textContent=t.recordUnavailable;syncRecords();}running=false;audio.setPlaying(false);clearInput();shell.dataset.state='finished';pause.disabled=true;countdown.hidden=true;showOverlay();status.textContent=t.timeUp;start.focus({preventScroll:true});}
+function finishRun(){
+ leaderboard.finish({points:run.score.points,distanceMm:Math.round(race.distance*1000),checkpoints:run.completed,elapsedMs:Math.round(race.elapsed*1000),overtakes:race.overtakes,nearMisses:run.score.nearMisses,missions:run.missions.completed,collisions:run.collisions,maxSpeedKmh:Math.ceil(run.score.maxSpeed)});
+ if(records.state.enabled&&!recordedRun){recordedRun=records.finish(runBests());if(!recordedRun&&!records.state.available)recordStatus.textContent=t.recordUnavailable;syncRecords();}running=false;audio.setPlaying(false);clearInput();shell.dataset.state='finished';pause.disabled=true;countdown.hidden=true;showOverlay();status.textContent=t.timeUp;start.focus({preventScroll:true});}
 function updateStory(){
- const m=run.missions,a=m.active;document.querySelector('#race-menu-mission')!.textContent=t.missionsTitle+': '+t.missionNames[a.biome]+' · '+(a.completed?t.taskDone:Math.floor(a.progress)+' / '+missionGoals[a.biome]);
+ const m=run.missions;
  document.querySelector('#race-stat-missions')!.textContent=String(m.completed);document.querySelector('#race-stat-clean')!.textContent=Math.floor(m.longestClean)+' m';document.querySelector('#race-stat-section')!.textContent=t.regionNames[m.bestSection.biome]+' · '+Math.floor(m.bestSection.metres)+' m';document.querySelector('#race-stat-streak')!.textContent=String(run.score.bestStreak);document.querySelector('#race-stat-visited')!.textContent=m.visited.size+' / 8';document.querySelector('#race-visited-names')!.textContent=[...m.visited].map(b=>t.regionNames[b]).join(' · ');
 }
 function updateGameplayHud(){
@@ -140,27 +161,63 @@ function updateGameplayHud(){
  if(running)shell.dataset.state=run.phase==='countdown'?'countdown':'running';
  shell.dataset.phase=run.phase;shell.dataset.timeLeft=String(run.timeLeft);shell.dataset.checkpoints=String(run.completed);shell.dataset.boost=run.race.boostPhase;
 }
-function fatal(message:string){failed=true;running=false;audio.setPlaying(false);clearInput();shell.dataset.state='error';countdown.hidden=true;results.hidden=true;overlay.hidden=false;title.textContent='JackTools Racer';body.textContent=message;start.disabled=true;pause.disabled=true;restart.disabled=true;status.textContent=message;}
+function fatal(message:string){failed=true;running=false;audio.setPlaying(false);clearInput();shell.dataset.state='error';countdown.hidden=true;results.hidden=true;overlay.hidden=false;title.textContent='JackTools Racer';body.hidden=false;body.textContent=message;start.disabled=true;pause.disabled=true;restart.disabled=true;status.textContent=message;}
 start.addEventListener('click',()=>{if(run.phase==='finished')resetRun();else setRunning(true);});
 pause.addEventListener('click',()=>setRunning(!running,true));
 restart.addEventListener('click',resetRun);
+const privacyMenu=document.querySelector<HTMLButtonElement>('#race-privacy')!;
+privacyMenu.addEventListener('click',()=>{
+ if(running)setRunning(false);
+ clearInput();entry.review(()=>privacyMenu.focus({preventScroll:true}));
+});
 fullscreen.addEventListener('click',async()=>{try{if(document.fullscreenElement===shell)await document.exitFullscreen();else if(shell.requestFullscreen)await shell.requestFullscreen();else status.textContent=t.fullscreenError;}catch{status.textContent=t.fullscreenError;}});
 document.addEventListener('fullscreenchange',()=>{const active=document.fullscreenElement===shell;buttonLabel(fullscreen,active?t.exitFullscreen:t.fullscreen);fullscreen.setAttribute('aria-pressed',String(active));});
-const keyMap:Record<string,DriveKey>={ArrowUp:'gas',KeyW:'gas',ArrowDown:'brake',KeyS:'brake',ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right'};
+const bindingButtons=[...document.querySelectorAll<HTMLButtonElement>('[data-bind-action]')];
+const keyStatus=document.querySelector<HTMLElement>('#race-key-status')!;
+const actionLabels:Record<BindingAction,string>={gas:t.accelerate,brake:t.brake,left:t.left,right:t.right,pause:t.pause};
+function syncKeyBindings(){
+ for(const action of bindingActions){
+  const label=capturedKeyLabels.get(bindings[action])??keyLabel(bindings[action],t.spaceKey);
+  document.querySelectorAll<HTMLElement>('[data-keycap="'+action+'"]').forEach(cap=>{cap.textContent=label;});
+ }
+ for(const button of bindingButtons){const active=button.dataset.bindAction===bindingAction;button.setAttribute('aria-pressed',String(active));button.dataset.capturing=String(active);}
+}
+function cancelBindingCapture(){if(bindingAction===null)return;bindingAction=null;syncKeyBindings();keyStatus.textContent=t.keyCancelled;}
+for(const button of bindingButtons){
+ button.addEventListener('click',()=>{
+  if(running)setRunning(false);clearInput();bindingAction=button.dataset.bindAction as BindingAction;
+  keyStatus.textContent=t.chooseKey.replace('{action}',actionLabels[bindingAction]);syncKeyBindings();
+ });
+ button.addEventListener('blur',()=>{if(bindingAction===button.dataset.bindAction)cancelBindingCapture();});
+}
+document.querySelector('#race-default-keys')!.addEventListener('click',()=>{
+ cancelBindingCapture();clearInput();Object.assign(bindings,DEFAULT_BINDINGS);capturedKeyLabels.clear();syncKeyBindings();keyStatus.textContent=t.keysReset;
+});
+syncKeyBindings();
 document.addEventListener('keydown',event=>{
+ if(bindingAction!==null){
+  if(event.code==='Tab'||event.ctrlKey||event.altKey||event.metaKey){cancelBindingCapture();return;}
+  event.preventDefault();
+  if(event.code==='Escape'){cancelBindingCapture();return;}
+  if(event.repeat||event.isComposing)return;
+  const result=assignKey(bindings,bindingAction,event.code);
+  if(result!=='ok'){keyStatus.textContent=result==='duplicate'?t.keyDuplicate:t.keyReserved;return;}
+  if(event.key.length===1&&event.code!=='Space')capturedKeyLabels.set(event.code,event.key.toLocaleUpperCase(document.documentElement.lang));
+  bindingAction=null;clearInput();syncKeyBindings();keyStatus.textContent=t.keyChanged;return;
+ }
  const target=event.target as HTMLElement;
- if(target.matches('input,textarea,select')||target.isContentEditable)return;
+ if(event.isComposing||event.ctrlKey||event.altKey||event.metaKey||target.matches('input,textarea,select')||target.isContentEditable)return;
  if(!shell.contains(document.activeElement))return;
- if(event.code==='Space'){
-  // Preserve native Space activation for menu controls (sound, music, links, Continue…).
-  if(!running&&target.closest('button,a,summary,[role="button"]'))return;
+ const action=boundAction(bindings,event.code);if(!action)return;
+ if(action==='pause'){
+  // Native Space activation remains available for focused menu controls.
+  if(!running&&event.code==='Space'&&target.closest('button,a,summary,[role="button"]'))return;
   event.preventDefault();if(!event.repeat&&run.phase!=='finished')setRunning(!running,!running);return;
  }
- if(event.code==='KeyP'&&!event.repeat){event.preventDefault();setRunning(!running,!running);return;}
- const key=keyMap[event.code];if(!key||!running)return;event.preventDefault();keyboard[key]=true;
+ if(!running)return;event.preventDefault();keyboard[action]=true;
 });
-document.addEventListener('keyup',event=>{const key=keyMap[event.code];if(key)keyboard[key]=false;});
-window.addEventListener('blur',()=>{if(running)setRunning(false);else clearInput();});
+document.addEventListener('keyup',event=>{const action=boundAction(bindings,event.code);if(action&&action!=='pause')keyboard[action]=false;});
+window.addEventListener('blur',()=>{cancelBindingCapture();if(running)setRunning(false);else clearInput();});
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&running)setRunning(false);});
 // Do not trap keyboard navigation. Moving to menus/links pauses immediately.
 shell.addEventListener('focusout',event=>{if(running&&event.relatedTarget instanceof Node&&!shell.contains(event.relatedTarget))setRunning(false);});
@@ -174,8 +231,8 @@ document.querySelectorAll<HTMLButtonElement>('[data-drive]').forEach(button=>{
 function pollGamepad(){
  let pads:ReturnType<typeof navigator.getGamepads>=[];try{pads=navigator.getGamepads?.()??[];}catch{}
  const state=gamepads.poll(Array.from(pads));padInput=state.input;
- if(state.connected!==padConnected){padConnected=state.connected;padHint.textContent=padConnected?t.gamepadDetected:t.gamepadNone;}
- if(state.disconnected&&running){setRunning(false,true);body.textContent=t.gamepadLost;status.textContent=t.gamepadLost;}
+ if(state.connected!==padConnected){padConnected=state.connected;padHint.hidden=!padConnected;padHint.textContent=padConnected?t.gamepadDetected:'';}
+ if(state.disconnected&&running){setRunning(false,true);body.hidden=false;body.textContent=t.gamepadLost;status.textContent=t.gamepadLost;}
  if(!started||failed||document.hidden||run.phase==='finished'||!shell.contains(document.activeElement))return;
  if(state.pause)setRunning(!running,true);else if(state.resume&&!running)setRunning(true);
 }
@@ -207,7 +264,7 @@ function init(){
  const aim=new THREE.Vector3();const reducedMotion=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
  let hudTime=0;let portraitOffset=0;
  function draw(forceMirrors=false){
-  road.update(race.distance,race.courseSeed);environment.update(race.distance,race.courseSeed,reducedMotion?0:race.elapsed);gates.update(run);boosts.update(race);racingLine.update(race,lineEnabled);audio.update(race,controls());updateGameplayHud();radar.update(run);
+  road.update(race.distance,race.courseSeed);environment.update(race.distance,race.courseSeed,reducedMotion?0:race.elapsed);gates.update(run);boosts.update(race);racingLine.update(race,lineEnabled);audio.update(race,controls());updateGameplayHud();radar.update(run,radarOrientation);
   const here=renderRoadAt(race.distance),ahead=renderRoadAt(race.distance+45);
   camera.position.set(here.x-race.offset,here.y+1.45,0);aim.set(camera.position.x-Math.tan(race.heading)*45,ahead.y-14,45);camera.lookAt(aim);
   if(!reducedMotion&&running)camera.rotateZ(-race.steering*.008*race.speed/MAX_SPEED);
@@ -216,7 +273,7 @@ function init(){
   cockpit.rotation.x=motion?race.acceleration*.001:0;
   cockpit.rotation.z=motion?-race.steering*.018*Math.min(1,race.speed/10)+Math.sin(race.elapsed*49)*race.impact*.016:0;
   driver.update(race.speed,race.distance,race.steering,motion);
-  race.traffic.forEach((car,i)=>{const p=renderRoadAt(car.distance),p2=renderRoadAt(car.distance+2),m=traffic[i];const z=car.distance-race.distance;m.visible=z> -300&&z<1100;m.position.set(p.x-car.offset,p.y,z);const lateral=Math.max(-laneChangeSpeed(car),Math.min(laneChangeSpeed(car),(car.target-car.offset)*2));m.rotation.set(-Math.atan2(p2.y-p.y,2),Math.atan2(p2.x-p.x,2)-Math.atan2(lateral,Math.max(20,car.speed)),0);});
+  race.traffic.forEach((car,i)=>{const p=renderRoadAt(car.distance),p2=renderRoadAt(car.distance+2),m=traffic[i];workshop.updateTrafficBrake(m,car.brake,race.elapsed,reducedMotion);const z=car.distance-race.distance;m.visible=z> -300&&z<1100;m.position.set(p.x-car.offset,p.y,z);const lateral=Math.max(-laneChangeSpeed(car),Math.min(laneChangeSpeed(car),(car.target-car.offset)*2));m.rotation.set(-Math.atan2(p2.y-p.y,2),Math.atan2(p2.x-p.x,2)-Math.atan2(lateral,Math.max(20,car.speed)),0);});
   mirrors.update(race,forceMirrors);composer.render();
   region.textContent=t.regionNames[biomeAt(race.distance,race.courseSeed)];
   speed.textContent=String(Math.round(race.speed*3.6));distance.textContent=(race.distance/1000).toFixed(2)+' km';overtakes.textContent=String(race.overtakes);

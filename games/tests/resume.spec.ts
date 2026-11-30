@@ -1,4 +1,4 @@
-import {test,expect} from '@playwright/test';
+import {test,expect} from './fixtures';
 test('Space pauses without leaving fullscreen; Continue counts down three seconds with the race frozen',async({page},info)=>{
  test.setTimeout(180000);const errors:string[]=[];page.on('pageerror',e=>errors.push(e.message));
  await page.goto('/de/jacktools-racer/');const shell=page.locator('#race-shell'),count=page.locator('#race-countdown');await expect(shell).toHaveAttribute('data-state','ready',{timeout:30000});

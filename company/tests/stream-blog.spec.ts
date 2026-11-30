@@ -5,8 +5,8 @@ for(const lang of ['de','en','es','fr'] as const){
  test(lang+': streaming article is discoverable, localized and has original accessible art',async({page,request})=>{
   await page.route('**/*',r=>['localhost','127.0.0.1'].includes(new URL(r.request().url()).hostname)?r.continue():r.fulfill({body:''}));
   const post=getBlogPost(lang,'stream'),c=copy[lang];
-  await page.goto('/'+lang+'/');
-  await page.locator('.blog-home .blog-post-card').click();
+  await page.goto('/'+lang+'/blog/');
+  await page.locator('.blog-post-card[href="'+post.path+'"]').click();
   await expect(page).toHaveURL(new RegExp(post.path+'$'));
   await expect(page.locator('h1')).toHaveText(c.title);
   await expect(page.locator('meta[name=description]')).toHaveAttribute('content',c.description);

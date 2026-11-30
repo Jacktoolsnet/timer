@@ -1,13 +1,13 @@
-import {test,expect} from '@playwright/test';
+import {test,expect} from './fixtures';
 const KEY='jacktools.neon-racer.records.v1';
 test('racing line is optional and session-only; local bests require their own opt-in and can be erased globally',async({page},info)=>{
  test.setTimeout(120000);const errors:string[]=[];page.on('pageerror',e=>errors.push(e.message));
  await page.goto('/de/jacktools-racer/');const shell=page.locator('#race-shell');await expect(shell).toHaveAttribute('data-state','ready',{timeout:30000});
- await expect(page.locator('#race-assist')).toBeVisible();expect(await page.evaluate(()=>localStorage.length)).toBe(0);
+ await expect(page.locator('#race-assist')).toBeVisible();expect(await page.evaluate(()=>Object.keys(localStorage).filter(key=>key!=='jacktools.racer.entry-confirmation.v1').length)).toBe(0);
  await page.locator('#race-options summary').click();await expect(page.locator('#race-line')).toHaveAttribute('aria-pressed','true');
  await page.locator('#race-line').click();await expect(page.locator('#race-assist')).toBeHidden();
  await page.locator('#race-line').click();await expect(page.locator('#race-line')).toHaveAttribute('aria-pressed','true');await expect(page.locator('#race-assist')).toBeVisible();await expect(page.locator('#race-assist-speed')).toHaveText('350 km/h');await expect(page.locator('#race-assist')).toHaveAttribute('data-pace','accelerate');
- expect(await page.evaluate(()=>localStorage.length)).toBe(0);await expect(page.locator('#race-records')).toHaveAttribute('aria-pressed','false');
+ expect(await page.evaluate(()=>Object.keys(localStorage).filter(key=>key!=='jacktools.racer.entry-confirmation.v1').length)).toBe(0);await expect(page.locator('#race-records')).toHaveAttribute('aria-pressed','false');
  await page.locator('#race-records').click();await expect(page.locator('#race-records')).toHaveAttribute('aria-pressed','true');
  const data=await page.evaluate(key=>JSON.parse(localStorage.getItem(key)!),KEY);expect(data.enabled).toBe(true);expect(data.best.points).toBe(0);expect(Object.keys(data).sort()).toEqual(['best','enabled','runs','version']);
  await page.locator('#race-line').click();await expect(page.locator('#race-assist')).toBeHidden();

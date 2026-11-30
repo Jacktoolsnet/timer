@@ -1,4 +1,4 @@
-import {test,expect} from '@playwright/test';
+import {test,expect} from './fixtures';
 test('countdown and clock pause, timeout shows results, restart resets the run',async({page},testInfo)=>{
  test.skip(testInfo.project.name==='mobile','Desktop lifecycle test; touch driving is covered separately.');test.setTimeout(240000); // Software WebGL, including both mirrors, advances fewer frames per wall-clock second.
  await page.addInitScript(()=>{
@@ -6,6 +6,12 @@ test('countdown and clock pause, timeout shows results, restart resets the run',
   window.requestAnimationFrame=callback=>native(now=>{if((window as unknown as {fastCheckpointClock?:boolean}).fastCheckpointClock)offset+=250;callback(now+offset);});
  });
  const errors:string[]=[];page.on('pageerror',error=>errors.push(error.message));page.on('console',message=>{if(message.type()==='error')errors.push(message.text());});
+ await page.route('**/api/v1/games/racer/**',async route=>{
+  const path=new URL(route.request().url()).pathname;
+  if(path.endsWith('/tickets/'))await route.fulfill({status:201,json:{ticket:'a'.repeat(64)}});
+  else if(path.endsWith('/preview/'))await route.fulfill({json:{rank:1,entries:[{rank:1,points:0,distanceMm:0,isOwn:true}]}});
+  else await route.fulfill({json:{entries:[],ownRun:null}});
+ });
  const shell=page.locator('#race-shell');
  await page.goto('/de/jacktools-racer/');await expect(shell).toHaveAttribute('data-state','ready',{timeout:30000});
  await page.locator('#race-start').click();await expect(shell).toHaveAttribute('data-state','countdown');
@@ -17,6 +23,7 @@ test('countdown and clock pause, timeout shows results, restart resets the run',
  await page.locator('#race-start').click();
  await page.evaluate(()=>(window as unknown as {fastCheckpointClock:boolean}).fastCheckpointClock=true);
  await expect(shell).toHaveAttribute('data-state','finished',{timeout:180000});
+ await expect(page.locator('#race-rank-dialog')).toBeVisible();await page.locator('#race-rank-cancel').click();
  await expect(page.locator('#race-time')).toHaveText('0 s');await expect(page.locator('#race-results')).toBeVisible();await expect(page.locator('#race-result-points')).toHaveText('0');await expect(page.locator('#race-result-near')).toHaveText('0');await expect(page.locator('#race-result-combo')).toHaveText('×1');await expect(page.locator('#race-run-note')).toBeVisible();await expect(page.locator('#race-result-checkpoints')).toHaveText('0');await expect(page.locator('#race-pause')).toBeDisabled();
  await page.locator('#race-options summary').click();await page.locator('#race-records').click();
  expect(await page.evaluate(()=>JSON.parse(localStorage.getItem('jacktools.neon-racer.records.v1')!).runs)).toBe(1);

@@ -1,0 +1,30 @@
+---
+import Layout from '../layouts/Layout.astro';
+import {gameCopy,gamePath} from '../lib/games-copy';
+import type {Language} from '../lib/i18n';
+import '../styles/games.css';
+const {lang}=Astro.props as {lang:Language};const t=gameCopy[lang];
+const portal=`https://games.jacktools.net/${lang}/`,play=portal+'jacktools-racer/';
+const url=new URL(gamePath(lang,'jacktools-racer'),Astro.site).href;
+const schema={'@context':'https://schema.org','@graph':[
+ {'@type':'WebPage',url,name:t.detailTitle,description:t.detailDescription,inLanguage:lang,about:{'@id':play+'#game'}},
+ {'@type':'VideoGame','@id':play+'#game',name:'JackTools Racer',url:play,description:t.summary,inLanguage:lang,genre:'Arcade racing',playMode:'SinglePlayer',gamePlatform:'Web browser',isAccessibleForFree:true,creativeWorkStatus:'Prototype',image:new URL('/images/games/jacktools-racer-concept.png',Astro.site).href},
+ {'@type':'BreadcrumbList',itemListElement:[{'@type':'ListItem',position:1,name:t.nav,item:new URL(gamePath(lang),Astro.site).href},{'@type':'ListItem',position:2,name:'JackTools Racer',item:url}]},
+]};
+---
+<Layout lang={lang} title={t.detailTitle} description={t.detailDescription} route="games/jacktools-racer" gamePage="jacktools-racer" homeAlternates={false}>
+ <script type="application/ld+json" set:html={JSON.stringify(schema).replaceAll('<','\\u003c')}/>
+ <a slot="header-action" href={play}>{t.play} ↗</a>
+ <article class="company-games company-racer-detail">
+  <nav class="company-games-back" aria-label={t.back}><a href={gamePath(lang)}>← {t.back}</a></nav>
+  <header class="games-hero"><p class="eyebrow">{t.genre} · {t.status}</p><h1><img class="company-racer-logo" src="/images/games/jacktools-racer-mark.svg" width="88" height="60" alt=""/>JackTools Racer</h1><p class="company-game-pitch">{t.pitch}</p><p>{t.summary}</p><a class="games-primary" href={play}>{t.play} ↗</a></header>
+  <figure class="company-game-art detail-game-art"><img src="/images/games/jacktools-racer-concept.png" alt={t.concept} width="1672" height="941" fetchpriority="high"/><figcaption>{t.concept}</figcaption></figure>
+  <section class="company-game-intro"><p class="eyebrow">JACKTOOLS / RACER</p><h2>{t.overview}</h2><p>{t.overviewText}</p></section>
+  <section aria-labelledby="game-features"><h2 id="game-features">{t.featuresTitle}</h2><div class="company-game-features">{t.features.map(([title,body])=><section><h3>{title}</h3><p>{body}</p></section>)}</div></section>
+  <div class="company-game-features company-game-description">
+   <section><h2>{t.controlsTitle}</h2><p>{t.controlsText}</p></section><section><h2>{t.scoresTitle}</h2><p>{t.scoresText}</p></section>
+   <section><h2>{t.prototypeTitle}</h2><p>{t.prototypeText}</p></section><section><h2>{t.safetyTitle}</h2><p>{t.safetyText}</p></section>
+  </div>
+  <footer class="company-games-end"><h2>{t.ready}</h2><p>{t.external}</p><div class="company-game-actions"><a class="games-primary" href={play}>{t.play} ↗</a><a class="games-secondary" href={portal}>{t.portal} ↗</a></div><a class="text-link" href={gamePath(lang)}>← {t.back}</a></footer>
+ </article>
+</Layout>

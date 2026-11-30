@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test';
+import { test, expect } from './fixtures';
 test.beforeEach(async ({page}) => {
  await page.route('**/*',route => ['127.0.0.1','localhost'].includes(new URL(route.request().url()).hostname)?route.continue():route.abort());
 });
@@ -25,7 +25,7 @@ test('style scenes, palette, pause switch and BFCache restoration', async ({page
  await expect(toggle).toBeEnabled();
  await toggle.uncheck(); await expect(canvas).toBeHidden();
  await toggle.check(); await expect(canvas).toBeVisible();
- expect(await page.evaluate(()=>localStorage.length)).toBe(0);
+ expect(await page.evaluate(()=>Object.keys(localStorage).filter(key=>key!=='jacktools.racer.entry-confirmation.v1').length)).toBe(0);
  await page.evaluate(()=>{
   window.dispatchEvent(new PageTransitionEvent('pagehide',{persisted:true}));
   window.dispatchEvent(new PageTransitionEvent('pageshow',{persisted:true}));

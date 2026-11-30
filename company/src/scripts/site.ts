@@ -137,7 +137,7 @@ remember.addEventListener('change', () => {
 
 // Keep section anchors and preferences clear of the sticky masthead.
 const masthead = document.querySelector<HTMLElement>('.site-header');
-const sectionLinks = [...document.querySelectorAll<HTMLAnchorElement>('.header-nav a')];
+const sectionLinks = [...document.querySelectorAll<HTMLAnchorElement>('.header-nav a[href*="#"]')];
 const sections = sectionLinks.map(link => ({link, section:document.getElementById(new URL(link.href).hash.slice(1))}));
 function syncSectionNavigation() {
   const boundary = (masthead?.getBoundingClientRect().height || 0) + 40;

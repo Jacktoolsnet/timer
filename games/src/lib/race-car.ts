@@ -1,3 +1,4 @@
+import {trafficBrakeBrightness,type TrafficBrake} from './traffic-brakes.ts';
 import * as THREE from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {createWheelRig,updateWheelRig} from './wheel-rig.ts';
@@ -111,6 +112,39 @@ export function createCarWorkshop(){
   tube(g,[[side*.025,-.15,.082],[side*.1,-.19,.087],[side*.14,-.32,.079]],.009,magenta);
   for(let seam=0;seam<3;seam++)tube(g,[[side*(.01+seam*.018),-.12,.064],[side*(.05+seam*.018),-.25,.087]],.002,pads);
  }
+ /** Shared multi-element front wing. Local +Z is the nose direction. Build at
+  * the origin before batching so cockpit/world transforms are applied once.
+  */
+ function frontWing(accent:THREE.Material,body:THREE.Material,lowNose=false){
+  const wing=new THREE.Group();wing.name='formula-front-wing';
+  const mainplane=cached('front-wing-mainplane',()=>{
+   const shape=new THREE.Shape();
+   shape.moveTo(-1.17,-.28);shape.lineTo(-1.17,.15);
+   shape.quadraticCurveTo(-.92,.3,-.56,.23);shape.lineTo(-.22,.14);
+   shape.quadraticCurveTo(0,.1,.22,.14);shape.lineTo(.56,.23);
+   shape.quadraticCurveTo(.92,.3,1.17,.15);shape.lineTo(1.17,-.28);
+   shape.lineTo(.42,-.19);shape.lineTo(-.42,-.19);shape.closePath();
+   const geometry=new THREE.ExtrudeGeometry(shape,{depth:.045,bevelEnabled:true,bevelSize:.012,bevelThickness:.008,bevelSegments:1,steps:1,curveSegments:8});
+   geometry.rotateX(Math.PI/2);return geometry;
+  });
+  const base=new THREE.Mesh(mainplane,carbon);base.position.y=.055;wing.add(base);
+  // The elevated, swept flaps remain readable above the mainplane from the seat.
+  for(const side of [-1,1]){
+   for(let layer=0;layer<2;layer++){
+    const flap=wedge(wing,.9,.99,.045,.16,[side*.69,.13+layer*.085,-.07-layer*.14],layer?body:carbon);
+    flap.rotation.z=side*.035;flap.rotation.x=-.11;
+    tube(wing,[[side*.23,.16+layer*.085,-.13-layer*.14],[side*.72,.18+layer*.085,-.14-layer*.14],[side*1.16,.195+layer*.085,-.19-layer*.14]],.012,accent);
+   }
+   // Tall endplates and their luminous top/front edges give a clear F1 silhouette.
+   wedge(wing,.045,.045,.3,.58,[side*1.17,.18,-.015],body);
+   tube(wing,[[side*1.17,.04,.28],[side*1.17,.33,.24],[side*1.17,.33,-.28]],.016,accent);
+   box(wing,[.2,.025,.3],[side*1.08,.075,.02],carbon);
+   box(wing,[.045,.32,.12],[side*.145,lowNose?-.13:.22,-.22],carbon);
+  }
+  tube(wing,[[-1.15,.072,.16],[-.82,.072,.25],[-.55,.072,.23],[-.2,.072,.14],[0,.072,.12],[.2,.072,.14],[.55,.072,.23],[.82,.072,.25],[1.15,.072,.16]],.014,accent);
+  batchStaticModel(wing);
+  return wing;
+ }
  function cockpit(){
   const group=new THREE.Group();group.name='formula-cockpit';
   const mirrors:THREE.Mesh[]=[];
@@ -121,8 +155,9 @@ export function createCarWorkshop(){
   tube(group,[[-.13,-.425,-3.575],[-.23,-.425,-2.8],[-.38,-.425,-2.025]],.012,magenta);
   tube(group,[[.13,-.425,-3.575],[.23,-.425,-2.8],[.38,-.425,-2.025]],.012,magenta);
   rod(group,[0,-.42,-2.9],[0,-.16,-2.94],.009,carbon);
-  box(group,[2.32,.055,.36],[0,-1.2,-3.05],carbon);
-  box(group,[2.3,.018,.045],[0,-1.16,-3.22],magenta);
+  // Camera looks down towards the road: the old low bar was buried beneath the
+  // asphalt. Put the wing farther forward and above that plane, not behind it.
+  const wing=frontWing(magenta,paint,true);wing.position.set(0,-.18,-3.6);wing.rotation.y=Math.PI;group.add(wing);
   for(const side of [-1,1]){
    const surround=[[side*1.12,-1.02,-.82],[side*.78,-.79,-1.05],[side*.57,-.58,-1.55],[side*.32,-.54,-1.95],[0,-.54,-2.05]];
    tube(group,surround,.092,paint);
@@ -176,6 +211,7 @@ export function createCarWorkshop(){
    const combined=new THREE.Mesh(geometry,material);combined.name=material.name;group.add(combined);
   }
  }
+ const brakeLights=new WeakMap<THREE.Group,THREE.MeshBasicMaterial>();
  function traffic(index:number){
   const group=new THREE.Group();group.name='formula-opponent';
   const tint=new THREE.Color(['#ff38b9','#24ecff','#ff9e32'][index%3]);
@@ -192,15 +228,12 @@ export function createCarWorkshop(){
    tire(group,side*.99,.46,1.25,.46,.43,accent);
    tire(group,side*.99,.5,-1.23,.5,.49,accent);
    for(const z of [-1.23,1.25])rod(group,[side*.25,.5,z*.55],[side*.98,.44,z],.025,carbon);
-   box(group,[.07,.31,.53],[side*1.1,.4,1.6],body);
    box(group,[.065,.28,.53],[side*1.08,1.08,-1.6],body);
    rod(group,[side*.29,.54,-.88],[side*.5,1.02,-1.55],.032,carbon);
   }
-  box(group,[2.25,.075,.5],[0,.27,1.6],carbon);
-  box(group,[2.25,.025,.065],[0,.32,1.82],accent);
   box(group,[2.24,.1,.55],[0,1.18,-1.57],body);
   box(group,[2.18,.06,.075],[0,1.245,-1.83],accent);
-  box(group,[1.1,.065,.035],[0,.88,-1.86],rearBeacon);
+  box(group,[1.1,.065,.035],[0,.88,-1.86],rearBeacon).name='opponent-rear-beacon';
   box(group,[2.05,.045,.42],[0,1.04,-1.58],carbon);
   ellipsoid(group,[.22,.14,.36],[0,.86,.06],carbon);
   ellipsoid(group,[.14,.17,.17],[0,.9,-.15],alloy);
@@ -209,12 +242,17 @@ export function createCarWorkshop(){
   rod(group,[0,.98,-.75],[0,1.38,-.75],.018,carbon);
   box(group,[.28,.21,.045],[0,.51,-1.63],carbon);
   tube(group,[[-.3,.78,-.9],[0,1.01,-.8],[.3,.78,-.9]],.025,accent);
-  // Larger, steady rear-light cells: readable at a distance without flashing.
-  for(let x=0;x<4;x++)for(let y=0;y<3;y++)box(group,[.05,.05,.025],[(x-1.5)*.065,.46+y*.065,-1.672],rearBeacon);
+  // Independent central brake matrix; the upper visibility bar stays steady.
+  const brakeMaterial=new THREE.MeshBasicMaterial({color:new THREE.Color('#ff1c24').multiplyScalar(.55)});
+  brakeMaterial.name='opponent-brake-light';brakeLights.set(group,brakeMaterial);
+  for(let x=0;x<4;x++)for(let y=0;y<3;y++)box(group,[.05,.05,.025],[(x-1.5)*.065,.46+y*.065,-1.672],brakeMaterial);
   batchStaticModel(group);
+  const wing=frontWing(accent,body);wing.position.set(0,.23,1.64);group.add(wing);
   const glow=new THREE.Mesh(cached('opponent-glow-plane',()=>new THREE.PlaneGeometry(3.1,4.8)),new THREE.MeshBasicMaterial({map:underglowTexture,color:tint,transparent:true,opacity:.36,depthWrite:false,side:THREE.DoubleSide,blending:THREE.AdditiveBlending}));
   glow.name='opponent-underglow';glow.rotation.x=-Math.PI/2;glow.position.set(0,.025,-.1);group.add(glow);
   return group;
  }
- return {cockpit,traffic};
+ return {cockpit,traffic,updateTrafficBrake(group:THREE.Group,brake:TrafficBrake|undefined,time:number,reducedMotion=false){
+  brakeLights.get(group)?.color.set('#ff1c24').multiplyScalar(trafficBrakeBrightness(brake,time,reducedMotion));
+ }};
 }

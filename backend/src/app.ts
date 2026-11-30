@@ -1,3 +1,4 @@
+import {racerRouter} from './racer.js';
 import {statusPage} from './status-page.js';
 import {createCertificateMonitor,type CertificateMonitor} from './certificate-monitor.js';
 import {tvRouter} from './tv.js';
@@ -20,7 +21,7 @@ export async function createApp(config:Config,db:Database,certificates:Certifica
  app.use((req,res,next)=>{
   res.locals.requestId=randomUUID();res.set('X-Request-ID',res.locals.requestId);
   res.set('Cache-Control','no-store');res.set('X-Robots-Tag','noindex');
-  const allowed=req.path.startsWith('/api/v1/tv/')?config.tv.origins:config.origins;
+  const allowed=req.path.startsWith('/api/v1/games/')?config.games.origins:req.path.startsWith('/api/v1/tv/')?config.tv.origins:config.origins;
   const origin=req.get('Origin');
   if(origin&&!allowed.includes(origin))throw new ApiError(403,'origin_forbidden');
   if(origin){res.set('Access-Control-Allow-Origin',origin);res.set('Access-Control-Allow-Credentials','true');res.vary('Origin');}
@@ -37,6 +38,7 @@ export async function createApp(config:Config,db:Database,certificates:Certifica
  });
  app.use(express.json({limit:'16kb',strict:true}));
  app.use('/api/v1/tv',tvRouter(config,db));
+ app.use('/api/v1/games/racer',racerRouter(config,db));
  app.get('/',async(_req,res)=>{
   let connected=false;
   try{await db.query('SELECT 1');connected=true;}catch{/* Public status never exposes raw database errors. */}

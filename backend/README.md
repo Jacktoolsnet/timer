@@ -632,3 +632,69 @@ Die Tests senden **keine echten E-Mails**. SMTP-Daten und realer Empfang können
 nach Anlegen/Konfigurieren des eigenen Postfachs geprüft werden.
 
 Stream-Snapshots akzeptieren optional `displayScale` (ganze Prozentwerte von 60 bis 100). Ohne Feld gilt am Empfänger 100 %. Die Bildgröße skaliert nur Uhr/Kalender, nicht den Hintergrund. Für diese Erweiterung ist keine Datenbankmigration erforderlich; Backend vor Clock aktualisieren.
+
+## Games: namenlose Lauf-Bestenliste
+
+Migration `004_racer_leaderboard.sql` wird beim regulären Backend-Start angewendet.
+Vor einem Produktionsupdate wie üblich Datenbank sichern. Danach aktivieren:
+
+```dotenv
+GAMES_ENABLED=true
+GAMES_ALLOWED_ORIGINS=https://games.jacktools.net
+```
+
+Die Games-Origin gehört **nicht** in `ADMIN_ALLOWED_ORIGINS`. Der öffentliche
+Router ist `/api/v1/games/racer`, ohne Admin-Cookies oder Benutzerkonten:
+
+- `POST /tickets`: `{board:{game,mode,track,ruleset},seed}` → opakes Ticket,
+  24 Stunden gültig; nur der Ticket-Hash wird gespeichert.
+- `POST /runs`: `{ticket,result}` → `{runId}`; erst durch explizites **Veröffentlichen**
+  nach Rennende. Eine Transaktion sperrt das Ticket; Wiederholungen liefern die
+  gleiche Run-ID statt doppelter Einträge. Nur vollständige, beendete Läufe.
+- `GET /leaderboard?game=jacktools-racer&mode=endless&track=procedural&ruleset=endless-v1&period=today`:
+  Top 100, `period=today|week|month|all`, optional `ownRun=<UUID>` mit eigener
+  Platzierung auch außerhalb der Top 100. Keine Namen, Konten oder öffentlichen
+  Spielerkennungen. Antworten enthalten keine Ticket-Hashes, Seeds oder IPs.
+
+Aktuell ist nur diese Board-Kombination freigeschaltet. Schema und Indizes
+trennen Spiel/Modus/Strecke/Wertungssaison bereits für künftige Rundkurse und
+Zeitfahren; diese brauchen später eigene erlaubte Kombinationen und Validatoren.
+Sortierung: Punkte absteigend, Strecke absteigend, Eintragszeit aufsteigend,
+UUID als stabiler letzter Tie-Breaker. Zeiträume beziehen sich auf den
+serverseitigen **Eintragszeitpunkt**, Europe/Berlin, Kalenderwoche ab Montag
+einschließlich DST, nicht gleitende 7/30 Tage. Alte Saisons niemals umetikettieren.
+
+Prüfung: strenges Feldschema, gültiges Ticket, höchstens 6 Stunden aktive
+Fahrzeit innerhalb 24 Stunden Ticketgültigkeit, reale seit Ticketstart verstrichene
+Zeit, Checkpoint-Geometrie, großzügige Zeit-/Tempo-/Punktehüllen und
+Anfragelimits. Das ist **Plausibilitätsprüfung, keine autoritative Simulation**:
+ein manipuliertes Browserprogramm kann plausible Resultate konstruieren.
+Für wettbewerbsreife Ranglisten wäre deterministische serverseitige
+Replay-Verifikation der nächste Schritt. Keine clientseitigen Geheimnisse verwenden.
+
+Pro 15 Minuten/IP gelten 600 Gesamtanfragen sowie je 120 Start-/Eintrag-Anfragen.
+IP-Begrenzung nutzt zweckgetrennte HMACs im bestehenden Rate-Limit-Speicher,
+keine Roh-IP oder Gerätekennung in den Laufdaten. `TRUST_PROXY` korrekt auf die
+tatsächliche Proxy-Kette einstellen, nicht blind erhöhen. Abgelaufene
+Rate-Limit-Einträge werden bei API-Anfragen, Tickets bei neuen Ticketanfragen
+bereinigt. Läufe bleiben für die Gesamt-/Saisonwertung erhalten.
+Keine Produktionsdaten oder Live-Dienste sind für die automatisierten Tests nötig.
+
+
+### Games-Rangvorschau (ohne Veröffentlichung)
+
+`POST /api/v1/games/racer/preview/`:
+`{board:{game,mode,track,ruleset},period,points,distanceMm}`
+→ `{period,timezone,rank,entries}`. `entries` enthält den virtuellen eigenen Lauf
+(`isOwn=true`) und maximal zwei direkte Rangnachbarn davor/danach.
+Es gelten dieselben Board-/Kalenderfilter und Tie-Breaker wie für die Rangliste.
+Bei Punkt-/Streckengleichstand ordnet sich der Kandidat hinter früheren Einträgen ein.
+
+Die CTE fügt den Kandidaten ausschließlich für diese Leseabfrage hinzu.
+Keine INSERTs/UPDATEs an Läufen oder Tickets, keine persistente Score-Vorschau.
+Nur Punkte/Strecke werden vorab gesendet, nicht die weiteren Prüfwerte.
+Wie bei allen öffentlichen API-Anfragen gelten Connection-Logs und IP-basierte
+HMAC-Ratelimits (Preview zusätzlich maximal 120 Anfragen/15 Minuten).
+Eine Vorschau ist weder eine veröffentlichte Platzierung noch eine Bestätigung
+eines gültigen Laufs. Erst `/runs/` prüft und speichert; sein Ergebnis kann wegen
+neuer zwischenzeitlicher Einträge abweichen. Kein neues Datenbankschema nötig.

@@ -56,10 +56,14 @@ export function loadConfig(env:Env){
  const tvEnabled=env.TV_ENABLED===undefined?!production:env.TV_ENABLED==='true';
  const tvOrigins=(env.TV_ALLOWED_ORIGINS||(production?'https://clock.jacktools.net':'http://127.0.0.1:4321,http://localhost:4321,http://127.0.0.1:4322,http://localhost:4322')).split(',').map(value=>value.trim());
  if(tvOrigins.some(value=>{try{const url=new URL(value);return url.origin!==value||!['https:','http:'].includes(url.protocol)||(production&&url.protocol!=='https:');}catch{return true;}}))throw new Error('Invalid TV_ALLOWED_ORIGINS');
+ if(env.GAMES_ENABLED!==undefined&&!['true','false'].includes(env.GAMES_ENABLED))throw new Error('Invalid GAMES_ENABLED');
+ const gamesEnabled=env.GAMES_ENABLED===undefined?!production:env.GAMES_ENABLED==='true';
+ const gamesOrigins=(env.GAMES_ALLOWED_ORIGINS||(production?'https://games.jacktools.net':'http://127.0.0.1:4321,http://localhost:4321,http://127.0.0.1:4322,http://localhost:4322,http://127.0.0.1:4438,http://localhost:4438')).split(',').map(value=>value.trim());
+ if(!gamesOrigins.length||gamesOrigins.some(value=>{try{const u=new URL(value);return u.origin!==value||!['https:','http:'].includes(u.protocol)||(production&&u.protocol!=='https:');}catch{return true;}}))throw new Error('Invalid GAMES_ALLOWED_ORIGINS');
  const tvSecret=env.TV_STATE_SECRET||(production?'':digestTvSecret(secret));
  if(production&&tvEnabled&&tvSecret===secret)throw new Error('Invalid TV_STATE_SECRET: use a separate key');
  if(tvEnabled&&(tvSecret.length<32||/replace|example|changeme/i.test(tvSecret)))throw new Error('Set a unique TV_STATE_SECRET (at least 32 characters)');
- return {certificates:certificateConfig(env,[base.origin,...origins,...tvOrigins]),tv:{enabled:tvEnabled,origins:tvOrigins,secret:tvSecret},production,host:env.HOST||(production?'0.0.0.0':'127.0.0.1'),port:number(env.PORT,4340,'PORT',1,65535),baseUrl:base.origin,
+ return {games:{enabled:gamesEnabled,origins:gamesOrigins},certificates:certificateConfig(env,[base.origin,...origins,...tvOrigins]),tv:{enabled:tvEnabled,origins:tvOrigins,secret:tvSecret},production,host:env.HOST||(production?'0.0.0.0':'127.0.0.1'),port:number(env.PORT,4340,'PORT',1,65535),baseUrl:base.origin,
   origins,secret,rootUsername,rootPassword,rootEmail,db:createDbConfigFromEnv(env),limits:databaseLimits(env),
   trustProxy:number(env.TRUST_PROXY,0,'TRUST_PROXY',0,10),
   sessionIdle:number(env.SESSION_IDLE_SECONDS,3600,'SESSION_IDLE_SECONDS',60,86400),

@@ -1,10 +1,10 @@
 ---
 import { socialArtwork, type SocialProject } from './social';
-interface Props { project:SocialProject; title:string; description:string; lang?:'de'|'en'|'es'|'fr'; imageProject?:SocialProject }
-const {project,title,description,lang='en',imageProject=project}=Astro.props;
+interface Props { customImage?:{path:string;alt:string;width:number;height:number}; project:SocialProject; title:string; description:string; lang?:'de'|'en'|'es'|'fr'; imageProject?:SocialProject }
+const {project,title,description,lang='en',imageProject=project,customImage}=Astro.props;
 const artwork=socialArtwork[imageProject];
-const image=new URL('/social/'+imageProject+'.png',Astro.site);
-const alt=(imageProject==='company'?'JackTools.Net':'JackTools.Net '+artwork.name)+' – '+artwork.descriptions[lang];
+const image=new URL(customImage?.path??('/social/'+imageProject+'.png'),Astro.site);
+const alt=customImage?.alt??(imageProject==='company'?'JackTools.Net':'JackTools.Net '+artwork.name)+' – '+artwork.descriptions[lang];
 const locales={de:'de_DE',en:'en_GB',es:'es_ES',fr:'fr_FR'};
 ---
 <meta property="og:site_name" content={project==='company'?'JackTools.Net':'JackTools.Net '+socialArtwork[project].name}/>
@@ -12,8 +12,8 @@ const locales={de:'de_DE',en:'en_GB',es:'es_ES',fr:'fr_FR'};
 <meta property="og:image" content={image}/>
 <meta property="og:image:secure_url" content={image}/>
 <meta property="og:image:type" content="image/png"/>
-<meta property="og:image:width" content="1200"/>
-<meta property="og:image:height" content="630"/>
+<meta property="og:image:width" content={String(customImage?.width??1200)}/>
+<meta property="og:image:height" content={String(customImage?.height??630)}/>
 <meta property="og:image:alt" content={alt}/>
 <meta name="twitter:card" content="summary_large_image"/>
 <meta name="twitter:title" content={title}/>

@@ -4,7 +4,7 @@ Eigenständige statische Astro-Seite für **https://games.jacktools.net**. Über
 JackTools-Header, acht Farbpaletten (Terrakotta, Blau, Grün, Orange, Rot, Violett, Türkis, Rosé), vier Darstellungsstile,
 automatische/helle/dunkle Darstellung, Schriftgröße, optionale lokale Einstellungen,
 Seitenanimationen, stilabhängige Hintergrundanimationen und DE/EN/ES/FR. Impressum, Datenschutz und Nutzungsbedingungen
-wie im bisherigen Muster in DE (Original) und EN. Kein Spiele-Backend.
+wie im bisherigen Muster in DE (Original) und EN. Optionale namenlose Bestenliste über das eigenständige JackTools-Backend.
 
 ## Entwicklung
 
@@ -56,7 +56,7 @@ Games ist außerdem im gemeinsamen Build-/ZIP-Runner registriert.
   geradeaus statt automatisch der Kurve zu folgen. Leitplanken begrenzen die komplette Fahrzeugbreite und bremsen bei Kontakt.
   Gegner blockieren physisch auch während des Effekt-Cooldowns: zum Überholen
   muss man seitlich ausweichen. Rückwärtiger Verkehr bremst vor dem Spieler.
-- W/↑ Gas, S/↓ Bremse, A/D/←/→ lenken, Leertaste/P Pause; Touch-Tasten mit
+- ↑ Gas, ↓ Bremse, ←/→ lenken, Leertaste Pause (frei belegbar); Touch-Tasten mit
   Pointer-Capture. Vollbild, Neustart, Pause bei Fokus-/Tabwechsel.
 - Fahrt startet nur bewusst; reduzierte Bewegung deaktiviert zusätzlich die
   Kameraneigung. Das eigentliche Fahrspiel bleibt naturgemäß bewegt.
@@ -72,6 +72,10 @@ Games ist außerdem im gemeinsamen Build-/ZIP-Runner registriert.
 - Formel-Cockpit mit silberner Nase, Magenta-Einfassung, Rennlenkrad mit echtem
   Tempo-Display und mitlenkenden Handschuhen. Gegner mit Flügeln, Aufhängung und
   kräftigem LED-Rücklicht, hellen Leuchtkonturen und weichem Unterboden-Lichtschein.
+  Beide Fahrzeugtypen haben einen mehrteiligen Frontflügel mit geschwungener
+  Grundplatte, zwei erhöhten Flaps, Endplatten und Neon-Kanten. Im Cockpit sitzt
+  er sichtbar vor der Nase oberhalb des Asphalts. Die starren Flügel sind in je
+  drei Material-Meshes gebündelt; keine neuen Echtzeitlichter oder Physikänderungen.
   Leicht selbstleuchtende Karosserien heben Gegner von der Neon-Umgebung ab;
   alle Erkennungslichter bleiben konstant (kein Blinken). Statische Bauteile sind pro Material gebündelt. Slicks drehen
   nicht sichtbar, sondern zeigen weiche Lichtreflexe; die Lenkbewegung bleibt erhalten.
@@ -114,7 +118,7 @@ spielt der Effektkanal eine kurze aufsteigende Glockenfolge mit warmem Schlussak
 Hinweiston. Keine Blinkwarnung. Bei Zeitablauf: eingefrorene Fahrt und Auswertung
 für Distanz, Checkpoints und Überholmanöver; Neustart beginnt wieder mit Countdown.
 Pause/Tabwechsel halten Countdown, Physik und Rennzeit vollständig an.
-Laufende Fahrten bleiben im Arbeitsspeicher; persönliche Bestwerte nur nach gesondertem Opt-in, keine Uploads.
+Laufende Fahrten bleiben im Arbeitsspeicher; persönliche Bestwerte nur nach gesondertem Opt-in. Öffentliche Bestenlisteneinträge werden separat und freiwillig über „Veröffentlichen“ gespeichert.
 
 ## SEO
 
@@ -145,11 +149,10 @@ Publisher aus dem bestehenden Projekt: `ca-pub-5182500947872057`.
 3. Eine passende Display-Anzeigeneinheit erstellen; Slot-ID eintragen.
 4. `.env.example` nach `.env` kopieren, `PUBLIC_ADSENSE_ENABLED=true` und
    `PUBLIC_ADSENSE_SLOT=<echte Slot-ID>` setzen, anschließend neu bauen.
-5. Prüfen, dass keine Auto-Ads im Spiel erscheinen: keine Werbeskripte auf der
-   Prototyp-Seite, Rechtsseiten oder Anleitung. Manuelle Werbung wird nur weit
-   unterhalb von Kachel/Spielstart auf der Übersicht eingebunden.
+5. Auto-Ads auf Spielseiten im Konto ausschalten. Katalogwerbung bleibt weit
+   unterhalb von Kachel/Spielstart. Keine Werbung während der Fahrt.
 
-Ohne beide Build-Einstellungen werden **keine Google-Werbeskripte** eingebunden.
+Ohne aktivierte, gültig konfigurierte Anzeigenplätze werden **keine Google-Werbeskripte** eingebunden.
 Der Meta-Tag allein lädt keine Anzeigen. Der Datenschutztext beschreibt den
 jeweiligen Build-Zustand. Die bestehenden Betreiber-/Hostingangaben wurden aus
 dem Repository übernommen; Angaben und neue Nutzungsbedingungen vor Livegang
@@ -182,7 +185,7 @@ einer Kollision. Pause friert auch den Boost ein. Normales Arcade-Cruising bleib
 ## Rennmenü
 Start/Weiterfahren, neue Fahrt, Vollbild sowie getrennte Ton-/Musikschalter
 stehen gemeinsam im Neon-Overlay mit lokalen SVG-Icons. Während der Fahrt
-bleibt nur der kompakte Pause-/Menüknopf sichtbar (alternativ Leertaste/P).
+bleibt nur der kompakte Pause-/Menüknopf sichtbar (Standard: Leertaste, frei belegbar).
 Einstellungen im Pausenmenü lassen Uhr und Boost eingefroren; Weiterfahren
 setzt die Fahrt fort. Das Menü ist auch auf kleinen/querformatigen Ansichten
 intern scrollbar; Touch-Fahrknöpfe sind nur während der Fahrt sichtbar.
@@ -267,7 +270,7 @@ Weitere Überholmanöver innerhalb von 6 Simulationssekunden erhöhen den Multip
 bis ×5. Bande/Kollision unterbricht die Combo, löscht aber keine verdienten Punkte.
 Distanz und Checkpoints werden nicht multipliziert; das Zeitbudget bleibt unverändert.
 HUD und Ergebnis zeigen Punkte/Combo, das Ergebnis zusätzlich knappe Vorbeifahrten
-und Höchsttempo. Keine zusätzlichen Banner oder Score-Uploads. Standardmäßig keine Speicherung; Bestwerte haben eine getrennte Opt-in-Option.
+und Höchsttempo. Keine zusätzlichen Banner. Öffentliche Speicherung nur separat über „Veröffentlichen“; die Rangvorschau fragt zuvor Punkte/Strecke ab. Standardmäßig keine Speicherung; Bestwerte haben eine getrennte Opt-in-Option.
 
 ## Gamepad
 Unterstützt wird die [Standard-Belegung der Gamepad API](https://www.w3.org/TR/gamepad/#remapping):
@@ -288,6 +291,15 @@ Die Ideallinie ist standardmäßig an, im Rennmenü unter „Fahrhilfen & lokale
 abschaltbar. Sie zeichnet 420 m voraus eine feste, recycelte Ribbon-Geometrie mit
 Außen-/Innen-/Ausgangsansatz innerhalb ±3,4 m. Tempoempfehlungen berücksichtigen
 bis zu 300 m Vorschau und eine Bremsreserve (22 statt 38,6 m/s² Vollbremse).
+Lenkung und Tempoempfehlung teilen sich ein Reifenmodell: maximal 18 m/s²
+Querbeschleunigung, die Empfehlung nutzt davon 90 % als Korrekturreserve.
+Die Kurvengeschwindigkeit folgt aus der tatsächlichen Straßenkrümmung
+(`v = √(0,9 · 18 / |Krümmung|)`). Bei hohem Tempo ist die mögliche Gierrate
+auf `18 / v` begrenzt – auch mit Boost und „Tempo halten“. Zu schnelles Einlenken
+führt dadurch zu Untersteuern und einer weiteren Linie Richtung Außenbande;
+Bremsen ermöglicht wieder einen engeren Radius. Kein künstlicher Seitenschub
+auf Geraden, kein automatisches Abbremsen. Die rote Bremsvorschau vor einer
+Kurve erzeugt selbst keine Kräfte. Die starke langsame Lenkung bleibt erhalten.
 Blau = langsamer als Zieltempo, Grün = passend, Rot = zu schnell. Der HUD-Hinweis
 zeigt zusätzlich Text und Zieltempo. Kein Autopilot, keine Verkehrsvermeidung,
 keine automatische Bremse. Temporäres Boosttempo verlangt auf geraden Passagen
@@ -349,7 +361,7 @@ zur Musik. Pause, Rennende und ein Checkpoint über 10 Sekunden stoppen ihn sofo
 Keine Echtzeit-Intervalle und keine nachgeholten Piepser nach ausgelassenen Frames
 oder stumm geschalteten Abschnitten.
 
-Leertaste öffnet die Pause ohne den Vollbildmodus zu verlassen; P bleibt als Alternative.
+Die frei belegbare Pausentaste (Standard: Leertaste) öffnet die Pause ohne den Vollbildmodus zu verlassen.
 ESC wird nicht mehr vom Spiel abgefangen. In Menüs behalten fokussierte Schaltflächen
 und Links ihre native Leertastenfunktion. Jede Weiterfahrt (Tastatur, Button, Touch oder
 Gamepad, auch nach Fokusverlust) startet einen neuen 3-Sekunden-Countdown. Physik,
@@ -369,3 +381,220 @@ Der Schalter unter „Fahrhilfen & lokale Bestwerte“ gilt für Tastatur, Touch
 Gamepad. Die Wahl bleibt während dieser Seitensitzung auch bei Neustarts erhalten,
 wird aber nicht gespeichert. Bremsen, Bande und Kollisionen haben immer Vorrang;
 Boosts behalten ihre bisherigen Halte- und Abklingphasen.
+
+## Freie Tastaturbelegung
+„Tastaturbelegung“ im Start-/Pausenmenü erlaubt eigene Tasten für Gas, Bremse,
+Links, Rechts und Pause. Die Standardbelegung ist ↑ / ↓ / ← / → / Leertaste;
+„Zurücksetzen“ stellt sie mit einem Klick wieder her. WASD/P sind keine versteckten
+Zweitbelegungen mehr, können aber frei zugewiesen werden. Alle Anzeigen verwenden
+Tastenkappen und zeigen die aktuelle Belegung. Doppelte Zuweisungen werden abgelehnt;
+Escape bricht die Auswahl ab, Tab navigiert weiter. Browserkürzel und reservierte
+Tasten bleiben dem Browser vorbehalten. Beim Zuweisen/Zurücksetzen werden gehaltene
+Spieleingaben gelöscht, damit keine Taste hängenbleibt. Die Belegung gilt für diese
+Seitensitzung einschließlich Neustarts; es wird nichts zusätzlich gespeichert.
+
+
+## Öffentliche Bestenliste (Saison 1)
+
+Im Start-/Pausen-/Ergebnismenü unter **Bestenliste**: Top 100 namenlose Läufe,
+Filter Heute / Diese Woche / Diesen Monat / Gesamt. Kalendertage/-wochen/-monate
+in Europe/Berlin, Wochenstart Montag. Punkte, Strecke, Checkpoints; Rangfolge
+Punkte → Strecke → früherer Eintrag. Eigener zuletzt eingetragener Lauf wird
+in dieser Seitensitzung hervorgehoben, mit Rang auch außerhalb der Top 100.
+
+Starten fordert ein kurzlebiges Prüfticket an, **keine Ergebnisübermittlung**.
+Nach Rennende erscheint eine **ungespeicherte Rangvorschau**, die nur Punkte
+und Strecke anfragt. Erst **Veröffentlichen** sendet die weiteren
+Plausibilitätswerte und speichert den öffentlichen Lauf. Keine Namen/Konten, Cookies, Geräte-IDs oder zusätzliche
+Local-Storage-Einträge; lokale Bestwerte bleiben unabhängig. Fehlende Verbindung
+oder deaktiviertes Backend blockiert niemals die Fahrt. Wiederholungen nach
+verlorener Antwort benutzen dasselbe Ticket und erzeugen keinen doppelten Lauf.
+
+Konfiguration: siehe `.env.example`. Produktion verwendet standardmäßig
+`https://backend.jacktools.net`, Entwicklung einen relativen Astro-Proxy auf
+`http://127.0.0.1:4340`; `PUBLIC_BACKEND_URL` überschreibt das Ziel.
+Backend-Deployment und `GAMES_ENABLED=true` sind separat erforderlich
+(siehe `../backend/README.md`). Games-Origin nicht für die Admin-API freigeben.
+
+Board-Schlüssel `jacktools-racer/endless/procedural/endless-v1`.
+Ideallinie und Tempo halten sind zulässig; zufällige Straßen sind nicht gleich
+schwierig. Gemeinsame Tages-Challenge, Rundkurse und weitere Rennmodi sind noch
+nicht freigeschaltet. Das Backend-Modell trennt Modi, Strecken und Saisons
+bereits; starke Änderungen an Physik/Punkten benötigen einen neuen Ruleset-Key.
+Der aktuelle Schutz ist Plausibilitätsprüfung, keine betrugssichere Replay-Prüfung.
+
+Das Rennmenü nutzt ab 900 px verfügbarer Overlay-Breite zwei Spalten: links
+Steuerung/Einstellungen, rechts Bestenliste, Fahrtrückblick und optionale lokale
+Bestwerte. Auf schmalen Spielflächen werden die Bereiche untereinander angeordnet.
+Die Bestenliste ist standardmäßig geöffnet und lädt direkt beim Aufruf.
+
+
+### Vorschaukarte: Fahrtrichtung oder Norden oben
+
+Standard ist **Fahrtrichtung oben**: Der Fahrzeugpfeil bleibt unten mittig,
+Straße, Gegner, Boosts und Checkpoint werden gemeinsam relativ zur tatsächlichen
+Fahrzeugrichtung projiziert. Drehung erfolgt in Weltkoordinaten vor der
+absichtlichen Kurvenüberhöhung; dadurch bleiben Vorne/Rechts konsistent.
+**Karte: Norden oben** unter Fahrhilfen hält die Kartenrichtung fest und dreht
+den Fahrzeugpfeil. Eine kleine Anzeige im Kartenkopf zeigt den gewählten Modus.
+Auswahl gilt nur für diese Seitensitzung, bleibt aber bei neuen Fahrten erhalten;
+keine neue Speicherung oder Änderung der Punkte-/Leaderboard-Wertung.
+
+### Lokaler API-Proxy: abschließender Schrägstrich
+
+Die API-Aufrufe des Spiels verwenden `/tickets/`, `/runs/` und
+`/leaderboard/?...`. Bei `trailingSlash: 'always'` verwirft Astro
+Anfragen ohne abschließenden Schrägstrich bereits vor dem Vite-Proxy mit einer
+HTML-404-Seite. Das Backend akzeptiert beide Varianten. Nicht durch eine Änderung
+der kanonischen Seiten-URLs oder eine zusätzliche Admin-Origin-Freigabe umgehen.
+
+`npm run test:proxy` prüft die echte Astro-Weiterleitung von Lesen, Startticket und
+Eintragen samt Origin und JSON-Body gegen einen kurzlebigen Testserver. Verwendet
+freie Ports und kontaktiert weder das konfigurierte Backend noch eine Datenbank.
+
+
+### Rangvorschau nach Rennende
+
+Ein natives modales Zusatzfenster öffnet sich nach dem Ende automatisch. Es zeigt
+den vorläufigen Rang, den eigenen Lauf und bis zu zwei Rangnachbarn auf jeder
+Seite – auch jenseits der Top 100. Die vier Zeitfilter gelten auch hier.
+**Nicht jetzt** bzw. Escape speichert keinen Lauf; **Platzierung ansehen** im
+Ergebnismenü öffnet die Vorschau erneut. Standardfokus liegt bewusst auf
+„Nicht jetzt“, nicht auf der Veröffentlichung.
+
+Die API `POST /api/v1/games/racer/preview/` erhält ausschließlich Board,
+Zeitraum, Punkte und Strecke. Eine einzelne SQL-Abfrage fügt den Kandidaten nur
+virtuell in die sortierte Liste ein. Kein neuer Lauf, kein verbrauchtes Ticket,
+keine persistenten Vorschauergebnisse. Allgemeine Verbindungsdaten und
+Anfragebegrenzung bleiben davon unberührt. Erst **Veröffentlichen** benutzt die
+bisherige validierte, idempotente `/runs/`-Schnittstelle. Die endgültige Platzierung
+kann sich durch zwischenzeitliche Einträge ändern.
+
+### Optionaler Anzeigenplatz im Rangdialog
+
+Separat vorbereitet: `PUBLIC_RANK_ADSENSE_ENABLED=false` und
+`PUBLIC_RANK_ADSENSE_SLOT=`. Nicht den Katalog-Slot wiederverwenden. Die echte
+`.env` wurde nicht verändert. Aktivierung erfordert einen neuen Build.
+
+- Nur im geöffneten Ergebnisdialog nach Rennende; unter den Entscheidungen,
+  mit 150 px Abstand. Keine Belohnung, Sperre oder Wartepflicht fürs Speichern.
+- Lädt den Google-Loader erst nach expliziter TCF-Einwilligung für Google
+  (Vendor 755) und Zwecke 1/3/4. Fehlende CMP, Fehler, ausstehende Entscheidung
+  oder Ablehnung: keine Anfrage, kein Platzhalter. Auch außerhalb der EU wird
+  ohne diese Bestätigung nichts geladen; bewusst konservativer als Google.
+- Zertifizierte TCF-CMP **unabhängig vom Anzeigen-Loader** einbinden und testen.
+  Dieser Platz lädt selbst keine CMP. Einstellungen/Bestwerte sind keine
+  Werbeeinwilligung. Die vollständige TC-Auswertung bleibt bei CMP/Google;
+  die lokale Prüfung ersetzt keine Zertifizierung oder rechtliche Prüfung.
+- `unfilled`, `unfill-optimized`, Scriptfehler und 10 s ohne Antwort klappen
+  den Bereich ein. Während der Anfrage kurz messbar reserviert (Google rät
+  von unsichtbar angefragten Einheiten ab). Verspätete gefüllte Antworten
+  können ihn wieder öffnen. Kein automatischer Refresh bei erneutem Öffnen,
+  Periodenwechsel oder weiterem Rennen auf derselben Seite.
+- Widerruf blendet die Anzeige aus und verhindert weitere lokale Anfragen;
+  bereits übertragene Daten / geladenes Google-Script werden nicht rückgängig
+  gemacht. Keine eigenen Consent-Cookies oder zusätzlichen Identitäten.
+- Vor Freischaltung die konkrete Dialog-Platzierung mit Google prüfen, inkl.
+  Mobilgeräten/Fullscreen, unbeabsichtigter Klicks und unabhängiger CMP.
+  Dies ist keine Zusicherung einer AdSense-Freigabe. Für echte spielinterne
+  Vollbild-Werbepausen stattdessen Googles H5 Games Ad Placement API verwenden.
+
+Quellen:
+- https://support.google.com/publisherpolicies/answer/11035030 (Interaktionen)
+- https://support.google.com/adsense/answer/10762946 (unbefüllte Einheiten)
+- https://support.google.com/adsense/answer/9959170 (H5 Games Ads)
+
+## Portalhinweise und Startbestätigung
+
+`/[lang]/usage/` enthält allgemeine Nutzungshinweise für Games. Die ausführliche
+Racer-Beschreibung ist separat unter `/[lang]/jacktools-racer-info/` erreichbar
+(„Mehr Infos“ auf der Spielkachel). Beide sind in vier Sprachen vorhanden;
+Datenschutz/Nutzungsbedingungen bleiben DE/EN mit klar gekennzeichneten Links.
+
+Ohne gespeicherte, aktuelle Bestätigung fordert direkt beim Öffnen ein nativer
+Dialog drei unvorbelegte Bestätigungen: mindestens 18 Jahre (Selbstauskunft),
+Nutzungsbedingungen akzeptiert/Nutzungshinweise gelesen, Datenschutz zur Kenntnis
+genommen. Zusätzlich klarer Hinweis: Arcade-Fahrphysik und riskante Manöver nicht
+im öffentlichen Straßenverkehr nachahmen. Escape schließt den Bestätigungsdialog niemals;
+auch Neustart und alternative Eingaben führen durch dieselbe Startprüfung.
+Die erste Bestätigung führt ins Startmenü, ohne ein Rennen zu starten. Erst beim
+anschließenden Losfahren beginnen Countdown und Ticketanfrage. Ohne gültige Bestätigungen bleibt der Dialog offen; „Zur Spielbeschreibung“
+führt stattdessen auf die lokalisierte Informationsseite zurück. Bei Neustarts auf
+demselben Gerät keine Wiederholung: Ein versionierter Local-Storage-Marker
+(`jacktools.racer.entry-confirmation.v1`) enthält nur Hinweisversion und
+`confirmed: true`. Kein Cookie, Session-Storage, Geburtstag, Zeitstempel,
+Identitätsdokument oder Bestätigungs-Upload. Neue Hinweisversionen müssen den
+Revisionswert in `race-entry-storage.ts` erhöhen und werden erneut bestätigt.
+Zurücknehmen/einen Schalter ausschalten löscht den Marker; andere Tabs pausieren
+und fragen erneut. „Lokale Einstellungen“ löscht ihn ebenfalls. Blockierter
+Speicher fällt auf die aktuelle Seite zurück. Werbeeinwilligung, Bestwerte und
+Design-Speicherung werden dadurch nicht aktiviert.
+
+Die 18+-Vorgabe ist eine Betreiberentscheidung für diesen Prototyp, keine
+behördliche Altersfreigabe oder belastbare Altersverifikation. Diese technische
+Umsetzung ersetzt keine rechtliche Prüfung der Altersregelung, Bedingungen und
+Datenschutzhinweise vor Veröffentlichung.
+
+### Druckansicht und Schiebeschalter
+
+Impressum, Datenschutz, Nutzungsbedingungen und allgemeine Nutzungshinweise
+verwenden die gemeinsame A4-Druckansicht (Browser-Drucken / als PDF speichern).
+Weißes Papier, schwarze 11-pt-Schrift, feste Ränder und umbruchgeschützte
+Überschriften sind unabhängig von Farbpalette, Nachtmodus und Textzoom. Header,
+Footer, Hintergrundanimationen, Dialoge und reine Zurück-/Navigationslinks werden
+nicht mitgedruckt. Kein zusätzlicher Druckbutton. `legal-print.spec.ts` prüft alle
+zehn vorhandenen Sprach-/Dokumentkombinationen und erzeugt Desktop-Test-PDFs.
+
+Bestätigungen im Einstiegsdialog sind unvorbelegte native Checkboxen mit
+Switch-Rolle und sichtbarem Schieberegler. Die Ein/Aus-Einstellungen im Rennmenü
+haben ebenfalls Schieberegler; Verhalten und Speicherentscheidungen bleiben
+unverändert. Tastaturfokus, reduzierte Bewegung und erzwungene Systemfarben
+werden berücksichtigt.
+
+Im Start-/Pausenmenü öffnet „Datenschutz & Bestätigungen“ denselben Dialog erneut,
+auch im Vollbild. „Bestätigungen zurücknehmen“ setzt alle drei Schalter zurück;
+das Rennen bleibt pausiert und Start/Fortsetzen ist bis zur erneuten Bestätigung
+gesperrt. Auch das Ausschalten eines einzelnen Schalters hebt die Bestätigung
+auf. Reines Ansehen und erneutes Bestätigen ändern die Auswahl nicht. Während der Dialog offen ist, können
+Tastatur- oder Gamepad-Pausentasten die Fahrt nicht im Hintergrund fortsetzen.
+Dies betrifft nur die browserlokale Startbestätigung, nicht Werbeeinwilligung oder
+die separaten lokalen Speicheroptionen.
+
+Das Zurücknehmen lässt den Bestätigungsdialog offen und setzt alle drei Schalter
+zurück. Escape und native Schließanfragen können ihn unabhängig vom Bestätigungsstand
+nicht schließen. „Zur Spielbeschreibung“ ist ein echter Navigationslink, kein Schließen
+des Dialogs; erst explizites erneutes Bestätigen gibt das Rennmenü wieder frei.
+
+### Gegner-Bremslichter
+
+Die KI verzögert bereits vor Kurven, hinter Verkehr/Spieler und beim Wechsel zu
+einem niedrigeren Zieltempo. Das zentrale rote LED-Feld zeigt jetzt die tatsächlich
+zurückgelegte Bewegung je Simulationsschritt, nicht nur das freie Wunschtempo:
+ab 0,6 m/s² Verzögerung hellrot, ab 6,5 m/s² rot blinkend (2 Hz). Eine kurze
+Nachleuchtdauer von 0,35 s verhindert flackernde Einzelbilder; nach starkem Bremsen
+klingt die Warnung auch bei anschließend leichterem Bremsen wieder ab.
+Normale Fahrt bleibt gedimmt rot. Obere Lichtleiste, Konturen und Unterbodenlicht
+bleiben konstant, damit die Autos gut erkennbar bleiben. Jede KI besitzt ein
+unabhängiges Bremslichtmaterial, ohne zusätzliche Echtzeit-Lichtquellen. Spiegel
+zeigen denselben Zustand. Die Blinkphase nutzt die Rennzeit und friert bei Pause
+ein; bei reduzierter Bewegung leuchtet auch die starke Warnung konstant.
+Beim Wiederverwenden eines entfernten Autos wird der Bremszustand zurückgesetzt.
+
+### Ruhige Bestenlisten-Filter
+
+Zeitraumwechsel auf der Übersicht, im Rennmenü und in der Rangvorschau lassen die
+vorherigen Werte weich ausblenden und zeigen einen zentrierten Spinner. Er bleibt
+mindestens 2 Sekunden sichtbar, bei längeren Anfragen bis zur Antwort. Netzwerk-
+anfragen beginnen sofort; nur die Darstellung wartet. Nur die neuesten Ergebnisse
+werden übernommen; neue Tabellen blenden lokal in 300 ms ein. Bereits gemessene Ergebnishöhe und Statuszeilen bleiben reserviert,
+sodass weniger/fehlende Einträge den Footer oder Dialog nicht zusammenschieben.
+Die Seite wird nicht neu geladen und ihre gemeinsame Eingangsanimation wird
+nicht wiederholt. Reduzierte Bewegung/Systemkontrast deaktivieren die Animation.
+Ein erneuter Klick auf den bereits ausgewählten Zeitraum startet keine Anfrage.
+
+Die Spinner-Darstellung wird mit der Tabelle überblendet (220 ms hinein/300 ms
+zurück). Fehler und leere Zeiträume beenden den Spinner ebenfalls erst nach der
+Mindestanzeige. Bei reduzierter Bewegung bleibt die Ladeanzeige statisch. Die
+Top-10-Fläche reserviert schon initial Platz, damit der Spinner mittig steht und
+die erste Antwort die Seite möglichst wenig verschiebt. Browser-Tests prüfen
+schnelle Antworten, langsame Antworten (>2 s) und stabile Höhen auf Desktop/Mobil.

@@ -1,3 +1,4 @@
+import {digest} from '../src/security.js';
 import {createCertificateMonitor} from '../src/certificate-monitor.js';
 import {parseCertificateTarget} from '../src/certificate-config.js';
 import {emptyCertificate,type CertificateStatus} from '../src/certificate-probe.js';
@@ -13,7 +14,7 @@ import {createApp} from '../src/app.js';
 const url=process.env.TEST_DATABASE_URL;
 if(!url||!new URL(url).pathname.endsWith('_test'))throw new Error('TEST_DATABASE_URL must point to a dedicated empty *_test database. Use npm run test:local for an isolated database.');
 const origin='http://127.0.0.1:4321';
-const config=loadConfig({DATABASE_URL:url,ROOT_USERNAME:'root',ROOT_PASSWORD:'test-only-root-password!',SESSION_SECRET:'test-only-integration-session-secret-12345',ADMIN_ALLOWED_ORIGINS:origin,LOGIN_LIMIT:'100'});
+const config=loadConfig({DATABASE_URL:url,ROOT_USERNAME:'root',ROOT_PASSWORD:'test-only-root-password!',SESSION_SECRET:'test-only-integration-session-secret-12345',ADMIN_ALLOWED_ORIGINS:origin,GAMES_ALLOWED_ORIGINS:'https://games.jacktools.net',LOGIN_LIMIT:'100'});
 const db=new Database(config);let server:Server,base:string;
 let certificateStatus:CertificateStatus='warning',mailFails=false,probeGate:Promise<void>|undefined;
 const mailMessages:CertificateMail[]=[];
@@ -278,4 +279,80 @@ test('certificate admin is authenticated, CSRF protected and independent; leases
  for(let i=0;i<100&&mailMessages.length<5;i++)await new Promise(resolve=>setTimeout(resolve,20));
  await done();assert.equal(mailMessages.length,5,'startup check runs without a public HTTP cron endpoint');
  assert.ok((await certificates.overview()).monitor.nextRunAt);
+});
+
+test('anonymous racer tickets, opt-in submissions, idempotence, rankings and Berlin calendar filters',async()=>{
+ const gamesOrigin='https://games.jacktools.net';
+ const call=(path:string,method='GET',body?:unknown)=>request('games/racer/'+path,method,body,undefined,{Origin:gamesOrigin});
+ const selected={game:'jacktools-racer',mode:'endless',track:'procedural',ruleset:'endless-v1'};
+ const query=new URLSearchParams({...selected,period:'all'});
+ const idle={points:0,distanceMm:0,checkpoints:0,elapsedMs:45000,overtakes:0,nearMisses:0,missions:0,collisions:0,maxSpeedKmh:0};
+ assert.equal((await request('games/racer/leaderboard?'+query)).status,403);
+ assert.equal((await request('admin/users','GET',undefined,undefined,{Origin:gamesOrigin})).status,403);
+ assert.equal((await fetch(base+'/api/v1/games/racer/tickets',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'})).status,403);
+ assert.equal((await call('tickets','POST',{board:{...selected,mode:'circuit'},seed:42})).status,400);
+ assert.equal((await call('tickets','POST',{board:selected,seed:'42'})).status,400);
+ const previewBody={board:selected,period:'today',points:52,distanceMm:500};
+ const emptyPreview=await call('preview/','POST',previewBody);assert.equal(emptyPreview.status,200);
+ const emptyRank=await emptyPreview.json();assert.equal(emptyRank.rank,1);assert.equal(emptyRank.entries.length,1);assert.equal(emptyRank.entries[0].isOwn,true);
+ assert.equal((await db.query('SELECT count(*)::int AS count FROM jt_racer_runs')).rows[0].count,0);
+ assert.equal((await call('preview/','POST',{...previewBody,name:'Alice'})).status,400);
+ assert.equal((await call('preview/','POST',{...previewBody,points:-1})).status,400);
+ const started=await call('tickets','POST',{board:selected,seed:42});assert.equal(started.status,201);
+ const {ticket}=await started.json();assert.match(ticket,/^[a-f0-9]{64}$/);
+ assert.equal((await db.query('SELECT count(*)::int AS count FROM jt_racer_runs')).rows[0].count,0);
+ assert.equal((await call('runs','POST',{ticket,result:idle})).status,400); // Cannot claim 45 s instantly.
+ await db.query("UPDATE jt_racer_tickets SET started_at=now()-interval '60 seconds'");
+ assert.equal((await call('runs','POST',{ticket,result:{...idle,points:999999}})).status,400);
+ const submissions=await Promise.all([call('runs','POST',{ticket,result:idle}),call('runs','POST',{ticket,result:idle})]);
+ for(const response of submissions)assert.equal(response.status,201);
+ const values=await Promise.all(submissions.map(r=>r.json()));assert.equal(values[0].runId,values[1].runId);
+ const ownId=values[0].runId;
+ assert.equal((await db.query('SELECT count(*)::int AS count FROM jt_racer_runs')).rows[0].count,1);
+ const list=await call('leaderboard?'+query+'&ownRun='+ownId);assert.equal(list.status,200);
+ const data=await list.json();assert.equal(data.entries.length,1);assert.equal(data.ownRun.rank,1);assert.equal(data.entries[0].isOwn,true);
+ assert.deepEqual(Object.keys(data.entries[0]).sort(),['rank','points','distanceMm','checkpoints','elapsedMs','isOwn'].sort());
+ assert.equal(data.timezone,'Europe/Berlin');assert.equal(list.headers.get('access-control-allow-origin'),gamesOrigin);
+ assert.equal((await call('leaderboard?'+query+'&name=Alice')).status,400);
+ assert.equal((await call('leaderboard?'+query.toString().replace('period=all','period=rolling'))).status,400);
+ // Insert fixtures directly; none of these bypasses are available through the HTTP API.
+ await db.query(`INSERT INTO jt_racer_runs(id,game,mode,track,ruleset,seed,points,distance_mm,checkpoints,elapsed_ms,completed_at)
+  SELECT md5('rank-fixture-'||n)::uuid,'jacktools-racer','endless','procedural','endless-v1',1,n,1000,0,45000,
+   now()-interval '1 minute' FROM generate_series(1,105) n`);
+ const top=await (await call('leaderboard?'+query+'&ownRun='+ownId)).json();
+ const countBeforePreview=(await db.query('SELECT count(*)::int AS count FROM jt_racer_runs')).rows[0].count;
+ const preview=await (await call('preview/','POST',{...previewBody,period:'all'})).json();
+ assert.equal(preview.rank,55);assert.deepEqual(preview.entries.map((r:{rank:number})=>r.rank),[53,54,55,56,57]);
+ assert.deepEqual(preview.entries.map((r:{points:number})=>r.points),[53,52,52,51,50]);assert.equal(preview.entries.filter((r:{isOwn:boolean})=>r.isOwn).length,1);
+ const tailPreview=await (await call('preview/','POST',{...previewBody,period:'all',points:0,distanceMm:0})).json();
+ assert.equal(tailPreview.rank,107);assert.deepEqual(tailPreview.entries.map((r:{rank:number})=>r.rank),[105,106,107]);
+ assert.equal((await db.query('SELECT count(*)::int AS count FROM jt_racer_runs')).rows[0].count,countBeforePreview);
+ assert.equal(top.entries.length,100);assert.equal(top.entries[0].points,105);assert.equal(top.ownRun.rank,106);assert.equal(top.entries.some((r:{isOwn:boolean})=>r.isOwn),false);
+ // Ties are distance, then first submission, then stable UUID order.
+ await db.query(`INSERT INTO jt_racer_runs(id,game,mode,track,ruleset,seed,points,distance_mm,checkpoints,elapsed_ms,completed_at)
+  VALUES('aaaaaaaa-0000-0000-0000-000000000001','jacktools-racer','endless','procedural','endless-v1',1,999,2000,0,45000,now()-interval '3 seconds'),
+        ('aaaaaaaa-0000-0000-0000-000000000002','jacktools-racer','endless','procedural','endless-v1',1,999,1000,0,45000,now()-interval '4 seconds'),
+        ('aaaaaaaa-0000-0000-0000-000000000003','jacktools-racer','endless','procedural','endless-v1',1,999,2000,0,45000,now()-interval '2 seconds')`);
+ const tied=await (await call('leaderboard?'+query+'&ownRun=aaaaaaaa-0000-0000-0000-000000000003')).json();
+ assert.equal(tied.ownRun.rank,2);assert.deepEqual(tied.entries.slice(0,3).map((r:{distanceMm:number})=>r.distanceMm),[2000,2000,1000]);
+ // A different track/mode/ruleset must never leak into today's current board.
+ await db.query("UPDATE jt_racer_runs SET ruleset='old-season' WHERE id='aaaaaaaa-0000-0000-0000-000000000002'");
+ assert.equal((await (await call('leaderboard?'+query)).json()).entries[2].points,105);
+ for(const [period,unit] of [['today','day'],['week','week'],['month','month']]){
+  await db.query(`UPDATE jt_racer_runs SET completed_at=(date_trunc($1,now() AT TIME ZONE 'Europe/Berlin') AT TIME ZONE 'Europe/Berlin')-interval '1 millisecond' WHERE id=$2`,[unit,ownId]);
+  const before=await (await call('leaderboard?'+new URLSearchParams({...selected,period,ownRun:ownId}))).json();assert.equal(before.ownRun,null);
+  await db.query(`UPDATE jt_racer_runs SET completed_at=(date_trunc($1,now() AT TIME ZONE 'Europe/Berlin') AT TIME ZONE 'Europe/Berlin') WHERE id=$2`,[unit,ownId]);
+  const at=await (await call('leaderboard?'+new URLSearchParams({...selected,period,ownRun:ownId}))).json();assert.ok(at.ownRun);
+ }
+ // Expired tickets cannot publish even otherwise plausible results.
+ const exp=await (await call('tickets','POST',{board:selected,seed:43})).json();
+ await db.query("UPDATE jt_racer_tickets SET expires_at=now()-interval '1 second'");
+ assert.equal((await call('runs','POST',{ticket:exp.ticket,result:idle})).status,409);
+ const columns=await db.query("SELECT column_name FROM information_schema.columns WHERE table_name='jt_racer_runs'");
+ assert.equal(columns.rows.some(r=>/name|user|ip|device/.test(r.column_name)),false);
+ const original=config.games.enabled;config.games.enabled=false;
+ try{assert.equal((await call('leaderboard?'+query)).status,503);}finally{config.games.enabled=original;}
+ await db.query('UPDATE jt_rate_limits SET hits=600 WHERE key_hash=$1',[digest(config.secret,'racer:rate:requests:127.0.0.1')]);
+ const limited=await call('leaderboard?'+query);assert.equal(limited.status,429);assert.equal(limited.headers.get('retry-after'),'900');
+
 });

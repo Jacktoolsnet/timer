@@ -1,4 +1,4 @@
-import {test,expect} from '@playwright/test';
+import {test,expect} from './fixtures';
 test('catalogue, translations, standard preferences and legal navigation',async({page})=>{
  await page.goto('/de/');await expect(page).toHaveTitle(/Browsergames/);await expect(page.locator('.game-tile')).toHaveCount(1);
  await expect(page.locator('.game-launch')).toHaveAttribute('href','/de/jacktools-racer/');
@@ -25,7 +25,7 @@ test('prototype drives, cruises, brakes, steers, pauses, restarts and loads no a
  const cruisingSpeed=Number(await page.locator('#race-speed').textContent());await expect.poll(async()=>Number(await page.locator('#race-speed').textContent())).toBeLessThan(cruisingSpeed);
  const offset=Number(await page.locator('#race-shell').getAttribute('data-offset'));await page.keyboard.down('ArrowRight');await expect.poll(async()=>Number(await page.locator('#race-shell').getAttribute('data-offset')),{timeout:15000}).toBeGreaterThan(offset+.3);await page.keyboard.up('ArrowRight');
  expect(Number(await page.locator('#race-shell').getAttribute('data-offset'))).toBeGreaterThan(offset);
- await page.keyboard.press('KeyP');await expect(page.locator('#race-shell')).toHaveAttribute('data-state','paused');
+ await page.keyboard.press('Space');await expect(page.locator('#race-shell')).toHaveAttribute('data-state','paused');
  const distance=await page.locator('#race-distance').textContent();await page.waitForTimeout(250);await expect(page.locator('#race-distance')).toHaveText(distance!);
  await page.locator('#race-start').click();await page.keyboard.down('ArrowDown');await expect(page.locator('#race-speed')).toHaveText('0',{timeout:20000});await page.keyboard.up('ArrowDown');await expect(page.locator('#race-speed')).toHaveText('0');
  await page.locator('#race-pause').click();await page.locator('#race-restart').click();await expect(page.locator('#race-speed')).toHaveText('0');await expect(page.locator('#race-distance')).toHaveText('0.00 km');

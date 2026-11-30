@@ -1,0 +1,26 @@
+---
+import RankPreviewAd from './RankPreviewAd.astro';
+import RaceIcon from './RaceIcon.astro';
+import {LEADERBOARD_PERIODS} from '../lib/racer-leaderboard';
+import type {copy} from '../lib/copy';
+const {t,lang}=Astro.props as {t:ReturnType<typeof copy>;lang:string};
+---
+<dialog id="race-rank-dialog" class="race-rank-dialog" aria-labelledby="race-rank-title">
+ <div class="race-rank-heading"><RaceIcon name="trophy"/><h2 id="race-rank-title">{t.rankPreviewTitle}</h2></div>
+ <p class="race-rank-number" id="race-preview-rank" aria-live="polite">—</p>
+ <div class="race-board-periods" role="group" aria-label={t.leaderboardTitle}>
+  {LEADERBOARD_PERIODS.map((period,i)=><button type="button" class="race-menu-button" data-preview-period={period} aria-pressed={i===0?'true':'false'}>{t.leaderboardPeriods[i]}</button>)}
+ </div>
+ <div class="race-results-panel" id="race-preview-results">
+ <p id="race-preview-status" role="status" aria-live="polite"></p>
+ <div class="race-board-scroll" id="race-preview-table" hidden>
+  <table class="race-board-table"><thead><tr><th scope="col">{t.leaderboardRank}</th><th scope="col">{t.points}</th><th scope="col">{t.distance}</th></tr></thead><tbody id="race-preview-rows"></tbody></table>
+ </div>
+ </div>
+ <div class="race-rank-actions">
+  <button type="button" id="race-rank-publish" class="race-menu-button race-menu-play" disabled><RaceIcon name="trophy"/><span data-label>{t.rankPreviewPublish}</span></button>
+  <button type="button" id="race-rank-cancel" class="race-menu-button" autofocus>{t.rankPreviewCancel}</button>
+ </div>
+ <p id="race-rank-submit-status" role="status" aria-live="polite"></p>
+ <RankPreviewAd lang={lang}/>
+</dialog>

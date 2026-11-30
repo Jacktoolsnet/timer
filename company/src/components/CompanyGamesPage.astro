@@ -1,0 +1,25 @@
+---
+import Layout from '../layouts/Layout.astro';
+import {gameCopy,gamePath} from '../lib/games-copy';
+import type {Language} from '../lib/i18n';
+import '../styles/games.css';
+const {lang}=Astro.props as {lang:Language};const t=gameCopy[lang];
+const portal=`https://games.jacktools.net/${lang}/`,play=portal+'jacktools-racer/';
+const schema={'@context':'https://schema.org','@type':'CollectionPage',name:t.title,description:t.description,inLanguage:lang,url:new URL(gamePath(lang),Astro.site).href,mainEntity:{'@type':'ItemList',numberOfItems:1,itemListElement:[{'@type':'ListItem',position:1,name:'JackTools Racer',url:new URL(gamePath(lang,'jacktools-racer'),Astro.site).href}]}};
+---
+<Layout lang={lang} title={t.title} description={t.description} route="games" gamePage="index" homeAlternates={false}>
+ <script type="application/ld+json" set:html={JSON.stringify(schema).replaceAll('<','\\u003c')}/>
+ <a slot="header-action" href={portal}>{t.portal} ↗</a>
+ <div class="company-games">
+  <header class="games-hero"><p class="eyebrow">JACKTOOLS / GAMES</p><h1>{t.heading}</h1><p>{t.intro}</p></header>
+  <section aria-labelledby="games-collection-title"><div class="games-section-heading"><h2 id="games-collection-title">{t.collection}</h2><span>01 / {t.status}</span></div>
+   <article class="company-game-card">
+    <figure class="company-game-art"><a href={gamePath(lang,'jacktools-racer')} aria-label={'JackTools Racer · '+t.details}><img src="/images/games/jacktools-racer-concept.png" alt={t.concept} width="1672" height="941" fetchpriority="high"/></a><figcaption>{t.concept}</figcaption></figure>
+    <div class="company-game-copy"><p class="eyebrow">{t.genre}</p><h3><img class="company-racer-logo" src="/images/games/jacktools-racer-mark.svg" width="72" height="48" alt=""/>JackTools Racer</h3><p class="company-game-pitch">{t.pitch}</p><p>{t.summary}</p><span class="company-game-status">{t.status}</span>
+     <div class="company-game-actions"><a class="games-primary" href={play}>{t.play} ↗</a><a class="games-secondary" href={gamePath(lang,'jacktools-racer')}>{t.details} →</a></div>
+    </div>
+   </article>
+  </section>
+  <aside class="company-games-external"><p>{t.external}</p><a class="text-link" href={portal}>{t.portal} ↗</a></aside>
+ </div>
+</Layout>

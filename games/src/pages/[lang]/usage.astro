@@ -2,9 +2,15 @@
 import Layout from '../../layouts/Layout.astro';
 import {languages,type Language} from '../../lib/i18n';
 import {copy} from '../../lib/copy';
+import {portalNotices} from '../../lib/portal-notices';
 export function getStaticPaths(){return languages.map(lang=>({params:{lang},props:{lang}}));}
-const {lang}=Astro.props as {lang:Language};const t=copy(lang);
+const {lang}=Astro.props as {lang:Language};const t=copy(lang),n=portalNotices[lang],legalLang=lang==='de'?'de':'en';
 ---
-<Layout lang={lang} title={t.usage+' — JackTools Racer'} description={t.usage+': '+t.gameDescription} route="usage">
- <article class="legal-page"><p class="eyebrow">JACKTOOLS / GAMES</p><h1>{t.usage}</h1><h2>JackTools Racer</h2><p>{t.info}</p><h2>{t.how}</h2><p>{t.howBody}</p><p>{t.motion}</p><h2>{t.regionsTitle}</h2><p>{t.regionsBody}</p><h2>{t.arcadeTitle}</h2><p>{t.arcadeHelp}</p><p>{t.gamepadHelp}</p><p>{t.lineHelp}</p><p>{t.missionHelp}</p><p>{t.draftHelp}</p><p>{t.recordHint}</p><h2>{t.limits}</h2><p>{t.limitsBody}</p><h2>{t.privacyTitle}</h2><p>{t.privacyText}</p><p><a class="primary" href={'/'+lang+'/jacktools-racer/'}>{t.play} →</a></p><p><a href={'/'+lang+'/'}>← {t.back}</a></p></article>
+<Layout lang={lang} title={n.title} description={n.intro} route="usage">
+ <article class="legal-page"><p class="eyebrow">JACKTOOLS / GAMES</p><h1>{n.title}</h1><p>{n.intro}</p>
+ <h2>{n.play}</h2><p>{n.playText}</p><h2>{n.settings}</h2><p>{n.settingsText}</p>
+ <h2>{n.safety}</h2><p>{n.safetyText}</p><h2>{n.ranking}</h2><p>{n.rankingText}</p>
+ <h2>{n.legal}</h2><p>{n.legalText}</p>
+ <p><a href={'/'+legalLang+'/privacy/'}>{lang==='de'?'Datenschutz':'Privacy (English)'}</a> · <a href={'/'+legalLang+'/terms/'}>{t.terms}{lang==='es'||lang==='fr'?' (English)':''}</a></p>
+ <p class="legal-back"><a class="primary" href={'/'+lang+'/jacktools-racer-info/'}>{n.details} →</a></p><p class="legal-back"><a href={'/'+lang+'/'}>← {t.back}</a></p></article>
 </Layout>

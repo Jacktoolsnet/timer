@@ -1,4 +1,4 @@
-import {test,expect} from '@playwright/test';
+import {test,expect} from './fixtures';
 test('embedded game title stays readable across all palettes, styles and light/dark themes',async({page},testInfo)=>{
  // This is a DOM/CSS test; avoid starting an unrelated 3D renderer.
  await page.route('**/src/scripts/racer.ts',route=>route.abort());

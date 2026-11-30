@@ -1,4 +1,4 @@
-import {test,expect} from '@playwright/test';
+import {test,expect} from './fixtures';
 test('driving story and personal bests share the result tiles, remain responsive and respect record opt-out',async({page},info)=>{
  const errors:string[]=[];page.on('pageerror',e=>errors.push(e.message));
  await page.addInitScript(()=>localStorage.setItem('jacktools.neon-racer.records.v1',JSON.stringify({version:1,enabled:true,runs:2,best:{distance:12500,points:12345,nearMisses:4,combo:5,maxSpeed:410,missions:3}})));

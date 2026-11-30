@@ -1,0 +1,29 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {board,RACER_BOARD,racerResult,racerSeed} from '../src/racer-validation.js';
+import {loadConfig} from '../src/config.js';
+const idle={points:0,distanceMm:0,checkpoints:0,elapsedMs:45000,overtakes:0,nearMisses:0,missions:0,collisions:0,maxSpeedKmh:0};
+test('racer boards are explicitly versioned and reject invented modes/fields',()=>{
+ assert.deepEqual(board(RACER_BOARD),RACER_BOARD);
+ for(const value of [{...RACER_BOARD,mode:'circuit'},{...RACER_BOARD,ruleset:'endless-v2'},{...RACER_BOARD,name:'Alice'},{}])assert.throws(()=>board(value));
+ assert.equal(racerSeed(4294967295),4294967295);
+ for(const value of [-1,4294967296,1.5,'42',NaN])assert.throws(()=>racerSeed(value));
+});
+test('racer result schema, checkpoint geometry, score and time envelopes',()=>{
+ assert.deepEqual(racerResult(idle),{points:0,distanceMm:0,checkpoints:0,elapsedMs:45000});
+ const gate={...idle,points:650,distanceMm:1500000,checkpoints:1,elapsedMs:60000,maxSpeedKmh:200};
+ assert.equal(racerResult(gate).checkpoints,1);
+ const collision={...idle,elapsedMs:41000,collisions:2};assert.equal(racerResult(collision).elapsedMs,41000);
+ for(const value of [
+  {...idle,name:'Alice'},{...idle,points:1e9},{...idle,points:-1},{...idle,elapsedMs:1000},
+  {...idle,elapsedMs:50000},{...idle,distanceMm:10000},{...idle,nearMisses:1},
+  {...idle,missions:2},{...gate,distanceMm:1499000},{...gate,checkpoints:0},
+  {...gate,points:649-1},{...idle,points:750,missions:1},{...idle,points:100,overtakes:1},{...idle,points:Infinity},{...idle,elapsedMs:45000.1},
+ ])assert.throws(()=>racerResult(value),JSON.stringify(value));
+});
+test('games config is isolated from admin and requires explicit production activation',()=>{
+ const common={ROOT_USERNAME:'root',ROOT_PASSWORD:'test-only-password-123',SESSION_SECRET:'test-only-session-secret-1234567890'};
+ const dev=loadConfig(common);assert.equal(dev.games.enabled,true);assert.ok(dev.games.origins.includes('http://127.0.0.1:4438'));
+ const prod=loadConfig({...common,NODE_ENV:'production'});assert.equal(prod.games.enabled,false);assert.deepEqual(prod.games.origins,['https://games.jacktools.net']);assert.ok(!prod.origins.includes('https://games.jacktools.net'));
+ for(const env of [{GAMES_ENABLED:'yes'},{NODE_ENV:'production',GAMES_ALLOWED_ORIGINS:'http://games.jacktools.net'},{GAMES_ALLOWED_ORIGINS:'https://evil.test/path'}])assert.throws(()=>loadConfig({...common,...env}));
+});

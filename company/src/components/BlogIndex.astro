@@ -21,7 +21,7 @@ const posts=getBlogPosts(lang);
 </Layout>
 <style>
 .blog-index{font-size:calc(1rem * var(--font-scale,1));padding:3.5rem 0 4rem}.blog-index header{max-width:850px;margin-bottom:3rem}.blog-kicker{color:var(--accent);font-size:.85em;font-weight:650;letter-spacing:.12em}.blog-index h1{font-size:clamp(2.3em,4.5vw,3.7em);line-height:1.15;margin:1rem 0 1.5rem}.blog-intro{max-width:44rem;line-height:1.9;color:var(--muted)}.blog-posts{display:grid;gap:1.5rem}.blog-index h2{font-size:1.25em;margin:0 0 1.25rem}
-:global(.header-nav-links:has(a[href$="/blog/"])){grid-template-columns:repeat(3,minmax(0,1fr))}
+:global(.header-nav-links:has(a[href$="/blog/"])){grid-template-columns:repeat(2,minmax(0,1fr))}
 @media(max-width:760px){.blog-index{padding-top:2rem}}
 @media print{.blog-index{padding:0}.blog-index header{margin-bottom:1rem}}
 </style>

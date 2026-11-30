@@ -1,6 +1,8 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {createRace,stepRace,emptyControls,steeringGain,MAX_SPEED,FIXED_STEP,roadAt,roadHeading,PLAYER_LIMIT} from '../src/lib/race-engine.ts';
+import {LATERAL_GRIP} from '../src/lib/race-handling.ts';
+import {recommendedSpeed} from '../src/lib/driving-guide.ts';
 function drive(seconds:number,input={...emptyControls(),gas:true}){const race=createRace();for(let i=0;i<seconds/FIXED_STEP;i++)stepRace(race,input,FIXED_STEP);return race;}
 test('starts stationary and accelerates within speed limit',()=>{const r=drive(3);assert.ok(r.speed>30);assert.ok(r.distance>40);assert.ok(r.speed<=MAX_SPEED);});
 test('braking stops the car and it never reverses',()=>{const r=drive(3);for(let i=0;i<300;i++)stepRace(r,{...emptyControls(),brake:true},FIXED_STEP);assert.equal(r.speed,0);});
@@ -50,11 +52,12 @@ test('without steering the car follows a straight world-space line, not the road
  const expectedX=startX+(r.distance-startZ)*Math.tan(heading);
  assert.ok(Math.abs(roadAt(r.distance).x+r.offset-expectedX)<1e-10);
 });
-test('active steering can follow the road instead of merely sliding sideways',()=>{
+test('active steering at the guide speed can follow the road instead of merely sliding sideways',()=>{
  const r=createRace();r.traffic=[];let maxOffset=0;
  for(let i=0;i<25/FIXED_STEP;i++){
   const target=roadHeading(r.distance+18)+Math.atan(-r.offset/25);
-  stepRace(r,{gas:true,brake:false,left:r.heading>target+.004,right:r.heading<target-.004},FIXED_STEP);
+  const speed=recommendedSpeed(r.distance,r.courseSeed);
+  stepRace(r,{gas:r.speed<speed-.5,brake:r.speed>speed+.5,left:r.heading>target+.004,right:r.heading<target-.004},FIXED_STEP);
   maxOffset=Math.max(maxOffset,Math.abs(r.offset));
  }
  assert.ok(r.distance>1000);assert.ok(maxOffset<3,'steering should let a driver stay on the road');
@@ -92,7 +95,7 @@ test('actual turning per metre is stronger at low speed in both directions, with
    stepRace(race,{...emptyControls(),left:direction<0,right:direction>0},FIXED_STEP);
    if(speed===0){assert.equal(race.heading,0);assert.equal(race.distance,0);assert.equal(race.offset,0);continue;}
    const curvature=Math.abs(race.heading)/(race.speed*FIXED_STEP);
-   assert.ok(Math.abs(curvature-.0045*steeringGain(race.speed))<1e-12);
+   assert.ok(Math.abs(curvature-Math.min(.0045*steeringGain(race.speed),LATERAL_GRIP/race.speed**2))<1e-12);
    if(speed===5)slowCurvature=curvature;if(speed===60)fastCurvature=curvature;
   }
   assert.ok(slowCurvature>fastCurvature*4);

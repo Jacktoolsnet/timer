@@ -1,0 +1,24 @@
+---
+import RaceIcon from './RaceIcon.astro';
+import type {copy} from '../lib/copy';
+import {LEADERBOARD_PERIODS} from '../lib/racer-leaderboard';
+const {t}=Astro.props as {t:ReturnType<typeof copy>};
+---
+<details class="race-more race-leaderboard" id="race-leaderboard" open>
+ <summary>{t.leaderboardTitle}</summary>
+ <div class="race-board-category"><span>{t.leaderboardMode}</span><b>{t.leaderboardSeason}</b></div>
+ <div class="race-board-periods" role="group" aria-label={t.leaderboardTitle}>
+  {LEADERBOARD_PERIODS.map((period,i)=><button type="button" class="race-menu-button" data-board-period={period} aria-pressed={i===0?'true':'false'}>{t.leaderboardPeriods[i]}</button>)}
+ </div>
+ <div class="race-results-panel" id="race-board-results">
+ <p id="race-board-status" role="status" aria-live="polite"></p>
+ <button type="button" class="race-menu-button" id="race-board-retry" hidden><RaceIcon name="restart"/>{t.leaderboardRetry}</button>
+ <div class="race-board-scroll" tabindex="0" role="region" aria-label={t.leaderboardTitle} hidden>
+  <table class="race-board-table">
+   <thead><tr><th scope="col">{t.leaderboardRank}</th><th scope="col">{t.points}</th><th scope="col">{t.distance}</th><th scope="col">{t.leaderboardCheckpoints}</th></tr></thead>
+   <tbody id="race-board-rows"></tbody>
+  </table>
+ </div>
+ <p id="race-board-own" class="race-board-own" hidden></p>
+ </div>
+</details>

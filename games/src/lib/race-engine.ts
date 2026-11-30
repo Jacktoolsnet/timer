@@ -1,7 +1,9 @@
+import {stepTrafficBrake,type TrafficBrake} from './traffic-brakes.ts';
 import {stepTrafficTactics,laneChangeSpeed,type TrafficTactics} from './traffic-tactics.ts';
 import {createDraft,stepDraft,cancelDraft,type Draft} from './race-draft.ts';
 import {trafficPressure} from './race-director.ts';
 import {roadAt,roadHeading,cornerSpeed} from './race-course.ts';
+import {gripLimitedYaw} from './race-handling.ts';
 export {roadAt,roadHeading,roadBend} from './race-course.ts';
 import {createTrafficDriver,stepTrafficDriver,type TrafficDriver} from './traffic-driver.ts';
 import {boostState,activateBoost,advanceBoost,cancelBoost,type BoostState} from './boost-motion.ts';
@@ -16,7 +18,7 @@ export const MAX_SPEED=350/3.6; // Simulation uses m/s; HUD shows km/h.
 export const COAST_DECELERATION=4; // m/s²: gentle lift-off, much weaker than the brake.
 export const FIXED_STEP=1/60;
 export type Controls={gas:boolean;brake:boolean;left:boolean;right:boolean;steer?:number;throttle?:number;braking?:number;holdSpeed?:boolean};
-export type Traffic={id:number;distance:number;offset:number;target:number;speed:number;passed:boolean;contact:boolean;playerHit?:boolean;driver?:TrafficDriver;tactics?:TrafficTactics;boost?:BoostState&{speed:number;last:number}};
+export type Traffic={motionSpeed?:number;brake?:TrafficBrake;id:number;distance:number;offset:number;target:number;speed:number;passed:boolean;contact:boolean;playerHit?:boolean;driver?:TrafficDriver;tactics?:TrafficTactics;boost?:BoostState&{speed:number;last:number}};
 export type Race={draft:Draft;distance:number;speed:number;offset:number;heading:number;steering:number;acceleration:number;impact:number;rail:-1|0|1;elapsed:number;overtakes:number;cooldown:number;feedback:'hit'|'rail'|'';traffic:Traffic[];seed:number;courseSeed:number;boostPhase:BoostState['boostPhase'];boostTime:number;boostBase:number;boostTarget:number;boostLast:number;boostCount:number};
 /** Up to 5× tighter low-speed turning, smoothly returning to the old tuning at 180 km/h. */
 export function steeringGain(speed:number){
@@ -92,11 +94,12 @@ export function stepRace(r:Race,input:Controls,dt:number){
   r.speed=Math.max(0,Math.min(cap,r.speed+(acceleration-(oldRail?12:0))*dt));
  }
  stepDraft(r,dt,throttle,braking);
- r.heading=Math.max(-.65,Math.min(.65,r.heading+r.steering*r.speed*.0045*steeringGain(r.speed)*dt));
+ const yaw=gripLimitedYaw(r.steering*r.speed*.0045*steeringGain(r.speed),r.speed);
+ r.heading=Math.max(-.65,Math.min(.65,r.heading+yaw*dt));
  r.distance+=r.speed*Math.cos(r.heading)*dt;
  r.offset+=r.speed*Math.sin(r.heading)*dt-(roadAt(r.distance,r.courseSeed).x-roadAt(oldDistance,r.courseSeed).x);
  guardrail(r,oldRail);
- const states=r.traffic.map(car=>{car.playerHit=false;return {car,distance:car.distance,offset:car.offset,pace:car.speed};});
+ const states=r.traffic.map(car=>{car.playerHit=false;return {car,distance:car.distance,offset:car.offset,pace:car.speed,previousSpeed:car.motionSpeed??car.speed};});
  for(const state of states){
   const {car}=state;
   const boost=car.boost;
@@ -157,7 +160,9 @@ export function stepRace(r:Race,input:Controls,dt:number){
  }
  // Keep the complete body inside the rails after every collision correction too.
  guardrail(r,oldRail);
- for(const {car} of states){
+ for(const {car,distance:previousDistance,previousSpeed} of states){
+  const motionSpeed=Math.max(0,(car.distance-previousDistance)/dt);
+  car.brake=stepTrafficBrake(previousSpeed,motionSpeed,dt,car.brake);car.motionSpeed=motionSpeed;
   const relative=car.distance-r.distance;
   car.contact=touched.has(car.id)||(Math.abs(relative)<CAR_GAP+.08&&Math.abs(car.offset-r.offset)<CAR_WIDTH+.08);
   if(relative< -CAR_GAP&&!car.passed){car.passed=true;r.overtakes++;}
@@ -168,7 +173,7 @@ export function stepRace(r:Race,input:Controls,dt:number){
     const candidate=r.distance+350+(1-pressure)*170+((first+i)%12)*(40+(1-pressure)*16);
     if(!r.traffic.some(other=>other!==car&&Math.abs(other.distance-candidate)<35)){car.distance=candidate;break;}
    }
-   car.boost=undefined;car.tactics=undefined;
+   car.boost=undefined;car.tactics=undefined;car.brake=undefined;car.motionSpeed=undefined;
    car.offset=car.target=[-6,0,6][Math.floor(random(r)*3)];car.passed=false;car.contact=false;car.driver=createTrafficDriver((random(r)*4294967296)>>>0,car.id);car.speed=car.driver.cruise;
   }
  }

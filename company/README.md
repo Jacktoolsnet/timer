@@ -411,3 +411,44 @@ CSRF-Prüfungen bleiben aktiv.
 Produktionsstandard: `https://backend.jacktools.net`. Keine Root- oder DB-Geheimnisse
 im Frontend. Start, ENV-Namen, VS-Code-Einträge und Sicherheitsgrenzen stehen in
 [`../backend/README.md`](../backend/README.md).
+
+## Games auf der Company-Website
+
+Der Hauptmenüpunkt Games / Juegos / Jeux führt zur lokalen Übersicht
+`/[lang]/games/` (DE/EN/ES/FR). Der erste Eintrag ist JackTools Racer;
+`/[lang]/games/jacktools-racer/` beschreibt Modus, Landschaften, KI-Verkehr,
+Steuerung, Fahrhilfen, Bestenlisten, Prototypstatus und Sicherheit.
+
+- „Mehr über das Spiel“ bleibt auf der Company-Seite.
+- „Prototyp ausprobieren“ öffnet die passende Sprachversion unter
+  `https://games.jacktools.net/[lang]/jacktools-racer/`.
+- „Zur Games-Seite“ verlinkt die Sprachübersicht der Games-Subdomain.
+- Sprachwechsel bleibt auf derselben Games-Unterseite. Canonical, wechselseitige
+  hreflang-Verweise, Sitemap-Einträge, CollectionPage/VideoGame/Breadcrumb-Schema
+  und Social-Metadaten sind für alle acht neuen Seiten vorhanden.
+- Konzeptbild und Logo werden aus `public/images/games/` lokal ausgeliefert;
+  keine eingebettete Spielinstanz oder zusätzlichen Backend-Aufrufe. Das Bild
+  ist ausdrücklich als KI-Konzeptbild und nicht als Spiel-Screenshot bezeichnet.
+- Gemeinsamer Company-Aufbau mit Paletten, Stilen, Hintergrund und sanftem
+  Seiteneinstieg. Das Header-Menü wechselt bis 1000 px in eine zweite Zeile.
+
+Texte: `src/lib/games-copy.ts`. Templates: `CompanyGamesPage.astro` und
+`CompanyRacerPage.astro`. Browser-Regressionsprüfungen: `tests/games.spec.ts`,
+zusätzlich bestehende Sprach- und Abschnittsnavigationstests.
+
+## Blogbeitrag zu JackTools Racer
+
+Der neue Beitrag „JackTools Racer: Von der Retro-Erinnerung zum Browser-Rennspiel“
+(30. November 2026) ist in DE/EN/ES/FR verfügbar. Er steht im Blogarchiv an erster
+Stelle und wird im Blogbereich der Company-Startseite vorgestellt. Inhalt:
+Heimcomputer-Erinnerung, Neon-Konzept, iterative Verbesserungen am Fahrgefühl,
+acht Landschaften, KI-Verkehr/Bremslichter, Checkpoints/Boosts, Sound/Technik sowie
+aktuelle Grenzen und Verantwortung. Keine behauptete fertige Veröffentlichung;
+das verwendete KI-Konzeptbild wird klar von aktueller Spielgrafik unterschieden.
+
+Texte: `src/lib/racer-blog.ts`; Darstellung: `components/RacerBlog.astro` im
+bestehenden BlogArticle-Layout mit Inhaltsverzeichnis, Druckansicht und Feedback.
+Die vier lokalisierten Slugs stehen in `blog.ts`; Sprachwechsel, Sitemap,
+BlogPosting-Schema, Datum und Social-Vorschaubild sind eingebunden. Der Artikel
+verlinkt direkt zum Spiel, zur Company-Spielbeschreibung und zur Games-Übersicht.
+Tests: `tests/racer-blog.spec.ts` plus bestehende Blog-Regressionsprüfungen.

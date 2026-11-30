@@ -1,3 +1,4 @@
+import {ENTRY_CONFIRMATION_KEY} from '../lib/race-entry-storage';
 import {RECORDS_KEY} from '../lib/race-records';
 import { initializeBackgroundAnimation } from './background';
 import { initializeTheme } from '../../../shared/theme';
@@ -11,6 +12,8 @@ document.querySelector('#clear-storage')?.addEventListener('click', e => {
   try {
     localStorage.removeItem(CONSENT_KEY);
     localStorage.removeItem(RECORDS_KEY);
+    localStorage.removeItem(ENTRY_CONFIRMATION_KEY);
+    document.dispatchEvent(new Event('entry-confirmation-cleared'));
     remember.checked = false;
     localStorage.removeItem(APPEARANCE_KEY);
     document.querySelector('#privacy-status')!.textContent = (e.currentTarget as HTMLElement).dataset.message!;

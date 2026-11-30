@@ -1,4 +1,4 @@
-import {test,expect} from '@playwright/test';
+import {test,expect} from './fixtures';
 type MockPad={index:number;connected:boolean;mapping:string;axes:number[];buttons:{value:number;pressed:boolean;touched:boolean}[]};
 type PadWindow=Window&{mockRacePad:MockPad};
 test('standard gamepad drives with analog triggers, pauses once per press and safely disconnects',async({page},info)=>{
@@ -30,5 +30,5 @@ test('standard gamepad drives with analog triggers, pauses once per press and sa
  await expect(shell).toHaveAttribute('data-state','paused');await expect(page.locator('#race-overlay-body')).toContainText('Controller getrennt');
  await page.locator('#race-stage').screenshot({path:info.outputPath('arcade-controller-pause.png')});
  await page.locator('#race-restart').click();await expect(page.locator('#race-points')).toHaveText('0');await expect(page.locator('#race-combo')).toHaveText('×1');
- expect(await page.evaluate(()=>localStorage.length)).toBe(0);expect(errors).toEqual([]);
+ expect(await page.evaluate(()=>Object.keys(localStorage).filter(key=>key!=='jacktools.racer.entry-confirmation.v1').length)).toBe(0);expect(errors).toEqual([]);
 });

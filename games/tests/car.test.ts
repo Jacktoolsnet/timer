@@ -1,7 +1,8 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {Mesh,MeshBasicMaterial,MeshStandardMaterial} from 'three';
+import {Mesh,MeshBasicMaterial,MeshStandardMaterial,Box3,Vector3,PerspectiveCamera,Raycaster,PlaneGeometry} from 'three';
 import {createCarWorkshop} from '../src/lib/race-car.ts';
+import {CAR_WIDTH,roadAt} from '../src/lib/race-engine.ts';
 
 test('cockpit gloves and live instrument screen are mounted to the steering wheel',()=>{
  const driver=createCarWorkshop().cockpit();
@@ -61,5 +62,60 @@ test('opponents have steady HDR contours, larger rear beacons and a soft road gl
   assert.ok(material.transparent&&!material.depthWrite&&material.map);
   assert.ok(material.opacity>0&&material.opacity<=.4);
   assert.equal(glow.position.y,.025);
+ }
+});
+test('each opponent has an independent red brake matrix; steady visibility lighting never blinks',()=>{
+ const workshop=createCarWorkshop(),a=workshop.traffic(0),b=workshop.traffic(1);
+ const material=(group:typeof a,name:string)=>(group.getObjectByName(name) as Mesh).material as MeshBasicMaterial;
+ const left=material(a,'opponent-brake-light'),right=material(b,'opponent-brake-light');
+ const baseline=right.color.r,beacon=material(a,'opponent-rear-beacon').color.clone();
+ assert.notEqual(left,right);
+ workshop.updateTrafficBrake(a,{level:1,hold:.35},0);
+ assert.ok(left.color.r>3);assert.ok(left.color.r>left.color.g*10);assert.equal(right.color.r,baseline);
+ workshop.updateTrafficBrake(a,{level:2,hold:.35},.3);assert.ok(left.color.r<1);
+ workshop.updateTrafficBrake(a,{level:2,hold:.35},.5);assert.ok(left.color.r>4);
+ workshop.updateTrafficBrake(a,{level:2,hold:.35},.3,true);assert.ok(left.color.r>3);
+ assert.ok(material(a,'opponent-rear-beacon').color.equals(beacon));
+});
+
+test('player and all opponent colours share a rigid multi-element front wing with only three draw calls',()=>{
+ const workshop=createCarWorkshop(),driver=workshop.cockpit();
+ for(const car of [driver.group,...[0,1,2].map(i=>workshop.traffic(i))]){
+  const wing=car.getObjectByName('formula-front-wing');assert.ok(wing);
+  const bounds=new Box3().setFromObject(wing),size=bounds.getSize(new Vector3());
+  assert.ok(size.x>2.3&&size.x<CAR_WIDTH);
+  assert.ok(size.z>.6&&size.z<.7);assert.ok(size.y>.35);
+  let meshes=0,lit=false;
+  wing.traverse(object=>{if(object instanceof Mesh){meshes++;if(object.material instanceof MeshBasicMaterial)lit=true;}});
+  assert.equal(meshes,3);assert.ok(lit);
+  if(car===driver.group)assert.ok(bounds.max.z<-3,'wing is ahead of the front tyres');
+  else {assert.ok(bounds.min.y>0,'wing stays above the road');assert.ok(bounds.max.z<2,'collision footprint is unchanged');}
+ }
+ const wing=driver.group.getObjectByName('formula-front-wing')!;
+ const before=new Box3().setFromObject(wing);
+ for(const steer of [-1,0,1]){driver.update(90,1234,steer,true);assert.deepEqual(new Box3().setFromObject(wing),before);}
+});
+
+test('both halves of the cockpit wing are exposed above the asphalt, not hidden behind the nose or tyres',()=>{
+ for(const aspect of [16/9,348/420]){
+  const driver=createCarWorkshop().cockpit(),scale=Math.max(1,1.3/aspect);
+  const camera=new PerspectiveCamera(2*Math.atan(Math.tan(70*Math.PI/360)*scale)*180/Math.PI,aspect,.08,1600);
+  camera.position.set(0,1.45,0);camera.lookAt(0,roadAt(45).y-14,45);camera.add(driver.group);
+  driver.group.position.y=-(scale-1)*.22;camera.updateMatrixWorld(true);
+  const asphalt=new Mesh(new PlaneGeometry(200,200),new MeshBasicMaterial());asphalt.rotation.x=-Math.PI/2;asphalt.updateMatrixWorld(true);
+  const wing=driver.group.getObjectByName('formula-front-wing')!,visible=[0,0],ray=new Raycaster();
+  wing.traverse(object=>{
+   if(!(object instanceof Mesh))return;
+   const positions=object.geometry.attributes.position;
+   for(let i=0;i<positions.count;i+=3){
+    const point=new Vector3();for(let j=0;j<3;j++)point.add(new Vector3().fromBufferAttribute(positions,i+j));
+    point.multiplyScalar(1/3).applyMatrix4(object.matrixWorld);
+    const projected=point.clone().project(camera);if(Math.abs(projected.x)>=1||Math.abs(projected.y)>=1)continue;
+    ray.set(camera.position,point.clone().sub(camera.position).normalize());
+    const hit=ray.intersectObjects([driver.group,asphalt],true)[0];
+    if(hit?.object.parent===wing)visible[projected.x<0?0:1]++;
+   }
+  });
+  assert.ok(visible.every(count=>count>20),`both wing halves must be visible at aspect ${aspect}: ${visible}`);
  }
 });

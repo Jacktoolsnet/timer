@@ -1,4 +1,4 @@
-import {test,expect} from '@playwright/test';
+import {test,expect} from './fixtures';
 test('sound and music default on, start on user gesture and remain independent',async({page})=>{
  test.setTimeout(90000);
  await page.addInitScript(()=>{

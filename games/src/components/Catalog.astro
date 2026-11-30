@@ -1,4 +1,6 @@
 ---
+import CatalogLeaderboard from './CatalogLeaderboard.astro';
+import {catalogCopy} from '../lib/catalog-copy';
 import RacerBrand from './RacerBrand.astro';
 import Layout from '../layouts/Layout.astro';
 import Ads from './CatalogAds.astro';
@@ -15,9 +17,13 @@ const schema={'@context':'https://schema.org','@type':'CollectionPage',name:t.ti
   <div class="collection-heading"><h2 id="collection-title">{t.collection}</h2><span>{t.available}</span></div>
   <article class="game-tile">
    <figure><img src="/images/jacktools-racer-concept.png" alt={t.concept} width="1672" height="941" fetchpriority="high"/><figcaption>{t.concept}</figcaption></figure>
-   <div class="game-tile-copy"><p class="eyebrow">{t.genre}</p><h3><RacerBrand/><span class="title-dot" aria-hidden="true">↗</span></h3><p class="game-pitch">{t.pitch}</p><p>{t.body}</p><ul class="game-tags"><li>{t.stage}</li><li>{t.local}</li><li>{t.input}</li></ul><a class="primary game-launch" href={'/'+lang+'/jacktools-racer/'}>{t.play}<span aria-hidden="true">→</span></a></div>
+   <div class="game-tile-copy"><p class="eyebrow">{t.genre}</p><h3><RacerBrand/><span class="title-dot" aria-hidden="true">↗</span></h3><p class="game-pitch">{t.pitch}</p><p>{t.body}</p><ul class="game-tags"><li>{t.stage}</li><li>{t.local}</li><li>{t.input}</li></ul><a class="primary game-launch" href={'/'+lang+'/jacktools-racer/'}>{t.play}<span aria-hidden="true">→</span></a><a class="game-more-info" href={'/'+lang+'/jacktools-racer-info/'}>{catalogCopy[lang].more}<span aria-hidden="true">↗</span></a></div>
   </article>
  </section>
- <section class="games-about"><article><span class="eyebrow">01 / JACKTOOLS NEON RACER</span><h2>{t.infoTitle}</h2><p>{t.info}</p></article><article><h2>{t.how}</h2><p>{t.howBody}</p><a href={'/'+lang+'/usage/'}>{t.usage} →</a></article><article><h2>{t.privacyTitle}</h2><p>{t.privacyText}</p></article></section>
+ <CatalogLeaderboard lang={lang}/>
  <Ads lang={lang}/>
 </Layout>
+
+<style>
+ .game-more-info{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-top:10px;padding:13px 20px;border:1px solid var(--line);border-radius:12px;color:var(--text);font-weight:600;font-size:14px}
+</style>

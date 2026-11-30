@@ -14,8 +14,9 @@ import { colorSchemes } from '../lib/appearance';
 import { languages, languageNames, type Language } from '../lib/i18n';
 import { getCompanyDictionary } from '../lib/company-ui';
 import {getBlogPath,type BlogKey} from '../lib/blog';
+import {gameCopy,gamePath} from '../lib/games-copy';
 import {adminText} from '../lib/admin-text';
-interface Props { adminView?:'overview'|'profile'|'users'|'certificates'; blogKey?:BlogKey|'index'; lang: Language; title: string; description: string; route: string; noindex?: boolean; legal?: boolean; homeAlternates?: boolean; canonicalPath?:string; socialImageProject?:SocialProject; guideSlug?:string; quietBackground?:boolean; ogType?:'website'|'article' }
+interface Props { gamePage?:'index'|'jacktools-racer'; adminView?:'overview'|'profile'|'users'|'certificates'; blogKey?:BlogKey|'index'; lang: Language; title: string; description: string; route: string; noindex?: boolean; legal?: boolean; homeAlternates?: boolean; canonicalPath?:string; socialImageProject?:SocialProject; guideSlug?:string; quietBackground?:boolean; ogType?:'website'|'article' }
 const { lang, title, description, noindex = false, legal = false, homeAlternates = true } = Astro.props;
 const t = getCompanyDictionary(lang);
 const motion = backgroundCopy[lang];
@@ -46,6 +47,10 @@ const canonical = new URL(Astro.props.canonicalPath ?? (Astro.url.pathname === '
       {languages.map(language => <link rel="alternate" hreflang={language} href={new URL('/'+language+'/',Astro.site)} />)}
       <link rel="alternate" hreflang="x-default" href={new URL('/en/',Astro.site)} />
     </>}
+    {Astro.props.gamePage && <>
+      {languages.map(language=><link rel="alternate" hreflang={language} href={new URL(gamePath(language,Astro.props.gamePage),Astro.site)}/>)}
+      <link rel="alternate" hreflang="x-default" href={new URL(gamePath('en',Astro.props.gamePage),Astro.site)}/>
+    </>}
     {Astro.props.guideSlug && <>
       {languages.map(language => <link rel="alternate" hreflang={language} href={new URL('/'+language+'/tools/'+Astro.props.guideSlug+'/',Astro.site)} />)}
       <link rel="alternate" hreflang="x-default" href={new URL('/en/tools/'+Astro.props.guideSlug+'/',Astro.site)} />
@@ -58,7 +63,7 @@ const canonical = new URL(Astro.props.canonicalPath ?? (Astro.url.pathname === '
     <meta property="og:title" content={title + ' · JackTools.Net'} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
-    <SocialMeta project="company" imageProject={Astro.props.socialImageProject} title={title + ' · JackTools.Net'} description={description} lang={lang} />
+    <SocialMeta project="company" customImage={Astro.props.gamePage||Astro.props.blogKey==='racer'?{path:'/images/games/jacktools-racer-concept.png',alt:gameCopy[lang].concept,width:1672,height:941}:undefined} imageProject={Astro.props.socialImageProject} title={title + ' · JackTools.Net'} description={description} lang={lang} />
     <script is:inline>
       try {
         const saved = JSON.parse(localStorage.getItem('jacktools.company.storage-consent.v1') === 'yes' ? localStorage.getItem('jacktools.company.appearance.v1') || 'null' : 'null');
@@ -89,7 +94,7 @@ const canonical = new URL(Astro.props.canonicalPath ?? (Astro.url.pathname === '
               <section class="preferences-language" aria-labelledby="language-heading">
                 <h3 id="language-heading">{t.language}</h3>
                 <nav class="language-menu" aria-label={t.language}>
-                  {languages.map(language => <a href={Astro.props.blogKey?getBlogPath(language,Astro.props.blogKey):'/'+language+'/'+(Astro.props.guideSlug ? 'tools/'+Astro.props.guideSlug+'/' : Astro.props.route==='admin'?'admin/'+(Astro.props.adminView&&Astro.props.adminView!=='overview'?Astro.props.adminView+'/':''):'')} lang={language} hreflang={language} aria-current={language===lang?'page':undefined}>
+                  {languages.map(language => <a href={Astro.props.gamePage?gamePath(language,Astro.props.gamePage):Astro.props.blogKey?getBlogPath(language,Astro.props.blogKey):'/'+language+'/'+(Astro.props.guideSlug ? 'tools/'+Astro.props.guideSlug+'/' : Astro.props.route==='admin'?'admin/'+(Astro.props.adminView&&Astro.props.adminView!=='overview'?Astro.props.adminView+'/':''):'')} lang={language} hreflang={language} aria-current={language===lang?'page':undefined}>
                     <span>{languageNames[language]}</span>
                     {language===lang && <svg class="language-check" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4 10-10"/></svg>}
                   </a>)}
@@ -136,7 +141,7 @@ const canonical = new URL(Astro.props.canonicalPath ?? (Astro.url.pathname === '
           </details>
           <slot name="admin-tools" />
         </div>
-        {Astro.props.route === 'admin' ? <slot name="admin-header" /> : <nav class="header-nav" aria-label={t.navigation}><div class="header-nav-links"><a href={home+'#tools'}>{t.tools}</a><a href={home+'#idee'}>{t.idea}</a><slot name="header-action" /></div></nav>}
+        {Astro.props.route === 'admin' ? <slot name="admin-header" /> : <nav class="header-nav" aria-label={t.navigation}><div class="header-nav-links"><a href={home+'#tools'}>{t.tools}</a><a href={gamePath(lang)} aria-current={Astro.props.gamePage?'page':undefined}>{gameCopy[lang].nav}</a><a href={home+'#idee'}>{t.idea}</a><slot name="header-action" /></div></nav>}
       </header>
       <main id="main"><slot /></main>
       <footer class="site-footer">

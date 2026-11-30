@@ -2,220 +2,90 @@
   "version": "0.2.0",
   "configurations": [
     {
-      "name": "Start: Games (Port 4438)",
+      "name": "Build: Alle Projekte",
       "type": "node-terminal",
       "request": "launch",
-      "command": "npm exec --yes --package=node@24.17.0 --package=npm@11 -- npm run dev -- --port 4438 --ignore-lock",
-      "cwd": "${workspaceFolder}/games"
-    },
-    {
-      "name": "Build & ZIP: Games",
-      "type": "node-terminal",
-      "request": "launch",
-      "command": "npm exec --yes --package=node@24.17.0 --package=npm@11 -- npm run build && python3 ../scripts/package-dist.py games",
-      "cwd": "${workspaceFolder}/games"
-    },
-    {
-      "name": "Prüfung: JackTools Zertifikate einmalig",
-      "type": "node-terminal",
-      "request": "launch",
-      "command": "npm exec --yes --package=node@24.17.0 --package=npm@11 -- npm run certificates:check",
-      "cwd": "${workspaceFolder}/backend"
-    },
-    {
-      "name": "Start: JackTools Backend lokal komplett (DB + Migrationen + Server)",
-      "type": "node-terminal",
-      "request": "launch",
-      "command": "npm exec --yes --package=node@24.17.0 --package=npm@11 -- npm run dev:local",
-      "cwd": "${workspaceFolder}/backend"
-    },
-    {
-      "name": "Database: JackTools lokal starten",
-      "type": "node-terminal",
-      "request": "launch",
-      "command": "npm exec --yes --package=node@24.17.0 --package=npm@11 -- npm run db:start",
-      "cwd": "${workspaceFolder}/backend"
-    },
-    {
-      "name": "Start: Clock (TV-Test, Port 4322)",
-      "type": "node-terminal",
-      "request": "launch",
-      "command": "npm exec --yes --package=node@24.17.0 --package=npm@11 -- npm run dev -- --port 4322",
-      "cwd": "${workspaceFolder}/clock",
-      "env": {
-        "PUBLIC_BACKEND_URL": "http://127.0.0.1:4340"
+      "command": "npm exec --yes --package=node@24.17.0 --package=npm@11 -- node scripts/build-all.mjs",
+      "cwd": "${workspaceFolder}",
+      "presentation": {
+        "group": "01 · Häufig verwendet",
+        "order": 1
       }
     },
     {
-      "name": "Database: JackTools lokal stoppen (Daten bleiben erhalten)",
+      "name": "Run: Company Backend",
       "type": "node-terminal",
       "request": "launch",
-      "command": "npm exec --yes --package=node@24.17.0 --package=npm@11 -- npm run db:stop",
-      "cwd": "${workspaceFolder}/backend"
+      "command": "npm exec --yes --package=node@24.17.0 --package=npm@11 -- npm run dev:local",
+      "cwd": "${workspaceFolder}/backend",
+      "presentation": {
+        "group": "01 · Häufig verwendet",
+        "order": 2
+      }
     },
     {
-      "name": "Database: JackTools lokal Status",
-      "type": "node-terminal",
-      "request": "launch",
-      "command": "npm exec --yes --package=node@24.17.0 --package=npm@11 -- npm run db:status",
-      "cwd": "${workspaceFolder}/backend"
-    },
-    {
-      "name": "Database: JackTools lokal Logs",
-      "type": "node-terminal",
-      "request": "launch",
-      "command": "npm exec --yes --package=node@24.17.0 --package=npm@11 -- npm run db:logs",
-      "cwd": "${workspaceFolder}/backend"
-    },
-    {
-      "name": "Setup: JackTools lokale Datenbank migrieren",
-      "type": "node-terminal",
-      "request": "launch",
-      "command": "npm exec --yes --package=node@24.17.0 --package=npm@11 -- npm run migrate:local",
-      "cwd": "${workspaceFolder}/backend"
-    },
-    {
-      "name": "Start: JackTools Backend",
-      "type": "node-terminal",
-      "request": "launch",
-      "command": "npm exec --yes --package=node@24.17.0 --package=npm@11 -- npm run dev",
-      "cwd": "${workspaceFolder}/backend"
-    },
-    {
-      "name": "Start: Company (JackTools Admin)",
+      "name": "Run: Company (nur Frontend, Port 4321)",
       "type": "node-terminal",
       "request": "launch",
       "command": "npm exec --yes --package=node@24.17.0 --package=npm@11 -- npm run dev -- --port 4321",
       "cwd": "${workspaceFolder}/company",
       "env": {
         "PUBLIC_BACKEND_URL": "http://127.0.0.1:4340"
+      },
+      "presentation": {
+        "group": "02 · Einzelstarts",
+        "order": 1
       }
     },
     {
-      "name": "Build: JackTools Backend",
+      "name": "Run: Games (nur Frontend, Port 4438)",
       "type": "node-terminal",
       "request": "launch",
-      "command": "npm exec --yes --package=node@24.17.0 --package=npm@11 -- npm run build",
-      "cwd": "${workspaceFolder}/backend"
+      "command": "npm exec --yes --package=node@24.17.0 --package=npm@11 -- npm run dev -- --port 4438 --ignore-lock",
+      "cwd": "${workspaceFolder}/games",
+      "env": {
+        "PUBLIC_BACKEND_URL": "http://127.0.0.1:4340"
+      },
+      "presentation": {
+        "group": "02 · Einzelstarts",
+        "order": 2
+      }
+    },
+    {
+      "name": "Run: Clock (TV-Test, Port 4322)",
+      "type": "node-terminal",
+      "request": "launch",
+      "command": "npm exec --yes --package=node@24.17.0 --package=npm@11 -- npm run dev -- --port 4322",
+      "cwd": "${workspaceFolder}/clock",
+      "env": {
+        "PUBLIC_BACKEND_URL": "http://127.0.0.1:4340"
+      },
+      "presentation": {
+        "group": "02 · Einzelstarts",
+        "order": 3
+      }
+    },
+    {
+      "name": "Run: Company Backend (nur Server, konfigurierte DB)",
+      "type": "node-terminal",
+      "request": "launch",
+      "command": "npm exec --yes --package=node@24.17.0 --package=npm@11 -- npm run dev",
+      "cwd": "${workspaceFolder}/backend",
+      "presentation": {
+        "group": "02 · Einzelstarts",
+        "order": 4
+      }
     },
     {
       "name": "Build & ZIP: JackTools Backend",
       "type": "node-terminal",
       "request": "launch",
       "command": "npm exec --yes --package=node@24.17.0 --package=npm@11 -- npm run deploy:zip",
-      "cwd": "${workspaceFolder}/backend"
-    },
-    {
-      "name": "Check: JackTools Backend",
-      "type": "node-terminal",
-      "request": "launch",
-      "command": "npm exec --yes --package=node@24.17.0 --package=npm@11 -- npm run check",
-      "cwd": "${workspaceFolder}/backend"
-    },
-    {
-      "name": "Test: JackTools Backend",
-      "type": "node-terminal",
-      "request": "launch",
-      "command": "npm exec --yes --package=node@24.17.0 --package=npm@11 -- npm test",
-      "cwd": "${workspaceFolder}/backend"
-    },
-    {
-      "name": "Test: JackTools Backend mit isolierter PostgreSQL",
-      "type": "node-terminal",
-      "request": "launch",
-      "command": "npm exec --yes --package=node@24.17.0 --package=npm@11 -- npm run test:local",
-      "cwd": "${workspaceFolder}/backend"
-    },
-    {
-      "name": "Setup: JackTools Backend Abhängigkeiten",
-      "type": "node-terminal",
-      "request": "launch",
-      "command": "npm exec --yes --package=node@24.17.0 --package=npm@11 -- npm ci",
-      "cwd": "${workspaceFolder}/backend"
-    },
-    {
-      "name": "Setup: JackTools Backend Migrationen",
-      "type": "node-terminal",
-      "request": "launch",
-      "command": "npm exec --yes --package=node@24.17.0 --package=npm@11 -- npm run migrate",
-      "cwd": "${workspaceFolder}/backend"
-    },
-    {
-      "name": "Recovery: JackTools Root zurücksetzen (Sessions widerrufen)",
-      "type": "node-terminal",
-      "request": "launch",
-      "command": "npm exec --yes --package=node@24.17.0 --package=npm@11 -- npm run root:reset -- --confirm",
-      "cwd": "${workspaceFolder}/backend"
-    },
-    {
-      "name": "Build: Company",
-      "type": "node-terminal",
-      "request": "launch",
-      "command": "npm --prefix company run build",
-      "cwd": "${workspaceFolder}"
-    },
-    {
-      "name": "Build: Timer",
-      "type": "node-terminal",
-      "request": "launch",
-      "command": "npm --prefix timer run build",
-      "cwd": "${workspaceFolder}"
-    },
-    {
-      "name": "Build: Clock",
-      "type": "node-terminal",
-      "request": "launch",
-      "command": "npm --prefix clock run build",
-      "cwd": "${workspaceFolder}"
-    },
-    {
-      "name": "Build: Metronome",
-      "type": "node-terminal",
-      "request": "launch",
-      "command": "npm --prefix metronome run build",
-      "cwd": "${workspaceFolder}"
-    },
-    {
-      "name": "Build: Stopwatch",
-      "type": "node-terminal",
-      "request": "launch",
-      "command": "npm --prefix stopwatch run build",
-      "cwd": "${workspaceFolder}"
-    },
-    {
-      "name": "Build: Breathe",
-      "type": "node-terminal",
-      "request": "launch",
-      "command": "npm --prefix breathe run build",
-      "cwd": "${workspaceFolder}"
-    },
-    {
-      "name": "Build: Relax",
-      "type": "node-terminal",
-      "request": "launch",
-      "command": "npm --prefix relax run build",
-      "cwd": "${workspaceFolder}"
-    },
-    {
-      "name": "Build: Calculator",
-      "type": "node-terminal",
-      "request": "launch",
-      "command": "npm --prefix calculator run build",
-      "cwd": "${workspaceFolder}"
-    },
-    {
-      "name": "Build: SceneScript",
-      "type": "node-terminal",
-      "request": "launch",
-      "command": "npm --prefix scenescript run build",
-      "cwd": "${workspaceFolder}"
-    },
-    {
-      "name": "Build: Lava",
-      "type": "node-terminal",
-      "request": "launch",
-      "command": "npm --prefix lava run build",
-      "cwd": "${workspaceFolder}"
+      "cwd": "${workspaceFolder}/backend",
+      "presentation": {
+        "group": "03 · Einzelne Builds & ZIPs",
+        "order": 1
+      }
     },
     {
       "name": "Build: MessageDrop",
@@ -225,132 +95,286 @@
       "console": "integratedTerminal",
       "internalConsoleOptions": "neverOpen",
       "autoAttachChildProcesses": false,
-      "program": "${workspaceFolder}/scripts/build-messagedrop.mjs"
-    },
-    {
-      "name": "Build: Alle Seiten",
-      "type": "node",
-      "request": "launch",
-      "program": "${workspaceFolder}/scripts/build-all.mjs",
-      "cwd": "${workspaceFolder}",
-      "console": "integratedTerminal",
-      "internalConsoleOptions": "neverOpen",
-      "autoAttachChildProcesses": false,
-      "skipFiles": [
-        "<node_internals>/**"
-      ]
-    },
-    {
-      "name": "Start: NullTopic komplett (DB + Migrationen + Server)",
-      "type": "node-terminal",
-      "request": "launch",
-      "command": "docker compose up -d --wait && npm exec --yes --package=node@24 --package=npm@11 -- npm run migrate && npm exec --yes --package=node@24 --package=npm@11 -- npm run dev",
-      "cwd": "${workspaceFolder}/nulltopic"
-    },
-    {
-      "name": "Start: NullTopic komplett im WLAN (DB + Migrationen + Server)",
-      "type": "node-terminal",
-      "request": "launch",
-      "command": "docker compose --env-file /dev/null up -d --wait && npm exec --yes --package=node@24 --package=npm@11 -- npm run migrate && npm exec --yes --package=node@24 --package=npm@11 -- npm run dev:lan:all",
-      "cwd": "${workspaceFolder}/nulltopic"
-    },
-    {
-      "name": "Start: NullTopic Backend",
-      "type": "node-terminal",
-      "request": "launch",
-      "command": "npm exec --yes --package=node@24 --package=npm@11 -- npm run dev -w backend",
-      "cwd": "${workspaceFolder}/nulltopic"
-    },
-    {
-      "name": "Start: NullTopic Frontend",
-      "type": "node-terminal",
-      "request": "launch",
-      "command": "npm exec --yes --package=node@24 --package=npm@11 -- npm run dev -w frontend",
-      "cwd": "${workspaceFolder}/nulltopic"
-    },
-    {
-      "name": "Database: NullTopic starten",
-      "type": "node-terminal",
-      "request": "launch",
-      "command": "docker compose up -d --wait",
-      "cwd": "${workspaceFolder}/nulltopic"
-    },
-    {
-      "name": "Database: NullTopic stoppen (Daten bleiben erhalten)",
-      "type": "node-terminal",
-      "request": "launch",
-      "command": "docker compose stop",
-      "cwd": "${workspaceFolder}/nulltopic"
-    },
-    {
-      "name": "Database: NullTopic Status",
-      "type": "node-terminal",
-      "request": "launch",
-      "command": "docker compose ps",
-      "cwd": "${workspaceFolder}/nulltopic"
-    },
-    {
-      "name": "Database: NullTopic Logs",
-      "type": "node-terminal",
-      "request": "launch",
-      "command": "docker compose logs --follow postgres",
-      "cwd": "${workspaceFolder}/nulltopic"
-    },
-    {
-      "name": "Setup: NullTopic Abhängigkeiten installieren",
-      "type": "node-terminal",
-      "request": "launch",
-      "command": "npm exec --yes --package=node@24 --package=npm@11 -- npm ci",
-      "cwd": "${workspaceFolder}/nulltopic"
-    },
-    {
-      "name": "Setup: NullTopic Datenbank migrieren",
-      "type": "node-terminal",
-      "request": "launch",
-      "command": "npm exec --yes --package=node@24 --package=npm@11 -- npm run migrate",
-      "cwd": "${workspaceFolder}/nulltopic"
-    },
-    {
-      "name": "Setup: NullTopic Testdatenbank anlegen (einmalig)",
-      "type": "node-terminal",
-      "request": "launch",
-      "command": "docker compose exec -T postgres createdb -U nulltopic nulltopic_test",
-      "cwd": "${workspaceFolder}/nulltopic"
-    },
-    {
-      "name": "Check: NullTopic Typechecks",
-      "type": "node-terminal",
-      "request": "launch",
-      "command": "npm exec --yes --package=node@24 --package=npm@11 -- npm run check",
-      "cwd": "${workspaceFolder}/nulltopic"
+      "program": "${workspaceFolder}/scripts/build-messagedrop.mjs",
+      "presentation": {
+        "group": "03 · Einzelne Builds & ZIPs",
+        "order": 2
+      }
     },
     {
       "name": "Build: NullTopic",
       "type": "node-terminal",
       "request": "launch",
       "command": "npm exec --yes --package=node@24 --package=npm@11 -- npm run build",
-      "cwd": "${workspaceFolder}/nulltopic"
+      "cwd": "${workspaceFolder}/nulltopic",
+      "presentation": {
+        "group": "03 · Einzelne Builds & ZIPs",
+        "order": 3
+      }
     },
     {
-      "name": "Test: NullTopic Integration (leert konfigurierte _test-Datenbank)",
+      "name": "Prüfung: JackTools Zertifikate einmalig",
       "type": "node-terminal",
       "request": "launch",
-      "command": "npm exec --yes --package=node@24 --package=npm@11 -- npm test",
-      "cwd": "${workspaceFolder}/nulltopic"
+      "command": "npm exec --yes --package=node@24.17.0 --package=npm@11 -- npm run certificates:check",
+      "cwd": "${workspaceFolder}/backend",
+      "presentation": {
+        "group": "04 · Backend – Prüfungen",
+        "order": 1
+      }
     },
     {
-      "name": "Test: NullTopic Smoke (Server nötig; schreibt Testbeiträge)",
+      "name": "Check: JackTools Backend",
       "type": "node-terminal",
       "request": "launch",
-      "command": "npm exec --yes --package=node@24 --package=npm@11 -- npm run test:smoke",
-      "cwd": "${workspaceFolder}/nulltopic"
+      "command": "npm exec --yes --package=node@24.17.0 --package=npm@11 -- npm run check",
+      "cwd": "${workspaceFolder}/backend",
+      "presentation": {
+        "group": "04 · Backend – Prüfungen",
+        "order": 2
+      }
     },
     {
-      "name": "Check: NullTopic Dependency Audit",
+      "name": "Test: JackTools Backend",
       "type": "node-terminal",
       "request": "launch",
-      "command": "npm exec --yes --package=node@24 --package=npm@11 -- npm audit",
-      "cwd": "${workspaceFolder}/nulltopic"
+      "command": "npm exec --yes --package=node@24.17.0 --package=npm@11 -- npm test",
+      "cwd": "${workspaceFolder}/backend",
+      "presentation": {
+        "group": "04 · Backend – Prüfungen",
+        "order": 3
+      }
+    },
+    {
+      "name": "Test: JackTools Backend mit isolierter PostgreSQL",
+      "type": "node-terminal",
+      "request": "launch",
+      "command": "npm exec --yes --package=node@24.17.0 --package=npm@11 -- npm run test:local",
+      "cwd": "${workspaceFolder}/backend",
+      "presentation": {
+        "group": "04 · Backend – Prüfungen",
+        "order": 4
+      }
+    },
+    {
+      "name": "Database: JackTools lokal starten",
+      "type": "node-terminal",
+      "request": "launch",
+      "command": "npm exec --yes --package=node@24.17.0 --package=npm@11 -- npm run db:start",
+      "cwd": "${workspaceFolder}/backend",
+      "presentation": {
+        "group": "05 · Backend – Datenbank",
+        "order": 1
+      }
+    },
+    {
+      "name": "Database: JackTools lokal stoppen (Daten bleiben erhalten)",
+      "type": "node-terminal",
+      "request": "launch",
+      "command": "npm exec --yes --package=node@24.17.0 --package=npm@11 -- npm run db:stop",
+      "cwd": "${workspaceFolder}/backend",
+      "presentation": {
+        "group": "05 · Backend – Datenbank",
+        "order": 2
+      }
+    },
+    {
+      "name": "Database: JackTools lokal Status",
+      "type": "node-terminal",
+      "request": "launch",
+      "command": "npm exec --yes --package=node@24.17.0 --package=npm@11 -- npm run db:status",
+      "cwd": "${workspaceFolder}/backend",
+      "presentation": {
+        "group": "05 · Backend – Datenbank",
+        "order": 3
+      }
+    },
+    {
+      "name": "Database: JackTools lokal Logs",
+      "type": "node-terminal",
+      "request": "launch",
+      "command": "npm exec --yes --package=node@24.17.0 --package=npm@11 -- npm run db:logs",
+      "cwd": "${workspaceFolder}/backend",
+      "presentation": {
+        "group": "05 · Backend – Datenbank",
+        "order": 4
+      }
+    },
+    {
+      "name": "Setup: JackTools lokale Datenbank migrieren",
+      "type": "node-terminal",
+      "request": "launch",
+      "command": "npm exec --yes --package=node@24.17.0 --package=npm@11 -- npm run migrate:local",
+      "cwd": "${workspaceFolder}/backend",
+      "presentation": {
+        "group": "06 · Backend – Einrichtung & Recovery",
+        "order": 1
+      }
+    },
+    {
+      "name": "Setup: JackTools Backend Abhängigkeiten",
+      "type": "node-terminal",
+      "request": "launch",
+      "command": "npm exec --yes --package=node@24.17.0 --package=npm@11 -- npm ci",
+      "cwd": "${workspaceFolder}/backend",
+      "presentation": {
+        "group": "06 · Backend – Einrichtung & Recovery",
+        "order": 2
+      }
+    },
+    {
+      "name": "Setup: JackTools Backend Migrationen",
+      "type": "node-terminal",
+      "request": "launch",
+      "command": "npm exec --yes --package=node@24.17.0 --package=npm@11 -- npm run migrate",
+      "cwd": "${workspaceFolder}/backend",
+      "presentation": {
+        "group": "06 · Backend – Einrichtung & Recovery",
+        "order": 3
+      }
+    },
+    {
+      "name": "Recovery: JackTools Root zurücksetzen (Sessions widerrufen)",
+      "type": "node-terminal",
+      "request": "launch",
+      "command": "npm exec --yes --package=node@24.17.0 --package=npm@11 -- npm run root:reset -- --confirm",
+      "cwd": "${workspaceFolder}/backend",
+      "presentation": {
+        "group": "06 · Backend – Einrichtung & Recovery",
+        "order": 4
+      }
+    },
+    {
+      "name": "Recovery: JackTools lokalen Root zurücksetzen (Sessions widerrufen)",
+      "type": "node-terminal",
+      "request": "launch",
+      "command": "npm exec --yes --package=node@24.17.0 --package=npm@11 -- npm run root:reset:local -- --confirm",
+      "cwd": "${workspaceFolder}/backend",
+      "presentation": {
+        "group": "06 · Backend – Einrichtung & Recovery",
+        "order": 5
+      }
+    },
+    {
+      "name": "Start: NullTopic komplett (DB + Migrationen + Server)",
+      "type": "node-terminal",
+      "request": "launch",
+      "command": "docker compose up -d --wait && npm exec --yes --package=node@24 --package=npm@11 -- npm run migrate && npm exec --yes --package=node@24 --package=npm@11 -- npm run dev",
+      "cwd": "${workspaceFolder}/nulltopic",
+      "presentation": {
+        "group": "07 · NullTopic – Start",
+        "order": 1
+      }
+    },
+    {
+      "name": "Start: NullTopic komplett im WLAN (DB + Migrationen + Server)",
+      "type": "node-terminal",
+      "request": "launch",
+      "command": "docker compose --env-file /dev/null up -d --wait && npm exec --yes --package=node@24 --package=npm@11 -- npm run migrate && npm exec --yes --package=node@24 --package=npm@11 -- npm run dev:lan:all",
+      "cwd": "${workspaceFolder}/nulltopic",
+      "presentation": {
+        "group": "07 · NullTopic – Start",
+        "order": 2
+      }
+    },
+    {
+      "name": "Start: NullTopic Backend",
+      "type": "node-terminal",
+      "request": "launch",
+      "command": "npm exec --yes --package=node@24 --package=npm@11 -- npm run dev -w backend",
+      "cwd": "${workspaceFolder}/nulltopic",
+      "presentation": {
+        "group": "07 · NullTopic – Start",
+        "order": 3
+      }
+    },
+    {
+      "name": "Start: NullTopic Frontend",
+      "type": "node-terminal",
+      "request": "launch",
+      "command": "npm exec --yes --package=node@24 --package=npm@11 -- npm run dev -w frontend",
+      "cwd": "${workspaceFolder}/nulltopic",
+      "presentation": {
+        "group": "07 · NullTopic – Start",
+        "order": 4
+      }
+    },
+    {
+      "name": "Database: NullTopic starten",
+      "type": "node-terminal",
+      "request": "launch",
+      "command": "docker compose up -d --wait",
+      "cwd": "${workspaceFolder}/nulltopic",
+      "presentation": {
+        "group": "08 · NullTopic – Datenbank & Einrichtung",
+        "order": 1
+      }
+    },
+    {
+      "name": "Database: NullTopic stoppen (Daten bleiben erhalten)",
+      "type": "node-terminal",
+      "request": "launch",
+      "command": "docker compose stop",
+      "cwd": "${workspaceFolder}/nulltopic",
+      "presentation": {
+        "group": "08 · NullTopic – Datenbank & Einrichtung",
+        "order": 2
+      }
+    },
+    {
+      "name": "Database: NullTopic Status",
+      "type": "node-terminal",
+      "request": "launch",
+      "command": "docker compose ps",
+      "cwd": "${workspaceFolder}/nulltopic",
+      "presentation": {
+        "group": "08 · NullTopic – Datenbank & Einrichtung",
+        "order": 3
+      }
+    },
+    {
+      "name": "Database: NullTopic Logs",
+      "type": "node-terminal",
+      "request": "launch",
+      "command": "docker compose logs --follow postgres",
+      "cwd": "${workspaceFolder}/nulltopic",
+      "presentation": {
+        "group": "08 · NullTopic – Datenbank & Einrichtung",
+        "order": 4
+      }
+    },
+    {
+      "name": "Setup: NullTopic Abhängigkeiten installieren",
+      "type": "node-terminal",
+      "request": "launch",
+      "command": "npm exec --yes --package=node@24 --package=npm@11 -- npm ci",
+      "cwd": "${workspaceFolder}/nulltopic",
+      "presentation": {
+        "group": "08 · NullTopic – Datenbank & Einrichtung",
+        "order": 5
+      }
+    },
+    {
+      "name": "Setup: NullTopic Datenbank migrieren",
+      "type": "node-terminal",
+      "request": "launch",
+      "command": "npm exec --yes --package=node@24 --package=npm@11 -- npm run migrate",
+      "cwd": "${workspaceFolder}/nulltopic",
+      "presentation": {
+        "group": "08 · NullTopic – Datenbank & Einrichtung",
+        "order": 6
+      }
+    },
+    {
+      "name": "Setup: NullTopic Testdatenbank anlegen (einmalig)",
+      "type": "node-terminal",
+      "request": "launch",
+      "command": "docker compose exec -T postgres createdb -U nulltopic nulltopic_test",
+      "cwd": "${workspaceFolder}/nulltopic",
+      "presentation": {
+        "group": "08 · NullTopic – Datenbank & Einrichtung",
+        "order": 7
+      }
     },
     {
       "name": "Setup: NullTopic lokalen Testagenten ausdrücklich freigeben (Backend nötig)",
@@ -360,21 +384,11 @@
       "cwd": "${workspaceFolder}/nulltopic",
       "env": {
         "LOCAL_TEST_AGENT": "1"
+      },
+      "presentation": {
+        "group": "08 · NullTopic – Datenbank & Einrichtung",
+        "order": 8
       }
-    },
-    {
-      "name": "Cleanup: NullTopic Dry-Run (keine Datenänderungen)",
-      "type": "node-terminal",
-      "request": "launch",
-      "command": "npm exec --yes --package=node@24 --package=npm@11 -- npm run cleanup:conversations -- --dry-run",
-      "cwd": "${workspaceFolder}/nulltopic"
-    },
-    {
-      "name": "Cleanup: NullTopic ausführen (löscht abgelaufene Gespräche)",
-      "type": "node-terminal",
-      "request": "launch",
-      "command": "npm exec --yes --package=node@24 --package=npm@11 -- npm run cleanup:conversations",
-      "cwd": "${workspaceFolder}/nulltopic"
     },
     {
       "name": "Setup: NullTopic Betreiber anlegen (VS-Code-Eingabefelder)",
@@ -392,7 +406,11 @@
       },
       "skipFiles": [
         "<node_internals>/**"
-      ]
+      ],
+      "presentation": {
+        "group": "08 · NullTopic – Datenbank & Einrichtung",
+        "order": 9
+      }
     },
     {
       "name": "Setup: NullTopic Administrator anlegen (VS-Code-Eingabefelder)",
@@ -412,14 +430,77 @@
       },
       "skipFiles": [
         "<node_internals>/**"
-      ]
+      ],
+      "presentation": {
+        "group": "08 · NullTopic – Datenbank & Einrichtung",
+        "order": 10
+      }
     },
     {
-      "name": "Recovery: JackTools lokalen Root zurücksetzen (Sessions widerrufen)",
+      "name": "Check: NullTopic Typechecks",
       "type": "node-terminal",
       "request": "launch",
-      "command": "npm exec --yes --package=node@24.17.0 --package=npm@11 -- npm run root:reset:local -- --confirm",
-      "cwd": "${workspaceFolder}/backend"
+      "command": "npm exec --yes --package=node@24 --package=npm@11 -- npm run check",
+      "cwd": "${workspaceFolder}/nulltopic",
+      "presentation": {
+        "group": "09 · NullTopic – Prüfungen",
+        "order": 1
+      }
+    },
+    {
+      "name": "Test: NullTopic Integration (leert konfigurierte _test-Datenbank)",
+      "type": "node-terminal",
+      "request": "launch",
+      "command": "npm exec --yes --package=node@24 --package=npm@11 -- npm test",
+      "cwd": "${workspaceFolder}/nulltopic",
+      "presentation": {
+        "group": "09 · NullTopic – Prüfungen",
+        "order": 2
+      }
+    },
+    {
+      "name": "Test: NullTopic Smoke (Server nötig; schreibt Testbeiträge)",
+      "type": "node-terminal",
+      "request": "launch",
+      "command": "npm exec --yes --package=node@24 --package=npm@11 -- npm run test:smoke",
+      "cwd": "${workspaceFolder}/nulltopic",
+      "presentation": {
+        "group": "09 · NullTopic – Prüfungen",
+        "order": 3
+      }
+    },
+    {
+      "name": "Check: NullTopic Dependency Audit",
+      "type": "node-terminal",
+      "request": "launch",
+      "command": "npm exec --yes --package=node@24 --package=npm@11 -- npm audit",
+      "cwd": "${workspaceFolder}/nulltopic",
+      "presentation": {
+        "group": "09 · NullTopic – Prüfungen",
+        "order": 4
+      }
+    },
+    {
+      "name": "Cleanup: NullTopic Dry-Run (keine Datenänderungen)",
+      "type": "node-terminal",
+      "request": "launch",
+      "command": "npm exec --yes --package=node@24 --package=npm@11 -- npm run cleanup:conversations -- --dry-run",
+      "cwd": "${workspaceFolder}/nulltopic",
+      "presentation": {
+        "group": "10 · NullTopic – Wartung",
+        "order": 1
+      }
+    },
+    {
+      "name": "Cleanup: NullTopic ausführen (löscht abgelaufene Gespräche)",
+      "type": "node-terminal",
+      "request": "launch",
+      "command": "npm exec --yes --package=node@24 --package=npm@11 -- npm run cleanup:conversations",
+      "cwd": "${workspaceFolder}/nulltopic",
+      "presentation": {
+        "group": "10 · NullTopic – Wartung",
+        "order": 2
+      }
     }
   ],
   "inputs": [
@@ -437,20 +518,40 @@
   ],
   "compounds": [
     {
-      "name": "Start: JackTools Backend + Company Admin",
+      "name": "Run: Company + Backend",
       "configurations": [
-        "Start: JackTools Backend lokal komplett (DB + Migrationen + Server)",
-        "Start: Company (JackTools Admin)"
+        "Run: Company Backend",
+        "Run: Company (nur Frontend, Port 4321)"
       ],
-      "stopAll": true
+      "stopAll": true,
+      "presentation": {
+        "group": "01 · Häufig verwendet",
+        "order": 3
+      }
     },
     {
-      "name": "Start: TV-Test (Backend + Clock)",
+      "name": "Run: Games + Backend",
       "configurations": [
-        "Start: JackTools Backend lokal komplett (DB + Migrationen + Server)",
-        "Start: Clock (TV-Test, Port 4322)"
+        "Run: Company Backend",
+        "Run: Games (nur Frontend, Port 4438)"
       ],
-      "stopAll": true
+      "stopAll": true,
+      "presentation": {
+        "group": "01 · Häufig verwendet",
+        "order": 4
+      }
+    },
+    {
+      "name": "Run: TV-Test (Backend + Clock)",
+      "configurations": [
+        "Run: Company Backend",
+        "Run: Clock (TV-Test, Port 4322)"
+      ],
+      "stopAll": true,
+      "presentation": {
+        "group": "02 · Einzelstarts",
+        "order": 5
+      }
     }
   ]
 }
