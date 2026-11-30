@@ -3,7 +3,7 @@ import type {Race} from './race-engine.ts';
 import {roadAt} from './race-course.ts';
 export const MIRROR_WIDTH=256,MIRROR_HEIGHT=112,MIRROR_INTERVAL=1/15;
 /** Two fixed, low-resolution rear views. No recursive reflections or per-frame render-target allocations. */
-export function createRaceMirrors(renderer:THREE.WebGLRenderer,scene:THREE.Scene,cockpit:THREE.Object3D,glass:THREE.Mesh[]){
+export function createRaceMirrors(renderer:THREE.WebGLRenderer,scene:THREE.Scene,cockpit:THREE.Object3D,glass:THREE.Mesh[],heightAt:(distance:number,seed:number)=>{y:number}=roadAt){
  const views=glass.map((mesh,i)=>{
   const target=new THREE.WebGLRenderTarget(MIRROR_WIDTH,MIRROR_HEIGHT,{type:THREE.HalfFloatType,depthBuffer:true,stencilBuffer:false});
   target.texture.name=i?'right-rear-view':'left-rear-view';target.texture.generateMipmaps=false;
@@ -18,7 +18,7 @@ export function createRaceMirrors(renderer:THREE.WebGLRenderer,scene:THREE.Scene
   const previous=renderer.getRenderTarget(),visible=cockpit.visible;
   scene.updateMatrixWorld(true);cockpit.visible=false;
   try{
-   const rear=roadAt(race.distance-60,race.courseSeed),here=roadAt(race.distance,race.courseSeed);
+   const rear=heightAt(race.distance-60,race.courseSeed),here=heightAt(race.distance,race.courseSeed);
    for(const view of views){
     view.mesh.getWorldPosition(eye);view.camera.position.copy(eye);
     aim.set(eye.x+Math.sin(race.heading)*60-view.side*10,eye.y-6+THREE.MathUtils.clamp(rear.y-here.y,-4,4),eye.z-Math.cos(race.heading)*60);

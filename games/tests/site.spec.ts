@@ -1,7 +1,7 @@
 import {test,expect} from './fixtures';
 test('catalogue, translations, standard preferences and legal navigation',async({page})=>{
  await page.goto('/de/');await expect(page).toHaveTitle(/Browsergames/);await expect(page.locator('.game-tile')).toHaveCount(1);
- await expect(page.locator('.game-launch')).toHaveAttribute('href','/de/jacktools-racer/');
+ await expect(page.locator('.game-launch')).toHaveAttribute('href','/de/jacktools-racer-modes/');
  await page.locator('#palette-dropdown summary').click();await expect(page.locator('[name=colorScheme]')).toHaveCount(8);
  await page.getByRole('radio',{name:'Blau',exact:true}).check();await expect(page.locator('html')).toHaveAttribute('data-palette','blue');
  await page.getByRole('radio',{name:'Minimal',exact:true}).check();await expect(page.locator('html')).toHaveAttribute('data-style','minimal');

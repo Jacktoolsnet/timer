@@ -31,11 +31,12 @@ export function racerRouter(config:Config,db:Database){
  router.post('/runs',async(req,res)=>{
   const b=object(req.body,['ticket','result']);
   if(typeof b.ticket!=='string'||!/^([a-f0-9]{64})$/.test(b.ticket))throw new ApiError(400,'racer_ticket_invalid');
-  const result=racerResult(b.result);
   await limit(req.ip||'','submit',120);
   const runId=await db.transaction(async client=>{
    const row=(await client.query<Ticket>('SELECT * FROM jt_racer_tickets WHERE token_hash=$1 AND expires_at>now() FOR UPDATE',[hash('ticket:'+b.ticket)])).rows[0];
    if(!row)throw new ApiError(409,'racer_ticket_expired');
+   const selected=board({game:row.game,mode:row.mode,track:row.track,ruleset:row.ruleset});
+   const result=racerResult(b.result,selected);
    if(row.submitted_run_id)return row.submitted_run_id; // Safe retry after a lost response, never a duplicate run.
    if(result.elapsedMs>Date.now()-row.started_at.getTime()+3000)throw new ApiError(400,'racer_result_too_fast');
    const id=randomUUID();

@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {board,RACER_BOARD,racerResult,racerSeed} from '../src/racer-validation.js';
+import {board,RACER_BOARD,CIRCUIT_BOARD,CIRCUIT_DISTANCE_MM,CIRCUIT_TIME_SCORE,racerResult,racerSeed} from '../src/racer-validation.js';
 import {loadConfig} from '../src/config.js';
 const idle={points:0,distanceMm:0,checkpoints:0,elapsedMs:45000,overtakes:0,nearMisses:0,missions:0,collisions:0,maxSpeedKmh:0};
 test('racer boards are explicitly versioned and reject invented modes/fields',()=>{
@@ -26,4 +26,13 @@ test('games config is isolated from admin and requires explicit production activ
  const dev=loadConfig(common);assert.equal(dev.games.enabled,true);assert.ok(dev.games.origins.includes('http://127.0.0.1:4438'));
  const prod=loadConfig({...common,NODE_ENV:'production'});assert.equal(prod.games.enabled,false);assert.deepEqual(prod.games.origins,['https://games.jacktools.net']);assert.ok(!prod.origins.includes('https://games.jacktools.net'));
  for(const env of [{GAMES_ENABLED:'yes'},{NODE_ENV:'production',GAMES_ALLOWED_ORIGINS:'http://games.jacktools.net'},{GAMES_ALLOWED_ORIGINS:'https://evil.test/path'}])assert.throws(()=>loadConfig({...common,...env}));
+});
+
+test('circuit v1 accepts only three completed laps and ranks faster times with higher internal score',()=>{
+ assert.deepEqual(board(CIRCUIT_BOARD),CIRCUIT_BOARD);
+ const result={...idle,points:CIRCUIT_TIME_SCORE-180000,distanceMm:CIRCUIT_DISTANCE_MM,checkpoints:3,elapsedMs:180000,maxSpeedKmh:350};
+ assert.equal(racerResult(result,CIRCUIT_BOARD).elapsedMs,180000);
+ assert.ok(racerResult(result,CIRCUIT_BOARD).points>racerResult({...result,elapsedMs:190000,points:CIRCUIT_TIME_SCORE-190000},CIRCUIT_BOARD).points);
+ for(const changed of [{checkpoints:2},{distanceMm:CIRCUIT_DISTANCE_MM-1},{elapsedMs:1000,points:CIRCUIT_TIME_SCORE-1000},{points:0},{missions:1},{maxSpeedKmh:351}])assert.throws(()=>racerResult({...result,...changed},CIRCUIT_BOARD));
+ assert.throws(()=>racerResult(result,RACER_BOARD));assert.throws(()=>racerResult(idle,CIRCUIT_BOARD));
 });

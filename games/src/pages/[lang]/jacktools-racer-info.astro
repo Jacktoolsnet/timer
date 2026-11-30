@@ -2,23 +2,25 @@
 import Layout from '../../layouts/Layout.astro';
 import {languages,type Language} from '../../lib/i18n';
 import {copy} from '../../lib/copy';
+import {circuitCopy} from '../../lib/circuit-copy';
 import {catalogCopy} from '../../lib/catalog-copy';
 export function getStaticPaths(){return languages.map(lang=>({params:{lang},props:{lang}}));}
 const {lang}=Astro.props as {lang:Language};const t=copy(lang),c=catalogCopy[lang];
 ---
 <Layout lang={lang} title={c.more+' — JackTools Racer'} description={t.gameDescription} route="jacktools-racer-info">
  <article class="racer-info">
-  <header class="info-heading"><p class="eyebrow">{t.genre}</p><h1>JackTools Racer</h1><p class="game-pitch">{t.pitch}</p><p>{t.body}</p><a class="primary" href={'/'+lang+'/jacktools-racer/'}>{t.play} →</a></header>
+  <header class="info-heading"><p class="eyebrow">{t.genre}</p><h1>JackTools Racer</h1><p class="game-pitch">{t.pitch}</p><p>{t.body}</p><a class="primary" href={'/'+lang+'/jacktools-racer-modes/'}>{t.play} →</a></header>
   <figure class="info-art"><img src="/images/jacktools-racer-concept.png" alt={t.concept} width="1672" height="941"/><figcaption>{t.concept}</figcaption></figure>
   <div class="info-sections">
    <section><p class="eyebrow">01 / JACKTOOLS RACER</p><h2>{c.about}</h2><p>{t.info}</p><p>{t.limitsBody}</p></section>
+   <section><h2>{circuitCopy[lang].circuit}</h2><p>{circuitCopy[lang].circuitBody}</p><p>{circuitCopy[lang].rules}</p><p>{circuitCopy[lang].local}</p><a class="primary" href={'/'+lang+'/jacktools-racer-circuit/'}>{circuitCopy[lang].start} →</a></section>
    <section><h2>{c.challenge}</h2><p>{t.modeHelp}</p><p>{t.arcadeHelp}</p></section>
    <section><h2>{c.world}</h2><p>{t.regionsBody}</p><p>{t.missionHelp}</p></section>
    <section><h2>{c.controls}</h2><p>{t.controlsHelp}</p><p>{t.gamepadHelp}</p><p>{t.lineHelp}</p><p>{t.radarHelp}</p><p>{t.holdSpeedHelp}</p><p>{t.draftHelp}</p></section>
    <section><h2>{t.leaderboardTitle}</h2><p>{t.leaderboardHelp}</p></section>
    <section><h2>{t.privacyTitle}</h2><p>{t.privacyText}</p><p>{t.recordHint}</p><p>{t.motion}</p></section>
   </div>
-  <nav class="info-actions"><a class="primary" href={'/'+lang+'/jacktools-racer/'}>{t.play} →</a><a href={'/'+lang+'/'}>← {t.back}</a></nav>
+  <nav class="info-actions"><a class="primary" href={'/'+lang+'/jacktools-racer-modes/'}>{t.play} →</a><a href={'/'+lang+'/'}>← {t.back}</a></nav>
  </article>
 </Layout>
 <style>

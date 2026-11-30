@@ -356,3 +356,23 @@ test('anonymous racer tickets, opt-in submissions, idempotence, rankings and Ber
  const limited=await call('leaderboard?'+query);assert.equal(limited.status,429);assert.equal(limited.headers.get('retry-after'),'900');
 
 });
+
+test('circuit results use their ticket board, reject endless payloads and rank lower lap-race times first',async()=>{
+ await db.query('DELETE FROM jt_rate_limits');
+ const selected={game:'jacktools-racer',mode:'circuit',track:'neon-ring',ruleset:'neon-ring-v1'};
+ const call=(path:string,method='GET',body?:unknown)=>request('games/racer/'+path,method,body,undefined,{Origin:'https://games.jacktools.net'});
+ const ids:string[]=[];
+ for(const elapsedMs of [200000,180000]){
+  const start=await call('tickets','POST',{board:selected,seed:0});assert.equal(start.status,201);const {ticket}=await start.json();
+  await db.query("UPDATE jt_racer_tickets SET started_at=now()-interval '300 seconds' WHERE game=$1 AND mode=$2",[selected.game,selected.mode]);
+  const result={points:21600000-elapsedMs,distanceMm:10518694,checkpoints:3,elapsedMs,overtakes:0,nearMisses:0,missions:0,collisions:2,maxSpeedKmh:350};
+  assert.equal((await call('runs','POST',{ticket,result:{...result,checkpoints:2}})).status,400);
+  const submit=await call('runs','POST',{ticket,result});assert.equal(submit.status,201);const {runId}=await submit.json();ids.push(runId);
+  const retry=await call('runs','POST',{ticket,result});assert.equal((await retry.json()).runId,runId);
+ }
+ const query=new URLSearchParams({...selected,period:'all',ownRun:ids[1]});
+ const list=await call('leaderboard?'+query);assert.equal(list.status,200);const data=await list.json();
+ assert.equal(data.entries.length,2);assert.equal(data.entries[0].elapsedMs,180000);assert.equal(data.entries[1].elapsedMs,200000);assert.equal(data.ownRun.rank,1);
+ const endlessQuery=new URLSearchParams({...selected,mode:'endless',track:'procedural',ruleset:'endless-v1',period:'all'});
+ const endless=await (await call('leaderboard?'+endlessQuery)).json();assert.ok(endless.entries.every((r:{distanceMm:number})=>r.distanceMm!==10518694));
+});

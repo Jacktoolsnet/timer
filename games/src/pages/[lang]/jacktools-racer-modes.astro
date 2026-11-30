@@ -1,0 +1,20 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import RacerBrand from '../../components/RacerBrand.astro';
+import {languages,type Language} from '../../lib/i18n';
+import {circuitCopy} from '../../lib/circuit-copy';
+export function getStaticPaths(){return languages.map(lang=>({params:{lang},props:{lang}}));}
+const {lang}=Astro.props as {lang:Language},t=circuitCopy[lang];
+---
+<Layout lang={lang} title={'JackTools Racer · '+t.choose} description={t.intro+' '+t.circuitBody} route="jacktools-racer-modes">
+ <script type="application/ld+json" set:html={JSON.stringify({'@context':'https://schema.org','@type':'CollectionPage',name:t.choose,inLanguage:lang,url:new URL('/'+lang+'/jacktools-racer-modes/',Astro.site).href}).replaceAll('<','\\u003c')}/>
+ <section class="intro"><p class="eyebrow"><RacerBrand/></p><h1>{t.choose}</h1><p class="intro-copy">{t.intro}</p></section>
+ <div class="racer-modes">
+  <a href={'/'+lang+'/jacktools-racer/'} class="racer-mode" data-mode="endless"><span class="mode-art" aria-hidden="true">∞</span><p class="eyebrow">CHECKPOINT / ENDLESS</p><h2>{t.endless}</h2><p>{t.endlessBody}</p><span class="primary">{t.start} →</span></a>
+  <a href={'/'+lang+'/jacktools-racer-circuit/'} class="racer-mode" data-mode="circuit"><span class="mode-art circuit-art" aria-hidden="true">▰</span><p class="eyebrow">NEON RING / 3 × LAP</p><h2>{t.circuit}</h2><p>{t.circuitBody}</p><span class="primary">{t.start} →</span></a>
+ </div>
+ <p class="local-note"><a href={'/'+lang+'/jacktools-racer-info/'}>JackTools Racer ↗</a></p>
+</Layout>
+<style>
+ .racer-modes{display:grid;grid-template-columns:1fr 1fr;gap:24px;max-width:1000px;margin:35px auto 60px}.racer-mode{padding:32px;border:1px solid var(--line);border-radius:18px;background:var(--surface);overflow:hidden;box-shadow:var(--shadow)}.racer-mode:hover{border-color:var(--accent)}.mode-art{display:grid;place-items:center;height:150px;font:italic 150px/1 monospace;color:#64edff;background:radial-gradient(ellipse,#193762,#080e26 75%);margin:-32px -32px 28px;text-shadow:0 0 22px #21cfff}.circuit-art{color:#ff59cc;background:repeating-linear-gradient(135deg,#0b1429 0 20px,#14223f 20px 21px);text-shadow:0 0 22px #ff21c4}.racer-mode h2{font-size:26px}.racer-mode p:not(.eyebrow){color:var(--muted);line-height:1.8;min-height:76px}.racer-mode .primary{margin-top:16px}@media(max-width:650px){.racer-modes{grid-template-columns:1fr}.racer-mode{padding:24px}.mode-art{margin:-24px -24px 24px}}
+</style>

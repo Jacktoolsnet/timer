@@ -81,3 +81,6 @@ export function cornerSpeed(s:number,seed=8417){
  const bend=Math.max(...[0,25,55].map(a=>Math.abs(roadCurvature(s+a,seed))));
  return Math.min(350/3.6,gripSpeed(bend));
 }
+
+/** Shared spatial frame for future elevation/banking elements in both modes. */
+export function endlessRoadFrame(distance:number,seed=8417){const p=roadAt(distance,seed);return {...p,z:distance,heading:roadHeading(distance,seed),curvature:roadCurvature(distance,seed),bank:0};}

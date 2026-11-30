@@ -11,8 +11,8 @@ export function gripSpeed(curvature:number){
  return Math.sqrt(LATERAL_GRIP*CORNER_GRIP_RESERVE/Math.max(1e-10,Math.abs(curvature)));
 }
 /** Allow both tyre grip and the available steering lock, with correction room. */
-export function corneringSpeed(curvature:number){
- const gain=Math.abs(curvature)/(STEERING_CURVATURE*CORNER_GRIP_RESERVE);
+export function corneringSpeed(curvature:number,steeringCurvature=STEERING_CURVATURE){
+ const gain=Math.abs(curvature)/(steeringCurvature*CORNER_GRIP_RESERVE);
  const steeringLimit=gain<=1?Infinity:180/3.6*Math.max(0,1-Math.sqrt((gain-1)/4));
  return Math.min(gripSpeed(curvature),steeringLimit);
 }

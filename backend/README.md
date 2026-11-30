@@ -698,3 +698,18 @@ HMAC-Ratelimits (Preview zusätzlich maximal 120 Anfragen/15 Minuten).
 Eine Vorschau ist weder eine veröffentlichte Platzierung noch eine Bestätigung
 eines gültigen Laufs. Erst `/runs/` prüft und speichert; sein Ergebnis kann wegen
 neuer zwischenzeitlicher Einträge abweichen. Kein neues Datenbankschema nötig.
+
+### Rundstreckenwertung Neon-Ring v1
+
+Die vorhandenen Racer-Endpunkte erlauben zusätzlich ausschließlich das Board
+`{game:"jacktools-racer",mode:"circuit",track:"neon-ring",ruleset:"neon-ring-v1"}`.
+Tickets binden das Ergebnis an genau dieses Board; die Ergebnisprüfung erfolgt nach
+Auflösen des Tickets. Nur drei vollständig beendete Runden (`10518694 mm`) werden
+akzeptiert. `checkpoints:3` steht in diesem Modus für die abgeschlossenen Runden.
+Die UI zeigt Gesamtzeit, keine Punkte. Intern ist `points=21600000-elapsedMs`, damit
+bestehende Ranking-Indizes kürzere Zeiten zuerst sortieren; Zeit und Score müssen
+exakt zusammenpassen. Keine Namen, kein Konto, kein automatischer Ergebnis-Upload.
+Zeitraumfilter und freiwillige Veröffentlichung funktionieren wie bisher,
+Endloslisten bleiben unverändert getrennt. Keine zusätzliche Migration oder neue
+Umgebungsvariable; Backend aktualisieren/neustarten. Neue Kursgeometrie braucht
+eine neue explizit freigegebene Version, nicht eine Änderung der v1-Distanz.

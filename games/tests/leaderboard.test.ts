@@ -41,3 +41,10 @@ test('rank preview sends only ranking values and never publishes; malformed neig
  const invalid=createLeaderboardApi('',(async()=>new Response('{"rank":3,"entries":[]}')) as typeof fetch);
  await assert.rejects(()=>invalid.preview('today',{points:0,distanceMm:0}));
 });
+
+test('circuit API tickets and lists are explicitly separated from the default endless board',async()=>{
+ const {CIRCUIT_BOARD}=await import('../src/lib/racer-leaderboard.ts');const calls:{url:string;body:any}[]=[];
+ const api=createLeaderboardApi('',(async(url,init)=>{calls.push({url:String(url),body:init?.body?JSON.parse(String(init.body)):null});return new Response(JSON.stringify(init?.body?{ticket:'b'.repeat(64)}:{entries:[],ownRun:null}));}) as typeof fetch,CIRCUIT_BOARD);
+ assert.equal(await api.start(0),'b'.repeat(64));assert.deepEqual(calls[0].body.board,CIRCUIT_BOARD);
+ await api.list('week');const query=new URL('https://test.invalid'+calls[1].url).searchParams;assert.equal(query.get('mode'),'circuit');assert.equal(query.get('track'),'neon-ring');assert.equal(query.get('ruleset'),'neon-ring-v1');
+});

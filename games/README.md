@@ -636,3 +636,44 @@ Mindestanzeige. Bei reduzierter Bewegung bleibt die Ladeanzeige statisch. Die
 Top-10-Fläche reserviert schon initial Platz, damit der Spinner mittig steht und
 die erste Antwort die Seite möglichst wenig verschiebt. Browser-Tests prüfen
 schnelle Antworten, langsame Antworten (>2 s) und stabile Höhen auf Desktop/Mobil.
+
+## Rundstrecke: Neon-Ring v1
+
+- Einstieg über `/{lang}/jacktools-racer-modes/`: zwei Modus-Tiles; bisherige
+  direkte Endlos-URLs bleiben bestehen. Neuer Kurs: `/{lang}/jacktools-racer-circuit/`.
+- Echter geschlossener, bogenlängenparametrisierter 3D-Kurs (3506,231 m), keine
+  Teleportation am Rundenwechsel. Ebene erste Version; Steilkurven, Spiralen,
+  Überführungen und Qualifying sind ausdrücklich **noch nicht implementiert**.
+- Gemeinsamer `RoadFrame`-Vertrag mit Position, Richtung, Krümmung und Bankwinkel,
+  inklusive `pointOnRoad`; auch die Endlosstrecke bietet diesen Rahmen an. Die
+  spätere räumliche Erweiterung muss Fahrphysik, Fahrzeuglage, Straße/Bande,
+  Ideallinie und Kamera gemeinsam umstellen, nicht nur die Kamera kippen.
+- Drei Runden, acht feste Fahrzeuge inklusive Spieler auf Startplatz 6, 3-s-Start
+  und 3-s-Wiederaufnahme, keine Rennuhr-Begrenzung, keine Boosts und kein Recycling.
+  Runden werden über vier geordnete Sektoren und die Start-/Ziellinie gezählt.
+  Nahtlose Geometrie, Kollisionsabstände und Fahrzeugpositionen auch an der Naht.
+- Derselbe Reifen-Grip (18 m/s²), Gas, Bremse und Höchsttempo wie Endlos. Für echte
+  Haarnadeln mehr Lenkeinschlag (`CIRCUIT_STEERING_CURVATURE=.012`); die empfohlene
+  Geschwindigkeit berücksichtigt Reifen **und** verfügbaren Einschlag. KI fährt
+  dieselbe gripbegrenzte Physik, bremst, wechselt Linien und sucht freie Überholwege.
+  Keine positionsabhängige Gummiband-Beschleunigung.
+- Vollständige Kurskarte mit Start/Ziel und allen acht Autos; Position, Runde,
+  Rundenzeit, beste Runde und Meter zum Vordermann. Ergebnis mit Rennposition,
+  Gesamtzeit, schnellster Runde und Gegnerstatus. Noch nicht im Ziel befindliche
+  Gegner stehen ausdrücklich als „Noch im Rennen“ mit vorläufiger Reihenfolge da.
+- Gemeinsames Cockpit, G-Anzeigen, funktionsfähige Spiegel, elektrische Fahr-/Brems-
+  geräusche und Musik. Getrennte Ton/Musik-Schalter, optionale Ideallinie und Tempo
+  halten; anpassbare Tasten samt Zurücksetzen, Touch, Gamepad und Vollbild.
+  Eingangsbestätigung und Widerruf verwenden dieselbe gespeicherte Bestätigung.
+- Alle neuen Ansichten in DE/EN/ES/FR, kanonische URLs, Sprachalternativen, strukturierte
+  Daten, Sitemap. Keine Werbeeinblendung im laufenden Rundstreckenrennen.
+- Eigene namenlose Backend-Bestenliste: `circuit / neon-ring / neon-ring-v1`,
+  heute/Woche/Monat/gesamt. Ausschließlich freiwilliges Veröffentlichen fertiger
+  Drei-Runden-Rennen. Sortierung nach kleinster Gesamtzeit; intern wird dafür
+  `21600000 - elapsedMs` im bestehenden Punktefeld verwendet, nie im UI als Punkte
+  ausgegeben. Gesperrte v1-Distanz: `10518694 mm` (drei Runden). Änderungen an
+  Geometrie/Regeln brauchen eine neue Board-/Streckenversion. Endlos bleibt getrennt.
+- Backend mit aktualisieren/neustarten; keine neue DB-Migration oder `.env` nötig.
+  Ohne Backend bleibt das Rennen spielbar. Einzelrunden/Bestwert dieses Besuchs
+  bleiben nur im Arbeitsspeicher. Wie die vorhandene Endlosliste ist die API eine
+  Plausibilitätsprüfung, keine serverautoritativ verifizierte Fahrwiederholung.

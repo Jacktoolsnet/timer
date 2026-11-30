@@ -1,0 +1,107 @@
+import {createLeaderboardApi,CIRCUIT_BOARD,type LeaderboardPeriod} from '../lib/racer-leaderboard';
+import {createCircuitRun,stepCircuitRun,resumeCircuitRun,circuitStandings,circuitPosition,circuitGap,CIRCUIT_LAPS} from '../lib/circuit-run';
+import {createCircuitScene} from '../lib/circuit-scene';
+import {raceTime,circuitCopy} from '../lib/circuit-copy';
+import {createRaceEntry} from '../lib/race-entry';
+import {createRace,emptyControls,FIXED_STEP,type Controls} from '../lib/race-engine';
+import {RaceAudio} from '../lib/race-audio';
+import {DEFAULT_BINDINGS,boundAction,keyLabel,assignKey,type KeyBindings,type BindingAction} from '../lib/race-keyboard';
+import {createGamepadReader,mergeDriving} from '../lib/race-gamepad';
+const shell=document.querySelector<HTMLElement>('#circuit-shell')!,stage=document.querySelector<HTMLElement>('#circuit-stage')!,canvas=document.querySelector<HTMLCanvasElement>('#circuit-canvas')!;
+const t=JSON.parse(shell.dataset.copy!) as typeof circuitCopy.en,common=JSON.parse(shell.dataset.common!);
+const el=(id:string)=>document.querySelector<HTMLElement>('#circuit-'+id)!,button=(id:string)=>el(id) as HTMLButtonElement;
+let run=createCircuitRun(),running=false,started=false,failed=false,lineEnabled=true,hold=false,previous=0,accumulator=0,binding:BindingAction|null=null,lastCue='',laps=0,bestVisit=Infinity;
+const keyboard=emptyControls(),touches=new Map<number,keyof Controls>(),bindings:KeyBindings={...DEFAULT_BINDINGS},gamepad=createGamepadReader();let analog=emptyControls();
+const api=createLeaderboardApi(shell.dataset.apiBase||'',fetch,CIRCUIT_BOARD);
+let ticket:Promise<string|null>=Promise.resolve(null),generation=0,period:LeaderboardPeriod='all',boardRequest=0,published:string|null=null,maxSpeed=0;
+const audio=new RaceAudio({sound:true,music:true}),audioRace=createRace();audioRace.traffic=[];
+const entry=createRaceEntry(document.querySelector<HTMLDialogElement>('#race-entry-dialog')!,()=>{pause();clear();});
+let scene:ReturnType<typeof createCircuitScene>|undefined;
+function clear(){Object.assign(keyboard,emptyControls());touches.clear();analog=emptyControls();syncTouch();}
+function syncTouch(){document.querySelectorAll<HTMLButtonElement>('[data-drive]').forEach(b=>b.setAttribute('aria-pressed',String([...touches.values()].includes(b.dataset.drive as keyof Controls))));}
+function controls(){const digital={...keyboard};for(const key of touches.values())if(key==='gas'||key==='brake'||key==='left'||key==='right')digital[key]=true;return {...mergeDriving(digital,analog),holdSpeed:hold};}
+function menu(){el('overlay').hidden=false;button('pause').disabled=true;el('title').textContent=run.phase==='finished'?t.finished:started?t.pause:t.ready;el('body').textContent=t.rules;button('start').querySelector('span')!.textContent=run.phase==='finished'?t.restart:started?t.resume:t.start;el('result').hidden=run.phase!=='finished';}
+function pause(){if(!running)return;running=false;clear();audio.setPlaying(false);previous=0;accumulator=0;shell.dataset.state=run.phase==='finished'?'finished':'paused';binding=null;syncBindings();menu();scene?.draw(run,lineEnabled);button('start').focus({preventScroll:true});}
+function start(){
+ if(failed)return;entry.request(()=>{
+  if(run.phase==='finished')reset();else if(started)resumeCircuitRun(run);
+  if(!started)ticket=api.start(0);
+  running=true;started=true;clear();previous=0;accumulator=0;el('overlay').hidden=true;button('pause').disabled=false;shell.dataset.state='countdown';stage.focus({preventScroll:true});audio.setPlaying(true);
+ });
+}
+function reset(){generation++;published=null;maxSpeed=0;button('publish').disabled=false;el('publish-status').textContent='';run=createCircuitRun();laps=0;started=false;lastCue='';el('result').hidden=true;clear();audioRace.boostCount=0;scene?.draw(run,lineEnabled);hud();}
+function finish(){
+ bestVisit=Math.min(bestVisit,...run.player.lapTimes);pause();shell.dataset.state='finished';el('final-position').textContent=circuitPosition(run)+' / 8';el('total').textContent=raceTime(run.player.finishTime);el('final-best').textContent=raceTime(Math.min(...run.player.lapTimes));
+ const list=el('classification');list.replaceChildren();circuitStandings(run).forEach((c,i)=>{const li=document.createElement('li');li.dataset.player=String(c.id===0);const label=document.createElement('span'),time=document.createElement('span');label.textContent=(i+1)+'. '+(c.id===0?t.you:t.rival+' '+c.id);time.textContent=c.finishTime!==null?raceTime(c.finishTime):t.pending+' · '+Math.min(3,c.completed+1)+'/3';li.append(label,time);list.append(li);});
+}
+button('publish').addEventListener('click',async()=>{
+ if(run.phase!=='finished'||published)return;
+ const ownGeneration=generation,finishedRun=run;button('publish').disabled=true;el('publish-status').textContent=common.leaderboardSubmitting;
+ try{
+  const verification=await ticket;if(!verification)throw new Error('offline');
+  const elapsedMs=Math.round(finishedRun.player.finishTime!*1000);
+  const id=await api.submit(verification,{points:21600000-elapsedMs,distanceMm:10518694,checkpoints:3,elapsedMs,overtakes:0,nearMisses:0,missions:0,collisions:finishedRun.collisions,maxSpeedKmh:Math.min(350,Math.ceil(maxSpeed*3.6))});
+  if(generation!==ownGeneration)return;published=id;el('publish-status').textContent=t.saved;void loadBoard();
+ }catch{if(generation===ownGeneration){el('publish-status').textContent=t.unavailable;button('publish').disabled=false;}}
+});
+async function loadBoard(){
+ const request=++boardRequest;el('board-status').textContent=common.leaderboardLoading;el('board-list').replaceChildren();
+ try{
+  const data=await api.list(period,published??undefined);if(request!==boardRequest)return;
+  el('board-status').textContent=data.entries.length?'':t.empty;
+  for(const item of data.entries){const li=document.createElement('li');li.textContent=item.rank+'. '+raceTime(item.elapsedMs/1000)+(item.isOwn?' · '+t.you:'');el('board-list').append(li);}
+ }catch{if(request===boardRequest)el('board-status').textContent=t.unavailable;}
+}
+el('board').addEventListener('toggle',()=>{if((el('board') as HTMLDetailsElement).open)void loadBoard();});
+document.querySelectorAll<HTMLButtonElement>('[data-period]').forEach(b=>b.addEventListener('click',()=>{period=b.dataset.period as LeaderboardPeriod;document.querySelectorAll<HTMLButtonElement>('[data-period]').forEach(other=>other.setAttribute('aria-pressed',String(other===b)));void loadBoard();}));
+button('start').addEventListener('click',start);button('pause').addEventListener('click',pause);button('restart').addEventListener('click',()=>{if(running)pause();reset();start();});
+button('privacy').addEventListener('click',()=>{pause();entry.review(()=>button('start').focus({preventScroll:true}));});
+entry.request(()=>button('start').focus({preventScroll:true}));
+for(const channel of ['sound','music'] as const)button(channel).addEventListener('click',async()=>{const current=audio.channels[channel];if(channel==='sound')await audio.setEnabled(!current);else await audio.setMusicEnabled(!current);syncAudio();});
+function syncAudio(){for(const channel of ['sound','music'] as const)button(channel).setAttribute('aria-pressed',String(audio.channels[channel]));}
+audio.onUnavailable=syncAudio;
+button('line').addEventListener('click',()=>{lineEnabled=!lineEnabled;button('line').setAttribute('aria-pressed',String(lineEnabled));scene?.draw(run,lineEnabled);});
+button('hold').addEventListener('click',()=>{hold=!hold;button('hold').setAttribute('aria-pressed',String(hold));});
+button('fullscreen').addEventListener('click',async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await shell.requestFullscreen();}catch{/* Browser may deny fullscreen; gameplay remains available. */}});
+document.addEventListener('fullscreenchange',()=>button('fullscreen').setAttribute('aria-pressed',String(document.fullscreenElement===shell)));
+function syncBindings(){document.querySelectorAll<HTMLButtonElement>('[data-circuit-bind]').forEach(b=>{const action=b.dataset.circuitBind as BindingAction;b.setAttribute('aria-pressed',String(action===binding));b.querySelector('kbd')!.textContent=action===binding?'…':keyLabel(bindings[action],common.spaceKey);});}
+document.querySelectorAll<HTMLButtonElement>('[data-circuit-bind]').forEach(b=>b.addEventListener('click',()=>{binding=b.dataset.circuitBind as BindingAction;clear();syncBindings();el('key-status').textContent=t.cancel;}));
+button('reset-keys').addEventListener('click',()=>{binding=null;Object.assign(bindings,DEFAULT_BINDINGS);clear();syncBindings();el('key-status').textContent='';});
+document.addEventListener('keydown',e=>{
+ if(entry.open||e.isComposing||e.ctrlKey||e.altKey||e.metaKey)return;
+ if(binding){if(e.code==='Tab'){binding=null;syncBindings();return;}e.preventDefault();if(e.repeat)return;if(e.code==='Escape'){binding=null;syncBindings();return;}if(assignKey(bindings,binding,e.code)!=='ok'){el('key-status').textContent=t.keyError;return;}binding=null;el('key-status').textContent='';syncBindings();return;}
+ const target=e.target as HTMLElement;if(!shell.contains(document.activeElement)||target.matches('input,textarea,select')||target.isContentEditable)return;
+ const action=boundAction(bindings,e.code);if(!action)return;
+ if(action==='pause'){if(!running&&target.closest('button,a,summary')&&e.code==='Space')return;e.preventDefault();if(!e.repeat){if(running)pause();else start();}return;}
+ if(running){e.preventDefault();keyboard[action]=true;}
+});
+document.addEventListener('keyup',e=>{const action=boundAction(bindings,e.code);if(action&&action!=='pause')keyboard[action]=false;});
+window.addEventListener('blur',()=>{pause();clear();binding=null;syncBindings();});document.addEventListener('visibilitychange',()=>{if(document.hidden)pause();});shell.addEventListener('focusout',e=>{if(e.relatedTarget instanceof Node&&!shell.contains(e.relatedTarget))pause();});
+document.querySelectorAll<HTMLButtonElement>('[data-drive]').forEach(b=>{b.addEventListener('pointerdown',e=>{if(!running)return;e.preventDefault();b.setPointerCapture(e.pointerId);touches.set(e.pointerId,b.dataset.drive as keyof Controls);syncTouch();});const release=(e:PointerEvent)=>{touches.delete(e.pointerId);syncTouch();};b.addEventListener('pointerup',release);b.addEventListener('pointercancel',release);b.addEventListener('lostpointercapture',release);b.addEventListener('contextmenu',e=>e.preventDefault());});
+function hud(){
+ const p=run.player;maxSpeed=Math.max(maxSpeed,p.speed);el('position').textContent=circuitPosition(run)+' / 8';el('lap').textContent=Math.min(CIRCUIT_LAPS,p.completed+1)+' / 3';el('lap-time').textContent=raceTime(run.phase==='finished'?p.lapTimes.at(-1)!:run.elapsed-p.lapStarted);el('best').textContent=raceTime(p.lapTimes.length?Math.min(...p.lapTimes):Number.isFinite(bestVisit)?bestVisit:null);el('gap').textContent=circuitPosition(run)===1?'—':Math.round(circuitGap(run))+' m';el('speed').textContent=String(Math.round(p.speed*3.6));
+ const count=el('countdown');count.hidden=!running||run.phase!=='countdown';const cue=run.phase==='countdown'?String(Math.ceil(run.countdown)):'GO';if(count.textContent!==cue)count.textContent=cue;
+ if(running&&lastCue!==cue){audio.cue(cue==='GO'?'go':'countdown');lastCue=cue;}
+ if(run.lapEvents>laps){laps=run.lapEvents;audio.cue('checkpoint');}
+ shell.dataset.distance=String(p.distance);shell.dataset.speed=String(p.speed);shell.dataset.lap=String(p.completed);shell.dataset.position=String(circuitPosition(run));
+}
+function fatal(){failed=true;pause();el('title').textContent=t.error;el('body').textContent='';button('start').disabled=true;button('restart').disabled=true;shell.dataset.state='error';el('overlay').hidden=false;audio.setPlaying(false);}
+canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();fatal();});
+try{
+ scene=createCircuitScene(canvas,stage);button('start').disabled=false;button('restart').disabled=false;shell.dataset.state='ready';menu();hud();scene.draw(run,lineEnabled);
+ scene.renderer.setAnimationLoop((now:number)=>{
+  let pads:ReturnType<typeof navigator.getGamepads>=[];try{pads=navigator.getGamepads?.()??[];}catch{}
+  const state=gamepad.poll(Array.from(pads));analog=state.input;
+  if(state.disconnected)pause();
+  if(!entry.open&&shell.contains(document.activeElement)){if(state.pause){if(running)pause();else start();}else if(state.resume&&!running)start();}
+  const dt=previous?Math.min(.25,(now-previous)/1000):0;previous=now;
+  if(running&&!failed){
+   accumulator+=dt;const input=controls();while(accumulator>=FIXED_STEP&&running){stepCircuitRun(run,input,FIXED_STEP);accumulator-=FIXED_STEP;if(run.phase==='finished')finish();}
+   if(running)shell.dataset.state=run.phase==='countdown'?'countdown':'running';
+   Object.assign(audioRace,{speed:run.player.speed,distance:0,heading:run.player.heading,steering:run.player.steering,elapsed:run.elapsed,impact:run.impact,rail:run.rail});audio.update(audioRace,input);
+  }else accumulator=0;
+  hud();if(running||scene!.dirty)scene!.draw(run,lineEnabled);
+ });
+}catch(error){console.error('JackTools Racer circuit:',error);fatal();}
+window.addEventListener('pagehide',()=>{scene?.renderer.setAnimationLoop(null);scene?.dispose();audio.dispose();clear();},{once:true});
+window.addEventListener('pageshow',e=>{if(e.persisted)location.reload();});
