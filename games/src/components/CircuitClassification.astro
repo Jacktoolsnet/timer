@@ -1,0 +1,46 @@
+---
+import RaceIcon from './RaceIcon.astro';
+import {circuitCopy} from '../lib/circuit-copy';
+import type {Language} from '../lib/i18n';
+const {lang}=Astro.props as {lang:Language},t=circuitCopy[lang];
+---
+<section class="circuit-classification" aria-labelledby="circuit-classification-title">
+ <header><h3 id="circuit-classification-title"><RaceIcon name="trophy"/>{t.results}</h3><span>{t.track}</span></header>
+ <table>
+  <caption class="sr-only">{t.results} · {t.track}</caption>
+  <thead><tr><th scope="col"><span class="sr-only">{t.position}</span><span aria-hidden="true">#</span></th><th scope="col">{t.driver}</th><th scope="col">{t.total}</th><th scope="col">{t.resultGap}</th></tr></thead>
+  <tbody id="circuit-classification"></tbody>
+ </table>
+</section>
+<style is:global>
+ .circuit-classification{margin:20px 0;border:1px solid #34536d;border-radius:5px 5px 12px 5px;overflow:hidden;background:linear-gradient(135deg,#11253a,#091626);color:#d9eff9}
+ .circuit-classification>header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 12px;border-bottom:1px solid #34536d;background:#142c41}
+ .circuit-classification>header h3{display:flex;align-items:center;gap:8px;margin:0;font:700 13px/1.4 ui-monospace,monospace;color:#c4f6ff}
+ .circuit-classification>header .race-icon{width:18px;height:18px;flex:0 0 18px;color:#ffdb91}
+ .circuit-classification>header>span{font:10px/1.4 ui-monospace,monospace;color:#82a7bf;text-align:right}
+ .circuit-classification table{width:100%;border-collapse:collapse;table-layout:fixed;font:11px/1.5 ui-monospace,monospace}
+ .circuit-classification th,.circuit-classification td{padding:11px 8px;border:0;border-bottom:1px solid #21394e;vertical-align:middle}
+ .circuit-classification thead th{background:#0b1c2e;color:#8eb1c9;font-size:9px;font-weight:500;text-align:left;overflow-wrap:anywhere}
+ .circuit-classification thead th:first-child{width:42px;text-align:center}
+ .circuit-classification thead th:nth-child(3){width:88px;text-align:right}
+ .circuit-classification thead th:last-child{width:79px;text-align:right}
+ .circuit-classification tbody th{text-align:center;font-weight:700}
+ .circuit-classification tbody tr:last-child>*{border-bottom:0}
+ .circuit-classification tbody tr:nth-child(even){background:#10233866}
+ .circuit-classification tbody tr[data-player=true]{background:linear-gradient(90deg,#124253,#10304388);box-shadow:inset 3px 0 #6df5ff}
+ .circuit-classification .classification-position{display:grid;place-items:center;width:27px;height:29px;margin:auto;border:1px solid #3a546d;border-radius:4px;background:#172d42;color:#c5dfed;font-size:13px;font-variant-numeric:tabular-nums}
+ .circuit-classification [data-podium="1"] .classification-position{color:#ffe5a6;border-color:#a68546;background:#483a23}
+ .circuit-classification [data-podium="2"] .classification-position{color:#e1eef9;border-color:#8195ac;background:#2c3c50}
+ .circuit-classification [data-podium="3"] .classification-position{color:#f4c4aa;border-color:#a4745d;background:#432f2c}
+ .circuit-classification .classification-driver{min-width:0;overflow-wrap:anywhere}
+ .circuit-classification .classification-driver strong{display:block;color:#d9eff9;font-weight:650}
+ .circuit-classification [data-player=true] .classification-driver strong{color:#8afaff}
+ .circuit-classification .classification-driver small{display:block;margin-top:3px;color:#829fb7;font-size:8px;line-height:1.5}
+ .circuit-classification .classification-driver .classification-fastest{color:#e0a6ff}
+ .circuit-classification .classification-time,.circuit-classification .classification-gap{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+ .circuit-classification .classification-time{color:#ddf9ff;font-weight:650}
+ .circuit-classification .classification-gap{color:#a0bacf;font-size:10px}
+ .circuit-classification [data-finished=false] .classification-time{color:#8da6bb;font:9px/1.4 ui-monospace,monospace;white-space:normal;overflow-wrap:anywhere}
+ .circuit-classification .classification-winner{display:inline-block;padding:3px 5px;border:1px solid #806b41;border-radius:4px;background:#443820;color:#ffe0a1;font-size:8px;white-space:normal;overflow-wrap:anywhere}
+ @media(max-width:540px){.circuit-classification>header{padding:11px 9px}.circuit-classification>header h3{font-size:11px}.circuit-classification th,.circuit-classification td{padding:10px 5px}.circuit-classification thead th:first-child{width:33px}.circuit-classification thead th:nth-child(3){width:75px}.circuit-classification thead th:last-child{width:65px}.circuit-classification table{font-size:10px}.circuit-classification .classification-position{width:23px;height:27px;font-size:12px}.circuit-classification .classification-gap{font-size:9px}}
+</style>

@@ -1,5 +1,7 @@
+import {renderCircuitClassification} from '../lib/circuit-results';
+import type {Language} from '../lib/i18n';
 import {createLeaderboardApi,CIRCUIT_BOARD,type LeaderboardPeriod} from '../lib/racer-leaderboard';
-import {createCircuitRun,stepCircuitRun,resumeCircuitRun,circuitStandings,circuitPosition,circuitGap,CIRCUIT_LAPS} from '../lib/circuit-run';
+import {createCircuitRun,stepCircuitRun,resumeCircuitRun,circuitPosition,circuitGap,CIRCUIT_LAPS} from '../lib/circuit-run';
 import {createCircuitScene} from '../lib/circuit-scene';
 import {raceTime,circuitCopy} from '../lib/circuit-copy';
 import {createRaceEntry} from '../lib/race-entry';
@@ -32,7 +34,7 @@ function start(){
 function reset(){generation++;published=null;maxSpeed=0;button('publish').disabled=false;el('publish-status').textContent='';run=createCircuitRun();laps=0;started=false;lastCue='';el('result').hidden=true;clear();audioRace.boostCount=0;scene?.draw(run,lineEnabled);hud();}
 function finish(){
  bestVisit=Math.min(bestVisit,...run.player.lapTimes);pause();shell.dataset.state='finished';el('final-position').textContent=circuitPosition(run)+' / 8';el('total').textContent=raceTime(run.player.finishTime);el('final-best').textContent=raceTime(Math.min(...run.player.lapTimes));
- const list=el('classification');list.replaceChildren();circuitStandings(run).forEach((c,i)=>{const li=document.createElement('li');li.dataset.player=String(c.id===0);const label=document.createElement('span'),time=document.createElement('span');label.textContent=(i+1)+'. '+(c.id===0?t.you:t.rival+' '+c.id);time.textContent=c.finishTime!==null?raceTime(c.finishTime):t.pending+' · '+Math.min(3,c.completed+1)+'/3';li.append(label,time);list.append(li);});
+ renderCircuitClassification(el('classification'),run,t,document.documentElement.lang as Language);
 }
 button('publish').addEventListener('click',async()=>{
  if(run.phase!=='finished'||published)return;

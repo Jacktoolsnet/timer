@@ -1,0 +1,48 @@
+import {circuitFrame,angleDifference,CIRCUIT_STEERING_CURVATURE} from './circuit-course.ts';
+import {MAX_SPEED,BRAKE_DECELERATION,COAST_DECELERATION,PLAYER_LIMIT,CAR_WIDTH,CAR_GAP,sweepCar,type Controls} from './race-engine.ts';
+import {gripLimitedYaw,steeringGain} from './race-handling.ts';
+import type {CircuitCar} from './circuit-run.ts';
+export type CircuitDrive=Controls&{reverse?:boolean};
+export function moveCircuitCar(c:CircuitCar,input:CircuitDrive,dt:number){
+ const finite=(n:number)=>Number.isFinite(n)?Math.max(0,Math.min(1,n)):0;
+ const gas=finite(input.throttle??Number(input.gas)),brake=finite(input.braking??Number(input.brake));
+ const requested=input.steer??(Number(input.right)-Number(input.left));
+ const target=Number.isFinite(requested)?Math.max(-1,Math.min(1,requested)):0;
+ c.steering+=(target-c.steering)*(1-Math.exp(-dt*11));
+ const reverse=c.id!==0&&input.reverse===true;
+ const changing=reverse!==Boolean(c.reversing)&&c.speed>.01;
+ if(!changing)c.reversing=reverse;
+ const direction=c.reversing?-1:1;
+ c.speed=Math.max(0,Math.min(c.reversing?3:MAX_SPEED,c.speed+(changing?-BRAKE_DECELERATION:brake?-BRAKE_DECELERATION*brake:gas?15.4*gas:input.holdSpeed?0:-COAST_DECELERATION)*dt));
+ const frame=circuitFrame(c.distance),yaw=gripLimitedYaw(c.steering*c.speed*CIRCUIT_STEERING_CURVATURE*steeringGain(c.speed),c.speed);
+ c.heading+=direction*yaw*dt;const error=angleDifference(c.heading,frame.heading);
+ const progress=direction*Math.max(0,c.speed*Math.cos(error))/Math.max(.4,1-frame.curvature*c.offset);
+ c.distance+=progress*dt;c.offset+=direction*c.speed*Math.sin(error)*dt;
+ if(Math.abs(c.offset)>PLAYER_LIMIT){
+  const side=Math.sign(c.offset);c.offset=side*PLAYER_LIMIT;c.speed=Math.min(c.speed*.9,MAX_SPEED*.45);
+  const tangent=circuitFrame(c.distance).heading;if(angleDifference(c.heading,tangent)*side*direction>0)c.heading+=angleDifference(tangent,c.heading);
+ }
+}
+
+/** Signed progress is essential when a recovery manoeuvre backs out of a jam. */
+export function circuitForward(car:CircuitCar){
+ const frame=circuitFrame(car.distance);
+ return (car.reversing?-1:1)*Math.max(0,car.speed*Math.cos(angleDifference(car.heading,frame.heading)))/Math.max(.4,1-frame.curvature*car.offset);
+}
+export function steerCircuitCar(car:CircuitCar,target:number,reverse=false){
+ const frame=circuitFrame(car.distance),direction=reverse?-1:1;
+ const desired=frame.heading+direction*Math.atan2((target-car.offset)*1.5,Math.max(12,car.speed));
+ const progress=direction*Math.abs(circuitForward(car));
+ const yaw=frame.curvature*progress+angleDifference(desired,car.heading)*3.5;
+ return Math.max(-1,Math.min(1,yaw/(direction*Math.max(3,car.speed)*CIRCUIT_STEERING_CURVATURE*steeringGain(car.speed))));
+}
+/** Let touching cars separate naturally. Numerical initial penetration must not
+ * lock both cars forever, but motion deeper into (or through) a body still hits. */
+export function circuitContact(x0:number,z0:number,x1:number,z1:number){
+ const hit=sweepCar(x0,z0,x1,z1);
+ if(hit&&Math.abs(x0)<CAR_WIDTH&&Math.abs(z0)<CAR_GAP){
+  const before=hit.axis==='x'?x0:z0,after=hit.axis==='x'?x1:z1;
+  if(before*after>=0&&Math.abs(after)>Math.abs(before)+1e-9)return null;
+ }
+ return hit;
+}
