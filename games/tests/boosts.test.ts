@@ -150,3 +150,38 @@ test('passed boost strips remain visible across the rear mirror road window',()=
  assert.ok(behind);assert.ok(behind.geometry.attributes.position.getZ(0)<-90);
  assert.equal(strips.group.children.length,6);
 });
+
+test('held keyboard or analog throttle continues past a low-speed pad target without a forced hold or slowdown',()=>{
+ for(const kmh of [30,100,200])for(const input of [{...emptyControls(),gas:true},{...emptyControls(),throttle:.5}]){
+  const race=createRace();race.traffic=[];
+  const pad=boostPadsBetween(race.courseSeed,0,600)[0];
+  race.distance=pad.distance-.001;race.offset=pad.offset;race.speed=kmh/3.6;race.heading=roadHeading(race.distance);
+  stepRace(race,input,FIXED_STEP);assert.equal(race.boostPhase,'accelerating');
+  const target=race.boostTarget;race.boostLast=Infinity;
+  let passedTarget=false;
+  for(let i=0;i<1200;i++){
+   const previous=race.speed;follow(race,input);
+   assert.ok(race.speed>previous||race.speed===MAX_SPEED,'held gas never plateaus or loses speed below 350');
+   assert.ok(race.speed<=MAX_SPEED);passedTarget ||= race.speed>target;
+  }
+  assert.ok(passedTarget);assert.equal(race.speed,MAX_SPEED);assert.equal(race.boostPhase,'idle');assert.equal(race.boostCount,1);
+ }
+});
+test('pressing gas during a low-speed boost hold or fade immediately restores normal acceleration',()=>{
+ for(const phase of ['holding','fading'] as const){
+  const race=createRace();race.traffic=[];race.boostLast=Infinity;
+  race.speed=130/3.6;race.boostPhase=phase;race.boostTime=1;race.boostBase=100/3.6;race.boostTarget=race.speed;
+  const previous=race.speed;follow(race,{...emptyControls(),gas:true,holdSpeed:true});
+  assert.ok(Math.abs(race.speed-previous-15.4*FIXED_STEP)<1e-10);assert.equal(race.boostPhase,'idle');
+ }
+});
+test('held gas preserves a boost above 350 and smoothly resumes normal top speed during its fade',()=>{
+ const race=createRace();race.traffic=[];race.boostLast=Infinity;
+ race.speed=300/3.6;race.boostBase=race.speed;race.boostTarget=race.speed*1.3;race.boostPhase='accelerating';
+ const gas={...emptyControls(),gas:true};
+ for(let i=0;i<100&&race.boostPhase==='accelerating';i++)follow(race,gas);
+ assert.equal(race.speed,390/3.6);assert.equal(race.boostPhase,'holding');
+ for(let i=0;i<60;i++){follow(race,gas);assert.equal(race.speed,390/3.6);}
+ for(let i=0;i<400;i++)follow(race,gas);
+ assert.equal(race.speed,MAX_SPEED);assert.equal(race.boostPhase,'idle');
+});

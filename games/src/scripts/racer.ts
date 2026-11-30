@@ -17,6 +17,7 @@ import {createEnvironment,asphaltTexture} from '../lib/race-environment';
 import {createRaceRoad} from '../lib/race-road';
 import {RaceAudio} from '../lib/race-audio';
 import {createCarWorkshop} from '../lib/race-car';
+import {gMeterReading,signedGReading} from '../lib/race-g-forces';
 import * as THREE from 'three';
 import {EffectComposer} from 'three/addons/postprocessing/EffectComposer.js';
 import {RenderPass} from 'three/addons/postprocessing/RenderPass.js';
@@ -42,6 +43,7 @@ const pause=document.querySelector<HTMLButtonElement>('#race-pause')!;
 const restart=document.querySelector<HTMLButtonElement>('#race-restart')!;
 const fullscreen=document.querySelector<HTMLButtonElement>('#race-fullscreen')!;
 const speed=document.querySelector<HTMLElement>('#race-speed')!;
+const gForce=document.querySelector<HTMLElement>('#race-g-force')!;
 const region=document.querySelector<HTMLElement>('#race-region')!;
 const distance=document.querySelector<HTMLElement>('#race-distance')!;
 const overtakes=document.querySelector<HTMLElement>('#race-overtakes')!;
@@ -279,11 +281,14 @@ function init(){
   cockpit.rotation.x=motion?race.acceleration*.001:0;
   // Steering articulates wheels/hands only. No steering-driven chassis/wing roll.
   cockpit.rotation.z=motion?Math.sin(race.elapsed*49)*race.impact*.016:0;
-  driver.update(race.speed,race.distance,race.steering,motion);
+  driver.update(race.speed,race.distance,race.steering,motion,race.gForces);
   race.traffic.forEach((car,i)=>{const p=renderRoadAt(car.distance),p2=renderRoadAt(car.distance+2),m=traffic[i];workshop.updateTrafficBrake(m,car.brake,race.elapsed,reducedMotion);const z=car.distance-race.distance;m.visible=z> -300&&z<1100;m.position.set(p.x-car.offset,p.y,z);const lateral=Math.max(-laneChangeSpeed(car),Math.min(laneChangeSpeed(car),(car.target-car.offset)*2));m.rotation.set(-Math.atan2(p2.y-p.y,2),Math.atan2(p2.x-p.x,2)-Math.atan2(lateral,Math.max(20,car.speed)),0);});
   camera.updateMatrixWorld(true);mirrors.update(race,forceMirrors);composer.render();
   region.textContent=t.regionNames[biomeAt(race.distance,race.courseSeed)];
   speed.textContent=String(Math.round(race.speed*3.6));distance.textContent=(race.distance/1000).toFixed(2)+' km';overtakes.textContent=String(race.overtakes);
+  gForce.textContent=gMeterReading(race.gForces.total).value.toFixed(1);
+ document.querySelector('#race-g-lateral')!.textContent=signedGReading(race.gForces.lateral).toFixed(1);
+ document.querySelector('#race-g-longitudinal')!.textContent=signedGReading(race.gForces.longitudinal).toFixed(1);
   // Debuggable state on the element also makes browser integration tests independent of rendering pixels.
   hudTime+=FIXED_STEP;if(hudTime>.1){shell.dataset.distance=String(race.distance);shell.dataset.offset=String(race.offset);hudTime=0;}
  }

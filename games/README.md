@@ -76,11 +76,24 @@ Games ist außerdem im gemeinsamen Build-/ZIP-Runner registriert.
   Fahrgeräusche ist möglich. Beide sind standardmäßig an; AudioContext erst bei Losfahren oder bewusster Audio-Einstellung. Pause, Fokusverlust
   und Stummschaltung stoppen Audio; kein Zugriff auf Mikrofon und keine Downloads.
 - Formel-Cockpit mit silberner Nase, Magenta-Einfassung, Rennlenkrad mit echtem
-  Tempo-Display und mitlenkenden Handschuhen. Gegner mit Flügeln, Aufhängung und
+  Tempo-Display und mitlenkenden Handschuhen. Der obere 9-LED-Balken zeigt jetzt
+  Kurvenkräfte (±2 G) von der neutralen Mitte nach links/rechts. Ein senkrechter
+  9-LED-Balken rechts neben dem Display zeigt Beschleunigen nach oben und Bremsen
+  nach unten (±5 G), ebenfalls aus der Mitte. Beide signierten Werte stehen
+  über der KM/H-Anzeige (↔ / ↕): Cyan bei niedriger, Amber bei mittlerer und Rot bei hoher
+  Last. Gemessen werden tatsächliche Geschwindigkeits- und Richtungsänderungen
+  inklusive Grip-Limit, Bremsen und Boosts, nicht nur Tastendrücke. Sanfte 100-ms-
+  Glättung; Kollisionsspitzen sättigen bei 5 G. Im Stand bzw. bei gleichförmiger
+  Geradeausfahrt 0 G (die Erdgravitation zählt hier nicht mit). Pause friert die
+  Anzeige ein, Neustart setzt sie zurück. Zahlenwert zusätzlich im Screenreader-
+  Bereich, keine neuen blinkenden Effekte. Gegner mit Flügeln, Aufhängung und
   kräftigem LED-Rücklicht, hellen Leuchtkonturen und weichem Unterboden-Lichtschein.
   Beide Fahrzeugtypen haben einen mehrteiligen Frontflügel mit geschwungener
   Grundplatte, zwei flach gestaffelten Flaps, kurzen Endplatten und Neon-Kanten.
   Die Frontflügel sitzen bodennah unter der Nase, nicht erhöht wie Heckflügel.
+  Bei Gegnern bleiben inklusive hinterster Flaps ca. 15 cm Abstand vor den
+  Vorderreifen. Die verlängerte Nase verbindet den Flügel mit der Karosserie;
+  das gesamte Modell passt weiterhin in die bestehende Kollisionshülle.
   Ihre Spitzen stehen bei geraden Rädern beidseitig ca. 13 cm über die Reifen;
   Kollisionsbreite (2,75 m) und Bandenabstand schließen diese Spitzen mit ein.
   Die silberne Nase verjüngt sich mit abgerundetem Querschnitt und fällt zum
@@ -195,7 +208,7 @@ Einmaliges Überfahren erhöht das Eingangstempo um 30 % (z. B. 200 → 260,
 350 → 455 km/h), danach 2,2 s Haltezeit und 2 s sanfter Abbau auf das
 Eingangstempo. Dieselbe Logik gilt für Gegner; deren Hindernisvermeidung hat Vorrang. Bremsen, Bande und Gegnerkontakt unterbrechen den Boost;
 kein erneutes Auslösen auf demselben Streifen, keine Wiederbeschleunigung nach
-einer Kollision. Pause friert auch den Boost ein. Normales Arcade-Cruising bleibt.
+einer Kollision. Bei gehaltenem Gas übernimmt unter 350 km/h direkt nach dem Boost-Anschub wieder der normale Motor: kein Festhalten am niedrigeren Boostziel und kein erzwungenes Abbremsen. Oberhalb von 350 km/h bleibt die Boost-Halte-/Abklingphase erhalten. Ohne Gas bleibt das bisherige Boostprofil unverändert. Pause friert auch den Boost ein. Normales Arcade-Cruising bleibt.
 
 ## Rennmenü
 Start/Weiterfahren, neue Fahrt, Vollbild sowie getrennte Ton-/Musikschalter

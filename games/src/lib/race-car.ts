@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {createWheelRig,updateWheelRig} from './wheel-rig.ts';
 import {MAX_SPEED,steeringGain} from './race-engine.ts';
+import {signedGReading,centeredGColor,LATERAL_G_MAX,G_METER_SEGMENTS,type GForces} from './race-g-forces.ts';
 
 /** Code-native models shared by the driver's cockpit and the AI's open-wheel cars. */
 export function createCarWorkshop(){
@@ -81,11 +82,12 @@ export function createCarWorkshop(){
   if(texture)texture.colorSpace=THREE.SRGBColorSpace;
   const material=new THREE.MeshBasicMaterial({color:'#ffffff',map:texture,toneMapped:false});
   const screen=new THREE.Mesh(new THREE.PlaneGeometry(.37,.217),material);screen.position.set(0,.035,.087);screen.name='steering-speed-display';parent.add(screen);
-  let previous=-1;
-  return (speed:number)=>{
-   const kmh=Math.round(speed*3.6);if(!ctx||!texture||kmh===previous)return;previous=kmh;
+  let previous=-1,previousLateral=NaN,previousLongitudinal=NaN;
+  return (speed:number,lateral:number,longitudinal:number)=>{
+   const kmh=Math.round(speed*3.6);if(!ctx||!texture||(kmh===previous&&lateral===previousLateral&&longitudinal===previousLongitudinal))return;previous=kmh;previousLateral=lateral;previousLongitudinal=longitudinal;
    ctx.fillStyle='#04111d';ctx.fillRect(0,0,512,300);ctx.strokeStyle='#13d8ed';ctx.lineWidth=5;
    ctx.beginPath();ctx.moveTo(28,10);ctx.lineTo(484,10);ctx.lineTo(502,28);ctx.lineTo(502,272);ctx.lineTo(484,290);ctx.lineTo(28,290);ctx.lineTo(10,272);ctx.lineTo(10,28);ctx.closePath();ctx.stroke();
+   ctx.textAlign='center';ctx.fillStyle='#d9f5ff';ctx.font='bold 25px monospace';ctx.fillText('↔ '+lateral.toFixed(1)+' G',140,42);ctx.fillText('↕ '+longitudinal.toFixed(1)+' G',375,42);
    ctx.textAlign='center';ctx.fillStyle='#28eeff';ctx.font='italic bold 145px monospace';ctx.fillText(String(kmh).padStart(3,'0'),256,177);
    ctx.fillStyle='#8cb7c9';ctx.font='18px monospace';ctx.fillText('KM/H',256,211);
    for(let i=0;i<16;i++){ctx.fillStyle=i<Math.round(speed/MAX_SPEED*16)?(i<11?'#0fe1ed':'#f525ba'):'#193044';ctx.fillRect(45+i*27,244,20,22);}
@@ -227,11 +229,21 @@ export function createCarWorkshop(){
    }
    glove(steering,side);
   }
-  for(let i=0;i<9;i++)box(steering,[.018,.009,.009],[(i-4)*.026,.197,.091],i<5?cyan:magenta);
+  const gMeter=new THREE.Group();gMeter.name='cockpit-g-meter';steering.add(gMeter);
+  const makeGBar=(vertical:boolean)=>Array.from({length:G_METER_SEGMENTS},(_,i)=>{
+   const material=new THREE.MeshBasicMaterial({color:centeredGColor(i,0),toneMapped:false});
+   const led=box(gMeter,vertical?[.012,.014,.009]:[.02,.012,.009],vertical?[.217,.035+(i-4)*.021,.099]:[(i-4)*.026,.197,.091],material);
+   led.name=(vertical?'cockpit-longitudinal-g-led-':'cockpit-g-led-')+i;return material;
+  });
+  const gLeds=makeGBar(false),longitudinalLeds=makeGBar(true);
+  let lastLateral=NaN,lastLongitudinal=NaN;
   const screen=makeScreen(steering);
-  return {group,steering,mirrors,update(speed:number,distance:number,steer:number,animate:boolean){
+  return {group,steering,mirrors,update(speed:number,distance:number,steer:number,animate:boolean,forces?:GForces){
    const gain=steeringGain(speed);
-   steering.rotation.z=-steer*.24*Math.sqrt(gain);screen(speed);
+   const lateral=signedGReading(forces?.lateral??0),longitudinal=signedGReading(forces?.longitudinal??0);
+   if(lastLateral!==lateral){gLeds.forEach((led,i)=>led.color.set(centeredGColor(i,lateral,LATERAL_G_MAX)));lastLateral=lateral;}
+   if(lastLongitudinal!==longitudinal){longitudinalLeds.forEach((led,i)=>led.color.set(centeredGColor(i,longitudinal)));lastLongitudinal=longitudinal;}
+   steering.rotation.z=-steer*.24*Math.sqrt(gain);screen(speed,lateral,longitudinal);
    for(let i=0;i<wheels.length;i++){
     updateWheelRig(wheels[i].rig,distance,-steer*.14*gain);
     wheels[i].highlightMaterial.opacity=.21+(animate?Math.min(1,speed/12)*(.035+.035*Math.sin(distance*.28+i*.9)):0);
@@ -259,8 +271,9 @@ export function createCarWorkshop(){
   const accent=new THREE.MeshBasicMaterial({color:tint.clone().multiplyScalar(2.2)});accent.name='opponent-light-contours';
   const bodyColor=new THREE.Color(['#a863ad','#467c9a','#aa7047'][index%3]);
   const body=new THREE.MeshStandardMaterial({color:bodyColor,emissive:bodyColor,emissiveIntensity:.28,metalness:.2,roughness:.42});body.name='opponent-body';
-  // World-facing car points along +Z. Keep the collision footprint unchanged.
-  wedge(group,.67,.25,.23,3.25,[0,.48,.25],body);
+  // World-facing car points along +Z. Extend only the nose, not the rear, to
+  // support the wing ahead of the tyres within the existing collision box.
+  wedge(group,.67,.25,.23,3.6,[0,.48,.425],body);
   ellipsoid(group,[.37,.35,.9],[0,.65,-.72],body);
   for(const side of [-1,1]){
    wedge(group,.4,.55,.27,1.62,[side*.57,.46,-.13],body);
@@ -288,7 +301,9 @@ export function createCarWorkshop(){
   brakeMaterial.name='opponent-brake-light';brakeLights.set(group,brakeMaterial);
   for(let x=0;x<4;x++)for(let y=0;y<3;y++)box(group,[.05,.05,.025],[(x-1.5)*.065,.46+y*.065,-1.672],brakeMaterial);
   batchStaticModel(group);
-  const wing=frontWing(accent,body);wing.position.set(0,.12,1.64);group.add(wing);
+  // Tyre front: 1.25 + .46 = 1.71. Wing's rearmost flap: 2.2 - .342 = 1.858.
+  // Leave ~15 cm of actual geometry clearance, including flaps and endplates.
+  const wing=frontWing(accent,body);wing.position.set(0,.12,2.2);group.add(wing);
   const glow=new THREE.Mesh(cached('opponent-glow-plane',()=>new THREE.PlaneGeometry(3.1,4.8)),new THREE.MeshBasicMaterial({map:underglowTexture,color:tint,transparent:true,opacity:.36,depthWrite:false,side:THREE.DoubleSide,blending:THREE.AdditiveBlending}));
   glow.name='opponent-underglow';glow.rotation.x=-Math.PI/2;glow.position.set(0,.025,-.1);group.add(glow);
   return group;

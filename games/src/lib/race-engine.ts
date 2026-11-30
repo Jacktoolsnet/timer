@@ -10,6 +10,7 @@ import {createTrafficDriver,stepTrafficDriver,type TrafficDriver} from './traffi
 import {boostState,activateBoost,advanceBoost,cancelBoost,type BoostState} from './boost-motion.ts';
 export {BOOST_MULTIPLIER,BOOST_HOLD} from './boost-motion.ts';
 import {boostPadsBetween,crossesBoost} from './boost-layout.ts';
+import {emptyGForces,stepGForces,type GForces} from './race-g-forces.ts';
 /** Pure arcade simulation. Metres, seconds and radians. No rendering or audio dependencies. */
 export const ROAD_HALF_WIDTH=10;
 export const CAR_WIDTH=2.75; // Includes the slightly wider front-wing tips.
@@ -21,11 +22,11 @@ export const BRAKE_DECELERATION=48; // m/s²: about 24% stronger than the origin
 export const FIXED_STEP=1/60;
 export type Controls={gas:boolean;brake:boolean;left:boolean;right:boolean;steer?:number;throttle?:number;braking?:number;holdSpeed?:boolean};
 export type Traffic={motionSpeed?:number;brake?:TrafficBrake;id:number;distance:number;offset:number;target:number;speed:number;passed:boolean;contact:boolean;playerHit?:boolean;driver?:TrafficDriver;tactics?:TrafficTactics;boost?:BoostState&{speed:number;last:number}};
-export type Race={draft:Draft;distance:number;speed:number;offset:number;heading:number;steering:number;acceleration:number;impact:number;rail:-1|0|1;elapsed:number;overtakes:number;cooldown:number;feedback:'hit'|'rail'|'';traffic:Traffic[];seed:number;courseSeed:number;boostPhase:BoostState['boostPhase'];boostTime:number;boostBase:number;boostTarget:number;boostLast:number;boostCount:number};
+export type Race={gForces:GForces;draft:Draft;distance:number;speed:number;offset:number;heading:number;steering:number;acceleration:number;impact:number;rail:-1|0|1;elapsed:number;overtakes:number;cooldown:number;feedback:'hit'|'rail'|'';traffic:Traffic[];seed:number;courseSeed:number;boostPhase:BoostState['boostPhase'];boostTime:number;boostBase:number;boostTarget:number;boostLast:number;boostCount:number};
 export const emptyControls=():Controls=>({gas:false,brake:false,left:false,right:false});
 function random(r:Race){r.seed=(Math.imul(1664525,r.seed)+1013904223)>>>0;return r.seed/4294967296;}
 export function createRace(seed=8417):Race{
- const r:Race={draft:createDraft(),distance:0,speed:0,offset:0,heading:roadHeading(0,seed),steering:0,acceleration:0,impact:0,rail:0,elapsed:0,overtakes:0,cooldown:0,feedback:'',traffic:[],seed:seed>>>0,courseSeed:seed>>>0,...boostState(),boostLast:-1,boostCount:0};
+ const r:Race={gForces:emptyGForces(),draft:createDraft(),distance:0,speed:0,offset:0,heading:roadHeading(0,seed),steering:0,acceleration:0,impact:0,rail:0,elapsed:0,overtakes:0,cooldown:0,feedback:'',traffic:[],seed:seed>>>0,courseSeed:seed>>>0,...boostState(),boostLast:-1,boostCount:0};
  for(let i=0;i<9;i++){
   const driver=createTrafficDriver(r.courseSeed,i);
   r.traffic.push({id:i,distance:85+i*65,offset:[-6,0,6][i%3],target:[-6,0,6][i%3],speed:driver.cruise,passed:false,contact:false,driver});
@@ -71,13 +72,17 @@ function guardrail(r:Race,oldRail:number){
 export function stepRace(r:Race,input:Controls,dt:number){
  dt=Math.max(0,Math.min(dt,.05));if(!dt)return;
  r.elapsed+=dt;r.cooldown=Math.max(0,r.cooldown-dt);r.impact=Math.max(0,r.impact-dt*2.5);if(!r.cooldown)r.feedback='';
- const oldSpeed=r.speed,oldDistance=r.distance,oldOffset=r.offset,oldRail=r.rail;
+ const oldSpeed=r.speed,oldHeading=r.heading,oldDistance=r.distance,oldOffset=r.offset,oldRail=r.rail;
  const finite=(value:number)=>Number.isFinite(value)?value:0;
  const target=Math.max(-1,Math.min(1,finite(input.steer??(Number(input.right)-Number(input.left)))));
  const throttle=Math.max(0,Math.min(1,finite(input.throttle??Number(input.gas))));
  const braking=Math.max(0,Math.min(1,finite(input.braking??Number(input.brake))));
  // About 150 ms to settle, including at rest. Wheel angle does not translate a stopped car.
  r.steering+=(target-r.steering)*(1-Math.exp(-dt*11));
+ // A low-speed pad must not lock a held accelerator to its sampled target.
+ // Once its initial kick is complete, hand back to the motor below normal top
+ // speed. Above it, retain the temporary hold/fade instead of cancelling boost.
+ if(throttle>0&&r.speed<MAX_SPEED&&(r.boostPhase==='holding'||r.boostPhase==='fading'))cancelBoost(r);
  // Optional pedal-free cruise never overrides braking, impacts or the boost profile.
  if(braking>0){
   cancelBoost(r);
@@ -195,4 +200,5 @@ export function stepRace(r:Race,input:Controls,dt:number){
   }
  }
  r.acceleration+=(Math.max(-45,Math.min(20,(r.speed-oldSpeed)/dt))-r.acceleration)*(1-Math.exp(-dt*8));
+ r.gForces=stepGForces(r.gForces,oldSpeed,oldHeading,r.speed,r.heading,dt);
 }

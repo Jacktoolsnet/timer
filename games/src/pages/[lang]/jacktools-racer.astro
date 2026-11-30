@@ -39,7 +39,7 @@ const keyActions={gas:t.accelerate,brake:t.brake,left:t.left,right:t.right,pause
     </figure>
    </div>
    <div class="race-countdown" id="race-countdown" role="status" aria-live="polite" hidden></div>
-   <div class="sr-only"><b id="race-speed">0</b><span>KM/H</span><span>{t.section}: <b id="race-section">01</b></span><span>{t.overtakes}: <b id="race-overtakes">0</b></span></div>
+   <div class="sr-only"><b id="race-speed">0</b><span>KM/H</span><span><b id="race-g-force">0.0</b> G</span><span>↔ <b id="race-g-lateral">0.0</b> G</span><span>↕ <b id="race-g-longitudinal">0.0</b> G</span><span>{t.section}: <b id="race-section">01</b></span><span>{t.overtakes}: <b id="race-overtakes">0</b></span></div>
    <button type="button" class="race-menu-trigger" id="race-pause" aria-label={t.pause} aria-controls="race-overlay" disabled><RaceIcon name="pause"/><span>{t.pause}</span></button>
    <div class="race-overlay" id="race-overlay">
     <div class="race-overlay-card" role="dialog" aria-labelledby="race-overlay-title" aria-describedby="race-overlay-body">

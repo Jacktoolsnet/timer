@@ -1,8 +1,8 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {Mesh,MeshBasicMaterial,MeshStandardMaterial,Box3,Vector3,PerspectiveCamera,Raycaster} from 'three';
+import {Mesh,MeshBasicMaterial,MeshStandardMaterial,Box3,Vector3,Matrix4,PerspectiveCamera,Raycaster} from 'three';
 import {createCarWorkshop} from '../src/lib/race-car.ts';
-import {CAR_WIDTH,PLAYER_LIMIT,ROAD_HALF_WIDTH,roadAt} from '../src/lib/race-engine.ts';
+import {CAR_WIDTH,CAR_GAP,PLAYER_LIMIT,ROAD_HALF_WIDTH,roadAt} from '../src/lib/race-engine.ts';
 
 test('cockpit gloves and live instrument screen are mounted to the steering wheel',()=>{
  const driver=createCarWorkshop().cockpit();
@@ -13,6 +13,23 @@ test('cockpit gloves and live instrument screen are mounted to the steering whee
   const gloves=['left-racing-glove','right-racing-glove'].map(name=>driver.group.getObjectByName(name)!);
   assert.ok(gloves[0].position.x<0&&gloves[1].position.x>0);
  }
+});
+
+test('G bars grow independently from the neutral middle in all four directions',()=>{
+ const workshop=createCarWorkshop(),driver=workshop.cockpit(),other=workshop.cockpit();
+ const colors=(vertical=false)=>Array.from({length:9},(_,i)=>((driver.group.getObjectByName((vertical?'cockpit-longitudinal-g-led-':'cockpit-g-led-')+i) as Mesh).material as MeshBasicMaterial).color.getHexString());
+ const neutral=Array.from({length:9},(_,i)=>i===4?'809aaa':'142333');
+ driver.update(97,500,0,true);assert.deepEqual(colors(),neutral);assert.deepEqual(colors(true),neutral);
+ for(const sign of [-1,1]){
+  driver.update(30,500,0,true,{lateral:sign*2,longitudinal:0,total:2});
+  assert.deepEqual(colors(true),neutral);
+  for(let i=0;i<9;i++)if(i!==4)assert.equal(colors()[i]!=='142333',Math.sign(i-4)===sign);
+  driver.update(30,500,0,true,{lateral:0,longitudinal:sign*5,total:5});
+  assert.deepEqual(colors(),neutral);
+  for(let i=0;i<9;i++)if(i!==4)assert.equal(colors(true)[i]!=='142333',Math.sign(i-4)===sign);
+ }
+ assert.notEqual((driver.group.getObjectByName('cockpit-g-led-0') as Mesh).material,(other.group.getObjectByName('cockpit-g-led-0') as Mesh).material);
+ driver.update(30,500,1,true);assert.deepEqual(colors(),neutral);assert.deepEqual(colors(true),neutral);
 });
 test('slicks use stationary soft reflections instead of spinning markings',()=>{
  const driver=createCarWorkshop().cockpit();
@@ -31,6 +48,37 @@ test('opponents have four slicks and finite, bounded reusable geometry',()=>{
   const car=workshop.traffic(i);let wheels=0,meshes=0;
   car.traverse(object=>{if(object.name==='steerable-slick')wheels++;if(object instanceof Mesh){meshes++;assert.ok(Array.from(object.geometry.attributes.position.array).every(Number.isFinite));}});
   assert.equal(wheels,4);assert.ok(meshes<25);
+ }
+});
+
+test('batched opponent front wings clear both real tyre meshes and fit the collision hull in overtaking poses',()=>{
+ const workshop=createCarWorkshop();
+ for(let colour=0;colour<3;colour++)for(const yaw of [0,.6,-.6]){
+  const car=workshop.traffic(colour);car.position.set(12,3,-10);car.rotation.set(.08,yaw,-.03);car.updateMatrixWorld(true);
+  const inverse=new Matrix4().copy(car.matrixWorld).invert(),wing=car.getObjectByName('formula-front-wing')!;
+  const wingBounds=new Box3(),tyres=[new Box3(),new Box3()];let penetrations=0;
+  car.traverse(object=>{
+   if(!(object instanceof Mesh)||object.name==='opponent-underglow')return;
+   const matrix=new Matrix4().multiplyMatrices(inverse,object.matrixWorld),positions=object.geometry.attributes.position;
+   for(let i=0;i<positions.count;i++){
+    const p=new Vector3().fromBufferAttribute(positions,i).applyMatrix4(matrix);
+    if(object.parent===wing){
+     wingBounds.expandByPoint(p);
+     if(Math.abs(Math.abs(p.x)-.99)<.07&&Math.hypot(p.y-.46,p.z-1.25)<.4)penetrations++;
+    }else for(let side=0;side<2;side++){
+     // Recover front-tyre vertices from the actual material-batched model,
+     // rather than trusting empty wheel groups or a separate metadata box.
+     const x=side===0?-.99:.99;
+     if(Math.abs(p.x-x)<=.25&&Math.abs(p.y-.46)<=.47&&Math.abs(p.z-1.25)<=.47)tyres[side].expandByPoint(p);
+    }
+   }
+  });
+  assert.equal(penetrations,0,'flap vertices must not enter either tyre tread');
+  for(const tyre of tyres){
+   assert.ok(tyre.getSize(new Vector3()).z>.9,'real tyre geometry was measured');
+   assert.ok(wingBounds.min.z-tyre.max.z>.12,'all flaps/endplates remain ahead of the tyres');
+  }
+  assert.ok(wingBounds.max.z<CAR_GAP/2&&wingBounds.min.x> -CAR_WIDTH/2&&wingBounds.max.x<CAR_WIDTH/2);
  }
 });
 
@@ -89,7 +137,7 @@ test('player and all opponent colours share a rigid multi-element front wing wit
   wing.traverse(object=>{if(object instanceof Mesh){meshes++;if(object.material instanceof MeshBasicMaterial)lit=true;}});
   assert.equal(meshes,3);assert.ok(lit);
   if(car===driver.group){assert.ok(bounds.max.z<-3,'wing is ahead of the front tyres');assert.ok(bounds.min.y> -1.3&&bounds.max.y<-.65,'wing is near the tyre ground plane, below the nose');}
-  else {assert.ok(bounds.min.y>0&&bounds.min.y<.15,'wing stays just above the road');assert.ok(bounds.max.z<2,'collision footprint is unchanged');}
+  else {assert.ok(bounds.min.y>0&&bounds.min.y<.15,'wing stays just above the road');assert.ok(bounds.max.z<CAR_GAP/2,'wing stays inside the collision footprint');}
  }
  const wing=driver.group.getObjectByName('formula-front-wing')!;
  const before=new Box3().setFromObject(wing);
