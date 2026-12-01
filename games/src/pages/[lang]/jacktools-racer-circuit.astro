@@ -1,50 +1,7 @@
 ---
-import CircuitClassification from '../../components/CircuitClassification.astro';
-import RaceCondition from '../../components/RaceCondition.astro';
-import Layout from '../../layouts/Layout.astro';
-import RaceEntryDialog from '../../components/RaceEntryDialog.astro';
-import RacerBrand from '../../components/RacerBrand.astro';
-import RaceIcon from '../../components/RaceIcon.astro';
+import CircuitGame from '../../components/CircuitGame.astro';
 import {languages,type Language} from '../../lib/i18n';
-import {circuitSelectionCopy} from '../../lib/circuit-selection-copy';
-import {circuitCopy} from '../../lib/circuit-copy';
-import {copy} from '../../lib/copy';
-import RaceMenuFooter from '../../components/RaceMenuFooter.astro';
-import {bindingActions,DEFAULT_BINDINGS,keyLabel} from '../../lib/race-keyboard';
-import {CIRCUIT_LENGTH} from '../../lib/circuit-course';
 export function getStaticPaths(){return languages.map(lang=>({params:{lang},props:{lang}}));}
-const {lang}=Astro.props as {lang:Language},t=circuitCopy[lang],common=copy(lang);
-const schema={'@context':'https://schema.org','@type':'VideoGame',name:'JackTools Racer · '+t.circuit,description:t.circuitBody,inLanguage:lang,genre:'Arcade racing',gamePlatform:'Web browser',playMode:'SinglePlayer',isAccessibleForFree:true,url:new URL('/'+lang+'/jacktools-racer-circuit/',Astro.site).href};
-const actions={gas:common.accelerate,brake:common.brake,left:common.left,right:common.right,pause:common.pause};
+const {lang}=Astro.props as {lang:Language};
 ---
-<Layout lang={lang} title={'JackTools Racer · '+t.circuit} description={t.circuitBody} route="jacktools-racer-circuit">
- <script type="application/ld+json" set:html={JSON.stringify(schema).replaceAll('<','\\u003c')}/>
- <div class="race-heading"><a href={'/'+lang+'/jacktools-racer-circuits/'}>← {circuitSelectionCopy[lang].select}</a><span>{t.phase}</span></div>
- <div class="race-title"><h1><RacerBrand/></h1><p>{t.circuit} / {t.track}</p></div>
- <section class="race-shell circuit-shell" id="circuit-shell" data-api-base={import.meta.env.DEV?'':(import.meta.env.PUBLIC_BACKEND_URL||'https://backend.jacktools.net')} data-state="loading" data-copy={JSON.stringify(t)} data-common={JSON.stringify(common)} aria-label={t.circuit}>
-  <div class="race-stage" id="circuit-stage" tabindex="0" role="group" aria-label={t.circuit}>
-   <canvas id="circuit-canvas" aria-label={t.circuitBody}></canvas>
-   <div class="circuit-hud"><div class="circuit-instruments"><p>{t.track}</p><div><span>{t.position}</span><b id="circuit-position">6 / 8</b></div><div><span>{t.lap}</span><b id="circuit-lap">1 / 3</b></div><div><span>{t.lapTime}</span><strong id="circuit-lap-time">0:00.000</strong></div><div><span>{t.bestLap}</span><strong id="circuit-best">—</strong></div><div><span>{t.gap}</span><strong id="circuit-gap">—</strong></div><RaceCondition lang={lang} prefix="circuit"/></div><figure class="circuit-map"><figcaption>{t.map}</figcaption><canvas id="circuit-map" aria-label={t.map} role="img"></canvas></figure></div>
-   <div class="race-countdown" id="circuit-countdown" role="status" aria-live="polite" hidden></div>
-   <span class="sr-only"><b id="circuit-speed">0</b> km/h</span>
-   <button class="race-menu-trigger" id="circuit-pause" type="button" disabled aria-controls="circuit-overlay"><RaceIcon name="pause"/>{t.pause}</button>
-   <div class="race-overlay" id="circuit-overlay"><div class="race-overlay-card circuit-menu" role="dialog" aria-labelledby="circuit-title">
-    <p class="race-menu-brand"><RacerBrand/></p><h2 id="circuit-title">{t.ready}</h2><p id="circuit-body">{t.loading}</p>
-    <section id="circuit-result" hidden><dl class="race-results"><div><dt>{t.position}</dt><dd id="circuit-final-position"></dd></div><div><dt>{t.total}</dt><dd id="circuit-total"></dd></div><div><dt>{t.bestLap}</dt><dd id="circuit-final-best"></dd></div></dl><CircuitClassification lang={lang}/><p>{t.local}</p><button type="button" id="circuit-publish" class="race-menu-button"><RaceIcon name="trophy"/>{t.save}</button><p id="circuit-publish-status" role="status"></p></section>
-    <button type="button" class="race-menu-button race-menu-play" id="circuit-start" disabled><RaceIcon name="play"/><span>{t.start}</span></button>
-    <div class="race-menu-grid"><button type="button" class="race-menu-button" id="circuit-restart" disabled><RaceIcon name="restart"/>{t.restart}</button><button type="button" class="race-menu-button race-menu-toggle" id="circuit-fullscreen" aria-pressed="false"><RaceIcon name="fullscreen"/>{t.fullscreen}<i aria-hidden="true"></i></button>
-    {[['sound',t.sound,'sound',true],['music',t.music,'music',true],['line',t.line,'line',true],['hold',t.hold,'speed',false]].map(([id,label,icon,on])=><button type="button" class="race-menu-button race-menu-toggle" id={'circuit-'+id} aria-pressed={on?'true':'false'}><RaceIcon name={icon as 'sound'}/><span>{label}</span><i aria-hidden="true"></i></button>)}</div>
-    <details class="race-more"><summary>{t.controls}</summary><div class="race-key-grid">{bindingActions.map(action=><button type="button" class="race-menu-button race-key-button" data-circuit-bind={action} aria-pressed="false"><span>{actions[action]}</span><kbd class="race-keycap">{keyLabel(DEFAULT_BINDINGS[action],common.spaceKey)}</kbd></button>)}<button type="button" class="race-menu-button" id="circuit-reset-keys"><RaceIcon name="restart"/>{t.reset}</button></div><p id="circuit-key-status" role="status"></p></details>
-    <details class="race-more" id="circuit-board"><summary>{t.board}</summary><div class="race-menu-grid" id="circuit-periods">{['today','week','month','all'].map((value,i)=><button type="button" class="race-menu-button" data-period={value} aria-pressed={value==='all'?'true':'false'}>{common.leaderboardPeriods[i]}</button>)}</div><p id="circuit-board-status" role="status"></p><ol id="circuit-board-list"></ol></details>
-    <RaceMenuFooter lang={lang} prefix="circuit"/>
-   </div></div>
-   <RaceEntryDialog lang={lang}/>
-   <div class="touch-driving"><div><button type="button" data-drive="left" aria-label={common.left}>←</button><button type="button" data-drive="right" aria-label={common.right}>→</button></div><div><button type="button" data-drive="brake" aria-label={common.brake}>▰</button><button type="button" data-drive="gas" aria-label={common.accelerate}>↑</button></div></div>
-  </div>
- </section>
- <section class="games-about race-guide"><article><h2>{t.circuit}</h2><p>{t.rules}</p><p>{t.qualification}</p></article><article><h2>{t.track}</h2><p>{t.length}: {(CIRCUIT_LENGTH/1000).toFixed(2)} km · 3 × LAP · v1</p><p>{t.phase}</p></article></section>
- <noscript>{common.nojs}</noscript><script src="../../scripts/circuit.ts"></script>
-</Layout>
-<style>
- .circuit-hud{position:absolute;top:52px;left:20px;right:20px;display:flex;justify-content:space-between;pointer-events:none;font:12px ui-monospace,monospace;gap:12px}.circuit-instruments,.circuit-map{background:#071321dc;border:1px solid #43e4f077;border-top:2px solid #64efff;border-radius:4px;padding:14px;min-width:175px}.circuit-instruments p{margin:0 0 8px;color:#87edfa;text-transform:uppercase;letter-spacing:2px;font-size:10px}.circuit-instruments>div{display:flex;justify-content:space-between;gap:14px;align-items:center;margin-top:8px}.circuit-instruments span{color:#b7cddd;font-size:10px}.circuit-instruments b{color:#6ef3ff;font-size:23px}.circuit-instruments strong{color:#dcfcff;font-variant-numeric:tabular-nums}.circuit-map{width:180px;height:195px;min-width:0;margin:0;position:relative}.circuit-map figcaption{font-size:10px;color:#b5dae3}.circuit-map canvas{position:static;width:150px;height:150px;margin:auto}.circuit-menu{max-width:520px!important;display:block!important}#circuit-board-list{padding-left:24px;color:#bdeaf3;font:13px/2 ui-monospace,monospace}.circuit-menu h3{font-size:13px;color:#aeecfa}.circuit-menu .race-results dd{font-size:14px}.circuit-shell:fullscreen .circuit-hud{top:52px}@media(max-width:650px){.circuit-hud{left:8px;right:8px;top:48px}.circuit-instruments{padding:9px;min-width:142px}.circuit-instruments b{font-size:19px}.circuit-instruments>div{gap:8px}.circuit-instruments span{font-size:8px}.circuit-map{width:110px;height:130px;padding:8px}.circuit-map canvas{width:94px;height:94px}.circuit-map figcaption{font-size:8px}.race-results{grid-template-columns:1fr 1fr}.race-heading>span{max-width:55%;text-align:right}}
-</style>
+<CircuitGame lang={lang} trackId="neon-ring"/>

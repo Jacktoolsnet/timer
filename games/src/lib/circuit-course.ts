@@ -59,3 +59,24 @@ export function circuitTrafficOffset(distance:number){
  for(let i=-4;i<=4;i++){const w=5-Math.abs(i);sum+=idealAt(distance+i*8)*w;weight+=w;}
  return sum/weight;
 }
+
+/** Course-aware equivalents; legacy Neon Ring exports above stay unchanged. */
+export const coursePoint=(course:RoadCourse,s:number,offset=0,height=0)=>pointOnRoad(course.sample(s),offset,height);
+export function circuitGripYaw(requested:number,speed:number,bank=0){
+ if(speed<=0)return 0;
+ const cosine=Math.max(.5,Math.cos(bank)),gravity=9.81*Math.sin(bank);
+ return Math.max((-18-gravity)/cosine/speed,Math.min((18-gravity)/cosine/speed,requested));
+}
+export function bankedCornerSpeed(curvature:number,bank=0){
+ const ordinary=corneringSpeed(curvature,CIRCUIT_STEERING_CURVATURE);
+ if(Math.abs(bank)<1e-8)return ordinary;
+ const grip=(18-Math.sign(curvature)*9.81*Math.sin(bank))/Math.cos(bank);
+ const steering=corneringSpeed(0,CIRCUIT_STEERING_CURVATURE);
+ return Math.min(steering,Math.sqrt(Math.max(0,grip)*.9/Math.max(1e-10,Math.abs(curvature))));
+}
+export function courseTargetSpeed(distance:number,course:RoadCourse=NEON_CIRCUIT){
+ if(course===NEON_CIRCUIT)return circuitTargetSpeed(distance);
+ let speed=350/3.6;
+ for(let ahead=0;ahead<=240;ahead+=10){const p=course.sample(distance+ahead),corner=bankedCornerSpeed(p.curvature,p.bank);speed=Math.min(speed,Math.sqrt(corner*corner+44*Math.max(0,ahead-12)));}
+ return speed;
+}

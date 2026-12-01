@@ -7,9 +7,9 @@ test('all four languages offer the two real race modes and reciprocal links',asy
   await expect(page.locator('html')).toHaveAttribute('lang',lang);await expect(page.locator('h1')).not.toBeEmpty();
   await page.locator('[data-mode=circuit]').click();
   await expect(page).toHaveURL('/'+lang+'/jacktools-racer-circuits/');
-  await expect(page.locator('[data-track]')).toHaveCount(1);
+  await expect(page.locator('[data-track]')).toHaveCount(2);
   await expect(page.locator('[data-track=neon-ring] svg')).toBeVisible();
-  await expect(page.locator('[data-track-start]')).toHaveAttribute('href','/'+lang+'/jacktools-racer-circuit/');
+  await expect(page.locator('[data-track=neon-ring] [data-track-start]')).toHaveAttribute('href','/'+lang+'/jacktools-racer-circuit/');
   await expect(page.locator('html')).toHaveAttribute('lang',lang);
   await expect(page.locator('link[rel=canonical]')).toHaveAttribute('href','https://games.jacktools.net/'+lang+'/jacktools-racer-circuits/');
   await expect(page.locator('#circuit-canvas')).toHaveCount(0);

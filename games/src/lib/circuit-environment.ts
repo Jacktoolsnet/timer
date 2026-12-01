@@ -54,5 +54,5 @@ export function createCircuitEnvironment(scene:THREE.Scene){
  }
  // As in endless mode, the skyline emerges in layers behind the foothills.
  city.instanceMatrix.needsUpdate=true;aerials.instanceMatrix.needsUpdate=true;
- return {group,sky,update(x:number,z:number){sky.follow(x,0,z);}};
+ return {group,sky,update(x:number,z:number,_position?:number,_lap?:number){sky.follow(x,0,z);}};
 }

@@ -1,9 +1,10 @@
+import {circuitTrack} from '../lib/circuit-tracks';
 import {damageFraction,speedLimit} from '../lib/race-damage';
 import {speedLabel} from '../lib/player-drive';
 import {renderCircuitClassification} from '../lib/circuit-results';
 import type {Language} from '../lib/i18n';
-import {createLeaderboardApi,CIRCUIT_BOARD,type LeaderboardPeriod} from '../lib/racer-leaderboard';
-import {createCircuitRun,stepCircuitRun,resumeCircuitRun,circuitPosition,circuitGap,CIRCUIT_LAPS} from '../lib/circuit-run';
+import {createLeaderboardApi,type LeaderboardPeriod} from '../lib/racer-leaderboard';
+import {createCircuitRun,stepCircuitRun,resumeCircuitRun,circuitPosition,circuitGap} from '../lib/circuit-run';
 import {createCircuitScene} from '../lib/circuit-scene';
 import {raceTime,circuitCopy} from '../lib/circuit-copy';
 import {createRaceEntry} from '../lib/race-entry';
@@ -12,11 +13,12 @@ import {RaceAudio} from '../lib/race-audio';
 import {DEFAULT_BINDINGS,boundAction,keyLabel,assignKey,type KeyBindings,type BindingAction} from '../lib/race-keyboard';
 import {createGamepadReader,mergeDriving} from '../lib/race-gamepad';
 const shell=document.querySelector<HTMLElement>('#circuit-shell')!,stage=document.querySelector<HTMLElement>('#circuit-stage')!,canvas=document.querySelector<HTMLCanvasElement>('#circuit-canvas')!;
+const track=circuitTrack(shell.dataset.track||'neon-ring');
 const t=JSON.parse(shell.dataset.copy!) as typeof circuitCopy.en,common=JSON.parse(shell.dataset.common!);
 const el=(id:string)=>document.querySelector<HTMLElement>('#circuit-'+id)!,button=(id:string)=>el(id) as HTMLButtonElement;
-let run=createCircuitRun(),running=false,started=false,failed=false,lineEnabled=true,hold=false,previous=0,accumulator=0,binding:BindingAction|null=null,lastCue='',laps=0,bestVisit=Infinity;
+let run=createCircuitRun(track.course,track.laps),running=false,started=false,failed=false,lineEnabled=true,hold=false,previous=0,accumulator=0,binding:BindingAction|null=null,lastCue='',laps=0,bestVisit=Infinity;
 const keyboard=emptyControls(),touches=new Map<number,keyof Controls>(),bindings:KeyBindings={...DEFAULT_BINDINGS},gamepad=createGamepadReader();let analog=emptyControls();
-const api=createLeaderboardApi(shell.dataset.apiBase||'',fetch,CIRCUIT_BOARD);
+const api=createLeaderboardApi(shell.dataset.apiBase||'',fetch,track.board);
 let ticket:Promise<string|null>=Promise.resolve(null),generation=0,period:LeaderboardPeriod='all',boardRequest=0,published:string|null=null,maxSpeed=0;
 const audio=new RaceAudio({sound:true,music:true}),audioRace=createRace();audioRace.traffic=[];
 const entry=createRaceEntry(document.querySelector<HTMLDialogElement>('#race-entry-dialog')!,()=>{pause();clear();});
@@ -33,7 +35,7 @@ function start(){
   running=true;started=true;clear();previous=0;accumulator=0;el('overlay').hidden=true;button('pause').disabled=false;shell.dataset.state='countdown';stage.focus({preventScroll:true});audio.setPlaying(true);
  });
 }
-function reset(){generation++;published=null;maxSpeed=0;button('publish').disabled=false;el('publish-status').textContent='';run=createCircuitRun();laps=0;started=false;lastCue='';el('result').hidden=true;clear();audioRace.boostCount=0;scene?.draw(run,lineEnabled);hud();}
+function reset(){generation++;published=null;maxSpeed=0;button('publish').disabled=false;el('publish-status').textContent='';run=createCircuitRun(track.course,track.laps);laps=0;started=false;lastCue='';el('result').hidden=true;clear();audioRace.boostCount=0;scene?.draw(run,lineEnabled);hud();}
 function finish(){
  bestVisit=Math.min(bestVisit,...run.player.lapTimes);pause();shell.dataset.state='finished';el('final-position').textContent=circuitPosition(run)+' / 8';el('total').textContent=raceTime(run.player.finishTime);el('final-best').textContent=raceTime(Math.min(...run.player.lapTimes));
  renderCircuitClassification(el('classification'),run,t,document.documentElement.lang as Language);
@@ -44,7 +46,7 @@ button('publish').addEventListener('click',async()=>{
  try{
   const verification=await ticket;if(!verification)throw new Error('offline');
   const elapsedMs=Math.round(finishedRun.player.finishTime!*1000);
-  const id=await api.submit(verification,{points:21600000-elapsedMs,distanceMm:10518694,checkpoints:3,elapsedMs,overtakes:0,nearMisses:0,missions:0,collisions:finishedRun.collisions,maxSpeedKmh:Math.min(350,Math.ceil(maxSpeed*3.6))});
+  const id=await api.submit(verification,{points:21600000-elapsedMs,distanceMm:Math.round(finishedRun.course.length*finishedRun.laps*1000),checkpoints:finishedRun.laps,elapsedMs,overtakes:0,nearMisses:0,missions:0,collisions:finishedRun.collisions,maxSpeedKmh:Math.min(350,Math.ceil(maxSpeed*3.6))});
   if(generation!==ownGeneration)return;published=id;el('publish-status').textContent=t.saved;void loadBoard();
  }catch{if(generation===ownGeneration){el('publish-status').textContent=t.unavailable;button('publish').disabled=false;}}
 });
@@ -83,7 +85,7 @@ document.addEventListener('keyup',e=>{const action=boundAction(bindings,e.code);
 window.addEventListener('blur',()=>{pause();clear();binding=null;syncBindings();});document.addEventListener('visibilitychange',()=>{if(document.hidden)pause();});shell.addEventListener('focusout',e=>{if(e.relatedTarget instanceof Node&&!shell.contains(e.relatedTarget))pause();});
 document.querySelectorAll<HTMLButtonElement>('[data-drive]').forEach(b=>{b.addEventListener('pointerdown',e=>{if(!running)return;e.preventDefault();b.setPointerCapture(e.pointerId);touches.set(e.pointerId,b.dataset.drive as keyof Controls);syncTouch();});const release=(e:PointerEvent)=>{touches.delete(e.pointerId);syncTouch();};b.addEventListener('pointerup',release);b.addEventListener('pointercancel',release);b.addEventListener('lostpointercapture',release);b.addEventListener('contextmenu',e=>e.preventDefault());});
 function hud(){
- const p=run.player;maxSpeed=Math.max(maxSpeed,p.speed);el('position').textContent=circuitPosition(run)+' / 8';el('lap').textContent=Math.min(CIRCUIT_LAPS,p.completed+1)+' / 3';el('lap-time').textContent=raceTime(run.phase==='finished'?p.lapTimes.at(-1)!:run.elapsed-p.lapStarted);el('best').textContent=raceTime(p.lapTimes.length?Math.min(...p.lapTimes):Number.isFinite(bestVisit)?bestVisit:null);el('gap').textContent=circuitPosition(run)===1?'—':Math.round(circuitGap(run))+' m';el('speed').textContent=speedLabel(p.speed,p.reversing);
+ const p=run.player;maxSpeed=Math.max(maxSpeed,p.speed);el('position').textContent=circuitPosition(run)+' / 8';el('lap').textContent=Math.min(run.laps,p.completed+1)+' / '+run.laps;el('lap-time').textContent=raceTime(run.phase==='finished'?p.lapTimes.at(-1)!:run.elapsed-p.lapStarted);el('best').textContent=raceTime(p.lapTimes.length?Math.min(...p.lapTimes):Number.isFinite(bestVisit)?bestVisit:null);el('gap').textContent=circuitPosition(run)===1?'—':Math.round(circuitGap(run))+' m';el('speed').textContent=speedLabel(p.speed,p.reversing);
  const count=el('countdown');count.hidden=!running||run.phase!=='countdown';const cue=run.phase==='countdown'?String(Math.ceil(run.countdown)):'GO';if(count.textContent!==cue)count.textContent=cue;
  if(running&&lastCue!==cue){audio.cue(cue==='GO'?'go':'countdown');lastCue=cue;}
  if(run.lapEvents>laps){laps=run.lapEvents;audio.cue('checkpoint');}
@@ -93,7 +95,7 @@ function hud(){
 function fatal(){failed=true;pause();el('title').textContent=t.error;el('body').textContent='';button('start').disabled=true;button('restart').disabled=true;shell.dataset.state='error';el('overlay').hidden=false;audio.setPlaying(false);}
 canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();fatal();});
 try{
- scene=createCircuitScene(canvas,stage);button('start').disabled=false;button('restart').disabled=false;shell.dataset.state='ready';menu();hud();scene.draw(run,lineEnabled);
+ scene=createCircuitScene(canvas,stage,track.course);button('start').disabled=false;button('restart').disabled=false;shell.dataset.state='ready';menu();hud();scene.draw(run,lineEnabled);
  scene.renderer.setAnimationLoop((now:number)=>{
   let pads:ReturnType<typeof navigator.getGamepads>=[];try{pads=navigator.getGamepads?.()??[];}catch{}
   const state=gamepad.poll(Array.from(pads));analog=state.input;

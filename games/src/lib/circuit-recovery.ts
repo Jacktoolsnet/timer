@@ -1,4 +1,4 @@
-import {circuitFrame,CIRCUIT_LENGTH} from './circuit-course.ts';
+import {carCourse} from './circuit-car-course.ts';
 import {circuitContact,circuitForward,moveCircuitCar,steerCircuitCar,type CircuitDrive} from './circuit-motion.ts';
 import {PLAYER_LIMIT} from './race-engine.ts';
 import type {CircuitCar} from './circuit-run.ts';
@@ -6,7 +6,7 @@ export type CircuitRecovery={started:number;origin:number;backed:number;lastDist
 type Point={distance:number;offset:number};
 export type RecoveryPath=Point[];
 const STEP=1/30,STEPS=120;
-const wrap=(s:number)=>((s+CIRCUIT_LENGTH/2)%CIRCUIT_LENGTH+CIRCUIT_LENGTH)%CIRCUIT_LENGTH-CIRCUIT_LENGTH/2;
+const wrap=(s:number,CIRCUIT_LENGTH:number)=>((s+CIRCUIT_LENGTH/2)%CIRCUIT_LENGTH+CIRCUIT_LENGTH)%CIRCUIT_LENGTH-CIRCUIT_LENGTH/2;
 export function recoveryDrive(car:CircuitCar,goal:number,reverse:boolean,speed=reverse?3:5):CircuitDrive{
  const braking=car.speed>speed+.02?Math.min(1,(car.speed-speed)*5/48+.08):0;
  return {left:false,right:false,gas:braking===0&&car.speed<speed-.02,
@@ -20,7 +20,7 @@ export function planCircuitRecovery(car:CircuitCar,cars:CircuitCar[],state:Circu
  const remaining=Math.max(0,18-state.backed);
  const neighbors=cars.filter(other=>other!==car).map(other=>{
   const known=paths.get(other.id);if(known)return known;
-  const frame=circuitFrame(other.distance),progress=circuitForward(other);
+  const frame=carCourse(other).sample(other.distance),progress=circuitForward(other);
   const drift=(other.reversing?-1:1)*other.speed*Math.sin(other.heading-frame.heading);
   const predicted=Array.from({length:STEPS+1},(_,i)=>{const t=i*STEP;return {
    distance:other.distance+progress*t,
@@ -35,7 +35,7 @@ export function planCircuitRecovery(car:CircuitCar,cars:CircuitCar[],state:Circu
    moveCircuitCar(copy,recoveryDrive(copy,goal,reverse,until===undefined?speed:Math.min(3,Math.sqrt(Math.max(0,copy.distance-until)*4))),STEP);
    for(const other of neighbors){
     const before=other[i-1],after=other[i];
-    const gap=wrap(previous.distance-before.distance);
+    const gap=wrap(previous.distance-before.distance,carCourse(car).length);
     const nextGap=gap+(copy.distance-previous.distance)-(after.distance-before.distance);
     if(circuitContact(previous.offset-before.offset,gap,copy.offset-after.offset,nextGap)){safe=false;break;}
    }

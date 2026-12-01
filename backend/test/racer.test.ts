@@ -36,3 +36,12 @@ test('circuit v1 accepts only three completed laps and ranks faster times with h
  for(const changed of [{checkpoints:2},{distanceMm:CIRCUIT_DISTANCE_MM-1},{elapsedMs:1000,points:CIRCUIT_TIME_SCORE-1000},{points:0},{missions:1},{maxSpeedKmh:351}])assert.throws(()=>racerResult({...result,...changed},CIRCUIT_BOARD));
  assert.throws(()=>racerResult(result,RACER_BOARD));assert.throws(()=>racerResult(idle,CIRCUIT_BOARD));
 });
+
+test('speedway has a separate board and requires six complete laps with its own immutable distance',async()=>{
+ const {SPEEDWAY_BOARD,SPEEDWAY_DISTANCE_MM}=await import('../src/racer-validation.js');
+ assert.deepEqual(board(SPEEDWAY_BOARD),SPEEDWAY_BOARD);
+ const result={...idle,points:CIRCUIT_TIME_SCORE-240000,distanceMm:SPEEDWAY_DISTANCE_MM,checkpoints:6,elapsedMs:240000,maxSpeedKmh:350};
+ assert.equal(racerResult(result,SPEEDWAY_BOARD).elapsedMs,240000);
+ assert.throws(()=>racerResult(result,CIRCUIT_BOARD));assert.throws(()=>racerResult({...result,checkpoints:3},SPEEDWAY_BOARD));
+ assert.throws(()=>racerResult({...result,maxSpeedKmh:351},SPEEDWAY_BOARD));
+});

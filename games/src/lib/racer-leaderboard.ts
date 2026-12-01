@@ -1,7 +1,8 @@
 /** No storage, cookies, names, device identity or background result uploads. */
 export const RACER_BOARD={game:'jacktools-racer',mode:'endless',track:'procedural',ruleset:'endless-v1'} as const;
 export const CIRCUIT_BOARD={game:'jacktools-racer',mode:'circuit',track:'neon-ring',ruleset:'neon-ring-v1'} as const;
-export type RacerBoard=typeof RACER_BOARD|typeof CIRCUIT_BOARD;
+export const SPEEDWAY_BOARD={game:'jacktools-racer',mode:'circuit',track:'jacktools-speedway',ruleset:'speedway-v1'} as const;
+export type RacerBoard=typeof RACER_BOARD|typeof CIRCUIT_BOARD|typeof SPEEDWAY_BOARD;
 export const LEADERBOARD_PERIODS=['today','week','month','all'] as const;
 export type LeaderboardPeriod=typeof LEADERBOARD_PERIODS[number];
 export type RunResult={points:number;distanceMm:number;checkpoints:number;elapsedMs:number;overtakes:number;nearMisses:number;missions:number;collisions:number;maxSpeedKmh:number};

@@ -2,9 +2,11 @@ import * as THREE from 'three';
 import {createRoadMaterials,ROAD_EDGE_PROFILE,mirroredRoadEdge} from './race-road-style.ts';
 import {curbIsRed} from './race-road.ts';
 import {BIOME_STYLE} from './race-course.ts';
-import {circuitPoint,circuitFrame,CIRCUIT_LENGTH} from './circuit-course.ts';
+import type {RoadCourse} from './road-frame.ts';
+import {NEON_CIRCUIT,coursePoint} from './circuit-course.ts';
 /** Closed road, same cross-section, materials, kerbs and furniture as endless. */
-export function createCircuitRoad(scene:THREE.Scene,asphalt:THREE.Material){
+export function createCircuitRoad(scene:THREE.Scene,asphalt:THREE.Material,course:RoadCourse=NEON_CIRCUIT){
+ const CIRCUIT_LENGTH=course.length,circuitFrame=course.sample,circuitPoint=(s:number,o=0,h=0)=>coursePoint(course,s,o,h);
  const group=new THREE.Group();group.name='closed-neon-road';scene.add(group);
  const materials=createRoadMaterials(),{red,white,cyan,lamp,recess,cap}=materials;
  const tint=new THREE.Color(BIOME_STYLE.neon.edge);cyan.color.copy(tint).multiplyScalar(1.6);lamp.color.copy(tint).lerp(new THREE.Color('#ffffff'),.5).multiplyScalar(2);
@@ -25,7 +27,7 @@ export function createCircuitRoad(scene:THREE.Scene,asphalt:THREE.Material){
  const cube=new THREE.BoxGeometry(1,1,1),dummy=new THREE.Object3D();
  function instances(name:string,material:THREE.Material,count:number,build:(i:number)=>{distance:number;offset:number;y:number;w:number;h:number;d:number}){
   const mesh=new THREE.InstancedMesh(cube,material,count);mesh.name=name;
-  for(let i=0;i<count;i++){const q=build(i),p=circuitPoint(q.distance,q.offset,q.y);dummy.position.set(-p.x,p.y,p.z);dummy.rotation.set(0,-circuitFrame(q.distance).heading,0);dummy.scale.set(q.w,q.h,q.d);dummy.updateMatrix();mesh.setMatrixAt(i,dummy.matrix);}
+  for(let i=0;i<count;i++){const q=build(i),p=circuitPoint(q.distance,q.offset,q.y);dummy.position.set(-p.x,p.y,p.z);dummy.rotation.set(0,-circuitFrame(q.distance).heading,-circuitFrame(q.distance).bank,'YXZ');dummy.scale.set(q.w,q.h,q.d);dummy.updateMatrix();mesh.setMatrixAt(i,dummy.matrix);}
   group.add(mesh);return mesh;
  }
  const lamps=Math.ceil(CIRCUIT_LENGTH/24)*2;

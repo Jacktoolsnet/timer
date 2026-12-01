@@ -1,6 +1,11 @@
-import {CIRCUIT_LENGTH,CIRCUIT_STEERING_CURVATURE,circuitFrame,circuitPoint,circuitTargetSpeed} from './circuit-course.ts';
-import {corneringSpeed} from './race-handling.ts';
+import {NEON_CIRCUIT,coursePoint,courseTargetSpeed,bankedCornerSpeed} from './circuit-course.ts';
+import type {RoadCourse} from './road-frame.ts';
 export const CIRCUIT_LINE_LIMIT=5.5;
+function createPath(course:RoadCourse){
+ const CIRCUIT_LENGTH=course.length,circuitFrame=course.sample;
+ const circuitPoint=(s:number,o=0,h=0)=>coursePoint(course,s,o,h);
+ const circuitTargetSpeed=(s:number)=>courseTargetSpeed(s,course);
+
 const COUNT=Math.ceil(CIRCUIT_LENGTH/12),STEP=CIRCUIT_LENGTH/COUNT;
 const wrap=(n:number)=>((n%COUNT)+COUNT)%COUNT;
 let offsets:Float64Array|undefined;
@@ -32,13 +37,13 @@ function path(){
  }
  offsets=values;return offsets;
 }
-export function circuitIdealOffset(distance:number){
+function circuitIdealOffset(distance:number){
  const values=path(),q=distance/STEP,i=Math.floor(q),t=q-i;
  // Periodic cubic B-spline: C² smooth and a convex combination of safe offsets.
  return ((1-t)**3*values[wrap(i-1)]+(3*t**3-6*t*t+4)*values[wrap(i)]+(-3*t**3+3*t*t+3*t+1)*values[wrap(i+1)]+t**3*values[wrap(i+2)])/6;
 }
-export const circuitRacingPoint=(distance:number)=>circuitPoint(distance,circuitIdealOffset(distance),.09);
-export function circuitLineCurvature(distance:number){
+const circuitRacingPoint=(distance:number)=>circuitPoint(distance,circuitIdealOffset(distance),.09);
+function circuitLineCurvature(distance:number){
  const a=circuitRacingPoint(distance-2),b=circuitRacingPoint(distance),c=circuitRacingPoint(distance+2);
  const ax=b.x-a.x,az=b.z-a.z,bx=c.x-b.x,bz=c.z-b.z;
  return 2*(ax*bz-az*bx)/Math.max(1e-9,Math.hypot(ax,az)*Math.hypot(bx,bz)*Math.hypot(c.x-a.x,c.z-a.z));
@@ -53,9 +58,18 @@ function bendEnvelope(distance:number){
  }
  return max;
 }
-export function circuitLineTargetSpeed(distance:number){
+function circuitLineTargetSpeed(distance:number){
  const key=Math.floor(((distance%CIRCUIT_LENGTH+CIRCUIT_LENGTH)%CIRCUIT_LENGTH)/5),cached=targets.get(key);if(cached!==undefined)return cached;
  let speed=circuitTargetSpeed(key*5);
- for(let ahead=0;ahead<=240;ahead+=10){const corner=corneringSpeed(bendEnvelope(key*5+ahead),CIRCUIT_STEERING_CURVATURE);speed=Math.min(speed,Math.sqrt(corner*corner+2*22*Math.max(0,ahead-12)));}
+ for(let ahead=0;ahead<=240;ahead+=10){const corner=bankedCornerSpeed((course.sample(key*5+ahead).bank>0?-1:1)*bendEnvelope(key*5+ahead),course.sample(key*5+ahead).bank);speed=Math.min(speed,Math.sqrt(corner*corner+2*22*Math.max(0,ahead-12)));}
  targets.set(key,speed);return speed;
 }
+
+ return {circuitIdealOffset,circuitRacingPoint,circuitLineCurvature,circuitLineTargetSpeed};
+}
+const paths=new WeakMap<RoadCourse,ReturnType<typeof createPath>>();
+function pathFor(course:RoadCourse){let p=paths.get(course);if(!p){p=createPath(course);paths.set(course,p);}return p;}
+export const circuitIdealOffset=(s:number,course=NEON_CIRCUIT)=>pathFor(course).circuitIdealOffset(s);
+export const circuitRacingPoint=(s:number,course=NEON_CIRCUIT)=>pathFor(course).circuitRacingPoint(s);
+export const circuitLineCurvature=(s:number,course=NEON_CIRCUIT)=>pathFor(course).circuitLineCurvature(s);
+export const circuitLineTargetSpeed=(s:number,course=NEON_CIRCUIT)=>pathFor(course).circuitLineTargetSpeed(s);

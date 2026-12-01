@@ -1,17 +1,18 @@
+import {carCourse} from './circuit-car-course.ts';
 import {circuitRacePace,steerCircuitRaceLine} from './circuit-race-pace.ts';
 import {circuitIdealOffset} from './circuit-racing-path.ts';
-import {circuitFrame,angleDifference,CIRCUIT_LENGTH} from './circuit-course.ts';
+import {angleDifference} from './circuit-course.ts';
 import {CAR_GAP,CAR_WIDTH,PLAYER_LIMIT} from './race-engine.ts';
 import {circuitForward as forward,steerCircuitCar as steerTo,type CircuitDrive} from './circuit-motion.ts';
 import {planCircuitRecovery,type CircuitRecovery,type RecoveryPath} from './circuit-recovery.ts';
 import type {CircuitRun,CircuitCar} from './circuit-run.ts';
 export type CircuitAiState={gridOffset:number;goal:number;target:number;commitUntil:number;mode:'grid'|'follow'|'pass'|'yield'|'recover';stalledFor?:number;recovery?:CircuitRecovery};
 const clamp=(n:number,a:number,b:number)=>Math.max(a,Math.min(b,n));
-const wrap=(distance:number)=>((distance+CIRCUIT_LENGTH/2)%CIRCUIT_LENGTH+CIRCUIT_LENGTH)%CIRCUIT_LENGTH-CIRCUIT_LENGTH/2;
+const wrap=(distance:number,CIRCUIT_LENGTH:number)=>((distance+CIRCUIT_LENGTH/2)%CIRCUIT_LENGTH+CIRCUIT_LENGTH)%CIRCUIT_LENGTH-CIRCUIT_LENGTH/2;
 const smooth=(t:number)=>{t=clamp(t,0,1);return t*t*(3-2*t);};
 type Neighbor={car:CircuitCar;gap:number;forward:number;lateral:number};
 function lateralAt(car:CircuitCar,goal:number,time:number){
- if(car.id===0){const drift=car.speed*Math.sin(angleDifference(car.heading,circuitFrame(car.distance).heading));return clamp(car.offset+drift*Math.min(time,.8),-PLAYER_LIMIT,PLAYER_LIMIT);}
+ if(car.id===0){const drift=car.speed*Math.sin(angleDifference(car.heading,carCourse(car).sample(car.distance).heading));return clamp(car.offset+drift*Math.min(time,.8),-PLAYER_LIMIT,PLAYER_LIMIT);}
  const duration=Math.max(1.7,Math.abs(goal-car.offset)/1.6+1);
  return car.offset+(goal-car.offset)*smooth(time/duration);
 }
@@ -24,7 +25,7 @@ export function planCircuitTraffic(run:CircuitRun,dt:number){
  const order=run.cars.filter(c=>c.id!==0).sort((a,b)=>b.distance-a.distance||Math.abs(a.offset)-Math.abs(b.offset)||a.id-b.id);
  for(const car of order){
   const previous:CircuitAiState=car.ai??{gridOffset:car.offset,goal:car.offset,target:car.offset,commitUntil:0,mode:'grid' as const};
-  const neighbors:Neighbor[]=run.cars.filter(other=>other!==car).map(other=>({car:other,gap:wrap(other.distance-car.distance),forward:speeds.get(other.id)!,lateral:other.offset-car.offset}));
+  const neighbors:Neighbor[]=run.cars.filter(other=>other!==car).map(other=>({car:other,gap:wrap(other.distance-car.distance,run.course.length),forward:speeds.get(other.id)!,lateral:other.offset-car.offset}));
   const stalledFor=(forward(car)<1.5||Math.abs(car.offset)>6.8&&car.speed<9)?(previous.stalledFor??0)+dt:0;
   let recovery=previous.recovery;
   if(recovery){
@@ -38,8 +39,8 @@ export function planCircuitTraffic(run:CircuitRun,dt:number){
    inputs.set(car.id,plan.input);reservations.set(car.id,plan.goal);recoveryPaths.set(car.id,plan.points);plans.push({car,state});continue;
   }
   const clearLine=run.elapsed>=6.8&&!neighbors.some(n=>Math.abs(n.gap)<60);
-  const ideal=circuitIdealOffset(car.distance+(clearLine?0:25)),onLine=clearLine&&Math.abs(car.offset-ideal)<1.5;
-  const pace=circuitRacePace(car.distance,car.id,onLine),velocity=speeds.get(car.id)!;
+  const ideal=(run.course.id==='jacktools-speedway'?[-3.4,0,3.4][(car.id-1)%3]:circuitIdealOffset(car.distance+(clearLine?0:25),run.course)),onLine=clearLine&&Math.abs(car.offset-ideal)<1.5;
+  const pace=circuitRacePace(car.distance,car.id,run.course.id==='jacktools-speedway'?false:onLine,run.course,car.offset),velocity=speeds.get(car.id)!;
   const release=smooth((run.elapsed-2.8)/4),preferred=previous.gridOffset*(1-release)+ideal*release;
   const committed=run.elapsed<previous.commitUntil&&Math.abs(previous.goal-preferred)>1;
   const blocker=neighbors.filter(n=>n.gap>0&&n.gap<Math.max(45,velocity*6+25)&&
@@ -90,7 +91,7 @@ export function planCircuitTraffic(run:CircuitRun,dt:number){
    // wait rather than creep into its bodywork. Early detection permits passing.
    if(n.forward<.5&&n.gap<CAR_GAP+4)limit=0;
   }
-  const followingLine=clearLine&&release===1&&Math.abs(goal-ideal)<.1&&Math.abs(car.offset-ideal)<2;
+  const followingLine=run.course.id!=='jacktools-speedway'&&clearLine&&release===1&&Math.abs(goal-ideal)<.1&&Math.abs(car.offset-ideal)<2;
   const targetRate=followingLine?6:3;
   const passing=Math.abs(goal-preferred)>1;
   const state:CircuitAiState={stalledFor,recovery,gridOffset:previous.gridOffset,goal,target:options.length?previous.target+clamp(goal-previous.target,-targetRate*dt,targetRate*dt):goal,

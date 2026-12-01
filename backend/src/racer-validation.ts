@@ -1,5 +1,7 @@
 import {ApiError,object} from './http.js';
 export const RACER_BOARD={game:'jacktools-racer',mode:'endless',track:'procedural',ruleset:'endless-v1'} as const;
+export const SPEEDWAY_BOARD={game:'jacktools-racer',mode:'circuit',track:'jacktools-speedway',ruleset:'speedway-v1'} as const;
+export const SPEEDWAY_DISTANCE_MM=Math.round((2*(500+Math.PI*400))*6*1000);
 export const CIRCUIT_BOARD={game:'jacktools-racer',mode:'circuit',track:'neon-ring',ruleset:'neon-ring-v1'} as const;
 // Locked to Neon Ring v1, 3 × 3506.231215428679 m. Geometry changes need a new ruleset.
 export const CIRCUIT_DISTANCE_MM=10518694,CIRCUIT_TIME_SCORE=21600000;
@@ -8,7 +10,7 @@ export const RACER_PERIODS=['today','week','month','all'] as const;
 export type RacerPeriod=typeof RACER_PERIODS[number];
 export function board(value:unknown){
  const input=object(value,['game','mode','track','ruleset']);
- const selected=[RACER_BOARD,CIRCUIT_BOARD].find(candidate=>Object.entries(candidate).every(([key,value])=>input[key]===value));
+ const selected=[RACER_BOARD,CIRCUIT_BOARD,SPEEDWAY_BOARD].find(candidate=>Object.entries(candidate).every(([key,value])=>input[key]===value));
  if(!selected)throw new ApiError(400,'racer_board_invalid');
  return selected;
 }
@@ -25,8 +27,9 @@ export function racerResult(value:unknown,selected:ReturnType<typeof board>=RACE
  const missions=integer(b.missions,0,20000),collisions=integer(b.collisions,0,100000),maxSpeedKmh=integer(b.maxSpeedKmh,0,2500);
  const metres=distanceMm/1000,seconds=elapsedMs/1000;
  if(selected.mode==='circuit'){
-  if(distanceMm!==CIRCUIT_DISTANCE_MM||checkpoints!==3||points!==CIRCUIT_TIME_SCORE-elapsedMs||
-   elapsedMs<Math.ceil(CIRCUIT_DISTANCE_MM/(350/3.6))||missions!==0||overtakes!==0||nearMisses!==0||maxSpeedKmh>350||
+  const distance=selected.track==='jacktools-speedway'?SPEEDWAY_DISTANCE_MM:CIRCUIT_DISTANCE_MM,laps=selected.track==='jacktools-speedway'?6:3;
+  if(distanceMm!==distance||checkpoints!==laps||points!==CIRCUIT_TIME_SCORE-elapsedMs||
+   elapsedMs<Math.ceil(distance/(350/3.6))||missions!==0||overtakes!==0||nearMisses!==0||maxSpeedKmh>350||
    metres>seconds*(maxSpeedKmh/3.6)+1||collisions>seconds*4+1)throw new ApiError(400,'racer_result_implausible');
   return {points,distanceMm,checkpoints,elapsedMs};
  }

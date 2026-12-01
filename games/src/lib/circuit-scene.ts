@@ -1,3 +1,6 @@
+import {createSpeedwayArena} from './speedway-arena';
+import {circuitPose} from './circuit-pose';
+import type {RoadCourse} from './road-frame';
 import {blindSpots} from './blind-spot';
 import {createCircuitRoad} from './circuit-road';
 import {createCircuitEnvironment} from './circuit-environment';
@@ -8,14 +11,15 @@ import {EffectComposer} from 'three/addons/postprocessing/EffectComposer.js';
 import {RenderPass} from 'three/addons/postprocessing/RenderPass.js';
 import {UnrealBloomPass} from 'three/addons/postprocessing/UnrealBloomPass.js';
 import {OutputPass} from 'three/addons/postprocessing/OutputPass.js';
-import {circuitPoint,circuitFrame,CIRCUIT_LENGTH} from './circuit-course';
+import {NEON_CIRCUIT,coursePoint} from './circuit-course';
 import {type CircuitRun} from './circuit-run';
 import {createCarWorkshop} from './race-car';
 import {asphaltTexture} from './race-environment';
 import {createRaceMirrors} from './race-mirrors';
 import {createRace} from './race-engine';
 /** Full closed world, not an endless road wrapped/reset at a lap boundary. */
-export function createCircuitScene(canvas:HTMLCanvasElement,stage:HTMLElement){
+export function createCircuitScene(canvas:HTMLCanvasElement,stage:HTMLElement,course:RoadCourse=NEON_CIRCUIT){
+ const CIRCUIT_LENGTH=course.length,circuitFrame=course.sample,circuitPoint=(s:number,o=0,h=0)=>coursePoint(course,s,o,h);
  const renderer=new THREE.WebGLRenderer({canvas,antialias:false,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.18;
  const scene=new THREE.Scene();scene.background=new THREE.Color('#070b1e');scene.fog=new THREE.FogExp2('#241736',.0011);
  const camera=new THREE.PerspectiveCamera(70,16/9,.08,1800),cockpitScene=new THREE.Scene();cockpitScene.add(camera);
@@ -28,8 +32,8 @@ export function createCircuitScene(canvas:HTMLCanvasElement,stage:HTMLElement){
  const opponents=Array.from({length:7},(_,i)=>{const model=workshop.traffic(i);scene.add(model);return model;});
  const material=(color:string)=>new THREE.MeshBasicMaterial({color,toneMapped:false,side:THREE.DoubleSide});
  const asphalt=new THREE.MeshStandardMaterial({color:'#9ba7c7',map:asphaltTexture(),roughness:.55,metalness:.3,side:THREE.DoubleSide});
- const road=createCircuitRoad(scene,asphalt),{cyan,metal}=road.materials,magenta=material('#ef36b5');
- const environment=createCircuitEnvironment(scene);
+ const road=createCircuitRoad(scene,asphalt,course),{cyan,metal}=road.materials,magenta=material('#ef36b5');
+ const environment=course.id==='jacktools-speedway'?createSpeedwayArena(scene,course):createCircuitEnvironment(scene);
  const cube=new THREE.BoxGeometry(1,1,1),dummy=new THREE.Object3D();
  function instances(name:string,n:number,mat:THREE.Material,build:(i:number)=>{x:number;y:number;z:number;w:number;h:number;d:number;heading?:number}){
   const mesh=new THREE.InstancedMesh(cube,mat,n);mesh.name=name;
@@ -37,16 +41,16 @@ export function createCircuitScene(canvas:HTMLCanvasElement,stage:HTMLElement){
  }
  // Actual start grid: two columns, four staggered rows, same physical coordinates.
  instances('circuit-grid',16,material('#94cbd4'),i=>{const slot=Math.floor(i/2),p=circuitPoint(-Math.floor(slot/2)*11-(slot%2)*2,(slot%2?3:-3)+(i%2?1.6:-1.6),.055);return {...p,w:.12,h:.02,d:5,heading:circuitFrame(-Math.floor(slot/2)*11-(slot%2)*2).heading};});
- const start=circuitFrame(0),gate=new THREE.Group();gate.name='circuit-start-finish';gate.position.set(-start.x,0,start.z);gate.rotation.y=-start.heading;
+ const start=circuitFrame(0),gate=new THREE.Group();gate.name='circuit-start-finish';gate.position.set(-start.x,start.y,start.z);gate.rotation.y=-start.heading;
  for(const side of [-1,1]){const pillar=new THREE.Mesh(new THREE.BoxGeometry(.7,7,.8),metal);pillar.position.set(side*11,3.5,0);gate.add(pillar);const neon=new THREE.Mesh(new THREE.BoxGeometry(.18,6,.85),cyan);neon.position.set(side*10.58,3.4,0);gate.add(neon);}
  const bar=new THREE.Mesh(new THREE.BoxGeometry(22.7,.7,.9),magenta);bar.position.y=7;gate.add(bar);
  for(let i=0;i<20;i++)for(let j=0;j<2;j++){const tile=new THREE.Mesh(new THREE.BoxGeometry(1,.02,1),material((i+j)%2?'#8296ac':'#10152b'));tile.position.set(i-9.5,.065,j-.5);gate.add(tile);}scene.add(gate);
  const lineCount=Math.ceil(CIRCUIT_LENGTH/2),ribbon=createRacingRibbon(lineCount),lineGeo=ribbon.geometry;
  const lineDistances=Array.from({length:lineCount+1},(_,i)=>i/lineCount*CIRCUIT_LENGTH);
- ribbon.update(lineDistances.map(s=>{const p=circuitRacingPoint(s);return {x:-p.x,y:p.y,z:p.z};}),true);
- const lineTargets=lineDistances.map(circuitLineTargetSpeed);
+ ribbon.update(lineDistances.map(s=>{const p=circuitRacingPoint(s,course);return {x:-p.x,y:p.y,z:p.z};}),true);
+ const lineTargets=lineDistances.map(s=>circuitLineTargetSpeed(s,course));
  const line=new THREE.Mesh(lineGeo,new THREE.MeshBasicMaterial({vertexColors:true,transparent:true,opacity:.8,depthWrite:false,side:THREE.DoubleSide,toneMapped:false,polygonOffset:true,polygonOffsetFactor:-1}));line.name='circuit-racing-line';scene.add(line);
- const mirrors=createRaceMirrors(renderer,scene,driver.group,driver.mirrors,circuitFrame),mirrorRace=createRace();
+ const mirrors=createRaceMirrors(renderer,scene,driver.group,driver.mirrors,circuitFrame,()=>({up:camera.up,forward:camera.getWorldDirection(new THREE.Vector3())})),mirrorRace=createRace();
  const mapPoints=Array.from({length:241},(_,i)=>circuitPoint(i/240*CIRCUIT_LENGTH));
  const minX=Math.min(...mapPoints.map(p=>p.x)),maxX=Math.max(...mapPoints.map(p=>p.x)),minZ=Math.min(...mapPoints.map(p=>p.z)),maxZ=Math.max(...mapPoints.map(p=>p.z)),scale=170/Math.max(maxX-minX,maxZ-minZ);
  const mapCanvas=stage.querySelector<HTMLCanvasElement>('#circuit-map')!;mapCanvas.width=400;mapCanvas.height=400;const ctx=mapCanvas.getContext('2d');
@@ -56,16 +60,18 @@ export function createCircuitScene(canvas:HTMLCanvasElement,stage:HTMLElement){
  const observer=new ResizeObserver(resize);observer.observe(stage);resize();
  function draw(run:CircuitRun,lineEnabled=true){
   dirty=false;
-  const car=run.player,p=circuitPoint(car.distance,car.offset),forward=circuitFrame(car.distance+45);
-  environment.update(-p.x,p.z);
-  camera.position.set(-p.x,p.y+1.45,p.z);camera.lookAt(-p.x-Math.sin(car.heading)*45,forward.y-12,p.z+Math.cos(car.heading)*45);
+  const car=run.player,p=circuitPoint(car.distance,car.offset),pose=circuitPose(course,car.distance,car.offset,car.heading);
+  environment.update(-p.x,p.z,run.cars.filter(c=>c.distance>car.distance).length+1,car.completed+1);
+  camera.up.set(pose.up.x,pose.up.y,pose.up.z);
+  camera.position.set(pose.position.x+pose.up.x*1.45,pose.position.y+pose.up.y*1.45,pose.position.z+pose.up.z*1.45);
+  camera.lookAt(camera.position.x+pose.forward.x*45-pose.up.x*12,camera.position.y+pose.forward.y*45-pose.up.y*12,camera.position.z+pose.forward.z*45-pose.up.z*12);
   driver.group.position.y=portraitOffset;driver.update(car.speed,car.distance,car.steering,true,car.gForces,car.reversing);
-  run.cars.filter(c=>c.id!==0).forEach((c,i)=>{const q=circuitPoint(c.distance,c.offset),model=opponents[i];model.position.set(-q.x,q.y,q.z);model.rotation.y=-c.heading;workshop.updateTrafficBrake(model,c.brake,run.elapsed,matchMedia('(prefers-reduced-motion: reduce)').matches);});
+  run.cars.filter(c=>c.id!==0).forEach((c,i)=>{const q=circuitPoint(c.distance,c.offset),model=opponents[i];model.position.set(-q.x,q.y,q.z);const frame=circuitPose(course,c.distance,c.offset,c.heading);model.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(new THREE.Vector3(frame.right.x,frame.right.y,frame.right.z),new THREE.Vector3(frame.up.x,frame.up.y,frame.up.z),new THREE.Vector3(frame.forward.x,frame.forward.y,frame.forward.z)));workshop.updateTrafficBrake(model,c.brake,run.elapsed,matchMedia('(prefers-reduced-motion: reduce)').matches);});
   line.visible=lineEnabled;
   if(lineEnabled&&(Math.abs(lastLine-car.speed)>.3||!Number.isFinite(lastLine))){
    ribbon.pace(car.speed,lineTargets,true);lastLine=car.speed;
   }
-  driver.updateBlindSpots(blindSpots(car,run.cars,circuitPoint,CIRCUIT_LENGTH),run.elapsed,matchMedia('(prefers-reduced-motion: reduce)').matches);
+  driver.updateBlindSpots(blindSpots(car,run.cars,circuitPoint,CIRCUIT_LENGTH,circuitFrame(car.distance).bank),run.elapsed,matchMedia('(prefers-reduced-motion: reduce)').matches);
   Object.assign(mirrorRace,{speed:car.speed,heading:car.heading,distance:car.distance,elapsed:run.elapsed});camera.updateMatrixWorld(true);mirrors.update(mirrorRace);composer.render();
   if(ctx){
    ctx.setTransform(2,0,0,2,0,0);ctx.clearRect(0,0,200,200);ctx.lineJoin='round';ctx.beginPath();mapPoints.forEach((q,i)=>{const p=project(q);if(i)ctx.lineTo(p.x,p.y);else ctx.moveTo(p.x,p.y);});ctx.closePath();ctx.strokeStyle='#47ddeb';ctx.lineWidth=5;ctx.stroke();

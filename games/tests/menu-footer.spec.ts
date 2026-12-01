@@ -21,6 +21,6 @@ test('both race menus have matching aligned privacy/mode actions without overflo
  }
  await page.locator('#circuit-change-track').click();await expect(page).toHaveURL(/\/fr\/jacktools-racer-circuits\/$/);
  await expect(page.locator('[data-track=neon-ring]')).toBeVisible();
- await page.locator('[data-track-start]').click();await expect(page.locator('#circuit-shell')).toHaveAttribute('data-state','ready',{timeout:45000});
+ await page.locator('[data-track=neon-ring] [data-track-start]').click();await expect(page.locator('#circuit-shell')).toHaveAttribute('data-state','ready',{timeout:45000});
  await page.locator('#circuit-change-mode').click();await expect(page).toHaveURL(/\/fr\/jacktools-racer-modes\/$/);
 });

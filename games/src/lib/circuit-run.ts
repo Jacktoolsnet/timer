@@ -1,20 +1,21 @@
 import {crashDamage,speedLimit,type DamageState} from './race-damage.ts';
+import type {RoadCourse} from './road-frame.ts';
 import {playerDrive,type PlayerGear} from './player-drive.ts';
 import {planCircuitTraffic,type CircuitAiState} from './circuit-ai.ts';
-import {circuitFrame,CIRCUIT_LENGTH,NEON_CIRCUIT} from './circuit-course.ts';
+import {NEON_CIRCUIT} from './circuit-course.ts';
 import {FIXED_STEP,PLAYER_LIMIT,type Controls} from './race-engine.ts';
 import {moveCircuitCar,circuitContact} from './circuit-motion.ts';
 import {emptyGForces,stepGForces} from './race-g-forces.ts';
 import {stepTrafficBrake,type TrafficBrake} from './traffic-brakes.ts';
 export const CIRCUIT_LAPS=3,CIRCUIT_GRID_POSITION=6;
-export type CircuitCar=PlayerGear&DamageState&{railContact?:number;ai?:CircuitAiState;id:number;distance:number;offset:number;speed:number;heading:number;steering:number;gForces:ReturnType<typeof emptyGForces>;brake?:TrafficBrake;finishTime:number|null;lapTimes:number[];lapStarted:number;gates:number;completed:number;target:number};
-function car(id:number,slot:number):CircuitCar{
+export type CircuitCar=PlayerGear&DamageState&{courseId?:string;railContact?:number;ai?:CircuitAiState;id:number;distance:number;offset:number;speed:number;heading:number;steering:number;gForces:ReturnType<typeof emptyGForces>;brake?:TrafficBrake;finishTime:number|null;lapTimes:number[];lapStarted:number;gates:number;completed:number;target:number};
+function car(id:number,slot:number,course:RoadCourse):CircuitCar{
  const distance=-Math.floor(slot/2)*11-(slot%2)*2,offset=slot%2?3:-3;
- return {damage:0,id,distance,offset,speed:0,heading:circuitFrame(distance).heading,steering:0,gForces:emptyGForces(),finishTime:null,lapTimes:[],lapStarted:0,gates:0,completed:0,target:offset};
+ return {courseId:course.id,damage:0,id,distance,offset,speed:0,heading:course.sample(distance).heading,steering:0,gForces:emptyGForces(),finishTime:null,lapTimes:[],lapStarted:0,gates:0,completed:0,target:offset};
 }
-export function createCircuitRun(){
- const cars=Array.from({length:8},(_,slot)=>car(slot===5?0:slot<5?slot+1:slot,slot));
- return {course:NEON_CIRCUIT,phase:'countdown' as 'countdown'|'racing'|'finished',countdown:3,elapsed:0,player:cars[5],cars,collisions:0,contact:new Set<number>(),impact:0,rail:0,lapEvents:0};
+export function createCircuitRun(course:RoadCourse=NEON_CIRCUIT,laps=course.id==='jacktools-speedway'?6:CIRCUIT_LAPS){
+ const cars=Array.from({length:8},(_,slot)=>car(slot===5?0:slot<5?slot+1:slot,slot,course));
+ return {course,laps,phase:'countdown' as 'countdown'|'racing'|'finished',countdown:3,elapsed:0,player:cars[5],cars,collisions:0,contact:new Set<number>(),impact:0,rail:0,lapEvents:0};
 }
 export type CircuitRun=ReturnType<typeof createCircuitRun>;
 export function resumeCircuitRun(run:CircuitRun){if(run.phase==='finished')return false;run.phase='countdown';run.countdown=3;return true;}
@@ -24,19 +25,19 @@ export function circuitStandings(run:CircuitRun){return [...run.cars].sort((a,b)
 });}
 export const circuitPosition=(run:CircuitRun)=>circuitStandings(run).findIndex(c=>c.id===0)+1;
 export function circuitGap(run:CircuitRun){const order=circuitStandings(run),index=order.findIndex(c=>c.id===0);return index>0?Math.max(0,order[index-1].distance-run.player.distance):0;}
-function angleDistance(distance:number){return ((distance+CIRCUIT_LENGTH/2)%CIRCUIT_LENGTH+CIRCUIT_LENGTH)%CIRCUIT_LENGTH-CIRCUIT_LENGTH/2;}
+function angleDistance(distance:number,length:number){return ((distance+length/2)%length+length)%length-length/2;}
 /** Ordered quarter-lap gates prevent start-line farming and lap skips. */
 function lapProgress(run:CircuitRun,c:CircuitCar,oldDistance:number,dt:number){
  if(c.finishTime!==null)return;
- const quarter=CIRCUIT_LENGTH/4;
+ const quarter=run.course.length/4;
  if(oldDistance>(c.gates+1)*quarter)return;
- while(c.distance>=(c.gates+1)*quarter&&c.gates<CIRCUIT_LAPS*4){
+ while(c.distance>=(c.gates+1)*quarter&&c.gates<run.laps*4){
   c.gates++;
   if(c.gates%4===0){
    const line=c.gates*quarter,fraction=Math.max(0,Math.min(1,(line-oldDistance)/Math.max(1e-10,c.distance-oldDistance))),time=run.elapsed-dt+dt*fraction;
    c.lapTimes.push(time-c.lapStarted);c.lapStarted=time;c.completed++;
    if(c.id===0)run.lapEvents++;
-   if(c.completed===CIRCUIT_LAPS){c.finishTime=time;c.distance=line;break;}
+   if(c.completed===run.laps){c.finishTime=time;c.distance=line;break;}
   }
  }
 }
@@ -56,7 +57,7 @@ export function stepCircuitRun(run:CircuitRun,input:Controls,dt:number){
   const touching=new Set<number>();
   for(let i=0;i<run.cars.length;i++)for(let j=i+1;j<run.cars.length;j++){
    const a=run.cars[i],b=run.cars[j];
-   const before=angleDistance(old[i].distance-old[j].distance),after=before+(a.distance-old[i].distance)-(b.distance-old[j].distance);
+   const before=angleDistance(old[i].distance-old[j].distance,run.course.length),after=before+(a.distance-old[i].distance)-(b.distance-old[j].distance);
    const hit=circuitContact(old[i].offset-old[j].offset,before,a.offset-b.offset,after);if(!hit)continue;
    if((a.id===0||b.id===0)&&!run.contact.has(a.id===0?b.id:a.id)){
     const relative=hit.axis==='x'?velocity[i].x-velocity[j].x:velocity[i].z-velocity[j].z;
