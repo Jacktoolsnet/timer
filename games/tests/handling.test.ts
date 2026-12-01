@@ -1,15 +1,15 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {LATERAL_GRIP,CORNER_GRIP_RESERVE,gripSpeed,gripLimitedYaw} from '../src/lib/race-handling.ts';
-import {roadCurvature,roadHeading,roadAt,cornerSpeed} from '../src/lib/race-course.ts';
+import {roadBank,roadCurvature,roadHeading,roadAt,cornerSpeed} from '../src/lib/race-course.ts';
 import {createRace,stepRace,emptyControls,MAX_SPEED,FIXED_STEP} from '../src/lib/race-engine.ts';
 import {guideSample,recommendedSpeed} from '../src/lib/driving-guide.ts';
 
 test('guide corner limits and actual tyre capacity share a curvature-based budget with green correction room',()=>{
  for(const seed of [1,8417,123])for(let s=0;s<22000;s+=13){
-  const speed=cornerSpeed(s,seed),curvature=Math.abs(roadCurvature(s,seed));
+  const speed=cornerSpeed(s,seed),curvature=roadCurvature(s,seed),bank=roadBank(s,seed);
   assert.ok(Number.isFinite(speed)&&speed>0&&speed<=MAX_SPEED);
-  assert.ok(speed**2*curvature<=LATERAL_GRIP*CORNER_GRIP_RESERVE+1e-8);
+  assert.ok(Math.abs(speed**2*curvature*Math.cos(bank)-9.81*Math.sin(bank))<=LATERAL_GRIP*CORNER_GRIP_RESERVE+1e-8);
  }
  // Red begins at +7%; green at the recommended speed is still below saturation.
  for(const curvature of [.002,.004,.008]){

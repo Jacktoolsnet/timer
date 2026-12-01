@@ -1,7 +1,7 @@
 import {createRoadMaterials,ROAD_EDGE_PROFILE,mirroredRoadEdge} from './race-road-style.ts';
 import {weatherAt} from './race-director.ts';
 import * as THREE from 'three';
-import {BIOME_STYLE,biomeBlend} from './race-course.ts';
+import {BIOME_STYLE,biomeBlend,roadBank} from './race-course.ts';
 import {roadAt,ROAD_HALF_WIDTH} from './race-engine.ts';
 
 const SEGMENT=8,COUNT=168;
@@ -33,7 +33,7 @@ export function createRaceRoad(scene:THREE.Scene,asphalt:THREE.Material){
  const lamps=58,stems=instances('lamp-housings',recess,lamps*2),lights=instances('luminous-bollards',lamp,lamps*2),feet=instances('bollard-bases',cap,lamps*2);
  const joints=instances('barrier-joints',recess,COUNT*2),lanes=instances('lane-dashes',new THREE.MeshBasicMaterial({color:'#9bafc9'}),COUNT*2);
  const dummy=new THREE.Object3D();
- function box(mesh:THREE.InstancedMesh,i:number,x:number,y:number,z:number,w:number,h:number,d:number,yaw=0,pitch=0){dummy.position.set(x,y,z);dummy.rotation.set(pitch,yaw,0);dummy.scale.set(w,h,d);dummy.updateMatrix();mesh.setMatrixAt(i,dummy.matrix);}
+ function box(mesh:THREE.InstancedMesh,i:number,x:number,y:number,z:number,w:number,h:number,d:number,yaw=0,pitch=0,roll=0){dummy.position.set(x,y,z);dummy.rotation.set(pitch,yaw,roll);dummy.scale.set(w,h,d);dummy.updateMatrix();mesh.setMatrixAt(i,dummy.matrix);}
  let lastBase=NaN,lastSeed=NaN;
  function update(distance:number,seed=8417){
   const wet=weatherAt(distance,seed).wet;wash.opacity=1+wet*.8;if(asphalt instanceof THREE.MeshStandardMaterial){asphalt.roughness=.55-wet*.32;asphalt.metalness=.3+wet*.24;}
@@ -44,13 +44,15 @@ export function createRaceRoad(scene:THREE.Scene,asphalt:THREE.Material){
   cyan.color.copy(tint).multiplyScalar(1.6);lamp.color.copy(tint).lerp(new THREE.Color('#ffffff'),.5).multiplyScalar(2);
   if(base===lastBase&&seed===lastSeed)return;
   lastBase=base;lastSeed=seed;
-  const points=new Map<number,{x:number;y:number}>();
-  const point=(s:number)=>{let value=points.get(s);if(!value){const p=roadAt(s,seed);value={x:-p.x,y:p.y};points.set(s,value);}return value;};
+  const points=new Map<number,{x:number;y:number;cos:number;sin:number}>();
+  const point=(s:number)=>{let value=points.get(s);if(!value){const p=roadAt(s,seed);const bank=roadBank(s,seed);value={x:-p.x,y:p.y,cos:Math.cos(bank),sin:Math.sin(bank)};points.set(s,value);}return value;};
+  const surface=(s:number,q:number,h:number)=>{const p=point(s);return {x:p.x+q*p.cos-h*p.sin,y:p.y+q*p.sin+h*p.cos};};
   for(const item of strips){
    const {positions,ends,step,count,geometry,colors}=item;
    for(let i=0;i<count;i++){
-    const s=base+i*step,a=point(s),b=point(s+step),z=s-base;
-    const p=[a.x+ends[0],a.y+ends[1],z,b.x+ends[0],b.y+ends[1],z+step,a.x+ends[2],a.y+ends[3],z,a.x+ends[2],a.y+ends[3],z,b.x+ends[0],b.y+ends[1],z+step,b.x+ends[2],b.y+ends[3],z+step];
+    const s=base+i*step;
+    const vertex=(at:number,q:number,h:number)=>{const p=surface(at,q,h);return [p.x,p.y,at-base];};
+    const p=[...vertex(s,ends[0],ends[1]),...vertex(s+step,ends[0],ends[1]),...vertex(s,ends[2],ends[3]),...vertex(s,ends[2],ends[3]),...vertex(s+step,ends[0],ends[1]),...vertex(s+step,ends[2],ends[3])];
     positions.set(p,i*18);
     if(colors){const color=curbIsRed(s)?red:white;for(let v=0;v<6;v++)color.toArray(colors,i*18+v*3);}
    }
@@ -61,19 +63,19 @@ export function createRaceRoad(scene:THREE.Scene,asphalt:THREE.Material){
   const uv=road.attributes.uv as THREE.BufferAttribute;
   for(let i=0;i<COUNT;i++){const s=base+i*SEGMENT;uv.array.set([0,s/8,0,(s+8)/8,4,s/8,4,s/8,0,(s+8)/8,4,(s+8)/8],i*12);}uv.needsUpdate=true;
   for(let i=0;i<COUNT;i++){
-   const s=base+i*SEGMENT,a=point(s),b=point(s+SEGMENT),x=(a.x+b.x)/2,y=(a.y+b.y)/2,z=s-base+4;
+   const s=base+i*SEGMENT,a=point(s),b=point(s+SEGMENT),z=s-base+4;
    const yaw=Math.atan2(b.x-a.x,8),pitch=-Math.atan2(b.y-a.y,Math.hypot(8,b.x-a.x));
-   for(const side of [-1,1])box(joints,i*2+(side===1?1:0),a.x+side*10.09,a.y+.55,s-base,.035,.49,.065);
-   for(let lane=0;lane<2;lane++)box(lanes,i*2+lane,x+(lane===0?-3.33:3.33),y+.025,z,.1,.02,Math.floor(s/8)%2===0?3.8:.001,yaw,pitch);
+   for(const side of [-1,1]){const p=surface(s,side*10.09,.55);box(joints,i*2+(side===1?1:0),p.x,p.y,s-base,.035,.49,.065,0,0,roadBank(s,seed));}
+   for(let lane=0;lane<2;lane++){const p=surface(s+4,lane===0?-3.33:3.33,.025);box(lanes,i*2+lane,p.x,p.y,z,.1,.02,Math.floor(s/8)%2===0?3.8:.001,yaw,pitch,roadBank(s+4,seed));}
   }
   const lampBase=Math.floor(distance/24)*24-240;
   for(let i=0;i<lamps;i++){
-   const s=lampBase+i*24,p=point(s),z=s-base;
+   const s=lampBase+i*24,z=s-base;
    for(const side of [-1,1]){
-    const index=i*2+(side===1?1:0),x=p.x+side*10.4;
-    box(stems,index,x,p.y+1.07,z,.2,.45,.23);
-    box(lights,index,x,p.y+1.48,z,.14,.49,.16);
-    box(feet,index,x,p.y+.91,z,.32,.08,.35);
+    const index=i*2+(side===1?1:0);
+    for(const [mesh,h,w,height,d] of [[stems,1.07,.2,.45,.23],[lights,1.48,.14,.49,.16],[feet,.91,.32,.08,.35]] as const){
+     const p=surface(s,side*10.4,h);box(mesh,index,p.x,p.y,z,w,height,d,0,0,roadBank(s,seed));
+    }
    }
   }
   for(const mesh of [stems,lights,feet,joints,lanes])mesh.instanceMatrix.needsUpdate=true;

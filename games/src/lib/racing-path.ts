@@ -1,4 +1,4 @@
-import {roadAt} from './race-course.ts';
+import {roadAt,roadBank} from './race-course.ts';
 
 // The whole car stays well inside the rails, including the wider wing tips.
 export const RACING_LINE_LIMIT=6;
@@ -37,7 +37,7 @@ export function idealOffset(distance:number,seed:number){
  // preserves position, slope and curvature as chunks enter/leave the cache.
  return offsetIn(chunk,distance,seed)*(1-blend)+offsetIn(chunk+1,distance,seed)*blend;
 }
-export function racingPathX(distance:number,seed:number){return roadAt(distance,seed).x+idealOffset(distance,seed);}
+export function racingPathX(distance:number,seed:number){return roadAt(distance,seed).x+idealOffset(distance,seed)*Math.cos(roadBank(distance,seed));}
 export function racingPathCurvature(distance:number,seed:number){
  const before=racingPathX(distance-1,seed),here=racingPathX(distance,seed),after=racingPathX(distance+1,seed);
  const slope=(after-before)/2;

@@ -11,7 +11,7 @@ import {createRaceScore} from '../src/lib/race-score.ts';
 import {createRecords,RECORDS_KEY,emptyBests} from '../src/lib/race-records.ts';
 import {stepDraft} from '../src/lib/race-draft.ts';
 import {trafficPressure,weatherAt} from '../src/lib/race-director.ts';
-const start=(biome:string)=>Array.from({length:9},(_,i)=>i*1200).find(s=>biomeAt(s)===biome)!;
+const start=(biome:string)=>Array.from({length:11},(_,i)=>i*1200).find(s=>biomeAt(s)===biome)!;
 test('the guide starts braking before the tight bend and leaves margin below the full brake',()=>{
  let sharp=start('mountains');for(let s=sharp;s<start('mountains')+1200;s+=5)if(cornerSpeed(s)<cornerSpeed(sharp))sharp=s;
  assert.ok(recommendedSpeed(sharp,8417)<230/3.6);
@@ -28,9 +28,9 @@ test('the racing line is opt-in, world-aligned, bounded and changes speed colour
  race.speed=MAX_SPEED;line.update(race,true);assert.notDeepEqual(Array.from(geometry.attributes.color.array),blue);
  for(const d of [605,start('mountains')+600,1e8]){race.distance=d;line.update(race,true);assert.equal(geometry.attributes.position.count,count);assert.ok(Array.from(geometry.attributes.position.array).every(Number.isFinite));const s=Math.floor(d/2)*2-8,p=roadAt(s);assert.ok(Math.abs(geometry.attributes.position.getY(0)-(p.y+.12))<.0001);}
 });
-test('all eight biomes alternate demanding and recovery stretches without repeated neighbours',()=>{
+test('all ten biomes alternate demanding and recovery stretches without repeated neighbours',()=>{
  for(const seed of [0,1,8417,998181])for(let i=1;i<65;i++){
-  const biome=biomeAt(i*1200,seed),hard=['mountains','city','forest','harbor'].includes(biome);
+  const biome=biomeAt(i*1200,seed),hard=['mountains','city','forest','harbor','canyon'].includes(biome);
   assert.equal(hard,i%2===1);if(i>1)assert.notEqual(biome,biomeAt((i-1)*1200,seed));
  }
  for(let d=0;d<1e5;d+=113){const p=trafficPressure(d,8417);assert.ok(p>=.15&&p<=.85);}
@@ -50,7 +50,7 @@ test('each habitat task is achievable, pays once, and uses only run-local bounde
   else race.distance+=goal;
   stepMissions(missions,race,score,biome==='desert'?6.1:biome==='tunnel'?10:.1);
   assert.equal(missions.active.completed,true,biome);assert.equal(missions.completed,1);assert.equal(score.points,750);
-  for(let i=0;i<20;i++)stepMissions(missions,race,score,.1);assert.equal(score.points,750);assert.ok(missions.visited.size<=8);
+  for(let i=0;i<20;i++)stepMissions(missions,race,score,.1);assert.equal(score.points,750);assert.ok(missions.visited.size<=BIOMES.length);
  }
 });
 test('contact resets clean tasks without taking points; new landscapes replace rather than accumulate tasks',()=>{

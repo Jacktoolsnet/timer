@@ -1,3 +1,4 @@
+import {createBankedScenery} from './banked-scenery.ts';
 import {weatherAt} from './race-director.ts';
 import {biomeBlend,BIOME_STYLE} from './race-course.ts';
 import {createBiomeScenery,insideTunnel} from './biome-scenery.ts';
@@ -45,9 +46,10 @@ export function createEnvironment(scene:THREE.Scene){
  const floor=new THREE.Mesh(new THREE.PlaneGeometry(2400,2400),new THREE.MeshBasicMaterial({color:'#101328'}));floor.rotation.x=-Math.PI/2;floor.position.y=-100;scene.add(floor);
  const landscape=createLandscape(scene);
  const scenery=createBiomeScenery(scene);
+ const banked=createBankedScenery(scene);
  const horizon=new THREE.Color(),zenith=new THREE.Color(),sunColor=new THREE.Color(),fog=new THREE.Color();
  function update(distance:number,seed=8417,elapsed=0){
-  landscape.update(distance,seed);scenery.update(distance,seed,elapsed);
+  landscape.update(distance,seed);scenery.update(distance,seed,elapsed);banked.update(distance,seed);
   for(const c of [horizon,zenith,sunColor,fog])c.setRGB(0,0,0);
   for(const part of biomeBlend(distance,seed)){
    const style=BIOME_STYLE[part.biome];

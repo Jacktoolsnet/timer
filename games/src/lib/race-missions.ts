@@ -1,7 +1,7 @@
 import {biomeAt,REGION_LENGTH,type Biome} from './race-course.ts';
 import type {Race} from './race-engine.ts';
 import type {RaceScore} from './race-score.ts';
-export const missionGoals={neon:600,city:3,mountains:500,tunnel:600,coast:800,desert:6,forest:1,harbor:2} as const;
+export const missionGoals={neon:600,city:3,mountains:500,tunnel:600,coast:800,desert:6,forest:1,harbor:2,canyon:650,energy:700} as const;
 function task(region:number,race:Race,score:RaceScore){const biome=biomeAt(region*REGION_LENGTH,race.courseSeed);return {region,biome,startDistance:race.distance,elapsed:0,progress:0,completed:false,clean:0,fastSeconds:0,passed:score.cleanOvertakes,near:score.nearMisses};}
 export function createMissions(race:Race,score:RaceScore){return {active:task(Math.floor(race.distance/REGION_LENGTH),race,score),completed:0,visited:new Set<Biome>([biomeAt(race.distance,race.courseSeed)]),cleanStreak:0,longestClean:0,bestSection:{biome:'neon' as Biome,metres:0},previousDistance:race.distance};}
 export type Missions=ReturnType<typeof createMissions>;

@@ -1,6 +1,7 @@
+import {endlessSurface} from './race-course.ts';
 import * as THREE from 'three';
 import {boostPadsBetween,BOOST_LENGTH,BOOST_WIDTH} from './boost-layout.ts';
-import {roadAt,type Race} from './race-engine.ts';
+import {type Race} from './race-engine.ts';
 
 /** Six recycled meshes, conformed to the same curved road samples as the asphalt. */
 export function createBoostStrips(scene:THREE.Scene){
@@ -20,7 +21,7 @@ export function createBoostStrips(scene:THREE.Scene){
    const strip=visible[index];pad.mesh.visible=!!strip;if(!strip)return;
    let cursor=0;
    function vertex(x:number,s:number,color:THREE.Color){
-    const p=roadAt(s,race.courseSeed);pad.positions.set([-p.x-strip.offset+x,p.y+(color===dark?.06:.09),s-race.distance],cursor);
+    const p=endlessSurface(s,-strip.offset+x,color===dark?.06:.09,race.courseSeed);pad.positions.set([p.x,p.y,s-race.distance],cursor);
     pad.colors.set([color.r,color.g,color.b],cursor);cursor+=3;
    }
    function quad(x0:number,s0:number,x1:number,s1:number,color:THREE.Color){

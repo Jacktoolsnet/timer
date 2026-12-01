@@ -1,3 +1,5 @@
+import {endlessPose} from '../lib/endless-pose';
+import {endlessSurface,roadBank,BIOMES} from '../lib/race-course';
 import {updateDraftIndicator} from '../lib/draft-indicator';
 import {damageFraction,speedLimit} from '../lib/race-damage';
 import {blindSpots} from '../lib/blind-spot';
@@ -147,7 +149,7 @@ function finishRun(){
  if(records.state.enabled&&!recordedRun){recordedRun=records.finish(runBests());if(!recordedRun&&!records.state.available)recordStatus.textContent=t.recordUnavailable;syncRecords();}running=false;audio.setPlaying(false);clearInput();shell.dataset.state='finished';pause.disabled=true;countdown.hidden=true;showOverlay();status.textContent=t.timeUp;start.focus({preventScroll:true});}
 function updateStory(){
  const m=run.missions;
- document.querySelector('#race-stat-missions')!.textContent=String(m.completed);document.querySelector('#race-stat-clean')!.textContent=Math.floor(m.longestClean)+' m';document.querySelector('#race-stat-section')!.textContent=t.regionNames[m.bestSection.biome]+' · '+Math.floor(m.bestSection.metres)+' m';document.querySelector('#race-stat-streak')!.textContent=String(run.score.bestStreak);document.querySelector('#race-stat-visited')!.textContent=m.visited.size+' / 8';document.querySelector('#race-visited-names')!.textContent=[...m.visited].map(b=>t.regionNames[b]).join(' · ');
+ document.querySelector('#race-stat-missions')!.textContent=String(m.completed);document.querySelector('#race-stat-clean')!.textContent=Math.floor(m.longestClean)+' m';document.querySelector('#race-stat-section')!.textContent=t.regionNames[m.bestSection.biome]+' · '+Math.floor(m.bestSection.metres)+' m';document.querySelector('#race-stat-streak')!.textContent=String(run.score.bestStreak);document.querySelector('#race-stat-visited')!.textContent=m.visited.size+' / '+BIOMES.length;document.querySelector('#race-visited-names')!.textContent=[...m.visited].map(b=>t.regionNames[b]).join(' · ');
 }
 function updateGameplayHud(){
  const a=run.missions.active;document.querySelector('#race-mission-title')!.textContent=t.missionNames[a.biome];document.querySelector('#race-mission-progress')!.textContent=a.completed?'✓ +750':Math.floor(a.progress)+' / '+missionGoals[a.biome]+(['city','forest','harbor'].includes(a.biome)?'':a.biome==='desert'?' s':' m');
@@ -245,7 +247,6 @@ function pollGamepad(){
 canvas.addEventListener('webglcontextlost',event=>{event.preventDefault();fatal(t.lost);});
 
 try{init();}catch(error){console.error('JackTools Racer renderer:',error);fatal(t.error);}
-function renderRoadAt(s:number){const p=roadAt(s,race.courseSeed);return {x:-p.x,y:p.y};}
 function init(){
  const renderer=new THREE.WebGLRenderer({canvas,antialias:false,powerPreference:'high-performance'});
  renderer.setPixelRatio(Math.min(window.devicePixelRatio,1.5));
@@ -272,13 +273,13 @@ function init(){
  const boosts=createBoostStrips(scene);
  const racingLine=createRacingLine(scene);
  const traffic=race.traffic.map((_,i)=>{const car=workshop.traffic(i);scene.add(car);return car;});
- const mirrors=createRaceMirrors(renderer,scene,cockpit,driver.mirrors);
+ const mirrors=createRaceMirrors(renderer,scene,cockpit,driver.mirrors,roadAt,()=>endlessPose(race.distance,race.offset,race.heading,race.courseSeed));
  const aim=new THREE.Vector3();const reducedMotion=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
  let hudTime=0;let portraitOffset=0;
  function draw(forceMirrors=false){
   road.update(race.distance,race.courseSeed);environment.update(race.distance,race.courseSeed,reducedMotion?0:race.elapsed);gates.update(run);boosts.update(race);racingLine.update(race,lineEnabled);audio.update(race,controls());updateGameplayHud();radar.update(run,radarOrientation);
-  const here=renderRoadAt(race.distance),ahead=renderRoadAt(race.distance+45);
-  camera.position.set(here.x-race.offset,here.y+1.45,0);aim.set(camera.position.x-Math.tan(race.heading)*45,ahead.y-14,45);camera.lookAt(aim);
+  const pose=endlessPose(race.distance,race.offset,race.heading,race.courseSeed);
+  camera.position.copy(pose.position).addScaledVector(pose.up,1.45);camera.up.copy(pose.up);aim.copy(camera.position).addScaledVector(pose.forward,45).addScaledVector(pose.up,-14);camera.lookAt(aim);
   if(!reducedMotion&&running)camera.rotateZ(-race.steering*.008*race.speed/MAX_SPEED);
   const motion=!reducedMotion&&running;
   cockpit.position.y=portraitOffset+(motion?Math.sin(race.distance*1.6)*.003*race.speed/MAX_SPEED+Math.sin(race.elapsed*58)*race.impact*.012:0);
@@ -286,8 +287,14 @@ function init(){
   // Steering articulates wheels/hands only. No steering-driven chassis/wing roll.
   cockpit.rotation.z=motion?Math.sin(race.elapsed*49)*race.impact*.016:0;
   driver.update(race.speed,race.distance,race.steering,motion,race.gForces,race.reversing);
-  race.traffic.forEach((car,i)=>{const p=renderRoadAt(car.distance),p2=renderRoadAt(car.distance+2),m=traffic[i];workshop.updateTrafficBrake(m,car.brake,race.elapsed,reducedMotion);const z=car.distance-race.distance;m.visible=z> -300&&z<1100;m.position.set(p.x-car.offset,p.y,z);const lateral=Math.max(-laneChangeSpeed(car),Math.min(laneChangeSpeed(car),(car.target-car.offset)*2));m.rotation.set(-Math.atan2(p2.y-p.y,2),Math.atan2(p2.x-p.x,2)-Math.atan2(lateral,Math.max(20,car.speed)),0);});
-  driver.updateBlindSpots(blindSpots(race,race.traffic,(distance,offset)=>{const p=roadAt(distance,race.courseSeed);return {x:p.x+offset,y:p.y,z:distance};}),race.elapsed,reducedMotion);
+  race.traffic.forEach((car,i)=>{
+   const m=traffic[i],z=car.distance-race.distance,lateral=Math.max(-laneChangeSpeed(car),Math.min(laneChangeSpeed(car),(car.target-car.offset)*2));
+   const heading=Math.atan2(roadAt(car.distance+1,race.courseSeed).x-roadAt(car.distance-1,race.courseSeed).x,2)+Math.atan2(lateral,Math.max(20,car.speed));
+   const pose=endlessPose(car.distance,car.offset,heading,race.courseSeed);
+   workshop.updateTrafficBrake(m,car.brake,race.elapsed,reducedMotion);m.visible=z> -300&&z<1100;m.position.copy(pose.position);m.position.z=z;
+   m.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(pose.right,pose.up,pose.forward));
+  });
+  driver.updateBlindSpots(blindSpots(race,race.traffic,(distance,offset)=>{const p=endlessSurface(distance,-offset,0,race.courseSeed);return {x:-p.x,y:p.y,z:distance};},undefined,-roadBank(race.distance,race.courseSeed)),race.elapsed,reducedMotion);
   camera.updateMatrixWorld(true);mirrors.update(race,forceMirrors);composer.render();
   region.textContent=t.regionNames[biomeAt(race.distance,race.courseSeed)];
   document.querySelector('#race-damage')!.textContent=(damageFraction(race)*100).toFixed(1)+' %';document.querySelector('#race-speed-limit')!.textContent=Math.round(speedLimit(race)*3.6)+' km/h';document.querySelector<HTMLElement>('#race-condition')!.dataset.damaged=String(damageFraction(race)>0);shell.dataset.damage=String(damageFraction(race));updateDraftIndicator(shell,'race',race.draft);

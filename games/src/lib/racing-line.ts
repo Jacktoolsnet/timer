@@ -1,3 +1,4 @@
+import {roadBank} from './race-course.ts';
 import * as THREE from 'three';
 import {guideSample} from './driving-guide.ts';
 import {createRacingRibbon} from './racing-ribbon.ts';
@@ -12,7 +13,10 @@ export function createRacingLine(scene:THREE.Scene){
   const base=Math.floor(race.distance/step)*step-8;mesh.position.z=base-race.distance;
   if(base!==lastBase||race.courseSeed!==lastSeed){
    const samples=Array.from({length:count+1},(_,i)=>guideSample(base+i*step,0,race.courseSeed));
-   ribbon.update(samples.map((p,i)=>({x:p.x,y:p.y,z:i*step})));targets=samples.map(p=>p.target);lastBase=base;lastSeed=race.courseSeed;
+   ribbon.update(samples.map((p,i)=>({x:p.x,y:p.y,z:i*step})));
+   const positions=ribbon.geometry.attributes.position;
+   for(let i=0;i<=count;i++){const bank=roadBank(base+i*step,race.courseSeed),p=samples[i];for(let side=0;side<2;side++)positions.setY(i*2+side,p.y+(positions.getX(i*2+side)-p.x)*Math.tan(bank));}positions.needsUpdate=true;
+   targets=samples.map(p=>p.target);lastBase=base;lastSeed=race.courseSeed;
   }
   ribbon.pace(race.speed,targets);
  }

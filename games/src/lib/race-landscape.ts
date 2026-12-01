@@ -1,4 +1,4 @@
-import {biomeBlend,biomeAt,BIOME_STYLE} from './race-course.ts';
+import {biomeBlend,biomeAt,BIOME_STYLE,roadBank} from './race-course.ts';
 import * as THREE from 'three';
 import {roadAt} from './race-engine.ts';
 const hash=(n:number)=>{const x=Math.sin(n*127.1+311.7)*43758.5453;return x-Math.floor(x);};
@@ -27,7 +27,7 @@ export function terrainHeight(s:number,lateral:number,side:number,seed=8417){
  let height=0;
  for(const part of biomeBlend(s,seed)){
   let h=original;
-  if(part.biome==='city'||part.biome==='harbor')h=1.5+Math.sin(s/180)*.6;
+  if(part.biome==='city'||part.biome==='harbor'||part.biome==='canyon'||part.biome==='energy')h=1.5+Math.sin(s/180)*.6;
   if(part.biome==='harbor'&&side<0)h+=(-10-h)*THREE.MathUtils.smoothstep(q,75,100);
   if(part.biome==='mountains')h=original*1.8+12+18*Math.abs(Math.sin(s/150+side));
   if(part.biome==='tunnel')h=(original+42)*THREE.MathUtils.smoothstep(q,14,45);
@@ -36,7 +36,7 @@ export function terrainHeight(s:number,lateral:number,side:number,seed=8417){
   if(part.biome==='forest')h=original*.45+3;
   height+=part.weight*h;
  }
- return -1.8+rise*height;
+ return -1.8+rise*height+side*10.8*Math.sin(roadBank(s,seed))*Math.exp(-Math.max(0,q-10.8)/25);
 }
 const fogVertex=`#include <fog_pars_vertex>`;
 const fogFragment=`#include <fog_pars_fragment>`;

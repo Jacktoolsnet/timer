@@ -1,3 +1,4 @@
+import {roadBank} from './race-course.ts';
 import * as THREE from 'three';
 import {roadAt} from './race-engine.ts';
 import {sectionLength,type CheckpointRun} from './checkpoint-run.ts';
@@ -81,7 +82,7 @@ export function createCheckpointGates(scene:THREE.Scene,label:string){
    if(s===null)return;
    const p=roadAt(s,run.race.courseSeed),a=roadAt(s-1,run.race.courseSeed),b=roadAt(s+1,run.race.courseSeed);
    gate.position.set(-p.x,p.y,s-run.race.distance);
-   gate.rotation.set(-Math.atan2(b.y-a.y,Math.hypot(2,b.x-a.x)),Math.atan2(a.x-b.x,2),0);
+   gate.rotation.set(-Math.atan2(b.y-a.y,Math.hypot(2,b.x-a.x)),Math.atan2(a.x-b.x,2),roadBank(s,run.race.courseSeed));
   });
  }
  return {group,update};

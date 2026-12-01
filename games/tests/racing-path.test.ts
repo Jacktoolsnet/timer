@@ -2,7 +2,7 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {idealOffset,racingPathX,racingPathCurvature,RACING_LINE_LIMIT} from '../src/lib/racing-path.ts';
 import {recommendedSpeed,guideSample} from '../src/lib/driving-guide.ts';
-import {roadAt,roadCurvature,biomeAt} from '../src/lib/race-course.ts';
+import {roadBank,endlessSurface,roadAt,roadCurvature,biomeAt} from '../src/lib/race-course.ts';
 import {STEERING_CURVATURE,steeringGain,LATERAL_GRIP} from '../src/lib/race-handling.ts';
 import {CAR_WIDTH,ROAD_HALF_WIDTH,emptyControls,FIXED_STEP} from '../src/lib/race-engine.ts';
 import {createCheckpointRun,stepCheckpointRun} from '../src/lib/checkpoint-run.ts';
@@ -24,7 +24,7 @@ test('optimised path has substantially less squared curvature than the centrelin
   assert.ok(Math.abs(offset)<=RACING_LINE_LIMIT+1e-9);
   assert.ok(Math.abs(offset)+CAR_WIDTH/2+.48<ROAD_HALF_WIDTH);
   centre+=roadCurvature(distance)**2;line+=curvature**2;excursion=Math.max(excursion,Math.abs(offset));
-  const sample=guideSample(distance,50,8417);assert.equal(sample.x,-roadAt(distance).x-offset);
+  const sample=guideSample(distance,50,8417);assert.ok(Math.abs(sample.x-endlessSurface(distance,-offset,.12,8417).x)<1e-8);
  }
  assert.ok(line<centre*.7);assert.ok(excursion>5.5);
 });
@@ -49,14 +49,14 @@ test('world-anchored path is unchanged after cache eviction and is finite at ver
 
 test('pace advice respects the actual line curvature, both tyre grip and available steering lock',()=>{
  for(const seed of [8417,123])for(let s=0;s<22000;s+=31){
-  const speed=recommendedSpeed(s,seed),curvature=Math.abs(racingPathCurvature(s,seed));
+  const speed=recommendedSpeed(s,seed),curve=racingPathCurvature(s,seed),curvature=Math.abs(curve),bank=roadBank(s,seed);
   assert.ok(Number.isFinite(speed)&&speed>0&&speed<=350/3.6);
-  assert.ok(speed**2*curvature<=LATERAL_GRIP+1e-6);
+  assert.ok(Math.abs(speed**2*curve*Math.cos(bank)-9.81*Math.sin(bank))<=LATERAL_GRIP+1e-6);
   assert.ok(curvature<=STEERING_CURVATURE*steeringGain(speed)+1e-6);
  }
 });
 
-test('following the line with ordinary inputs stays contact-free through all eight biomes within checkpoint time',()=>{
+test('following the line with ordinary inputs stays contact-free through all ten biomes within checkpoint time',()=>{
  for(const seed of [8417,123]){
   const run=createCheckpointRun(seed),race=run.race,biomes=new Set<string>();race.traffic=[];race.boostLast=Infinity;
   let maxError=0,rails=0;
@@ -69,7 +69,7 @@ test('following the line with ordinary inputs stays contact-free through all eig
    maxError=Math.max(maxError,Math.abs(race.offset-idealOffset(race.distance,seed)));if(race.rail)rails++;
    biomes.add(biomeAt(race.distance,seed));
   }
-  assert.equal(rails,0);assert.ok(maxError<1);assert.equal(biomes.size,8);
+  assert.equal(rails,0);assert.ok(maxError<1);assert.equal(biomes.size,10);
   assert.ok(race.distance>=22000&&run.phase==='racing'&&run.timeLeft>0);
  }
 });

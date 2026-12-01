@@ -265,10 +265,10 @@ Durchfahren. Kein absichtliches Blockieren, Rammen oder zufälliges Zickzack pro
 Entscheidungen sind gesetzt reproduzierbar und laufen nur in Simulationszeit;
 Recycling setzt den Manöverzustand zurück.
 
-## Acht Landschaften / endlose Reiseroute
+## Zehn Landschaften / endlose Reiseroute
 Nach der vertrauten 1,2-km-Neon-Ebene folgen zufällig gemischte 1,2-km-Abschnitte:
-Neon-Ebene, Stadt, Gebirgspass, Lichttunnel, Küste, Wüste, Wald und Nachthafen.
-Jeder Achterblock enthält alle Landschaften einmal, ohne direkte Wiederholung
+Neon-Ebene, Stadt, Gebirgspass, Lichttunnel, Küste, Wüste, Wald, Nachthafen, Neon-Schlucht und Energiehain.
+Jeder Zehnerblock enthält alle Landschaften einmal, ohne direkte Wiederholung
 an Blockgrenzen. Ein neuer Lauf erzeugt einen neuen Seed; Neustart erzeugt auch
 eine neue Route. Die Streckengeometrie, Physik, Fahrzeuge, Boosts, Checkpoints und
 Radar verwenden denselben unveränderlichen `courseSeed`.
@@ -346,8 +346,8 @@ zeigt zusätzlich Text und Zieltempo. Kein Autopilot, keine Verkehrsvermeidung,
 keine automatische Bremse. Temporäres Boosttempo verlangt auf geraden Passagen
 keine unnötige Bremsung. Vorschau-Caches und Geometriepools bleiben begrenzt.
 
-Gesetzte Landschaftsblöcke wechseln zwischen Stadt/Berge/Wald/Hafen und
-Ebene/Küste/Wüste/Tunnel; alle acht kommen pro Achterblock einmal vor.
+Gesetzte Landschaftsblöcke wechseln zwischen Stadt/Berge/Wald/Hafen/Neon-Schlucht und
+Ebene/Küste/Wüste/Tunnel/Energiehain; alle zehn kommen pro Zehnerblock einmal vor.
 Die Verkehrsregie verändert die Recycling-Entfernung allmählich über 14 km und
 baut regelmäßige Erholung sowie mehr Platz im Gebirge/Tunnel ein. Gegner werden
 nie direkt neben dem Spieler eingesetzt; Spurwechsel lassen zusätzliche Reserve.
@@ -766,3 +766,25 @@ Die Fahrtafel zeigt den aktuellen aerodynamischen Vorteil. Pause/Countdown frier
 Aufbau und Abklingzeit ein; ein neues Rennen setzt den Zustand zurück. Die
 Rundkurs-API akzeptiert für legitime Windschattenläufe bis 385 km/h, statt bei
 350 km/h abzulehnen. Deshalb Games **und** Backend gemeinsam aktualisieren.
+
+### Zwei zusätzliche Endlos-Landschaften: Neon-Schlucht und Energiehain
+
+Die Endlosfolge enthält zehn statt acht Landschaften. Jeder gesetzte Zufallsbeutel
+enthält jede Region einmal; anspruchsvollere und ruhigere Abschnitte wechseln sich
+ab. Die vertraute Neon-Ebene bleibt der Einstieg.
+
+- **Neon-Schlucht:** dichte, leuchtende Glasfassaden, offene kleine Plätze und hohe
+  Verbindungsbrücken; fließende Kurven mit bis zu 24° Überhöhung.
+- **Energiehain:** verzweigte Metallsäulen, türkis-violette Lichtadern, schwebende
+  Kronenringe und hohe Kabelbögen; wechselnde Kurven mit bis zu 21° Überhöhung.
+
+Die Überhöhung läuft an den Regionsgrenzen weich auf null aus. Asphalt,
+Randstreifen, Banden, Lampen, Boosts und Ideallinie teilen dieselbe Straßenfläche.
+Cockpit, Gegner und Spiegel folgen der tatsächlichen Flächennormale; die
+Kurvenhaftung und Tempoempfehlung berücksichtigen die Überhöhung. Es gibt keine
+automatische Lenkung und auch im Stand kein seitliches Rutschen. Randgelände
+bleibt unter der Straße; nahe Objekte berücksichtigen die Straßenhülle über ihre
+ganze Grundstückstiefe. Alle neuen Kulissen verwenden begrenzte, recycelte
+Instanzpools, ohne zusätzliche dynamische Lichtquellen oder Schattenkarten.
+Namen, Beschreibungen, Landschaftsaufgaben und Besuchsstatistik sind in DE/EN/ES/FR
+aktualisiert. Kein Backend- oder Umgebungsvariablen-Update erforderlich.

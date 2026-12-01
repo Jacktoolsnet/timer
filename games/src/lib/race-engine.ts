@@ -4,8 +4,8 @@ import {stepTrafficBrake,type TrafficBrake} from './traffic-brakes.ts';
 import {stepTrafficTactics,laneChangeSpeed,type TrafficTactics} from './traffic-tactics.ts';
 import {createDraft,cancelDraft,prepareDraft,draftLimit,draftAcceleration,type Draft} from './race-draft.ts';
 import {trafficPressure} from './race-director.ts';
-import {roadAt,roadHeading,cornerSpeed} from './race-course.ts';
-import {gripLimitedYaw,steeringGain,STEERING_CURVATURE} from './race-handling.ts';
+import {roadAt,roadHeading,cornerSpeed,roadBank,endlessGripYaw} from './race-course.ts';
+import {steeringGain,STEERING_CURVATURE} from './race-handling.ts';
 export {steeringGain} from './race-handling.ts';
 export {roadAt,roadHeading,roadBend} from './race-course.ts';
 import {createTrafficDriver,stepTrafficDriver,type TrafficDriver} from './traffic-driver.ts';
@@ -108,10 +108,10 @@ export function stepRace(r:Race,input:Controls,dt:number){
   const cap=Math.max(topSpeed,r.speed);
   r.speed=Math.max(0,Math.min(cap,r.speed+(acceleration-(oldRail?12:0))*dt));
  }
- const yaw=gripLimitedYaw(r.steering*r.speed*STEERING_CURVATURE*steeringGain(r.speed),r.speed);
+ const yaw=endlessGripYaw(r.steering*r.speed*STEERING_CURVATURE*steeringGain(r.speed),r.speed,roadBank(r.distance,r.courseSeed));
  r.heading=Math.max(-.65,Math.min(.65,r.heading+direction*yaw*dt));
  r.distance+=direction*r.speed*Math.cos(r.heading)*dt;
- r.offset+=direction*r.speed*Math.sin(r.heading)*dt-(roadAt(r.distance,r.courseSeed).x-roadAt(oldDistance,r.courseSeed).x);
+ r.offset=(oldOffset*Math.cos(roadBank(oldDistance,r.courseSeed))+direction*r.speed*Math.sin(r.heading)*dt-(roadAt(r.distance,r.courseSeed).x-roadAt(oldDistance,r.courseSeed).x))/Math.cos(roadBank(r.distance,r.courseSeed));
  if(r.distance<0){r.distance=0;r.offset=oldOffset;r.heading=oldHeading;r.speed=0;}
  guardrail(r,oldRail,dt);
  const states=r.traffic.map(car=>{car.playerHit=false;return {car,distance:car.distance,offset:car.offset,pace:car.speed,previousSpeed:car.motionSpeed??car.speed};});
