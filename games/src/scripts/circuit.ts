@@ -1,3 +1,4 @@
+import {damageFraction,speedLimit} from '../lib/race-damage';
 import {speedLabel} from '../lib/player-drive';
 import {renderCircuitClassification} from '../lib/circuit-results';
 import type {Language} from '../lib/i18n';
@@ -86,6 +87,7 @@ function hud(){
  const count=el('countdown');count.hidden=!running||run.phase!=='countdown';const cue=run.phase==='countdown'?String(Math.ceil(run.countdown)):'GO';if(count.textContent!==cue)count.textContent=cue;
  if(running&&lastCue!==cue){audio.cue(cue==='GO'?'go':'countdown');lastCue=cue;}
  if(run.lapEvents>laps){laps=run.lapEvents;audio.cue('checkpoint');}
+ document.querySelector('#circuit-damage')!.textContent=(damageFraction(p)*100).toFixed(1)+' %';document.querySelector('#circuit-speed-limit')!.textContent=Math.round(speedLimit(p)*3.6)+' km/h';document.querySelector<HTMLElement>('#circuit-condition')!.dataset.damaged=String(damageFraction(p)>0);shell.dataset.damage=String(damageFraction(p));
  shell.dataset.distance=String(p.distance);shell.dataset.speed=String(p.speed);shell.dataset.lap=String(p.completed);shell.dataset.position=String(circuitPosition(run));
 }
 function fatal(){failed=true;pause();el('title').textContent=t.error;el('body').textContent='';button('start').disabled=true;button('restart').disabled=true;shell.dataset.state='error';el('overlay').hidden=false;audio.setPlaying(false);}

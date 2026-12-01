@@ -1,3 +1,4 @@
+import {crashDamage,scrapeDamage,speedLimit} from './race-damage.ts';
 import {PLAYER_REVERSE_SPEED} from './player-drive.ts';
 import {circuitFrame,angleDifference,CIRCUIT_STEERING_CURVATURE} from './circuit-course.ts';
 import {MAX_SPEED,BRAKE_DECELERATION,COAST_DECELERATION,PLAYER_LIMIT,CAR_WIDTH,CAR_GAP,sweepCar,type Controls} from './race-engine.ts';
@@ -14,15 +15,22 @@ export function moveCircuitCar(c:CircuitCar,input:CircuitDrive,dt:number){
  const changing=reverse!==Boolean(c.reversing)&&c.speed>.01;
  if(!changing)c.reversing=reverse;
  const direction=c.reversing?-1:1;
- c.speed=Math.max(0,Math.min(c.reversing?(c.id===0?PLAYER_REVERSE_SPEED:3):MAX_SPEED,c.speed+(changing?-BRAKE_DECELERATION:brake?-BRAKE_DECELERATION*brake:gas?(c.reversing&&c.id===0?5:15.4)*gas:input.holdSpeed?0:-COAST_DECELERATION)*dt));
+ c.speed=Math.max(0,Math.min(c.reversing?(c.id===0?PLAYER_REVERSE_SPEED:3):(c.id===0?speedLimit(c):MAX_SPEED),c.speed+(changing?-BRAKE_DECELERATION:brake?-BRAKE_DECELERATION*brake:gas?(c.reversing&&c.id===0?5:15.4)*gas:input.holdSpeed?0:-COAST_DECELERATION)*dt));
  const frame=circuitFrame(c.distance),yaw=gripLimitedYaw(c.steering*c.speed*CIRCUIT_STEERING_CURVATURE*steeringGain(c.speed),c.speed);
  c.heading+=direction*yaw*dt;const error=angleDifference(c.heading,frame.heading);
  const progress=direction*Math.max(0,c.speed*Math.cos(error))/Math.max(.4,1-frame.curvature*c.offset);
  c.distance+=progress*dt;c.offset+=direction*c.speed*Math.sin(error)*dt;
  if(Math.abs(c.offset)>PLAYER_LIMIT){
-  const side=Math.sign(c.offset);c.offset=side*PLAYER_LIMIT;c.speed=Math.min(c.speed*.9,MAX_SPEED*.45);
+  const side=Math.sign(c.offset);
+  if(c.id===0){
+   const normal=Math.max(0,side*direction*c.speed*Math.sin(error));
+   if(c.railContact!==side)crashDamage(c,normal);
+   if(normal>.01)scrapeDamage(c,c.speed,dt);
+   c.railContact=side;
+  }
+  c.offset=side*PLAYER_LIMIT;c.speed=Math.min(c.speed*.9,MAX_SPEED*.45);
   const tangent=circuitFrame(c.distance).heading;if(angleDifference(c.heading,tangent)*side*direction>0)c.heading+=angleDifference(tangent,c.heading);
- }
+ }else if(Math.abs(c.offset)<PLAYER_LIMIT-1e-6)c.railContact=0;
 }
 
 /** Signed progress is essential when a recovery manoeuvre backs out of a jam. */

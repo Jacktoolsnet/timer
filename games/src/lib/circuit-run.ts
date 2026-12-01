@@ -1,3 +1,4 @@
+import {crashDamage,speedLimit,type DamageState} from './race-damage.ts';
 import {playerDrive,type PlayerGear} from './player-drive.ts';
 import {planCircuitTraffic,type CircuitAiState} from './circuit-ai.ts';
 import {circuitFrame,CIRCUIT_LENGTH,NEON_CIRCUIT} from './circuit-course.ts';
@@ -6,10 +7,10 @@ import {moveCircuitCar,circuitContact} from './circuit-motion.ts';
 import {emptyGForces,stepGForces} from './race-g-forces.ts';
 import {stepTrafficBrake,type TrafficBrake} from './traffic-brakes.ts';
 export const CIRCUIT_LAPS=3,CIRCUIT_GRID_POSITION=6;
-export type CircuitCar=PlayerGear&{ai?:CircuitAiState;id:number;distance:number;offset:number;speed:number;heading:number;steering:number;gForces:ReturnType<typeof emptyGForces>;brake?:TrafficBrake;finishTime:number|null;lapTimes:number[];lapStarted:number;gates:number;completed:number;target:number};
+export type CircuitCar=PlayerGear&DamageState&{railContact?:number;ai?:CircuitAiState;id:number;distance:number;offset:number;speed:number;heading:number;steering:number;gForces:ReturnType<typeof emptyGForces>;brake?:TrafficBrake;finishTime:number|null;lapTimes:number[];lapStarted:number;gates:number;completed:number;target:number};
 function car(id:number,slot:number):CircuitCar{
  const distance=-Math.floor(slot/2)*11-(slot%2)*2,offset=slot%2?3:-3;
- return {id,distance,offset,speed:0,heading:circuitFrame(distance).heading,steering:0,gForces:emptyGForces(),finishTime:null,lapTimes:[],lapStarted:0,gates:0,completed:0,target:offset};
+ return {damage:0,id,distance,offset,speed:0,heading:circuitFrame(distance).heading,steering:0,gForces:emptyGForces(),finishTime:null,lapTimes:[],lapStarted:0,gates:0,completed:0,target:offset};
 }
 export function createCircuitRun(){
  const cars=Array.from({length:8},(_,slot)=>car(slot===5?0:slot<5?slot+1:slot,slot));
@@ -51,11 +52,16 @@ export function stepCircuitRun(run:CircuitRun,input:Controls,dt:number){
   const old=run.cars.map(c=>({distance:c.distance,offset:c.offset,speed:c.speed,heading:c.heading,reversing:c.reversing}));
   const trafficInputs=planCircuitTraffic(run,slice);
   run.cars.forEach(c=>moveCircuitCar(c,c.id===0?playerDrive(c,c.speed,input,slice):trafficInputs.get(c.id)!,slice));
+  const velocity=run.cars.map((c,i)=>({x:(c.offset-old[i].offset)/slice,z:(c.distance-old[i].distance)/slice}));
   const touching=new Set<number>();
   for(let i=0;i<run.cars.length;i++)for(let j=i+1;j<run.cars.length;j++){
    const a=run.cars[i],b=run.cars[j];
    const before=angleDistance(old[i].distance-old[j].distance),after=before+(a.distance-old[i].distance)-(b.distance-old[j].distance);
    const hit=circuitContact(old[i].offset-old[j].offset,before,a.offset-b.offset,after);if(!hit)continue;
+   if((a.id===0||b.id===0)&&!run.contact.has(a.id===0?b.id:a.id)){
+    const relative=hit.axis==='x'?velocity[i].x-velocity[j].x:velocity[i].z-velocity[j].z;
+    crashDamage(run.player,Math.max(0,-hit.side*relative));
+   }
    if(hit.axis==='z'){
     const rear=after<0?a:b,front=after<0?b:a,behind=after<0?i:j;
     if(front.reversing){
@@ -69,6 +75,7 @@ export function stepCircuitRun(run:CircuitRun,input:Controls,dt:number){
    }
    if(a.id===0||b.id===0){const id=a.id===0?b.id:a.id;touching.add(id);if(!run.contact.has(id)){run.collisions++;run.impact=1;}}
   }
+  run.player.speed=Math.min(run.player.speed,speedLimit(run.player));
   run.contact=touching;run.rail=Math.abs(run.player.offset)>=PLAYER_LIMIT-1e-6?Math.sign(run.player.offset):0;
   run.cars.forEach((c,i)=>{
    c.gForces=stepGForces(c.gForces,old[i].speed*(old[i].reversing?-1:1),old[i].heading,c.speed*(c.reversing?-1:1),c.heading,slice);

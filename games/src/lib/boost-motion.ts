@@ -1,3 +1,4 @@
+import {NORMAL_TOP_SPEED,ABSOLUTE_TOP_SPEED} from './race-damage.ts';
 /** Shared player/AI boost envelope; every pad samples the actual entry speed once. */
 export const BOOST_MULTIPLIER=1.3,BOOST_HOLD=2.2,BOOST_FADE_SECONDS=2;
 export type BoostState={
@@ -5,8 +6,9 @@ export type BoostState={
  boostTime:number;boostBase:number;boostTarget:number;
 };
 export const boostState=():BoostState=>({boostPhase:'idle',boostTime:0,boostBase:0,boostTarget:0});
-export function activateBoost(state:BoostState,speed:number){
- state.boostBase=speed;state.boostTarget=speed*BOOST_MULTIPLIER;
+export function activateBoost(state:BoostState,speed:number,limit=ABSOLUTE_TOP_SPEED,normalLimit=NORMAL_TOP_SPEED){
+ speed=Math.max(0,Math.min(ABSOLUTE_TOP_SPEED,speed));
+ state.boostBase=Math.min(speed,normalLimit);state.boostTarget=Math.min(ABSOLUTE_TOP_SPEED,limit,speed*BOOST_MULTIPLIER);
  state.boostPhase='accelerating';state.boostTime=0;
 }
 export function advanceBoost(state:BoostState,speed:number,dt:number){
@@ -20,6 +22,6 @@ export function advanceBoost(state:BoostState,speed:number,dt:number){
   speed=Math.max(state.boostBase,speed-(state.boostTarget-state.boostBase)/BOOST_FADE_SECONDS*dt);
   if(speed<=state.boostBase){state.boostPhase='idle';state.boostTime=0;}
  }
- return speed;
+ return Math.max(0,Math.min(ABSOLUTE_TOP_SPEED,speed));
 }
 export function cancelBoost(state:BoostState){state.boostPhase='idle';state.boostTime=0;}

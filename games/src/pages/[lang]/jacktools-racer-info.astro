@@ -1,4 +1,5 @@
 ---
+import {damageCopy} from '../../lib/damage-copy';
 import Layout from '../../layouts/Layout.astro';
 import {languages,type Language} from '../../lib/i18n';
 import {copy} from '../../lib/copy';
@@ -14,7 +15,7 @@ const {lang}=Astro.props as {lang:Language};const t=copy(lang),c=catalogCopy[lan
   <div class="info-sections">
    <section><p class="eyebrow">01 / JACKTOOLS RACER</p><h2>{c.about}</h2><p>{t.info}</p><p>{t.limitsBody}</p></section>
    <section><h2>{circuitCopy[lang].circuit}</h2><p>{circuitCopy[lang].circuitBody}</p><p>{circuitCopy[lang].rules}</p><p>{circuitCopy[lang].local}</p><a class="primary" href={'/'+lang+'/jacktools-racer-circuits/'}>{circuitCopy[lang].start} →</a></section>
-   <section><h2>{c.challenge}</h2><p>{t.modeHelp}</p><p>{t.arcadeHelp}</p></section>
+   <section><h2>{c.challenge}</h2><p>{t.modeHelp}</p><p>{t.arcadeHelp}</p><p>{damageCopy[lang].help}</p></section>
    <section><h2>{c.world}</h2><p>{t.regionsBody}</p><p>{t.missionHelp}</p></section>
    <section><h2>{c.controls}</h2><p>{t.controlsHelp}</p><p>{t.gamepadHelp}</p><p>{t.lineHelp}</p><p>{t.radarHelp}</p><p>{t.holdSpeedHelp}</p><p>{t.draftHelp}</p></section>
    <section><h2>{t.leaderboardTitle}</h2><p>{t.leaderboardHelp}</p></section>

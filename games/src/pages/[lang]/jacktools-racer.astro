@@ -5,6 +5,7 @@ import RaceRankPreview from '../../components/RaceRankPreview.astro';
 import RacerLeaderboard from '../../components/RacerLeaderboard.astro';
 import RacerBrand from '../../components/RacerBrand.astro';
 import {bindingActions,DEFAULT_BINDINGS,keyLabel} from '../../lib/race-keyboard';
+import RaceCondition from '../../components/RaceCondition.astro';
 import Layout from '../../layouts/Layout.astro';
 import RaceIcon from '../../components/RaceIcon.astro';
 import {languages,type Language} from '../../lib/i18n';
@@ -30,6 +31,7 @@ const keyActions={gas:t.accelerate,brake:t.brake,left:t.left,right:t.right,pause
      <div class="race-timer" role="timer" aria-live="off" aria-label={t.timeLeft}><b id="race-time">45 s</b></div>
      <div class="race-score-line"><span>{t.points}</span><div><b id="race-points">0</b><small id="race-combo" aria-label="Combo">×1</small></div></div>
      <div id="race-assist" class="race-assist" hidden><span id="race-assist-state"></span><b id="race-assist-speed"></b></div>
+     <RaceCondition lang={lang} prefix="race"/>
      <div class="race-total"><span>{t.totalDistance}</span><b id="race-distance">0.00 km</b></div>
     </div>
     <figure class="race-radar" aria-label={t.trackPreview}>

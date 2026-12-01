@@ -1,5 +1,6 @@
 ---
 import CircuitClassification from '../../components/CircuitClassification.astro';
+import RaceCondition from '../../components/RaceCondition.astro';
 import Layout from '../../layouts/Layout.astro';
 import RaceEntryDialog from '../../components/RaceEntryDialog.astro';
 import RacerBrand from '../../components/RacerBrand.astro';
@@ -23,7 +24,7 @@ const actions={gas:common.accelerate,brake:common.brake,left:common.left,right:c
  <section class="race-shell circuit-shell" id="circuit-shell" data-api-base={import.meta.env.DEV?'':(import.meta.env.PUBLIC_BACKEND_URL||'https://backend.jacktools.net')} data-state="loading" data-copy={JSON.stringify(t)} data-common={JSON.stringify(common)} aria-label={t.circuit}>
   <div class="race-stage" id="circuit-stage" tabindex="0" role="group" aria-label={t.circuit}>
    <canvas id="circuit-canvas" aria-label={t.circuitBody}></canvas>
-   <div class="circuit-hud"><div class="circuit-instruments"><p>{t.track}</p><div><span>{t.position}</span><b id="circuit-position">6 / 8</b></div><div><span>{t.lap}</span><b id="circuit-lap">1 / 3</b></div><div><span>{t.lapTime}</span><strong id="circuit-lap-time">0:00.000</strong></div><div><span>{t.bestLap}</span><strong id="circuit-best">—</strong></div><div><span>{t.gap}</span><strong id="circuit-gap">—</strong></div></div><figure class="circuit-map"><figcaption>{t.map}</figcaption><canvas id="circuit-map" aria-label={t.map} role="img"></canvas></figure></div>
+   <div class="circuit-hud"><div class="circuit-instruments"><p>{t.track}</p><div><span>{t.position}</span><b id="circuit-position">6 / 8</b></div><div><span>{t.lap}</span><b id="circuit-lap">1 / 3</b></div><div><span>{t.lapTime}</span><strong id="circuit-lap-time">0:00.000</strong></div><div><span>{t.bestLap}</span><strong id="circuit-best">—</strong></div><div><span>{t.gap}</span><strong id="circuit-gap">—</strong></div><RaceCondition lang={lang} prefix="circuit"/></div><figure class="circuit-map"><figcaption>{t.map}</figcaption><canvas id="circuit-map" aria-label={t.map} role="img"></canvas></figure></div>
    <div class="race-countdown" id="circuit-countdown" role="status" aria-live="polite" hidden></div>
    <span class="sr-only"><b id="circuit-speed">0</b> km/h</span>
    <button class="race-menu-trigger" id="circuit-pause" type="button" disabled aria-controls="circuit-overlay"><RaceIcon name="pause"/>{t.pause}</button>

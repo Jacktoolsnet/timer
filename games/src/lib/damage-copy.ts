@@ -1,0 +1,8 @@
+import type {Language} from './i18n';
+const en={damage:'Damage',limit:'Top speed',help:'Collisions permanently reduce your top speed for the current race. Hard impacts cause more damage than light scrapes; grinding along a guardrail also wears the car down. Starting a new race repairs the car. Boosts add up to 30% of entry speed, but never exceed 400 km/h; damage lowers this limit too.'};
+type Copy={ [K in keyof typeof en]:string };
+export const damageCopy:Record<Language,Copy>={en,
+ de:{damage:'Beschädigung',limit:'Höchsttempo',help:'Kollisionen senken Dein Höchsttempo für das laufende Rennen dauerhaft. Harte Einschläge verursachen mehr Schaden als leichtes Streifen; auch dauerhaftes Schrammen an der Leitplanke verschleißt das Auto. Ein neues Rennen repariert den Wagen. Booststreifen erhöhen das Einfahrtempo um bis zu 30 %, aber nie über 400 km/h. Beschädigungen reduzieren auch dieses Limit.'},
+ es:{damage:'Daños',limit:'Velocidad máxima',help:'Las colisiones reducen de forma permanente la velocidad máxima durante la carrera actual. Los impactos fuertes causan más daños que los roces; deslizarse contra la barrera también desgasta el coche. Una nueva carrera repara el vehículo. Los impulsos aumentan la velocidad de entrada hasta un 30 %, sin superar los 400 km/h; los daños también reducen ese límite.'},
+ fr:{damage:'Dégâts',limit:'Vitesse maximale',help:'Les collisions réduisent définitivement la vitesse maximale pour la course en cours. Les chocs violents causent plus de dégâts que les contacts légers ; frotter la glissière use aussi la voiture. Une nouvelle course répare le véhicule. Les boosts augmentent la vitesse d’entrée de 30 % au maximum, sans dépasser 400 km/h ; les dégâts réduisent aussi cette limite.'},
+};

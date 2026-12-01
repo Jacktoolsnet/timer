@@ -1,12 +1,13 @@
+import {ABSOLUTE_TOP_SPEED} from '../src/lib/race-damage.ts';
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {Scene,Mesh} from 'three';
 import {boostPadsBetween,crossesBoost,BOOST_LENGTH,BOOST_WIDTH} from '../src/lib/boost-layout.ts';
-import {createRace,stepRace,emptyControls,roadHeading,MAX_SPEED,BOOST_MULTIPLIER,BOOST_HOLD,FIXED_STEP,PLAYER_LIMIT,roadAt} from '../src/lib/race-engine.ts';
+import {createRace,stepRace,emptyControls,roadHeading,MAX_SPEED,BOOST_HOLD,FIXED_STEP,PLAYER_LIMIT,roadAt} from '../src/lib/race-engine.ts';
 import {createBoostStrips} from '../src/lib/boost-strips.ts';
 import {createCheckpointRun} from '../src/lib/checkpoint-run.ts';
 import {radarSnapshot} from '../src/lib/race-radar.ts';
-const BOOST_SPEED=MAX_SPEED*BOOST_MULTIPLIER;
+const BOOST_SPEED=ABSOLUTE_TOP_SPEED;
 
 test('boost layout is seeded, spaced apart and confined to one lane',()=>{
  const a=boostPadsBetween(123,0,45000);
@@ -33,7 +34,7 @@ function trigger(){
 function follow(race:ReturnType<typeof createRace>,input:Parameters<typeof stepRace>[1]={...emptyControls(),holdSpeed:true}){
  race.heading=roadHeading(race.distance);race.offset=0;stepRace(race,input,FIXED_STEP);
 }
-test('correct lane triggers once, reaches 130%, holds, and returns smoothly to normal cruise',()=>{
+test('correct lane triggers once, reaches the capped 130%, holds, and returns smoothly to normal cruise',()=>{
  const {race,pad}=trigger();
  assert.equal(race.boostPhase,'accelerating');assert.equal(race.boostCount,1);
  race.boostLast=1e9; // Isolate this pad's complete lifecycle from subsequent pads.
@@ -97,7 +98,7 @@ test('boost is 30 percent of entry speed, not a fixed 400 km/h target',()=>{
   const pad=boostPadsBetween(race.courseSeed,0,600)[0];
   race.distance=pad.distance-.001;race.offset=pad.offset;race.speed=kmh/3.6;race.heading=roadHeading(race.distance);
   stepRace(race,{...emptyControls(),holdSpeed:true},FIXED_STEP);
-  assert.ok(Math.abs(race.boostTarget-kmh/3.6*1.3)<1e-10);
+  assert.ok(Math.abs(race.boostTarget-Math.min(ABSOLUTE_TOP_SPEED,kmh/3.6*1.3))<1e-10);
   const target=race.boostTarget;race.boostLast=1e9;
   for(let i=0;i<100&&race.boostPhase==='accelerating';i++)follow(race);
   assert.equal(race.speed,target);

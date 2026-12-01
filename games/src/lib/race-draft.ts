@@ -1,3 +1,4 @@
+import {speedLimit} from './race-damage.ts';
 import type {Race} from './race-engine.ts';
 export const createDraft=()=>({charge:0,inCone:false,followed:null as number|null,exitWindow:0,remaining:0,base:0,target:0,count:0});
 export type Draft=ReturnType<typeof createDraft>;
@@ -17,7 +18,7 @@ export function stepDraft(race:Race,dt:number,throttle:number,braking:number){
  else{
   d.exitWindow=Math.max(0,d.exitWindow-dt);
   // A short grace window allows a gradual lane change, not a one-frame sideways jump.
-  if(sideExit&&d.exitWindow>0&&d.charge>=.99&&throttle>.25){d.remaining=2.6;d.base=Math.min(350/3.6,race.speed);d.target=Math.min(385/3.6,d.base*1.08);d.charge=0;d.exitWindow=0;d.count++;race.speed=d.target;}
+  if(sideExit&&d.exitWindow>0&&d.charge>=.99&&throttle>.25){d.remaining=2.6;d.base=Math.min(speedLimit(race),race.speed);d.target=Math.min(speedLimit(race,385/3.6),d.base*1.08);d.charge=0;d.exitWindow=0;d.count++;race.speed=d.target;}
   else if(!d.exitWindow||throttle<=.25)d.charge=Math.max(0,d.charge-dt*.65);
  }
  d.inCone=cone;
