@@ -28,7 +28,7 @@ test('sound and music default on, start on user gesture and remain independent',
  await page.locator('#race-pause').click();await music.click();await sound.click();
  await expect(sound).toHaveAttribute('aria-pressed','true');await expect(music).toHaveAttribute('aria-pressed','false');
  await page.locator('#race-start').click();await expect.poll(states).toEqual(['running']);
- await page.locator('.race-heading a').focus();await expect.poll(states).toEqual(['suspended']);expect(errors).toEqual([]);
+ await page.locator('.race-heading a[href="/en/"]').focus();await expect.poll(states).toEqual(['suspended']);expect(errors).toEqual([]);
 });
 test('unsupported audio fails gracefully without preventing driving',async({page})=>{
  await page.addInitScript(()=>Object.defineProperty(window,'AudioContext',{value:class{constructor(){throw new Error('No audio');}}}));

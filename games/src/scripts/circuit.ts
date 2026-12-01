@@ -106,7 +106,7 @@ try{
   if(running&&!failed){
    accumulator+=dt;const input=controls();while(accumulator>=FIXED_STEP&&running){stepCircuitRun(run,input,FIXED_STEP);accumulator-=FIXED_STEP;if(run.phase==='finished')finish();}
    if(running)shell.dataset.state=run.phase==='countdown'?'countdown':'running';
-   Object.assign(audioRace,{speed:run.player.speed,reversing:run.player.reversing,distance:0,heading:run.player.heading,steering:run.player.steering,elapsed:run.elapsed,impact:run.impact,rail:run.rail});audio.update(audioRace,input);
+   Object.assign(audioRace,{speed:run.player.speed,reversing:run.player.reversing,distance:0,heading:run.player.heading,steering:run.player.steering,elapsed:run.elapsed,impact:run.impact,rail:run.rail});audio.update(audioRace,input,'circuit');
   }else accumulator=0;
   hud();if(running||scene!.dirty)scene!.draw(run,lineEnabled);
  });

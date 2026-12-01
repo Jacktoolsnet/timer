@@ -136,11 +136,11 @@ export class RaceAudio{
    const gain=ctx.createGain();gain.gain.value=0;source.connect(filter);filter.connect(gain);gain.connect(this.effects);source.start();this.sources.push(source);this[kind]=gain;
   }
  }
- update(race:Race,input:Controls){
+ update(race:Race,input:Controls,musicLandscape?:string){
   // Consume the event even while muted: enabling effects later must not replay it.
   const boosted=race.boostCount>this.lastBoost;this.lastBoost=race.boostCount;
   const draft=race.draft.count>this.lastDraft;this.lastDraft=race.draft.count;
-  this.music?.setLandscape(biomeAt(race.distance,race.courseSeed));
+  this.music?.setLandscape(musicLandscape??biomeAt(race.distance,race.courseSeed));
   const ctx=this.ctx;if(!ctx||!this.enabled||!this.playing||ctx.state!=='running'){this.lastImpact=race.impact;return;}
   if(boosted)this.boostWhoosh();else if(draft)this.boostWhoosh(.45);
   const coast=biomeBlend(race.distance,race.courseSeed).reduce((sum,p)=>sum+(p.biome==='coast'?p.weight:0),0);

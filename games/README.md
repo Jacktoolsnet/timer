@@ -70,8 +70,8 @@ Games ist außerdem im gemeinsamen Build-/ZIP-Runner registriert.
   und weichem Synth-Bass, proportional zum Bremsdruck – kein Brems-Quietschen.
   Im Stand, bei Pause und bei ausgeschalteten Fahrgeräuschen bleibt er still;
   Musik ist unabhängig. Wind, Kurven- und Kontaktgeräusche bleiben erhalten.
-- Eigener prozeduraler Synthwave-/Arcade-Score: 128 BPM, 16 Takte mit Kick,
-  Snare, Hi-Hats, Synth-Bass, Akkorden, Arpeggio und Lead, mit Echo.
+- Sechs eigene prozedurale Synthwave-/Arcade-Kompositionen: 128 BPM, je 32 Takte mit Kick,
+  Snare, Hi-Hats, Synth-Bass, Akkorden, Arpeggio und Lead, mit Echo und viertaktigen Übergängen.
   Fahrgeräusche und Musik sind vollständig unabhängig schaltbar; auch Musik ohne
   Fahrgeräusche ist möglich. Beide sind standardmäßig an; AudioContext erst bei Losfahren oder bewusster Audio-Einstellung. Pause, Fokusverlust
   und Stummschaltung stoppen Audio; kein Zugriff auf Mikrofon und keine Downloads.
@@ -795,3 +795,21 @@ kleiner Helligkeitspuls ist je Grundstück versetzt; kein Stroboskop. Die Phase 
 beim Recycling ortsfest. Animation folgt der Simulationszeit (Pause friert ein),
 bei reduzierter Bewegung wird Zeit null übergeben und der Farbverlauf bleibt statisch.
 Keine zusätzlichen PointLights oder Schattenkarten.
+
+### Sechs nahtlos verbundene Arcade-Kompositionen
+
+Starting Grid, Neon Skyline, Midnight Current, High Voltage, Coastal Lights und
+Final Circuit sind eigene synthetische Kompositionen mit unterschiedlichen
+Melodien, Bassrhythmen, Arpeggios, Akkordfolgen und Klangfarben. Alle teilen
+128 BPM und die A-Moll/C-Dur-Palette. Ein Stück dauert 32 Takte (60 Sekunden).
+Vier Takte (7,5 Sekunden) verbinden zwei Stücke: gemeinsamer Am-Übergang,
+durchgehender einzelner Drum-Groove und allmähliche Übergabe der Tonspuren.
+Die ausgehende Melodie klingt früh aus; der gemeinsame Delay hält die Verbindung.
+
+Ein Zufallsbeutel spielt alle sechs Stücke einmal, ohne direkte Wiederholung auch
+an Beutelgrenzen. Die Landschaft gewichtet nur die nächste noch ungespielte
+Auswahl, nie einen sofortigen Wechsel. Rundkurse verwenden dieselbe Sammlung
+mit sportlicher Gewichtung, unabhängig von Rundenwechseln. Musik und Effekte
+bleiben getrennt schaltbar. Pause/Mute stoppen auch vorausgeplante Stimmen;
+verspätete Browser-Timer spielen keine Notenwarteschlange nach. Keine Downloads,
+keine externen Musikdienste und kein AudioContext vor einer Nutzeraktion.
