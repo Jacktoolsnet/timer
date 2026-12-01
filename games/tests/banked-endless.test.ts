@@ -76,3 +76,18 @@ test('blind-spot warning follows the bank when adjacent cars differ by more than
  const player={distance:s,offset:-5,heading:roadHeading(s)};
  const result=blindSpots(player,[{distance:s-1,offset:2}],point,undefined,-roadBank(s));assert.equal(result.right,true);
 });
+
+test('energy light columns animate by uniform only and keep world-anchored phases through recycling',()=>{
+ const scenery=createBankedScenery(new THREE.Scene()),s=steep(starts[1]);scenery.update(s,8417,0);
+ const columns=scenery.group.getObjectByName('energy-light-columns') as THREE.InstancedMesh;
+ const material=columns.material as THREE.ShaderMaterial,version=columns.instanceMatrix.version;
+ assert.ok(columns.count>10);assert.ok(material.fragmentShader.includes('elapsed*.85'));
+ assert.equal(material.uniforms.elapsed.value,0);
+ const before=new Map<string,number>();
+ for(let i=0;i<columns.count;i++){const m=new THREE.Matrix4();columns.getMatrixAt(i,m);before.set(m.elements[12]+':'+Math.round(m.elements[14]+s+scenery.group.position.z),columns.geometry.attributes.energyPhase.getX(i));}
+ scenery.update(s,8417,6);assert.equal(material.uniforms.elapsed.value,6);assert.equal(columns.instanceMatrix.version,version,'animation must not rebuild geometry');
+ scenery.update(s+20,8417,6);let shared=0;
+ for(let i=0;i<columns.count;i++){const m=new THREE.Matrix4();columns.getMatrixAt(i,m);const phase=before.get(m.elements[12]+':'+Math.round(m.elements[14]+s+20+scenery.group.position.z));if(phase!==undefined){assert.equal(columns.geometry.attributes.energyPhase.getX(i),phase);shared++;}}
+ assert.ok(shared>10);scenery.update(s+20,8417,0);assert.equal(material.uniforms.elapsed.value,0,'reduced motion is static');
+ scenery.update(s+20,8417,NaN);assert.equal(material.uniforms.elapsed.value,0);
+});

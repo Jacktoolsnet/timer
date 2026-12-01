@@ -49,7 +49,7 @@ export function createEnvironment(scene:THREE.Scene){
  const banked=createBankedScenery(scene);
  const horizon=new THREE.Color(),zenith=new THREE.Color(),sunColor=new THREE.Color(),fog=new THREE.Color();
  function update(distance:number,seed=8417,elapsed=0){
-  landscape.update(distance,seed);scenery.update(distance,seed,elapsed);banked.update(distance,seed);
+  landscape.update(distance,seed);scenery.update(distance,seed,elapsed);banked.update(distance,seed,elapsed);
   for(const c of [horizon,zenith,sunColor,fog])c.setRGB(0,0,0);
   for(const part of biomeBlend(distance,seed)){
    const style=BIOME_STYLE[part.biome];

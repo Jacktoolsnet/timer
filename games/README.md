@@ -775,8 +775,8 @@ ab. Die vertraute Neon-Ebene bleibt der Einstieg.
 
 - **Neon-Schlucht:** dichte, leuchtende Glasfassaden, offene kleine Plätze und hohe
   Verbindungsbrücken; fließende Kurven mit bis zu 24° Überhöhung.
-- **Energiehain:** verzweigte Metallsäulen, türkis-violette Lichtadern, schwebende
-  Kronenringe und hohe Kabelbögen; wechselnde Kurven mit bis zu 21° Überhöhung.
+- **Energiehain:** schlanke Lichtsäulen mit langsam wandernden Farbverläufen und
+  sanft versetztem Pulsieren, dazu schwebende Kronenringe und hohe Kabelbögen; wechselnde Kurven mit bis zu 21° Überhöhung.
 
 Die Überhöhung läuft an den Regionsgrenzen weich auf null aus. Asphalt,
 Randstreifen, Banden, Lampen, Boosts und Ideallinie teilen dieselbe Straßenfläche.
@@ -788,3 +788,10 @@ ganze Grundstückstiefe. Alle neuen Kulissen verwenden begrenzte, recycelte
 Instanzpools, ohne zusätzliche dynamische Lichtquellen oder Schattenkarten.
 Namen, Beschreibungen, Landschaftsaufgaben und Besuchsstatistik sind in DE/EN/ES/FR
 aktualisiert. Kein Backend- oder Umgebungsvariablen-Update erforderlich.
+
+Die Lichtsäulen im Energiehain verwenden einen gemeinsamen instanzierten Shader:
+Farben laufen weich von Türkis über Violett und Pink zu warmem Gold. Ein langsamer,
+kleiner Helligkeitspuls ist je Grundstück versetzt; kein Stroboskop. Die Phase bleibt
+beim Recycling ortsfest. Animation folgt der Simulationszeit (Pause friert ein),
+bei reduzierter Bewegung wird Zeit null übergeben und der Farbverlauf bleibt statisch.
+Keine zusätzlichen PointLights oder Schattenkarten.

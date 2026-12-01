@@ -1,3 +1,4 @@
+import {createEnergyColumnMaterial} from './energy-columns.ts';
 import * as THREE from 'three';
 import {biomeAt,endlessSurface,roadAt,REGION_LENGTH} from './race-course.ts';
 import {createSkylineMaterial} from './race-landscape.ts';
@@ -8,7 +9,7 @@ export function roadsideLot(s:number,side:number,halfDepth:number,seed=8417){
  const points=[-halfDepth,0,halfDepth].map(d=>endlessSurface(s+d,side*14,0,seed));
  return {x:side<0?Math.min(...points.map(p=>p.x)):Math.max(...points.map(p=>p.x)),y:Math.max(...points.map(p=>p.y))};
 }
-/** Fixed instance budgets: close architecture, branches and light veins have no
+/** Fixed instance budgets: close architecture, light columns and light veins have no
  * per-frame allocations and no additional shadow maps or point lights. */
 export function createBankedScenery(scene:THREE.Scene){
  const group=new THREE.Group();group.name='banked-habitats';scene.add(group);
@@ -22,7 +23,10 @@ export function createBankedScenery(scene:THREE.Scene){
  const structure=pool('habitat-architecture',cube,new THREE.MeshStandardMaterial({color:'#ffffff',metalness:.65,roughness:.36}),600);
  const veins=pool('habitat-light-veins',cube,new THREE.MeshBasicMaterial({color:'#ffffff'}),1600);
  const rings=pool('energy-crowns',new THREE.TorusGeometry(3,.09,4,20),new THREE.MeshBasicMaterial({color:'#ffffff'}),100);
- const pools=[towers,structure,veins,rings];type Pool=typeof structure;
+ const columnGeometry=new THREE.CylinderGeometry(1,1,1,12),phases=new Float32Array(100),columnMaterial=createEnergyColumnMaterial();
+ columnGeometry.setAttribute('energyPhase',new THREE.InstancedBufferAttribute(phases,1));
+ const columns=pool('energy-light-columns',columnGeometry,columnMaterial,100);
+ const pools=[towers,structure,veins,rings,columns];type Pool=typeof structure;
  function box(pool:Pool,x:number,y:number,z:number,w:number,h:number,d:number,tint:string,rotation=0){
   if(pool.used>=pool.capacity)throw new Error('Banked scenery instance budget exceeded');
   dummy.position.set(x,y,z);dummy.scale.set(w,h,d);dummy.rotation.set(0,0,rotation);dummy.updateMatrix();pool.mesh.setMatrixAt(pool.used,dummy.matrix);
@@ -34,7 +38,8 @@ export function createBankedScenery(scene:THREE.Scene){
   pool.mesh.setMatrixAt(pool.used,dummy.matrix);color.set(tint);pool.mesh.setColorAt(pool.used,color);pool.used++;
  }
  let lastBase=NaN,lastSeed=NaN;
- function update(distance:number,seed=8417){
+ function update(distance:number,seed=8417,elapsed=0){
+  columnMaterial.uniforms.elapsed.value=Number.isFinite(elapsed)?Math.max(0,elapsed):0;
   const base=Math.floor(distance/20)*20;group.position.z=base-distance;if(base===lastBase&&seed===lastSeed)return;
   lastBase=base;lastSeed=seed;pools.forEach(pool=>pool.used=0);
   const start=Math.floor((base-240)/32)*32;
@@ -56,15 +61,12 @@ export function createBankedScenery(scene:THREE.Scene){
      // Luminous façade on the road-facing side, visible when passing beside it.
      for(const level of [5,14,25])box(veins,x-side*w*.51,near.y+level,z,.12,.12,24,accent);
     }else{
-     const x=near.x+side*(3+hash(lot+side*17)*3),ground=road.y-9,h=24+hash(lot+side*73)*17;
-     box(structure,x,ground+h/2,z,1.3,h,1.5,'#183b48');
-     box(veins,x-side*.69,ground+h/2,z,.13,h,.15,'#47ffce');
-     for(const direction of [-1,1]){
-      const a=new THREE.Vector3(x,ground+h*.57,z),b=new THREE.Vector3(x+direction*4,ground+h*.83,z+direction*3);
-      beam(structure,a,b,.65,'#30445f');beam(veins,a.clone().add(new THREE.Vector3(0,0,-.4)),b.clone().add(new THREE.Vector3(0,0,-.4)),.1,'#b67dff');
-      box(veins,b.x,b.y+1.5,b.z,.12,3,.12,'#72ffde');
-     }
-     box(rings,x,ground+h,z,1,1,1,lot%2?'#8f79ff':'#56ffcf');
+     const x=near.x+side*(3+hash(lot+side*17)*3),ground=near.y+.2,h=24+hash(lot+side*73)*17;
+     phases[columns.used]=lot*.37+side*.8+hash(seed)*6;
+     box(columns,x,ground+h/2,z,.85,h,.85,'#ffffff');
+     // Dark collars frame a continuous light shaft, with no branches or canopy.
+     for(const y of [ground+.35,ground+h-.35])box(structure,x,y,z,2.1,.55,2.1,'#21364e');
+     box(rings,x,ground+h+1,z,.65,.65,.65,lot%2?'#8f79ff':'#56ffcf');
      // Low illuminated foundation gives the pillars physical weight.
      box(structure,x,near.y-1,z,4,2,4,'#1b3148');box(veins,x,near.y+.05,z,4,.1,4,'#38d9bc');
     }
@@ -82,6 +84,7 @@ export function createBankedScenery(scene:THREE.Scene){
    }
   }
   for(const pool of pools){pool.mesh.count=pool.used;pool.mesh.instanceMatrix.needsUpdate=true;if(pool.mesh.instanceColor)pool.mesh.instanceColor.needsUpdate=true;}
+  columnGeometry.attributes.energyPhase.needsUpdate=true;
   for(const name of ['facadeSize','facadeTint','facadeSeed'])facades.attributes[name].needsUpdate=true;
  }
  return {group,update};

@@ -20,11 +20,11 @@ test('both production endless habitats render with a banked cockpit, opponents, 
  const road=createRaceRoad(scene,new THREE.MeshStandardMaterial({color:'#9ba7c7',map:asphaltTexture(),roughness:.55,metalness:.3,side:THREE.DoubleSide})),env=createEnvironment(scene),line=createRacingLine(scene),boosts=createBoostStrips(scene),race=createRace();
  const traffic=Array.from({length:5},(_,i)=>{const m=workshop.traffic(i);scene.add(m);return m;});
  const target=new THREE.WebGLRenderTarget(innerWidth,innerHeight,{type:THREE.HalfFloatType,samples:4}),composer=new EffectComposer(renderer,target);composer.addPass(new RenderPass(scene,camera));const cockpitPass=new RenderPass(cockpitScene,camera);cockpitPass.clear=false;cockpitPass.clearDepth=true;composer.addPass(cockpitPass);composer.addPass(new UnrealBloomPass(new THREE.Vector2(innerWidth,innerHeight),.35,.25,.85));composer.addPass(new OutputPass());
- window.drawHabitat=biome=>{
+ window.drawHabitat=(biome,elapsed=0)=>{
   const start=Array.from({length:11},(_,i)=>i*1200).find(s=>biomeAt(s)===biome);let s=start+300;
   for(let d=start+260;d<start+900;d+=8)if(Math.abs(roadBank(d))>Math.abs(roadBank(s)))s=d;
   race.distance=s;race.heading=roadHeading(s);race.speed=80;
-  road.update(s);env.update(s);line.update(race,true);boosts.update(race);
+  road.update(s);env.update(s,8417,elapsed);line.update(race,true);boosts.update(race);
   const pose=endlessPose(s,0,race.heading);camera.position.copy(pose.position).addScaledVector(pose.up,1.45);camera.up.copy(pose.up);camera.lookAt(camera.position.clone().addScaledVector(pose.forward,45).addScaledVector(pose.up,-14));driver.update(80,s,0,false);
   traffic.forEach((m,i)=>{const d=s+30+i*32,p=endlessPose(d,[-5,0,5][i%3],roadHeading(d));m.position.copy(p.position);m.position.z=d-s;m.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(p.right,p.up,p.forward));});
   composer.render();document.body.dataset.biome=biome;document.body.dataset.bank=String(roadBank(s));document.body.dataset.ready='true';
@@ -36,5 +36,10 @@ test('both production endless habitats render with a banked cockpit, opponents, 
   expect(Math.abs(Number(await page.locator('body').getAttribute('data-bank')))).toBeGreaterThan(.13);
   await page.screenshot({path:info.outputPath(biome+'-banked-endless.png')});
  }
+ const still=await page.screenshot();
+ await page.evaluate(()=>((window as any).drawHabitat)('energy',6));
+ const animated=await page.screenshot();expect(animated.equals(still)).toBe(false);
+ await page.evaluate(()=>((window as any).drawHabitat)('energy',0));
+ const frozen=await page.screenshot();await page.waitForTimeout(150);expect((await page.screenshot()).equals(frozen)).toBe(true);
  expect(errors).toEqual([]);
 });
