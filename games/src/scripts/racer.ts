@@ -1,3 +1,4 @@
+import {updateDraftIndicator} from '../lib/draft-indicator';
 import {damageFraction,speedLimit} from '../lib/race-damage';
 import {blindSpots} from '../lib/blind-spot';
 import {speedLabel} from '../lib/player-drive';
@@ -289,7 +290,7 @@ function init(){
   driver.updateBlindSpots(blindSpots(race,race.traffic,(distance,offset)=>{const p=roadAt(distance,race.courseSeed);return {x:p.x+offset,y:p.y,z:distance};}),race.elapsed,reducedMotion);
   camera.updateMatrixWorld(true);mirrors.update(race,forceMirrors);composer.render();
   region.textContent=t.regionNames[biomeAt(race.distance,race.courseSeed)];
-  document.querySelector('#race-damage')!.textContent=(damageFraction(race)*100).toFixed(1)+' %';document.querySelector('#race-speed-limit')!.textContent=Math.round(speedLimit(race)*3.6)+' km/h';document.querySelector<HTMLElement>('#race-condition')!.dataset.damaged=String(damageFraction(race)>0);shell.dataset.damage=String(damageFraction(race));const drafting=race.draft;const draftStatus=document.querySelector<HTMLElement>('#race-draft-status')!;draftStatus.hidden=!drafting||drafting.charge<.05&&drafting.remaining<=0;document.querySelector('#race-draft-value')!.textContent=drafting&&drafting.remaining>0?'+8 %':'+'+((drafting?.charge??0)*4).toFixed(1)+' %';shell.dataset.draft=String(drafting?.charge??0);shell.dataset.draftActive=String((drafting?.remaining??0)>0);
+  document.querySelector('#race-damage')!.textContent=(damageFraction(race)*100).toFixed(1)+' %';document.querySelector('#race-speed-limit')!.textContent=Math.round(speedLimit(race)*3.6)+' km/h';document.querySelector<HTMLElement>('#race-condition')!.dataset.damaged=String(damageFraction(race)>0);shell.dataset.damage=String(damageFraction(race));updateDraftIndicator(shell,'race',race.draft);
   speed.textContent=speedLabel(race.speed,race.reversing);distance.textContent=(race.distance/1000).toFixed(2)+' km';overtakes.textContent=String(race.overtakes);
   gForce.textContent=gMeterReading(race.gForces.total).value.toFixed(1);
  document.querySelector('#race-g-lateral')!.textContent=signedGReading(race.gForces.lateral).toFixed(1);

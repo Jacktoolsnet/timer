@@ -19,7 +19,7 @@ test('leader switches cannot carry a charge, nearest obstructions block more dis
  for(let i=0;i<150;i++)prepareDraft(car,d,[leader],1/60,1,0);
  prepareDraft(car,d,[{...leader,id:2}],1/60,1,0);assert.ok(d.charge<.01);
  prepareDraft(car,d,[leader,{...leader,id:3,distance:8}],1/60,1,0);assert.equal(d.inCone,false);
- for(const stopped of [{...leader,speed:0},{...leader,reversing:true}]){cancelDraft(d);prepareDraft(car,d,[stopped],1,1,0);assert.equal(d.charge,0);}
+ for(const stopped of [{...leader,speed:0},{...leader,reversing:true}]){cancelDraft(d);prepareDraft(car,d,[stopped],1,1,0);assert.equal(d.charge,0);prepareDraft(car,d,[{...stopped,distance:8},leader],1,1,0);assert.equal(d.inCone,false);}
 });
 test('lap wrapping charges only a nearby car ahead; rear traffic and another circuit leg never qualify',()=>{
  const car={id:0,distance:SPEEDWAY_COURSE.length-20,offset:0,speed:90},leader={id:1,distance:20,offset:0,speed:90},d=createDraft();
@@ -53,4 +53,30 @@ test('endless movement gains real wake speed without teleportation or stacking w
  for(let i=0;i<170;i++){lead.distance=r.distance+40;lead.offset=lead.target=r.offset;r.heading=roadHeading(r.distance,r.courseSeed);const before=r.speed;stepRace(r,gas,FIXED_STEP);assert.ok(r.speed-before<.4);}
  assert.ok(r.speed>MAX_SPEED+1);assert.ok(r.draft.charge>.99);
  r.boostPhase='holding';r.boostTime=1;r.boostTarget=400/3.6;r.boostBase=MAX_SPEED;stepRace(r,gas,FIXED_STEP);assert.equal(r.draft.charge,0);assert.equal(r.draft.remaining,0);assert.ok(r.speed<=400/3.6);
+});
+for(const course of [NEON_CIRCUIT,SPEEDWAY_COURSE])test(course.id+': AI receives the same wake advantage, while ordinary curve and following limits remain active',()=>{
+ const run=createCircuitRun(course);run.phase='racing';run.elapsed=20;
+ const follower=run.cars.find(c=>c.id===1)!;run.cars=[run.player,follower];run.player.speed=follower.speed=MAX_SPEED;run.player.offset=follower.offset=0;
+ let maximum=0,charge=0;
+ for(let i=0;i<200;i++){
+  follower.distance=0;follower.offset=0;follower.heading=course.sample(0).heading;
+  run.player.distance=65;run.player.offset=0;run.player.heading=course.sample(65).heading;run.player.speed=MAX_SPEED;
+  stepCircuitRun(run,gas,FIXED_STEP);maximum=Math.max(maximum,follower.speed);charge=Math.max(charge,follower.draft!.charge);
+ }
+ assert.ok(charge>.1);assert.ok(maximum>MAX_SPEED+.5);assert.ok(maximum<=DRAFT_TOP_SPEED);assert.equal(run.collisions,0);
+});
+test('endless traffic also gains speed from a moving leader, without changing its seeded cruise profile',()=>{
+ const r=createRace();r.distance=200;r.offset=-8;r.traffic=r.traffic.slice(0,2);const [rear,front]=r.traffic;
+ for(const c of r.traffic){c.driver=undefined;c.speed=MAX_SPEED;c.offset=c.target=0;}
+ rear.speed=300/3.6;let max=0;
+ for(let i=0;i<180;i++){
+  rear.distance=0;rear.offset=rear.target=0;front.distance=65;front.offset=front.target=0;
+  stepRace(r,emptyControls(),FIXED_STEP);max=Math.max(max,rear.motionSpeed??0);
+ }
+ assert.ok(rear.draft!.charge>.99);assert.ok(max>300/3.6+1);assert.equal(rear.speed,300/3.6);
+});
+test('real damaged circuit motors retain their lowered ceiling even during a fully charged wake',()=>{
+ const r=createCircuitRun(SPEEDWAY_COURSE);r.phase='racing';r.elapsed=20;const c=r.player,lead=r.cars.find(c=>c.id!==0)!;r.cars=[c,lead];c.damage=.25;c.speed=speedLimit(c);
+ for(let i=0;i<180;i++){c.distance=0;c.offset=0;c.heading=0;lead.distance=65;lead.offset=0;lead.speed=MAX_SPEED;lead.heading=0;stepCircuitRun(r,gas,FIXED_STEP);}
+ assert.ok(c.draft!.charge>.99);assert.ok(c.speed>speedLimit(c));assert.ok(c.speed<=speedLimit(c)*1.04+1e-8);assert.ok(c.speed<MAX_SPEED);
 });

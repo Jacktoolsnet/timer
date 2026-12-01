@@ -744,3 +744,25 @@ aktualisieren; keine neue Umgebungsvariable oder Datenbankmigration nötig.
 Prüfungen: `npm test`, `npm run build`,
 `npm run test:e2e -- speedway.spec.ts`. Die Browser-Renderansichten nutzen dieselbe
 Produktionsszene wie das Spiel, ohne Testschalter im produktiven Rennzustand.
+
+
+### Gemeinsamer Windschatten in beiden Modi
+
+`race-draft.ts` berechnet die Aerodynamik für Spieler und KI in der Endlosfahrt,
+auf dem Neon-Ring und auf dem Speedway. Über 100 km/h und mit Gas baut sich bei
+12–65 m Abstand auf derselben Spur in 2,5 s eine Ladung auf: bis zu +4 % auf das
+beschädigungsabhängige Motorlimit. Seitliches Ausscheren mit voller Ladung gibt
+kurzzeitig bis zu +8 %; der Vorteil klingt über die letzten 1,2 s aus. Zusätzliche
+Beschleunigung ist begrenzt, es gibt keine unmittelbare Geschwindigkeitszuweisung.
+
+Bremsen, Rückwärtsfahrt, Kontakte und Booststreifen beenden den Effekt. Es gibt
+kein Stapeln mit Streifenboosts; deren absolutes 400-km/h-Limit bleibt bestehen.
+Rundkurse wickeln die Abstandsprüfung korrekt über die Ziellinie. Nachbarstrecken,
+rückwärtsfahrende und stehende Fahrzeuge erzeugen keinen Windschatten. Der Wechsel
+zu einem anderen vorausfahrenden Fahrzeug beginnt den Aufbau neu. Kurvenhaftung,
+KI-Folgeabstand und Kollisionsvermeidung werden nicht aufgehoben.
+
+Die Fahrtafel zeigt den aktuellen aerodynamischen Vorteil. Pause/Countdown frieren
+Aufbau und Abklingzeit ein; ein neues Rennen setzt den Zustand zurück. Die
+Rundkurs-API akzeptiert für legitime Windschattenläufe bis 385 km/h, statt bei
+350 km/h abzulehnen. Deshalb Games **und** Backend gemeinsam aktualisieren.

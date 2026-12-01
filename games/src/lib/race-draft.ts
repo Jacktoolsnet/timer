@@ -12,11 +12,11 @@ const gapTo=(a:DraftCar,b:DraftCar,length?:number)=>{const s=b.distance-a.distan
 export function prepareDraft(car:DraftCar,d:Draft,others:readonly DraftCar[],dt:number,throttle:number,braking:number,blocked=false,length?:number){
  if(blocked||car.reversing||braking>0||throttle<=.25||car.speed<=100/3.6){cancelDraft(d);return;}
  if(d.remaining>0){d.remaining=Math.max(0,d.remaining-dt);d.inCone=false;return;}
- const eligible=others.filter(other=>other!==car&&other.id!==car.id&&!other.reversing&&!other.contact&&other.speed>100/3.6)
+ const eligible=others.filter(other=>other!==car&&other.id!==car.id)
   .map(other=>({other,gap:gapTo(car,other,length)}));
  const nearest=eligible.filter(n=>n.gap>0&&Math.abs(n.other.offset-car.offset)<1.6).sort((a,b)=>a.gap-b.gap||a.other.id!-b.other.id!)[0];
- const leader=nearest&&nearest.gap>=12&&nearest.gap<=65?nearest:undefined;
- const previous=eligible.find(n=>n.other.id===d.followed);
+ const leader=nearest&&nearest.gap>=12&&nearest.gap<=65&&!nearest.other.reversing&&!nearest.other.contact&&nearest.other.speed>100/3.6?nearest:undefined;
+ const previous=eligible.find(n=>n.other.id===d.followed&&!n.other.reversing&&!n.other.contact&&n.other.speed>100/3.6);
  const sideExit=previous&&Math.abs(previous.other.offset-car.offset)>=2.6&&previous.gap>8&&previous.gap<90;
  if(leader){
   if(d.followed!==null&&d.followed!==leader.other.id)d.charge=0;
@@ -29,10 +29,11 @@ export function prepareDraft(car:DraftCar,d:Draft,others:readonly DraftCar[],dt:
  }
  d.inCone=!!leader;
 }
-export function draftLimit(car:DamageState,d?:Draft){
+export const draftGain=(d?:Draft)=>!d?0:d.remaining>0?DRAFT_PASS_GAIN*Math.min(1,d.remaining/1.2):d.inCone?DRAFT_WAKE_GAIN*d.charge:0;
+export function draftLimit(car:DamageState&{speed?:number},d?:Draft){
  const normal=speedLimit(car);
  if(!d)return normal;
- const extra=d.remaining>0?DRAFT_PASS_GAIN*Math.min(1,d.remaining/1.2):d.inCone?DRAFT_WAKE_GAIN*d.charge:0;
+ const extra=draftGain(d);
  return Math.min(speedLimit(car,DRAFT_TOP_SPEED),normal*(1+extra));
 }
 export const draftAcceleration=(d?:Draft)=>!d?0:d.remaining>0?6*Math.min(1,d.remaining/1.2):d.inCone?6*d.charge:0;

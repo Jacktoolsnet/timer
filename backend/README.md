@@ -726,3 +726,13 @@ Gesamtdistanz `21079645 mm`. Die geometrische Länge einer Runde ist
 hat keine Booststreifen. Die Tickets und alle Zeiträume sind vollständig vom
 Neon-Ring und der Endlosfahrt getrennt. Keine neue Migration oder `.env`-Variable:
 Backend aktualisieren/neustarten, damit die neue Board-Freigabe aktiv wird.
+
+
+### Windschatten in allen Rundkursen
+
+Neon-Ring und Speedway verwenden weiterhin ihre getrennten Boards und festen
+Rundendistanzen. Die Plausibilitätsprüfung erlaubt nun bis 385 km/h für reguläre
+Windschattenläufe; auch die theoretische Mindestdauer berücksichtigt diese Grenze.
+Das normale Motorlimit bleibt 350 km/h, Beschädigungen reduzieren das erreichbare
+Tempo. Keine Datenmigration oder neue Umgebungsvariable nötig. Games und Backend
+zusammen aktualisieren, sonst können valide Windschatten-Ergebnisse abgelehnt werden.
