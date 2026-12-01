@@ -78,10 +78,16 @@ test('racing-path and pace caches are isolated between the flat ring and banked 
 test('arena includes instanced spectators, garages, solar canopies, floodlights and safety fences',()=>{
  const scene=new THREE.Scene(),arena=createSpeedwayArena(scene,course);
  for(const name of ['grandstand-terraces','spectator-colour-fields','team-garages','solar-canopies','floodlight-panels','race-tower','catch-fence-wires'])assert.ok(arena.group.getObjectByName(name),name);
- const crowd=arena.group.getObjectByName('spectator-colour-fields') as THREE.InstancedMesh;assert.ok(crowd.count>5000);assert.ok(arena.group.children.length<25);
+ const crowd=arena.group.getObjectByName('spectator-colour-fields') as THREE.InstancedMesh;assert.ok(crowd.count>5000);assert.ok(arena.group.children.length<30);
 });
 test('blind-spot detection follows the bank plane rather than rejecting adjacent cars for their height difference',()=>{
  const p=course.sample(banked),player={distance:banked,offset:0,heading:p.heading};
  assert.ok(coursePoint(course,banked,7).y-coursePoint(course,banked,0).y>3);
  assert.equal(blindSpots(player,[{distance:banked-3,offset:7}],(s,o)=>coursePoint(course,s,o),course.length,p.bank).right,true);
+});
+
+test('outer racing lanes carry more corner speed while inner lanes travel a shorter path',()=>{
+ const s=course.length/4;
+ assert.ok(circuitRacePace(s,1,false,course,3.4)>circuitRacePace(s,1,false,course,-3.4));
+ assert.ok(bankedCornerSpeed(.05,.4)<10,'banking cannot override steering lock');
 });

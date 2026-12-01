@@ -73,6 +73,19 @@ export function createSpeedwayArena(scene:THREE.Scene,course:RoadCourse){
   text.split('\n').forEach((line,i,lines)=>ctx.fillText(line,512,256+(i-(lines.length-1)/2)*110));
   const texture=new THREE.CanvasTexture(canvas),mesh=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({map:texture,toneMapped:false,side:THREE.DoubleSide}));mesh.name=name;mesh.position.set(x,y,z);mesh.rotation.y=rotation;group.add(mesh);return {mesh,canvas,ctx,texture};
  }
+ // Infield activity continues around the turns, not only along pit straight.
+ const service:Box[]=[],pads:Box[]=[],panelSupports:Box[]=[];
+ for(const [index,s] of [650,1250,2200,2850].entries()){
+  const frame=course.sample(s),p=coursePoint(course,s,-110),yaw=-frame.heading;
+  pads.push({x:-p.x,y:.08,z:p.z,w:55,h:.16,d:75,heading:yaw});
+  for(let i=0;i<4;i++)service.push({x:-p.x-Math.sin(frame.heading)*(i-1.5)*15,y:3,z:p.z+Math.cos(frame.heading)*(i-1.5)*15,w:8,h:6,d:12,heading:yaw,color:new THREE.Color(colors[(i+index)%4]).multiplyScalar(.45)});
+  const q=coursePoint(course,s,-65);
+  sign('infield-led-board-'+index,index%2?'JACKTOOLS\nSPEEDWAY':'RACE THE LINE\nJACKTOOLS',-q.x,16,q.z,54,18,yaw-Math.PI/2);
+  panelSupports.push({x:-q.x,y:5,z:q.z,w:2,h:10,d:2});
+ }
+ batch('infield-service-aprons',new THREE.MeshStandardMaterial({color:'#152b38',roughness:.9}),pads);
+ batch('infield-service-units',new THREE.MeshStandardMaterial({color:'#ffffff',roughness:.7}),service);
+ batch('infield-board-supports',metal,panelSupports);
  const board=sign('live-position-tower','JACKTOOLS\nSPEEDWAY',cx,34,cz+12.2,20,12);
  sign('tower-rear-sign','JACKTOOLS\nSPEEDWAY',cx,34,cz-12.2,20,12,Math.PI);
  sign('infield-brand','JACKTOOLS\nSPEEDWAY',cx,9,cz+150,110,35);

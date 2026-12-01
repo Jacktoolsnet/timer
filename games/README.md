@@ -715,3 +715,32 @@ Keine Kegelberge und keine vereinfachten Neon-Quader mehr. Ein panoramisches
 Sternenfeld deckt alle Fahrtrichtungen ab. Der bisherige Endlos-Himmel, seine
 acht Landschaften und Biome-Übergänge bleiben erhalten. Kurslänge, Physik,
 Rundenzählung, KI und Bestenlisten-Regelwerk bleiben unverändert.
+
+
+### JackTools Speedway – zweiter Rundkurs
+
+Die Streckenauswahl `/{lang}/jacktools-racer-circuits/` bietet Neon-Ring und
+JackTools Speedway. Der neue Kurs unter `/{lang}/jacktools-racer-speedway/` hat
+sechs Runden, acht Fahrzeuge, Startplatz 6, zwei lange Geraden und zwei nach links
+führende Kurven mit sanften Übergängen zu 27° Überhöhung. Keine Booststreifen.
+
+- `speedway-course.ts`: geschlossene, nach Bogenlänge abgetastete Geometrie;
+  Bank und Krümmung sind auch am Rundenübergang glatt.
+- `circuit-pose.ts`: gemeinsame Fahrbahn-Normale und Orientierung für Fahrzeuge,
+  Cockpit/Kamera und Spiegel; die Überhöhung beeinflusst die echte Haftungsgrenze.
+- `circuit-car-course.ts`: unveränderliche Kursfunktionen außerhalb der klonbaren
+  Fahrzeugzustände. KI, Kollisionen, Befreiungsmanöver und Rundentore verwenden
+  die gewählte Kurslänge. Pfad- und Tempo-Caches sind pro Kurs getrennt.
+- `speedway-arena.ts`: instanzierte Tribünen und Zuschauer, Fangzäune, Flutlicht,
+  Boxenanlage, Serviceflächen, Transporter, Solardächer und ein Positions-/Rundenturm.
+  Die Boxengasse ist Kulisse, noch kein Boxenstopp-Spielmechanismus.
+- Unterschiedliche KI-Spuren: innen kürzer, außen etwas höheres Kurventempo;
+  keine Spielerpositions-basierten Aufholboni. Der vorhandene Temposchaden gilt weiter.
+
+Vier Sprachen, gemeinsame Rennmenüs und getrennte Bestenliste
+`circuit / jacktools-speedway / speedway-v1`. Nach dem Deployment auch das Backend
+aktualisieren; keine neue Umgebungsvariable oder Datenbankmigration nötig.
+
+Prüfungen: `npm test`, `npm run build`,
+`npm run test:e2e -- speedway.spec.ts`. Die Browser-Renderansichten nutzen dieselbe
+Produktionsszene wie das Spiel, ohne Testschalter im produktiven Rennzustand.

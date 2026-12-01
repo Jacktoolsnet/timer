@@ -71,7 +71,8 @@ export function bankedCornerSpeed(curvature:number,bank=0){
  const ordinary=corneringSpeed(curvature,CIRCUIT_STEERING_CURVATURE);
  if(Math.abs(bank)<1e-8)return ordinary;
  const grip=(18-Math.sign(curvature)*9.81*Math.sin(bank))/Math.cos(bank);
- const steering=corneringSpeed(0,CIRCUIT_STEERING_CURVATURE);
+ const gain=Math.abs(curvature)/(CIRCUIT_STEERING_CURVATURE*.9);
+ const steering=gain<=1?Infinity:180/3.6*Math.max(0,1-Math.sqrt((gain-1)/4));
  return Math.min(steering,Math.sqrt(Math.max(0,grip)*.9/Math.max(1e-10,Math.abs(curvature))));
 }
 export function courseTargetSpeed(distance:number,course:RoadCourse=NEON_CIRCUIT){

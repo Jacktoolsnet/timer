@@ -701,7 +701,7 @@ neuer zwischenzeitlicher Einträge abweichen. Kein neues Datenbankschema nötig.
 
 ### Rundstreckenwertung Neon-Ring v1
 
-Die vorhandenen Racer-Endpunkte erlauben zusätzlich ausschließlich das Board
+Die vorhandenen Racer-Endpunkte erlauben zusätzlich das Board
 `{game:"jacktools-racer",mode:"circuit",track:"neon-ring",ruleset:"neon-ring-v1"}`.
 Tickets binden das Ergebnis an genau dieses Board; die Ergebnisprüfung erfolgt nach
 Auflösen des Tickets. Nur drei vollständig beendete Runden (`10518694 mm`) werden
@@ -713,3 +713,16 @@ Zeitraumfilter und freiwillige Veröffentlichung funktionieren wie bisher,
 Endloslisten bleiben unverändert getrennt. Keine zusätzliche Migration oder neue
 Umgebungsvariable; Backend aktualisieren/neustarten. Neue Kursgeometrie braucht
 eine neue explizit freigegebene Version, nicht eine Änderung der v1-Distanz.
+
+
+### Rundstreckenwertung JackTools Speedway v1
+
+Zusätzlich freigegeben ist
+`{game:"jacktools-racer",mode:"circuit",track:"jacktools-speedway",ruleset:"speedway-v1"}`.
+Es gelten dieselbe freiwillige Veröffentlichung und Zeitwertung wie beim Neon-Ring,
+aber ausschließlich **sechs abgeschlossene Runden**, `checkpoints:6` und die feste
+Gesamtdistanz `21079645 mm`. Die geometrische Länge einer Runde ist
+`2 × (500 + π × 400) m`. Das normale Höchsttempo bleibt 350 km/h; dieser Rundkurs
+hat keine Booststreifen. Die Tickets und alle Zeiträume sind vollständig vom
+Neon-Ring und der Endlosfahrt getrennt. Keine neue Migration oder `.env`-Variable:
+Backend aktualisieren/neustarten, damit die neue Board-Freigabe aktiv wird.

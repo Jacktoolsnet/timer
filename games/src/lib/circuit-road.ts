@@ -22,6 +22,18 @@ export function createCircuitRoad(scene:THREE.Scene,asphalt:THREE.Material,cours
   const mesh=new THREE.Mesh(geometry,material);mesh.name=name;group.add(mesh);return mesh;
  }
  strip('asphalt',[-10,0,10,0],asphalt);
+ // Raised oval deck has a continuous retaining wall down to the infield,
+ // rather than appearing to float six metres above the service areas.
+ if(course.id==='jacktools-speedway'){
+  const positions:number[]=[];
+  for(const side of [-1,1])for(let s=0;s<CIRCUIT_LENGTH;s+=4){
+   const a=circuitPoint(s,side*10.8),b=circuitPoint(Math.min(CIRCUIT_LENGTH,s+4),side*10.8);
+   for(const p of [a,{...a,y:0},b,b,{...a,y:0},{...b,y:0}])positions.push(-p.x,p.y-.06,p.z);
+  }
+  const geometry=new THREE.BufferGeometry();geometry.setAttribute('position',new THREE.Float32BufferAttribute(positions,3));geometry.computeVertexNormals();
+  const foundation=new THREE.Mesh(geometry,new THREE.MeshStandardMaterial({color:'#16283c',roughness:.9,side:THREE.DoubleSide}));foundation.name='speedway-retaining-walls';group.add(foundation);
+ }
+
  for(const side of [-1,1])for(const profile of ROAD_EDGE_PROFILE)strip(profile.name,mirroredRoadEdge(profile.ends,side),materials[profile.material],profile.colored);
  strip('edge-light-wash-left',[-7.6,.013,-8.9,.013],materials.wash);strip('edge-light-wash-right',[7.6,.013,8.9,.013],materials.wash);
  const cube=new THREE.BoxGeometry(1,1,1),dummy=new THREE.Object3D();
