@@ -33,7 +33,7 @@ test('circuit v1 accepts only three completed laps and ranks faster times with h
  const result={...idle,points:CIRCUIT_TIME_SCORE-180000,distanceMm:CIRCUIT_DISTANCE_MM,checkpoints:3,elapsedMs:180000,maxSpeedKmh:350};
  assert.equal(racerResult(result,CIRCUIT_BOARD).elapsedMs,180000);
  assert.ok(racerResult(result,CIRCUIT_BOARD).points>racerResult({...result,elapsedMs:190000,points:CIRCUIT_TIME_SCORE-190000},CIRCUIT_BOARD).points);
- for(const changed of [{checkpoints:2},{distanceMm:CIRCUIT_DISTANCE_MM-1},{elapsedMs:1000,points:CIRCUIT_TIME_SCORE-1000},{points:0},{missions:1},{maxSpeedKmh:351}])assert.throws(()=>racerResult({...result,...changed},CIRCUIT_BOARD));
+ for(const changed of [{checkpoints:2},{distanceMm:CIRCUIT_DISTANCE_MM-1},{elapsedMs:1000,points:CIRCUIT_TIME_SCORE-1000},{points:0},{missions:1},{maxSpeedKmh:386}])assert.throws(()=>racerResult({...result,...changed},CIRCUIT_BOARD));
  assert.throws(()=>racerResult(result,RACER_BOARD));assert.throws(()=>racerResult(idle,CIRCUIT_BOARD));
 });
 
@@ -43,5 +43,14 @@ test('speedway has a separate board and requires six complete laps with its own 
  const result={...idle,points:CIRCUIT_TIME_SCORE-240000,distanceMm:SPEEDWAY_DISTANCE_MM,checkpoints:6,elapsedMs:240000,maxSpeedKmh:350};
  assert.equal(racerResult(result,SPEEDWAY_BOARD).elapsedMs,240000);
  assert.throws(()=>racerResult(result,CIRCUIT_BOARD));assert.throws(()=>racerResult({...result,checkpoints:3},SPEEDWAY_BOARD));
- assert.throws(()=>racerResult({...result,maxSpeedKmh:351},SPEEDWAY_BOARD));
+ assert.throws(()=>racerResult({...result,maxSpeedKmh:386},SPEEDWAY_BOARD));
+});
+
+
+test('both circuit boards accept a slipstream-assisted top speed but reject values over 385 km/h',async()=>{
+ const {SPEEDWAY_BOARD,SPEEDWAY_DISTANCE_MM}=await import('../src/racer-validation.js');
+ for(const [selected,distance,laps] of [[CIRCUIT_BOARD,CIRCUIT_DISTANCE_MM,3],[SPEEDWAY_BOARD,SPEEDWAY_DISTANCE_MM,6]] as const){
+  const elapsedMs=laps===3?180000:240000,result={...idle,points:CIRCUIT_TIME_SCORE-elapsedMs,distanceMm:distance,checkpoints:laps,elapsedMs,maxSpeedKmh:378};
+  assert.equal(racerResult(result,selected).elapsedMs,elapsedMs);assert.throws(()=>racerResult({...result,maxSpeedKmh:386},selected));
+ }
 });

@@ -46,7 +46,7 @@ button('publish').addEventListener('click',async()=>{
  try{
   const verification=await ticket;if(!verification)throw new Error('offline');
   const elapsedMs=Math.round(finishedRun.player.finishTime!*1000);
-  const id=await api.submit(verification,{points:21600000-elapsedMs,distanceMm:Math.round(finishedRun.course.length*finishedRun.laps*1000),checkpoints:finishedRun.laps,elapsedMs,overtakes:0,nearMisses:0,missions:0,collisions:finishedRun.collisions,maxSpeedKmh:Math.min(350,Math.ceil(maxSpeed*3.6))});
+  const id=await api.submit(verification,{points:21600000-elapsedMs,distanceMm:Math.round(finishedRun.course.length*finishedRun.laps*1000),checkpoints:finishedRun.laps,elapsedMs,overtakes:0,nearMisses:0,missions:0,collisions:finishedRun.collisions,maxSpeedKmh:Math.min(385,Math.ceil(maxSpeed*3.6))});
   if(generation!==ownGeneration)return;published=id;el('publish-status').textContent=t.saved;void loadBoard();
  }catch{if(generation===ownGeneration){el('publish-status').textContent=t.unavailable;button('publish').disabled=false;}}
 });
@@ -89,7 +89,7 @@ function hud(){
  const count=el('countdown');count.hidden=!running||run.phase!=='countdown';const cue=run.phase==='countdown'?String(Math.ceil(run.countdown)):'GO';if(count.textContent!==cue)count.textContent=cue;
  if(running&&lastCue!==cue){audio.cue(cue==='GO'?'go':'countdown');lastCue=cue;}
  if(run.lapEvents>laps){laps=run.lapEvents;audio.cue('checkpoint');}
- document.querySelector('#circuit-damage')!.textContent=(damageFraction(p)*100).toFixed(1)+' %';document.querySelector('#circuit-speed-limit')!.textContent=Math.round(speedLimit(p)*3.6)+' km/h';document.querySelector<HTMLElement>('#circuit-condition')!.dataset.damaged=String(damageFraction(p)>0);shell.dataset.damage=String(damageFraction(p));
+ document.querySelector('#circuit-damage')!.textContent=(damageFraction(p)*100).toFixed(1)+' %';document.querySelector('#circuit-speed-limit')!.textContent=Math.round(speedLimit(p)*3.6)+' km/h';document.querySelector<HTMLElement>('#circuit-condition')!.dataset.damaged=String(damageFraction(p)>0);shell.dataset.damage=String(damageFraction(p));const drafting=p.draft;const draftStatus=document.querySelector<HTMLElement>('#circuit-draft-status')!;draftStatus.hidden=!drafting||drafting.charge<.05&&drafting.remaining<=0;document.querySelector('#circuit-draft-value')!.textContent=drafting&&drafting.remaining>0?'+8 %':'+'+((drafting?.charge??0)*4).toFixed(1)+' %';shell.dataset.draft=String(drafting?.charge??0);shell.dataset.draftActive=String((drafting?.remaining??0)>0);
  shell.dataset.distance=String(p.distance);shell.dataset.speed=String(p.speed);shell.dataset.lap=String(p.completed);shell.dataset.position=String(circuitPosition(run));
 }
 function fatal(){failed=true;pause();el('title').textContent=t.error;el('body').textContent='';button('start').disabled=true;button('restart').disabled=true;shell.dataset.state='error';el('overlay').hidden=false;audio.setPlaying(false);}

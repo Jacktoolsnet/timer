@@ -1,3 +1,4 @@
+import {draftLimit,draftAcceleration,cancelDraft} from './race-draft.ts';
 import {carCourse} from './circuit-car-course.ts';
 import {crashDamage,scrapeDamage,speedLimit} from './race-damage.ts';
 import {PLAYER_REVERSE_SPEED} from './player-drive.ts';
@@ -16,13 +17,16 @@ export function moveCircuitCar(c:CircuitCar,input:CircuitDrive,dt:number){
  const changing=reverse!==Boolean(c.reversing)&&c.speed>.01;
  if(!changing)c.reversing=reverse;
  const direction=c.reversing?-1:1;
- c.speed=Math.max(0,Math.min(c.reversing?(c.id===0?PLAYER_REVERSE_SPEED:3):(c.id===0?speedLimit(c):MAX_SPEED),c.speed+(changing?-BRAKE_DECELERATION:brake?-BRAKE_DECELERATION*brake:gas?(c.reversing&&c.id===0?5:15.4)*gas:input.holdSpeed?0:-COAST_DECELERATION)*dt));
+ const normal=c.id===0?speedLimit(c):MAX_SPEED,limit=draftLimit(c,c.draft);
+ if((reverse||brake>0)&&c.draft)cancelDraft(c.draft);
+ const acceleration=changing?-BRAKE_DECELERATION:brake?-BRAKE_DECELERATION*brake:c.speed>limit?-7:gas?(c.reversing&&c.id===0?5:15.4+draftAcceleration(c.draft))*gas:input.holdSpeed?0:-COAST_DECELERATION;
+ c.speed=Math.max(0,Math.min(c.reversing?(c.id===0?PLAYER_REVERSE_SPEED:3):Math.max(normal,limit,c.speed),c.speed+acceleration*dt));
  const frame=carCourse(c).sample(c.distance),yaw=circuitGripYaw(c.steering*c.speed*CIRCUIT_STEERING_CURVATURE*steeringGain(c.speed),c.speed,frame.bank);
  c.heading+=direction*yaw*dt;const error=angleDifference(c.heading,frame.heading);
  const progress=direction*Math.max(0,c.speed*Math.cos(error))/Math.max(.4,1-frame.curvature*c.offset*Math.cos(frame.bank));
  c.distance+=progress*dt;c.offset+=direction*c.speed*Math.sin(error)/Math.cos(frame.bank)*dt;
  if(Math.abs(c.offset)>PLAYER_LIMIT){
-  const side=Math.sign(c.offset);
+  const side=Math.sign(c.offset);if(c.draft)cancelDraft(c.draft);
   if(c.id===0){
    const normal=Math.max(0,side*direction*c.speed*Math.sin(error));
    if(c.railContact!==side)crashDamage(c,normal);

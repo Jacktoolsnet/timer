@@ -1,3 +1,4 @@
+import {DRAFT_TOP_SPEED} from '../src/lib/race-draft.ts';
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import * as THREE from 'three';
@@ -55,7 +56,7 @@ test('fast AI follows multiple safe lanes on the real oval and completes six lap
  let rails=0;const lanes=new Set<number>();
  for(let i=0;i<60*320&&!r.cars.filter(c=>c.id!==0).every(c=>c.finishTime!==null);i++){
   stepCircuitRun(r,emptyControls(),1/60);
-  for(const c of r.cars.filter(c=>c.id!==0)){if(Math.abs(c.offset)>=PLAYER_LIMIT-1e-5)rails++;if(r.elapsed>20)lanes.add(Math.round(c.offset/3));assert.ok(c.speed<=MAX_SPEED+1e-8);}
+  for(const c of r.cars.filter(c=>c.id!==0)){if(Math.abs(c.offset)>=PLAYER_LIMIT-1e-5)rails++;if(r.elapsed>20)lanes.add(Math.round(c.offset/3));assert.ok(c.speed<=DRAFT_TOP_SPEED+1e-8);}
  }
  assert.ok(r.cars.filter(c=>c.id!==0).every(c=>c.finishTime!==null));assert.equal(rails,0);assert.ok(lanes.size>=3);
  assert.ok(Math.min(...r.cars.filter(c=>c.id!==0).map(c=>c.finishTime!))<240);

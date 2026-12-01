@@ -29,7 +29,7 @@ export function planCircuitRecovery(car:CircuitCar,cars:CircuitCar[],state:Circu
   paths.set(other.id,predicted);return predicted;
  });
  function path(goal:number,reverse:boolean,speed?:number,until?:number){
-  const copy={...car},points:RecoveryPath=[{distance:car.distance,offset:car.offset}];let safe=true;
+  const copy={...car,draft:car.draft?{...car.draft}:undefined},points:RecoveryPath=[{distance:car.distance,offset:car.offset}];let safe=true;
   for(let i=1;i<=STEPS;i++){
    const previous={distance:copy.distance,offset:copy.offset};
    moveCircuitCar(copy,recoveryDrive(copy,goal,reverse,until===undefined?speed:Math.min(3,Math.sqrt(Math.max(0,copy.distance-until)*4))),STEP);

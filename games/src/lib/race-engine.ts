@@ -2,7 +2,7 @@ import {crashDamage,scrapeDamage,speedLimit,ABSOLUTE_TOP_SPEED,type DamageState}
 import {playerDrive,PLAYER_REVERSE_SPEED,type PlayerGear} from './player-drive.ts';
 import {stepTrafficBrake,type TrafficBrake} from './traffic-brakes.ts';
 import {stepTrafficTactics,laneChangeSpeed,type TrafficTactics} from './traffic-tactics.ts';
-import {createDraft,stepDraft,cancelDraft,type Draft} from './race-draft.ts';
+import {createDraft,cancelDraft,prepareDraft,draftLimit,draftAcceleration,type Draft} from './race-draft.ts';
 import {trafficPressure} from './race-director.ts';
 import {roadAt,roadHeading,cornerSpeed} from './race-course.ts';
 import {gripLimitedYaw,steeringGain,STEERING_CURVATURE} from './race-handling.ts';
@@ -23,7 +23,7 @@ export const COAST_DECELERATION=4; // m/s²: gentle lift-off, much weaker than t
 export const BRAKE_DECELERATION=48; // m/s²: about 24% stronger than the original 38.6.
 export const FIXED_STEP=1/60;
 export type Controls={gas:boolean;brake:boolean;left:boolean;right:boolean;steer?:number;throttle?:number;braking?:number;holdSpeed?:boolean};
-export type Traffic={motionSpeed?:number;brake?:TrafficBrake;id:number;distance:number;offset:number;target:number;speed:number;passed:boolean;contact:boolean;playerHit?:boolean;driver?:TrafficDriver;tactics?:TrafficTactics;boost?:BoostState&{speed:number;last:number}};
+export type Traffic={draft?:Draft;motionSpeed?:number;brake?:TrafficBrake;id:number;distance:number;offset:number;target:number;speed:number;passed:boolean;contact:boolean;playerHit?:boolean;driver?:TrafficDriver;tactics?:TrafficTactics;boost?:BoostState&{speed:number;last:number}};
 export type Race=PlayerGear&DamageState&{gForces:GForces;draft:Draft;distance:number;speed:number;offset:number;heading:number;steering:number;acceleration:number;impact:number;rail:-1|0|1;elapsed:number;overtakes:number;cooldown:number;feedback:'hit'|'rail'|'';traffic:Traffic[];seed:number;courseSeed:number;boostPhase:BoostState['boostPhase'];boostTime:number;boostBase:number;boostTarget:number;boostLast:number;boostCount:number};
 export const emptyControls=():Controls=>({gas:false,brake:false,left:false,right:false});
 function random(r:Race){r.seed=(Math.imul(1664525,r.seed)+1013904223)>>>0;return r.seed/4294967296;}
@@ -80,7 +80,8 @@ export function stepRace(r:Race,input:Controls,dt:number){
  const damageBefore=r.damage??0;
  const oldSpeed=r.speed*(r.reversing?-1:1),oldHeading=r.heading,oldDistance=r.distance,oldOffset=r.offset,oldRail=r.rail;
  input=playerDrive(r,r.speed,input,dt);
- const topSpeed=speedLimit(r);
+ prepareDraft(r,r.draft,r.traffic,dt,input.throttle??Number(input.gas),input.braking??Number(input.brake),r.boostPhase!=='idle'||!!r.rail||!!r.feedback);
+ const topSpeed=draftLimit(r,r.draft);
  const direction=r.reversing?-1:1;
  const finite=(value:number)=>Number.isFinite(value)?value:0;
  const target=Math.max(-1,Math.min(1,finite(input.steer??(Number(input.right)-Number(input.left)))));
@@ -103,11 +104,10 @@ export function stepRace(r:Race,input:Controls,dt:number){
   r.speed=advanceBoost(r,r.speed,dt);
  }else{
   // Releasing the brake above normal maximum eases down instead of snapping to 350.
-  const acceleration=r.speed>topSpeed?-7:throttle>0?15.4*throttle:input.holdSpeed===true?0:-COAST_DECELERATION;
+  const acceleration=r.speed>topSpeed?-7:throttle>0?(15.4+draftAcceleration(r.draft))*throttle:input.holdSpeed===true?0:-COAST_DECELERATION;
   const cap=Math.max(topSpeed,r.speed);
   r.speed=Math.max(0,Math.min(cap,r.speed+(acceleration-(oldRail?12:0))*dt));
  }
- if(!r.reversing)stepDraft(r,dt,throttle,braking);
  const yaw=gripLimitedYaw(r.steering*r.speed*STEERING_CURVATURE*steeringGain(r.speed),r.speed);
  r.heading=Math.max(-.65,Math.min(.65,r.heading+direction*yaw*dt));
  r.distance+=direction*r.speed*Math.cos(r.heading)*dt;
@@ -120,15 +120,19 @@ export function stepRace(r:Race,input:Controls,dt:number){
   const boost=car.boost;
   if(car.driver&&(!boost||boost.boostPhase==='idle'))car.speed=stepTrafficDriver(car.driver,car.speed,dt);
   if(boost&&boost.boostPhase!=='idle')boost.speed=advanceBoost(boost,boost.speed,dt);
-  const desired=boost&&boost.boostPhase!=='idle'?boost.speed:car.speed;
+  car.draft??=createDraft();
+  prepareDraft(car,car.draft,[...r.traffic,{id:-1,distance:oldDistance,offset:oldOffset,speed:r.speed,reversing:r.reversing}],dt,1,0,!!car.contact||!!boost&&boost.boostPhase!=='idle');
+  const draftSpeed=Math.min(draftLimit(car,car.draft),Math.max(car.speed,state.previousSpeed)+draftAcceleration(car.draft)*dt);
+  const desired=boost&&boost.boostPhase!=='idle'?boost.speed:draftAcceleration(car.draft)>0?draftSpeed:car.speed;
   const lookAhead=Math.max(32,desired*.7);
   stepTrafficTactics(r,car,desired,dt);
   const ahead=r.traffic.filter(other=>other!==car&&Math.abs(other.offset-car.offset)<CAR_WIDTH&&other.distance>car.distance&&other.distance-car.distance<lookAhead).sort((a,b)=>a.distance-b.distance)[0];
-  const aheadPace=ahead?.boost&&ahead.boost.boostPhase!=='idle'?ahead.boost.speed:ahead?.speed;
+  const aheadPace=ahead?.boost&&ahead.boost.boostPhase!=='idle'?ahead.boost.speed:ahead?.motionSpeed??ahead?.speed;
   const corner=cornerSpeed(car.distance,r.courseSeed);
   let pace=Math.min(corner>=MAX_SPEED-1e-8?desired:corner,ahead?Math.min(desired,Math.max(0,aheadPace!-3)):desired);
   if(Math.abs(oldOffset-car.offset)<CAR_WIDTH&&oldDistance>car.distance&&oldDistance-car.distance<lookAhead)pace=Math.min(pace,Math.max(0,(r.reversing?-1:1)*r.speed*Math.cos(r.heading)));
   // A blocked AI must still brake; a boost never overrides its obstacle avoidance.
+  if(pace<desired-1e-8&&car.draft)cancelDraft(car.draft);
   if(boost&&pace<desired-1e-8){cancelBoost(boost);boost.speed=Math.min(pace,car.speed);}
   state.pace=pace;car.distance+=pace*dt;
   car.offset+=Math.sign(car.target-car.offset)*Math.min(Math.abs(car.target-car.offset),dt*laneChangeSpeed(car));
@@ -146,7 +150,7 @@ export function stepRace(r:Race,input:Controls,dt:number){
    else rear.car.distance=Math.min(rear.car.distance,front.car.distance-CAR_GAP-.02);
    rear.pace=Math.max(0,(rear.car.distance-rear.distance)/dt);
    if(hit.axis==='z')rear.car.speed=Math.min(rear.car.speed,front.pace);
-   if(rear.car.boost)cancelBoost(rear.car.boost);
+   if(rear.car.boost)cancelBoost(rear.car.boost);if(rear.car.draft)cancelDraft(rear.car.draft);if(front.car.draft)cancelDraft(front.car.draft);
   }
  }
  const contacts=states.map(state=>({state,contact:sweepCar(oldOffset-state.offset,oldDistance-state.distance,r.offset-state.car.offset,r.distance-state.car.distance)}))
@@ -197,7 +201,7 @@ export function stepRace(r:Race,input:Controls,dt:number){
     const candidate=r.distance+350+(1-pressure)*170+((first+i)%12)*(40+(1-pressure)*16);
     if(!r.traffic.some(other=>other!==car&&Math.abs(other.distance-candidate)<35)){car.distance=candidate;break;}
    }
-   car.boost=undefined;car.tactics=undefined;car.brake=undefined;car.motionSpeed=undefined;
+   car.boost=undefined;car.draft=undefined;car.tactics=undefined;car.brake=undefined;car.motionSpeed=undefined;
    car.offset=car.target=[-6,0,6][Math.floor(random(r)*3)];car.passed=false;car.contact=false;car.driver=createTrafficDriver((random(r)*4294967296)>>>0,car.id);car.speed=car.driver.cruise;
   }
  }
@@ -207,18 +211,18 @@ export function stepRace(r:Race,input:Controls,dt:number){
   for(const pad of boostPadsBetween(r.courseSeed,oldDistance,r.distance)){
    if(pad.id<=r.boostLast||!crossesBoost(pad,oldDistance,oldOffset,r.distance,r.offset))continue;
    r.boostLast=pad.id;
-   if(!braking&&!r.rail&&!touched.size){activateBoost(r,r.speed,speedLimit(r,ABSOLUTE_TOP_SPEED),speedLimit(r));r.boostCount++;}
+   if(!braking&&!r.rail&&!touched.size){activateBoost(r,r.speed,speedLimit(r,ABSOLUTE_TOP_SPEED),speedLimit(r));cancelDraft(r.draft);r.boostCount++;}
   }
  }
  for(const state of states){
   const {car}=state;
   // Recycling teleports a rival: never interpret that as sweeping over every pad.
-  if(touched.has(car.id)){if(car.boost)cancelBoost(car.boost);continue;}
+  if(touched.has(car.id)){if(car.boost)cancelBoost(car.boost);if(car.draft)cancelDraft(car.draft);continue;}
   if(car.distance-state.distance>state.pace*dt+.001||car.distance<=state.distance)continue;
   for(const pad of boostPadsBetween(r.courseSeed,state.distance,car.distance)){
    if(pad.id<=(car.boost?.last??-1)||!crossesBoost(pad,state.distance,state.offset,car.distance,car.offset))continue;
    car.boost??={...boostState(),speed:state.pace,last:-1};car.boost.last=pad.id;
-   if(state.pace>.05){car.boost.speed=state.pace;activateBoost(car.boost,state.pace);}
+   if(state.pace>.05){car.boost.speed=state.pace;activateBoost(car.boost,state.pace);if(car.draft)cancelDraft(car.draft);}
   }
  }
  // Damage also limits draft/boost assistance; an impact cannot be undone by an old target.

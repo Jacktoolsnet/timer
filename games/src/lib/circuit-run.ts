@@ -1,3 +1,4 @@
+import {createDraft,prepareDraft,cancelDraft,DRAFT_TOP_SPEED,type Draft} from './race-draft.ts';
 import {crashDamage,speedLimit,type DamageState} from './race-damage.ts';
 import type {RoadCourse} from './road-frame.ts';
 import {playerDrive,type PlayerGear} from './player-drive.ts';
@@ -8,10 +9,10 @@ import {moveCircuitCar,circuitContact} from './circuit-motion.ts';
 import {emptyGForces,stepGForces} from './race-g-forces.ts';
 import {stepTrafficBrake,type TrafficBrake} from './traffic-brakes.ts';
 export const CIRCUIT_LAPS=3,CIRCUIT_GRID_POSITION=6;
-export type CircuitCar=PlayerGear&DamageState&{courseId?:string;railContact?:number;ai?:CircuitAiState;id:number;distance:number;offset:number;speed:number;heading:number;steering:number;gForces:ReturnType<typeof emptyGForces>;brake?:TrafficBrake;finishTime:number|null;lapTimes:number[];lapStarted:number;gates:number;completed:number;target:number};
+export type CircuitCar=PlayerGear&DamageState&{draft?:Draft;courseId?:string;railContact?:number;ai?:CircuitAiState;id:number;distance:number;offset:number;speed:number;heading:number;steering:number;gForces:ReturnType<typeof emptyGForces>;brake?:TrafficBrake;finishTime:number|null;lapTimes:number[];lapStarted:number;gates:number;completed:number;target:number};
 function car(id:number,slot:number,course:RoadCourse):CircuitCar{
  const distance=-Math.floor(slot/2)*11-(slot%2)*2,offset=slot%2?3:-3;
- return {courseId:course.id,damage:0,id,distance,offset,speed:0,heading:course.sample(distance).heading,steering:0,gForces:emptyGForces(),finishTime:null,lapTimes:[],lapStarted:0,gates:0,completed:0,target:offset};
+ return {draft:createDraft(),courseId:course.id,damage:0,id,distance,offset,speed:0,heading:course.sample(distance).heading,steering:0,gForces:emptyGForces(),finishTime:null,lapTimes:[],lapStarted:0,gates:0,completed:0,target:offset};
 }
 export function createCircuitRun(course:RoadCourse=NEON_CIRCUIT,laps=course.id==='jacktools-speedway'?6:CIRCUIT_LAPS){
  const cars=Array.from({length:8},(_,slot)=>car(slot===5?0:slot<5?slot+1:slot,slot,course));
@@ -52,7 +53,11 @@ export function stepCircuitRun(run:CircuitRun,input:Controls,dt:number){
   const slice=Math.min(FIXED_STEP,remaining);remaining-=slice;run.elapsed+=slice;run.impact=Math.max(0,run.impact-slice*2);
   const old=run.cars.map(c=>({distance:c.distance,offset:c.offset,speed:c.speed,heading:c.heading,reversing:c.reversing}));
   const trafficInputs=planCircuitTraffic(run,slice);
-  run.cars.forEach(c=>moveCircuitCar(c,c.id===0?playerDrive(c,c.speed,input,slice):trafficInputs.get(c.id)!,slice));
+  const driving=new Map(run.cars.map(c=>[c.id,c.id===0?playerDrive(c,c.speed,input,slice):trafficInputs.get(c.id)!]));
+  // Prepare all wakes from one snapshot before moving anyone. AI and player use
+  // the identical envelope, independent of array order or grid position.
+  for(const c of run.cars){const control=driving.get(c.id)!;c.draft??=createDraft();prepareDraft(c,c.draft,run.cars,slice,control.throttle??Number(control.gas),control.braking??Number(control.brake),!!c.railContact||!!control.reverse,run.course.length);}
+  run.cars.forEach(c=>moveCircuitCar(c,driving.get(c.id)!,slice));
   const velocity=run.cars.map((c,i)=>({x:(c.offset-old[i].offset)/slice,z:(c.distance-old[i].distance)/slice}));
   const touching=new Set<number>();
   for(let i=0;i<run.cars.length;i++)for(let j=i+1;j<run.cars.length;j++){
@@ -74,9 +79,10 @@ export function stepCircuitRun(run:CircuitRun,input:Controls,dt:number){
     a.offset=old[i].offset+(a.offset-old[i].offset)*hit.time;b.offset=old[j].offset+(b.offset-old[j].offset)*hit.time;
     a.speed*=.96;b.speed*=.96;
    }
+   for(const c of [a,b]){if(c.draft)cancelDraft(c.draft);c.speed=Math.min(c.speed,speedLimit(c));}
    if(a.id===0||b.id===0){const id=a.id===0?b.id:a.id;touching.add(id);if(!run.contact.has(id)){run.collisions++;run.impact=1;}}
   }
-  run.player.speed=Math.min(run.player.speed,speedLimit(run.player));
+  run.player.speed=Math.min(run.player.speed,speedLimit(run.player,DRAFT_TOP_SPEED));
   run.contact=touching;run.rail=Math.abs(run.player.offset)>=PLAYER_LIMIT-1e-6?Math.sign(run.player.offset):0;
   run.cars.forEach((c,i)=>{
    c.gForces=stepGForces(c.gForces,old[i].speed*(old[i].reversing?-1:1),old[i].heading,c.speed*(c.reversing?-1:1),c.heading,slice);

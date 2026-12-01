@@ -150,7 +150,7 @@ function updateStory(){
 }
 function updateGameplayHud(){
  const a=run.missions.active;document.querySelector('#race-mission-title')!.textContent=t.missionNames[a.biome];document.querySelector('#race-mission-progress')!.textContent=a.completed?'✓ +750':Math.floor(a.progress)+' / '+missionGoals[a.biome]+(['city','forest','harbor'].includes(a.biome)?'':a.biome==='desert'?' s':' m');
- const draft=document.querySelector<HTMLElement>('#race-draft')!;draft.hidden=race.draft.charge<.05&&race.draft.remaining<=0;draft.textContent=race.draft.remaining>0?t.draftGo:t.draft+' '+Math.round(race.draft.charge*100)+'%';
+
  assist.hidden=!lineEnabled;if(lineEnabled){const guide=guideSample(race.distance,race.speed,race.courseSeed);assist.dataset.pace=guide.state;document.querySelector('#race-assist-state')!.textContent=guide.state==='brake'?t.brakeNow:guide.state==='perfect'?t.paceGood:t.accelerateNow;document.querySelector('#race-assist-speed')!.textContent=Math.round(guide.target*3.6)+' km/h';}
 
  points.textContent=numberFormat.format(run.score.points);combo.textContent='×'+run.score.multiplier;combo.dataset.active=String(run.score.multiplier>1);
@@ -289,7 +289,7 @@ function init(){
   driver.updateBlindSpots(blindSpots(race,race.traffic,(distance,offset)=>{const p=roadAt(distance,race.courseSeed);return {x:p.x+offset,y:p.y,z:distance};}),race.elapsed,reducedMotion);
   camera.updateMatrixWorld(true);mirrors.update(race,forceMirrors);composer.render();
   region.textContent=t.regionNames[biomeAt(race.distance,race.courseSeed)];
-  document.querySelector('#race-damage')!.textContent=(damageFraction(race)*100).toFixed(1)+' %';document.querySelector('#race-speed-limit')!.textContent=Math.round(speedLimit(race)*3.6)+' km/h';document.querySelector<HTMLElement>('#race-condition')!.dataset.damaged=String(damageFraction(race)>0);shell.dataset.damage=String(damageFraction(race));
+  document.querySelector('#race-damage')!.textContent=(damageFraction(race)*100).toFixed(1)+' %';document.querySelector('#race-speed-limit')!.textContent=Math.round(speedLimit(race)*3.6)+' km/h';document.querySelector<HTMLElement>('#race-condition')!.dataset.damaged=String(damageFraction(race)>0);shell.dataset.damage=String(damageFraction(race));const drafting=race.draft;const draftStatus=document.querySelector<HTMLElement>('#race-draft-status')!;draftStatus.hidden=!drafting||drafting.charge<.05&&drafting.remaining<=0;document.querySelector('#race-draft-value')!.textContent=drafting&&drafting.remaining>0?'+8 %':'+'+((drafting?.charge??0)*4).toFixed(1)+' %';shell.dataset.draft=String(drafting?.charge??0);shell.dataset.draftActive=String((drafting?.remaining??0)>0);
   speed.textContent=speedLabel(race.speed,race.reversing);distance.textContent=(race.distance/1000).toFixed(2)+' km';overtakes.textContent=String(race.overtakes);
   gForce.textContent=gMeterReading(race.gForces.total).value.toFixed(1);
  document.querySelector('#race-g-lateral')!.textContent=signedGReading(race.gForces.lateral).toFixed(1);

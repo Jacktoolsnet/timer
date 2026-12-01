@@ -1,3 +1,4 @@
+import {draftLimit} from './race-draft.ts';
 import {carCourse} from './circuit-car-course.ts';
 import {circuitRacePace,steerCircuitRaceLine} from './circuit-race-pace.ts';
 import {circuitIdealOffset} from './circuit-racing-path.ts';
@@ -40,7 +41,8 @@ export function planCircuitTraffic(run:CircuitRun,dt:number){
   }
   const clearLine=run.elapsed>=6.8&&!neighbors.some(n=>Math.abs(n.gap)<60);
   const ideal=(run.course.id==='jacktools-speedway'?[-3.4,0,3.4][(car.id-1)%3]:circuitIdealOffset(car.distance+(clearLine?0:25),run.course)),onLine=clearLine&&Math.abs(car.offset-ideal)<1.5;
-  const pace=circuitRacePace(car.distance,car.id,run.course.id==='jacktools-speedway'?false:onLine,run.course,car.offset),velocity=speeds.get(car.id)!;
+  const roadPace=circuitRacePace(car.distance,car.id,run.course.id==='jacktools-speedway'?false:onLine,run.course,car.offset);
+  const pace=roadPace>=350/3.6-.01?draftLimit(car,car.draft):roadPace,velocity=speeds.get(car.id)!;
   const release=smooth((run.elapsed-2.8)/4),preferred=previous.gridOffset*(1-release)+ideal*release;
   const committed=run.elapsed<previous.commitUntil&&Math.abs(previous.goal-preferred)>1;
   const blocker=neighbors.filter(n=>n.gap>0&&n.gap<Math.max(45,velocity*6+25)&&
@@ -99,7 +101,7 @@ export function planCircuitTraffic(run:CircuitRun,dt:number){
    mode:limit<pace-1?'yield':passing?'pass':release<1?'grid':'follow'};
   reservations.set(car.id,goal);plans.push({car,state});
   const braking=car.speed>limit+.01?(limit===0?1:clamp((car.speed-limit)*5/48,.08,1)):0;
-  inputs.set(car.id,{gas:braking===0&&car.speed<limit-.01,brake:braking>0,left:false,right:false,steer:followingLine?steerCircuitRaceLine(car,state.target):steerTo(car,state.target),braking,holdSpeed:true});
+  inputs.set(car.id,{gas:braking===0&&(car.speed<limit-.01||limit>=350/3.6-.01),brake:braking>0,left:false,right:false,steer:followingLine?steerCircuitRaceLine(car,state.target):steerTo(car,state.target),braking,holdSpeed:true});
  }
  for(const {car,state} of plans){car.ai=state;car.target=state.target;}
  return inputs;

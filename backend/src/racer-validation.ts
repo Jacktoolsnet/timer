@@ -29,7 +29,7 @@ export function racerResult(value:unknown,selected:ReturnType<typeof board>=RACE
  if(selected.mode==='circuit'){
   const distance=selected.track==='jacktools-speedway'?SPEEDWAY_DISTANCE_MM:CIRCUIT_DISTANCE_MM,laps=selected.track==='jacktools-speedway'?6:3;
   if(distanceMm!==distance||checkpoints!==laps||points!==CIRCUIT_TIME_SCORE-elapsedMs||
-   elapsedMs<Math.ceil(distance/(350/3.6))||missions!==0||overtakes!==0||nearMisses!==0||maxSpeedKmh>350||
+   elapsedMs<Math.ceil(distance/(385/3.6))||missions!==0||overtakes!==0||nearMisses!==0||maxSpeedKmh>385||
    metres>seconds*(maxSpeedKmh/3.6)+1||collisions>seconds*4+1)throw new ApiError(400,'racer_result_implausible');
   return {points,distanceMm,checkpoints,elapsedMs};
  }

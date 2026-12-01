@@ -1,4 +1,5 @@
 ---
+import {copy} from '../lib/copy';
 import {damageCopy} from '../lib/damage-copy';
 import type {Language} from '../lib/i18n';
 interface Props {lang:Language;prefix:'race'|'circuit'}
@@ -7,10 +8,13 @@ const {lang,prefix}=Astro.props,t=damageCopy[lang];
 <section class="race-condition" aria-label={t.damage} id={prefix+'-condition'}>
  <div><span>{t.damage}</span><b id={prefix+'-damage'}>0 %</b></div>
  <div><span>{t.limit}</span><b id={prefix+'-speed-limit'}>350 km/h</b></div>
+<div class="race-slipstream" id={prefix+'-draft-status'} hidden><span>{copy(lang).draft}</span><b id={prefix+'-draft-value'}>0 %</b></div>
 </section>
 <style>
  .race-condition{margin-top:10px;padding-top:8px;border-top:1px solid #8edff42b;font:10px ui-monospace,monospace}
  .race-condition>div{display:flex;justify-content:space-between;align-items:center;gap:4px;margin-top:4px}
+ .race-condition .race-slipstream[hidden]{display:none}
+ .race-condition .race-slipstream b{color:#66f3bb}
  .race-condition span{color:#a7c7d7;font-size:8px;min-width:0}
  .race-condition b{color:#d8f6ff;font-size:10px;white-space:nowrap;font-variant-numeric:tabular-nums}
  .race-condition[data-damaged=true]>div:first-child b{color:#ffb36b}
