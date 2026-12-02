@@ -6,14 +6,14 @@ test('portal illustrations, cards and track previews follow all appearance combi
  await page.emulateMedia({reducedMotion:'reduce'});
  await page.route('**/api/v1/games/racer/**',r=>r.fulfill({json:{entries:[],ownRun:null}}));
  for(const route of ['/de/','/de/jacktools-racer-info/','/de/jacktools-racer-modes/','/de/jacktools-racer-circuits/']){
-  await page.goto(route);await expect(page.locator('.portal-race-art,.track-preview svg').first()).toBeVisible();
+  await page.goto(route);await expect(page.locator('.portal-race-art,.track-preview svg,img[src="/images/jacktools-racer-concept.png"]').first()).toBeVisible();
   const failures=await page.evaluate(({palettes,styles})=>{
    const root=document.documentElement,errors:string[]=[];
    const normal=(colour:string)=>{const probe=document.createElement('span');probe.style.color=colour;document.body.append(probe);const value=getComputedStyle(probe).color;probe.remove();return value;};
    for(const palette of palettes)for(const theme of ['light','dark'])for(const style of styles){
     Object.assign(root.dataset,{palette,theme,style});const css=getComputedStyle(root),accent=normal(css.getPropertyValue('--accent')),surface=normal(css.getPropertyValue('--surface'));
-    const art=document.querySelector('.portal-race-art [stroke="var(--accent)"],.track-edge')!;
-    if(getComputedStyle(art).stroke!==accent)errors.push([palette,theme,style,'art'].join('/'));
+    const art=document.querySelector('.portal-race-art [stroke="var(--accent)"],.track-edge,.vehicle-artwork [stroke="var(--accent)"]');
+    if(art&&getComputedStyle(art).stroke!==accent)errors.push([palette,theme,style,'art'].join('/'));
     const card=document.querySelector('.game-tile,.info-sections section,.racer-mode,.track-card')!;
     if(getComputedStyle(card).backgroundColor!==surface)errors.push([palette,theme,style,'card'].join('/'));
     const brand=document.querySelector('[data-portal-brand]');
@@ -21,6 +21,8 @@ test('portal illustrations, cards and track previews follow all appearance combi
    }
    Object.assign(root.dataset,{palette:'violet',theme:'light',style:'soft'});return errors;
   },{palettes,styles});expect(failures).toEqual([]);
+  const preview=page.locator('img[src="/images/jacktools-racer-concept.png"]');
+  if(await preview.count())expect(await preview.evaluate((img:HTMLImageElement)=>img.complete&&img.naturalWidth===1672)).toBe(true);
   if(await page.locator('.poster-car').count()){
    const art=(await page.locator('.portal-race-art').boundingBox())!,car=(await page.locator('.poster-car').boundingBox())!;
    expect(car.width).toBeLessThan(art.width*.55);expect(car.x+car.width).toBeLessThan(art.x+art.width);

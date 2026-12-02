@@ -77,7 +77,8 @@ export function setFutureBikeBrake(bike:THREE.Group,brake:TrafficBrake|undefined
  bike.userData.brakeBrightness=brightness;bike.userData.brakeLevel=brake?.level??0;
 }
 
-export function createFutureBike(options:{cockpit?:boolean}={}){
+export function createFutureBike(options:{cockpit?:boolean;traffic?:boolean}={}){
+ const traffic=!!options.traffic&&!options.cockpit;
  const bike=new THREE.Group();bike.name='jacktools-future-bike';bike.userData={vehicleId:'future-bike',previewOnly:false};
  const paint=new THREE.MeshPhysicalMaterial({color:'#91a0b7',metalness:.7,roughness:.29,clearcoat:.65,clearcoatRoughness:.22,side:THREE.DoubleSide});paint.name='bike-titanium';
  const carbon=new THREE.MeshStandardMaterial({color:'#192535',metalness:.34,roughness:.43,side:THREE.DoubleSide});carbon.name='bike-carbon';
@@ -88,6 +89,13 @@ export function createFutureBike(options:{cockpit?:boolean}={}){
  const cyan=new THREE.MeshBasicMaterial({color:'#3beeff',toneMapped:false});cyan.name='bike-cyan';
  const brakeRed=new THREE.MeshBasicMaterial({color:'#ff171f',toneMapped:false});brakeRed.name='bike-brake-red';
  const magenta=new THREE.MeshBasicMaterial({color:'#ff3bbf',toneMapped:false});magenta.name='bike-magenta';
+ // Traffic must read against bright neon asphalt, not just in the showroom.
+ // Solid HDR contours feed the existing world bloom; no extra lights, sprites
+ // or distance-dependent mesh scaling, and no changes to rider rendering.
+ if(traffic){
+  paint.emissive.copy(paint.color);paint.emissiveIntensity=.65;
+  magenta.color.multiplyScalar(2.8);magenta.fog=false;
+ }
  // Keep the approved canopy in both views. Inside, a faint unlit tint avoids
  // screen-wide specular glare; the showroom/traffic retain the exterior coating.
  const glass=options.cockpit
@@ -144,7 +152,7 @@ export function createFutureBike(options:{cockpit?:boolean}={}){
  const tailPoint=(r:number[],u:number):P=>[(u*2-1)*r[1]*.70,r[2]+(.018+.035*Math.sin(u*Math.PI)**2)*Math.min(1,r[1]/.05),r[0]];
  add('integrated-swept-tail-deck',skin(rearDeck,16,tailPoint),paint);
  for(const side of [-1,1]){
-  tube('tail-light-'+side,rearDeck.filter(r=>r[0]>-1.64).map(r=>{const p=bikeBodyPoint(r,side,.75);return [p[0],p[1]+.008,p[2]];}),.009,magenta);
+  tube('tail-light-'+side,rearDeck.filter(r=>r[0]>-1.64).map(r=>{const p=bikeBodyPoint(r,side,.75);return [p[0],p[1]+.008,p[2]];}),traffic?.022:.009,magenta);
   const insetRows=rearDeck.filter(r=>r[0]>-1.58&&r[0]<-.94);
   add('sculpted-tail-recess-'+side,skin(insetRows,4,(r,t)=>{const a=(r[0]-insetRows[0][0])/(insetRows.at(-1)![0]-insetRows[0][0]),taper=Math.sin(Math.PI*a);const p=tailPoint(r,.5+side*(.21+(t-.5)*taper*.22));p[1]+=.002;return p;}),carbon);
  }
@@ -161,6 +169,11 @@ export function createFutureBike(options:{cockpit?:boolean}={}){
   const shape=new THREE.Shape();shape.moveTo(side*.012,1.102);shape.lineTo(side*.130,1.151);shape.lineTo(side*.153,1.143);shape.lineTo(side*.130,1.128);shape.lineTo(side*.012,1.079);shape.closePath();
   const lens=add('rear-brake-lens-'+side,new THREE.ExtrudeGeometry(shape,{depth:.006,bevelEnabled:true,bevelSize:.002,bevelThickness:.002,bevelSegments:2,steps:1}),brakeRed);lens.position.z=-1.620;
   for(const x of [.052,.09]){const y=1.09+(x-.012)*.415;const separator=box('rear-brake-lens-divider-'+side+'-'+x,[.004,.025,.004],[side*x,y,-1.624],carbon);separator.rotation.z=side*.39;}
+ }
+ if(traffic){
+  const visibility=new THREE.MeshBasicMaterial({color:new THREE.Color('#9cf8ff').multiplyScalar(3.2),toneMapped:false,fog:false});visibility.name='bike-rear-visibility';
+  // Follow the upper V-pod edge, just above the separate red brake lenses.
+  tube('rear-visibility-outline',[[-.16,1.145,-1.638],[-.136,1.174,-1.638],[-.048,1.130,-1.638],[0,1.116,-1.638],[.048,1.130,-1.638],[.136,1.174,-1.638],[.16,1.145,-1.638]],.016,visibility);
  }
  // Opaque protection tub: contoured floor, solid walls and a sealed aft bulkhead.
  // No exposed suspension or view down into the chassis from beneath the glass.

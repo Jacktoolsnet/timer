@@ -9,7 +9,7 @@ export function createRaceWorkshop(){
  return {cockpit:cars.cockpit,
   traffic(index:number){
    if(trafficVehicle(index)!=='future-bike')return cars.traffic(index);
-   const root=new THREE.Group();root.userData.vehicleId='future-bike';root.add(createFutureBike());return root;
+   const root=new THREE.Group();root.userData.vehicleId='future-bike';root.add(createFutureBike({traffic:true}));return root;
   },
   updateTrafficBrake(root:THREE.Group,brake:TrafficBrake|undefined,time:number,reduced=false,lean=0){
    if(root.userData.vehicleId==='future-bike'){

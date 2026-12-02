@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {Box3,Mesh,MeshPhysicalMaterial,Vector3,Raycaster,BufferGeometry,Float32BufferAttribute} from 'three';
+import {Box3,Mesh,MeshPhysicalMaterial,MeshBasicMaterial,Vector3,Raycaster,BufferGeometry,Float32BufferAttribute} from 'three';
 import {createFutureBike,BIKE_BODY_SECTIONS,BIKE_WHEELS,bikeBodyPoint,bikeFrontNoseHeight,bikeFrontArchPoint,BIKE_FRONT_ARCH_GAP,bikeRearArchPoint,BIKE_REAR_ARCH_GAP,setFutureBikeBrake} from '../src/lib/future-bike.ts';
 import {VEHICLES,GARAGE_VEHICLES,bikePreviewCopy} from '../src/lib/vehicle-catalog.ts';
 test('Future Bike is drivable and retains its approved garage geometry',()=>{
@@ -119,4 +119,18 @@ test('rider variant keeps the approved fairing and canopy with only a subtle gla
  const material=reflection.material as import('three').MeshBasicMaterial;
  assert.equal(material.depthWrite,false);assert.equal(material.forceSinglePass,true);assert.ok(material.opacity<=.1);assert.equal(reflection.renderOrder,1);
  rider.traverse(object=>{if(object instanceof Mesh)for(const m of Array.isArray(object.material)?object.material:[object.material])assert.equal(m.transparent,['closed-jet-glass-canopy','bike-canopy-reflection-batch'].includes(object.name),'only canopy glass and its two highlights are transparent');});
+});
+
+test('traffic bike has a steady HDR rear outline and brighter shoulders without changing the rider or brake signals',()=>{
+ const bike=createFutureBike({traffic:true}),garage=createFutureBike(),rider=createFutureBike({cockpit:true,traffic:true});
+ const beacon=bike.getObjectByName('bike-rear-visibility-batch') as Mesh;
+ assert.ok(beacon);assert.ok(beacon.material instanceof MeshBasicMaterial);
+ const material=beacon.material;assert.equal(material.fog,false);assert.equal(material.toneMapped,false);assert.equal(material.transparent,false);
+ assert.ok(material.color.g>2&&material.color.b>3);assert.equal(beacon.userData.parts[0].name,'rear-visibility-outline');
+ const bounds=new Box3().setFromObject(beacon);assert.ok(bounds.max.z< -1.61);assert.ok(bounds.min.y>1.09);
+ assert.equal(garage.getObjectByName('bike-rear-visibility-batch'),undefined);assert.equal(rider.getObjectByName('bike-rear-visibility-batch'),undefined);
+ const paint=(bike.getObjectByName('bike-titanium-batch') as Mesh).material as MeshPhysicalMaterial;
+ assert.equal(paint.emissiveIntensity,.65);assert.ok(paint.emissive.getHex()>0);
+ const before=material.color.clone();setFutureBikeBrake(bike,{level:2,hold:0},0);setFutureBikeBrake(bike,{level:2,hold:0},.3);
+ assert.deepEqual(material.color,before,'visibility remains steady during brake flashes');
 });

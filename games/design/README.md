@@ -162,3 +162,17 @@ Puffer. Vormultipliziertes Alpha verhindert doppelt abgedunkeltes Glas. Größe
 und Freigabe folgen dem Composer, Renderer-Zustand wird auch bei Fehlern
 wiederhergestellt. Neigung, Kopfneigung und Modell bleiben unverändert. Auch
 dies ist eine gezielte Absicherung, keine abschließend bewiesene Fehlerursache.
+
+### Portal und Spielfläche
+
+Außerhalb der Spielfläche verwenden Katalog, Spielbeschreibung, Modus- und
+Streckenauswahl sowie die externe Garage die gemeinsamen Erscheinungsvariablen.
+`portal.css` ergänzt die vier Stile; Illustrationen und Fahrzeugskizzen sind
+inline SVGs mit live geerbten Palettenfarben (`portal-artwork.ts`). Die Geometrie
+stammt weiterhin aus den freigegebenen Fahrzeugmarken. Das ursprüngliche Racer-Konzeptbild bleibt auf Nutzerwunsch auf der Übersicht
+und Spielbeschreibung sowie für Social-Media-Vorschauen erhalten. Die übrigen
+Illustrationen (Modi, Strecken und Fahrzeugskizzen) sind weiterhin anpassbar. Innerhalb des Spiels bleiben Overlays,
+HUD, Garage und Originalmarken unverändert (`RacerBrand game`, Garage `menu`).
+Regression: `portal-theme.spec.ts` (acht Paletten × zwei Helligkeiten × vier
+Stile, Desktop/Mobil, unveränderte Arcade-Overlays und externe Garage),
+`portal-artwork.test.ts` (unveränderte Pfadgeometrie).
