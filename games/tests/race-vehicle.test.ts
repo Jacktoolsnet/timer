@@ -34,7 +34,7 @@ test('bike cockpit keeps live mirrors, hands and instruments but no car wheels o
  const driver=createCarWorkshop().cockpit();driver.setVehicle('future-bike');driver.update(50,100,.5,true,{lateral:1,longitudinal:0,total:1});
  assert.equal(driver.group.getObjectByName('formula-front-wing')!.visible,false);
  assert.equal(driver.group.getObjectByName('bike-cockpit-body')!.visible,true);
- assert.ok(driver.group.rotation.z<0);assert.equal(driver.mirrors.length,2);assert.ok(driver.mirrors.every(m=>m.visible));
+ assert.equal(driver.group.rotation.z,0);assert.equal(driver.mirrors.length,2);assert.ok(driver.mirrors.every(m=>m.visible));
  driver.update(0,100,.5,true,{lateral:1,longitudinal:0,total:1});assert.equal(driver.group.rotation.z,0);
  driver.setVehicle('future-racer');driver.update(50,100,0,true);assert.equal(driver.group.getObjectByName('formula-front-wing')!.visible,true);assert.equal(driver.group.getObjectByName('bike-cockpit-body')!.visible,false);assert.equal(driver.group.rotation.z,0);
 });

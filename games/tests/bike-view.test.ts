@@ -2,13 +2,13 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {createBikeView} from '../src/lib/bike-view.ts';
 const near=(a:number,b:number)=>assert.ok(Math.abs(a-b)<1e-10,`${a} != ${b}`);
-test('bike lean builds gently, is rate limited across abrupt direction changes, while the camera stays road-relative',()=>{
+test('bike lean builds gently, is rate limited across abrupt direction changes, while rider rendering stays fixed for the isolation test',()=>{
  const view=createBikeView();let previous=view.update(0,90,2,true);
  assert.equal(previous.lean,0);
  for(let i=1;i<=180;i++){
   const current=view.update(i/60,90,i<90?2:-2,true);
   assert.ok(Math.abs(current.lean-previous.lean)<=1.25/60+1e-10);
-  near(current.camera,0);near(current.camera+current.cockpit,-current.lean);
+  near(current.camera,0);near(current.cockpit,0);
   if(i===90)assert.ok(current.lean>0,'no instantaneous flip from right to left');
   previous=current;
  }
@@ -21,9 +21,9 @@ test('roll uses simulation time: paused redraws freeze, restarting or selecting 
  view.update(.2,80,2,true);assert.equal(view.update(.3,80,2,false).lean,0);
  assert.equal(view.update(.3,80,2,true).lean,0);
 });
-test('reduced motion retains gentler cockpit lean; stopping settles upright without overshoot',()=>{
+test('reduced motion also keeps the rider fixed; stopping settles upright without overshoot',()=>{
  const view=createBikeView();view.update(0,90,2,true);
- let result=view.update(.2,90,2,true,true);near(result.camera,0);near(result.cockpit,-result.lean*.2);
+ let result=view.update(.2,90,2,true,true);near(result.camera,0);near(result.cockpit,0);
  const start=result.lean;
  for(let i=13;i<=240;i++)result=view.update(i/60,0,2,true);
  assert.ok(result.lean>=0&&result.lean<start/1000);

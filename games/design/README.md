@@ -118,3 +118,10 @@ echte Größenänderungen zeichnen synchron ein vollständiges Bild nach, auch
 bei laufender Fahrt bzw. pausiertem Rundkurs. Das zusätzliche Mitschwenken der Motorrad-Kamera ist vorerst deaktiviert.
 Browserregression: `tests/race-frame-retention.spec.ts` (Endlosmodus, beide
 Rundkurse, Desktop und Mobil; Pixelvergleich vor/nach der Browser-Komposition).
+
+Aktueller Isolationstest gegen die Bildaussetzer: `BIKE_COCKPIT_BANKING=false`
+in `bike-view.ts` hält zusätzlich die Fahrer-Cockpitgruppe starr. Die berechnete
+Sollneigung, gegnerische Motorräder, Lenkung und Fahrphysik bleiben unverändert.
+Auch `driver.update()` darf die Gruppe nicht kurzzeitig geneigt setzen. Dies
+ist noch keine bestätigte Ursachenbehebung; der Vergleich muss am betroffenen
+Browser erfolgen.

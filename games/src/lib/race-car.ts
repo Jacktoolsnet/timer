@@ -1,3 +1,4 @@
+import {BIKE_COCKPIT_BANKING} from './bike-view.ts';
 import {createFutureBike} from './future-bike.ts';
 import {bikeLean,type VehicleId} from './race-vehicle.ts';
 import {createFrontWingSkin,createFrontWingLight,createFrontWingMount} from './front-wing-geometry.ts';
@@ -335,7 +336,7 @@ export function createCarWorkshop(){
    }
    steering.position.set(0,bike?-.28:-.58,bike?-.80:-1.05);steering.scale.setScalar(bike?.62:.84);
    steering.rotation.z=-steer*(bike?.02:.24)*Math.sqrt(gain);screen(speed,lateral,longitudinal,reverse);
-   if(bike)group.rotation.z=-bikeLean(speed,forces?.lateral??0)||0;
+   if(bike)group.rotation.z=BIKE_COCKPIT_BANKING?(-bikeLean(speed,forces?.lateral??0)||0):0;
 
    for(let i=0;i<wheels.length;i++){
     updateWheelRig(wheels[i].rig,distance,-steer*.14*gain);
