@@ -1,4 +1,3 @@
-import {createMirrorWarnings} from './mirror-warning.ts';
 import {speedLabel} from './player-drive.ts';
 import {trafficBrakeBrightness,type TrafficBrake} from './traffic-brakes.ts';
 import * as THREE from 'three';
@@ -220,7 +219,6 @@ export function createCarWorkshop(){
    const uv=glass.geometry.attributes.uv;for(let i=0;i<uv.count;i++)uv.setX(i,1-uv.getX(i));uv.needsUpdate=true;group.add(glass);mirrors.push(glass);
    box(group,[.28,.014,.07],[side*.99,-.475,-1.1],magenta);
   }
-  const mirrorWarnings=createMirrorWarnings(mirrors);
   const steering=new THREE.Group();steering.name='formula-steering-wheel';steering.position.set(0,-.58,-1.05);steering.scale.setScalar(.84);group.add(steering);
   const shape=new THREE.Shape();shape.moveTo(-.28,.23);shape.lineTo(.28,.23);shape.quadraticCurveTo(.39,.21,.39,.1);shape.lineTo(.35,-.19);shape.quadraticCurveTo(.31,-.24,.25,-.24);shape.lineTo(-.25,-.24);shape.quadraticCurveTo(-.31,-.24,-.35,-.19);shape.lineTo(-.39,.1);shape.quadraticCurveTo(-.39,.21,-.28,.23);
   const wheel=new THREE.Mesh(new THREE.ExtrudeGeometry(shape,{depth:.065,bevelEnabled:true,bevelSize:.015,bevelThickness:.014,bevelSegments:2,steps:1,curveSegments:8}),carbon);steering.add(wheel);
@@ -241,7 +239,7 @@ export function createCarWorkshop(){
   const gLeds=makeGBar(false),longitudinalLeds=makeGBar(true);
   let lastLateral=NaN,lastLongitudinal=NaN;
   const screen=makeScreen(steering);
-  return {group,steering,mirrors,updateBlindSpots:mirrorWarnings.update,update(speed:number,distance:number,steer:number,animate:boolean,forces?:GForces,reverse=false){
+  return {group,steering,mirrors,update(speed:number,distance:number,steer:number,animate:boolean,forces?:GForces,reverse=false){
    const gain=steeringGain(speed);
    const lateral=signedGReading(forces?.lateral??0),longitudinal=signedGReading(forces?.longitudinal??0);
    if(lastLateral!==lateral){gLeds.forEach((led,i)=>led.color.set(centeredGColor(i,lateral,LATERAL_G_MAX)));lastLateral=lateral;}

@@ -1,5 +1,5 @@
 import {biomeAt,BIOME_STYLE} from './race-course.ts';
-import {boostPadsBetween} from './boost-layout.ts';
+import {boostPadsBetween,roadPadsBetween,PAD_COLORS} from './boost-layout.ts';
 import {roadAt} from './race-engine.ts';
 import type {CheckpointRun} from './checkpoint-run.ts';
 
@@ -38,6 +38,7 @@ export function radarSnapshot(run:CheckpointRun,orientation:RadarOrientation='he
   road:samples.map(distance=>({...project(distance),biome:biomeAt(distance,race.courseSeed)})),
   player:project(race.distance,race.offset),
   checkpoint:visible(run.nextDistance)?project(run.nextDistance):null,
+  pads:roadPadsBetween(race.courseSeed,origin,race.distance+AHEAD).filter(pad=>visible(pad.distance)&&pad.id>race.padLast).map(pad=>({...project(pad.distance,pad.offset),id:pad.id,kind:pad.kind})),
   boosts:boostPadsBetween(race.courseSeed,origin,race.distance+AHEAD).filter(pad=>visible(pad.distance)).map(pad=>({...project(pad.distance,pad.offset),id:pad.id})),
   traffic:race.traffic.filter(car=>visible(car.distance)).map(car=>({...project(car.distance,car.offset),id:car.id})),
  };
@@ -59,7 +60,10 @@ export function createRaceRadar(canvas:HTMLCanvasElement){
   path();ctx.strokeStyle='#14283e';ctx.lineWidth=14;ctx.stroke();
   path();ctx.strokeStyle='#88b9c14a';ctx.lineWidth=1;ctx.setLineDash([2,5]);ctx.stroke();ctx.setLineDash([]);
   ctx.fillStyle='#b4ff52';
-  for(const pad of map.boosts){
+  for(const pad of map.pads){
+   ctx.fillStyle=PAD_COLORS[pad.kind];
+   if(pad.kind==='time'){ctx.beginPath();ctx.arc(pad.x,pad.y,3,0,Math.PI*2);ctx.strokeStyle=PAD_COLORS.time;ctx.lineWidth=1.3;ctx.stroke();ctx.beginPath();ctx.moveTo(pad.x,pad.y-2);ctx.lineTo(pad.x,pad.y);ctx.lineTo(pad.x+1.5,pad.y);ctx.stroke();continue;}
+   if(pad.kind==='repair'){ctx.fillRect(pad.x-2,pad.y-3,4,6);ctx.fillStyle='#14283e';ctx.fillRect(pad.x-1,pad.y-3,2,2);continue;}
    ctx.beginPath();ctx.moveTo(pad.x,pad.y-3);ctx.lineTo(pad.x+3,pad.y);ctx.lineTo(pad.x,pad.y+3);ctx.lineTo(pad.x-3,pad.y);ctx.closePath();ctx.fill();
   }
   if(map.checkpoint){
@@ -77,7 +81,7 @@ export function createRaceRadar(canvas:HTMLCanvasElement){
   canvas.dataset.orientation=orientation;canvas.dataset.heading=String(run.race.heading);
   canvas.dataset.checkpoint=String(run.nextDistance);
   canvas.dataset.opponents=String(map.traffic.length);canvas.dataset.boosts=String(map.boosts.length);
-  canvas.dataset.distance=String(run.race.distance);
+  canvas.dataset.pads=String(map.pads.length);canvas.dataset.distance=String(run.race.distance);
  }
  return {update};
 }

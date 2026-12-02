@@ -1,0 +1,61 @@
+---
+import {licenseInventory,type LicenseProject} from './license-inventory';
+import {licenseText,licenseLanguages,type LicenseLanguage} from './license-text';
+interface Props {lang:LicenseLanguage;project:LicenseProject}
+const {lang,project}=Astro.props;const t=licenseText[lang];
+const sections=await Promise.all((project==='company'?['company','backend']:[project]).map(async id=>({id,inventory:await licenseInventory(id as LicenseProject)})));
+const projects=['company','timer','clock','metronome','stopwatch','breathe','relax','calculator','scenescript','lava','games','sound'];
+---
+<article class="oss-page" data-oss-page lang={lang} translate="no">
+ <p class="oss-eyebrow">{project==='company'?'JACKTOOLS.NET':project.toUpperCase()}</p>
+ <h1>{t.title}</h1>
+ <nav class="oss-languages" aria-label={t.language}>{licenseLanguages.map(l=><a href={`/${l}/licenses/`} lang={l} hreflang={l} aria-current={lang===l?'page':undefined}>{({de:'Deutsch',en:'English',fr:'Français',es:'Español'})[l]}</a>)}</nav>
+ <p>{t.intro}</p><p class="oss-note">{t.scope}</p>
+ <label class="oss-search">{t.search}<input type="search" data-oss-search autocomplete="off" /></label>
+ {sections.map(({id,inventory})=><section class="oss-section" id={`licenses-${id}`}>
+  <h2>{id==='backend'?t.backend:t.software} <span class="oss-count">{inventory.packages.length}</span></h2>
+  <div class="oss-packages">{inventory.packages.map(pkg=><details class="oss-package" data-oss-package data-search={`${pkg.name} ${pkg.version} ${pkg.license}`.toLowerCase()}>
+   <summary><strong>{pkg.name}</strong><span class="oss-version">{pkg.version}</span><span class="oss-license">{pkg.license}</span></summary>
+   <div class="oss-package-body"><p><a href={pkg.url} rel="noreferrer" referrerpolicy="no-referrer">{t.source} ↗</a> · {pkg.development?t.development:t.dependency}</p>
+    {!pkg.texts.length&&<p class="oss-warning">{t.missing}</p>}
+    {pkg.texts.map(file=><section><h3>{file.file}</h3>{'source' in file&&typeof file.source==='string'&&<p><a href={file.source} rel="noreferrer" referrerpolicy="no-referrer">{t.upstream} ↗</a></p>}<pre translate="no">{file.text}</pre></section>)}
+   </div>
+  </details>)}</div>
+  <p data-oss-empty hidden>{t.none}</p>
+  {inventory.assets.length>0&&<section class="oss-assets"><h2>{t.assets}</h2>{inventory.assets.map(asset=><details><summary>{asset.name}</summary><p><a href={asset.url}>{t.original}</a></p><pre translate="no">{asset.text}</pre></details>)}</section>}
+ </section>)}
+ {project==='company'&&<nav class="oss-projects" aria-label={t.other}><h2>{t.other}</h2>{projects.filter(p=>p!=='company').map(p=><a href={`https://${p}.jacktools.net/${lang}/licenses/`}>{p}</a>)}<a href={`https://nulltopic.com/${lang}/licenses/`}>NullTopic</a></nav>}
+ <p><a href={project==='nulltopic'?'/':`/${lang}/`}>← {t.back}</a></p>
+</article>
+<style>
+ .oss-page{max-width:980px;margin:48px auto;padding:0 12px;color:var(--text);line-height:1.65;overflow-wrap:anywhere}
+ .oss-page h1{font-size:clamp(28px,5vw,46px);line-height:1.15;letter-spacing:-.03em;margin:12px 0 24px}
+ .oss-page h2{font-size:22px;line-height:1.4;margin:28px 0 16px}.oss-page h3{font-size:14px}
+ .oss-page a{color:var(--accent);text-decoration:underline;text-underline-offset:.2em}
+ .oss-eyebrow{font-size:12px;letter-spacing:.12em;font-weight:700;color:var(--accent)}
+ .oss-languages,.oss-projects{display:flex;flex-wrap:wrap;gap:12px 20px}.oss-projects h2{width:100%}.oss-languages a[aria-current=page]{font-weight:750}
+ .oss-note{color:var(--muted);font-size:14px}.oss-search{display:grid;gap:8px;margin:24px 0;font-weight:600}
+ .oss-search input{width:100%;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--text);font:inherit}
+ .oss-page details{margin:10px 0;border:1px solid var(--line);border-radius:12px;background:var(--surface);overflow:hidden}
+ .oss-page summary{padding:14px 16px;cursor:pointer;line-height:1.6}.oss-page summary::marker{color:var(--accent)}
+ .oss-version,.oss-license{margin-left:12px;font-size:13px;font-weight:400}.oss-license,.oss-count{color:var(--accent)}
+ .oss-count{font-size:14px}.oss-package-body,.oss-assets details>p{padding:0 16px 14px}
+ .oss-page pre{font:12px/1.6 ui-monospace,monospace;white-space:pre-wrap;overflow-wrap:anywhere;padding:16px;border:1px solid var(--line);border-radius:8px;color:var(--text);background:var(--bg)}
+ .oss-assets pre{margin:16px}.oss-warning{border-left:3px solid var(--accent);padding-left:12px}
+ .oss-page [hidden]{display:none!important}.oss-page :is(a,input,summary):focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+ @media(max-width:500px){.oss-license{display:block;margin-left:20px}.oss-page{margin-block:28px}}
+ @media print{.oss-search{display:none}.oss-page details{break-inside:avoid}}
+</style>
+<script>
+ for(const root of document.querySelectorAll<HTMLElement>('[data-oss-page]')){
+  const search=root.querySelector<HTMLInputElement>('[data-oss-search]');
+  search?.addEventListener('input',()=>{
+   const query=search.value.trim().toLowerCase();
+   for(const section of root.querySelectorAll<HTMLElement>('.oss-section')){
+    let visible=0;
+    for(const entry of section.querySelectorAll<HTMLElement>('[data-oss-package]')){entry.hidden=!!query&&!entry.dataset.search?.includes(query);if(!entry.hidden)visible++;}
+    section.querySelector<HTMLElement>('[data-oss-empty]')!.hidden=visible>0;
+   }
+  });
+ }
+</script>

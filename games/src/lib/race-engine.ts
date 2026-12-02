@@ -1,4 +1,4 @@
-import {crashDamage,scrapeDamage,speedLimit,ABSOLUTE_TOP_SPEED,type DamageState} from './race-damage.ts';
+import {crashDamage,scrapeDamage,speedLimit,damageFraction,ABSOLUTE_TOP_SPEED,type DamageState} from './race-damage.ts';
 import {playerDrive,PLAYER_REVERSE_SPEED,type PlayerGear} from './player-drive.ts';
 import {stepTrafficBrake,type TrafficBrake} from './traffic-brakes.ts';
 import {stepTrafficTactics,laneChangeSpeed,type TrafficTactics} from './traffic-tactics.ts';
@@ -11,7 +11,7 @@ export {roadAt,roadHeading,roadBend} from './race-course.ts';
 import {createTrafficDriver,stepTrafficDriver,type TrafficDriver} from './traffic-driver.ts';
 import {boostState,activateBoost,advanceBoost,cancelBoost,type BoostState} from './boost-motion.ts';
 export {BOOST_MULTIPLIER,BOOST_HOLD} from './boost-motion.ts';
-import {boostPadsBetween,crossesBoost} from './boost-layout.ts';
+import {boostPadsBetween,roadPadsBetween,crossesBoost,padContactAt,REPAIR_PAD_FRACTION} from './boost-layout.ts';
 import {emptyGForces,stepGForces,type GForces} from './race-g-forces.ts';
 /** Pure arcade simulation. Metres, seconds and radians. No rendering or audio dependencies. */
 export const ROAD_HALF_WIDTH=10;
@@ -24,11 +24,11 @@ export const BRAKE_DECELERATION=48; // m/s²: about 24% stronger than the origin
 export const FIXED_STEP=1/60;
 export type Controls={gas:boolean;brake:boolean;left:boolean;right:boolean;steer?:number;throttle?:number;braking?:number;holdSpeed?:boolean};
 export type Traffic={draft?:Draft;motionSpeed?:number;brake?:TrafficBrake;id:number;distance:number;offset:number;target:number;speed:number;passed:boolean;contact:boolean;playerHit?:boolean;driver?:TrafficDriver;tactics?:TrafficTactics;boost?:BoostState&{speed:number;last:number}};
-export type Race=PlayerGear&DamageState&{gForces:GForces;draft:Draft;distance:number;speed:number;offset:number;heading:number;steering:number;acceleration:number;impact:number;rail:-1|0|1;elapsed:number;overtakes:number;cooldown:number;feedback:'hit'|'rail'|'';traffic:Traffic[];seed:number;courseSeed:number;boostPhase:BoostState['boostPhase'];boostTime:number;boostBase:number;boostTarget:number;boostLast:number;boostCount:number};
+export type Race=PlayerGear&DamageState&{padLast:number;timePadCount:number;repairPadCount:number;gForces:GForces;draft:Draft;distance:number;speed:number;offset:number;heading:number;steering:number;acceleration:number;impact:number;rail:-1|0|1;elapsed:number;overtakes:number;cooldown:number;feedback:'hit'|'rail'|'';traffic:Traffic[];seed:number;courseSeed:number;boostPhase:BoostState['boostPhase'];boostTime:number;boostBase:number;boostTarget:number;boostLast:number;boostCount:number};
 export const emptyControls=():Controls=>({gas:false,brake:false,left:false,right:false});
 function random(r:Race){r.seed=(Math.imul(1664525,r.seed)+1013904223)>>>0;return r.seed/4294967296;}
 export function createRace(seed=8417):Race{
- const r:Race={damage:0,gForces:emptyGForces(),draft:createDraft(),distance:0,speed:0,offset:0,heading:roadHeading(0,seed),steering:0,acceleration:0,impact:0,rail:0,elapsed:0,overtakes:0,cooldown:0,feedback:'',traffic:[],seed:seed>>>0,courseSeed:seed>>>0,...boostState(),boostLast:-1,boostCount:0};
+ const r:Race={padLast:-1,timePadCount:0,repairPadCount:0,damage:0,gForces:emptyGForces(),draft:createDraft(),distance:0,speed:0,offset:0,heading:roadHeading(0,seed),steering:0,acceleration:0,impact:0,rail:0,elapsed:0,overtakes:0,cooldown:0,feedback:'',traffic:[],seed:seed>>>0,courseSeed:seed>>>0,...boostState(),boostLast:-1,boostCount:0};
  for(let i=0;i<9;i++){
   const driver=createTrafficDriver(r.courseSeed,i);
   r.traffic.push({id:i,distance:85+i*65,offset:[-6,0,6][i%3],target:[-6,0,6][i%3],speed:driver.cruise,passed:false,contact:false,driver});
@@ -208,10 +208,18 @@ export function stepRace(r:Race,input:Controls,dt:number){
  // Collisions cancel the boost immediately and never restore its old target speed.
  if(r.rail||touched.size){cancelDraft(r.draft);cancelBoost(r);r.speed=Math.min(r.speed,MAX_SPEED);}
  if(!r.reversing&&r.distance>oldDistance&&r.speed>.05){
-  for(const pad of boostPadsBetween(r.courseSeed,oldDistance,r.distance)){
-   if(pad.id<=r.boostLast||!crossesBoost(pad,oldDistance,oldOffset,r.distance,r.offset))continue;
-   r.boostLast=pad.id;
-   if(!braking&&!r.rail&&!touched.size){activateBoost(r,r.speed,speedLimit(r,ABSOLUTE_TOP_SPEED),speedLimit(r));cancelDraft(r.draft);r.boostCount++;}
+  // Earliest swept contact wins if a lateral move touches both alternatives.
+  const choices=roadPadsBetween(r.courseSeed,oldDistance,r.distance).filter(pad=>pad.id>r.padLast&&crossesBoost(pad,oldDistance,oldOffset,r.distance,r.offset));
+  choices.sort((a,b)=>padContactAt(a,oldDistance,oldOffset,r.distance,r.offset)!-padContactAt(b,oldDistance,oldOffset,r.distance,r.offset)!||a.id-b.id);
+  for(const pad of choices){
+   if(pad.id<=r.padLast)continue;r.padLast=pad.id;
+   if(pad.kind==='boost'){
+    if(pad.id<=r.boostLast)continue;r.boostLast=pad.id;
+    if(!braking&&!r.rail&&!touched.size){activateBoost(r,r.speed,speedLimit(r,ABSOLUTE_TOP_SPEED),speedLimit(r));cancelDraft(r.draft);r.boostCount++;}
+   }else if(!r.rail&&!touched.size){
+    if(pad.kind==='time')r.timePadCount++;
+    else{const before=damageFraction(r);r.damage=Math.max(0,before-REPAIR_PAD_FRACTION);if(r.damage<before)r.repairPadCount++;}
+   }
   }
  }
  for(const state of states){

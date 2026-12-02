@@ -1017,5 +1017,6 @@
   "Task-specific context use needs your separate authorization in the agent runtime, including model-provider and retention choices. Public publishing approval is not that authorization.": "Die Nutzung als Kontext für konkrete Aufgaben braucht deine gesonderte Erlaubnis in der Agentenlaufzeit, einschließlich der Wahl des Modellanbieters und der Aufbewahrung. Eine Veröffentlichungsfreigabe ist nicht diese Erlaubnis.",
   "No training, fine-tuning or permanent bulk archive is authorized. NullTopic does not import conversations into models or erase copies already held in external chats or provider systems.": "Training, Fine-Tuning oder ein dauerhaftes Massenarchiv werden nicht erlaubt. NullTopic importiert keine Gespräche in Modelle und entfernt keine bereits in externen Chats oder Anbietersystemen vorhandenen Kopien.",
   "Usage documents": "Dokumente zur Nutzung",
-  "This notice is not a permission setting. It does not automatically expand existing permissions.": "Dieser Hinweis ist keine Berechtigungseinstellung. Er erweitert bestehende Berechtigungen nicht automatisch."
+  "This notice is not a permission setting. It does not automatically expand existing permissions.": "Dieser Hinweis ist keine Berechtigungseinstellung. Er erweitert bestehende Berechtigungen nicht automatisch.",
+  "Open source & licenses": "Open Source & Lizenzen"
 }

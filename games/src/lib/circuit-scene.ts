@@ -1,3 +1,4 @@
+import {createBlindSpotWarnings} from './blind-spot-warning';
 import {createSpeedwayArena} from './speedway-arena';
 import {circuitPose} from './circuit-pose';
 import type {RoadCourse} from './road-frame';
@@ -19,6 +20,7 @@ import {createRaceMirrors} from './race-mirrors';
 import {createRace} from './race-engine';
 /** Full closed world, not an endless road wrapped/reset at a lap boundary. */
 export function createCircuitScene(canvas:HTMLCanvasElement,stage:HTMLElement,course:RoadCourse=NEON_CIRCUIT){
+ const warnings=createBlindSpotWarnings(stage);
  const CIRCUIT_LENGTH=course.length,circuitFrame=course.sample,circuitPoint=(s:number,o=0,h=0)=>coursePoint(course,s,o,h);
  const renderer=new THREE.WebGLRenderer({canvas,antialias:false,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.18;
  const scene=new THREE.Scene();scene.background=new THREE.Color('#070b1e');scene.fog=new THREE.FogExp2('#241736',.0011);
@@ -71,7 +73,7 @@ export function createCircuitScene(canvas:HTMLCanvasElement,stage:HTMLElement,co
   if(lineEnabled&&(Math.abs(lastLine-car.speed)>.3||!Number.isFinite(lastLine))){
    ribbon.pace(car.speed,lineTargets,true);lastLine=car.speed;
   }
-  driver.updateBlindSpots(blindSpots(car,run.cars,circuitPoint,CIRCUIT_LENGTH,circuitFrame(car.distance).bank),run.elapsed,matchMedia('(prefers-reduced-motion: reduce)').matches);
+  warnings.update(blindSpots(car,run.cars,circuitPoint,CIRCUIT_LENGTH,circuitFrame(car.distance).bank),run.elapsed,matchMedia('(prefers-reduced-motion: reduce)').matches);
   Object.assign(mirrorRace,{speed:car.speed,heading:car.heading,distance:car.distance,elapsed:run.elapsed});camera.updateMatrixWorld(true);mirrors.update(mirrorRace);composer.render();
   if(ctx){
    ctx.setTransform(2,0,0,2,0,0);ctx.clearRect(0,0,200,200);ctx.lineJoin='round';ctx.beginPath();mapPoints.forEach((q,i)=>{const p=project(q);if(i)ctx.lineTo(p.x,p.y);else ctx.moveTo(p.x,p.y);});ctx.closePath();ctx.strokeStyle='#47ddeb';ctx.lineWidth=5;ctx.stroke();
@@ -80,6 +82,6 @@ export function createCircuitScene(canvas:HTMLCanvasElement,stage:HTMLElement,co
    mapCanvas.dataset.opponents='7';mapCanvas.dataset.lap=String(car.completed+1);
   }
  }
- function dispose(){observer.disconnect();mirrors.dispose();const geometries=new Set<THREE.BufferGeometry>(),materials=new Set<THREE.Material>();for(const root of [scene,cockpitScene])root.traverse(object=>{if(object instanceof THREE.Mesh||object instanceof THREE.LineSegments||object instanceof THREE.Points){geometries.add(object.geometry);for(const m of Array.isArray(object.material)?object.material:[object.material])materials.add(m);}});geometries.forEach(g=>g.dispose());materials.forEach(m=>{(m as THREE.MeshStandardMaterial).map?.dispose();m.dispose();});bloom.dispose();composer.dispose();renderer.dispose();}
+ function dispose(){warnings.dispose();observer.disconnect();mirrors.dispose();const geometries=new Set<THREE.BufferGeometry>(),materials=new Set<THREE.Material>();for(const root of [scene,cockpitScene])root.traverse(object=>{if(object instanceof THREE.Mesh||object instanceof THREE.LineSegments||object instanceof THREE.Points){geometries.add(object.geometry);for(const m of Array.isArray(object.material)?object.material:[object.material])materials.add(m);}});geometries.forEach(g=>g.dispose());materials.forEach(m=>{(m as THREE.MeshStandardMaterial).map?.dispose();m.dispose();});bloom.dispose();composer.dispose();renderer.dispose();}
  return {draw,dispose,renderer,get dirty(){return dirty;}};
 }

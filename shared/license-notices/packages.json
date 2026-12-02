@@ -1,0 +1,81 @@
+{
+  "@astrojs/compiler-binding-linux-x64-gnu@0.5.1": [
+    "@astrojs/compiler-binding"
+  ],
+  "@astrojs/compiler-binding-linux-x64-musl@0.5.1": [
+    "@astrojs/compiler-binding"
+  ],
+  "@bruits/satteri-linux-x64-gnu@0.10.5": [
+    "@bruits/satteri"
+  ],
+  "@bruits/satteri-linux-x64-musl@0.10.5": [
+    "@bruits/satteri"
+  ],
+  "@img/sharp-libvips-linux-x64@1.3.4": [
+    "@img/sharp-libvips",
+    "LGPL-3.0",
+    "GPL-3.0"
+  ],
+  "@img/sharp-libvips-linuxmusl-x64@1.3.4": [
+    "@img/sharp-libvips",
+    "LGPL-3.0",
+    "GPL-3.0"
+  ],
+  "@napi-rs/wasm-runtime@1.2.4": [
+    "@napi-rs/wasm-runtime"
+  ],
+  "@rolldown/binding-linux-x64-gnu@1.2.14": [
+    "@rolldown/binding"
+  ],
+  "@rolldown/binding-linux-x64-musl@1.2.14": [
+    "@rolldown/binding"
+  ],
+  "@vscode/l10n@0.0.18": [
+    "@vscode/l10n"
+  ],
+  "boolbase@1.0.0": [
+    "boolbase"
+  ],
+  "@pixi/colord@2.9.6": [
+    "@pixi/colord"
+  ],
+  "@astrojs/compiler-binding-linux-x64-gnu@0.5.3": [
+    "@astrojs/compiler-binding"
+  ],
+  "@bruits/satteri-linux-x64-gnu@0.11.7": [
+    "@bruits/satteri"
+  ],
+  "@rolldown/binding-linux-x64-gnu@1.2.19": [
+    "@rolldown/binding"
+  ],
+  "@rolldown/binding-linux-x64-gnu@1.3.4": [
+    "@rolldown/binding"
+  ],
+  "@astrojs/compiler-binding-linux-x64-musl@0.5.3": [
+    "@astrojs/compiler-binding"
+  ],
+  "@bruits/satteri-linux-x64-musl@0.11.7": [
+    "@bruits/satteri"
+  ],
+  "@rolldown/binding-linux-x64-gnu@1.3.3": [
+    "@rolldown/binding"
+  ],
+  "@rolldown/binding-linux-x64-musl@1.2.19": [
+    "@rolldown/binding"
+  ],
+  "@rolldown/binding-linux-x64-musl@1.3.3": [
+    "@rolldown/binding"
+  ],
+  "@esbuild/linux-x64@0.28.2": [
+    "@esbuild"
+  ],
+  "@astrojs/compiler-binding-linux-x64-gnu@0.5.2": [
+    "@astrojs/compiler-binding"
+  ],
+  "@rolldown/binding-linux-x64-gnu@1.2.16": [
+    "@rolldown/binding"
+  ],
+  "saxes@6.0.0": [
+    "saxes"
+  ]
+}

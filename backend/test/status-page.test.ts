@@ -24,6 +24,10 @@ for(const connected of [true,false]){
    const nonce=html.match(/<style nonce="([^"]+)"/)?.[1];assert.ok(nonce);
    assert.ok(response.headers.get('content-security-policy')?.includes("'nonce-"+nonce+"'"));
    assert.match(html,/Server is running/);
+   assert.ok(html.includes('https://jacktools.net/en/licenses/#licenses-backend'));
+   assert.ok(html.includes('Open source &amp; licenses'));
+   assert.ok(html.includes('font-weight:650;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.2em'));
+   assert.ok(html.includes('a:hover{text-decoration-thickness:2px}'));
    assert.ok(html.includes(connected?'Database connection established':'Database temporarily unavailable'));
    assert.match(html,/http-equiv="refresh" content="15"/);
    assert.ok(!html.includes('private-secret'));assert.ok(!html.includes('internal-host'));

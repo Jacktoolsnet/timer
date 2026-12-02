@@ -1,0 +1,62 @@
+{
+  "boolbase": {
+    "file": "boolbase.txt",
+    "source": "https://raw.githubusercontent.com/fb55/boolbase/master/LICENSE",
+    "sha256": "cdf4d87ae0a6c160227263bf4e39a0a10e30e89ae7256e0f7ac7bde0836552c6"
+  },
+  "@vscode/l10n": {
+    "file": "vscode-l10n.txt",
+    "source": "https://raw.githubusercontent.com/microsoft/vscode-l10n/main/LICENSE",
+    "sha256": "c2cfccb812fe482101a8f04597dfc5a9991a6b2748266c47ac91b6a5aae15383"
+  },
+  "@napi-rs/wasm-runtime": {
+    "file": "napi-rs-wasm-runtime.txt",
+    "source": "https://raw.githubusercontent.com/napi-rs/napi-rs/main/LICENSE",
+    "sha256": "3f1ce66533302df3a32edbfdfc0b78f0dd34659e4c1f5817162e5ea3c2297215"
+  },
+  "@astrojs/compiler-binding": {
+    "file": "astrojs-compiler-binding.txt",
+    "source": "https://raw.githubusercontent.com/withastro/compiler-rs/main/LICENSE",
+    "sha256": "ee92354a87bc4a402e022fa15e10a6c713136aba84c46095dccc2b8091132806"
+  },
+  "@bruits/satteri": {
+    "file": "bruits-satteri.txt",
+    "source": "https://raw.githubusercontent.com/bruits/satteri/main/LICENSE",
+    "sha256": "902c04ca47795eb6e9b2a2f178a9d9e62f5330988a8d6e1818ee33aeb0f426c1"
+  },
+  "@rolldown/binding": {
+    "file": "rolldown-binding.txt",
+    "source": "https://raw.githubusercontent.com/rolldown/rolldown/main/LICENSE",
+    "sha256": "23ecfff35a5a2e80d92142f75228912c3b1abc4b5a8337a821ff4397e2f9f734"
+  },
+  "@esbuild": {
+    "file": "esbuild.txt",
+    "source": "https://raw.githubusercontent.com/evanw/esbuild/main/LICENSE.md",
+    "sha256": "b40ec5baec7bb34fa5b1c09521fa3cd52d5fad7adafed74932a2010d3612a681"
+  },
+  "@img/sharp-libvips": {
+    "file": "img-sharp-libvips.txt",
+    "source": "https://raw.githubusercontent.com/lovell/sharp-libvips/main/LICENSE",
+    "sha256": "b40930bbcf80744c86c46a12bc9da056641d722716c378f5659b9e555ef833e1"
+  },
+  "saxes": {
+    "file": "saxes.txt",
+    "source": "https://raw.githubusercontent.com/lddubeau/saxes/master/LICENSE",
+    "sha256": "0fac2374380621b22e6b50451057721a9c52935b02d16d106a9f04897f061d0e"
+  },
+  "@pixi/colord": {
+    "file": "pixi-colord.txt",
+    "source": "https://raw.githubusercontent.com/omgovich/colord/HEAD/LICENSE.md",
+    "sha256": "7613d4594ee8b6163926af3435dae61c9e3d5a27cd137bd76a543ba40002d8fc"
+  },
+  "LGPL-3.0": {
+    "file": "LGPL-3.0.txt",
+    "source": "https://www.gnu.org/licenses/lgpl-3.0.txt",
+    "sha256": "e3a994d82e644b03a792a930f574002658412f62407f5fee083f2555c5f23118"
+  },
+  "GPL-3.0": {
+    "file": "GPL-3.0.txt",
+    "source": "https://www.gnu.org/licenses/gpl-3.0.txt",
+    "sha256": "3972dc9744f6499f0f9b2dbf76696f2ae7ad8af9b23dde66d6af86c9dfb36986"
+  }
+}

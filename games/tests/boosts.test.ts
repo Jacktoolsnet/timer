@@ -1,9 +1,10 @@
+import {renderedRoadSurface} from '../src/lib/endless-road-surface.ts';
 import {ABSOLUTE_TOP_SPEED} from '../src/lib/race-damage.ts';
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {Scene,Mesh} from 'three';
 import {boostPadsBetween,crossesBoost,BOOST_LENGTH,BOOST_WIDTH} from '../src/lib/boost-layout.ts';
-import {createRace,stepRace,emptyControls,roadHeading,MAX_SPEED,BOOST_HOLD,FIXED_STEP,PLAYER_LIMIT,roadAt} from '../src/lib/race-engine.ts';
+import {createRace,stepRace,emptyControls,roadHeading,MAX_SPEED,BOOST_HOLD,FIXED_STEP,PLAYER_LIMIT} from '../src/lib/race-engine.ts';
 import {createBoostStrips} from '../src/lib/boost-strips.ts';
 import {createCheckpointRun} from '../src/lib/checkpoint-run.ts';
 import {radarSnapshot} from '../src/lib/race-radar.ts';
@@ -76,9 +77,9 @@ test('boost meshes stay bounded and radar uses the same seeded pads',()=>{
   const pad=mesh.userData.pad;
   assert.ok(mesh instanceof Mesh);
   const firstX=mesh.geometry.attributes.position.getX(0);
-  assert.ok(Math.abs(firstX-(-roadAt(pad.distance).x-pad.offset-BOOST_WIDTH/2))<.0001);
+  assert.ok(Math.abs(firstX-renderedRoadSurface(pad.distance,-pad.offset-BOOST_WIDTH/2,.06).x)<.0001);
  }
- for(const distance of [0,1200,1e8]){race.distance=distance;strips.update(race);assert.equal(strips.group.children.length,6);}
+ for(const distance of [0,1200,1e8]){race.distance=distance;strips.update(race);assert.equal(strips.group.children.length,12);}
  const run=createCheckpointRun();const snapshot=radarSnapshot(run);
  assert.equal(snapshot.boosts.length,boostPadsBetween(run.race.courseSeed,-80,2000).length);
  assert.ok(snapshot.boosts.every(p=>Number.isFinite(p.x)&&Number.isFinite(p.y)));
@@ -149,7 +150,7 @@ test('passed boost strips remain visible across the rear mirror road window',()=
  race.distance=pad.distance+100;strips.update(race);
  const behind=strips.group.children.find(mesh=>mesh.visible&&mesh.userData.pad.id===pad.id) as Mesh;
  assert.ok(behind);assert.ok(behind.geometry.attributes.position.getZ(0)<-90);
- assert.equal(strips.group.children.length,6);
+ assert.equal(strips.group.children.length,12);
 });
 
 test('held keyboard or analog throttle continues past a low-speed pad target without a forced hold or slowdown',()=>{

@@ -1,0 +1,43 @@
+/* One text-link treatment across JackTools and NullTopic.
+   Do not restyle navigation tabs, cards or anchors acting as buttons. */
+body main a:not([class]):not(:where(nav a,[role=button])),
+body main :is(p,li,dd,dt,td,th,blockquote,figcaption,.form-hint) a:not(:where(nav a,[role=button],.primary,.secondary,.button,.btn,.icon-text,.icon-button,.icon-link,.button-link,.visitor-document-tile,.tool-card,.tile)),
+body main :is(.legal-page,.legal-notice,.blog-article,.post-content,.article-body) a:not(:where(nav a,[role=button],.primary,.secondary,.button,.btn,.icon-text,.icon-button,.icon-link,.button-link,.visitor-document-tile,.tool-card,.tile)),
+body .site-footer p a,
+body .form-hint a,
+body .local-note a,
+body .site-footer nav a,
+body .tool-information a,
+body .oss-page a {
+ color:var(--accent);
+ font-weight:650;
+ text-decoration:underline;
+ text-decoration-color:currentColor;
+ text-decoration-thickness:1px;
+ text-underline-offset:.2em;
+ text-decoration-skip-ink:auto;
+ border-radius:3px;
+}
+body main a:not([class]):not(:where(nav a,[role=button])):hover,
+body main :is(p,li,dd,dt,td,th,blockquote,figcaption,.form-hint) a:not(:where(nav a,[role=button],.primary,.secondary,.button,.btn,.icon-text,.icon-button,.icon-link,.button-link,.visitor-document-tile,.tool-card,.tile)):hover,
+body main :is(.legal-page,.legal-notice,.blog-article,.post-content,.article-body) a:not(:where(nav a,[role=button],.primary,.secondary,.button,.btn,.icon-text,.icon-button,.icon-link,.button-link,.visitor-document-tile,.tool-card,.tile)):hover,
+body .site-footer p a:hover,
+body .form-hint a:hover,
+body .local-note a:hover,
+body .site-footer nav a:hover,
+body .tool-information a:hover,
+body .oss-page a:hover {
+ text-decoration-thickness:2px;
+}
+body main a:not([class]):not(:where(nav a,[role=button])):focus-visible,
+body main :is(p,li,dd,dt,td,th,blockquote,figcaption,.form-hint) a:not(:where(nav a,[role=button],.primary,.secondary,.button,.btn,.icon-text,.icon-button,.icon-link,.button-link,.visitor-document-tile,.tool-card,.tile)):focus-visible,
+body main :is(.legal-page,.legal-notice,.blog-article,.post-content,.article-body) a:not(:where(nav a,[role=button],.primary,.secondary,.button,.btn,.icon-text,.icon-button,.icon-link,.button-link,.visitor-document-tile,.tool-card,.tile)):focus-visible,
+body .site-footer p a:focus-visible,
+body .form-hint a:focus-visible,
+body .local-note a:focus-visible,
+body .site-footer nav a:focus-visible,
+body .tool-information a:focus-visible,
+body .oss-page a:focus-visible {
+ outline:2px solid var(--accent);
+ outline-offset:3px;
+}

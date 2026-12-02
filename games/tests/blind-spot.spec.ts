@@ -1,8 +1,8 @@
 import {test,expect} from './fixtures';
-test('real cockpit renders the mirror warnings, blinks them and keeps them steady for reduced motion',async({page},info)=>{
+test('screen-edge amber lights follow real blind spots, resize and reduced motion',async({page},info)=>{
  test.setTimeout(120000);const errors:string[]=[];page.on('pageerror',e=>errors.push(e.message));
  await page.goto('/en/');
- const onPixels=await page.evaluate(async()=>{
+ await page.evaluate(async()=>{
   const scenePath='/src/lib/circuit-scene.ts',runPath='/src/lib/circuit-run.ts',coursePath='/src/lib/circuit-course.ts';
   const {createCircuitScene}=await import(scenePath),{createCircuitRun}=await import(runPath),{circuitFrame}=await import(coursePath);
   document.body.innerHTML='';document.body.style.cssText='margin:0;background:#080e22';
@@ -13,17 +13,40 @@ test('real cockpit renders the mirror warnings, blinks them and keeps them stead
   const rivals=run.cars.filter((c:any)=>c.id!==0);rivals.forEach((c:any,i:number)=>{c.distance=i<2?596:2000+i*30;c.offset=i===0?-6:6;c.heading=circuitFrame(c.distance).heading;c.speed=0;});
   (window as any).__blindSpotReview={draw(time:number,left=true,right=true){
    run.elapsed=time;rivals[0].distance=left?596:2000;rivals[1].distance=right?596:2030;scene.draw(run);
-   const gl=canvas.getContext('webgl2')!,w=gl.drawingBufferWidth,h=gl.drawingBufferHeight,data=new Uint8Array(w*h*4);gl.readPixels(0,0,w,h,gl.RGBA,gl.UNSIGNED_BYTE,data);
-   const counts={left:0,right:0};for(let y=0;y<h*.45;y++)for(let x=0;x<w;x++){const i=(y*w+x)*4,r=data[i],g=data[i+1],b=data[i+2];if(r>170&&g>70&&g<210&&b<75&&r>g*1.15)counts[x<w/2?'left':'right']++;}
-   return counts;
+
   },dispose:()=>scene.dispose()};
   return (window as any).__blindSpotReview.draw(0);
  });
- const stage=page.locator('#blind-spot-review');await stage.screenshot({path:info.outputPath('mirror-warning-on.png')});const on=await stage.screenshot();
- expect(onPixels.left).toBeGreaterThan(10);expect(onPixels.right).toBeGreaterThan(10);
- const offPixels=await page.evaluate(()=>(window as any).__blindSpotReview.draw(.3));expect(offPixels.left).toBeLessThan(onPixels.left-10);expect(offPixels.right).toBeLessThan(onPixels.right-10);const off=await stage.screenshot();expect(on.equals(off)).toBe(false);
- await stage.screenshot({path:info.outputPath('mirror-warning-off.png')});
- await page.emulateMedia({reducedMotion:'reduce'});await page.evaluate(()=>(window as any).__blindSpotReview.draw(.3));const steady=await stage.screenshot();expect(steady.equals(off)).toBe(false);
- await page.emulateMedia({reducedMotion:'no-preference'});const leftOnly=await page.evaluate(()=>(window as any).__blindSpotReview.draw(0,true,false));expect(leftOnly.left).toBeGreaterThan(10);expect(leftOnly.right).toBeLessThan(5);
- await page.evaluate(()=>(window as any).__blindSpotReview.dispose());expect(errors).toEqual([]);
+ const stage=page.locator('#blind-spot-review'),left=stage.locator('[data-side=left]'),right=stage.locator('[data-side=right]');
+ await expect(left).toHaveCSS('opacity','1');await expect(right).toHaveCSS('opacity','1');
+ await expect(stage.locator('.blind-spot-warnings')).toHaveCSS('pointer-events','none');
+ async function checkPosition(){
+  const box=(await stage.boundingBox())!,l=(await left.boundingBox())!,r=(await right.boundingBox())!;
+  expect(Math.abs(l.y+l.height/2-box.y-box.height/2)).toBeLessThan(1);
+  expect(Math.abs(r.y+r.height/2-box.y-box.height/2)).toBeLessThan(1);
+  expect(l.x-box.x).toBeLessThan(30);expect(box.x+box.width-r.x-r.width).toBeLessThan(30);
+  expect(l.height).toBeGreaterThan(l.width*3);
+ }
+ await checkPosition();await stage.screenshot({path:info.outputPath('screen-warning-on.png')});
+ await page.evaluate(()=>(window as any).__blindSpotReview.draw(.3));
+ await expect(left).toHaveCSS('opacity','0');await expect(right).toHaveCSS('opacity','0');
+ await page.emulateMedia({reducedMotion:'reduce'});await page.evaluate(()=>(window as any).__blindSpotReview.draw(.3));
+ await expect(left).toHaveCSS('opacity','1');await expect(right).toHaveCSS('opacity','1');
+ await page.emulateMedia({reducedMotion:'no-preference'});await page.evaluate(()=>(window as any).__blindSpotReview.draw(0,true,false));
+ await expect(left).toHaveCSS('opacity','1');await expect(right).toHaveCSS('opacity','0');
+ // The lamps use stage-relative coordinates, also when a fullscreen resize changes its aspect ratio.
+ await stage.evaluate(el=>{el.style.width='340px';el.style.height='700px';});await checkPosition();
+ await page.evaluate(()=>(window as any).__blindSpotReview.draw(0,false,false));
+ await expect(left).toHaveCSS('opacity','0');await expect(right).toHaveCSS('opacity','0');
+ await page.evaluate(()=>(window as any).__blindSpotReview.dispose());await expect(stage.locator('.blind-spot-warnings')).toHaveCount(0);expect(errors).toEqual([]);
+});
+
+test('endless and both circuit pages install one screen-space warning pair below the menu',async({page})=>{
+ test.setTimeout(120000);
+ for(const name of ['jacktools-racer','jacktools-racer-circuit','jacktools-racer-speedway']){
+  await page.goto(`/en/${name}/`);
+  const root=page.locator('.blind-spot-warnings');await expect(root).toHaveCount(1,{timeout:45000});
+  await expect(root.locator('.blind-spot-warning')).toHaveCount(2);
+  await expect(root).toHaveCSS('z-index','2');await expect(root).toHaveAttribute('aria-hidden','true');
+ }
 });

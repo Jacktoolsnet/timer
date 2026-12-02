@@ -44,7 +44,7 @@ test('real frontal impacts in both modes permanently lower motor top speed accor
   // Drive unobstructed without steering errors; the motor cannot repair damage.
   for(let i=0;i<900;i++){
    if('player' in hard){hard.cars=[hard.player];hard.player.offset=0;hard.player.heading=circuitFrame(hard.player.distance).heading;stepCircuitRun(hard,gas,FIXED_STEP);}
-   else{hard.traffic=[];hard.boostLast=1e9;hard.offset=0;hard.heading=roadHeading(hard.distance,hard.courseSeed);stepRace(hard,gas,FIXED_STEP);}
+   else{hard.traffic=[];hard.boostLast=1e9;hard.padLast=Infinity;hard.offset=0;hard.heading=roadHeading(hard.distance,hard.courseSeed);stepRace(hard,gas,FIXED_STEP);}
   }
   assert.equal(damageFraction(b),loss);assert.ok(b.speed<=speedLimit(b)+1e-8);assert.ok(b.speed>speedLimit(b)-1);
  }

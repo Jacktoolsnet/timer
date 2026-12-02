@@ -1,0 +1,10 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import OpenSourceNotices from '../../../../shared/OpenSourceNotices.astro';
+import {licenseLanguages,licenseText} from '../../../../shared/license-text';
+export function getStaticPaths(){return licenseLanguages.map(lang=>({params:{lang},props:{lang}}));}
+const {lang}=Astro.props;const t=licenseText[lang];
+---
+<Layout lang={lang} title={t.title} description={t.intro} route="licenses" legal noindex>
+ <OpenSourceNotices lang={lang} project="clock"/>
+</Layout>

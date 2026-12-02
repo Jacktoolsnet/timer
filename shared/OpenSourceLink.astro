@@ -1,0 +1,5 @@
+---
+import {licenseText,type LicenseLanguage} from './license-text';
+const {lang='en'}=Astro.props as {lang?:LicenseLanguage};
+---
+<a href={`/${lang}/licenses/`}>{licenseText[lang].title}</a>

@@ -2,6 +2,7 @@
 import '../styles/global.css';
 import {AGENT_TERMS_PATH,AGENT_TERMS_TITLE} from '../lib/agent-terms';
 import '../styles/appearance.css';
+import '../../../../shared/content-links.css';
 import AppearanceSettings from './AppearanceSettings.astro';
 import LiveStatus from './LiveStatus.astro';
 import VisitorConfirmation from './VisitorConfirmation.astro';
@@ -89,6 +90,7 @@ const visitorPreviewPage=PUBLIC_PAGE_PATHS.includes(Astro.url.pathname.replace(/
         </div>
         <nav aria-labelledby="footer-general-title" data-footer-group="general">
           <h2 id="footer-general-title">General information</h2>
+          <a href="/en/licenses/">Open source &amp; licenses</a>
           <a href="/impressum">Legal notice</a>
           <a href="/nutzungsbedingungen">Terms of use</a>
           <a href="/datenschutz">Privacy</a>

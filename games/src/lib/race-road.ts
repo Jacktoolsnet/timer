@@ -1,10 +1,11 @@
+import {ENDLESS_ROAD_STEP} from './endless-road-surface.ts';
 import {createRoadMaterials,ROAD_EDGE_PROFILE,mirroredRoadEdge} from './race-road-style.ts';
 import {weatherAt} from './race-director.ts';
 import * as THREE from 'three';
 import {BIOME_STYLE,biomeBlend,roadBank} from './race-course.ts';
 import {roadAt,ROAD_HALF_WIDTH} from './race-engine.ts';
 
-const SEGMENT=8,COUNT=168;
+const SEGMENT=ENDLESS_ROAD_STEP,COUNT=168;
 export const curbIsRed=(s:number)=>Math.floor(s/2)%2===0;
 
 /** Fixed-size, world-anchored road furniture; every layer shares the road's exact endpoints. */

@@ -54,3 +54,10 @@ test('both circuit boards accept a slipstream-assisted top speed but reject valu
   assert.equal(racerResult(result,selected).elapsedMs,elapsedMs);assert.throws(()=>racerResult({...result,maxSpeedKmh:386},selected));
  }
 });
+
+test('endless time-pad allowance accepts earned extra time while keeping a per-cell upper bound',()=>{
+ const result={...idle,points:90,distanceMm:900000,elapsedMs:51000,maxSpeedKmh:200};
+ assert.equal(racerResult(result).elapsedMs,51000); // At most two +3 s pad choices before 900 m.
+ assert.throws(()=>racerResult({...result,elapsedMs:51200}));
+ assert.throws(()=>racerResult({...idle,points:27,distanceMm:279000,elapsedMs:48000,maxSpeedKmh:200}));
+});

@@ -1,3 +1,4 @@
+import {renderedRoadSurface} from '../src/lib/endless-road-surface.ts';
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import * as THREE from 'three';
@@ -64,7 +65,11 @@ test('boost pads and continuous racing ribbon lie on the banked surface rather t
  for(const start of starts){race.distance=steep(start);pads.update(race);line.update(race,true);
   for(const mesh of pads.group.children){if(!(mesh instanceof THREE.Mesh)||!mesh.visible)continue;
    const pos=mesh.geometry.attributes.position;
-   for(let i=0;i<mesh.geometry.drawRange.count;i++){const s=pos.getZ(i)+race.distance,p=endlessSurface(s),b=roadBank(s);assert.ok(Math.abs((pos.getY(i)-p.y)-(pos.getX(i)-p.x)*Math.tan(b))<.13);}
+   for(let i=0;i<mesh.geometry.drawRange.count;i++){
+    const s=pos.getZ(i)+race.distance,t=(s-Math.floor(s/8)*8)/8,q=20*(1-t)-10,left=renderedRoadSurface(s,-10),diagonal=renderedRoadSurface(s,q),right=renderedRoadSurface(s,10),x=pos.getX(i);
+    const [a,b]=x<=diagonal.x?[left,diagonal]:[diagonal,right];const y=a.y+(b.y-a.y)*(x-a.x)/Math.max(1e-8,b.x-a.x);
+    assert.ok(pos.getY(i)-y>.045&&pos.getY(i)-y<.105,'paint must sit just above the actual asphalt triangle');
+   }
   }
   const positions=line.mesh.geometry.attributes.position;
   for(let i=0;i<positions.count;i++){const s=positions.getZ(i)+line.mesh.position.z+race.distance,p=endlessSurface(s),bank=roadBank(s);assert.ok(Math.abs((positions.getY(i)-p.y)-(positions.getX(i)-p.x)*Math.tan(bank))<.14);}

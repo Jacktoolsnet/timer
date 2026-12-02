@@ -52,6 +52,8 @@ export class RaceAudio{
  private disposed=false;
  private noise:AudioBuffer|null=null;
  private lastBoost=0;
+ private lastTimePad=0;
+ private lastRepairPad=0;
  private lastDraft=0;
  private sea:GainNode|null=null;
  private tunnelWet:GainNode|null=null;
@@ -138,10 +140,12 @@ export class RaceAudio{
  }
  update(race:Race,input:Controls,musicLandscape?:string){
   // Consume the event even while muted: enabling effects later must not replay it.
+  const timePad=race.timePadCount>this.lastTimePad,repairPad=race.repairPadCount>this.lastRepairPad;this.lastTimePad=race.timePadCount;this.lastRepairPad=race.repairPadCount;
   const boosted=race.boostCount>this.lastBoost;this.lastBoost=race.boostCount;
   const draft=race.draft.count>this.lastDraft;this.lastDraft=race.draft.count;
   this.music?.setLandscape(musicLandscape??biomeAt(race.distance,race.courseSeed));
   const ctx=this.ctx;if(!ctx||!this.enabled||!this.playing||ctx.state!=='running'){this.lastImpact=race.impact;return;}
+  if(timePad)this.padReward('time');if(repairPad)this.padReward('repair');
   if(boosted)this.boostWhoosh();else if(draft)this.boostWhoosh(.45);
   const coast=biomeBlend(race.distance,race.courseSeed).reduce((sum,p)=>sum+(p.biome==='coast'?p.weight:0),0);
   this.sea?.gain.setTargetAtTime(coast*.035*(.75+.25*Math.sin(race.elapsed*.65)),ctx.currentTime,.7);
@@ -185,6 +189,18 @@ export class RaceAudio{
   osc.connect(gain);gain.connect(this.effects!);osc.start();osc.stop(now+duration+.02);this.sources.push(osc);
   if(kind==='warning')this.warningVoice={osc,gain};
   osc.onended=()=>{if(this.warningVoice?.osc===osc)this.warningVoice=null;osc.disconnect();gain.disconnect();this.sources=this.sources.filter(source=>source!==osc);};
+ }
+ /** Distinct gentle rewards: a rising clock bell and a lower resolving repair chord. */
+ private padReward(kind:'time'|'repair'){
+  const ctx=this.ctx!,now=ctx.currentTime;
+  const notes=kind==='time'?[76,81,84]:[57,64,69];
+  notes.forEach((midi,i)=>{
+   const at=now+i*(kind==='time'?.09:.055),osc=ctx.createOscillator(),gain=ctx.createGain();
+   osc.type=kind==='time'?'sine':'triangle';osc.frequency.value=440*2**((midi-69)/12);
+   gain.gain.setValueAtTime(0,at);gain.gain.linearRampToValueAtTime(.14,at+.018);gain.gain.exponentialRampToValueAtTime(.0001,at+.5);
+   osc.connect(gain);gain.connect(this.effects!);osc.start(at);osc.stop(at+.54);this.sources.push(osc);
+   osc.onended=()=>{osc.disconnect();gain.disconnect();this.sources=this.sources.filter(source=>source!==osc);};
+  });
  }
  /** Soft, ascending layered bells with a warm resolving chord, not a sharp beep. */
  private checkpointReward(){

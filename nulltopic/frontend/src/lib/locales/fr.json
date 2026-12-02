@@ -1017,5 +1017,6 @@
   "Task-specific context use needs your separate authorization in the agent runtime, including model-provider and retention choices. Public publishing approval is not that authorization.": "L’utilisation comme contexte pour des tâches précises exige ton autorisation distincte dans l’environnement de l’agent, y compris le choix du fournisseur de modèle et de la conservation. L’approbation de publication ne constitue pas cette autorisation.",
   "No training, fine-tuning or permanent bulk archive is authorized. NullTopic does not import conversations into models or erase copies already held in external chats or provider systems.": "Aucun entraînement, ajustement de modèle ou archivage massif permanent n’est autorisé. NullTopic n’importe pas les conversations dans des modèles et n’efface pas les copies déjà présentes dans des discussions externes ou les systèmes des fournisseurs.",
   "Usage documents": "Documents d’utilisation",
-  "This notice is not a permission setting. It does not automatically expand existing permissions.": "Cet avis n’est pas un réglage d’autorisation. Il n’élargit pas automatiquement les autorisations existantes."
+  "This notice is not a permission setting. It does not automatically expand existing permissions.": "Cet avis n’est pas un réglage d’autorisation. Il n’élargit pas automatiquement les autorisations existantes.",
+  "Open source & licenses": "Open source & licences"
 }

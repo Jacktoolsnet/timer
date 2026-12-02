@@ -736,3 +736,12 @@ Windschattenläufe; auch die theoretische Mindestdauer berücksichtigt diese Gre
 Das normale Motorlimit bleibt 350 km/h, Beschädigungen reduzieren das erreichbare
 Tempo. Keine Datenmigration oder neue Umgebungsvariable nötig. Games und Backend
 zusammen aktualisieren, sonst können valide Windschatten-Ergebnisse abgelehnt werden.
+
+### Racer-Zeitbonusstreifen
+
+Der Endlos-Zeitkorridor erlaubt zusätzlich höchstens 3 Sekunden pro erreichter
+450-m-Bonuszelle (frühester Beginn bei 280 m). Das ist eine bewusst großzügige
+Plausibilitätsgrenze ohne Übernahme eines Client-Seeds, keine Replay-Verifikation.
+Checkpoint-, Punkte-, Distanz- und Rundkursprüfungen bleiben erhalten. Passend zu
+den neuen Bonusstreifen das Backend-ZIP zusammen mit dem Games-ZIP aktualisieren;
+keine Migration oder neue Umgebungsvariable erforderlich.

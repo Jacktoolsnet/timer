@@ -284,7 +284,7 @@ body:not(.focus-view) .sound-top{margin-bottom:20px}
 :is(#video-session,#wav-session){position:fixed;bottom:max(18px,env(safe-area-inset-bottom));right:max(18px,env(safe-area-inset-right));z-index:80;max-width:calc(100vw - 36px);box-sizing:border-box;display:flex;flex-wrap:wrap;align-items:center;gap:12px;padding:12px 16px;border:1px solid var(--line);border-radius:18px;background:var(--surface);color:var(--text);box-shadow:0 8px 36px #0004;font-size:13px}
 :is(#video-session,#wav-session)[hidden],:is(#video-session,#wav-session) [hidden]{display:none}
 :is(#video-time,#wav-time){font-variant-numeric:tabular-nums}
-:is(#video-download,#wav-download){color:var(--accent);text-underline-offset:3px}
+:is(#video-download,#wav-download){color:var(--accent)}
 #files-open[data-recording=true]{color:#e35168;border-color:#e35168}
 #files-dialog:focus-visible{outline:3px solid var(--accent)}
 

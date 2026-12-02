@@ -1,3 +1,4 @@
+import {TIME_PAD_SECONDS} from './boost-layout.ts';
 import {createMissions,stepMissions} from './race-missions.ts';
 import {createRaceScore,stepRaceScore} from './race-score.ts';
 import {cornerSpeed} from './race-course.ts';
@@ -35,7 +36,9 @@ export function stepCheckpointRun(run:CheckpointRun,input:Controls,dt:number){
  while(remaining>1e-8&&run.phase==='racing'){
   const slice=Math.min(FIXED_STEP,remaining,run.timeLeft);
   if(slice<=1e-8){run.timeLeft=0;run.phase='finished';break;}
+  const timePads=run.race.timePadCount;
   stepRace(run.race,input,slice);remaining-=slice;run.timeLeft=Math.max(0,run.timeLeft-slice);
+  if(run.race.timePadCount>timePads)run.timeLeft=Math.min(MAX_BANK,run.timeLeft+(run.race.timePadCount-timePads)*TIME_PAD_SECONDS);
   run.penaltyRemaining=Math.max(0,run.penaltyRemaining-slice);
   run.goRemaining=Math.max(0,run.goRemaining-slice);run.bonusRemaining=Math.max(0,run.bonusRemaining-slice);
   if(run.race.distance>=run.nextDistance-1e-8){

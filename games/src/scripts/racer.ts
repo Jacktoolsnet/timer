@@ -1,3 +1,4 @@
+import {createBlindSpotWarnings} from '../lib/blind-spot-warning';
 import {endlessPose} from '../lib/endless-pose';
 import {endlessSurface,roadBank,BIOMES} from '../lib/race-course';
 import {updateDraftIndicator} from '../lib/draft-indicator';
@@ -264,6 +265,7 @@ function init(){
  const cockpitPass=new RenderPass(cockpitScene,camera);cockpitPass.clear=false;cockpitPass.clearDepth=true;composer.addPass(cockpitPass);
  const bloom=new UnrealBloomPass(new THREE.Vector2(1,1),.35,.25,.85);composer.addPass(bloom);composer.addPass(new OutputPass());
  const asphalt=new THREE.MeshStandardMaterial({color:'#9ba7c7',map:asphaltTexture(),roughness:.55,metalness:.3,side:THREE.DoubleSide});
+ const warnings=createBlindSpotWarnings(stage);
  const workshop=createCarWorkshop(),driver=workshop.cockpit(),cockpit=driver.group;camera.add(cockpit);
  cockpitScene.add(new THREE.HemisphereLight('#b0d0ff','#342446',2.6));cockpitScene.add(light.clone());
  const cockpitFill=new THREE.PointLight('#9abaff',1.2,5,1);cockpitFill.position.set(0,.35,-.35);camera.add(cockpitFill);
@@ -294,7 +296,7 @@ function init(){
    workshop.updateTrafficBrake(m,car.brake,race.elapsed,reducedMotion);m.visible=z> -300&&z<1100;m.position.copy(pose.position);m.position.z=z;
    m.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(pose.right,pose.up,pose.forward));
   });
-  driver.updateBlindSpots(blindSpots(race,race.traffic,(distance,offset)=>{const p=endlessSurface(distance,-offset,0,race.courseSeed);return {x:-p.x,y:p.y,z:distance};},undefined,-roadBank(race.distance,race.courseSeed)),race.elapsed,reducedMotion);
+  warnings.update(blindSpots(race,race.traffic,(distance,offset)=>{const p=endlessSurface(distance,-offset,0,race.courseSeed);return {x:-p.x,y:p.y,z:distance};},undefined,-roadBank(race.distance,race.courseSeed)),race.elapsed,reducedMotion);
   camera.updateMatrixWorld(true);mirrors.update(race,forceMirrors);composer.render();
   region.textContent=t.regionNames[biomeAt(race.distance,race.courseSeed)];
   document.querySelector('#race-damage')!.textContent=(damageFraction(race)*100).toFixed(1)+' %';document.querySelector('#race-speed-limit')!.textContent=Math.round(speedLimit(race)*3.6)+' km/h';document.querySelector<HTMLElement>('#race-condition')!.dataset.damaged=String(damageFraction(race)>0);shell.dataset.damage=String(damageFraction(race));updateDraftIndicator(shell,'race',race.draft);
@@ -321,7 +323,7 @@ function init(){
   accumulator+=dt;const input=controls();while(accumulator>=FIXED_STEP&&running){stepCheckpointRun(run,input,FIXED_STEP);accumulator-=FIXED_STEP;if(run.phase==='finished')finishRun();}
   draw();
  });
- window.addEventListener('pagehide',()=>{renderer.setAnimationLoop(null);mirrors.dispose();audio.dispose();observer.disconnect();clearInput();const geometries=new Set<THREE.BufferGeometry>(),materials=new Set<THREE.Material>();[scene,cockpitScene].forEach(root=>root.traverse(object=>{if(object instanceof THREE.Mesh||object instanceof THREE.LineSegments||object instanceof THREE.Points){geometries.add(object.geometry);for(const material of Array.isArray(object.material)?object.material:[object.material])materials.add(material);}}));geometries.forEach(g=>g.dispose());materials.forEach(m=>{const map=(m as THREE.MeshStandardMaterial).map;if(map)map.dispose();m.dispose();});bloom.dispose();composer.dispose();renderer.dispose();},{once:true});
+ window.addEventListener('pagehide',()=>{warnings.dispose();renderer.setAnimationLoop(null);mirrors.dispose();audio.dispose();observer.disconnect();clearInput();const geometries=new Set<THREE.BufferGeometry>(),materials=new Set<THREE.Material>();[scene,cockpitScene].forEach(root=>root.traverse(object=>{if(object instanceof THREE.Mesh||object instanceof THREE.LineSegments||object instanceof THREE.Points){geometries.add(object.geometry);for(const material of Array.isArray(object.material)?object.material:[object.material])materials.add(material);}}));geometries.forEach(g=>g.dispose());materials.forEach(m=>{const map=(m as THREE.MeshStandardMaterial).map;if(map)map.dispose();m.dispose();});bloom.dispose();composer.dispose();renderer.dispose();},{once:true});
  // A back-forward cache restoration reinitializes resources rather than reusing a disposed renderer.
  window.addEventListener('pageshow',event=>{if(event.persisted)window.location.reload();});
 }

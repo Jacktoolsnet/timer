@@ -29,11 +29,11 @@
 #tv-pair-code::placeholder{color:var(--muted);opacity:1;letter-spacing:normal;font-size:1rem;font-weight:400}
 
 #tv-pair-hint{display:grid;gap:10px;padding:15px 16px;margin:0 0 20px;border:1px solid color-mix(in srgb,var(--accent) 20%,var(--line));border-radius:15px;background:color-mix(in srgb,var(--accent-soft) 50%,var(--surface));font-size:.83rem;line-height:1.55;color:var(--muted)}
-#tv-pair-hint .tv-receiver-url{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:36px;color:var(--accent);font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:clamp(.82rem,3.5vw,1rem);font-weight:600;text-decoration:none;letter-spacing:-.035em}
+#tv-pair-hint .tv-receiver-url{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:36px;color:var(--accent);font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:clamp(.82rem,3.5vw,1rem);font-weight:650;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.2em;letter-spacing:-.035em}
 .tv-receiver-url>span{min-width:0;overflow-wrap:anywhere}.tv-receiver-url strong{font-weight:800}
 .tv-receiver-url svg{width:16px;height:16px;flex-shrink:0;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
-#tv-pair-hint .tv-receiver-url:hover{text-decoration:underline;text-underline-offset:4px}
-.tv-receiver-url:focus-visible{outline:3px solid var(--accent);outline-offset:4px;border-radius:4px}
+#tv-pair-hint .tv-receiver-url:hover{text-decoration-thickness:2px}
+.tv-receiver-url:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:3px}
 
 /* Approval contains only the actual clock, the sender label and two actions. */
 .tv-receiver #clock-focus{display:none!important}

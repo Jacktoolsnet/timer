@@ -39,6 +39,9 @@ export function racerResult(value:unknown,selected:ReturnType<typeof board>=RACE
   gate+=Math.min(2500,1500+200*(n-1));
   maxSeconds+=Math.max(25,30-Math.floor((n-1)/2))+8;
  }
+ // At most one +3 s choice per 450 m pad cell, earliest start at 280 m.
+ // The server intentionally does not trust or need a client layout seed.
+ maxSeconds+=Math.max(0,Math.floor((metres-280+.00001)/450)+1)*3;
  const next=gate+Math.min(2500,1500+200*checkpoints);
  const base=Math.floor(metres/10)+checkpoints*500+missions*750;
  // Deliberately generous envelopes, not a claim of authoritative replay verification.

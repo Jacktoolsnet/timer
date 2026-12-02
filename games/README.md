@@ -813,3 +813,62 @@ mit sportlicher Gewichtung, unabhängig von Rundenwechseln. Musik und Effekte
 bleiben getrennt schaltbar. Pause/Mute stoppen auch vorausgeplante Stimmen;
 verspätete Browser-Timer spielen keine Notenwarteschlange nach. Keine Downloads,
 keine externen Musikdienste und kein AudioContext vor einer Nutzeraktion.
+
+### Endloslauf: Bonusstreifen und Spurentscheidungen
+
+Das gemeinsame gesetzte Layout liefert grüne Beschleunigung (+30 %, weiterhin
+maximal 400 km/h), goldene Zeitstreifen (+3 s, Zeitvorrat maximal 45 s) und türkise
+Reparaturstreifen (−5 Prozentpunkte Beschädigung, minimal null). Große Pfeile,
+Uhren mit Plus bzw. Schraubenschlüssel unterscheiden die Typen zusätzlich zur
+Farbe. Drei wiederholte geometrische Symbole pro Streifen benötigen keine externen
+Texturen. Auch die Vorschaukarte zeigt Typ und Farbe.
+
+Die 450-m-Zellen enthalten meist einen, gelegentlich zwei unterschiedliche
+Streifen auf getrennten Spuren. Alle Kombinationen sind möglich. Beschleunigung
+ist insgesamt häufiger; Zeit und Reparatur ersetzen einen Teil der bisherigen
+Boosts, statt beliebig zusätzliche Boni zu stapeln. Enge Kurven werden bei der
+Platzierung gemieden. Zwölf recycelte Straßenmeshes reichen für Vorder- und
+Rückspiegelfenster; alle Markierungen folgen der banked surface.
+
+Pro Zelle zählt genau eine getroffene Wahl. Ein monotoner Lauf-Marker verhindert
+zweites Einsammeln durch Spurwechsel, Rückwärtsfahren oder Zurückfahren. Auch
+bei vollem Zeitvorrat oder unbeschädigtem Auto wird die Wahl verbraucht: Es gibt
+keine angesparten Boni. Pause, Countdown, Stillstand, Rückwärtsfahrt und Rennende
+können keine Streifen einsammeln. Ein Neustart setzt den Marker zurück.
+Zeit und Reparatur gelten nur für den Spieler; KI erhält weiterhin ausschließlich
+grüne Beschleunigung. Reparatur erhöht nur das verfügbare Höchsttempo und springt
+nicht auf eine höhere aktuelle Geschwindigkeit. Kollisionen verursachen weiter
+normalen Schaden. Beide neuen Boni haben eigene kurze Effektsounds, keine neuen
+Overlays. Die vier Sprachfassungen beschreiben die Regeln.
+
+**Zusammen deployen:** `games/dist/games-deploy.zip` und
+`backend/releases/jacktools-backend.zip`. Der Backend-Zeitkorridor berücksichtigt
+konservativ höchstens einen Zeitbonus je erreichter Zelle. Ohne das Backend-Update
+könnten längere, legitime Bonus-Läufe abgelehnt werden. Keine Migration und keine
+neuen `.env`-Variablen nötig; Bestehende Ranglisten bleiben erhalten.
+
+### Glas-Wegweiser über Bonusstreifen
+
+Jede Bonuszelle erhält eine schlanke, beleuchtete Brücke am Beginn der Streifen.
+Genau über den belegten Spuren hängen grüne Pfeile, eine goldene Uhr mit Plus oder
+ein türkiser Schraubenschlüssel. Zwei Alternativen teilen sich dieselbe Brücke;
+über leeren Spuren hängt kein Schild. Die transparenten, abgerundeten Glasscheiben
+besitzen getönte Flächen, einen schrägen Glanzstreifen und leuchtende Doppelränder.
+Symbole und Farbe stimmen mit Bodenmarkierung und Vorschaukarte überein. Nach
+Verbrauch einer Auswahl werden beide zugehörigen Schilder abgedimmt.
+
+Die Brücken folgen Fahrbahnhöhe und Überhöhung, nicht der Spielerlenkung. Stützen
+stehen außerhalb der Banden; die Schilder beginnen mehr als 3,5 m über der Straße.
+Sechs recycelte Brücken mit je höchstens zwei Schildern decken Vor- und Rücksicht
+ab. Zusammengefasste Rahmenteile und geteilte Symbolgeometrien begrenzen Drawcalls;
+Glas ist ein leichter Transparenz-Shader ohne Refraction-Renderpass, externe
+Texturen oder neue Lichtquellen. Spiellogik und Backend bleiben unverändert.
+
+### Blind-spot warning placement
+
+Both driving modes use shared screen-space amber lamps at the left and right
+stage edges, vertically centred (`blind-spot-warning.ts`). The lamps replace the
+mirror-mounted LEDs so they remain in peripheral view while watching the road,
+including mobile and fullscreen. Detection, independent left/right blinking
+(simulation time) and steady illumination for reduced motion are unchanged.
+Lamps do not intercept input and sit underneath the pause/start menus.
