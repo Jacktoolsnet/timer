@@ -110,8 +110,8 @@ und einem einzigen Transparenzdurchgang ohne dynamische Glanzreflexe. Zwei
 schmale, feste Reflexstreifen rechts/links liegen direkt auf der Kuppelfläche
 und werden in stabiler Reihenfolge über der Tönung gezeichnet. Die äußere
 Beschichtung bleibt in der Fahrzeugwahl und bei Gegnern unverändert erhalten.
-Die an das Auto angeglichene Fahrdynamik und deaktivierte Fahrer-Neigung bleiben
-für diesen Vergleich unverändert.
+Die an das Auto angeglichene Fahrdynamik bleibt unverändert. Die Fahrer-Neigung
+ist wieder aktiviert; das zusätzliche Mitschwenken der Kamera bleibt deaktiviert.
 Regression: `tests/bike-render-stability.spec.ts`.
 
 ### Stabile Bildausgabe
@@ -125,9 +125,9 @@ bei laufender Fahrt bzw. pausiertem Rundkurs. Das zusätzliche Mitschwenken der 
 Browserregression: `tests/race-frame-retention.spec.ts` (Endlosmodus, beide
 Rundkurse, Desktop und Mobil; Pixelvergleich vor/nach der Browser-Komposition).
 
-Aktueller Isolationstest gegen die Bildaussetzer: `BIKE_COCKPIT_BANKING=false`
-in `bike-view.ts` hält zusätzlich die Fahrer-Cockpitgruppe starr. Die berechnete
-Sollneigung, gegnerische Motorräder, Lenkung und Fahrphysik bleiben unverändert.
-Auch `driver.update()` darf die Gruppe nicht kurzzeitig geneigt setzen. Dies
-ist noch keine bestätigte Ursachenbehebung; der Vergleich muss am betroffenen
-Browser erfolgen.
+Aktueller Vergleich gegen die Bildaussetzer: `BIKE_COCKPIT_BANKING=true` in
+`bike-view.ts` aktiviert wieder die geglättete Fahrer-Neigung (maximal 1,25 rad/s).
+Die Kamera bleibt ohne zusätzliches Mitschwenken; die an das Auto angeglichene
+Fahrdynamik, Glastönung und festen Reflexstreifen bleiben unverändert. Bei
+reduzierter Bewegung wird die sichtbare Neigung auf 20 % abgeschwächt. Der
+Vergleich muss auch am zuvor betroffenen Browser erfolgen.

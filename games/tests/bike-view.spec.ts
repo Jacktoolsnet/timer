@@ -1,5 +1,5 @@
 import {test,expect} from './fixtures';
-test('bike camera and cockpit stay fixed while cornering forces change in endless and circuit',async({page},info)=>{
+test('bike cockpit leans while its camera stays road-relative in endless and circuit',async({page},info)=>{
  test.setTimeout(210000);const errors:string[]=[];page.on('pageerror',e=>errors.push(e.message));
  await page.addInitScript(()=>localStorage.setItem('jacktools-racer-vehicle-v1','future-bike'));
  for(const [route,prefix] of [['jacktools-racer','race'],['jacktools-racer-circuit','circuit']]){
@@ -11,7 +11,7 @@ test('bike camera and cockpit stay fixed while cornering forces change in endles
   await stage.screenshot({path:info.outputPath(route+'-camera-lean.png')});
   await page.keyboard.press('Space');await expect(shell).toHaveAttribute('data-state','paused');
   const values=await stage.evaluate(el=>({lean:Number((el as HTMLElement).dataset.lean),camera:Number((el as HTMLElement).dataset.cameraRoll),cockpit:Number((el as HTMLElement).dataset.cockpitRoll)}));
-  expect(values.camera).toBe(0);expect(values.cockpit).toBe(0);
+  expect(values.camera).toBe(0);expect(Math.abs(values.cockpit-values.lean)).toBeLessThan(.0001);
   await page.waitForTimeout(300);expect(Number(await stage.getAttribute('data-camera-roll'))).toBe(values.camera);
  }
  expect(errors).toEqual([]);

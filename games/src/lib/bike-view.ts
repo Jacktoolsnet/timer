@@ -1,10 +1,10 @@
 import {bikeLean} from './race-vehicle.ts';
-// Temporary isolation test: neither the camera nor the rider cockpit banks.
-// Traffic bikes and the driving simulation retain their normal lean/handling.
-export const BIKE_COCKPIT_BANKING=false;
+// Re-enable rider cockpit banking for a controlled comparison.
+// Camera follow remains disabled; car-equivalent driving dynamics stay unchanged.
+export const BIKE_COCKPIT_BANKING=true;
 /** Simulation-clock bike lean: pause/resize never advances the roll.
  * Camera follow is temporarily disabled to isolate the blank-frame issue.
- * Rider cockpit banking is also disabled for the next controlled comparison. */
+ * Only the rider cockpit banks; the camera retains the road-relative horizon. */
 export function createBikeView(){
  let last:number|undefined,lean=0;
  return {update(time:number,speed:number,lateralG:number,enabled:boolean,reduced=false){
