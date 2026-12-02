@@ -1,0 +1,23 @@
+/* Portal only: the race canvas, HUD, consent and in-game overlays deliberately
+   keep their own arcade appearance. No selectors here target .race-shell. */
+:root{--portal-radius:18px;--portal-control-radius:10px;--portal-heading:Georgia,"Times New Roman",serif}
+:root[data-style=minimal]{--portal-radius:8px;--portal-control-radius:6px;--portal-heading:system-ui,sans-serif}
+:root[data-style=technical]{--portal-radius:3px;--portal-control-radius:3px;--portal-heading:ui-monospace,"SFMono-Regular",Consolas,monospace}
+:root[data-style=soft]{--portal-radius:28px;--portal-control-radius:24px;--portal-heading:ui-rounded,"Trebuchet MS",system-ui,sans-serif}
+:root[data-style] :is(.racer-mode,.track-card,.info-sections section,.catalog-board,.race-title,.games-about article){border-radius:var(--portal-radius);box-shadow:var(--shadow)}
+:root[data-style=technical] :is(.racer-mode,.track-card,.info-sections section,.catalog-board){border-top:3px solid var(--accent)}
+:root[data-style] :is(.racer-mode h2,.track-content h2,.info-sections h2,.catalog-board h2,.games-about h2){font-family:var(--portal-heading)}
+:root[data-style] :is(.catalog-periods button,.catalog-retry,.game-more-info,.empty-grid-play){border-radius:var(--portal-control-radius)}
+:root .race-title{--race-title-bg:var(--surface);--race-title-ink:var(--text);--race-title-muted:var(--muted);--race-title-accent:var(--accent);--race-title-line:var(--line)}
+:root .racer-brand[data-portal-brand]{color:var(--text)}
+:root .racer-brand[data-portal-brand] .racer-brand-maker{color:var(--muted)}
+:root .racer-brand[data-portal-brand] .racer-brand-name em{color:var(--accent)}
+:root .racer-brand[data-portal-brand] .racer-brand-mark{filter:none;stroke:none;min-height:0;height:auto}
+:root .game-tile figure{background:var(--accent-soft);justify-content:center}
+:root .game-tile figure>.portal-race-art{flex:1;min-height:300px}
+:root .game-tile figcaption{color:var(--muted);background:var(--surface);border-top:1px solid var(--line);font-size:12px}
+:root .info-art figcaption{color:var(--muted);background:var(--surface);padding:12px;margin:0;font-size:12px}
+:root .leaderboard-empty:not(.leaderboard-empty-compact) .empty-grid-art{filter:none}
+:root .leaderboard-empty:not(.leaderboard-empty-compact) h3{font-family:var(--portal-heading)}
+@media(max-width:850px){:root .game-tile figure>.portal-race-art{min-height:0;aspect-ratio:3/2}}
+@media(forced-colors:active){.portal-race-art{forced-color-adjust:auto}}

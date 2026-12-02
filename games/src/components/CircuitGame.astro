@@ -32,7 +32,7 @@ const actions={gas:common.accelerate,brake:common.brake,left:common.left,right:c
    <span class="sr-only"><b id="circuit-speed">0</b> km/h</span>
    <button class="race-menu-trigger" id="circuit-pause" type="button" disabled aria-controls="circuit-overlay"><RaceIcon name="pause"/>{t.pause}</button>
    <div class="race-overlay" id="circuit-overlay"><div class="race-overlay-card circuit-menu" role="dialog" aria-labelledby="circuit-title">
-    <p class="race-menu-brand"><RacerBrand/></p><h2 id="circuit-title">{t.ready}</h2><p id="circuit-body">{t.loading}</p>
+    <p class="race-menu-brand"><RacerBrand game/></p><h2 id="circuit-title">{t.ready}</h2><p id="circuit-body">{t.loading}</p>
     <section id="circuit-result" hidden><dl class="race-results"><div><dt>{t.position}</dt><dd id="circuit-final-position"></dd></div><div><dt>{t.total}</dt><dd id="circuit-total"></dd></div><div><dt>{t.bestLap}</dt><dd id="circuit-final-best"></dd></div></dl><CircuitClassification lang={lang}/><p>{t.local}</p><button type="button" id="circuit-publish" class="race-menu-button"><RaceIcon name="trophy"/>{t.save}</button><p id="circuit-publish-status" role="status"></p></section>
     <button type="button" class="race-menu-button race-menu-play" id="circuit-start" disabled><RaceIcon name="play"/><span>{t.start}</span></button>
     <div class="race-menu-grid"><button type="button" class="race-menu-button" id="circuit-restart" disabled><RaceIcon name="restart"/>{t.restart}</button><button type="button" class="race-menu-button race-menu-toggle" id="circuit-fullscreen" aria-pressed="false"><RaceIcon name="fullscreen"/>{t.fullscreen}<i aria-hidden="true"></i></button>

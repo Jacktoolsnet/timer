@@ -1,9 +1,11 @@
 ---
+import {portalArtwork} from '../lib/portal-artwork';
 import racerMark from '../../public/images/jacktools-racer-mark.svg?raw';
-const racerArtwork=racerMark.replace(/<svg[^>]*>/,'').replace('</svg>','');
+
 import type {Language} from '../lib/i18n';
 import {leaderboardEmptyCopy} from '../lib/leaderboard-empty-copy';
 const {lang,compact=false,playHref}=Astro.props as {lang:Language;compact?:boolean;playHref?:string};const t=leaderboardEmptyCopy[lang];
+const racerArtwork=(compact?racerMark:portalArtwork(racerMark)).replace(/<svg[^>]*>/,'').replace('</svg>','');
 ---
 <div class:list={['leaderboard-empty',{'leaderboard-empty-compact':compact}]} data-leaderboard-empty hidden role="status" aria-live="polite">
  <svg class="empty-grid-art" viewBox="0 0 300 160" fill="none" aria-hidden="true" focusable="false">

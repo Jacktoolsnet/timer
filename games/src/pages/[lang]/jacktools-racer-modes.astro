@@ -1,4 +1,5 @@
 ---
+import RaceIllustration from '../../components/RaceIllustration.astro';
 import VehicleGarage from '../../components/VehicleGarage.astro';
 import Layout from '../../layouts/Layout.astro';
 import RacerBrand from '../../components/RacerBrand.astro';
@@ -14,11 +15,11 @@ const {lang}=Astro.props as {lang:Language},t=circuitCopy[lang];
  <section class="intro"><p class="eyebrow"><RacerBrand/></p><h1>{t.choose}</h1><p class="intro-copy">{t.intro}</p></section>
  <div class="garage-entry"><VehicleGarage lang={lang}/></div>
  <div class="racer-modes">
-  <a href={'/'+lang+'/jacktools-racer/'} class="racer-mode" data-mode="endless"><span class="mode-art" aria-hidden="true">∞</span><p class="eyebrow">CHECKPOINT / ENDLESS</p><h2>{t.endless}</h2><p>{t.endlessBody}</p><span class="primary">{t.start} →</span></a>
-  <a href={'/'+lang+'/jacktools-racer-circuits/'} class="racer-mode" data-mode="circuit"><span class="mode-art circuit-art" aria-hidden="true">▰</span><p class="eyebrow">NEON RING / SPEEDWAY</p><h2>{t.circuit}</h2><p>{speedwayCopy[lang].choose}</p><span class="primary">{circuitSelectionCopy[lang].select} →</span></a>
+  <a href={'/'+lang+'/jacktools-racer/'} class="racer-mode" data-mode="endless"><div class="mode-art"><RaceIllustration variant="endless"/></div><p class="eyebrow">CHECKPOINT / ENDLESS</p><h2>{t.endless}</h2><p>{t.endlessBody}</p><span class="primary">{t.start} →</span></a>
+  <a href={'/'+lang+'/jacktools-racer-circuits/'} class="racer-mode" data-mode="circuit"><div class="mode-art"><RaceIllustration variant="circuit"/></div><p class="eyebrow">NEON RING / SPEEDWAY</p><h2>{t.circuit}</h2><p>{speedwayCopy[lang].choose}</p><span class="primary">{circuitSelectionCopy[lang].select} →</span></a>
  </div>
  <p class="local-note"><a href={'/'+lang+'/jacktools-racer-info/'}>JackTools Racer ↗</a></p>
 </Layout>
 <style>
- .garage-entry{text-align:center;margin:28px auto}.racer-modes{display:grid;grid-template-columns:1fr 1fr;gap:24px;max-width:1000px;margin:35px auto 60px}.racer-mode{padding:32px;border:1px solid var(--line);border-radius:18px;background:var(--surface);overflow:hidden;box-shadow:var(--shadow)}.racer-mode:hover{border-color:var(--accent)}.mode-art{display:grid;place-items:center;height:150px;font:italic 150px/1 monospace;color:#64edff;background:radial-gradient(ellipse,#193762,#080e26 75%);margin:-32px -32px 28px;text-shadow:0 0 22px #21cfff}.circuit-art{color:#ff59cc;background:repeating-linear-gradient(135deg,#0b1429 0 20px,#14223f 20px 21px);text-shadow:0 0 22px #ff21c4}.racer-mode h2{font-size:26px}.racer-mode p:not(.eyebrow){color:var(--muted);line-height:1.8;min-height:76px}.racer-mode .primary{margin-top:16px}@media(max-width:650px){.racer-modes{grid-template-columns:1fr}.racer-mode{padding:24px}.mode-art{margin:-24px -24px 24px}}
+ .garage-entry{text-align:center;margin:28px auto}.racer-modes{display:grid;grid-template-columns:1fr 1fr;gap:24px;max-width:1000px;margin:35px auto 60px}.racer-mode{padding:32px;border:1px solid var(--line);border-radius:18px;background:var(--surface);overflow:hidden;box-shadow:var(--shadow)}.racer-mode:hover{border-color:var(--accent)}.mode-art{display:grid;place-items:center;min-height:150px;background:var(--accent-soft);margin:-32px -32px 28px}.racer-mode h2{font-size:26px}.racer-mode p:not(.eyebrow){color:var(--muted);line-height:1.8;min-height:76px}.racer-mode .primary{margin-top:16px}@media(max-width:650px){.racer-modes{grid-template-columns:1fr}.racer-mode{padding:24px}.mode-art{margin:-24px -24px 24px}}
 </style>

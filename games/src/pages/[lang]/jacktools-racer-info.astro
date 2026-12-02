@@ -1,4 +1,5 @@
 ---
+import RaceIllustration from '../../components/RaceIllustration.astro';
 import {speedwayCopy} from '../../lib/speedway-copy';
 import {damageCopy} from '../../lib/damage-copy';
 import GameDocumentLinks from '../../components/GameDocumentLinks.astro';
@@ -13,7 +14,7 @@ const {lang}=Astro.props as {lang:Language};const t=copy(lang),c=catalogCopy[lan
 <Layout lang={lang} title={c.more+' — JackTools Racer'} description={t.gameDescription} route="jacktools-racer-info">
  <article class="racer-info">
   <header class="info-heading"><p class="eyebrow">{t.genre}</p><h1>JackTools Racer</h1><p class="game-pitch">{t.pitch}</p><p>{t.body}</p><a class="primary" href={'/'+lang+'/jacktools-racer-modes/'}>{t.play} →</a></header>
-  <figure class="info-art"><img src="/images/jacktools-racer-concept.png" alt={t.concept} width="1672" height="941"/><figcaption>{t.concept}</figcaption></figure>
+  <figure class="info-art"><RaceIllustration label={c.art}/><figcaption>{c.art}</figcaption></figure>
   <div class="info-sections">
    <section><p class="eyebrow">01 / JACKTOOLS RACER</p><h2>{c.about}</h2><p>{t.info}</p><p>{t.limitsBody}</p></section>
    <section><h2>{circuitCopy[lang].circuit}</h2><p>{circuitCopy[lang].circuitBody}</p><p>{speedwayCopy[lang].body}</p><p>{circuitCopy[lang].rules}</p><p>{circuitCopy[lang].local}</p><a class="primary" href={'/'+lang+'/jacktools-racer-circuits/'}>{circuitCopy[lang].start} →</a></section>
@@ -31,7 +32,7 @@ const {lang}=Astro.props as {lang:Language};const t=copy(lang),c=catalogCopy[lan
  .info-heading{max-width:700px;margin:0 auto 32px;text-align:center}
  .info-heading h1{margin:14px 0}.info-heading p{color:var(--muted);line-height:1.85}
  .info-heading .game-pitch{color:var(--text);font-size:clamp(20px,3vw,28px)}
- .info-art{margin:0 0 32px}.info-art img{width:100%;height:auto;border-radius:18px;display:block}
+ .info-art{margin:0 0 32px}.info-art{overflow:hidden;border-radius:var(--portal-radius,18px)}
  .info-art figcaption{font-size:11px;color:var(--muted);margin:10px 0;text-align:center;line-height:1.6}
  .info-sections{display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:start}
  .info-sections section{border:1px solid var(--line);border-radius:18px;background:var(--surface);padding:26px}

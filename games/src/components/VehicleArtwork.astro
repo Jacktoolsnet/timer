@@ -1,0 +1,10 @@
+---
+import car from '../../public/images/jacktools-racer-mark.svg?raw';
+import bike from '../../public/images/jacktools-future-bike-mark.svg?raw';
+import {portalArtwork} from '../lib/portal-artwork';
+interface Props {bike?:boolean;class?:string}
+const {bike:isBike=false,class:className}=Astro.props;
+const artwork=portalArtwork(isBike?bike:car).replace(/<svg[^>]*>/,'').replace('</svg>','');
+---
+<svg class:list={['vehicle-artwork',className]} viewBox="0 0 96 76" fill="none" aria-hidden="true" focusable="false" set:html={artwork}/>
+<style>.vehicle-artwork{stroke:none;width:96px;height:76px}</style>

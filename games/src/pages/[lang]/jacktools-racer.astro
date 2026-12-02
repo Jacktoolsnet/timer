@@ -47,7 +47,7 @@ const keyActions={gas:t.accelerate,brake:t.brake,left:t.left,right:t.right,pause
    <div class="race-overlay" id="race-overlay">
     <div class="race-overlay-card" role="dialog" aria-labelledby="race-overlay-title" aria-describedby="race-overlay-body">
      <div class="race-menu-primary">
-     <p class="race-menu-brand"><RacerBrand/><span class="race-menu-stripes" aria-hidden="true">///</span></p>
+     <p class="race-menu-brand"><RacerBrand game/><span class="race-menu-stripes" aria-hidden="true">///</span></p>
      <h2 id="race-overlay-title">{t.ready}</h2>
      <p id="race-overlay-body">{t.loading}</p>
      <dl id="race-results" class="race-results" hidden><div><dt>{t.distance}</dt><dd id="race-result-distance"></dd></div><div><dt>{t.completed}</dt><dd id="race-result-checkpoints"></dd></div><div><dt>{t.overtakes}</dt><dd id="race-result-overtakes"></dd></div><div><dt>{t.points}</dt><dd id="race-result-points"></dd></div><div><dt>{t.nearMisses}</dt><dd id="race-result-near"></dd></div><div><dt>{t.bestCombo}</dt><dd id="race-result-combo"></dd></div></dl>

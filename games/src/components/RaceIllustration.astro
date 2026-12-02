@@ -1,0 +1,40 @@
+---
+import car from '../../public/images/jacktools-racer-mark.svg?raw';
+import bike from '../../public/images/jacktools-future-bike-mark.svg?raw';
+import {portalArtwork} from '../lib/portal-artwork';
+const inner=(svg:string)=>portalArtwork(svg).replace(/<svg[^>]*>/,'').replace('</svg>','');
+const carArtwork=inner(car),bikeArtwork=inner(bike);
+interface Props {variant?:'poster'|'endless'|'circuit';label?:string}
+const {variant='poster',label}=Astro.props;
+---
+<svg class:list={['portal-race-art','portal-race-art-'+variant]} viewBox={variant==='poster'?'0 0 600 400':'0 0 600 220'} role={label?'img':undefined} aria-label={label} aria-hidden={!label?'true':undefined} focusable="false" fill="none">
+ {variant==='poster'?<>
+  <circle cx="450" cy="115" r="85" fill="var(--accent-soft)"/>
+  <circle cx="450" cy="115" r="64" stroke="var(--accent)" opacity=".3"/>
+  <path d="m0 194 74-56 59 42 57-68 92 77 69-49 57 37 58-38 134 50" stroke="var(--line)" stroke-width="2"/>
+  <path d="M402 171v-50h16v50m10 0V94h23v77m14 0v-30h16v30m13 0V70h20v101m15 0v-54h18v54" stroke="var(--accent)" opacity=".45"/>
+  <path d="M-30 393C112 350 151 217 287 245S470 362 640 224" stroke="var(--line)" stroke-width="136"/>
+  <path d="M-30 393C112 350 151 217 287 245S470 362 640 224" stroke="var(--track)" stroke-width="126"/>
+  <path d="M-30 393C112 350 151 217 287 245S470 362 640 224" stroke="var(--surface)" stroke-width="2" stroke-dasharray="12 14"/>
+  <g class="poster-car" transform="translate(202 169) rotate(-17 104 82) scale(2.16)" set:html={carArtwork}/>
+  <g class="poster-bike" transform="translate(420 260) scale(1.27)" set:html={bikeArtwork}/>
+  <path d="M36 40h26m-13-13v26M550 373h20m-10-10v20" stroke="var(--accent)" opacity=".5"/>
+ </>:variant==='endless'?<>
+  <path d="M-30 174C100 174 133 44 260 65S442 190 630 72" stroke="var(--line)" stroke-width="72"/>
+  <path d="M-30 174C100 174 133 44 260 65S442 190 630 72" stroke="var(--track)" stroke-width="64"/>
+  <path d="M-30 174C100 174 133 44 260 65S442 190 630 72" stroke="var(--accent)" stroke-width="2" stroke-dasharray="12 12"/>
+  <path d="M297 140V36h104v104M297 50h104" stroke="var(--accent)" stroke-width="5"/>
+  <path d="m334 70 15 13 15-13m-30 15 15 13 15-13" stroke="var(--accent)" stroke-width="3"/>
+  <g transform="translate(121 78) rotate(-22 48 38)" set:html={carArtwork}/>
+ </>:<>
+  <path d="M192 43h210c88 0 88 134 0 134H192c-88 0-88-134 0-134Z" stroke="var(--line)" stroke-width="36"/>
+  <path d="M192 43h210c88 0 88 134 0 134H192c-88 0-88-134 0-134Z" stroke="var(--track)" stroke-width="28"/>
+  <path d="M192 43h210c88 0 88 134 0 134H192c-88 0-88-134 0-134Z" stroke="var(--accent)" stroke-width="2" stroke-dasharray="8 9"/>
+  <path d="M296 153v48m8-48v48" stroke="var(--accent)" stroke-width="3"/>
+  <path d="M279 87V60m0 0c13-12 26 12 39 0v26c-13 12-26-12-39 0Z" stroke="var(--accent)" stroke-width="3"/>
+  <g transform="translate(414 60) rotate(90 48 38)" set:html={carArtwork}/>
+ </>}
+</svg>
+<style>
+ .portal-race-art{display:block;width:100%;height:auto;stroke:none;background:var(--accent-soft)}
+</style>
