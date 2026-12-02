@@ -1,8 +1,9 @@
 ---
-interface Props { name:'play'|'pause'|'restart'|'sound'|'music'|'fullscreen'|'line'|'trophy'|'trash'|'speed'|'map'|'privacy'|'modes' }
+interface Props { name:'vehicle'|'play'|'pause'|'restart'|'sound'|'music'|'fullscreen'|'line'|'trophy'|'trash'|'speed'|'map'|'privacy'|'modes' }
 const {name}=Astro.props;
 ---
 <svg class="race-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+ {name==='vehicle' && <><path d="m8 16 1-9 3-3 3 3 1 9M6 17h12M5 8v5m14-5v5M5 19v2m14-2v2M4 13h16M8 9H4m12 0h4"/></>}
  {name==='play' && <path d="m9 5 11 7-11 7Z"/>}
  {name==='pause' && <><path d="M8 5v14M16 5v14"/></>}
  {name==='restart' && <><path d="M4 10a8 8 0 1 1 1 8M4 4v6h6"/></>}

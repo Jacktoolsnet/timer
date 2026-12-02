@@ -79,6 +79,7 @@ function syncBindings(){document.querySelectorAll<HTMLButtonElement>('[data-circ
 document.querySelectorAll<HTMLButtonElement>('[data-circuit-bind]').forEach(b=>b.addEventListener('click',()=>{binding=b.dataset.circuitBind as BindingAction;clear();syncBindings();el('key-status').textContent=t.cancel;}));
 button('reset-keys').addEventListener('click',()=>{binding=null;Object.assign(bindings,DEFAULT_BINDINGS);clear();syncBindings();el('key-status').textContent='';});
 document.addEventListener('keydown',e=>{
+ if(document.querySelector('#vehicle-dialog[open]'))return;
  if(entry.open||e.isComposing||e.ctrlKey||e.altKey||e.metaKey)return;
  if(binding){if(e.code==='Tab'){binding=null;syncBindings();return;}e.preventDefault();if(e.repeat)return;if(e.code==='Escape'){binding=null;syncBindings();return;}if(assignKey(bindings,binding,e.code)!=='ok'){el('key-status').textContent=t.keyError;return;}binding=null;el('key-status').textContent='';syncBindings();return;}
  const target=e.target as HTMLElement;if(!shell.contains(document.activeElement)||target.matches('input,textarea,select')||target.isContentEditable)return;
@@ -105,7 +106,7 @@ try{
   let pads:ReturnType<typeof navigator.getGamepads>=[];try{pads=navigator.getGamepads?.()??[];}catch{}
   const state=gamepad.poll(Array.from(pads));analog=state.input;
   if(state.disconnected)pause();
-  if(!entry.open&&shell.contains(document.activeElement)){if(state.pause){if(running)pause();else start();}else if(state.resume&&!running)start();}
+  if(!entry.open&&!document.querySelector('#vehicle-dialog[open]')&&shell.contains(document.activeElement)){if(state.pause){if(running)pause();else start();}else if(state.resume&&!running)start();}
   const dt=previous?Math.min(.25,(now-previous)/1000):0;previous=now;
   if(running&&!failed){
    accumulator+=dt;const input=controls();while(accumulator>=FIXED_STEP&&running){stepCircuitRun(run,input,FIXED_STEP);accumulator-=FIXED_STEP;if(run.phase==='finished')finish();}

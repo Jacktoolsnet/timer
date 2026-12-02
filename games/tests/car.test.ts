@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {Mesh,MeshBasicMaterial,MeshStandardMaterial,Box3,Vector3,Matrix4,PerspectiveCamera,Raycaster} from 'three';
+import {BufferGeometry,Float32BufferAttribute,Mesh,MeshBasicMaterial,MeshStandardMaterial,Box3,Vector3,Matrix4,PerspectiveCamera,Raycaster} from 'three';
 import {createCarWorkshop} from '../src/lib/race-car.ts';
 import {CAR_WIDTH,CAR_GAP,PLAYER_LIMIT,ROAD_HALF_WIDTH,roadAt} from '../src/lib/race-engine.ts';
 
@@ -132,7 +132,7 @@ test('player and all opponent colours share a rigid multi-element front wing wit
   const wing=car.getObjectByName('formula-front-wing');assert.ok(wing);
   const bounds=new Box3().setFromObject(wing),size=bounds.getSize(new Vector3());
   assert.ok(size.x>2.65&&size.x<CAR_WIDTH);
-  assert.ok(size.z>.6&&size.z<.7);assert.ok(size.y>.35);
+  assert.ok(size.z>.55&&size.z<.7);assert.ok(size.y>.2&&size.y<.3,'low swept tips and mounts, not upright pylons');
   let meshes=0,lit=false;
   wing.traverse(object=>{if(object instanceof Mesh){meshes++;if(object.material instanceof MeshBasicMaterial)lit=true;}});
   assert.equal(meshes,3);assert.ok(lit);
@@ -159,7 +159,7 @@ test('aerodynamic nose is closed, narrows and slopes down to the low front wing'
  const tip=new Box3(),base=new Box3(),edges=new Map<string,number>();
  for(let i=0;i<positions.count;i++){
   const point=new Vector3().fromBufferAttribute(positions,i);assert.ok(point.toArray().every(Number.isFinite));
-  if(point.z< -3.8)tip.expandByPoint(point);if(point.z> -2.8)base.expandByPoint(point);
+  if(point.z< -4)tip.expandByPoint(point);if(point.z> -2.8)base.expandByPoint(point);
  }
  assert.ok(tip.max.y<base.max.y-.3);assert.ok(tip.getSize(new Vector3()).x<base.getSize(new Vector3()).x*.5);
  assert.ok(tip.min.y> -1.12,'tip joins above the wing, never through its underside');
@@ -208,4 +208,126 @@ test('low cockpit wing has exposed tips without drawing over the nose or tyres',
   });
   assert.ok(visible.every(count=>count>20),`both wing halves must be visible at aspect ${aspect}: ${visible}`);
  }
+});
+
+test('future racer has a genuinely split swept front wing and a broad manta nose with a cyan Y seam',()=>{
+ const workshop=createCarWorkshop(),driver=workshop.cockpit(),car=workshop.traffic(0);
+ const wing=car.getObjectByName('formula-front-wing')!;car.updateMatrixWorld(true);
+ for(const x of [-.7,.7])assert.ok(new Raycaster(new Vector3(x,3,2.4),new Vector3(0,-1,0)).intersectObject(wing,true).length>0,'each separate blade is present');
+ assert.equal(new Raycaster(new Vector3(0,3,2.4),new Vector3(0,-1,0)).intersectObject(wing,true).length,0,'open central split, not a painted line on an unbroken wing');
+ const nose=driver.group.getObjectByName('formula-aero-nose') as Mesh;const p=nose.geometry.attributes.position;
+ const shoulders=new Box3();for(let i=0;i<p.count;i++)if(Math.abs(p.getZ(i)+3.35)<.01)shoulders.expandByPoint(new Vector3().fromBufferAttribute(p,i));
+ assert.ok(shoulders.getSize(new Vector3()).x>1.2,'broad swept shoulder replaces the old skinny nose');
+ const seam=driver.group.getObjectByName('future-y-light')!;assert.equal(seam.children.length,3);
+ for(const object of seam.children)assert.equal(((object as Mesh).material as MeshBasicMaterial).name,'future-cyan-signature');
+ assert.equal(car.userData.design,driver.group.userData.design);
+});
+test('future racer entire solid model fits unchanged collision hull and budget, excluding only road glow',()=>{
+ const workshop=createCarWorkshop();
+ for(let i=0;i<3;i++){
+  const car=workshop.traffic(i),bounds=new Box3();car.updateMatrixWorld(true);let calls=0,triangles=0;
+  car.traverse(object=>{if(!(object instanceof Mesh)||object.name==='opponent-underglow')return;
+   calls++;triangles+=(object.geometry.index?.count??object.geometry.attributes.position.count)/3;
+   bounds.union(new Box3().setFromObject(object));
+  });
+  assert.ok(bounds.min.x>=-CAR_WIDTH/2&&bounds.max.x<=CAR_WIDTH/2);
+  assert.ok(bounds.min.z>=-CAR_GAP/2&&bounds.max.z<=CAR_GAP/2);
+  assert.ok(bounds.min.y>=-.005&&bounds.max.y<1.4);
+  assert.ok(calls<24&&triangles<45000,'rich silhouette stays batched and suitable for seven opponents');
+  const body=(car.getObjectByName('opponent-body') as Mesh).material as MeshStandardMaterial;
+  assert.ok(body.metalness>.5,'satin titanium body, not the former coloured wedges');
+ }
+});
+
+test('new rear fairing never hides the brake matrix or central visibility light',()=>{
+ const car=createCarWorkshop().traffic(0);car.updateMatrixWorld(true);
+ for(const [x,y,material] of [[.0325,.525,'opponent-brake-light'],[0,.88,'opponent-rear-beacon']] as const){
+  const hit=new Raycaster(new Vector3(x,y,-4),new Vector3(0,0,1)).intersectObject(car,true)[0];
+  assert.ok(hit,'rear light is present');assert.equal(((hit.object as Mesh).material as MeshBasicMaterial).name,material);
+ }
+});
+
+test('world-model steering yoke has a physical metal hub and shaft into a closed dashboard',()=>{
+ const car=createCarWorkshop().traffic(0);car.updateMatrixWorld(true);
+ const metal:Mesh[]=[];car.traverse(object=>{if(object instanceof Mesh&&object.material instanceof MeshStandardMaterial&&object.material.color.getHexString()==='667890')metal.push(object);});
+ for(const [z,y] of [[.19,.76],[.30,.723],[.39,.689]]){
+  const hits=new Raycaster(new Vector3(0,2,z),new Vector3(0,-1,0)).intersectObjects(metal);
+  assert.ok(hits.some(hit=>Math.abs(hit.point.y-y)<.065),'hub and column form a continuous physical connection');
+ }
+ const dash=new Raycaster(new Vector3(.20,2,.47),new Vector3(0,-1,0)).intersectObject(car,true)[0];
+ assert.ok(dash&&dash.point.y>.70&&dash.point.y<.74,'raised dashboard closes the gap and anchors the shaft');
+});
+
+test('rear visibility strip is embedded across its entire width in a swept body-coloured fairing',()=>{
+ const car=createCarWorkshop().traffic(0);car.updateMatrixWorld(true);
+ const body=car.getObjectByName('opponent-body')!,lamp=new Box3().setFromObject(car.getObjectByName('opponent-rear-beacon')!);
+ for(const x of [-.54,-.27,0,.27,.54]){
+  const hit=new Raycaster(new Vector3(x,.88,-4),new Vector3(0,0,1)).intersectObject(body)[0];
+  assert.ok(hit,'lamp has solid bodywork behind it, including both outer ends');
+  assert.ok(hit.point.z<lamp.max.z&&lamp.max.z-hit.point.z<.02,'lamp lens is slightly embedded, not floating ahead of the body');
+ }
+ // The fairing also continues forward into the existing structural keel.
+ for(const z of [-1.85,-1.7,-1.57,-1.35])assert.ok(new Raycaster(new Vector3(0,2,z),new Vector3(0,-1,0)).intersectObject(body).length>0);
+});
+
+test('world-model cockpit has an empty seat instead of a floating helmet or visor',()=>{
+ const workshop=createCarWorkshop();
+ for(let i=0;i<3;i++){
+  const car=workshop.traffic(i);car.updateMatrixWorld(true);
+  for(const z of [-.39,-.24]){
+   const hit=new Raycaster(new Vector3(0,2,z),new Vector3(0,-1,0)).intersectObject(car,true)[0];
+   assert.ok(hit&&hit.point.y>.35&&hit.point.y<.5,'seat cushion is visible through the former helmet/head position');
+  }
+  assert.equal(car.getObjectByName('future-driver-visor'),undefined);
+ }
+ const cockpit=workshop.cockpit();assert.ok(cockpit.group.getObjectByName('left-racing-glove'));assert.ok(cockpit.group.getObjectByName('right-racing-glove'));
+});
+
+test('side light strips hug the actual body triangles along their entire length in world and cockpit models',()=>{
+ const workshop=createCarWorkshop(),car=workshop.traffic(0);car.updateMatrixWorld(true);
+ const body=car.getObjectByName('opponent-body')!,accent=car.getObjectByName('opponent-light-contours') as Mesh,p=accent.geometry.attributes.position;
+ let samples=0;
+ const parts=accent.userData.parts.filter((part:{name:string})=>part.name.startsWith('future-shoulder-inlay-'));assert.equal(parts.length,2);
+ for(const part of parts)for(let i=part.start;i<part.start+part.count;i+=3){
+  const point=new Vector3();for(let j=0;j<3;j++)point.add(new Vector3().fromBufferAttribute(p,i+j));point.multiplyScalar(1/3);
+  const hits=new Raycaster(point.clone().add(new Vector3(0,.03,0)),new Vector3(0,-1,0)).intersectObject(body);
+  // The bridge and roll-hoop root may cross above the shoulder surface.
+  assert.ok(hits.some(hit=>Math.abs(point.y-hit.point.y-.0015)<.00001),'constant 1.5-mm clearance from the actual shoulder panel, including its elevated rear transition');samples++;
+ }
+ assert.ok(samples>=360);
+ const cockpit=workshop.cockpit().group;cockpit.updateMatrixWorld(true);
+ for(const side of [-1,1]){
+  const strip=cockpit.getObjectByName('future-view-inlay-'+side) as Mesh,shoulder=cockpit.getObjectByName('future-view-shoulder-'+side)!,vertices=strip.geometry.attributes.position;
+  for(let i=0;i<vertices.count;i++){
+   const point=new Vector3().fromBufferAttribute(vertices,i),hit=new Raycaster(point.clone().add(new Vector3(0,.03,0)),new Vector3(0,-1,0)).intersectObject(shoulder)[0];
+   assert.ok(hit&&Math.abs(point.y-hit.point.y-.0015)<.00001,'driver-view shoulder strip also follows its exact body surface');
+  }
+ }
+});
+
+test('rear body flows from a real open roll hoop through the dorsal spine into the low side-mounted wing',()=>{
+ const car=createCarWorkshop().traffic(0);car.updateMatrixWorld(true);
+ const part=(name:string)=>{
+  const source=car.children.find(object=>object instanceof Mesh&&object.userData.parts?.some((p:{name:string})=>p.name===name)) as Mesh;assert.ok(source,`batched real geometry retains ${name}`);
+  const range=source.userData.parts.find((p:{name:string})=>p.name===name),positions=source.geometry.attributes.position.array.slice(range.start*3,(range.start+range.count)*3),geometry=new BufferGeometry();geometry.setAttribute('position',new Float32BufferAttribute(positions,3));
+  return new Mesh(geometry,source.material);
+ };
+ const hoop=part('future-roll-hoop'),inset=part('future-roll-hoop-inset'),spine=part('future-rear-spine'),deck=part('future-rear-deck'),wing=part('future-rear-bridge'),seat=part('future-seat-back');
+ const hoopBounds=new Box3().setFromObject(hoop),wingBounds=new Box3().setFromObject(wing);
+ assert.ok(hoopBounds.max.y>1.35&&hoopBounds.max.y<1.4);assert.ok(hoopBounds.intersectsBox(new Box3().setFromObject(deck)),'hoop feet are rooted in the rear deck');
+ assert.ok(new Box3().setFromObject(spine).intersectsBox(new Box3().setFromObject(seat)),'dorsal fairing begins directly behind the headrest');
+ assert.equal(new Raycaster(new Vector3(0,1.16,0),new Vector3(0,0,-1)).intersectObject(hoop).length,0,'roll hoop has an actual opening, not a solid billboard');
+ assert.ok(new Raycaster(new Vector3(0,1.33,0),new Vector3(0,0,-1)).intersectObject(hoop).length>0,'structural crown spans the opening');
+ const faceRay=new Raycaster(new Vector3(-.19,1.3,0),new Vector3(0,0,-1)),outerHit=faceRay.intersectObject(hoop)[0],insetHit=faceRay.intersectObject(inset)[0];
+ assert.ok(outerHit&&insetHit&&insetHit.point.z-outerHit.point.z>.004&&insetHit.point.z-outerHit.point.z<.01,'dark face is inset into the frame but never coplanar with it (no z-fighting)');
+ assert.ok(wingBounds.max.y<1.14,'wing sits low at the end of the body instead of floating above it');
+ for(const side of [-1,1]){
+  const shoulder=part('future-shoulder-'+side),origin=new Vector3(side*.64,2,-1.65);
+  const top=new Raycaster(origin,new Vector3(0,-1,0)).intersectObject(shoulder)[0],under=new Raycaster(new Vector3(side*.64,0,-1.65),new Vector3(0,1,0)).intersectObject(wing)[0];
+  assert.ok(top&&under&&top.point.y>under.point.y,'both curved shoulders physically enter the side of the aero bridge');shoulder.geometry.dispose();
+ }
+ for(const z of [-1.90,-1.70,-1.50,-1.30,-1.10,-.94]){
+  const top=new Raycaster(new Vector3(0,2,z),new Vector3(0,-1,0)).intersectObject(spine)[0];assert.ok(top&&top.point.y>1.1,'continuous raised spine from cockpit to wing');
+ }
+ for(const mesh of [hoop,inset,spine,deck,wing,seat])mesh.geometry.dispose();
 });

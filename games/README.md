@@ -75,7 +75,7 @@ Games ist außerdem im gemeinsamen Build-/ZIP-Runner registriert.
   Fahrgeräusche und Musik sind vollständig unabhängig schaltbar; auch Musik ohne
   Fahrgeräusche ist möglich. Beide sind standardmäßig an; AudioContext erst bei Losfahren oder bewusster Audio-Einstellung. Pause, Fokusverlust
   und Stummschaltung stoppen Audio; kein Zugriff auf Mikrofon und keine Downloads.
-- Formel-Cockpit mit silberner Nase, Magenta-Einfassung, Rennlenkrad mit echtem
+- Eigenständiger JackTools-Zukunftsrennwagen mit Titan-Silber, Magenta-Einfassung, Rennlenkrad mit echtem
   Tempo-Display und mitlenkenden Handschuhen. Der obere 9-LED-Balken zeigt jetzt
   Kurvenkräfte (±2 G) von der neutralen Mitte nach links/rechts. Ein senkrechter
   9-LED-Balken rechts neben dem Display zeigt Beschleunigen nach oben und Bremsen
@@ -88,16 +88,17 @@ Games ist außerdem im gemeinsamen Build-/ZIP-Runner registriert.
   Anzeige ein, Neustart setzt sie zurück. Zahlenwert zusätzlich im Screenreader-
   Bereich, keine neuen blinkenden Effekte. Gegner mit Flügeln, Aufhängung und
   kräftigem LED-Rücklicht, hellen Leuchtkonturen und weichem Unterboden-Lichtschein.
-  Beide Fahrzeugtypen haben einen mehrteiligen Frontflügel mit geschwungener
-  Grundplatte, zwei flach gestaffelten Flaps, kurzen Endplatten und Neon-Kanten.
-  Die Frontflügel sitzen bodennah unter der Nase, nicht erhöht wie Heckflügel.
-  Bei Gegnern bleiben inklusive hinterster Flaps ca. 15 cm Abstand vor den
-  Vorderreifen. Die verlängerte Nase verbindet den Flügel mit der Karosserie;
-  das gesamte Modell passt weiterhin in die bestehende Kollisionshülle.
-  Ihre Spitzen stehen bei geraden Rädern beidseitig ca. 13 cm über die Reifen;
-  Kollisionsbreite (2,75 m) und Bandenabstand schließen diese Spitzen mit ein.
-  Die silberne Nase verjüngt sich mit abgerundetem Querschnitt und fällt zum
-  Flügel hin ab. Eine undurchsichtige Carbon-Cockpitwanne mit Seitenwänden,
+  Spieler und Gegner verwenden das neue Design aus `design/jacktools-future-racer-v1.png`:
+  breite, flach zulaufende Kielnase mit cyanfarbener Y-Lichtsignatur, geschwungene
+  Schulterverkleidungen, ein geneigter Überrollbügel und eine durchgehende Rücken-
+  verkleidung bis zur niedrigen Heckbrücke. Die Schultern steigen seitlich direkt
+  in den Heckflügel über; separate dünne Träger entfallen. Zwei getrennte,
+  geschwungene Frontflügelhälften sitzen bodennah vor den Reifen; keine senkrechten
+  Endplatten. Bei Gegnern bleiben rund 18 cm Abstand vor den Vorderreifen.
+  Der Flügel ist etwas breiter als die Reifen, das gesamte feste Fahrzeug bleibt
+  aber in der unveränderten Kollisionshülle (2,75 m breit). Der Cockpitaufbau ist
+  für die Fahrerperspektive angepasst, damit Straße, Instrumente und Spiegel frei
+  sichtbar bleiben. Eine undurchsichtige Carbon-Cockpitwanne mit Seitenwänden,
   geschlossenem Fußraum/Boden und Lenksäule verdeckt die Straße hinter dem Lenkrad.
   Ein separater Cockpit-Tiefenpass verhindert, dass die Kameraneigung den niedrigen
   Flügel im Asphalt verschwinden lässt; innerhalb des Cockpits bleibt die Tiefenprüfung
@@ -904,3 +905,24 @@ after a successful empty API response, never for connection errors. They share
 the existing two-second minimum spinner/crossfade and are inert while loading;
 reduced motion disables the content animation. Circuit boards use the same
 loading presentation as endless/catalogue boards.
+
+### Fahrzeug-Garage
+
+„Fahrzeug wählen“ ist auf der Modusauswahl und im Start-/Pausenmenü beider Modi
+verfügbar. Die Garage zeigt das echte vollständige 3D-Modell aus `race-car.ts`,
+keine Konzeptgrafik. Pfeiltasten drehen/neigen kontinuierlich, Ziehen mit Maus
+oder Touch und die vier Drehtasten funktionieren ebenfalls. Ansichten: vorne,
+Seite, oben, zurücksetzen. Kamera-Neigung begrenzt, damit das Modell nicht kippt.
+
+Der Katalog in `vehicle-catalog.ts` enthält derzeit genau einen fahrbaren Wagen;
+keine Platzhalter für noch nicht implementierte Fahrzeuge. Die Auswahl ist damit
+in allen Rennen derselbe Wagen. Neue Fahrzeugtypen benötigen zusätzlich eigene
+Spielmodelle und Fahrphysik, nicht nur einen Katalogeintrag.
+
+Three.js und das Vorschau-Modul werden erst beim Öffnen geladen. Ohne Eingabe
+wird nur bei Größenänderungen gerendert; Schließen stoppt die Eingaben und gibt
+GPU-Ressourcen frei. Escape/Zurück führt ins Menü zurück, ohne das Rennen zu
+starten; Pfeiltasten und eigene Pausentasten lösen in der Garage keine Spielaktion
+aus. Tastaturfokus bleibt im nativen Dialog und kehrt zum Öffnen-Button zurück.
+WebGL-Ausfall zeigt einen übersetzten Hinweis statt einer blockierten Auswahl.
+Keine neuen gespeicherten Browserdaten, Backendaufrufe oder externen Assets.

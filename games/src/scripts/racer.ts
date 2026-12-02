@@ -204,6 +204,7 @@ document.querySelector('#race-default-keys')!.addEventListener('click',()=>{
 });
 syncKeyBindings();
 document.addEventListener('keydown',event=>{
+ if(document.querySelector('#vehicle-dialog[open]'))return;
  if(bindingAction!==null){
   if(event.code==='Tab'||event.ctrlKey||event.altKey||event.metaKey){cancelBindingCapture();return;}
   event.preventDefault();
@@ -242,7 +243,7 @@ function pollGamepad(){
  const state=gamepads.poll(Array.from(pads));padInput=state.input;
  if(state.connected!==padConnected){padConnected=state.connected;padHint.hidden=!padConnected;padHint.textContent=padConnected?t.gamepadDetected:'';}
  if(state.disconnected&&running){setRunning(false,true);body.hidden=false;body.textContent=t.gamepadLost;status.textContent=t.gamepadLost;}
- if(!started||failed||document.hidden||run.phase==='finished'||!shell.contains(document.activeElement))return;
+ if(document.querySelector('#vehicle-dialog[open]')||!started||failed||document.hidden||run.phase==='finished'||!shell.contains(document.activeElement))return;
  if(state.pause)setRunning(!running,true);else if(state.resume&&!running)setRunning(true);
 }
 canvas.addEventListener('webglcontextlost',event=>{event.preventDefault();fatal(t.lost);});

@@ -6,7 +6,7 @@ test('both race menus have matching aligned privacy/mode actions without overflo
   const footer=page.locator('.race-menu-footer'),privacy=page.locator('#'+prefix+'-privacy'),modes=page.locator('#'+prefix+'-change-mode');
   await footer.scrollIntoViewIfNeeded();await expect(privacy).toBeVisible();await expect(modes).toBeVisible();
   await expect(privacy).toHaveAttribute('aria-controls','race-entry-dialog');await expect(modes).toHaveAttribute('href','/'+lang+'/jacktools-racer-modes/');
-  expect(await footer.locator('.race-icon').count()).toBe(prefix==='circuit'?3:2);
+  expect(await footer.locator(':scope > .race-menu-button .race-icon').count()).toBe(prefix==='circuit'?4:3);
   if(prefix==='circuit'){
    const track=page.locator('#circuit-change-track');await expect(track).toBeVisible();
    await expect(track).toHaveAttribute('href','/'+lang+'/jacktools-racer-circuits/');
