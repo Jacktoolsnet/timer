@@ -78,7 +78,7 @@ export function setFutureBikeBrake(bike:THREE.Group,brake:TrafficBrake|undefined
 }
 
 export function createFutureBike(){
- const bike=new THREE.Group();bike.name='jacktools-future-bike-design-study';bike.userData={vehicleId:'future-bike',previewOnly:true};
+ const bike=new THREE.Group();bike.name='jacktools-future-bike';bike.userData={vehicleId:'future-bike',previewOnly:false};
  const paint=new THREE.MeshPhysicalMaterial({color:'#91a0b7',metalness:.7,roughness:.29,clearcoat:.65,clearcoatRoughness:.22,side:THREE.DoubleSide});paint.name='bike-titanium';
  const carbon=new THREE.MeshStandardMaterial({color:'#192535',metalness:.34,roughness:.43,side:THREE.DoubleSide});carbon.name='bike-carbon';
  const rubber=new THREE.MeshStandardMaterial({color:'#10131c',roughness:.8});rubber.name='bike-rubber';

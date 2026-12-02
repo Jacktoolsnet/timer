@@ -24,12 +24,11 @@ const {lang,menu=false}=Astro.props,t=vehicleCopy[lang],bike=bikePreviewCopy[lan
    <p id="vehicle-help" class="garage-help">{t.help}</p>
   </div>
   <div class="garage-info">
-   <div class="garage-catalog" aria-label={t.choose}>{GARAGE_VEHICLES.map(vehicle=><button type="button" class="garage-vehicle" aria-pressed={!vehicle.previewOnly} data-vehicle-id={vehicle.id} data-vehicle-name={vehicle.name} data-description={vehicle.previewOnly?bike.description:t.description} data-preview-only={String(vehicle.previewOnly)} data-idle-label={vehicle.previewOnly?bike.badge:bike.view} data-active-label={vehicle.previewOnly?bike.badge:'✓ '+t.selected}>
-    <img class="garage-vehicle-art" src={vehicle.id==='future-bike'?'/images/jacktools-future-bike-mark.svg':'/images/jacktools-racer-mark.svg'} width="96" height="76" alt="" aria-hidden="true"/><strong>{vehicle.name}</strong><span data-vehicle-label>{vehicle.previewOnly?bike.badge:'✓ '+t.selected}</span>
+   <div class="garage-catalog" aria-label={t.choose}>{GARAGE_VEHICLES.map(vehicle=><button type="button" class="garage-vehicle" aria-pressed={vehicle.id==='future-racer'} data-vehicle-id={vehicle.id} data-vehicle-name={vehicle.name} data-description={vehicle.id==='future-bike'?bike.description:t.description} data-idle-label={bike.view} data-active-label={'✓ '+t.selected}>
+    <img class="garage-vehicle-art" src={vehicle.id==='future-bike'?'/images/jacktools-future-bike-mark.svg':'/images/jacktools-racer-mark.svg'} width="96" height="76" alt="" aria-hidden="true"/><strong>{vehicle.name}</strong><span data-vehicle-label>{'✓ '+t.selected}</span>
    </button>)}</div>
    <p data-vehicle-description aria-live="polite">{t.description}</p>
-   <p class="garage-preview-note" data-vehicle-preview hidden>{bike.hint}</p>
-   <button type="button" class="garage-confirm" data-garage-confirm data-drive-label={t.confirm} data-return-label={bike.returnToCar}>{t.confirm}</button>
+   <button type="button" class="garage-confirm" data-garage-confirm data-drive-label={t.confirm}>{t.confirm}</button>
   </div>
  </div>
 </dialog>

@@ -1,3 +1,5 @@
+import {selectedVehicle} from '../lib/vehicle-selection';
+import {trafficVehicle} from '../lib/race-vehicle';
 import {createStableResults} from '../lib/stable-results';
 import {updateDraftIndicator} from '../lib/draft-indicator';
 import {circuitTrack} from '../lib/circuit-tracks';
@@ -18,7 +20,8 @@ const shell=document.querySelector<HTMLElement>('#circuit-shell')!,stage=documen
 const track=circuitTrack(shell.dataset.track||'neon-ring');
 const t=JSON.parse(shell.dataset.copy!) as typeof circuitCopy.en,common=JSON.parse(shell.dataset.common!);
 const el=(id:string)=>document.querySelector<HTMLElement>('#circuit-'+id)!,button=(id:string)=>el(id) as HTMLButtonElement;
-let run=createCircuitRun(track.course,track.laps),running=false,started=false,failed=false,lineEnabled=true,hold=false,previous=0,accumulator=0,binding:BindingAction|null=null,lastCue='',laps=0,bestVisit=Infinity;
+function freshRun(){const next=createCircuitRun(track.course,track.laps);next.player.vehicleId=selectedVehicle();next.cars.filter(c=>c.id!==0).forEach((c,i)=>c.vehicleId=trafficVehicle(i));return next;}
+let run=freshRun(),running=false,started=false,failed=false,lineEnabled=true,hold=false,previous=0,accumulator=0,binding:BindingAction|null=null,lastCue='',laps=0,bestVisit=Infinity;
 const keyboard=emptyControls(),touches=new Map<number,keyof Controls>(),bindings:KeyBindings={...DEFAULT_BINDINGS},gamepad=createGamepadReader();let analog=emptyControls();
 const boardEmpty=el('board').querySelector<HTMLElement>('[data-leaderboard-empty]')!;
 const boardTransition=createStableResults(el('board-results'),el('board-list'),[boardEmpty]);
@@ -39,7 +42,8 @@ function start(){
   running=true;started=true;clear();previous=0;accumulator=0;el('overlay').hidden=true;button('pause').disabled=false;shell.dataset.state='countdown';stage.focus({preventScroll:true});audio.setPlaying(true);
  });
 }
-function reset(){generation++;published=null;maxSpeed=0;button('publish').disabled=false;el('publish-status').textContent='';run=createCircuitRun(track.course,track.laps);laps=0;started=false;lastCue='';el('result').hidden=true;clear();audioRace.boostCount=0;scene?.draw(run,lineEnabled);hud();}
+function reset(){generation++;published=null;maxSpeed=0;button('publish').disabled=false;el('publish-status').textContent='';run=freshRun();laps=0;started=false;lastCue='';el('result').hidden=true;clear();audioRace.boostCount=0;scene?.draw(run,lineEnabled);hud();}
+window.addEventListener('racer:vehicle',()=>{if(run.player.vehicleId===selectedVehicle())return;pause();reset();shell.dataset.state='ready';menu();});
 function finish(){
  bestVisit=Math.min(bestVisit,...run.player.lapTimes);pause();shell.dataset.state='finished';el('final-position').textContent=circuitPosition(run)+' / 8';el('total').textContent=raceTime(run.player.finishTime);el('final-best').textContent=raceTime(Math.min(...run.player.lapTimes));
  renderCircuitClassification(el('classification'),run,t,document.documentElement.lang as Language);
@@ -96,7 +100,7 @@ function hud(){
  if(running&&lastCue!==cue){audio.cue(cue==='GO'?'go':'countdown');lastCue=cue;}
  if(run.lapEvents>laps){laps=run.lapEvents;audio.cue('checkpoint');}
  document.querySelector('#circuit-damage')!.textContent=(damageFraction(p)*100).toFixed(1)+' %';document.querySelector('#circuit-speed-limit')!.textContent=Math.round(speedLimit(p)*3.6)+' km/h';document.querySelector<HTMLElement>('#circuit-condition')!.dataset.damaged=String(damageFraction(p)>0);shell.dataset.damage=String(damageFraction(p));updateDraftIndicator(shell,'circuit',p.draft);
- shell.dataset.distance=String(p.distance);shell.dataset.speed=String(p.speed);shell.dataset.lap=String(p.completed);shell.dataset.position=String(circuitPosition(run));
+ shell.dataset.vehicle=p.vehicleId;shell.dataset.distance=String(p.distance);shell.dataset.speed=String(p.speed);shell.dataset.lap=String(p.completed);shell.dataset.position=String(circuitPosition(run));
 }
 function fatal(){failed=true;pause();el('title').textContent=t.error;el('body').textContent='';button('start').disabled=true;button('restart').disabled=true;shell.dataset.state='error';el('overlay').hidden=false;audio.setPlaying(false);}
 canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();fatal();});

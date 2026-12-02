@@ -33,7 +33,7 @@ Prüfungen: `tests/car.test.ts` (Geometrie, Sichtlinien, Kollisionshülle),
 `tests/front-wing.spec.ts`, `tests/opponent-wing.spec.ts` und `tests/mirrors.spec.ts`.
 
 
-## JackTools Future Bike – Designstudie 5
+## JackTools Future Bike – fahrbares Fahrzeug
 
 `jacktools-future-bike-v1.png` ist die visuelle Entwurfsreferenz mit Seiten-,
 Perspektiv- und Draufsicht. Das eigentliche prozedurale 3D-Modell steht in
@@ -68,14 +68,26 @@ Perspektiv- und Draufsicht. Das eigentliche prozedurale 3D-Modell steht in
   mit spielzeitabhängigen Impulsen und ruhigem Licht bei reduzierter Bewegung.
 - „Bremslicht testen“ schaltet in der Garage zwischen Rück- und Bremslicht um
   und zeigt beim Einschalten die Heck-Dreiviertelansicht. Keine automatische
-  Blinkanimation, kein dauernder Render-Loop und keine vorzeitige Rennintegration.
+  Blinkanimation und kein dauernder Render-Loop in der Garage.
 - Dieselben Dreh-/Neige- und Ansichtssteuerungen wie beim Rennwagen; die Kamera
   passt den Abstand winkelabhängig an, damit Nase und Heck auch von oben passen.
 
-**Nur Garage:** `GARAGE_VEHICLES` enthält die Motorradstudie, `VEHICLES` weiterhin
-nur den fahrbaren Future Racer. Keine Änderungen an Rennphysik, KI, Cockpit,
-Bestenlisten oder gespeicherten Fahrzeugauswahlen. Der Motorrad-Button bietet
-keinen Rennstart; beim Schließen bleibt der Rennwagen aktiv.
+**Rennintegration:** Beide Fahrzeuge sind in `VEHICLES` auswählbar. Die bestätigte
+Auswahl wird lokal gespeichert; Abbrechen der Vorschau ändert sie nicht. Ein
+Fahrzeugwechsel im Rennmenü setzt den Lauf zurück und startet ihn nicht von selbst.
+Das Motorrad fährt im Endlosmodus und auf beiden Rundkursen, mit 12 % stärkerer
+Beschleunigung, 10 % direkterer Lenkung und schnellerem Lenkansprechen. Gemeinsame
+Geschwindigkeits-, Schadens-, Windschatten- und Bonusregeln bleiben bestehen.
+Die Bestenlisten bleiben gemeinsame Fahrzeug-Bestenlisten je Modus/Strecke.
+
+Die Fahreransicht nutzt das echte Motorradmodell mit eigenen Lenkerstützen,
+Glashülle, Handschuhen und den bewährten Live-Instrumenten und Rückspiegeln.
+Kurvenkräfte erzeugen eine geschwindigkeitsabhängige, begrenzte Schräglage,
+zusätzlich zur Straßenüberhöhung; im Stand bleibt das Motorrad aufrecht.
+Gemischte Gegnerfelder verwenden dieselben Modelle und Bremslichtsignale.
+Kollisionsbreiten/-längen sowie der Abstand zur Bande berücksichtigen das gewählte
+Fahrzeug; die KI hält beim Spurwechsel weiterhin konservative Sicherheitsabstände.
 
 Prüfungen: `tests/future-bike.test.ts`, `tests/future-bike.spec.ts` und
-`tests/vehicle-garage.spec.ts` (auch beide Rundkurse und WebGL-Fallback).
+`tests/vehicle-garage.spec.ts`, `tests/race-vehicle.test.ts` und
+`tests/bike-racing.spec.ts` (beide Rundkurse, Endlosfahrt und WebGL-Fallback).

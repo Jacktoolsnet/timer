@@ -1,3 +1,5 @@
+import {selectedVehicle} from '../lib/vehicle-selection';
+import {trafficVehicle} from '../lib/race-vehicle';
 import {createBlindSpotWarnings} from '../lib/blind-spot-warning';
 import {endlessPose} from '../lib/endless-pose';
 import {endlessSurface,roadBank,BIOMES} from '../lib/race-course';
@@ -23,7 +25,7 @@ import {createCheckpointGates} from '../lib/checkpoint-gates';
 import {createEnvironment,asphaltTexture} from '../lib/race-environment';
 import {createRaceRoad} from '../lib/race-road';
 import {RaceAudio} from '../lib/race-audio';
-import {createCarWorkshop} from '../lib/race-car';
+import {createRaceWorkshop,bikeLean} from '../lib/race-workshop';
 import {gMeterReading,signedGReading} from '../lib/race-g-forces';
 import * as THREE from 'three';
 import {EffectComposer} from 'three/addons/postprocessing/EffectComposer.js';
@@ -113,7 +115,7 @@ for(const [button,channel] of [[sound,'sound'],[music,'music']] as const){
   if(restoreFocus&&(document.activeElement===document.body||document.activeElement===button))(running?stage:button).focus({preventScroll:true});
  });
 }
-const freshRun=()=>createCheckpointRun(crypto.getRandomValues(new Uint32Array(1))[0]);
+const freshRun=()=>{const next=createCheckpointRun(crypto.getRandomValues(new Uint32Array(1))[0]);next.race.vehicleId=selectedVehicle();next.race.traffic.forEach((car,i)=>car.vehicleId=trafficVehicle(i));return next;};
 let run=freshRun(),race=run.race;
 let running=false,started=false,failed=false;
 const keyboard=emptyControls();
@@ -144,6 +146,7 @@ function setRunning(next:boolean,focusButton=false){
  else {showOverlay();if(focusButton)start.focus({preventScroll:true});status.textContent=t.paused;}
  audio.setPlaying(next);renderFrame();
 }
+window.addEventListener('racer:vehicle',()=>{if(race.vehicleId===selectedVehicle())return;run=freshRun();race=run.race;recordedRun=false;announcedCheckpoint=0;lastCount='';warned=false;started=false;pause.disabled=false;setRunning(false);});
 function resetRun(){recordedRun=false;run=freshRun();race=run.race;announcedCheckpoint=0;lastCount='';warned=false;started=false;pause.disabled=false;setRunning(true);}
 function finishRun(){
  leaderboard.finish({points:run.score.points,distanceMm:Math.round(run.score.lastDistance*1000),checkpoints:run.completed,elapsedMs:Math.round(race.elapsed*1000),overtakes:race.overtakes,nearMisses:run.score.nearMisses,missions:run.missions.completed,collisions:run.collisions,maxSpeedKmh:Math.ceil(run.score.maxSpeed)});
@@ -267,7 +270,7 @@ function init(){
  const bloom=new UnrealBloomPass(new THREE.Vector2(1,1),.35,.25,.85);composer.addPass(bloom);composer.addPass(new OutputPass());
  const asphalt=new THREE.MeshStandardMaterial({color:'#9ba7c7',map:asphaltTexture(),roughness:.55,metalness:.3,side:THREE.DoubleSide});
  const warnings=createBlindSpotWarnings(stage);
- const workshop=createCarWorkshop(),driver=workshop.cockpit(),cockpit=driver.group;camera.add(cockpit);
+ const workshop=createRaceWorkshop(),driver=workshop.cockpit(),cockpit=driver.group;camera.add(cockpit);
  cockpitScene.add(new THREE.HemisphereLight('#b0d0ff','#342446',2.6));cockpitScene.add(light.clone());
  const cockpitFill=new THREE.PointLight('#9abaff',1.2,5,1);cockpitFill.position.set(0,.35,-.35);camera.add(cockpitFill);
  const road=createRaceRoad(scene,asphalt);
@@ -276,6 +279,7 @@ function init(){
  const boosts=createBoostStrips(scene);
  const racingLine=createRacingLine(scene);
  const traffic=race.traffic.map((_,i)=>{const car=workshop.traffic(i);scene.add(car);return car;});
+ stage.dataset.bikes=String(traffic.filter(model=>model.userData.vehicleId==='future-bike').length);
  const mirrors=createRaceMirrors(renderer,scene,cockpit,driver.mirrors,roadAt,()=>endlessPose(race.distance,race.offset,race.heading,race.courseSeed));
  const aim=new THREE.Vector3();const reducedMotion=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
  let hudTime=0;let portraitOffset=0;
@@ -289,12 +293,19 @@ function init(){
   cockpit.rotation.x=motion?race.acceleration*.001:0;
   // Steering articulates wheels/hands only. No steering-driven chassis/wing roll.
   cockpit.rotation.z=motion?Math.sin(race.elapsed*49)*race.impact*.016:0;
-  driver.update(race.speed,race.distance,race.steering,motion,race.gForces,race.reversing);
+  driver.setVehicle(race.vehicleId??'future-racer');shell.dataset.vehicle=race.vehicleId;
+  driver.update(race.speed,race.distance,race.steering,motion,race.gForces,race.reversing);stage.dataset.lean=String(cockpit.rotation.z);
   race.traffic.forEach((car,i)=>{
    const m=traffic[i],z=car.distance-race.distance,lateral=Math.max(-laneChangeSpeed(car),Math.min(laneChangeSpeed(car),(car.target-car.offset)*2));
    const heading=Math.atan2(roadAt(car.distance+1,race.courseSeed).x-roadAt(car.distance-1,race.courseSeed).x,2)+Math.atan2(lateral,Math.max(20,car.speed));
    const pose=endlessPose(car.distance,car.offset,heading,race.courseSeed);
-   workshop.updateTrafficBrake(m,car.brake,race.elapsed,reducedMotion);m.visible=z> -300&&z<1100;m.position.copy(pose.position);m.position.z=z;
+   const delta=race.elapsed-(m.userData.leanTime??race.elapsed);
+   if(delta>0&&delta<.5){
+    const lateralG=car.speed*(heading-(m.userData.leanHeading??heading))/delta/9.80665;
+    m.userData.lean=(m.userData.lean??0)+(bikeLean(car.speed,lateralG)-(m.userData.lean??0))*(1-Math.exp(-delta*8));
+   }else if(delta<0||delta>=.5)m.userData.lean=0;
+   m.userData.leanHeading=heading;m.userData.leanTime=race.elapsed;
+   workshop.updateTrafficBrake(m,car.brake,race.elapsed,reducedMotion,m.userData.lean??0);m.visible=z> -300&&z<1100;m.position.copy(pose.position);m.position.z=z;
    m.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(pose.right,pose.up,pose.forward));
   });
   warnings.update(blindSpots(race,race.traffic,(distance,offset)=>{const p=endlessSurface(distance,-offset,0,race.courseSeed);return {x:-p.x,y:p.y,z:distance};},undefined,-roadBank(race.distance,race.courseSeed)),race.elapsed,reducedMotion);

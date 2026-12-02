@@ -1,3 +1,4 @@
+import {selectedVehicle,selectVehicle} from '../lib/vehicle-selection';
 import {DEFAULT_VEHICLE,type GarageVehicleId} from '../lib/vehicle-catalog';
 const dialog=document.querySelector<HTMLDialogElement>('#vehicle-dialog');
 if(dialog){
@@ -11,7 +12,7 @@ if(dialog){
   const button=vehicleButtons.find(b=>b.dataset.vehicleId===id);if(!button)return;previewId=id;stop();
   for(const item of vehicleButtons){const active=item===button;item.setAttribute('aria-pressed',String(active));item.querySelector('[data-vehicle-label]')!.textContent=active?item.dataset.activeLabel!:item.dataset.idleLabel!;}
   dialog!.querySelector('[data-vehicle-description]')!.textContent=button.dataset.description!;
-  const preview=button.dataset.previewOnly==='true';dialog!.querySelector<HTMLElement>('[data-vehicle-preview]')!.hidden=!preview;confirm.textContent=preview?confirm.dataset.returnLabel!:confirm.dataset.driveLabel!;
+  confirm.textContent=confirm.dataset.driveLabel!;
   brakeButton.hidden=id!=='future-bike';brakeButton.disabled=!viewer;brakeButton.setAttribute('aria-pressed','false');
   canvas.setAttribute('aria-label',button.dataset.vehicleName+' · 3D');viewer?.select(id);
  }
@@ -26,14 +27,14 @@ if(dialog){
  }
  function hold(direction:string){held.add(direction);if(!frame)frame=requestAnimationFrame(tick);}
  document.querySelectorAll<HTMLButtonElement>('.garage-launch').forEach(button=>button.addEventListener('click',async()=>{
-  if(dialog!.open)return;showVehicle(DEFAULT_VEHICLE.id);opener=button;dialog!.showModal();stage.focus({preventScroll:true});status.textContent=dialog!.dataset.loading!;status.hidden=false;canvas.hidden=false;
+  if(dialog!.open)return;showVehicle(selectedVehicle());opener=button;dialog!.showModal();stage.focus({preventScroll:true});status.textContent=dialog!.dataset.loading!;status.hidden=false;canvas.hidden=false;
   const current=++generation;
   try{const {createVehicleViewer}=await import('../lib/vehicle-viewer');if(current!==generation||!dialog!.open)return;viewer=createVehicleViewer(stage,canvas,previewId);status.hidden=true;brakeButton.disabled=false;}
   catch{if(current===generation&&dialog!.open){canvas.hidden=true;status.textContent=dialog!.dataset.error!;status.hidden=false;}}
  },options));
  brakeButton.addEventListener('click',()=>{if(!viewer||previewId!=='future-bike')return;stop();const active=brakeButton.getAttribute('aria-pressed')!=='true';brakeButton.setAttribute('aria-pressed',String(active));viewer.brakePreview(active);},options);
  vehicleButtons.forEach(button=>button.addEventListener('click',()=>showVehicle(button.dataset.vehicleId as GarageVehicleId),options));
- confirm.addEventListener('click',()=>{if(previewId!==DEFAULT_VEHICLE.id)showVehicle(DEFAULT_VEHICLE.id);else dialog!.close();},options);
+ confirm.addEventListener('click',()=>{selectVehicle(previewId);dialog!.close();},options);
  dialog.querySelectorAll<HTMLButtonElement>('[data-garage-close]').forEach(button=>button.addEventListener('click',()=>dialog!.close(),options));
  dialog.addEventListener('close',()=>{generation++;stop();viewer?.dispose();viewer=undefined;opener?.focus({preventScroll:true});},options);
  dialog.querySelectorAll<HTMLButtonElement>('[data-garage-view]').forEach(button=>button.addEventListener('click',()=>{viewer?.view(button.dataset.garageView!);stage.focus({preventScroll:true});},options));

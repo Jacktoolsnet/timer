@@ -1,3 +1,5 @@
+import {createFutureBike} from './future-bike.ts';
+import {bikeLean,type VehicleId} from './race-vehicle.ts';
 import {createFrontWingSkin,createFrontWingLight,createFrontWingMount} from './front-wing-geometry.ts';
 import {smoothBodySections,createBodyInlayGeometry} from './body-inlay.ts';
 import {speedLabel} from './player-drive.ts';
@@ -273,6 +275,23 @@ export function createCarWorkshop(){
    const uv=glass.geometry.attributes.uv;for(let i=0;i<uv.count;i++)uv.setX(i,1-uv.getX(i));uv.needsUpdate=true;group.add(glass);mirrors.push(glass);
    box(group,[.28,.014,.07],[side*.99,-.475,-1.1],magenta);
   }
+  const carBody=[...group.children];
+  const bikeBody=createFutureBike();bikeBody.name='bike-cockpit-body';bikeBody.rotation.y=Math.PI;bikeBody.position.set(0,-1.72,.2);group.add(bikeBody);
+  // Reuse the proven live instruments and gloved controls, not the car chassis.
+  const bikeTrim=new THREE.Group();bikeTrim.name='bike-handlebar-mount';group.add(bikeTrim);
+  rod(bikeTrim,[0,-.8,-1.25],[0,-.50,-.92],.045,carbon);
+  tube(bikeTrim,[[-.48,-.47,-.92],[0,-.50,-.92],[.48,-.47,-.92]],.035,alloy);
+  for(const side of [-1,1]){
+   rod(bikeTrim,[side*.44,-.60,-1.2],[side*.99,-.55,-1.1],.022,carbon);
+   box(bikeTrim,[.29,.14,.065],[side*.99,-.55,-1.1],carbon);
+   box(bikeTrim,[.28,.014,.07],[side*.99,-.475,-1.1],cyan);
+  }
+  let vehicle:VehicleId='future-racer',initialized=false;
+  function setVehicle(id:VehicleId){
+   if(initialized&&id===vehicle)return;initialized=true;vehicle=id;group.rotation.z=0;const bike=id==='future-bike';carBody.forEach(part=>part.visible=!bike);mirrors.forEach(part=>part.visible=true);
+   bikeBody.visible=bike;bikeTrim.visible=bike;group.userData.vehicleId=id;
+  }
+  setVehicle(vehicle);
   const steering=new THREE.Group();steering.name='formula-steering-wheel';steering.position.set(0,-.58,-1.05);steering.scale.setScalar(.84);group.add(steering);
   tube(steering,[[-.2,-.226,.075],[0,-.245,.075],[.2,-.226,.075]],.009,cyan);
   const shape=new THREE.Shape();shape.moveTo(-.28,.23);shape.lineTo(.28,.23);shape.quadraticCurveTo(.39,.21,.39,.1);shape.lineTo(.35,-.19);shape.quadraticCurveTo(.31,-.24,.25,-.24);shape.lineTo(-.25,-.24);shape.quadraticCurveTo(-.31,-.24,-.35,-.19);shape.lineTo(-.39,.1);shape.quadraticCurveTo(-.39,.21,-.28,.23);
@@ -285,6 +304,10 @@ export function createCarWorkshop(){
    }
    glove(steering,side);
   }
+  const carControls=[...steering.children].filter(part=>!part.name.endsWith('racing-glove'));
+  const bikeControls=new THREE.Group();bikeControls.name='bike-clip-on-controls';steering.add(bikeControls);
+  tube(bikeControls,[[-.39,0,.03],[-.27,.04,.03],[0,0,.03],[.27,.04,.03],[.39,0,.03]],.032,carbon);
+  box(bikeControls,[.48,.34,.06],[0,.065,.035],carbon);
   const gMeter=new THREE.Group();gMeter.name='cockpit-g-meter';steering.add(gMeter);
   const makeGBar=(vertical:boolean)=>Array.from({length:G_METER_SEGMENTS},(_,i)=>{
    const material=new THREE.MeshBasicMaterial({color:centeredGColor(i,0),toneMapped:false});
@@ -294,12 +317,17 @@ export function createCarWorkshop(){
   const gLeds=makeGBar(false),longitudinalLeds=makeGBar(true);
   let lastLateral=NaN,lastLongitudinal=NaN;
   const screen=makeScreen(steering);
-  return {group,steering,mirrors,update(speed:number,distance:number,steer:number,animate:boolean,forces?:GForces,reverse=false){
+  return {group,steering,mirrors,setVehicle,update(speed:number,distance:number,steer:number,animate:boolean,forces?:GForces,reverse=false){
    const gain=steeringGain(speed);
    const lateral=signedGReading(forces?.lateral??0),longitudinal=signedGReading(forces?.longitudinal??0);
    if(lastLateral!==lateral){gLeds.forEach((led,i)=>led.color.set(centeredGColor(i,lateral,LATERAL_G_MAX)));lastLateral=lateral;}
    if(lastLongitudinal!==longitudinal){longitudinalLeds.forEach((led,i)=>led.color.set(centeredGColor(i,longitudinal)));lastLongitudinal=longitudinal;}
-   steering.rotation.z=-steer*.24*Math.sqrt(gain);screen(speed,lateral,longitudinal,reverse);
+   const bike=vehicle==='future-bike';
+   carControls.forEach(part=>part.visible=!bike);bikeControls.visible=bike;
+   steering.position.set(0,bike?-.46:-.58,bike?-.92:-1.05);steering.scale.setScalar(bike?.72:.84);
+   steering.rotation.z=-steer*(bike?.08:.24)*Math.sqrt(gain);screen(speed,lateral,longitudinal,reverse);
+   if(bike)group.rotation.z=-bikeLean(speed,forces?.lateral??0)||0;
+
    for(let i=0;i<wheels.length;i++){
     updateWheelRig(wheels[i].rig,distance,-steer*.14*gain);
     wheels[i].highlightMaterial.opacity=.21+(animate?Math.min(1,speed/12)*(.035+.035*Math.sin(distance*.28+i*.9)):0);

@@ -3,12 +3,12 @@ import assert from 'node:assert/strict';
 import {Box3,Mesh,MeshPhysicalMaterial,Vector3,Raycaster,BufferGeometry,Float32BufferAttribute} from 'three';
 import {createFutureBike,BIKE_BODY_SECTIONS,BIKE_WHEELS,bikeBodyPoint,bikeFrontNoseHeight,bikeFrontArchPoint,BIKE_FRONT_ARCH_GAP,bikeRearArchPoint,BIKE_REAR_ARCH_GAP,setFutureBikeBrake} from '../src/lib/future-bike.ts';
 import {VEHICLES,GARAGE_VEHICLES,bikePreviewCopy} from '../src/lib/vehicle-catalog.ts';
-test('Future Bike is an inspectable garage-only study, never a drivable race selection',()=>{
- assert.equal(GARAGE_VEHICLES.find(v=>v.id==='future-bike')?.previewOnly,true);
- assert.equal(VEHICLES.some(v=>(v.id as string)==='future-bike'),false);
+test('Future Bike is drivable and retains its approved garage geometry',()=>{
+ assert.equal(GARAGE_VEHICLES.find(v=>v.id==='future-bike')?.previewOnly,false);
+ assert.equal(VEHICLES.some(v=>(v.id as string)==='future-bike'),true);
  for(const t of Object.values(bikePreviewCopy))for(const value of Object.values(t))assert.ok(value.length>0);
  const bike=createFutureBike(),bounds=new Box3().setFromObject(bike),size=bounds.getSize(new Vector3());
- assert.equal(bike.userData.previewOnly,true);assert.ok(size.z>3.4&&size.z<3.8);assert.ok(size.x<1);assert.ok(bounds.min.y>=0&&bounds.max.y<1.8);
+ assert.equal(bike.userData.previewOnly,false);assert.ok(size.z>3.4&&size.z<3.8);assert.ok(size.x<1);assert.ok(bounds.min.y>=0&&bounds.max.y<1.8);
  const names:string[]=[];let triangles=0,meshes=0;
  bike.traverse(object=>{if(object instanceof Mesh){meshes++;const p=object.geometry.getAttribute('position');for(const value of p.array)assert.ok(Number.isFinite(value));triangles+=(object.geometry.index?.count??p.count)/3;names.push(object.name,...(object.userData.parts??[]).map((part:{name:string})=>part.name));}});
  assert.ok(meshes<=10);assert.ok(triangles<45000);

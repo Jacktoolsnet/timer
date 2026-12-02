@@ -178,7 +178,7 @@ test('opaque safety cell blocks road sightlines behind and below the wheel in ev
  for(const steer of [-1,0,1]){
   driver.update(0,123,steer,true);driver.group.updateMatrixWorld(true);let cellHits=0;
   for(let x=-.3;x<=.301;x+=.05)for(let y=-.8;y<=-.349;y+=.05){
-   const hit=new Raycaster(new Vector3(),new Vector3(x,y,-1).normalize()).intersectObject(driver.group,true)[0];
+   const hit=new Raycaster(new Vector3(),new Vector3(x,y,-1).normalize()).intersectObject(driver.group,true).find(hit=>{for(let node:typeof hit.object|null=hit.object;node;node=node.parent)if(!node.visible)return false;return true;});
    assert.ok(hit,`road must not be visible inside the cockpit (${steer}, ${x}, ${y})`);
    if(hit.object.parent===cell)cellHits++;
   }

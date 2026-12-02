@@ -1,8 +1,8 @@
 import type {Language} from './i18n';
-/** Only production/drivable vehicles belong here. Design studies stay garage-only. */
-export const VEHICLES=[{id:'future-racer',name:'JackTools Future Racer',model:'jacktools-future-v1'}] as const;
+/** Both vehicles share the race modes and leaderboard. */
+export const VEHICLES=[{id:'future-racer',name:'JackTools Future Racer',model:'jacktools-future-v1'},{id:'future-bike',name:'JackTools Future Bike',model:'jacktools-future-bike-v1'}] as const;
 export const DEFAULT_VEHICLE=VEHICLES[0];
-export const GARAGE_VEHICLES=[{...DEFAULT_VEHICLE,previewOnly:false},{id:'future-bike',name:'JackTools Future Bike',model:'jacktools-future-bike-v1',previewOnly:true}] as const;
+export const GARAGE_VEHICLES=VEHICLES.map(vehicle=>({...vehicle,previewOnly:false}));
 export type GarageVehicleId=typeof GARAGE_VEHICLES[number]['id'];
 export const vehicleCopy:Record<Language,{choose:string;description:string;selected:string;confirm:string;close:string;help:string;front:string;side:string;top:string;reset:string;loading:string;error:string;left:string;right:string;up:string;down:string}>= {
  de:{choose:'Fahrzeug wählen',description:'Elektrischer Zukunftsrennwagen mit geteiltem Frontflügel, breiter Kielnase und leuchtender Y-Signatur.',selected:'Ausgewählt',confirm:'Mit diesem Fahrzeug fahren',close:'Zurück',help:'Pfeiltasten zum Drehen und Neigen · mit Maus oder Finger ziehen',front:'Vorne',side:'Seite',top:'Oben',reset:'Ansicht zurücksetzen',loading:'Fahrzeug wird geladen …',error:'Die 3D-Vorschau ist auf diesem Gerät nicht verfügbar. Dein Fahrzeug ist trotzdem ausgewählt.',left:'Nach links drehen',right:'Nach rechts drehen',up:'Ansicht anheben',down:'Ansicht absenken'},
@@ -11,10 +11,10 @@ export const vehicleCopy:Record<Language,{choose:string;description:string;selec
  fr:{choose:'Choisir un véhicule',description:'Bolide électrique futuriste avec aileron avant divisé, nez large et signature lumineuse en Y.',selected:'Sélectionné',confirm:'Conduire ce véhicule',close:'Retour',help:'Flèches pour tourner et incliner · glisser avec la souris ou le doigt',front:'Avant',side:'Côté',top:'Dessus',reset:'Réinitialiser la vue',loading:'Chargement du véhicule …',error:'La vue 3D est indisponible sur cet appareil. Votre véhicule reste sélectionné.',left:'Tourner à gauche',right:'Tourner à droite',up:'Relever la vue',down:'Abaisser la vue'}
 };
 
-/** Separate copy keeps the design study out of race selection and saved runs. */
-export const bikePreviewCopy:Record<Language,{description:string;badge:string;hint:string;returnToCar:string;view:string;brakeTest:string}>={
- de:{description:'Elektrisches Rennmotorrad mit geschlossener Jet-Glaskuppel, skulptierter Titanverkleidung und leuchtenden Felgenringen.',badge:'Designstudie',hint:'Nur 3D-Vorschau · Im Rennen bleibt Dein Rennwagen aktiv.',returnToCar:'Zurück zum Rennwagen',view:'Ansehen',brakeTest:'Bremslicht testen'},
- en:{description:'Electric racing motorcycle with a closed jet-style glass canopy, sculpted titanium fairings and glowing wheel rings.',badge:'Design study',hint:'3D preview only · Your racing car remains active in races.',returnToCar:'Back to the racing car',view:'View',brakeTest:'Test brake light'},
- es:{description:'Moto de carreras eléctrica con cúpula de cristal cerrada de estilo jet, carenado de titanio esculpido y aros luminosos.',badge:'Estudio de diseño',hint:'Solo vista 3D · En carrera sigues usando tu bólido.',returnToCar:'Volver al bólido',view:'Ver',brakeTest:'Probar luz de freno'},
- fr:{description:'Moto de course électrique avec verrière fermée de style jet, carénage sculpté en titane et anneaux lumineux sur les roues.',badge:'Étude de design',hint:'Aperçu 3D uniquement · Votre bolide reste actif en course.',returnToCar:'Retour au bolide',view:'Voir',brakeTest:'Tester le feu stop'}
+/** Motorcycle description and showroom controls, in all supported languages. */
+export const bikePreviewCopy:Record<Language,{description:string;view:string;brakeTest:string}>={
+ de:{description:'Elektrisches Rennmotorrad mit geschlossener Jet-Glaskuppel, skulptierter Titanverkleidung und leuchtenden Felgenringen.',view:'Ansehen',brakeTest:'Bremslicht testen'},
+ en:{description:'Electric racing motorcycle with a closed jet-style glass canopy, sculpted titanium fairings and glowing wheel rings.',view:'View',brakeTest:'Test brake light'},
+ es:{description:'Moto de carreras eléctrica con cúpula de cristal cerrada de estilo jet, carenado de titanio esculpido y aros luminosos.',view:'Ver',brakeTest:'Probar luz de freno'},
+ fr:{description:'Moto de course électrique avec verrière fermée de style jet, carénage sculpté en titane et anneaux lumineux sur les roues.',view:'Voir',brakeTest:'Tester le feu stop'}
 };
