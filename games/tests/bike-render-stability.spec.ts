@@ -27,7 +27,7 @@ test('banking bike cockpit stays visible with canopy and isolated world bloom',a
    let brightness=0;for(let p=0;p<pixels.length;p+=4)brightness+=pixels[p]+pixels[p+1]+pixels[p+2];brightness/=80*40*3;
    if(i===0)baseline=brightness;samples.push(brightness);
   }
-  const error=gl.getError();bloom.dispose();composer.dispose();return {samples,baseline,error,hasCanopy,transparentParts};
+  const error=gl.getError();compositing.dispose();bloom.dispose();composer.dispose();return {samples,baseline,error,hasCanopy,transparentParts};
  });
  await page.locator('canvas').screenshot({path:info.outputPath('bike-restored-canopy.png')});
  expect(result.hasCanopy).toBe(true);expect(result.transparentParts).toEqual(['closed-jet-glass-canopy','bike-canopy-reflection-batch']);

@@ -93,6 +93,6 @@ export function createCircuitScene(canvas:HTMLCanvasElement,stage:HTMLElement,co
    mapCanvas.dataset.opponents='7';mapCanvas.dataset.lap=String(car.completed+1);
   }
  }
- function dispose(){warnings.dispose();observer.disconnect();mirrors.dispose();const geometries=new Set<THREE.BufferGeometry>(),materials=new Set<THREE.Material>();for(const root of [scene,cockpitScene])root.traverse(object=>{if(object instanceof THREE.Mesh||object instanceof THREE.LineSegments||object instanceof THREE.Points){geometries.add(object.geometry);for(const m of Array.isArray(object.material)?object.material:[object.material])materials.add(m);}});geometries.forEach(g=>g.dispose());materials.forEach(m=>{(m as THREE.MeshStandardMaterial).map?.dispose();m.dispose();});bloom.dispose();composer.dispose();renderer.dispose();}
+ function dispose(){warnings.dispose();observer.disconnect();mirrors.dispose();const geometries=new Set<THREE.BufferGeometry>(),materials=new Set<THREE.Material>();for(const root of [scene,cockpitScene])root.traverse(object=>{if(object instanceof THREE.Mesh||object instanceof THREE.LineSegments||object instanceof THREE.Points){geometries.add(object.geometry);for(const m of Array.isArray(object.material)?object.material:[object.material])materials.add(m);}});geometries.forEach(g=>g.dispose());materials.forEach(m=>{(m as THREE.MeshStandardMaterial).map?.dispose();m.dispose();});cockpitCompositing.dispose();bloom.dispose();composer.dispose();renderer.dispose();}
  return {draw,dispose,renderer,get dirty(){return dirty;}};
 }

@@ -152,3 +152,13 @@ Anschließend wurde das sanfte Kopfneigen wieder aktiviert (80 % Mitneigung,
 20 % Ausgleich), weiterhin mit derselben zeitbasierten Glättung. Kamera und
 Cockpit werden bei reduzierter Bewegung gemeinsam auf 20 % abgeschwächt;
 Pause/Resize frieren beide Winkel ein. Die Bloom-Trennung bleibt erhalten.
+
+Bei seltenem Rest-Flackern nach dem Kopfneigen folgt als weitere Absicherung ein
+eigener transparenter HDR-Farb-/Tiefenpuffer für das Motorrad-Cockpit, ohne MSAA.
+`BikeCockpitPass` löscht nur diesen eigenen Puffer und legt die fertige Ebene
+nach dem Landschafts-Bloom darüber (vorm gemeinsamen OutputPass). So entfallen
+Tiefen-Resets und erneutes Cockpit-Zeichnen im mehrfach verwendeten Welt-MSAA-
+Puffer. Vormultipliziertes Alpha verhindert doppelt abgedunkeltes Glas. Größe
+und Freigabe folgen dem Composer, Renderer-Zustand wird auch bei Fehlern
+wiederhergestellt. Neigung, Kopfneigung und Modell bleiben unverändert. Auch
+dies ist eine gezielte Absicherung, keine abschließend bewiesene Fehlerursache.
