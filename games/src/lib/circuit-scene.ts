@@ -79,17 +79,17 @@ export function createCircuitScene(canvas:HTMLCanvasElement,stage:HTMLElement,co
   const view=bikeView.update(run.elapsed,car.speed,car.gForces.lateral,car.vehicleId==='future-bike',matchMedia('(prefers-reduced-motion: reduce)').matches);
   if(car.vehicleId==='future-bike'){camera.rotateZ(view.camera);driver.group.rotation.z=view.cockpit;}
   stage.dataset.lean=String(car.vehicleId==='future-bike'?-view.lean:driver.group.rotation.z);stage.dataset.cameraRoll=String(view.camera);stage.dataset.cockpitRoll=String(driver.group.rotation.z);
-  run.cars.filter(c=>c.id!==0).forEach((c,i)=>{const q=circuitPoint(c.distance,c.offset),model=opponents[i];model.position.set(-q.x,q.y,q.z);const frame=circuitPose(course,c.distance,c.offset,c.heading);model.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(new THREE.Vector3(frame.right.x,frame.right.y,frame.right.z),new THREE.Vector3(frame.up.x,frame.up.y,frame.up.z),new THREE.Vector3(frame.forward.x,frame.forward.y,frame.forward.z)));workshop.updateTrafficBrake(model,c.brake,run.elapsed,matchMedia('(prefers-reduced-motion: reduce)').matches,bikeLean(c.speed,c.gForces.lateral));});
+  run.cars.filter(c=>c.id!==0).forEach((c,i)=>{const q=circuitPoint(c.distance,c.offset),model=opponents[i];model.visible=c.finishTime===null;if(!model.visible)return;model.position.set(-q.x,q.y,q.z);const frame=circuitPose(course,c.distance,c.offset,c.heading);model.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(new THREE.Vector3(frame.right.x,frame.right.y,frame.right.z),new THREE.Vector3(frame.up.x,frame.up.y,frame.up.z),new THREE.Vector3(frame.forward.x,frame.forward.y,frame.forward.z)));workshop.updateTrafficBrake(model,c.brake,run.elapsed,matchMedia('(prefers-reduced-motion: reduce)').matches,bikeLean(c.speed,c.gForces.lateral));});
   line.visible=lineEnabled;
   if(lineEnabled&&(Math.abs(lastLine-car.speed)>.3||!Number.isFinite(lastLine))){
    ribbon.pace(car.speed,lineTargets,true);lastLine=car.speed;
   }
-  warnings.update(blindSpots(car,run.cars,circuitPoint,CIRCUIT_LENGTH,circuitFrame(car.distance).bank),run.elapsed,matchMedia('(prefers-reduced-motion: reduce)').matches);
+  warnings.update(blindSpots(car,run.cars.filter(c=>c.finishTime===null),circuitPoint,CIRCUIT_LENGTH,circuitFrame(car.distance).bank),run.elapsed,matchMedia('(prefers-reduced-motion: reduce)').matches);
   Object.assign(mirrorRace,{speed:car.speed,heading:car.heading,distance:car.distance,elapsed:run.elapsed});camera.updateMatrixWorld(true);mirrors.update(mirrorRace);cockpitCompositing.setVehicle(car.vehicleId);composer.render();
   if(ctx){
    ctx.setTransform(2,0,0,2,0,0);ctx.clearRect(0,0,200,200);ctx.lineJoin='round';ctx.beginPath();mapPoints.forEach((q,i)=>{const p=project(q);if(i)ctx.lineTo(p.x,p.y);else ctx.moveTo(p.x,p.y);});ctx.closePath();ctx.strokeStyle='#47ddeb';ctx.lineWidth=5;ctx.stroke();
    const line=project(circuitPoint(0));ctx.fillStyle='#fff';ctx.fillRect(line.x-5,line.y-2,10,4);
-   for(const c of run.cars){const q=project(circuitPoint(c.distance,c.offset));ctx.fillStyle=c.id===0?'#d4ffff':'#ff54bc';ctx.beginPath();ctx.arc(q.x,q.y,c.id===0?4:2.8,0,Math.PI*2);ctx.fill();}
+   for(const c of run.cars){if(c.id!==0&&c.finishTime!==null)continue;const q=project(circuitPoint(c.distance,c.offset));ctx.fillStyle=c.id===0?'#d4ffff':'#ff54bc';ctx.beginPath();ctx.arc(q.x,q.y,c.id===0?4:2.8,0,Math.PI*2);ctx.fill();}
    mapCanvas.dataset.opponents='7';mapCanvas.dataset.lap=String(car.completed+1);
   }
  }

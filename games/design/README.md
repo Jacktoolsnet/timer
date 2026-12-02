@@ -213,3 +213,21 @@ Regressionen: `render-safety.test.ts` (alle Fahrzeugnormalen, unveränderte
 Geometrie), `render-safety.spec.ts` (gezielte ungültige GPU-Texturwerte und enges
 Überholen mit Auto/Motorrad, beiden Cockpits, Neigung, drei Gegnern, aktiven
 Spiegeln und Bloom; Ausgabe-/HDR-Pixelprüfung auf Desktop und Mobil).
+
+### Rundkurs-Ergebnisse nach dem eigenen Zieleinlauf
+
+Der eigene Zieleinlauf beendet nur die Steuerung des Spielers. Hinter der
+Zielflaggen-Ansicht fährt `stepCircuitFinishers` die übrigen Gegner mit derselben
+KI, Physik und Rundenzählung weiter. Die Tabelle übernimmt tatsächliche
+Zielzeiten, Abstände und schnellste Runden fortlaufend; bis dahin bleibt
+„Noch im Rennen“ stehen. Es werden keine Zeiten hochgerechnet. Bereits
+klassifizierte Fahrzeuge bleiben unverändert und nehmen nicht mehr am
+Verkehr teil (auch nicht als Hindernis, Windschattengeber oder Spiegelwarnung).
+
+Spielerzeit, Schäden und Kollisionszähler bleiben eingefroren; Veröffentlichen
+ist schon während des Wartens möglich. Ein Neustart ersetzt das gesamte Feld,
+ohne verzögerte Updates aus dem alten Lauf. Nach dem letzten Zieleinlauf stoppt
+auch die Rennuhr. Countdown und Pause bleiben von dieser Nachlaufphase getrennt.
+Regressionen: `circuit-finishers.test.ts` (beide Strecken, gemischte Fahrzeuge,
+schrittweise echte Zeiten, unveränderliche Ergebnisse) und
+`circuit-finishers.spec.ts` (echte Spielseite/Overlay, Desktop/Mobil, Neustart).

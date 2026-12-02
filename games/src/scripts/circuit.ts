@@ -5,10 +5,10 @@ import {updateDraftIndicator} from '../lib/draft-indicator';
 import {circuitTrack} from '../lib/circuit-tracks';
 import {damageFraction,speedLimit} from '../lib/race-damage';
 import {speedLabel} from '../lib/player-drive';
-import {renderCircuitClassification} from '../lib/circuit-results';
+import {circuitResultRows,renderCircuitClassification} from '../lib/circuit-results';
 import type {Language} from '../lib/i18n';
 import {createLeaderboardApi,type LeaderboardPeriod} from '../lib/racer-leaderboard';
-import {createCircuitRun,stepCircuitRun,resumeCircuitRun,circuitPosition,circuitGap} from '../lib/circuit-run';
+import {createCircuitRun,stepCircuitRun,stepCircuitFinishers,resumeCircuitRun,circuitPosition,circuitGap} from '../lib/circuit-run';
 import {createCircuitScene} from '../lib/circuit-scene';
 import {raceTime,circuitCopy} from '../lib/circuit-copy';
 import {createRaceEntry} from '../lib/race-entry';
@@ -30,10 +30,15 @@ let ticket:Promise<string|null>=Promise.resolve(null),generation=0,period:Leader
 const audio=new RaceAudio({sound:true,music:true}),audioRace=createRace();audioRace.traffic=[];
 const entry=createRaceEntry(document.querySelector<HTMLDialogElement>('#race-entry-dialog')!,()=>{pause();clear();});
 let scene:ReturnType<typeof createCircuitScene>|undefined;
+let classificationVersion='';
+function updateClassification(){
+ const version=JSON.stringify(circuitResultRows(run));if(version===classificationVersion)return;
+ classificationVersion=version;renderCircuitClassification(el('classification'),run,t,document.documentElement.lang as Language);
+}
 function clear(){Object.assign(keyboard,emptyControls());touches.clear();analog=emptyControls();syncTouch();}
 function syncTouch(){document.querySelectorAll<HTMLButtonElement>('[data-drive]').forEach(b=>b.setAttribute('aria-pressed',String([...touches.values()].includes(b.dataset.drive as keyof Controls))));}
 function controls(){const digital={...keyboard};for(const key of touches.values())if(key==='gas'||key==='brake'||key==='left'||key==='right')digital[key]=true;return {...mergeDriving(digital,analog),holdSpeed:hold};}
-function menu(){el('overlay').hidden=false;button('pause').disabled=true;el('title').textContent=run.phase==='finished'?t.finished:started?t.pause:t.ready;el('body').textContent=t.rules;button('start').querySelector('span')!.textContent=run.phase==='finished'?t.restart:started?t.resume:t.start;el('result').hidden=run.phase!=='finished';}
+function menu(){button('publish').hidden=run.phase!=='finished';el('overlay').hidden=false;button('pause').disabled=true;el('title').textContent=run.phase==='finished'?t.finished:started?t.pause:t.ready;el('body').textContent=t.rules;button('start').querySelector('span')!.textContent=run.phase==='finished'?t.restart:started?t.resume:t.start;el('result').hidden=run.phase!=='finished';}
 function pause(){if(!running)return;running=false;clear();audio.setPlaying(false);previous=0;accumulator=0;shell.dataset.state=run.phase==='finished'?'finished':'paused';binding=null;syncBindings();menu();scene?.draw(run,lineEnabled);button('start').focus({preventScroll:true});}
 function start(){
  if(failed)return;entry.request(()=>{
@@ -42,11 +47,11 @@ function start(){
   running=true;started=true;clear();previous=0;accumulator=0;el('overlay').hidden=true;button('pause').disabled=false;shell.dataset.state='countdown';stage.focus({preventScroll:true});audio.setPlaying(true);
  });
 }
-function reset(){generation++;published=null;maxSpeed=0;button('publish').disabled=false;el('publish-status').textContent='';run=freshRun();laps=0;started=false;lastCue='';el('result').hidden=true;clear();audioRace.boostCount=0;scene?.draw(run,lineEnabled);hud();}
+function reset(){button('publish').hidden=true;classificationVersion='';generation++;published=null;maxSpeed=0;button('publish').disabled=false;el('publish-status').textContent='';run=freshRun();laps=0;started=false;lastCue='';el('result').hidden=true;clear();audioRace.boostCount=0;scene?.draw(run,lineEnabled);hud();}
 window.addEventListener('racer:vehicle',()=>{if(run.player.vehicleId===selectedVehicle())return;pause();reset();shell.dataset.state='ready';menu();});
 function finish(){
  bestVisit=Math.min(bestVisit,...run.player.lapTimes);pause();shell.dataset.state='finished';el('final-position').textContent=circuitPosition(run)+' / 8';el('total').textContent=raceTime(run.player.finishTime);el('final-best').textContent=raceTime(Math.min(...run.player.lapTimes));
- renderCircuitClassification(el('classification'),run,t,document.documentElement.lang as Language);
+ updateClassification();
 }
 button('publish').addEventListener('click',async()=>{
  if(run.phase!=='finished'||published)return;
@@ -116,6 +121,11 @@ try{
    accumulator+=dt;const input=controls();while(accumulator>=FIXED_STEP&&running){stepCircuitRun(run,input,FIXED_STEP);accumulator-=FIXED_STEP;if(run.phase==='finished')finish();}
    if(running)shell.dataset.state=run.phase==='countdown'?'countdown':'running';
    Object.assign(audioRace,{speed:run.player.speed,reversing:run.player.reversing,distance:0,heading:run.player.heading,steering:run.player.steering,elapsed:run.elapsed,impact:run.impact,rail:run.rail});audio.update(audioRace,input,'circuit');
+  }else if(!failed&&run.phase==='finished'&&!document.hidden&&!entry.open&&!document.querySelector('#vehicle-dialog[open]')&&run.cars.some(c=>c.finishTime===null)){
+   // The player's result stays frozen; unfinished rivals keep racing silently.
+   // Use the same capped frame clock, without catching up time spent off-tab.
+   accumulator+=dt;while(accumulator>=FIXED_STEP){stepCircuitFinishers(run,FIXED_STEP);accumulator-=FIXED_STEP;}
+   updateClassification();
   }else accumulator=0;
   hud();if(running||scene!.dirty)scene!.draw(run,lineEnabled);
  });

@@ -22,11 +22,12 @@ function lateralAt(car:CircuitCar,goal:number,time:number){
 export function planCircuitTraffic(run:CircuitRun,dt:number){
  const inputs=new Map<number,CircuitDrive>(),reservations=new Map<number,number>(),plans:{car:CircuitCar;state:CircuitAiState}[]=[];
  const recoveryPaths=new Map<number,RecoveryPath>();
- const speeds=new Map(run.cars.map(c=>[c.id,forward(c)]));
- const order=run.cars.filter(c=>c.id!==0).sort((a,b)=>b.distance-a.distance||Math.abs(a.offset)-Math.abs(b.offset)||a.id-b.id);
+ const cars=run.cars.filter(c=>c.finishTime===null);
+ const speeds=new Map(cars.map(c=>[c.id,forward(c)]));
+ const order=cars.filter(c=>c.id!==0).sort((a,b)=>b.distance-a.distance||Math.abs(a.offset)-Math.abs(b.offset)||a.id-b.id);
  for(const car of order){
   const previous:CircuitAiState=car.ai??{gridOffset:car.offset,goal:car.offset,target:car.offset,commitUntil:0,mode:'grid' as const};
-  const neighbors:Neighbor[]=run.cars.filter(other=>other!==car).map(other=>({car:other,gap:wrap(other.distance-car.distance,run.course.length),forward:speeds.get(other.id)!,lateral:other.offset-car.offset}));
+  const neighbors:Neighbor[]=cars.filter(other=>other!==car).map(other=>({car:other,gap:wrap(other.distance-car.distance,run.course.length),forward:speeds.get(other.id)!,lateral:other.offset-car.offset}));
   const stalledFor=(forward(car)<1.5||Math.abs(car.offset)>6.8&&car.speed<9)?(previous.stalledFor??0)+dt:0;
   let recovery=previous.recovery;
   if(recovery){
@@ -34,7 +35,7 @@ export function planCircuitTraffic(run:CircuitRun,dt:number){
    if(car.distance-recovery.origin>18&&Math.abs(car.offset)<6.5&&!car.reversing)recovery=undefined;
   }else if(run.elapsed>8&&stalledFor>2.5){recovery={started:run.elapsed,origin:car.distance,backed:0,lastDistance:car.distance};}
   if(recovery){
-   const plan=planCircuitRecovery(car,run.cars,recovery,recoveryPaths);
+   const plan=planCircuitRecovery(car,cars,recovery,recoveryPaths);
    recovery={...recovery,backUntil:plan.backUntil};
    const state:CircuitAiState={...previous,goal:plan.goal,target:plan.goal,commitUntil:0,mode:'recover',stalledFor,recovery};
    inputs.set(car.id,plan.input);reservations.set(car.id,plan.goal);recoveryPaths.set(car.id,plan.points);plans.push({car,state});continue;

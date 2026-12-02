@@ -51,44 +51,61 @@ export function stepCircuitRun(run:CircuitRun,input:Controls,dt:number){
   if(run.countdown<=1e-8){run.countdown=0;run.phase='racing';}else return;
  }
  while(remaining>1e-8&&run.phase==='racing'){
-  const slice=Math.min(FIXED_STEP,remaining);remaining-=slice;run.elapsed+=slice;run.impact=Math.max(0,run.impact-slice*2);
-  const old=run.cars.map(c=>({distance:c.distance,offset:c.offset,speed:c.speed,heading:c.heading,reversing:c.reversing}));
-  const trafficInputs=planCircuitTraffic(run,slice);
-  const driving=new Map(run.cars.map(c=>[c.id,c.id===0?playerDrive(c,c.speed,input,slice):trafficInputs.get(c.id)!]));
-  // Prepare all wakes from one snapshot before moving anyone. AI and player use
-  // the identical envelope, independent of array order or grid position.
-  for(const c of run.cars){const control=driving.get(c.id)!;c.draft??=createDraft();prepareDraft(c,c.draft,run.cars,slice,control.throttle??Number(control.gas),control.braking??Number(control.brake),!!c.railContact||!!control.reverse,run.course.length);}
-  run.cars.forEach(c=>moveCircuitCar(c,driving.get(c.id)!,slice));
-  const velocity=run.cars.map((c,i)=>({x:(c.offset-old[i].offset)/slice,z:(c.distance-old[i].distance)/slice}));
-  const touching=new Set<number>();
-  for(let i=0;i<run.cars.length;i++)for(let j=i+1;j<run.cars.length;j++){
-   const a=run.cars[i],b=run.cars[j];
-   const before=angleDistance(old[i].distance-old[j].distance,run.course.length),after=before+(a.distance-old[i].distance)-(b.distance-old[j].distance);
-   const hit=circuitContact(old[i].offset-old[j].offset,before,a.offset-b.offset,after,contactWidth(a.vehicleId,b.vehicleId),contactLength(a.vehicleId,b.vehicleId));if(!hit)continue;
-   if((a.id===0||b.id===0)&&!run.contact.has(a.id===0?b.id:a.id)){
-    const relative=hit.axis==='x'?velocity[i].x-velocity[j].x:velocity[i].z-velocity[j].z;
-    crashDamage(run.player,Math.max(0,-hit.side*relative));
-   }
-   if(hit.axis==='z'){
-    const rear=after<0?a:b,front=after<0?b:a,behind=after<0?i:j;
-    if(front.reversing){
-     const index=front===a?i:j;front.distance=old[index].distance+(front.distance-old[index].distance)*hit.time;front.speed=0;
-    }
-    rear.distance=old[behind].distance+(rear===a?a.distance-old[i].distance:b.distance-old[j].distance)*hit.time;
-    rear.speed=Math.min(rear.speed,Math.max(0,front.speed-4));
-   }else{
-    a.offset=old[i].offset+(a.offset-old[i].offset)*hit.time;b.offset=old[j].offset+(b.offset-old[j].offset)*hit.time;
-    a.speed*=.96;b.speed*=.96;
-   }
-   for(const c of [a,b]){if(c.draft)cancelDraft(c.draft);c.speed=Math.min(c.speed,speedLimit(c));}
-   if(a.id===0||b.id===0){const id=a.id===0?b.id:a.id;touching.add(id);if(!run.contact.has(id)){run.collisions++;run.impact=1;}}
-  }
-  run.player.speed=Math.min(run.player.speed,speedLimit(run.player,DRAFT_TOP_SPEED));
-  run.contact=touching;run.rail=Math.abs(run.player.offset)>=10-vehicleProfile(run.player.vehicleId).width/2-1e-6?Math.sign(run.player.offset):0;
-  run.cars.forEach((c,i)=>{
-   c.gForces=stepGForces(c.gForces,old[i].speed*(old[i].reversing?-1:1),old[i].heading,c.speed*(c.reversing?-1:1),c.heading,slice);
-   c.brake=stepTrafficBrake(old[i].speed,c.speed,slice,c.brake);lapProgress(run,c,old[i].distance,slice);
-  });
+  const slice=Math.min(FIXED_STEP,remaining);remaining-=slice;stepCircuitCars(run,input,slice);
   if(run.player.finishTime!==null)run.phase='finished';
  }
+}
+
+/** Keep actual AI physics and timing alive behind the results overlay. The
+ * player and every classified finisher are immutable and no longer obstacles.
+ * Normal pause/countdown stepping deliberately cannot enter this phase. */
+export function stepCircuitFinishers(run:CircuitRun,dt:number){
+ if(run.phase!=='finished'||!Number.isFinite(dt)||dt<=0)return;
+ let remaining=Math.min(1,dt);
+ while(remaining>1e-8&&run.cars.some(c=>c.finishTime===null)){
+  const slice=Math.min(FIXED_STEP,remaining);remaining-=slice;stepCircuitCars(run,{gas:false,brake:false,left:false,right:false},slice);
+ }
+}
+function stepCircuitCars(run:CircuitRun,input:Controls,slice:number){
+ const cars=run.cars.filter(c=>c.finishTime===null),playerRacing=run.player.finishTime===null;
+ run.elapsed+=slice;if(playerRacing)run.impact=Math.max(0,run.impact-slice*2);
+ const old=cars.map(c=>({distance:c.distance,offset:c.offset,speed:c.speed,heading:c.heading,reversing:c.reversing}));
+ const trafficInputs=planCircuitTraffic(run,slice);
+ const driving=new Map(cars.map(c=>[c.id,c.id===0?playerDrive(c,c.speed,input,slice):trafficInputs.get(c.id)!]));
+ // Prepare all wakes from one snapshot before moving anyone. AI and player use
+ // the identical envelope, independent of array order or grid position.
+ for(const c of cars){const control=driving.get(c.id)!;c.draft??=createDraft();prepareDraft(c,c.draft,cars,slice,control.throttle??Number(control.gas),control.braking??Number(control.brake),!!c.railContact||!!control.reverse,run.course.length);}
+ cars.forEach(c=>moveCircuitCar(c,driving.get(c.id)!,slice));
+ const velocity=cars.map((c,i)=>({x:(c.offset-old[i].offset)/slice,z:(c.distance-old[i].distance)/slice}));
+ const touching=new Set<number>();
+ for(let i=0;i<cars.length;i++)for(let j=i+1;j<cars.length;j++){
+  const a=cars[i],b=cars[j];
+  const before=angleDistance(old[i].distance-old[j].distance,run.course.length),after=before+(a.distance-old[i].distance)-(b.distance-old[j].distance);
+  const hit=circuitContact(old[i].offset-old[j].offset,before,a.offset-b.offset,after,contactWidth(a.vehicleId,b.vehicleId),contactLength(a.vehicleId,b.vehicleId));if(!hit)continue;
+  if((a.id===0||b.id===0)&&!run.contact.has(a.id===0?b.id:a.id)){
+   const relative=hit.axis==='x'?velocity[i].x-velocity[j].x:velocity[i].z-velocity[j].z;
+   crashDamage(run.player,Math.max(0,-hit.side*relative));
+  }
+  if(hit.axis==='z'){
+   const rear=after<0?a:b,front=after<0?b:a,behind=after<0?i:j;
+   if(front.reversing){
+    const index=front===a?i:j;front.distance=old[index].distance+(front.distance-old[index].distance)*hit.time;front.speed=0;
+   }
+   rear.distance=old[behind].distance+(rear===a?a.distance-old[i].distance:b.distance-old[j].distance)*hit.time;
+   rear.speed=Math.min(rear.speed,Math.max(0,front.speed-4));
+  }else{
+   a.offset=old[i].offset+(a.offset-old[i].offset)*hit.time;b.offset=old[j].offset+(b.offset-old[j].offset)*hit.time;
+   a.speed*=.96;b.speed*=.96;
+  }
+  for(const c of [a,b]){if(c.draft)cancelDraft(c.draft);c.speed=Math.min(c.speed,speedLimit(c));}
+  if(a.id===0||b.id===0){const id=a.id===0?b.id:a.id;touching.add(id);if(!run.contact.has(id)){run.collisions++;run.impact=1;}}
+ }
+ if(playerRacing){
+  run.player.speed=Math.min(run.player.speed,speedLimit(run.player,DRAFT_TOP_SPEED));
+  run.contact=touching;run.rail=Math.abs(run.player.offset)>=10-vehicleProfile(run.player.vehicleId).width/2-1e-6?Math.sign(run.player.offset):0;
+ }
+ cars.forEach((c,i)=>{
+  c.gForces=stepGForces(c.gForces,old[i].speed*(old[i].reversing?-1:1),old[i].heading,c.speed*(c.reversing?-1:1),c.heading,slice);
+  c.brake=stepTrafficBrake(old[i].speed,c.speed,slice,c.brake);lapProgress(run,c,old[i].distance,slice);
+ });
 }
