@@ -189,3 +189,27 @@ oder transparenten Halos. Garage und Fahrer-Cockpit bleiben unverändert. Die
 zentrale Gegner-Fabrik nutzt das in beiden Modi und auf allen Rundkursen.
 Regression: `bike-visibility.spec.ts` (Pixelvergleich zur normalen Modellansicht
 von hinten bei 30/60/120 m, Desktop/Mobil) sowie `future-bike.test.ts`.
+
+### Bildaussetzer beim engen Überholen
+
+Nach dem Nutzerhinweis auf schwarze Gesamtbilder bei nahem Mischverkehr wurden
+Nullnormalen an kollabierten Geometriespitzen gefunden (unter anderem am
+Motorrad). `geometry-safety.ts` ersetzt ausschließlich ungültige Normalen durch
+eine gültige benachbarte Flächennormale; Positionen, Indizes und semantische
+Teilbereiche bleiben unverändert. Auch die Auto-Gegner und beide Cockpits
+werden bei der Erstellung geprüft, nicht pro Frame.
+
+Ein zusätzlicher `FiniteColorPass` liegt in beiden Rennrenderern vor dem
+mehrstufigen Landschafts-Bloom. NaN/Infinity werden abgefangen, isolierte defekte
+Pixel aus gültigen Nachbarn rekonstruiert und extreme HDR-Werte auf 64 begrenzt.
+Normale Neonwerte (z. B. 4,5) bleiben erhalten. Die Motorrad-Cockpit-Komposition
+prüft ebenfalls ihre HDR-/Alpha-Werte, einschließlich der Spiegelbilder. Keine
+CPU-Pixelauslese und kein History-Puffer im Spiel; Neigung und Kopfneigung
+bleiben aktiviert. Das beseitigt einen tatsächlichen numerischen Schwachpunkt
+und begrenzt dessen bildweite Folgen, beweist aber nicht abschließend die
+Ursache des zuvor nur auf der Nutzer-GPU beobachteten Flackerns.
+
+Regressionen: `render-safety.test.ts` (alle Fahrzeugnormalen, unveränderte
+Geometrie), `render-safety.spec.ts` (gezielte ungültige GPU-Texturwerte und enges
+Überholen mit Auto/Motorrad, beiden Cockpits, Neigung, drei Gegnern, aktiven
+Spiegeln und Bloom; Ausgabe-/HDR-Pixelprüfung auf Desktop und Mobil).

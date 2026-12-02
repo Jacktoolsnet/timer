@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import {repairInvalidNormals} from './geometry-safety.ts';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {smoothBodySections} from './body-inlay.ts';
 import {trafficBrakeBrightness,type TrafficBrake} from './traffic-brakes.ts';
@@ -254,5 +255,6 @@ export function createFutureBike(options:{cockpit?:boolean;traffic?:boolean}={})
   const geometry=mergeGeometries(parts.map(p=>p.geometry))!;const mesh=add(material.name+'-batch',geometry,material);if(material.name==='bike-canopy-reflection')mesh.renderOrder=1;let start=0;
   mesh.userData.parts=parts.map(p=>{const count=p.geometry.getAttribute('position').count;const entry={name:p.name,start,count};start+=count;p.geometry.dispose();return entry;});
  }
+ bike.traverse(object=>{if(object instanceof THREE.Mesh)repairInvalidNormals(object.geometry);});
  originals.forEach(g=>g.dispose());setFutureBikeBrake(bike,undefined,0);return bike;
 }

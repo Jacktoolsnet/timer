@@ -1,4 +1,5 @@
 import {BIKE_COCKPIT_BANKING} from './bike-view.ts';
+import {repairInvalidNormals} from './geometry-safety.ts';
 import {createFutureBike} from './future-bike.ts';
 import {bikeLean,type VehicleId} from './race-vehicle.ts';
 import {createFrontWingSkin,createFrontWingLight,createFrontWingMount} from './front-wing-geometry.ts';
@@ -322,6 +323,7 @@ export function createCarWorkshop(){
   const gLeds=makeGBar(false),longitudinalLeds=makeGBar(true);
   let lastLateral=NaN,lastLongitudinal=NaN;
   const screen=makeScreen(steering),screenMesh=steering.getObjectByName('steering-speed-display')!;
+  group.traverse(object=>{if(object instanceof THREE.Mesh)repairInvalidNormals(object.geometry);});
   return {group,steering,mirrors,setVehicle,update(speed:number,distance:number,steer:number,animate:boolean,forces?:GForces,reverse=false){
    const gain=steeringGain(speed);
    const lateral=signedGReading(forces?.lateral??0),longitudinal=signedGReading(forces?.longitudinal??0);
@@ -385,6 +387,7 @@ export function createCarWorkshop(){
   const wing=frontWing(cyan,body);wing.position.set(0,.12,2.2);group.add(wing);
   const glow=new THREE.Mesh(cached('opponent-glow-plane',()=>new THREE.PlaneGeometry(3.1,4.8)),new THREE.MeshBasicMaterial({map:underglowTexture,color:tint,transparent:true,opacity:.36,depthWrite:false,side:THREE.DoubleSide,blending:THREE.AdditiveBlending}));
   glow.name='opponent-underglow';glow.rotation.x=-Math.PI/2;glow.position.set(0,.025,-.1);group.add(glow);
+  group.traverse(object=>{if(object instanceof THREE.Mesh)repairInvalidNormals(object.geometry);});
   return group;
  }
  return {cockpit,traffic,updateTrafficBrake(group:THREE.Group,brake:TrafficBrake|undefined,time:number,reducedMotion=false){

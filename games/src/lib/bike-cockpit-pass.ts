@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import {Pass,FullScreenQuad} from 'three/addons/postprocessing/Pass.js';
+import {safeHDRGLSL} from './finite-color-pass.ts';
 
 /** Render near-eye bike geometry into its own transparent layer. In particular,
  * never clear/reuse the world's multisampled depth buffer between bloom and
@@ -11,7 +12,8 @@ export class BikeCockpitPass extends Pass{
  private readonly material=new THREE.ShaderMaterial({
   uniforms:{tDiffuse:{value:this.target.texture}},
   vertexShader:'varying vec2 vUv; void main(){vUv=uv; gl_Position=vec4(position.xy,0.0,1.0);}',
-  fragmentShader:'uniform sampler2D tDiffuse; varying vec2 vUv; void main(){gl_FragColor=texture2D(tDiffuse,vUv);}',
+  fragmentShader:`uniform sampler2D tDiffuse; varying vec2 vUv; ${safeHDRGLSL}
+void main(){vec4 layer=texture2D(tDiffuse,vUv);gl_FragColor=vec4(safeHDR(layer.rgb),safeAlpha(layer.a));}`,
   transparent:true,premultipliedAlpha:true,depthTest:false,depthWrite:false,toneMapped:false,
  });
  private readonly quad=new FullScreenQuad(this.material);
