@@ -1,12 +1,13 @@
 ---
+import AdSenseBootstrap from './AdSenseBootstrap.astro';
+import {adsensePlacement} from '../lib/adsense-config';
 const {lang}=Astro.props as {lang:string};
-const enabled=import.meta.env.PUBLIC_RANK_ADSENSE_ENABLED==='true';
-const slot=import.meta.env.PUBLIC_RANK_ADSENSE_SLOT||'';
+const {enabled,slot}=adsensePlacement(import.meta.env,import.meta.env.PROD,true);
 const label=({de:'Werbung',en:'Advertisement',es:'Publicidad',fr:'Publicité'} as Record<string,string>)[lang]||'Advertisement';
 ---
-{enabled && /^\d+$/.test(slot) && <aside class="race-rank-ad" data-rank-ad data-slot={slot} hidden aria-label={label}><p>{label}</p></aside>}
+{enabled && <><AdSenseBootstrap/><aside class="race-rank-ad" data-consent-ad data-rank-ad data-slot={slot} hidden aria-label={label}><p>{label}</p></aside></>}
 <script>
- if(import.meta.env.PUBLIC_RANK_ADSENSE_ENABLED==='true'){
+ {
   const dialog=document.querySelector<HTMLDialogElement>('#race-rank-dialog');
   const placement=dialog?.querySelector<HTMLElement>('[data-rank-ad]');
   if(dialog&&placement)import('../lib/rank-ad').then(({setupRankAd})=>setupRankAd(placement,dialog));

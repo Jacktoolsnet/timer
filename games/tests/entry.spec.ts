@@ -16,7 +16,7 @@ test('full entry confirmation persists across reloads; withdrawal is stored and 
  await switches.nth(2).check();await page.locator('#race-entry-confirm').click();
  await expect(dialog).not.toBeVisible();await expect(shell).toHaveAttribute('data-state','ready');expect(tickets).toBe(0);
  const marker=await page.evaluate(()=>JSON.parse(localStorage.getItem('jacktools.racer.entry-confirmation.v1')!));
- expect(marker).toEqual({revision:'2026-12-02.1',confirmed:true});
+ expect(marker).toEqual({revision:'2026-12-02.2',confirmed:true});
  await page.reload();await expect(shell).toHaveAttribute('data-state','ready',{timeout:30000});await expect(dialog).not.toBeVisible();
  await page.locator('#race-privacy').click();await expect(dialog.locator('input:checked')).toHaveCount(3);
  await page.locator('#race-entry-revoke').click();await expect(dialog).toBeVisible();

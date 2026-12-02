@@ -1,6 +1,6 @@
 // Bump the revision when the notices requiring acknowledgement change.
 export const ENTRY_CONFIRMATION_KEY='jacktools.racer.entry-confirmation.v1';
-export const ENTRY_CONFIRMATION_REVISION='2026-12-02.1';
+export const ENTRY_CONFIRMATION_REVISION='2026-12-02.2';
 type Store=Pick<Storage,'getItem'|'setItem'|'removeItem'>;
 export function entryConfirmationStore(storage:Store|null){
  return {

@@ -9,7 +9,7 @@ test('all four languages have canonical, reciprocal alternates and real routes',
   assert.ok(html.includes('rel="canonical" href="https://games.jacktools.net/'+path+'"'));
   assert.equal((html.match(/<h1(?:\s|>)/g)||[]).length,1);
   for(const alt of ['en','de','es','fr'])assert.ok(html.includes('hreflang="'+alt+'" href="https://games.jacktools.net/'+alt+'/'+route+'"'));
-  assert.ok(!html.includes('googlesyndication.com/pagead/js'),'ads are disabled by default');
+  assert.equal(html.includes('googlesyndication.com/pagead/js'),route===''||route==='jacktools-racer/','only designated production pages load the Google CMP/bootstrap tag');
   if(!route.endsWith('usage/')&&route!=='jacktools-racer-info/')assert.match(html,/application\/ld\+json/);
  }
 });

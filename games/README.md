@@ -163,28 +163,40 @@ python3 ../scripts/check-sitemaps.py
 Nach dem Upload HTTPS und den Sitemap-Content-Type prüfen und die Subdomain in
 Search Console anmelden. Es wurde kein DNS geändert und nichts veröffentlicht.
 
-## AdSense: vorbereitet, standardmäßig AUS
+## AdSense: im Produktions-Build standardmäßig aktiv
 
-Publisher aus dem bestehenden Projekt: `ca-pub-5182500947872057`.
-`public/ads.txt` enthält dessen Verkäuferzeile. Vor Livegang auch die maßgebliche
-`ads.txt` auf der Hauptdomain und die Zuordnung der Subdomain kontrollieren.
+Games verwendet denselben Publisher `ca-pub-5182500947872057` und vorhandenen
+Display-Slot `4560273012` wie die anderen Tools. Ohne `.env` sind Katalog und
+Ergebnisdialog im statischen Produktions-Build bereits eingebunden. Lokales
+`astro dev` lädt Google grundsätzlich nicht; dort wird auch der Datenschutztext
+als lokale Vorschau gekennzeichnet. `.env.example` beschreibt nur optionale
+Overrides; die echte `.env` wird nicht geändert.
 
-1. `games.jacktools.net` im AdSense-Konto prüfen/freigeben lassen.
-2. Zertifizierte CMP / Googles „Datenschutz und Mitteilungen“ für die Subdomain
-   einrichten, mit Ablehnung/Widerruf und regionaler Auslieferung testen.
-   Diese Konfiguration erfolgt im Konto und ist **nicht** durch den lokalen
-   Schalter zum Merken von Design-Einstellungen abgedeckt.
-3. Eine passende Display-Anzeigeneinheit erstellen; Slot-ID eintragen.
-4. `.env.example` nach `.env` kopieren, `PUBLIC_ADSENSE_ENABLED=true` und
-   `PUBLIC_ADSENSE_SLOT=<echte Slot-ID>` setzen, anschließend neu bauen.
-5. Auto-Ads auf Spielseiten im Konto ausschalten. Katalogwerbung bleibt weit
-   unterhalb von Kachel/Spielstart. Keine Werbung während der Fahrt.
+- Der Google-Tag lädt auf der Übersicht und auf der Endlos-Spielseite, damit
+  Googles im Konto veröffentlichte CMP-Nachricht erscheinen kann. Das stellt
+  bereits eine Verbindung zu Google her, ist aber keine manuelle Anzeigenanfrage.
+- Beide manuellen Plätze fragen nur nach expliziter TCF-Einwilligung für Google
+  (Vendor 755) und Zwecke 1/3/4 an. Ohne CMP, Entscheidung oder bei Ablehnung
+  bleibt der Platz vollständig verborgen, auch außerhalb der EU (konservativ).
+- Sichtbar wird der Platz erst bei `data-ad-status=filled`. Unfilled, optimierte
+  Leerplätze, Fehler und ausbleibende Antworten werden eingeklappt. Während der
+  Anfrage bleibt er wie bei den Tools messbar, aber ohne sichtbaren Leerblock.
+- Es wird kein Freigabestatus erfunden: Google entscheidet über Domain-Freigabe
+  und Auslieferung. Der Build allein genehmigt weder Domain noch Platzierung.
+- `PUBLIC_ADSENSE_ENABLED=false` bzw. `PUBLIC_RANK_ADSENSE_ENABLED=false` schalten
+  die jeweiligen Plätze einschließlich Bootstrap aus. Eigene echte Slot-IDs
+  können getrennt über die beiden `*_SLOT`-Variablen gesetzt werden. Eine leere
+  oder ungültige explizite ID schaltet den betreffenden Platz ab.
 
-Ohne aktivierte, gültig konfigurierte Anzeigenplätze werden **keine Google-Werbeskripte** eingebunden.
-Der Meta-Tag allein lädt keine Anzeigen. Der Datenschutztext beschreibt den
-jeweiligen Build-Zustand. Die bestehenden Betreiber-/Hostingangaben wurden aus
-dem Repository übernommen; Angaben und neue Nutzungsbedingungen vor Livegang
-redaktionell/rechtlich überprüfen. Eine AdSense-Freigabe wird nicht zugesichert.
+**Im AdSense-Konto erforderlich:** games.jacktools.net hinzufügen/freigeben,
+unter „Datenschutz und Mitteilungen“ die Google-Nachricht für diese Domain
+veröffentlichen (DE/EN/ES/FR, Ablehnen und Widerruf), Datenschutzhinweis verlinken
+und die Domain-/ads.txt-Zuordnung prüfen. Auto-Ads auf Spielseiten deaktivieren,
+damit Google keine automatischen Anzeigen über dem Rennen platziert. Diese
+Kontoeinstellungen können nicht aus dem Repository heraus vorgenommen oder
+als erledigt bestätigt werden. CMP-Auslieferung, echte Anzeigen und Widerruf
+vor Livegang auf der tatsächlichen Domain testen. Die lokale Design-Speicherung
+und die Spiel-Startbestätigung sind ausdrücklich keine Werbeeinwilligung.
 
 Offizielle Hinweise:
 - https://support.google.com/adsense/answer/2768340 (Werbung auf Spielseiten)
@@ -511,34 +523,26 @@ Anfragebegrenzung bleiben davon unberührt. Erst **Veröffentlichen** benutzt di
 bisherige validierte, idempotente `/runs/`-Schnittstelle. Die endgültige Platzierung
 kann sich durch zwischenzeitliche Einträge ändern.
 
-### Optionaler Anzeigenplatz im Rangdialog
+### Anzeigenplatz im Rangdialog
 
-Separat vorbereitet: `PUBLIC_RANK_ADSENSE_ENABLED=false` und
-`PUBLIC_RANK_ADSENSE_SLOT=`. Nicht den Katalog-Slot wiederverwenden. Die echte
-`.env` wurde nicht verändert. Aktivierung erfordert einen neuen Build.
+Der Platz ist im Produktions-Build standardmäßig aktiv und verwendet dieselbe
+Einwilligungs-/No-fill-Logik wie der Katalog (`rank-ad.ts`). Der Google-Bootstrap
+lädt bereits beim Öffnen der Seite, damit die Google-CMP nicht auf eine Anzeige
+warten muss, die ihrerseits auf die CMP wartet. Eine manuelle Anzeigenanfrage
+setzt zusätzlich einen geöffneten Ergebnisdialog voraus.
 
-- Nur im geöffneten Ergebnisdialog nach Rennende; unter den Entscheidungen,
-  mit 150 px Abstand. Keine Belohnung, Sperre oder Wartepflicht fürs Speichern.
-- Lädt den Google-Loader erst nach expliziter TCF-Einwilligung für Google
-  (Vendor 755) und Zwecke 1/3/4. Fehlende CMP, Fehler, ausstehende Entscheidung
-  oder Ablehnung: keine Anfrage, kein Platzhalter. Auch außerhalb der EU wird
-  ohne diese Bestätigung nichts geladen; bewusst konservativer als Google.
-- Zertifizierte TCF-CMP **unabhängig vom Anzeigen-Loader** einbinden und testen.
-  Dieser Platz lädt selbst keine CMP. Einstellungen/Bestwerte sind keine
-  Werbeeinwilligung. Die vollständige TC-Auswertung bleibt bei CMP/Google;
-  die lokale Prüfung ersetzt keine Zertifizierung oder rechtliche Prüfung.
-- `unfilled`, `unfill-optimized`, Scriptfehler und 10 s ohne Antwort klappen
-  den Bereich ein. Während der Anfrage kurz messbar reserviert (Google rät
-  von unsichtbar angefragten Einheiten ab). Verspätete gefüllte Antworten
-  können ihn wieder öffnen. Kein automatischer Refresh bei erneutem Öffnen,
-  Periodenwechsel oder weiterem Rennen auf derselben Seite.
-- Widerruf blendet die Anzeige aus und verhindert weitere lokale Anfragen;
-  bereits übertragene Daten / geladenes Google-Script werden nicht rückgängig
-  gemacht. Keine eigenen Consent-Cookies oder zusätzlichen Identitäten.
-- Vor Freischaltung die konkrete Dialog-Platzierung mit Google prüfen, inkl.
-  Mobilgeräten/Fullscreen, unbeabsichtigter Klicks und unabhängiger CMP.
-  Dies ist keine Zusicherung einer AdSense-Freigabe. Für echte spielinterne
-  Vollbild-Werbepausen stattdessen Googles H5 Games Ad Placement API verwenden.
+- Nur nach Rennende unter den Entscheidungen, mit 150 px Abstand. Keine Werbung
+  während der Fahrt, Belohnung, Sperre oder Wartepflicht fürs Veröffentlichen.
+- Keine eigene Consent-Box und keine eigenen Consent-Cookies. Google verwaltet
+  die Nachricht und ihre Widerrufslinks; die volle TC-Prüfung bleibt bei Google.
+- `unfilled`, `unfill-optimized`, Fehler und 10 s ohne Antwort klappen den Bereich
+  ein; eine späte gefüllte Antwort kann ihn wieder öffnen. Kein automatischer
+  Refresh bei erneutem Öffnen, Periodenwechsel oder erneutem Rennen derselben Seite.
+- Widerruf blendet die Anzeige aus und unterbindet weitere lokale Anfragen;
+  bereits geladene Skripte und übertragene Daten werden nicht zurückgesetzt.
+- Die konkrete Dialog-Platzierung und unbeabsichtigte Klicks auf realen Geräten
+  prüfen. Keine Zusicherung einer Google-Freigabe. Für echte spielinterne
+  Vollbild-Werbepausen wäre Googles H5 Games Ad Placement API erforderlich.
 
 Quellen:
 - https://support.google.com/publisherpolicies/answer/11035030 (Interaktionen)
@@ -885,8 +889,8 @@ Both scopes reuse hosting, contact, rights and appearance-storage disclosures;
 game confirmations, records, tickets and publication are game-only. Ad activation
 status is evaluated separately for catalogue and game result placements.
 All documents retain the common print layout. Confirmation revision is now
-`2026-12-02.1`: earlier confirmations intentionally require one fresh acknowledgement
-of the game-specific documents (no new ad or personal-best consent).
+`2026-12-02.2`: earlier confirmations intentionally require one fresh acknowledgement
+of the game-specific documents, including the updated AdSense disclosure (no new ad or personal-best consent).
 
 Editorial separation follows the transparent, accessible-information principle
 in GDPR Articles 12–13: https://eur-lex.europa.eu/eli/reg/2016/679/ . These texts are

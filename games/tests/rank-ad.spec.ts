@@ -6,7 +6,7 @@ test('rank ad needs consent AND open dialog, collapses no-fill, revocation and a
   await route.fulfill({contentType:'application/javascript',body:'window.adsbygoogle={push(){window.adPushes=(window.adPushes||0)+1;}};'});
  });
  await page.goto('/de/jacktools-racer/');
- // Default build never contains a live ad placement or Google loader.
+ // Local development never contacts Google; production is tested separately.
  await expect(page.locator('[data-rank-ad]')).toHaveCount(0);expect(requests).toBe(0);
  await page.evaluate(async()=>{
   document.body.innerHTML='<dialog id="fixture" style="width:340px"><button>Close</button><aside id="ad" data-slot="1234567890" hidden style="width:310px;min-height:100px"></aside></dialog>';
