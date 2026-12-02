@@ -105,14 +105,18 @@ test('rear V brake lamp is separate from trim, supports braking and emergency pu
  setFutureBikeBrake(bike,undefined,0);assert.deepEqual(colour(),baseline);
 });
 
-test('rider variant keeps the approved fairing but omits all canopy overlays',()=>{
+test('rider variant keeps the approved fairing and canopy with only a subtle glass overlay',()=>{
  const garage=createFutureBike(),rider=createFutureBike({cockpit:true});
- for(const name of ['bike-titanium-batch']){
+ for(const name of ['bike-titanium-batch','closed-jet-glass-canopy']){
   const original=garage.getObjectByName(name) as Mesh,inside=rider.getObjectByName(name) as Mesh;
   assert.ok(original&&inside,name);assert.deepEqual(inside.geometry.getAttribute('position').array,original.geometry.getAttribute('position').array);
  }
  assert.ok(garage.getObjectByName('closed-jet-glass-canopy'));
- assert.equal(rider.getObjectByName('closed-jet-glass-canopy'),undefined);
- for(const model of [rider,garage])assert.equal(model.getObjectByName('bike-canopy-reflection-batch'),undefined);
- rider.traverse(object=>{if(object instanceof Mesh)for(const m of Array.isArray(object.material)?object.material:[object.material])assert.equal(m.transparent,false,'rider model has no transparent overlays');});
+ assert.ok(rider.getObjectByName('closed-jet-glass-canopy'));
+ const reflection=rider.getObjectByName('bike-canopy-reflection-batch') as Mesh;
+ assert.ok(reflection);assert.equal(garage.getObjectByName('bike-canopy-reflection-batch'),undefined);
+ assert.deepEqual(reflection.userData.parts.map((p:{name:string})=>p.name),['canopy-inner-reflection-0.2','canopy-inner-reflection-0.8']);
+ const material=reflection.material as import('three').MeshBasicMaterial;
+ assert.equal(material.depthWrite,false);assert.equal(material.forceSinglePass,true);assert.ok(material.opacity<=.1);assert.equal(reflection.renderOrder,1);
+ rider.traverse(object=>{if(object instanceof Mesh)for(const m of Array.isArray(object.material)?object.material:[object.material])assert.equal(m.transparent,['closed-jet-glass-canopy','bike-canopy-reflection-batch'].includes(object.name),'only canopy glass and its two highlights are transparent');});
 });

@@ -87,7 +87,7 @@ Verkleidung. Native Lenksäule und Clip-ons bleiben sichtbar. Die funktionsfähi
 Instrumente ersetzen die statischen Platzhalter in einem befestigten, konturierten
 Gehäuse. Rücksichtkameras sind als kleine Displays in die innere Verkleidung
 integriert; der breite Querträger und die Auto-Spiegelgehäuse entfallen. Sicht von
-innen bleiben die festen Cyan-Säume sichtbar; die Glasfläche selbst wird nicht gerendert.
+innen bleiben die festen Cyan-Säume und die dezent getönte Glasfläche sichtbar.
 Auch im Hochformat wird das Modell nicht unter den Augenpunkt verschoben.
 Kurvenkräfte erzeugen eine geschwindigkeitsabhängige, begrenzte Schräglage,
 zusätzlich zur Straßenüberhöhung. Schräglagenwechsel sind geglättet und auf
@@ -104,9 +104,14 @@ Prüfungen: `tests/future-bike.test.ts`, `tests/future-bike.spec.ts` und
 `tests/vehicle-garage.spec.ts`, `tests/race-vehicle.test.ts` und
 `tests/bike-racing.spec.ts` (beide Rundkurse, Endlosfahrt und WebGL-Fallback).
 
-Die Motorrad-Fahreransicht enthält keine Glasfläche, Tönung oder Reflexstreifen.
-Die äußere Kuppel bleibt in der Fahrzeugwahl und bei Gegnern unverändert erhalten.
-So überlagert beim Lenken keine transparente Geometrie die Rennszene.
+Die Glaskuppel ist auch in der Motorrad-Fahreransicht wieder vorhanden. Ihre
+Geometrie entspricht der Außenansicht, innen mit dezenter, unbeleuchteter Tönung
+und einem einzigen Transparenzdurchgang ohne dynamische Glanzreflexe. Zwei
+schmale, feste Reflexstreifen rechts/links liegen direkt auf der Kuppelfläche
+und werden in stabiler Reihenfolge über der Tönung gezeichnet. Die äußere
+Beschichtung bleibt in der Fahrzeugwahl und bei Gegnern unverändert erhalten.
+Die an das Auto angeglichene Fahrdynamik und deaktivierte Fahrer-Neigung bleiben
+für diesen Vergleich unverändert.
 Regression: `tests/bike-render-stability.spec.ts`.
 
 ### Stabile Bildausgabe

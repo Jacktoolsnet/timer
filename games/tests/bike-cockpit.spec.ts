@@ -15,6 +15,6 @@ test('bike has its own enclosed model-based cockpit, rather than a car handlebar
   const body=driver.group.getObjectByName('bike-cockpit-body'),canopy=body.getObjectByName('closed-jet-glass-canopy');
   return {eye:body.position.toArray(),hasGlass:!!canopy,instruments:driver.group.getObjectByName('steering-speed-display').parent.name,mirrors:driver.mirrors.map((m:{position:{x:number}})=>m.position.x)};
  });
- expect(result.eye).toEqual([0,-1.23,-.28]);expect(result.hasGlass).toBe(false);expect(result.instruments).toBe('bike-live-instruments');expect(result.mirrors.every((x:number)=>Math.abs(x)<.4)).toBe(true);
+ expect(result.eye).toEqual([0,-1.23,-.28]);expect(result.hasGlass).toBe(true);expect(result.instruments).toBe('bike-live-instruments');expect(result.mirrors.every((x:number)=>Math.abs(x)<.4)).toBe(true);
  await page.locator('#cockpit-studio').screenshot({path:info.outputPath('bike-cockpit-studio.png')});expect(errors).toEqual([]);
 });

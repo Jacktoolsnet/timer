@@ -1,4 +1,4 @@
-import {Raycaster,Vector3} from 'three';
+import {Mesh,MeshBasicMaterial,DoubleSide,Raycaster,Vector3} from 'three';
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {vehicleProfile,bikeLean,trafficVehicle,contactWidth,contactLength} from '../src/lib/race-vehicle.ts';
@@ -61,8 +61,9 @@ test('bike rider sits inside the original low canopy with an unobstructed mounte
   driver.update(60,0,steer,true);driver.group.rotation.z=0;driver.group.updateMatrixWorld(true);
   const body=driver.group.getObjectByName('bike-cockpit-body')!;
   assert.deepEqual(body.position.toArray(),[0,-1.23,-.28]);
-  assert.equal(body.getObjectByName('closed-jet-glass-canopy'),undefined);
-  assert.equal(body.getObjectByName('bike-canopy-reflection-batch'),undefined);
+  const glass=body.getObjectByName('closed-jet-glass-canopy') as Mesh;
+  assert.ok(glass.material instanceof MeshBasicMaterial);assert.equal(glass.material.side,DoubleSide);assert.ok(glass.material.opacity<.1);assert.equal(glass.material.forceSinglePass,true);assert.equal(glass.material.depthWrite,false);
+  assert.ok(body.getObjectByName('bike-canopy-reflection-batch'));
   const display=driver.group.getObjectByName('steering-speed-display')!;assert.equal(display.parent!.name,'bike-live-instruments');
   for(const x of [-.14,0,.14])for(const y of [-.08,0,.08]){
    const target=display.localToWorld(new Vector3(x,y,0));

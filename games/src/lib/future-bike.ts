@@ -88,10 +88,12 @@ export function createFutureBike(options:{cockpit?:boolean}={}){
  const cyan=new THREE.MeshBasicMaterial({color:'#3beeff',toneMapped:false});cyan.name='bike-cyan';
  const brakeRed=new THREE.MeshBasicMaterial({color:'#ff171f',toneMapped:false});brakeRed.name='bike-brake-red';
  const magenta=new THREE.MeshBasicMaterial({color:'#ff3bbf',toneMapped:false});magenta.name='bike-magenta';
- // No glass surface in the rider's view: even a faint near-eye overlay can
- // shimmer during banking. Showroom and opponents retain the approved canopy.
- const glass=options.cockpit?undefined:new THREE.MeshPhysicalMaterial({color:'#adc5d8',metalness:0,roughness:.09,transmission:0,transparent:true,opacity:.22,depthWrite:false,ior:1.38,thickness:.012,clearcoat:.6,clearcoatRoughness:.12,envMapIntensity:.5,side:THREE.FrontSide});
- if(glass)glass.name='bike-smoked-canopy';
+ // Keep the approved canopy in both views. Inside, a faint unlit tint avoids
+ // screen-wide specular glare; the showroom/traffic retain the exterior coating.
+ const glass=options.cockpit
+  ?new THREE.MeshBasicMaterial({color:'#35536b',transparent:true,opacity:.065,depthWrite:false,side:THREE.DoubleSide,forceSinglePass:true,fog:false})
+  :new THREE.MeshPhysicalMaterial({color:'#adc5d8',metalness:0,roughness:.09,transmission:0,transparent:true,opacity:.22,depthWrite:false,ior:1.38,thickness:.012,clearcoat:.6,clearcoatRoughness:.12,envMapIntensity:.5,side:THREE.FrontSide});
+ glass.name='bike-smoked-canopy';
  const add=(name:string,geometry:THREE.BufferGeometry,material:THREE.Material,parent:THREE.Object3D=bike)=>{const mesh=new THREE.Mesh(geometry,material);mesh.name=name;parent.add(mesh);return mesh;};
  function ball(name:string,position:P,scale:P,material:THREE.Material){const m=add(name,new THREE.SphereGeometry(1,20,12),material);m.position.set(...position);m.scale.set(...scale);return m;}
  function tube(name:string,points:P[],radius:number,material:THREE.Material){return add(name,new THREE.TubeGeometry(new THREE.CatmullRomCurve3(points.map(p=>new THREE.Vector3(...p))),Math.max(12,Math.min(120,Math.ceil(points.length*1.5))),radius,6,false),material);}
@@ -129,7 +131,13 @@ export function createFutureBike(options:{cockpit?:boolean}={}){
  const noseSample=(z:number,u:number):P=>{const i=bodyRows.findIndex(r=>r[0]>=z),r=bodyRows[Math.max(0,i)],p=nosePoint(r,u);p[1]+=.003;return p;};
  tube('cyan-nose-stem',[noseSample(1.72,0),noseSample(1.65,0),noseSample(1.54,0),noseSample(1.42,0),noseSample(1.28,0)],.008,cyan);
  for(const side of [-1,1])tube('cyan-nose-branch-'+side,[noseSample(1.28,0),noseSample(1.17,side*.40),noseSample(1.08,side*.72),noseSample(.86,side*.95)],.008,cyan);
- if(glass)add('closed-jet-glass-canopy',skin(glassRows,28,(r,u)=>glassPoint(r,u)),glass);
+ add('closed-jet-glass-canopy',skin(glassRows,28,(r,u)=>glassPoint(r,u)),glass);
+ if(options.cockpit){
+  // Two fixed highlights on the canopy surface, not moving/specular glare.
+  const reflection=new THREE.MeshBasicMaterial({color:'#c3eaff',transparent:true,opacity:.10,depthWrite:false,side:THREE.DoubleSide,forceSinglePass:true,toneMapped:false,fog:false});reflection.name='bike-canopy-reflection';
+  const reflectionRows=glassRows.filter(r=>r[0]>=-.10&&r[0]<=1.12);
+  for(const u of [.20,.80])add('canopy-inner-reflection-'+u,skin(reflectionRows,2,(r,t)=>glassPoint(r,u+(t-.5)*.006)),reflection);
+ }
 
  // The rear fairing now closes behind the seat and flows into a tapered tail.
  const rearDeck=bodyRows.filter(r=>r[0]<-.82);
@@ -230,7 +238,7 @@ export function createFutureBike(options:{cockpit?:boolean}={}){
  for(const [material,parts] of buckets){
   // All meshes need the same attributes; UVs are deliberately unused here.
   for(const p of parts)for(const attr of Object.keys(p.geometry.attributes))if(!['position','normal'].includes(attr))p.geometry.deleteAttribute(attr);
-  const geometry=mergeGeometries(parts.map(p=>p.geometry))!;const mesh=add(material.name+'-batch',geometry,material);let start=0;
+  const geometry=mergeGeometries(parts.map(p=>p.geometry))!;const mesh=add(material.name+'-batch',geometry,material);if(material.name==='bike-canopy-reflection')mesh.renderOrder=1;let start=0;
   mesh.userData.parts=parts.map(p=>{const count=p.geometry.getAttribute('position').count;const entry={name:p.name,start,count};start+=count;p.geometry.dispose();return entry;});
  }
  originals.forEach(g=>g.dispose());setFutureBikeBrake(bike,undefined,0);return bike;
