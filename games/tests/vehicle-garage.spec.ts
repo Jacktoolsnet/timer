@@ -3,6 +3,7 @@ test('real model garage supports keyboard, drag, presets, close/reopen and all t
  test.setTimeout(120000);const errors:string[]=[];page.on('pageerror',e=>errors.push(e.message));
  await page.goto('/de/jacktools-racer-modes/');const dialog=page.locator('#vehicle-dialog'),stage=page.locator('#vehicle-stage');
  await expect(dialog).not.toBeVisible();await page.locator('.garage-launch').click();await expect(dialog).toBeVisible();await expect(stage).toHaveAttribute('data-model','jacktools-future-v1');await expect(page.locator('#vehicle-status')).toBeHidden();
+ await expect(dialog.locator('[data-vehicle-description]')).toHaveCount(0);
  const yaw=await stage.getAttribute('data-yaw');await stage.focus();await page.keyboard.down('ArrowRight');await page.waitForTimeout(300);await page.keyboard.up('ArrowRight');expect(await stage.getAttribute('data-yaw')).not.toBe(yaw);
  await page.locator('[data-garage-view=front]').click();await expect(stage).toHaveAttribute('data-yaw','0.0000');
  const box=(await stage.boundingBox())!;await page.mouse.move(box.x+box.width*.4,box.y+box.height*.5);await page.mouse.down();await page.mouse.move(box.x+box.width*.7,box.y+box.height*.5,{steps:5});await page.mouse.up();expect(await stage.getAttribute('data-yaw')).not.toBe('0.0000');

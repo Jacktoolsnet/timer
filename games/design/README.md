@@ -176,3 +176,16 @@ HUD, Garage und Originalmarken unverändert (`RacerBrand game`, Garage `menu`).
 Regression: `portal-theme.spec.ts` (acht Paletten × zwei Helligkeiten × vier
 Stile, Desktop/Mobil, unveränderte Arcade-Overlays und externe Garage),
 `portal-artwork.test.ts` (unveränderte Pfadgeometrie).
+
+### Erkennbarkeit der Motorrad-Gegner
+
+Gegner-Motorräder erhalten über `createFutureBike({traffic:true})` eine kräftige,
+ständig leuchtende cyanweiße Kontur am oberen Rand des Hecklichtgehäuses und
+breitere, hellere Magenta-Schulterlinien. Die Karosserie hat eine dezente eigene
+Grundhelligkeit. Die Kontur bleibt auch beim Bremsblinken konstant; das rote
+Bremslicht arbeitet weiterhin unabhängig. Verwendet werden solide HDR-Materialien
+und das bestehende Landschafts-Bloom, keine zusätzlichen Echtzeit-Lichtquellen
+oder transparenten Halos. Garage und Fahrer-Cockpit bleiben unverändert. Die
+zentrale Gegner-Fabrik nutzt das in beiden Modi und auf allen Rundkursen.
+Regression: `bike-visibility.spec.ts` (Pixelvergleich zur normalen Modellansicht
+von hinten bei 30/60/120 m, Desktop/Mobil) sowie `future-bike.test.ts`.

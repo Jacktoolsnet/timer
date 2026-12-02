@@ -15,8 +15,6 @@
 :root .racer-brand[data-portal-brand] .racer-brand-mark{filter:none;stroke:none;min-height:0;height:auto}
 :root .game-tile figure{background:var(--accent-soft);justify-content:center}
 :root .game-tile figure>.portal-race-art{flex:1;min-height:300px}
-:root .game-tile figcaption{color:var(--muted);background:var(--surface);border-top:1px solid var(--line);font-size:12px}
-:root .info-art figcaption{color:var(--muted);background:var(--surface);padding:12px;margin:0;font-size:12px}
 :root .leaderboard-empty:not(.leaderboard-empty-compact) .empty-grid-art{filter:none}
 :root .leaderboard-empty:not(.leaderboard-empty-compact) h3{font-family:var(--portal-heading)}
 @media(max-width:850px){:root .game-tile figure>.portal-race-art{min-height:0;aspect-ratio:3/2}}

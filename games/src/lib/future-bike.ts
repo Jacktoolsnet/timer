@@ -171,9 +171,9 @@ export function createFutureBike(options:{cockpit?:boolean;traffic?:boolean}={})
   for(const x of [.052,.09]){const y=1.09+(x-.012)*.415;const separator=box('rear-brake-lens-divider-'+side+'-'+x,[.004,.025,.004],[side*x,y,-1.624],carbon);separator.rotation.z=side*.39;}
  }
  if(traffic){
-  const visibility=new THREE.MeshBasicMaterial({color:new THREE.Color('#9cf8ff').multiplyScalar(3.2),toneMapped:false,fog:false});visibility.name='bike-rear-visibility';
+  const visibility=new THREE.MeshBasicMaterial({color:new THREE.Color('#9cf8ff').multiplyScalar(4.5),toneMapped:false,fog:false});visibility.name='bike-rear-visibility';
   // Follow the upper V-pod edge, just above the separate red brake lenses.
-  tube('rear-visibility-outline',[[-.16,1.145,-1.638],[-.136,1.174,-1.638],[-.048,1.130,-1.638],[0,1.116,-1.638],[.048,1.130,-1.638],[.136,1.174,-1.638],[.16,1.145,-1.638]],.016,visibility);
+  tube('rear-visibility-outline',[[-.16,1.145,-1.638],[-.136,1.174,-1.638],[-.048,1.130,-1.638],[0,1.116,-1.638],[.048,1.130,-1.638],[.136,1.174,-1.638],[.16,1.145,-1.638]],.024,visibility);
  }
  // Opaque protection tub: contoured floor, solid walls and a sealed aft bulkhead.
  // No exposed suspension or view down into the chassis from beneath the glass.

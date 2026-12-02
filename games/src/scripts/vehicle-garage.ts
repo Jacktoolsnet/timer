@@ -11,7 +11,6 @@ if(dialog){
  function showVehicle(id:GarageVehicleId){
   const button=vehicleButtons.find(b=>b.dataset.vehicleId===id);if(!button)return;previewId=id;stop();
   for(const item of vehicleButtons){const active=item===button;item.setAttribute('aria-pressed',String(active));item.querySelector('[data-vehicle-label]')!.textContent=active?item.dataset.activeLabel!:item.dataset.idleLabel!;}
-  dialog!.querySelector('[data-vehicle-description]')!.textContent=button.dataset.description!;
   confirm.textContent=confirm.dataset.driveLabel!;
   brakeButton.disabled=!viewer;brakeButton.setAttribute('aria-pressed','false');
   canvas.setAttribute('aria-label',button.dataset.vehicleName+' · 3D');viewer?.select(id);

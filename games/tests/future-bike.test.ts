@@ -127,7 +127,7 @@ test('traffic bike has a steady HDR rear outline and brighter shoulders without 
  assert.ok(beacon);assert.ok(beacon.material instanceof MeshBasicMaterial);
  const material=beacon.material;assert.equal(material.fog,false);assert.equal(material.toneMapped,false);assert.equal(material.transparent,false);
  assert.ok(material.color.g>2&&material.color.b>3);assert.equal(beacon.userData.parts[0].name,'rear-visibility-outline');
- const bounds=new Box3().setFromObject(beacon);assert.ok(bounds.max.z< -1.61);assert.ok(bounds.min.y>1.09);
+ const bounds=new Box3().setFromObject(beacon);assert.ok(bounds.max.z< -1.61);assert.ok(bounds.min.y>1.08);
  assert.equal(garage.getObjectByName('bike-rear-visibility-batch'),undefined);assert.equal(rider.getObjectByName('bike-rear-visibility-batch'),undefined);
  const paint=(bike.getObjectByName('bike-titanium-batch') as Mesh).material as MeshPhysicalMaterial;
  assert.equal(paint.emissiveIntensity,.65);assert.ok(paint.emissive.getHex()>0);

@@ -1,6 +1,19 @@
 import {test,expect} from './fixtures';
 const palettes=['terracotta','blue','green','orange','red','violet','teal','rose'];
 const styles=['warm','minimal','technical','soft'];
+test('game-info launch is a single localized header action, including narrow screens and enlarged text',async({page})=>{
+ for(const lang of ['de','en','es','fr']){
+  await page.goto('/'+lang+'/jacktools-racer-info/');
+  const action=page.locator('.site-header .header-launch');await expect(action).toHaveCount(1);
+  await expect(action).toHaveAttribute('href','/'+lang+'/jacktools-racer-modes/');
+  await expect(page.locator('.racer-info a[href$="/jacktools-racer-modes/"]')).toHaveCount(0);
+  for(const width of [1440,390,320]){
+   await page.setViewportSize({width,height:900});await page.evaluate(()=>document.documentElement.dataset.fontSize='3');
+   const box=(await action.boundingBox())!;expect(box.x).toBeGreaterThanOrEqual(0);expect(box.x+box.width).toBeLessThanOrEqual(width);
+   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+  }
+ }
+});
 test('portal illustrations, cards and track previews follow all appearance combinations',async({page},info)=>{
  test.setTimeout(120000);
  await page.emulateMedia({reducedMotion:'reduce'});
@@ -28,6 +41,12 @@ test('portal illustrations, cards and track previews follow all appearance combi
    expect(car.width).toBeLessThan(art.width*.55);expect(car.x+car.width).toBeLessThan(art.x+art.width);
   }
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+  if(route.includes('jacktools-racer-info')){
+   const grid=(await page.locator('.info-sections').boundingBox())!;
+   for(const tile of await page.locator('.info-sections > section').all()){
+    const box=(await tile.boundingBox())!;expect(Math.abs(box.x-grid.x)).toBeLessThan(1);expect(Math.abs(box.width-grid.width)).toBeLessThan(1);
+   }
+  }
   await page.screenshot({path:info.outputPath((route.split('/')[2]||'catalogue')+'.png'),fullPage:true});
  }
  // Exercise the existing settings UI as well as direct appearance combinations.

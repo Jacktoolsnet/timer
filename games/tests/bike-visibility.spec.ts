@@ -17,7 +17,7 @@ test('traffic motorcycle is brighter from behind at increasing distances and its
   const composer=new EffectComposer(renderer,new THREE.WebGLRenderTarget(800,450,{type:THREE.HalfFloatType,samples:4}));composer.addPass(new RenderPass(scene,camera));
   const bloom=new UnrealBloomPass(new THREE.Vector2(800,450),.35,.25,.85);composer.addPass(bloom);composer.addPass(new OutputPass());
   const gl=renderer.getContext(),pixels=new Uint8Array(80*50*4);
-  const measure=()=>{composer.render();gl.readPixels(360,200,80,50,gl.RGBA,gl.UNSIGNED_BYTE,pixels);let sum=0,bright=0;for(let i=0;i<pixels.length;i+=4){const value=pixels[i]+pixels[i+1]+pixels[i+2];sum+=value;if(value>650)bright++;}return {sum,bright};};
+  const measure=()=>{composer.render();gl.readPixels(360,200,80,50,gl.RGBA,gl.UNSIGNED_BYTE,pixels);let sum=0,bright=0,peak=0;for(let i=0;i<pixels.length;i+=4){const value=pixels[i]+pixels[i+1]+pixels[i+2];sum+=value;peak=Math.max(peak,value);if(value>650)bright++;}return {sum,bright,peak};};
   const samples=[];
   for(const distance of [30,60,120]){
    camera.position.set(0,1.45,-distance);camera.lookAt(0,1.1,0);
@@ -30,6 +30,7 @@ test('traffic motorcycle is brighter from behind at increasing distances and its
   const error=gl.getError();bloom.dispose();composer.dispose();return {samples,unchanged,error};
  });
  await page.locator('canvas').screenshot({path:info.outputPath('bike-rear-visibility.png')});
+ await info.attach('rear-visibility-samples',{body:JSON.stringify(result.samples),contentType:'application/json'});
  expect(result.error).toBe(0);expect(result.unchanged).toBe(true);
  for(const sample of result.samples){expect(sample.after.sum,`${sample.distance} m`).toBeGreaterThan(sample.before.sum);expect(sample.after.bright,`${sample.distance} m highlights`).toBeGreaterThan(sample.before.bright);}
 });
