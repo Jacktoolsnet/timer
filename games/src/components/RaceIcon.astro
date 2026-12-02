@@ -3,7 +3,7 @@ interface Props { name:'vehicle'|'play'|'pause'|'restart'|'sound'|'music'|'fulls
 const {name}=Astro.props;
 ---
 <svg class="race-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
- {name==='vehicle' && <><path d="m8 16 1-9 3-3 3 3 1 9M6 17h12M5 8v5m14-5v5M5 19v2m14-2v2M4 13h16M8 9H4m12 0h4"/></>}
+ {name==='vehicle' && <><path d="M8 12 7 9l2-4 1-2h4l1 2 2 4-1 3M10 6h4l1 5-3 3-3-3 1-5ZM8 12l-2 5 6 3 6-3-2-5m-4 3v4M3 13v6m18-6v6M4 7v3m16-3v3M1 20q4 3 9 2m13-2q-4 3-9 2"/></>}
  {name==='play' && <path d="m9 5 11 7-11 7Z"/>}
  {name==='pause' && <><path d="M8 5v14M16 5v14"/></>}
  {name==='restart' && <><path d="M4 10a8 8 0 1 1 1 8M4 4v6h6"/></>}

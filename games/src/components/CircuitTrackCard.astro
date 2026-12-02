@@ -32,7 +32,7 @@ const raceUrl='/'+lang+'/'+track.route+'/';
      <div><dt>{t.length}</dt><dd>{(track.course.length/1000).toLocaleString(lang,{minimumFractionDigits:2,maximumFractionDigits:2})} km</dd></div>
      <div><dt>{selection.laps}</dt><dd>{track.laps}</dd></div><div><dt>{selection.cars}</dt><dd>8</dd></div><div><dt>{selection.grid}</dt><dd>6 / 8</dd></div>
     </dl>
-    <a class="primary" data-track-start href={raceUrl}>{t.start} →</a>
+    <a class="primary" data-track-start href={raceUrl}>{selection.select} →</a>
    </div>
   </article>
 <style>
