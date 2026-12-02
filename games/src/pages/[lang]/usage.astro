@@ -1,4 +1,5 @@
 ---
+import GameDocumentLinks from '../../components/GameDocumentLinks.astro';
 import Layout from '../../layouts/Layout.astro';
 import {languages,type Language} from '../../lib/i18n';
 import {copy} from '../../lib/copy';
@@ -12,5 +13,5 @@ const {lang}=Astro.props as {lang:Language};const t=copy(lang),n=portalNotices[l
  <h2>{n.safety}</h2><p>{n.safetyText}</p><h2>{n.ranking}</h2><p>{n.rankingText}</p>
  <h2>{n.legal}</h2><p>{n.legalText}</p>
  <p><a href={'/'+legalLang+'/privacy/'}>{lang==='de'?'Datenschutz':'Privacy (English)'}</a> · <a href={'/'+legalLang+'/terms/'}>{t.terms}{lang==='es'||lang==='fr'?' (English)':''}</a></p>
- <p class="legal-back"><a class="primary" href={'/'+lang+'/jacktools-racer-info/'}>{n.details} →</a></p><p class="legal-back"><a href={'/'+lang+'/'}>← {t.back}</a></p></article>
+ <GameDocumentLinks lang={lang}/><p class="legal-back"><a class="primary" href={'/'+lang+'/jacktools-racer-info/'}>{n.details} →</a></p><p class="legal-back"><a href={'/'+lang+'/'}>← {t.back}</a></p></article>
 </Layout>

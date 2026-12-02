@@ -1,0 +1,29 @@
+---
+import Layout from '../layouts/Layout.astro';
+import PrivacyContent from './PrivacyContent.astro';
+import RacerTermsContent from './RacerTermsContent.astro';
+import GameDocumentLinks from './GameDocumentLinks.astro';
+import {racerNotices} from '../lib/racer-notices';
+import type {Language} from '../lib/i18n';
+const {lang,kind}=Astro.props as {lang:Language;kind:'privacy'|'terms'|'usage'};
+const de=lang==='de',n=racerNotices[lang],legalLang=de?'de':'en';
+const title=kind==='usage'?n.title:kind==='privacy'?(de?'Datenschutzerklärung für JackTools Racer':'Privacy notice for JackTools Racer'):(de?'Nutzungsbedingungen für JackTools Racer':'Terms of use for JackTools Racer');
+const route='jacktools-racer-'+kind;
+const links={
+ de:['Gemeinsames Impressum','Datenschutz des Portals','Portal-Bedingungen','Portal-Nutzungshinweise'],
+ en:['Shared legal notice','Portal privacy notice','Portal terms','Portal usage notes'],
+ es:['Aviso legal (EN)','Privacidad del portal (EN)','Condiciones del portal (EN)','Guía del portal'],
+ fr:['Mentions légales (EN)','Confidentialité du portail (EN)','Conditions du portail (EN)','Guide du portail'],
+}[lang];
+---
+<Layout lang={lang} title={title} description={title+' — '+n.intro} route={route} legal noindex={kind!=='usage'}>
+ <article class="legal-page"><p class="eyebrow">JACKTOOLS / RACER</p><h1>{title}</h1>
+ {kind!=='usage'&&<nav class="legal-nav"><a href={'/de/'+route+'/'} lang="de">Deutsch · Original</a><a href={'/en/'+route+'/'} lang="en">English · Translation</a></nav>}
+ {kind==='privacy'?<PrivacyContent de={de} racer/>:kind==='terms'?<RacerTermsContent de={de}/>:<>
+ <p>{n.intro}</p><h2>{n.play}</h2><p>{n.playText}</p><h2>{n.settings}</h2><p>{n.settingsText}</p><h2>{n.safety}</h2><p>{n.safetyText}</p><h2>{n.ranking}</h2><p>{n.rankingText}</p><h2>{n.legal}</h2><p>{n.legalText}</p>
+ </>}
+ <GameDocumentLinks lang={lang} showHeading={kind!=='usage'}/>
+ <p><a href={'/'+legalLang+'/legal/'}>{links[0]}</a> · <a href={'/'+legalLang+'/privacy/'}>{links[1]}</a> · <a href={'/'+legalLang+'/terms/'}>{links[2]}</a> · <a href={'/'+lang+'/usage/'}>{links[3]}</a></p>
+ <p class="legal-back"><a href={'/'+lang+'/jacktools-racer-info/'}>← {n.details}</a></p>
+ </article>
+</Layout>

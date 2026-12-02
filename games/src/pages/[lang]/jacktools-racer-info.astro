@@ -1,6 +1,7 @@
 ---
 import {speedwayCopy} from '../../lib/speedway-copy';
 import {damageCopy} from '../../lib/damage-copy';
+import GameDocumentLinks from '../../components/GameDocumentLinks.astro';
 import Layout from '../../layouts/Layout.astro';
 import {languages,type Language} from '../../lib/i18n';
 import {copy} from '../../lib/copy';
@@ -20,7 +21,7 @@ const {lang}=Astro.props as {lang:Language};const t=copy(lang),c=catalogCopy[lan
    <section><h2>{c.world}</h2><p>{t.regionsBody}</p><p>{t.missionHelp}</p></section>
    <section><h2>{c.controls}</h2><p>{t.controlsHelp}</p><p>{t.gamepadHelp}</p><p>{t.lineHelp}</p><p>{t.radarHelp}</p><p>{t.holdSpeedHelp}</p><p>{t.draftHelp}</p></section>
    <section><h2>{t.leaderboardTitle}</h2><p>{t.leaderboardHelp}</p></section>
-   <section><h2>{t.privacyTitle}</h2><p>{t.privacyText}</p><p>{t.recordHint}</p><p>{t.motion}</p></section>
+   <section><h2>{t.privacyTitle}</h2><p>{t.privacyText}</p><p>{t.recordHint}</p><p>{t.motion}</p><GameDocumentLinks lang={lang}/></section>
   </div>
   <nav class="info-actions"><a class="primary" href={'/'+lang+'/jacktools-racer-modes/'}>{t.play} →</a><a href={'/'+lang+'/'}>← {t.back}</a></nav>
  </article>

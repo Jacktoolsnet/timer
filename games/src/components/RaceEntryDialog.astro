@@ -10,9 +10,9 @@ const {lang}=Astro.props as {lang:Language};const t=entryCopy[lang],legalLang=la
   <div class="entry-checks">
    <label><input type="checkbox" role="switch" name="age" required/><span>{t.age}</span></label>
    <label><input type="checkbox" role="switch" name="terms" required/><span>{t.accept}</span></label>
-   <div class="entry-links"><a href={'/'+legalLang+'/terms/'} target="_blank" rel="noopener">{t.terms} ↗</a><a href={'/'+lang+'/usage/'} target="_blank" rel="noopener">{t.usage} ↗</a></div>
+   <div class="entry-links"><a href={'/'+legalLang+'/jacktools-racer-terms/'} target="_blank" rel="noopener">{t.terms} ↗</a><a href={'/'+lang+'/jacktools-racer-usage/'} target="_blank" rel="noopener">{t.usage} ↗</a></div>
    <label><input type="checkbox" role="switch" name="privacy" required/><span>{t.privacy}</span></label>
-   <div class="entry-links"><a href={'/'+legalLang+'/privacy/'} target="_blank" rel="noopener">{t.privacyLink} ↗</a></div>
+   <div class="entry-links"><a href={'/'+legalLang+'/jacktools-racer-privacy/'} target="_blank" rel="noopener">{t.privacyLink} ↗</a></div>
   </div>
   {t.legalNote&&<p class="entry-note">{t.legalNote}</p>}<p class="entry-note">{t.note}</p>
   <p id="race-entry-save-status" class="entry-note" role="status" aria-live="polite"></p>

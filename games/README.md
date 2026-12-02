@@ -872,3 +872,22 @@ mirror-mounted LEDs so they remain in peripheral view while watching the road,
 including mobile and fullscreen. Detection, independent left/right blinking
 (simulation time) and steady illumination for reduced motion are unchanged.
 Lamps do not intercept input and sit underneath the pause/start menus.
+
+### Portal and game legal scopes
+
+`/privacy/`, `/terms/` and `/usage/` describe the Games catalogue and information
+pages only (including read-only leaderboard requests). Each game supplies its
+own documents. JackTools Racer uses `/jacktools-racer-privacy/`,
+`/jacktools-racer-terms/` (German original and English translation), and
+`/jacktools-racer-usage/` (DE/EN/ES/FR). Entry dialog, detail page and game-page
+footer link to these documents; the operator legal notice remains shared.
+Both scopes reuse hosting, contact, rights and appearance-storage disclosures;
+game confirmations, records, tickets and publication are game-only. Ad activation
+status is evaluated separately for catalogue and game result placements.
+All documents retain the common print layout. Confirmation revision is now
+`2026-12-02.1`: earlier confirmations intentionally require one fresh acknowledgement
+of the game-specific documents (no new ad or personal-best consent).
+
+Editorial separation follows the transparent, accessible-information principle
+in GDPR Articles 12–13: https://eur-lex.europa.eu/eli/reg/2016/679/ . These texts are
+an implementation draft, not a substitute for legal review before launch.

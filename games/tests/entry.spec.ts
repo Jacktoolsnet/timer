@@ -16,7 +16,7 @@ test('full entry confirmation persists across reloads; withdrawal is stored and 
  await switches.nth(2).check();await page.locator('#race-entry-confirm').click();
  await expect(dialog).not.toBeVisible();await expect(shell).toHaveAttribute('data-state','ready');expect(tickets).toBe(0);
  const marker=await page.evaluate(()=>JSON.parse(localStorage.getItem('jacktools.racer.entry-confirmation.v1')!));
- expect(marker).toEqual({revision:'2026-11-30.1',confirmed:true});
+ expect(marker).toEqual({revision:'2026-12-02.1',confirmed:true});
  await page.reload();await expect(shell).toHaveAttribute('data-state','ready',{timeout:30000});await expect(dialog).not.toBeVisible();
  await page.locator('#race-privacy').click();await expect(dialog.locator('input:checked')).toHaveCount(3);
  await page.locator('#race-entry-revoke').click();await expect(dialog).toBeVisible();
@@ -29,7 +29,7 @@ test('portal notices are general; game details remain separate in all four langu
  for(const lang of ['de','en','es','fr']){
   await page.goto('/'+lang+'/usage/');await expect(page.locator('html')).toHaveAttribute('lang',lang);
   await expect(page.locator('a[href="/'+lang+'/jacktools-racer-info/"]')).toBeVisible();
-  await page.goto('/'+lang+'/jacktools-racer-info/');await expect(page.locator('.info-sections section')).toHaveCount(6);
+  await page.goto('/'+lang+'/jacktools-racer-info/');await expect(page.locator('.info-sections section')).toHaveCount(7);
  }
 });
 test('menu reopens entry dialog; withdrawal blocks resume until explicitly confirmed again',async({page})=>{
@@ -84,4 +84,13 @@ test('unavailable storage never prevents a confirmed page from playing',async({p
  await page.locator('#race-entry-confirm').click();await page.locator('#race-start').click();
  await expect(page.locator('#race-shell')).toHaveAttribute('data-state',/countdown|running/);
  await page.reload();await expect(page.locator('#race-entry-dialog')).toBeVisible();
+});
+
+test('previous portal confirmations require acknowledgement of the new game-specific documents',async({page})=>{
+ await page.addInitScript(()=>localStorage.setItem('jacktools.racer.entry-confirmation.v1',JSON.stringify({revision:'2026-11-30.1',confirmed:true})));
+ await page.goto('/de/jacktools-racer/');const dialog=page.locator('#race-entry-dialog');
+ await expect(dialog).toBeVisible();await expect(dialog.locator('input:checked')).toHaveCount(0);
+ await expect(dialog.locator('a[href="/de/jacktools-racer-terms/"]')).toBeVisible();
+ await expect(dialog.locator('a[href="/de/jacktools-racer-privacy/"]')).toBeVisible();
+ await expect(dialog.locator('a[href="/de/jacktools-racer-usage/"]')).toBeVisible();
 });

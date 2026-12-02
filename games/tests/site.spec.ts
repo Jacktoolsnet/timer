@@ -8,7 +8,7 @@ test('catalogue, translations, standard preferences and legal navigation',async(
  await page.locator('#theme').click();await expect(page.locator('html')).toHaveAttribute('data-theme','dark');
  await page.locator('#remember-preferences').check();await page.reload();await expect(page.locator('html')).toHaveAttribute('data-palette','blue');
  await page.locator('#palette-dropdown summary').click();await page.locator('.language-menu a[lang=fr]').click();await expect(page).toHaveURL(/\/fr\/$/);await expect(page.locator('h1')).toContainText('Une petite pause');
- await page.locator('footer a[href="/en/terms/"]').click();await expect(page.locator('h1')).toHaveText('Terms of use');
+ await page.locator('footer a[href="/en/terms/"]').click();await expect(page.locator('h1')).toHaveText('Games portal terms of use');
 });
 test('prototype drives, cruises, brakes, steers, pauses, restarts and loads no ads',async({page},testInfo)=>{
  test.setTimeout(90000);

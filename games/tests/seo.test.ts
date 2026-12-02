@@ -3,19 +3,19 @@ import assert from 'node:assert/strict';
 import {readFileSync,existsSync} from 'node:fs';
 const read=(file:string)=>readFileSync(new URL('../dist/'+file,import.meta.url),'utf8');
 test('all four languages have canonical, reciprocal alternates and real routes',()=>{
- for(const lang of ['en','de','es','fr'])for(const route of ['','usage/','jacktools-racer/','jacktools-racer-info/','jacktools-racer-modes/','jacktools-racer-circuits/','jacktools-racer-circuit/','jacktools-racer-speedway/']){
+ for(const lang of ['en','de','es','fr'])for(const route of ['','usage/','jacktools-racer-usage/','jacktools-racer/','jacktools-racer-info/','jacktools-racer-modes/','jacktools-racer-circuits/','jacktools-racer-circuit/','jacktools-racer-speedway/']){
   const path=lang+'/'+route;const html=read(path+'index.html');
   assert.match(html,new RegExp('<html lang="'+lang+'"'));
   assert.ok(html.includes('rel="canonical" href="https://games.jacktools.net/'+path+'"'));
   assert.equal((html.match(/<h1(?:\s|>)/g)||[]).length,1);
   for(const alt of ['en','de','es','fr'])assert.ok(html.includes('hreflang="'+alt+'" href="https://games.jacktools.net/'+alt+'/'+route+'"'));
   assert.ok(!html.includes('googlesyndication.com/pagead/js'),'ads are disabled by default');
-  if(route!=='usage/'&&route!=='jacktools-racer-info/')assert.match(html,/application\/ld\+json/);
+  if(!route.endsWith('usage/')&&route!=='jacktools-racer-info/')assert.match(html,/application\/ld\+json/);
  }
 });
 test('legal pages exist, are excluded from sitemap and do not load ads',()=>{
- const sitemap=read('sitemap.xml');assert.equal((sitemap.match(/<loc>/g)||[]).length,32);
- for(const lang of ['de','en'])for(const route of ['legal','privacy','terms']){
+ const sitemap=read('sitemap.xml');assert.equal((sitemap.match(/<loc>/g)||[]).length,36);
+ for(const lang of ['de','en'])for(const route of ['legal','privacy','terms','jacktools-racer-privacy','jacktools-racer-terms']){
   const html=read(lang+'/'+route+'/index.html');assert.match(html,/noindex, follow/);assert.ok(!sitemap.includes('/'+route+'/'));assert.ok(!html.includes('googlesyndication.com/pagead/js'));
  }
  assert.match(read('robots.txt'),/Sitemap: https:\/\/games.jacktools.net\/sitemap.xml/);

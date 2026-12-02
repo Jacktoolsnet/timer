@@ -1,4 +1,5 @@
 ---
+import GameDocumentLinks from './GameDocumentLinks.astro';
 import Layout from '../layouts/Layout.astro';
 import PrivacyContent from './PrivacyContent.astro';
 import { getDictionary } from '../lib/i18n';
@@ -6,7 +7,7 @@ interface Props { lang: 'de' | 'en'; kind: 'legal' | 'privacy' }
 const { lang, kind } = Astro.props;
 const de = lang === 'de';
 const t = getDictionary(lang);
-const title = kind === 'legal' ? t.legal : t.privacy;
+const title = kind === 'legal' ? t.legal : (de ? 'Datenschutzerklärung für das Games-Portal' : 'Privacy notice for the Games portal');
 ---
 <Layout lang={lang} title={title} description={kind === 'legal' ? (de ? 'Impressum und Betreiberangaben für Jacktools Games.' : 'Legal notice and operator information for Jacktools Games.') : (de ? 'Datenschutzerklärung für Jacktools Games.' : 'Privacy notice for Jacktools Games.')} route={kind} noindex legal>
   <article class="legal-page">
@@ -28,7 +29,7 @@ const title = kind === 'legal' ? t.legal : t.privacy;
       <h2>{de ? 'Verbraucherstreitbeilegung' : 'Consumer dispute resolution'}</h2>
       <p>{de ? 'Wir sind weder verpflichtet noch bereit, an Streitbeilegungsverfahren vor einer Verbraucherschlichtungsstelle teilzunehmen.' : 'We are neither obliged nor willing to participate in dispute resolution proceedings before a consumer arbitration board.'}</p>
     </> : <>
-      <PrivacyContent de={de} />
+      <PrivacyContent de={de} /><GameDocumentLinks lang={lang}/>
     </>}
     <p class="legal-back"><a href={'/' + lang + '/'}>← {de ? 'Zurück zu Games' : 'Back to Games'}</a></p>
   </article>

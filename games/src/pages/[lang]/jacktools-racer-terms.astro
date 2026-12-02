@@ -1,0 +1,7 @@
+---
+import RacerLegalPage from '../../components/RacerLegalPage.astro';
+import {type Language} from '../../lib/i18n';
+export function getStaticPaths(){return (['de','en'] as const).map(lang=>({params:{lang},props:{lang}}));}
+const {lang}=Astro.props as {lang:Language};
+---
+<RacerLegalPage lang={lang} kind="terms"/>

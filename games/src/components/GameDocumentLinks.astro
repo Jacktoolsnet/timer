@@ -1,0 +1,12 @@
+---
+import {entryCopy} from '../lib/entry-copy';
+import type {Language} from '../lib/i18n';
+const {lang,showHeading=true}=Astro.props as {lang:Language;showHeading?:boolean};const t=entryCopy[lang],legalLang=lang==='de'?'de':'en';
+const title={de:'Dokumente zum Spiel',en:'Game-specific documents',es:'Documentos del juego',fr:'Documents du jeu'}[lang];
+---
+<div class="game-document-links" aria-label={title}>
+ {showHeading&&<h2>{title}: JackTools Racer</h2>}
+ <ul><li><a href={'/'+legalLang+'/jacktools-racer-privacy/'}>{t.privacyLink}{!['de','en'].includes(lang)&&' (EN)'}</a></li>
+ <li><a href={'/'+legalLang+'/jacktools-racer-terms/'}>{t.terms}{!['de','en'].includes(lang)&&' (EN)'}</a></li>
+ <li><a href={'/'+lang+'/jacktools-racer-usage/'}>{t.usage}</a></li></ul>
+</div>
