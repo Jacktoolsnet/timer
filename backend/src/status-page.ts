@@ -24,6 +24,6 @@ export function statusPage(databaseConnected:boolean){
  '<dl class="checks"><div class="check"><dt>Application server</dt><dd><span class="dot" aria-hidden="true"></span>Server is running</dd></div>'+
  '<div class="check'+(databaseConnected?'':' unavailable')+'"><dt>PostgreSQL</dt><dd><span class="dot" aria-hidden="true"></span>'+database+'</dd></div></dl>'+
  '<p class="note">'+(databaseConnected?'The backend is ready to handle requests.':'Database-dependent features may be unavailable. Please try again shortly.')+'</p></section>'+
- '<footer><span>Automatically checked every 15 seconds.</span><a href="https://jacktools.net/en/licenses/#licenses-backend" rel="noreferrer">Open source &amp; licenses</a><a href="https://jacktools.net/" rel="noreferrer">Back to JackTools ↗</a></footer></main></body></html>';
+ '<footer><span>Automatically checked every 15 seconds.</span><a href="/en/licenses/" rel="noreferrer">Open source &amp; licenses</a><a href="https://jacktools.net/" rel="noreferrer">Back to JackTools ↗</a></footer></main></body></html>';
  return {html,policy:"default-src 'none'; style-src 'nonce-"+nonce+"'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'"};
 }

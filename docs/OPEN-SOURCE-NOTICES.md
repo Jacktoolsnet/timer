@@ -55,4 +55,6 @@ This inventory is not a legal compliance certification or a source-offer service
 - `node --experimental-strip-types --test scripts/license-inventory.test.ts`
 - Build the sites, then `python3 scripts/check-license-pages.py`.
 - Browser tests: `cd clock && npm run test:e2e -- tests/licenses.spec.ts`.
-- Backend package notices are published by Company; deploy its rebuilt pages too.
+- Backend package notices are also published by Company. The backend now builds
+  its own four-language static notices under public/ and links them from its status
+  page. See backend/README.md; no runtime metadata scan or database is needed.

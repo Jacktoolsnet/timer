@@ -24,7 +24,7 @@ for(const connected of [true,false]){
    const nonce=html.match(/<style nonce="([^"]+)"/)?.[1];assert.ok(nonce);
    assert.ok(response.headers.get('content-security-policy')?.includes("'nonce-"+nonce+"'"));
    assert.match(html,/Server is running/);
-   assert.ok(html.includes('https://jacktools.net/en/licenses/#licenses-backend'));
+   assert.ok(html.includes('href="/en/licenses/"'));
    assert.ok(html.includes('Open source &amp; licenses'));
    assert.ok(html.includes('font-weight:650;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.2em'));
    assert.ok(html.includes('a:hover{text-decoration-thickness:2px}'));
@@ -38,3 +38,37 @@ for(const connected of [true,false]){
   }finally{await new Promise<void>(resolve=>server.close(()=>resolve()));}
  });
 }
+
+test('local license pages and stylesheet are public, script-free and available without the database',async()=>{
+ const {execFileSync}=await import('node:child_process');
+ const {fileURLToPath}=await import('node:url');
+ execFileSync(process.execPath,['--experimental-strip-types','scripts/generate-licenses.mjs'],{cwd:fileURLToPath(new URL('../',import.meta.url)),stdio:'pipe'});
+ let databaseCalls=0;
+ const db={query:async()=>{databaseCalls++;throw new Error('Database offline');}} as unknown as Database;
+ const app=await createApp(config,db),server=app.listen(0,'127.0.0.1');
+ await new Promise<void>(resolve=>server.once('listening',resolve));
+ try{
+  const origin='http://127.0.0.1:'+(server.address() as AddressInfo).port;
+  const redirect=await fetch(origin+'/licenses/',{redirect:'manual'});
+  assert.equal(redirect.status,302);assert.equal(redirect.headers.get('location'),'/en/licenses/');
+  for(const [lang,title] of [['de','Open Source &amp; Lizenzen'],['en','Open source &amp; licenses'],['fr','Open source &amp; licences'],['es','Código abierto y licencias']]){
+   const response=await fetch(origin+'/'+lang+'/licenses/'),html=await response.text();
+   assert.equal(response.status,200);assert.match(response.headers.get('content-type')||'',/text\/html/);
+   assert.ok(html.includes('<html lang="'+lang+'">'));assert.ok(html.includes(title));
+   assert.ok(html.includes('express'));assert.ok(html.includes('nodemailer'));assert.ok(html.includes('Copyright'));
+   assert.ok(html.includes('https://github.com/expressjs/express'));
+   assert.ok(html.includes('href="/licenses/style.css"'));
+   assert.ok(!html.includes('<script'));assert.ok(!html.includes('http-equiv="refresh"'));
+   assert.ok(!html.includes(config.rootPassword));assert.ok(!html.includes(config.secret));
+   assert.ok(response.headers.get('content-security-policy')?.includes("style-src 'self'"));
+   assert.equal(response.headers.get('x-robots-tag'),'noindex');assert.ok(!response.headers.has('set-cookie'));
+  }
+  const style=await fetch(origin+'/licenses/style.css');assert.equal(style.status,200);
+  assert.match(style.headers.get('content-type')||'',/text\/css/);
+  assert.ok((await style.text()).includes('prefers-color-scheme:dark'));
+  assert.equal((await fetch(origin+'/xx/licenses/')).status,404);
+  assert.equal((await fetch(origin+'/en/licenses/.env')).status,404);
+  assert.equal((await fetch(origin+'/licenses/package.json')).status,404);
+  assert.equal(databaseCalls,0);
+ }finally{await new Promise<void>(resolve=>server.close(()=>resolve()));}
+});

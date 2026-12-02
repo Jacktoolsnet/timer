@@ -745,3 +745,21 @@ Plausibilitätsgrenze ohne Übernahme eines Client-Seeds, keine Replay-Verifikat
 Checkpoint-, Punkte-, Distanz- und Rundkursprüfungen bleiben erhalten. Passend zu
 den neuen Bonusstreifen das Backend-ZIP zusammen mit dem Games-ZIP aktualisieren;
 keine Migration oder neue Umgebungsvariable erforderlich.
+
+### Lokale Open-Source- und Lizenzansicht
+
+Die öffentliche Statusseite verlinkt auf `/en/licenses/`. Eigene statische Seiten
+stehen unter `/de/licenses/`, `/en/licenses/`, `/fr/licenses/`, `/es/licenses/`
+zur Verfügung; `/licenses/` führt zur englischen Ansicht. Sie benötigen weder
+Anmeldung noch Datenbankzugriff und laden keine externen Skripte oder Dienste.
+Die Lizenzansicht hat bewusst keine automatische Aktualisierung wie die Statusseite.
+
+`npm run build` und `npm run dev` erzeugen die Seiten samt CSS automatisch in
+`public/`; separat ist `npm run licenses:generate` möglich. Dafür werden die
+installierten, zur Lockdatei passenden Pakete und die gemeinsamen Lizenzquellen
+im Repository benötigt. Produktionsstarts scannen keine `node_modules` und lesen
+keine Paketmetadaten oder Umgebungsdateien für die Lizenzanzeige.
+
+`npm run deploy:zip` nimmt die generierten Dateien automatisch mit auf.
+Auf dem Server werden nur die fertigen öffentlichen Dateien ausgeliefert.
+Die Backend-Nachweise auf der Company-Seite bleiben zusätzlich bestehen.

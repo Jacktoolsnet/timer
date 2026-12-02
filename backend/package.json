@@ -11,7 +11,7 @@
   "scripts": {
     "dev": "tsx watch src/server.ts",
     "start": "node --enable-source-maps server.cjs",
-    "build": "tsc -p tsconfig.json",
+    "build": "tsc -p tsconfig.json && npm run licenses:generate",
     "check": "tsc --noEmit -p tsconfig.json && tsc --noEmit -p tsconfig.test.json",
     "migrate": "tsx src/cli.ts migrate",
     "root:reset": "tsx src/cli.ts root:reset",
@@ -27,7 +27,9 @@
     "root:reset:local": "tsx src/local-dev.ts root:reset:local",
     "certificates:check": "tsx src/cli.ts certificates:check",
     "certificates:check:production": "node --enable-source-maps dist/cli.js certificates:check",
-    "deploy:zip": "npm run check && node scripts/package-deploy.mjs"
+    "deploy:zip": "npm run check && node scripts/package-deploy.mjs",
+    "licenses:generate": "node --experimental-strip-types scripts/generate-licenses.mjs",
+    "predev": "npm run licenses:generate"
   },
   "dependencies": {
     "dotenv": "^17.2.3",

@@ -1,3 +1,5 @@
+import {fileURLToPath} from 'node:url';
+import {join} from 'node:path';
 import {racerRouter} from './racer.js';
 import {statusPage} from './status-page.js';
 import {createCertificateMonitor,type CertificateMonitor} from './certificate-monitor.js';
@@ -44,6 +46,19 @@ export async function createApp(config:Config,db:Database,certificates:Certifica
   try{await db.query('SELECT 1');connected=true;}catch{/* Public status never exposes raw database errors. */}
   const page=statusPage(connected);
   res.set('Content-Security-Policy',page.policy).status(connected?200:503).type('html').send(page.html);
+ });
+ // Serve only the explicit, build-generated public license files; no runtime scans.
+ const noticesRoot=fileURLToPath(new URL('../public/',import.meta.url));
+ const noticesPolicy="default-src 'none'; style-src 'self'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'";
+ app.get('/licenses',(_req,res)=>{res.redirect(302,'/en/licenses/');});
+ app.get('/licenses/style.css',(_req,res,next)=>{
+  res.set('Content-Security-Policy',noticesPolicy);
+  res.sendFile(join(noticesRoot,'licenses/style.css'),error=>{if(error)next(new ApiError(503,'licenses_unavailable'));});
+ });
+ app.get('/:lang/licenses',(req,res,next)=>{
+  const lang=req.params.lang;if(!['de','en','fr','es'].includes(lang))return next();
+  res.set('Content-Security-Policy',noticesPolicy);
+  res.sendFile(join(noticesRoot,lang,'licenses/index.html'),error=>{if(error)next(new ApiError(503,'licenses_unavailable'));});
  });
  app.get('/health/live',(_req,res)=>res.json({status:'ok'}));
  app.get('/health/ready',async(_req,res)=>{try{await db.query('SELECT 1');}catch(error){if(error instanceof BusyError)throw error;throw new ApiError(503,'database_unavailable');}res.json({status:'ready'});});
