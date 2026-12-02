@@ -11,7 +11,8 @@ export function createLeaderboardMenu(shell:HTMLElement,t:Labels){
  const submit=el<HTMLButtonElement>('#race-submit-run'),submitStatus=el('#race-submit-status');
  const dialog=el<HTMLDialogElement>('#race-rank-dialog'),publish=el<HTMLButtonElement>('#race-rank-publish'),cancel=el<HTMLButtonElement>('#race-rank-cancel');
  const previewRows=el('#race-preview-rows'),previewStatus=el('#race-preview-status'),previewTable=el('#race-preview-table'),previewRank=el('#race-preview-rank'),publishStatus=el('#race-rank-submit-status');
- const boardTransition=createStableResults(el('#race-board-results'),scroll);
+ const empty=el('[data-leaderboard-empty]');
+ const boardTransition=createStableResults(el('#race-board-results'),scroll,[empty]);
  const previewTransition=createStableResults(el('#race-preview-results'),previewTable);
  const previewPeriods=[...shell.querySelectorAll<HTMLButtonElement>('[data-preview-period]')];
  let previewVersion=0;
@@ -35,11 +36,11 @@ export function createLeaderboardMenu(shell:HTMLElement,t:Labels){
   try{
    const data=await api.list(period,ownRunId);await loading;if(version!==requestVersion)return;
    rows.replaceChildren(...data.entries.map(run=>row(run)));scroll.hidden=!data.entries.length;own.hidden=true;
-   listStatus.textContent=data.entries.length?'':t.leaderboardEmpty;
+   listStatus.textContent='';empty.hidden=!!data.entries.length;
    if(data.ownRun){
     const run=data.ownRun;own.textContent=t.leaderboardOwn+' · #'+number.format(run.rank)+' · '+number.format(run.points)+' '+t.points+' · '+distance(run.distanceMm)+' · '+run.checkpoints+' CP';own.hidden=false;
    }
-  }catch{await loading;if(version===requestVersion){rows.replaceChildren();scroll.hidden=true;own.hidden=true;listStatus.textContent=t.leaderboardError;retry.hidden=false;}}
+  }catch{await loading;if(version===requestVersion){rows.replaceChildren();scroll.hidden=true;own.hidden=true;empty.hidden=true;listStatus.textContent=t.leaderboardError;retry.hidden=false;}}
   finally{if(version===requestVersion){details.removeAttribute('aria-busy');boardTransition.finish();}}
  }
  let wasOpen=details.open;

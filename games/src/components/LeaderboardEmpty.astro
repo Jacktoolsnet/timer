@@ -1,0 +1,47 @@
+---
+import type {Language} from '../lib/i18n';
+import {leaderboardEmptyCopy} from '../lib/leaderboard-empty-copy';
+const {lang,compact=false,playHref}=Astro.props as {lang:Language;compact?:boolean;playHref?:string};const t=leaderboardEmptyCopy[lang];
+---
+<div class:list={['leaderboard-empty',{'leaderboard-empty-compact':compact}]} data-leaderboard-empty hidden role="status" aria-live="polite">
+ <svg class="empty-grid-art" viewBox="0 0 300 160" fill="none" aria-hidden="true" focusable="false">
+  <!-- Empty starting grid and an open-wheel racer, code-native and without IDs. -->
+  <ellipse cx="150" cy="132" rx="99" ry="15" fill="currentColor" opacity=".07"/>
+  <path d="m61 141 35-107m143 107L204 34M150 18v12m0 12v12" stroke="currentColor" stroke-width="1.5" opacity=".3" stroke-dasharray="5 8"/>
+  <path d="M59 128h182M99 62h26m50 0h26" stroke="currentColor" stroke-width="2" opacity=".4"/>
+  <g stroke="#33d8ed" stroke-width="2" stroke-linejoin="round">
+   <path d="m121 53 6-10h46l6 10-2 12h-54z" fill="#101e34"/>
+   <path d="M128 50h44" stroke="#ff58bf" stroke-width="3"/>
+   <path d="m135 61-8 22-4 35h54l-4-35-8-22z" fill="#182c43"/>
+   <path d="M137 79c0-15 26-15 26 0l-3 10h-20z" fill="#071220"/>
+   <path d="m145 88-5 33h20l-5-33" fill="#273e54"/>
+   <path d="M110 101h21m38 0h21M111 111l20-11m38 0 20 11" opacity=".8"/>
+   <rect x="99" y="87" width="21" height="39" rx="7" fill="#0a1427"/>
+   <rect x="180" y="87" width="21" height="39" rx="7" fill="#0a1427"/>
+   <path d="M104 94v24m81-24v24" stroke="#ff58bf" stroke-width="3"/>
+   <path d="M89 122h122l4 10H85z" fill="#14293d"/>
+   <path d="M91 125h118" stroke="#ff58bf" stroke-width="3"/>
+  </g>
+  <g fill="currentColor" opacity=".65"><path d="M77 128h9v5h-9zm18 0h9v5h-9zm18 0h9v5h-9zm81 0h9v5h-9zm18 0h9v5h-9z"/><path d="M68 133h9v5h-9zm18 0h9v5h-9zm18 0h9v5h-9zm99 0h9v5h-9zm18 0h9v5h-9z"/></g>
+  <path d="M232 45v16m-8-8h16M66 74v10m-5-5h10" stroke="currentColor" stroke-width="2" stroke-linecap="round" opacity=".7"/>
+ </svg>
+ <h3 data-empty-title>{t.title}</h3><p>{t.body}</p>
+ {playHref&&<a href={playHref} class="empty-grid-play">{t.play}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></a>}
+</div>
+<style>
+ .leaderboard-empty[hidden]{display:none!important}
+ .leaderboard-empty{--empty-ink:var(--text);--empty-muted:var(--muted);--empty-accent:var(--accent);display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;min-height:400px;padding:24px 12px;color:var(--empty-accent)}
+ .empty-grid-art{display:block;width:min(100%,290px);height:auto;flex-shrink:0;filter:drop-shadow(0 0 13px #18c9df22)}
+ .leaderboard-empty h3{margin:8px 0 10px;color:var(--empty-ink);font:700 clamp(18px,2.4vw,25px)/1.35 ui-monospace,monospace;text-wrap:balance;letter-spacing:-.6px}
+ .leaderboard-empty p{max-width:340px;margin:0;color:var(--empty-muted);font:14px/1.8 system-ui,sans-serif;text-wrap:balance}
+ .empty-grid-play{display:inline-flex;align-items:center;justify-content:center;gap:12px;margin-top:22px;border:1px solid var(--empty-accent);border-radius:8px;padding:12px 19px;background:var(--accent-soft);color:var(--empty-ink);font:650 13px/1.4 system-ui,sans-serif;text-decoration:none}
+ .empty-grid-play svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+ .empty-grid-play:hover{background:var(--empty-accent);color:var(--bg)}
+ .empty-grid-play:focus-visible{outline:2px solid var(--empty-accent);outline-offset:4px}
+ .leaderboard-empty-compact{--empty-ink:#e7f8ff;--empty-muted:#adc9dd;--empty-accent:#6beef2;min-height:220px;padding:14px 6px}
+ .leaderboard-empty-compact .empty-grid-art{width:190px}
+ .leaderboard-empty-compact h3{font-size:17px;margin:3px 0 8px}
+ .leaderboard-empty-compact p{font-size:12px;line-height:1.7;max-width:280px}
+ @media(max-width:600px){.leaderboard-empty:not(.leaderboard-empty-compact){min-height:340px}.empty-grid-art{width:240px}}
+ @media(forced-colors:active){.leaderboard-empty{--empty-ink:CanvasText;--empty-muted:CanvasText;--empty-accent:LinkText}.empty-grid-art{filter:none;forced-color-adjust:auto}.empty-grid-play{border-color:LinkText}}
+</style>

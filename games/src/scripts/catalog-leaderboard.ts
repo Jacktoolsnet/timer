@@ -8,7 +8,8 @@ export function setupCatalogLeaderboard(root:HTMLElement){
  const retry=root.querySelector<HTMLButtonElement>('[data-catalog-retry]')!;
  const table=root.querySelector<HTMLElement>('[data-catalog-table]')!;
  const rows=root.querySelector('tbody')!;
- const transition=createStableResults(root.querySelector<HTMLElement>('[data-catalog-results]')!,table);
+ const empty=root.querySelector<HTMLElement>('[data-leaderboard-empty]')!;
+ const transition=createStableResults(root.querySelector<HTMLElement>('[data-catalog-results]')!,table,[empty]);
  const buttons=[...root.querySelectorAll<HTMLButtonElement>('[data-catalog-period]')];
  const number=new Intl.NumberFormat(document.documentElement.lang);
  const km=new Intl.NumberFormat(document.documentElement.lang,{minimumFractionDigits:2,maximumFractionDigits:2});
@@ -27,8 +28,8 @@ export function setupCatalogLeaderboard(root:HTMLElement){
     nextRows.push(row);
    }
    rows.replaceChildren(...nextRows);
-   table.hidden=!rows.children.length;status.textContent=rows.children.length?'':labels.empty;
-  }catch{await loading;if(current===version){rows.replaceChildren();table.hidden=true;status.textContent=labels.error;retry.hidden=false;}}
+   table.hidden=!rows.children.length;status.textContent='';empty.hidden=!!rows.children.length;
+  }catch{await loading;if(current===version){rows.replaceChildren();table.hidden=true;empty.hidden=true;status.textContent=labels.error;retry.hidden=false;}}
   finally{if(current===version){root.removeAttribute('aria-busy');transition.finish();}}
  }
  for(const button of buttons)button.addEventListener('click',()=>{

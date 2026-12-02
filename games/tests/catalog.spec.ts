@@ -17,10 +17,11 @@ test('catalogue shows read-only top ten, periods, errors, empty state and locali
  const more=page.getByRole('link',{name:'Mehr Infos'});await expect(more).toHaveAttribute('href','/de/jacktools-racer-info/');
  await expect(board.locator('[data-catalog-period]')).toHaveCount(3);
  await board.getByRole('button',{name:'Diese Woche',exact:true}).click();
- await expect(board.getByRole('status')).toHaveText('Bestenliste gerade nicht erreichbar.');
+ await expect(board.locator('[data-catalog-status]')).toHaveText('Bestenliste gerade nicht erreichbar.');
  await expect(board.getByRole('button',{name:'Erneut laden'})).toBeVisible();
  await board.getByRole('button',{name:'Gesamt',exact:true}).click();
- await expect(board.getByRole('status')).toHaveText('Noch keine Läufe in diesem Zeitraum.');
+ await expect(board.locator('[data-leaderboard-empty]')).toBeVisible();
+ await expect(board.locator('[data-empty-title]')).toHaveText('Die Pole Position wartet auf dich');
  await expect(board.locator('[data-catalog-table]')).toBeHidden();
  await board.getByRole('button',{name:'Heute',exact:true}).click();await expect(board.locator('tbody tr')).toHaveCount(10);
  expect(requests).toEqual(['today','week','all','today']);
@@ -28,13 +29,13 @@ test('catalogue shows read-only top ten, periods, errors, empty state and locali
  await page.evaluate(()=>window.scrollTo(0,0));
  await page.screenshot({path:info.outputPath('catalogue.png'),fullPage:true});
  await more.click();await expect(page.getByRole('heading',{level:1})).toHaveText('JackTools Racer');
- await expect(page.getByRole('heading',{name:'Checkpoints, Punkte & Boosts'})).toBeVisible();
+ await expect(page.getByRole('heading',{name:'Checkpoints, Punkte & Bonusstreifen'})).toBeVisible();
  await expect(page.locator('.info-sections')).toContainText('2 Sekunden');
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
  await page.screenshot({path:info.outputPath('game-info.png'),fullPage:true});
  for(const lang of ['en','es','fr']){
   await page.goto('/'+lang+'/jacktools-racer-info/');await expect(page.locator('html')).toHaveAttribute('lang',lang);
-  await expect(page.locator('.info-sections section')).toHaveCount(6);
+  await expect(page.locator('.info-sections section')).toHaveCount(7);
  }
 });
 test('period spinner lasts at least two seconds and awaits slow data without layout jumps or navigation',async({page},info)=>{
@@ -74,10 +75,12 @@ test('period spinner lasts at least two seconds and awaits slow data without lay
  await board.getByRole('button',{name:'Gesamt',exact:true}).click();
  await page.waitForTimeout(1000);await expect(board.locator('.results-loader')).toHaveCSS('opacity','1');
  await expect(board).toHaveAttribute('aria-busy','true');
- await expect(board.getByRole('status')).toHaveText('Noch keine Läufe in diesem Zeitraum.');
+ await expect(board.locator('[data-leaderboard-empty]')).toBeVisible();
+ await expect(board.locator('[data-empty-title]')).toHaveText('Die Pole Position wartet auf dich');
  await expect(table).toBeHidden();
  expect(Date.now()-fastLoadStarted).toBeGreaterThanOrEqual(1950);
- await expect(board.getByRole('status')).toHaveText('Noch keine Läufe in diesem Zeitraum.');
+ await expect(board.locator('[data-leaderboard-empty]')).toBeVisible();
+ await expect(board.locator('[data-empty-title]')).toHaveText('Die Pole Position wartet auf dich');
  expect(Math.abs((await board.boundingBox())!.height-before!.height)).toBeLessThan(2);
  expect(await page.evaluate(()=>performance.getEntriesByType('navigation').length)).toBe(navigationCount);
  expect(await page.evaluate(()=>(window as any).resultFades)).toBeGreaterThanOrEqual(2);

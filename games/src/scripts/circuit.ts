@@ -1,3 +1,4 @@
+import {createStableResults} from '../lib/stable-results';
 import {updateDraftIndicator} from '../lib/draft-indicator';
 import {circuitTrack} from '../lib/circuit-tracks';
 import {damageFraction,speedLimit} from '../lib/race-damage';
@@ -19,6 +20,8 @@ const t=JSON.parse(shell.dataset.copy!) as typeof circuitCopy.en,common=JSON.par
 const el=(id:string)=>document.querySelector<HTMLElement>('#circuit-'+id)!,button=(id:string)=>el(id) as HTMLButtonElement;
 let run=createCircuitRun(track.course,track.laps),running=false,started=false,failed=false,lineEnabled=true,hold=false,previous=0,accumulator=0,binding:BindingAction|null=null,lastCue='',laps=0,bestVisit=Infinity;
 const keyboard=emptyControls(),touches=new Map<number,keyof Controls>(),bindings:KeyBindings={...DEFAULT_BINDINGS},gamepad=createGamepadReader();let analog=emptyControls();
+const boardEmpty=el('board').querySelector<HTMLElement>('[data-leaderboard-empty]')!;
+const boardTransition=createStableResults(el('board-results'),el('board-list'),[boardEmpty]);
 const api=createLeaderboardApi(shell.dataset.apiBase||'',fetch,track.board);
 let ticket:Promise<string|null>=Promise.resolve(null),generation=0,period:LeaderboardPeriod='all',boardRequest=0,published:string|null=null,maxSpeed=0;
 const audio=new RaceAudio({sound:true,music:true}),audioRace=createRace();audioRace.traffic=[];
@@ -52,12 +55,13 @@ button('publish').addEventListener('click',async()=>{
  }catch{if(generation===ownGeneration){el('publish-status').textContent=t.unavailable;button('publish').disabled=false;}}
 });
 async function loadBoard(){
- const request=++boardRequest;el('board-status').textContent=common.leaderboardLoading;el('board-list').replaceChildren();
+ const request=++boardRequest,loading=boardTransition.begin();el('board-status').textContent=common.leaderboardLoading;
  try{
-  const data=await api.list(period,published??undefined);if(request!==boardRequest)return;
-  el('board-status').textContent=data.entries.length?'':t.empty;
+  const data=await api.list(period,published??undefined);await loading;if(request!==boardRequest)return;
+  el('board-status').textContent='';el('board-list').replaceChildren();el('board-list').hidden=!data.entries.length;boardEmpty.hidden=!!data.entries.length;
   for(const item of data.entries){const li=document.createElement('li');li.textContent=item.rank+'. '+raceTime(item.elapsedMs/1000)+(item.isOwn?' · '+t.you:'');el('board-list').append(li);}
- }catch{if(request===boardRequest)el('board-status').textContent=t.unavailable;}
+ }catch{await loading;if(request===boardRequest){el('board-list').replaceChildren();el('board-list').hidden=true;boardEmpty.hidden=true;el('board-status').textContent=t.unavailable;}}
+ finally{if(request===boardRequest)boardTransition.finish();}
 }
 el('board').addEventListener('toggle',()=>{if((el('board') as HTMLDetailsElement).open)void loadBoard();});
 document.querySelectorAll<HTMLButtonElement>('[data-period]').forEach(b=>b.addEventListener('click',()=>{period=b.dataset.period as LeaderboardPeriod;document.querySelectorAll<HTMLButtonElement>('[data-period]').forEach(other=>other.setAttribute('aria-pressed',String(other===b)));void loadBoard();}));

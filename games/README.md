@@ -891,3 +891,12 @@ of the game-specific documents (no new ad or personal-best consent).
 Editorial separation follows the transparent, accessible-information principle
 in GDPR Articles 12–13: https://eur-lex.europa.eu/eli/reg/2016/679/ . These texts are
 an implementation draft, not a substitute for legal review before launch.
+
+Empty public leaderboards share a code-native SVG starting-grid illustration
+(`LeaderboardEmpty.astro`) and a short localized invitation (DE/EN/ES/FR).
+The catalogue links to mode selection; in-game boards use a compact illustration
+without navigation that could discard a current run. Empty states appear only
+after a successful empty API response, never for connection errors. They share
+the existing two-second minimum spinner/crossfade and are inert while loading;
+reduced motion disables the content animation. Circuit boards use the same
+loading presentation as endless/catalogue boards.

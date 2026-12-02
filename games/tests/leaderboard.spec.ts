@@ -2,6 +2,7 @@ import {test,expect} from './fixtures';
 const api='**/api/v1/games/racer/**';
 const mine='aaaaaaaa-0000-0000-0000-000000000001';
 test('leaderboard filters, retries, empty state and anonymous neon table',async({page},info)=>{
+ test.setTimeout(120000);await page.emulateMedia({reducedMotion:'reduce'});
  const errors:string[]=[];page.on('pageerror',e=>errors.push(e.message));let fail=true;const requests:string[]=[];
  await page.route(api,async route=>{
   const url=new URL(route.request().url());requests.push(url.searchParams.get('period')||'');
@@ -19,7 +20,8 @@ test('leaderboard filters, retries, empty state and anonymous neon table',async(
  await expect(page.locator('#race-board-status')).toContainText('nicht erreichbar');
  fail=false;await page.locator('#race-board-retry').click();await expect(page.locator('#race-board-rows tr')).toHaveCount(2);await expect(page.locator('#race-board-retry')).toBeHidden();
  await page.locator('[data-board-period=week]').click();await expect(page.locator('[data-board-period=week]')).toHaveAttribute('aria-pressed','true');await expect.poll(()=>requests.at(-1)).toBe('week');
- await page.locator('[data-board-period=month]').click();await expect(page.locator('#race-board-status')).toContainText('Noch keine');
+ await page.locator('[data-board-period=month]').click();await expect(page.locator('#race-leaderboard [data-leaderboard-empty]')).toBeVisible();
+ await page.locator('#race-leaderboard').screenshot({path:info.outputPath('leaderboard-empty.png')});
  await page.locator('[data-board-period=all]').click();await expect(page.locator('#race-board-rows tr')).toHaveCount(2);await expect(page.locator('#race-board-retry')).toBeHidden();
  await expect(page.locator('#race-submit-section')).toBeHidden();
  await page.locator('.race-overlay-card').evaluate(el=>el.scrollTop=0);

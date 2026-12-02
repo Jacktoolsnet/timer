@@ -1,4 +1,5 @@
 ---
+import LeaderboardEmpty from './LeaderboardEmpty.astro';
 import {copy} from '../lib/copy';
 import {catalogCopy} from '../lib/catalog-copy';
 import type {Language} from '../lib/i18n';
@@ -12,6 +13,7 @@ const base=import.meta.env.DEV?'':import.meta.env.PUBLIC_BACKEND_URL||'https://b
  </div></div>
  <div class="catalog-results" data-catalog-results>
  <p data-catalog-status role="status" aria-live="polite">{t.leaderboardLoading}</p>
+ <LeaderboardEmpty lang={lang} playHref={'/'+lang+'/jacktools-racer-modes/'}/>
  <button type="button" class="catalog-retry" data-catalog-retry hidden>{t.leaderboardRetry}</button>
  <div class="catalog-table-wrap" data-catalog-table hidden tabindex="0" role="region" aria-label={catalogCopy[lang].top}>
  <table><thead><tr><th scope="col">{t.leaderboardRank}</th><th scope="col">{t.points}</th><th scope="col">{t.distance}</th><th scope="col">{t.leaderboardCheckpoints}</th></tr></thead><tbody></tbody></table>

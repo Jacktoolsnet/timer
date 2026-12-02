@@ -1,4 +1,5 @@
 ---
+import LeaderboardEmpty from './LeaderboardEmpty.astro';
 import CircuitClassification from './CircuitClassification.astro';
 import RaceCondition from './RaceCondition.astro';
 import Layout from '../layouts/Layout.astro';
@@ -37,7 +38,7 @@ const actions={gas:common.accelerate,brake:common.brake,left:common.left,right:c
     <div class="race-menu-grid"><button type="button" class="race-menu-button" id="circuit-restart" disabled><RaceIcon name="restart"/>{t.restart}</button><button type="button" class="race-menu-button race-menu-toggle" id="circuit-fullscreen" aria-pressed="false"><RaceIcon name="fullscreen"/>{t.fullscreen}<i aria-hidden="true"></i></button>
     {[['sound',t.sound,'sound',true],['music',t.music,'music',true],['line',t.line,'line',true],['hold',t.hold,'speed',false]].map(([id,label,icon,on])=><button type="button" class="race-menu-button race-menu-toggle" id={'circuit-'+id} aria-pressed={on?'true':'false'}><RaceIcon name={icon as 'sound'}/><span>{label}</span><i aria-hidden="true"></i></button>)}</div>
     <details class="race-more"><summary>{t.controls}</summary><div class="race-key-grid">{bindingActions.map(action=><button type="button" class="race-menu-button race-key-button" data-circuit-bind={action} aria-pressed="false"><span>{actions[action]}</span><kbd class="race-keycap">{keyLabel(DEFAULT_BINDINGS[action],common.spaceKey)}</kbd></button>)}<button type="button" class="race-menu-button" id="circuit-reset-keys"><RaceIcon name="restart"/>{t.reset}</button></div><p id="circuit-key-status" role="status"></p></details>
-    <details class="race-more" id="circuit-board"><summary>{t.board}</summary><div class="race-menu-grid" id="circuit-periods">{['today','week','month','all'].map((value,i)=><button type="button" class="race-menu-button" data-period={value} aria-pressed={value==='all'?'true':'false'}>{common.leaderboardPeriods[i]}</button>)}</div><p id="circuit-board-status" role="status"></p><ol id="circuit-board-list"></ol></details>
+    <details class="race-more" id="circuit-board"><summary>{t.board}</summary><div class="race-menu-grid" id="circuit-periods">{['today','week','month','all'].map((value,i)=><button type="button" class="race-menu-button" data-period={value} aria-pressed={value==='all'?'true':'false'}>{common.leaderboardPeriods[i]}</button>)}</div><div id="circuit-board-results" class="race-results-panel"><p id="circuit-board-status" role="status" aria-live="polite"></p><LeaderboardEmpty lang={lang} compact/><ol id="circuit-board-list" hidden></ol></div></details>
     <RaceMenuFooter lang={lang} prefix="circuit"/>
    </div></div>
    <RaceEntryDialog lang={lang}/>
