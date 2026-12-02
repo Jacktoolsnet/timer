@@ -31,3 +31,40 @@ des gerenderten Entwurfs. Die eigene Gestaltung ersetzt keine rechtliche Prüfun
 Prüfungen: `tests/car.test.ts` (Geometrie, Sichtlinien, Kollisionshülle),
 `tests/future-racer.spec.ts` (Drei-Ansichten-Studio mit echtem Modell),
 `tests/front-wing.spec.ts`, `tests/opponent-wing.spec.ts` und `tests/mirrors.spec.ts`.
+
+
+## JackTools Future Bike – Designstudie 3
+
+`jacktools-future-bike-v1.png` ist die visuelle Entwurfsreferenz mit Seiten-,
+Perspektiv- und Draufsicht. Das eigentliche prozedurale 3D-Modell steht in
+`src/lib/future-bike.ts`, nicht als Bildersatz oder fremdes Fahrzeug-Asset.
+
+- Zwei hintereinander angeordnete, gerundete Reifen mit statischen Split-Speichen,
+  Cyan-Felgenringen, profilierten Laufflächen und gelochten Bremsscheiben.
+- Silberne, taillierte Verkleidung mit Carbon-Unterwanne, seitlichen Lufteinlässen
+  und flächengebundener Magenta-Lichtsignatur.
+- Geschlossene, leicht getönte Jet-Kuppel; der transparente Glasüberzug gibt den
+  Blick auf den unbesetzten Sitz, die befestigten Lenker und Instrumente frei.
+- Keine separate Radabdeckung: die Nase legt sich im Reifenradius nach vorne
+  unten an (ca. 3 cm radialer Abstand). Spitze und Frontverkleidung gehen direkt in
+  die deutlich flachere, langgezogene Glaskuppel über.
+- Durchgehende Schutzwanne unter dem Glas mit geschlossenem Boden, festen
+  Seitenwänden und abgedichtetem Schott hinter dem Sitz; keine sichtbare Feder.
+- Ausgeformtes, spitz auslaufendes Heck mit eingelassenen dunklen Flächen und
+  integrierter Lichtkante statt einer offenen Technikmulde.
+- Tiefe, nach vorne gezogene Unterverkleidung mit eng an die Reifen angepassten
+  Radausschnitten; der integrierte vordere Unterverkleidungs-Rücklauf folgt dem
+  hinteren/unteren Reifenbogen mit 2,5 cm radialem Abstand. Die Außenkante ist mit
+  der Hauptkarosserie vernäht, nicht als separates Schutzblech aufgesetzt.
+  Zentrale Paneele liegen mit Abstand oberhalb der Laufflächen.
+- Sichtbare Gabel, Schwinge und Fußrasten; keine isolierte Fahrerfigur.
+- Dieselben Dreh-/Neige- und Ansichtssteuerungen wie beim Rennwagen; die Kamera
+  passt den Abstand winkelabhängig an, damit Nase und Heck auch von oben passen.
+
+**Nur Garage:** `GARAGE_VEHICLES` enthält die Motorradstudie, `VEHICLES` weiterhin
+nur den fahrbaren Future Racer. Keine Änderungen an Rennphysik, KI, Cockpit,
+Bestenlisten oder gespeicherten Fahrzeugauswahlen. Der Motorrad-Button bietet
+keinen Rennstart; beim Schließen bleibt der Rennwagen aktiv.
+
+Prüfungen: `tests/future-bike.test.ts`, `tests/future-bike.spec.ts` und
+`tests/vehicle-garage.spec.ts` (auch beide Rundkurse und WebGL-Fallback).

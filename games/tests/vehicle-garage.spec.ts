@@ -25,7 +25,7 @@ test('garage inside every race menu isolates pause and arrow input and never res
  for(const [route,prefix] of [['jacktools-racer','race'],['jacktools-racer-circuit','circuit'],['jacktools-racer-speedway','circuit']]){
   await page.goto('/de/'+route+'/');const shell=page.locator('#'+prefix+'-shell');await expect(shell).toHaveAttribute('data-state','ready',{timeout:45000});
   if(route==='jacktools-racer'&&info.project.name==='desktop'){await page.locator('#race-fullscreen').click();await expect.poll(()=>page.evaluate(()=>!!document.fullscreenElement)).toBe(true);}
-  await page.locator('.garage-launch').click();await expect(page.locator('#vehicle-status')).toBeHidden();await page.locator('#vehicle-stage').focus();await page.keyboard.press('Space');await page.keyboard.press('ArrowUp');await expect(shell).toHaveAttribute('data-state','ready');
+  await page.locator('.garage-launch').click();await expect(page.locator('#vehicle-status')).toBeHidden();await page.locator('[data-vehicle-id=future-bike]').click();await expect(page.locator('#vehicle-stage')).toHaveAttribute('data-model','jacktools-future-bike-v1');await page.locator('#vehicle-stage').focus();await page.keyboard.press('Space');await page.keyboard.press('ArrowUp');await expect(shell).toHaveAttribute('data-state','ready');
   if(route==='jacktools-racer')await page.locator('#vehicle-dialog').screenshot({path:info.outputPath('garage-in-race-menu.png')});
   await page.locator('#vehicle-dialog [data-garage-close]').first().click();await expect(page.locator('#vehicle-dialog')).not.toBeVisible();await expect(shell).toHaveAttribute('data-state','ready');await expect(page.locator('.garage-launch')).toBeFocused();
  }
@@ -35,6 +35,6 @@ test('garage inside every race menu isolates pause and arrow input and never res
 test('garage degrades gracefully without WebGL and the selected car can still be confirmed',async({page})=>{
  await page.addInitScript({content:`const original=HTMLCanvasElement.prototype.getContext;HTMLCanvasElement.prototype.getContext=function(type,...args){if(type==='webgl'||type==='webgl2'||type==='experimental-webgl')return null;return original.call(this,type,...args);};`});
  await page.goto('/en/jacktools-racer-modes/');await page.locator('.garage-launch').click();
- await expect(page.locator('#vehicle-status')).toContainText('unavailable');await expect(page.locator('[data-vehicle-id]')).toHaveAttribute('aria-pressed','true');
+ await expect(page.locator('#vehicle-status')).toContainText('unavailable');await expect(page.locator('[data-vehicle-id=future-racer]')).toHaveAttribute('aria-pressed','true');
  await page.locator('.garage-confirm').click();await expect(page.locator('#vehicle-dialog')).not.toBeVisible();await expect(page.locator('.garage-launch')).toBeFocused();
 });
