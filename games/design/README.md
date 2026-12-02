@@ -33,7 +33,7 @@ Prüfungen: `tests/car.test.ts` (Geometrie, Sichtlinien, Kollisionshülle),
 `tests/front-wing.spec.ts`, `tests/opponent-wing.spec.ts` und `tests/mirrors.spec.ts`.
 
 
-## JackTools Future Bike – Designstudie 3
+## JackTools Future Bike – Designstudie 5
 
 `jacktools-future-bike-v1.png` ist die visuelle Entwurfsreferenz mit Seiten-,
 Perspektiv- und Draufsicht. Das eigentliche prozedurale 3D-Modell steht in
@@ -56,8 +56,19 @@ Perspektiv- und Draufsicht. Das eigentliche prozedurale 3D-Modell steht in
   Radausschnitten; der integrierte vordere Unterverkleidungs-Rücklauf folgt dem
   hinteren/unteren Reifenbogen mit 2,5 cm radialem Abstand. Die Außenkante ist mit
   der Hauptkarosserie vernäht, nicht als separates Schutzblech aufgesetzt.
+  Der untere Heck-Rücklauf schmiegt sich spiegelbildlich an die vordere/untere
+  Hälfte des Hinterreifens an, ebenfalls mit 2,5 cm radialem Abstand und einer
+  an den breiteren Hinterreifen angepassten seitlichen Freistellung.
   Zentrale Paneele liegen mit Abstand oberhalb der Laufflächen.
 - Sichtbare Gabel, Schwinge und Fußrasten; keine isolierte Fahrerfigur.
+- Rote, segmentierte V-Bremsleuchte in einem geschlossenen, direkt aus dem Heck
+  auslaufenden Carbongehäuse; unabhängig von den dekorativen Magenta-Konturen.
+  Gedimmtes Rücklicht und helles Bremslicht nutzen die gleiche Signalabstufung
+  wie die Autos. `setFutureBikeBrake()` unterstützt zusätzlich starkes Bremsen
+  mit spielzeitabhängigen Impulsen und ruhigem Licht bei reduzierter Bewegung.
+- „Bremslicht testen“ schaltet in der Garage zwischen Rück- und Bremslicht um
+  und zeigt beim Einschalten die Heck-Dreiviertelansicht. Keine automatische
+  Blinkanimation, kein dauernder Render-Loop und keine vorzeitige Rennintegration.
 - Dieselben Dreh-/Neige- und Ansichtssteuerungen wie beim Rennwagen; die Kamera
   passt den Abstand winkelabhängig an, damit Nase und Heck auch von oben passen.
 

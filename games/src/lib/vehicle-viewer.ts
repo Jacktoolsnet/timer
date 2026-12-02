@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
 import {createCarWorkshop} from './race-car';
-import {createFutureBike} from './future-bike';
+import {createFutureBike,setFutureBikeBrake} from './future-bike';
 import {DEFAULT_VEHICLE,GARAGE_VEHICLES,type GarageVehicleId} from './vehicle-catalog';
 import {DEFAULT_ORBIT,moveVehicleOrbit,vehicleView} from './vehicle-orbit';
 
@@ -46,10 +46,16 @@ export function createVehicleViewer(stage:HTMLElement,canvas:HTMLCanvasElement,i
   if(model){scene.remove(model);disposeModel(model);}
   selected=id;model=id==='future-bike'?createFutureBike():createCarWorkshop().traffic(0);scene.add(model);orbit={...DEFAULT_ORBIT,yaw:id==='future-bike'?.95:DEFAULT_ORBIT.yaw};
   if(id==='future-bike'){const bounds=new THREE.Box3().setFromObject(model);bikeCorners=[];for(const x of [bounds.min.x,bounds.max.x])for(const y of [bounds.min.y,bounds.max.y])for(const z of [bounds.min.z,bounds.max.z])bikeCorners.push(new THREE.Vector3(x,y,z));}
+  if(id==='future-bike'){stage.dataset.brakePreview='off';stage.dataset.brakeBrightness=String(model.userData.brakeBrightness);}else{delete stage.dataset.brakePreview;delete stage.dataset.brakeBrightness;}
   stage.dataset.model=vehicle.model;canvas.setAttribute('aria-label',vehicle.name+' · 3D');render();
  }
  const resize=new ResizeObserver(render);resize.observe(stage);select(initial);
- return {select,move(yaw:number,pitch:number){orbit=moveVehicleOrbit(orbit,yaw,pitch);render();},view(name:string){orbit=vehicleView(name);render();},dispose(){
+ return {select,brakePreview(active:boolean){
+  if(disposed||selected!=='future-bike'||!model)return;
+  setFutureBikeBrake(model,active?{level:1,hold:0}:undefined,0,true);
+  stage.dataset.brakePreview=active?'on':'off';stage.dataset.brakeBrightness=String(model.userData.brakeBrightness);
+  if(active)orbit={yaw:Math.PI+.65,pitch:.20};render();
+ },move(yaw:number,pitch:number){orbit=moveVehicleOrbit(orbit,yaw,pitch);render();},view(name:string){orbit=vehicleView(name);render();},dispose(){
   if(disposed)return;disposed=true;resize.disconnect();disposeModel(scene);environment.dispose();renderer.dispose();
  }};
 }

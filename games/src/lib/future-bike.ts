@@ -1,10 +1,12 @@
 import * as THREE from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {smoothBodySections} from './body-inlay.ts';
+import {trafficBrakeBrightness,type TrafficBrake} from './traffic-brakes.ts';
 
 /** Garage-only design study. Positive Z is the nose; no race/physics registration. */
 export const BIKE_WHEELS={front:{z:1.28,radius:.49,width:.20},rear:{z:-1.25,radius:.49,width:.25}} as const;
 export const BIKE_FRONT_ARCH_GAP=.025;
+export const BIKE_REAR_ARCH_GAP=.025;
 /** Upper/front nose follows the tyre circle, rather than a straight projecting beak. */
 export function bikeFrontNoseHeight(z:number,gap=.030){const wheel=BIKE_WHEELS.front;return .51+Math.sqrt(Math.max(0,(wheel.radius+gap)**2-(z-wheel.z)**2));}
 // [z, half-width, shoulder height, underside]. Raked keel between close wheel arches.
@@ -31,23 +33,30 @@ export function bikeBodyPoint(row:number[],side:number,u:number,clearance=0):P{
  const ring=[[.70*w,top+bodyLip(z,w)],[.97*w,top],[1.04*w,bottom+h*.59],[.74*w,bottom+h*.10],[.32*w,bottom]];
  const i=Math.min(3,Math.max(0,Math.floor(u))),t=Math.max(0,Math.min(1,u-i));
  const p:P=[side*(ring[i][0]+(ring[i+1][0]-ring[i][0])*t+clearance),ring[i][1]+(ring[i+1][1]-ring[i][1])*t,z];
- // The side opening is circular too, not only the central tread-clearance channel.
- const wheel=BIKE_WHEELS.front,dz=p[2]-wheel.z,dy=p[1]-.51,r=Math.hypot(dz,dy),limit=wheel.radius+BIKE_FRONT_ARCH_GAP;
- if(z>.65&&z<wheel.z&&r<limit&&r>0){p[2]=wheel.z+dz*limit/r;p[1]=.51+dy*limit/r;}
+ // Side openings are circular too, not only the central tread-clearance channel.
+ for(const [which,gap] of [['front',BIKE_FRONT_ARCH_GAP],['rear',BIKE_REAR_ARCH_GAP]] as const){
+  const wheel=BIKE_WHEELS[which],nearOpening=which==='front'?z>.65&&z<wheel.z:z<-.60&&z>wheel.z;
+  const dz=p[2]-wheel.z,dy=p[1]-.51,r=Math.hypot(dz,dy),limit=wheel.radius+gap;
+  if(nearOpening&&r<limit&&r>0){p[2]=wheel.z+dz*limit/r;p[1]=.51+dy*limit/r;}
+ }
  return bikeWheelClearance(p);
 }
 /** Inner edge hugs the tyre; outer edge is stitched onto the main fairing surface.
- * This is the lower/rear body return, not a separate guard over the wheel. */
-export function bikeFrontArchPoint(angle:number,side:number,t:number):P{
- const wheel=BIKE_WHEELS.front,progress=(angle+2.15)/2.15,innerR=wheel.radius+BIKE_FRONT_ARCH_GAP,outerR=.75-.19*progress;
- const inner:P=[side*(.14-.02*progress),.51+Math.cos(angle)*innerR,wheel.z+Math.sin(angle)*innerR];
- const z=wheel.z+Math.sin(angle)*outerR,targetY=.51+Math.cos(angle)*outerR;
+ * These are body returns on the inboard half of each wheel, not separate guards. */
+function stitchedBikeArchPoint(which:'front'|'rear',direction:number,angle:number,side:number,t:number):P{
+ const wheel=BIKE_WHEELS[which],gap=which==='front'?BIKE_FRONT_ARCH_GAP:BIKE_REAR_ARCH_GAP;
+ const progress=(angle+2.15)/2.15,innerR=wheel.radius+gap,outerR=.75-.19*progress;
+ const inner:P=[side*(wheel.width/2+.04-.02*progress),.51+Math.cos(angle)*innerR,wheel.z+direction*Math.sin(angle)*innerR];
+ const z=wheel.z+direction*Math.sin(angle)*outerR,targetY=.51+Math.cos(angle)*outerR;
  const index=bodyRows.findIndex(r=>r[0]>=z),b=bodyRows[Math.max(1,index)],a=bodyRows[Math.max(0,index-1)],f=THREE.MathUtils.clamp((z-a[0])/(b[0]-a[0]),0,1),row=a.map((v,i)=>v+(b[i]-v)*f);
  let low=0,high=4;
  for(let i=0;i<18;i++){const u=(low+high)/2;if(bikeBodyPoint(row,side,u)[1]>targetY)low=u;else high=u;}
  const outer=bikeBodyPoint(row,side,(low+high)/2);
  return inner.map((v,i)=>v+(outer[i]-v)*t) as P;
 }
+export function bikeFrontArchPoint(angle:number,side:number,t:number):P{return stitchedBikeArchPoint('front',1,angle,side,t);}
+export function bikeRearArchPoint(angle:number,side:number,t:number):P{return stitchedBikeArchPoint('rear',-1,angle,side,t);}
+
 function skin(rows:number[][],columns:number,point:(row:number[],u:number)=>P){
  const positions:number[]=[],indices:number[]=[];
  for(const row of rows)for(let j=0;j<=columns;j++)positions.push(...point(row,j/columns));
@@ -58,6 +67,16 @@ function skin(rows:number[][],columns:number,point:(row:number[],u:number)=>P){
 }
 function glassPoint(row:number[],u:number):P{const [z,w,roof,sill]=row,angle=(u-.5)*Math.PI;return [w*Math.sin(angle),sill+(roof-sill)*Math.pow(Math.max(0,Math.cos(angle)),.85),z];}
 
+/** Same signal semantics as the cars: dim tail light, bright braking, hard-brake pulses.
+ * The future race integration can pass its simulation clock; the garage is static. */
+export function setFutureBikeBrake(bike:THREE.Group,brake:TrafficBrake|undefined,time:number,reducedMotion=false){
+ const mesh=bike.getObjectByName('bike-brake-red-batch');
+ if(!(mesh instanceof THREE.Mesh)||!(mesh.material instanceof THREE.MeshBasicMaterial))return;
+ const brightness=trafficBrakeBrightness(brake,time,reducedMotion);
+ mesh.material.color.set('#ff171f').multiplyScalar(brightness);
+ bike.userData.brakeBrightness=brightness;bike.userData.brakeLevel=brake?.level??0;
+}
+
 export function createFutureBike(){
  const bike=new THREE.Group();bike.name='jacktools-future-bike-design-study';bike.userData={vehicleId:'future-bike',previewOnly:true};
  const paint=new THREE.MeshPhysicalMaterial({color:'#91a0b7',metalness:.7,roughness:.29,clearcoat:.65,clearcoatRoughness:.22,side:THREE.DoubleSide});paint.name='bike-titanium';
@@ -67,6 +86,7 @@ export function createFutureBike(){
  const brake=new THREE.MeshStandardMaterial({color:'#6e7c91',metalness:.85,roughness:.4});brake.name='bike-brake-steel';
  const leather=new THREE.MeshStandardMaterial({color:'#1b2434',roughness:.82});leather.name='bike-saddle';
  const cyan=new THREE.MeshBasicMaterial({color:'#3beeff',toneMapped:false});cyan.name='bike-cyan';
+ const brakeRed=new THREE.MeshBasicMaterial({color:'#ff171f',toneMapped:false});brakeRed.name='bike-brake-red';
  const magenta=new THREE.MeshBasicMaterial({color:'#ff3bbf',toneMapped:false});magenta.name='bike-magenta';
  // Coated alpha glass keeps the interior readable without an expensive refraction pass.
  const glass=new THREE.MeshPhysicalMaterial({color:'#adc5d8',metalness:0,roughness:.09,transmission:0,transparent:true,opacity:.22,depthWrite:false,ior:1.38,thickness:.012,clearcoat:.6,clearcoatRoughness:.12,envMapIntensity:.5,side:THREE.FrontSide});glass.name='bike-smoked-canopy';
@@ -90,12 +110,14 @@ export function createFutureBike(){
   tube('canopy-cyan-sill-'+side,glassRows.filter(r=>r[0]>-.79&&r[0]<.96).map(r=>{const p=glassPoint(r,side<0?0:1);return [p[0]+side*.006,p[1]+.014,p[2]];}),.005,cyan);
  }
  // Continuous lower fairing returns follow the back/lower quadrant of the tyre.
- // Both terminate on the existing hull, leaving the forward wheel face exposed.
+ // Both ends are stitched to the hull; the outer wheel faces stay exposed.
  const archRows=Array.from({length:45},(_,i)=>[-2.15+i/44*2.15]);
  for(const side of [-1,1]){
   const lower=archRows.slice(0,34),upper=archRows.slice(33); // one shared edge, no overlapping paint/carbon faces
   add('integrated-lower-front-wheel-return-'+side,skin(lower,4,(r,t)=>bikeFrontArchPoint(r[0],side,t)),carbon);
   add('integrated-upper-front-wheel-return-'+side,skin(upper,4,(r,t)=>bikeFrontArchPoint(r[0],side,t)),paint);
+  add('integrated-lower-rear-wheel-return-'+side,skin(lower,4,(r,t)=>bikeRearArchPoint(r[0],side,t)),carbon);
+  add('integrated-upper-rear-wheel-return-'+side,skin(upper,4,(r,t)=>bikeRearArchPoint(r[0],side,t)),paint);
  }
  // Closed outer keel, continuous pointed nose and a separate sealed cockpit cell.
  add('closed-carbon-bathtub-floor',skin(bodyRows,4,(r,t)=>{const p=bikeBodyPoint(r,t<.5?-1:1,4);return bikeWheelClearance([(t*2-1)*Math.abs(p[0]),r[3]+.006,r[0]]);}),carbon);
@@ -114,6 +136,20 @@ export function createFutureBike(){
   tube('tail-light-'+side,rearDeck.filter(r=>r[0]>-1.64).map(r=>{const p=bikeBodyPoint(r,side,.75);return [p[0],p[1]+.008,p[2]];}),.009,magenta);
   const insetRows=rearDeck.filter(r=>r[0]>-1.58&&r[0]<-.94);
   add('sculpted-tail-recess-'+side,skin(insetRows,4,(r,t)=>{const a=(r[0]-insetRows[0][0])/(insetRows.at(-1)![0]-insetRows[0][0]),taper=Math.sin(Math.PI*a);const p=tailPoint(r,.5+side*(.21+(t-.5)*taper*.22));p[1]+=.002;return p;}),carbon);
+ }
+ // A swept, closed carbon V-pod grows out of the aft fairing. The rear-facing
+ // recessed red lenses remain readable below the magenta silhouette, not confused
+ // with decorative lighting or floating behind the tail on a bare bracket.
+ const lampOutline=[[-1,.70],[-.80,1],[-.28,.45],[0,.28],[.28,.45],[.80,1],[1,.70],[.85,.35],[.25,0],[0,-.12],[-.25,0],[-.85,.35],[-1,.70]];
+ const lampRows=[[-1.628,.17,1.169,1.087],[-1.53,.185,1.205,1.095],[-1.34,.215,1.235,1.12]];
+ add('integrated-rear-brake-housing',skin(lampRows,12,(r,t)=>{const a=Math.min(11,Math.floor(t*12)),f=t*12-a,p=lampOutline[a],q=lampOutline[a+1];return [(p[0]+(q[0]-p[0])*f)*r[1],r[3]+(p[1]+(q[1]-p[1])*f)*(r[2]-r[3]),r[0]];}),carbon);
+ const backing=new THREE.Shape();lampOutline.forEach(([x,y],i)=>{const px=x*.17,py=1.087+y*(1.169-1.087);if(!i)backing.moveTo(px,py);else backing.lineTo(px,py);});backing.closePath();
+ const backingMesh=add('sealed-rear-brake-backing',new THREE.ExtrudeGeometry(backing,{depth:.006,bevelEnabled:false,steps:1}),carbon);backingMesh.position.z=-1.613;
+ // Recessed V-shaped lens halves, with a narrow carbon divider and LED segments.
+ for(const side of [-1,1]){
+  const shape=new THREE.Shape();shape.moveTo(side*.012,1.102);shape.lineTo(side*.130,1.151);shape.lineTo(side*.153,1.143);shape.lineTo(side*.130,1.128);shape.lineTo(side*.012,1.079);shape.closePath();
+  const lens=add('rear-brake-lens-'+side,new THREE.ExtrudeGeometry(shape,{depth:.006,bevelEnabled:true,bevelSize:.002,bevelThickness:.002,bevelSegments:2,steps:1}),brakeRed);lens.position.z=-1.620;
+  for(const x of [.052,.09]){const y=1.09+(x-.012)*.415;const separator=box('rear-brake-lens-divider-'+side+'-'+x,[.004,.025,.004],[side*x,y,-1.624],carbon);separator.rotation.z=side*.39;}
  }
  // Opaque protection tub: contoured floor, solid walls and a sealed aft bulkhead.
  // No exposed suspension or view down into the chassis from beneath the glass.
@@ -192,5 +228,5 @@ export function createFutureBike(){
   const geometry=mergeGeometries(parts.map(p=>p.geometry))!;const mesh=add(material.name+'-batch',geometry,material);let start=0;
   mesh.userData.parts=parts.map(p=>{const count=p.geometry.getAttribute('position').count;const entry={name:p.name,start,count};start+=count;p.geometry.dispose();return entry;});
  }
- originals.forEach(g=>g.dispose());return bike;
+ originals.forEach(g=>g.dispose());setFutureBikeBrake(bike,undefined,0);return bike;
 }

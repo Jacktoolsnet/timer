@@ -15,3 +15,19 @@ test('current Future Racer assets load and remain legible on the catalogue in bo
  }
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
 });
+
+test('garage sketches show the actual current vehicle identities and load on both card states',async({page},info)=>{
+ test.setTimeout(90000);
+ await page.goto('/de/jacktools-racer-modes/');await page.locator('.garage-launch').click();await expect(page.locator('#vehicle-status')).toBeHidden();
+ const car=page.locator('[data-vehicle-id=future-racer]'),bike=page.locator('[data-vehicle-id=future-bike]');
+ await expect(car.locator('img')).toHaveAttribute('src','/images/jacktools-racer-mark.svg');
+ await expect(bike.locator('img')).toHaveAttribute('src','/images/jacktools-future-bike-mark.svg');
+ for(const card of [car,bike]){
+  const art=card.locator('img');await expect(art).toHaveAttribute('alt','');await expect(art).toHaveAttribute('aria-hidden','true');
+  await expect.poll(()=>art.evaluate(el=>(el as HTMLImageElement).complete&&(el as HTMLImageElement).naturalWidth>0)).toBe(true);
+  expect(await card.evaluate(el=>el.scrollWidth<=el.clientWidth+1)).toBe(true);
+ }
+ await page.locator('.garage-catalog').screenshot({path:info.outputPath('garage-sketches-car.png')});
+ await bike.click();await expect(bike).toHaveAttribute('aria-pressed','true');await page.locator('.garage-catalog').screenshot({path:info.outputPath('garage-sketches-bike.png')});
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+});

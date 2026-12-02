@@ -17,3 +17,10 @@ test('Future Racer artwork stays consistent between Games, Company and the empty
  assert.equal(png.readUInt32BE(16),1672,'keep declared hero image width');
  assert.equal(png.readUInt32BE(20),941,'keep declared hero image height');
 });
+
+test('garage sketches use current native vehicle artwork, not the old generic pictograms',()=>{
+ const garage=read('../src/components/VehicleGarage.astro').toString();
+ assert.match(garage,/jacktools-future-bike-mark\.svg/);assert.match(garage,/jacktools-racer-mark\.svg/);
+ const bike=read('../public/images/jacktools-future-bike-mark.svg').toString();
+ assert.ok(!/\bid=/.test(bike));assert.match(bike,/shallow closed jet canopy/);assert.match(bike,/tyre-following nose/);assert.match(bike,/red brake lens/);
+});

@@ -1,9 +1,10 @@
 ---
-interface Props { name:'bike'|'vehicle'|'play'|'pause'|'restart'|'sound'|'music'|'fullscreen'|'line'|'trophy'|'trash'|'speed'|'map'|'privacy'|'modes' }
+interface Props { name:'brake'|'bike'|'vehicle'|'play'|'pause'|'restart'|'sound'|'music'|'fullscreen'|'line'|'trophy'|'trash'|'speed'|'map'|'privacy'|'modes' }
 const {name}=Astro.props;
 ---
 <svg class="race-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
  {name==='vehicle' && <><path d="M8 12 7 9l2-4 1-2h4l1 2 2 4-1 3M10 6h4l1 5-3 3-3-3 1-5ZM8 12l-2 5 6 3 6-3-2-5m-4 3v4M3 13v6m18-6v6M4 7v3m16-3v3M1 20q4 3 9 2m13-2q-4 3-9 2"/></>}
+ {name==='brake' && <><path d="m3 8 9 5 9-5v7l-9 5-9-5ZM7 10v7m5-4v7m5-10v7"/><path d="M6 3 4 1m8 2V1m6 2 2-2"/></>}
  {name==='bike' && <><circle cx="5" cy="17" r="3.5"/><circle cx="19" cy="17" r="3.5"/><path d="m5 17 4-7h6l4 7M7 12l5 5h4M8 9q2-6 7-5l3 5-9 1M9 10l-2 2m8-3 2 3M10 17h3"/></>}
  {name==='play' && <path d="m9 5 11 7-11 7Z"/>}
  {name==='pause' && <><path d="M8 5v14M16 5v14"/></>}

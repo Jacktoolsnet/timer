@@ -1,7 +1,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {Box3,Mesh,MeshPhysicalMaterial,Vector3,Raycaster,BufferGeometry,Float32BufferAttribute} from 'three';
-import {createFutureBike,BIKE_BODY_SECTIONS,BIKE_WHEELS,bikeBodyPoint,bikeFrontNoseHeight,bikeFrontArchPoint,BIKE_FRONT_ARCH_GAP} from '../src/lib/future-bike.ts';
+import {createFutureBike,BIKE_BODY_SECTIONS,BIKE_WHEELS,bikeBodyPoint,bikeFrontNoseHeight,bikeFrontArchPoint,BIKE_FRONT_ARCH_GAP,bikeRearArchPoint,BIKE_REAR_ARCH_GAP,setFutureBikeBrake} from '../src/lib/future-bike.ts';
 import {VEHICLES,GARAGE_VEHICLES,bikePreviewCopy} from '../src/lib/vehicle-catalog.ts';
 test('Future Bike is an inspectable garage-only study, never a drivable race selection',()=>{
  assert.equal(GARAGE_VEHICLES.find(v=>v.id==='future-bike')?.previewOnly,true);
@@ -73,4 +73,34 @@ test('rendered nose skin stays close to the front tyre without cutting into it',
    const radius=Math.hypot(z-wheel.z,position.getY(i)-.51);assert.ok(radius>wheel.radius+.020&&radius<wheel.radius+.060);checked++;
   }
  }assert.ok(checked>100);
+});
+
+test('rear lower fairing hugs the forward/lower tyre radius and remains integrated in the body',()=>{
+ const bike=createFutureBike(),wheel=BIKE_WHEELS.rear;
+ const names=bike.children.flatMap(m=>(m.userData.parts??[]).map((part:{name:string})=>part.name));
+ for(const side of [-1,1]){
+  assert.ok(names.includes('integrated-lower-rear-wheel-return-'+side));
+  assert.ok(names.includes('integrated-upper-rear-wheel-return-'+side));
+  for(let i=0;i<=44;i++){
+   const angle=-2.15+i/44*2.15,p=bikeRearArchPoint(angle,side,0);
+   assert.ok(p[2]>=wheel.z,'opening stays on the forward side of the rear tyre');
+   assert.ok(Math.abs(Math.hypot(p[2]-wheel.z,p[1]-.51)-(wheel.radius+BIKE_REAR_ARCH_GAP))<1e-10);
+   assert.ok(Math.abs(p[0])>wheel.width/2+.015);
+   for(const t of [0,.25,.5,.75,1]){const q=bikeRearArchPoint(angle,side,t);for(const v of q)assert.ok(Number.isFinite(v));assert.ok(Math.hypot(q[2]-wheel.z,q[1]-.51)>=wheel.radius+BIKE_REAR_ARCH_GAP-1e-9);}
+  }
+ }
+});
+
+test('rear V brake lamp is separate from trim, supports braking and emergency pulses and is instance-local',()=>{
+ const bike=createFutureBike(),other=createFutureBike();
+ const lamp=bike.getObjectByName('bike-brake-red-batch') as Mesh;assert.ok(lamp);
+ const colour=()=>{const m=lamp.material;assert.ok(!Array.isArray(m)&&'color' in m);return (m as import('three').MeshBasicMaterial).color.clone();};
+ const baseline=colour(),trim=bike.getObjectByName('bike-magenta-batch') as Mesh,trimColour=(trim.material as import('three').MeshBasicMaterial).color.clone();
+ const names=bike.children.flatMap(m=>(m.userData.parts??[]).map((p:{name:string})=>p.name));
+ for(const name of ['integrated-rear-brake-housing','sealed-rear-brake-backing','rear-brake-lens--1','rear-brake-lens-1'])assert.ok(names.includes(name));
+ setFutureBikeBrake(bike,{level:1,hold:0},0);assert.equal(bike.userData.brakeBrightness,4);assert.ok(colour().r>baseline.r*6);
+ setFutureBikeBrake(bike,{level:2,hold:0},0);const bright=colour();setFutureBikeBrake(bike,{level:2,hold:0},.3);assert.ok(bright.r>colour().r*8);
+ setFutureBikeBrake(bike,{level:2,hold:0},.3,true);assert.equal(bike.userData.brakeBrightness,4);
+ assert.deepEqual((trim.material as import('three').MeshBasicMaterial).color,trimColour);assert.equal(other.userData.brakeBrightness,.55);
+ setFutureBikeBrake(bike,undefined,0);assert.deepEqual(colour(),baseline);
 });

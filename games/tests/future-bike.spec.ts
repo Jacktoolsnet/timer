@@ -18,9 +18,21 @@ test('garage bike is a rotatable design study and never replaces the racing car'
 });
 test('bike study and safe return action are localized in every language',async({page})=>{
  test.setTimeout(120000);
- for(const [lang,badge,action] of [['de','Designstudie','Zurück zum Rennwagen'],['en','Design study','Back to the racing car'],['es','Estudio de diseño','Volver al bólido'],['fr','Étude de design','Retour au bolide']]){
+ for(const [lang,badge,action,brakeLabel] of [['de','Designstudie','Zurück zum Rennwagen','Bremslicht testen'],['en','Design study','Back to the racing car','Test brake light'],['es','Estudio de diseño','Volver al bólido','Probar luz de freno'],['fr','Étude de design','Retour au bolide','Tester le feu stop']]){
   await page.goto('/'+lang+'/jacktools-racer-modes/');await page.locator('.garage-launch').click();await expect(page.locator('#vehicle-status')).toBeHidden();await page.locator('[data-vehicle-id=future-bike]').click();
-  await expect(page.locator('[data-vehicle-id=future-bike] [data-vehicle-label]')).toHaveText(badge);await expect(page.locator('.garage-confirm')).toHaveText(action);await expect(page.locator('[data-vehicle-preview]')).toBeVisible();
+  await expect(page.locator('[data-vehicle-id=future-bike] [data-vehicle-label]')).toHaveText(badge);await expect(page.locator('.garage-confirm')).toHaveText(action);await expect(page.locator('[data-garage-brake]')).toHaveText(brakeLabel);await expect(page.locator('[data-vehicle-preview]')).toBeVisible();
   await page.locator('[data-garage-close]').click();await expect(page.locator('#vehicle-dialog')).not.toBeVisible();
  }
+});
+
+test('brake-light preview shows the rear pod, toggles without racing and resets when changing vehicles',async({page},info)=>{
+ test.setTimeout(120000);const errors:string[]=[];page.on('pageerror',e=>errors.push(e.message));
+ await page.goto('/de/jacktools-racer-modes/');await page.locator('.garage-launch').click();await expect(page.locator('#vehicle-status')).toBeHidden();
+ const stage=page.locator('#vehicle-stage'),button=page.locator('[data-garage-brake]');await expect(button).toBeHidden();
+ await page.locator('[data-vehicle-id=future-bike]').click();await expect(button).toBeVisible();await expect(button).toHaveText('Bremslicht testen');await expect(button).toHaveAttribute('aria-pressed','false');
+ await button.click();await expect(button).toHaveAttribute('aria-pressed','true');await expect(stage).toHaveAttribute('data-brake-brightness','4');await expect(stage).toHaveAttribute('data-brake-preview','on');
+ await stage.screenshot({path:info.outputPath('bike-brake-on.png')});
+ await button.click();await expect(stage).toHaveAttribute('data-brake-brightness','0.55');await stage.screenshot({path:info.outputPath('bike-brake-tail.png')});
+ await page.locator('[data-vehicle-id=future-racer]').click();await expect(button).toBeHidden();await page.locator('[data-vehicle-id=future-bike]').click();await expect(button).toHaveAttribute('aria-pressed','false');await expect(stage).toHaveAttribute('data-brake-preview','off');
+ await page.locator('[data-garage-close]').click();await page.locator('.garage-launch').click();await expect(button).toBeHidden();expect(errors).toEqual([]);
 });

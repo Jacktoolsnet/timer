@@ -12,9 +12,9 @@ export const vehicleCopy:Record<Language,{choose:string;description:string;selec
 };
 
 /** Separate copy keeps the design study out of race selection and saved runs. */
-export const bikePreviewCopy:Record<Language,{description:string;badge:string;hint:string;returnToCar:string;view:string}>={
- de:{description:'Elektrisches Rennmotorrad mit geschlossener Jet-Glaskuppel, skulptierter Titanverkleidung und leuchtenden Felgenringen.',badge:'Designstudie',hint:'Nur 3D-Vorschau · Im Rennen bleibt Dein Rennwagen aktiv.',returnToCar:'Zurück zum Rennwagen',view:'Ansehen'},
- en:{description:'Electric racing motorcycle with a closed jet-style glass canopy, sculpted titanium fairings and glowing wheel rings.',badge:'Design study',hint:'3D preview only · Your racing car remains active in races.',returnToCar:'Back to the racing car',view:'View'},
- es:{description:'Moto de carreras eléctrica con cúpula de cristal cerrada de estilo jet, carenado de titanio esculpido y aros luminosos.',badge:'Estudio de diseño',hint:'Solo vista 3D · En carrera sigues usando tu bólido.',returnToCar:'Volver al bólido',view:'Ver'},
- fr:{description:'Moto de course électrique avec verrière fermée de style jet, carénage sculpté en titane et anneaux lumineux sur les roues.',badge:'Étude de design',hint:'Aperçu 3D uniquement · Votre bolide reste actif en course.',returnToCar:'Retour au bolide',view:'Voir'}
+export const bikePreviewCopy:Record<Language,{description:string;badge:string;hint:string;returnToCar:string;view:string;brakeTest:string}>={
+ de:{description:'Elektrisches Rennmotorrad mit geschlossener Jet-Glaskuppel, skulptierter Titanverkleidung und leuchtenden Felgenringen.',badge:'Designstudie',hint:'Nur 3D-Vorschau · Im Rennen bleibt Dein Rennwagen aktiv.',returnToCar:'Zurück zum Rennwagen',view:'Ansehen',brakeTest:'Bremslicht testen'},
+ en:{description:'Electric racing motorcycle with a closed jet-style glass canopy, sculpted titanium fairings and glowing wheel rings.',badge:'Design study',hint:'3D preview only · Your racing car remains active in races.',returnToCar:'Back to the racing car',view:'View',brakeTest:'Test brake light'},
+ es:{description:'Moto de carreras eléctrica con cúpula de cristal cerrada de estilo jet, carenado de titanio esculpido y aros luminosos.',badge:'Estudio de diseño',hint:'Solo vista 3D · En carrera sigues usando tu bólido.',returnToCar:'Volver al bólido',view:'Ver',brakeTest:'Probar luz de freno'},
+ fr:{description:'Moto de course électrique avec verrière fermée de style jet, carénage sculpté en titane et anneaux lumineux sur les roues.',badge:'Étude de design',hint:'Aperçu 3D uniquement · Votre bolide reste actif en course.',returnToCar:'Retour au bolide',view:'Voir',brakeTest:'Tester le feu stop'}
 };

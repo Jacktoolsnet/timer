@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 76" fill="none">
+ <!-- Future Bike side sketch: shallow closed jet canopy, tyre-following nose and lower wheel returns. No IDs. -->
+ <g stroke-linecap="round" stroke-linejoin="round">
+  <path d="M12 66h73" stroke="#52647d" opacity=".55"/>
+  <!-- Two inline wheels with rounded tyres and static cyan rim rings. -->
+  <g fill="#080f1d" stroke="#67768c" stroke-width="1.2">
+   <circle cx="18" cy="52" r="13"/><circle cx="78" cy="52" r="13"/>
+  </g>
+  <g stroke="#34465d" stroke-width="2">
+   <path d="m18 43 2 7 6 6m-15 2 6-5-5-6m6 5 1 9M78 43l2 7 6 6m-15 2 6-5-5-6m6 5 1 9"/>
+  </g>
+  <g stroke="#35efff" stroke-width="1.5"><circle cx="18" cy="52" r="9.6"/><circle cx="78" cy="52" r="9.6"/></g>
+  <g fill="#52647d"><circle cx="18" cy="52" r="2"/><circle cx="78" cy="52" r="2"/></g>
+  <!-- Connected front fork and enclosed carbon keel with close circular cutouts. -->
+  <path d="m28 37-10 15m45-4 15 4-10-10" stroke="#8191aa" stroke-width="2.5"/>
+  <path d="M8 37Q21 27 33 32L64 32 91 28 87 36Q68 35 65 51L63 59 32 59Q31 39 18 38L5 44Q5 40 8 37Z" fill="#172436" stroke="#67788e" stroke-width="1.1"/>
+  <!-- Sculpted silver fairing rises into the flowing, pointed rear deck. -->
+  <path d="M5 43Q9 31 22 32L33 33Q50 40 65 32L74 28Q82 27 92 29L86 33Q71 32 65 43L59 48 32 46Q29 36 18 37Q9 37 5 43Z" fill="#b2bfd2" stroke="#e1e7f0" stroke-width="1.1"/>
+  <path d="m35 40 13 3 10-2-8-3Z" fill="#0a1525"/>
+  <path d="M33 53Q45 57 60 44L69 36Q79 30 88 30" stroke="#ff48c5" stroke-width="1.8"/>
+  <path d="M32 57h28" stroke="#6c7f98" stroke-width="1"/>
+  <!-- Sealed, unoccupied cockpit: visible seat and physically attached clip-ons. -->
+  <path d="M29 32h40l-7 6H42Z" fill="#0b1728"/>
+  <path d="m58 31 3-6 4 1-2 7-6 1H44" stroke="#6b7c93" stroke-width="2"/>
+  <path d="m34 31 3-4m-3 0 7 2" stroke="#9bacc1" stroke-width="1.5"/>
+  <!-- Long low canopy, not an upright bubble or an exposed conventional bike. -->
+  <path d="M21 32Q39 18 57 21Q67 21 73 28L65 32Q47 37 21 32Z" fill="#526d88" fill-opacity=".48" stroke="#a6c5dc" stroke-width="1.2"/>
+  <path d="M24 31Q43 21 57 23" stroke="#d5edff" stroke-width=".8" opacity=".8"/>
+  <path d="M21 32Q43 36 65 32" stroke="#42ecff" stroke-width="1"/>
+  <!-- Cyan nose follows the front tyre; separate red brake lens under the tail. -->
+  <path d="M6 42Q10 32 21 32" stroke="#35efff" stroke-width="1.7"/>
+  <path d="m86 34 3 1 2-1" stroke="#ff3044" stroke-width="2"/>
+ </g>
+</svg>
