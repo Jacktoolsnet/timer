@@ -54,3 +54,16 @@ test('Games header and pages fit tablet, mobile and dark appearance',async({page
   expect(nav!.x+nav!.width<=settings!.x+1||nav!.y>=settings!.y+settings!.height-1).toBe(true);
  }
 });
+
+test('small Racer logos have a contrasting badge on light and dark pages',async({page},info)=>{
+ for(const route of ['/de/games/','/de/games/jacktools-racer/']){
+  await page.goto(route);const logo=page.locator('.company-racer-logo');await expect(logo).toBeVisible();
+  for(const theme of ['light','dark']){
+   await page.locator('html').evaluate((el,theme)=>el.setAttribute('data-theme',theme),theme);
+   const style=await logo.evaluate(el=>{const s=getComputedStyle(el);return {background:s.backgroundImage,padding:parseFloat(s.paddingLeft),radius:parseFloat(s.borderRadius)};});
+   expect(style.background).toContain('linear-gradient');expect(style.padding).toBeGreaterThanOrEqual(4);expect(style.radius).toBeGreaterThan(0);
+   await logo.screenshot({path:info.outputPath((route.includes('racer')?'detail':'catalogue')+'-logo-'+theme+'.png')});
+  }
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+ }
+});

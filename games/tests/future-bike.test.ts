@@ -104,3 +104,12 @@ test('rear V brake lamp is separate from trim, supports braking and emergency pu
  assert.deepEqual((trim.material as import('three').MeshBasicMaterial).color,trimColour);assert.equal(other.userData.brakeBrightness,.55);
  setFutureBikeBrake(bike,undefined,0);assert.deepEqual(colour(),baseline);
 });
+
+test('rider variant keeps the approved exterior fairing and canopy geometry unchanged',()=>{
+ const garage=createFutureBike(),rider=createFutureBike({cockpit:true});
+ for(const name of ['bike-titanium-batch','closed-jet-glass-canopy']){
+  const original=garage.getObjectByName(name) as Mesh,inside=rider.getObjectByName(name) as Mesh;
+  assert.ok(original&&inside,name);assert.deepEqual(inside.geometry.getAttribute('position').array,original.geometry.getAttribute('position').array);
+ }
+ const reflections=rider.getObjectByName('bike-canopy-reflection-batch')!;assert.ok(reflections.userData.parts.some((p:{name:string})=>p.name==='canopy-inner-reflection-0.2'));assert.equal(garage.getObjectByName('bike-canopy-reflection-batch'),undefined);
+});

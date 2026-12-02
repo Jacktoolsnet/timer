@@ -76,14 +76,24 @@ Perspektiv- und Draufsicht. Das eigentliche prozedurale 3D-Modell steht in
 Auswahl wird lokal gespeichert; Abbrechen der Vorschau ändert sie nicht. Ein
 Fahrzeugwechsel im Rennmenü setzt den Lauf zurück und startet ihn nicht von selbst.
 Das Motorrad fährt im Endlosmodus und auf beiden Rundkursen, mit 12 % stärkerer
-Beschleunigung, 10 % direkterer Lenkung und schnellerem Lenkansprechen. Gemeinsame
+Beschleunigung, 10 % direkterer Lenkung und weicherem Lenkansprechen. Gemeinsame
 Geschwindigkeits-, Schadens-, Windschatten- und Bonusregeln bleiben bestehen.
 Die Bestenlisten bleiben gemeinsame Fahrzeug-Bestenlisten je Modus/Strecke.
 
-Die Fahreransicht nutzt das echte Motorradmodell mit eigenen Lenkerstützen,
-Glashülle, Handschuhen und den bewährten Live-Instrumenten und Rückspiegeln.
+Die Fahreransicht nutzt das echte Motorradmodell aus der Sitzposition unter der
+flachen Glaskuppel (Modell-Augenpunkt y=1,23 m, z=−0,28 m), nicht von oberhalb der
+Verkleidung. Native Lenksäule und Clip-ons bleiben sichtbar. Die funktionsfähigen
+Instrumente ersetzen die statischen Platzhalter in einem befestigten, konturierten
+Gehäuse. Rücksichtkameras sind als kleine Displays in die innere Verkleidung
+integriert; der breite Querträger und die Auto-Spiegelgehäuse entfallen. Sicht von
+innen, dezente flächengebundene Glasreflexe und Cyan-Säume machen die Kuppel erkennbar.
+Auch im Hochformat wird das Modell nicht unter den Augenpunkt verschoben.
 Kurvenkräfte erzeugen eine geschwindigkeitsabhängige, begrenzte Schräglage,
-zusätzlich zur Straßenüberhöhung; im Stand bleibt das Motorrad aufrecht.
+zusätzlich zur Straßenüberhöhung. Schräglagenwechsel sind geglättet und auf
+1,25 rad/s begrenzt. Die Kamera folgt 80 % der Neigung, der restliche Anteil
+entspricht dem Kopfausgleich; diese Anteile werden nicht doppelt addiert. Bei
+reduzierter Bewegung folgt die Kamera nur 20 %. Pause friert den Blick ein;
+im Stand pendelt das Motorrad weich zurück in die aufrechte Haltung.
 Gemischte Gegnerfelder verwenden dieselben Modelle und Bremslichtsignale.
 Kollisionsbreiten/-längen sowie der Abstand zur Bande berücksichtigen das gewählte
 Fahrzeug; die KI hält beim Spurwechsel weiterhin konservative Sicherheitsabstände.

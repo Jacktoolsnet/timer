@@ -1,0 +1,15 @@
+/* The transparent neon mark needs its own dark backing, even on light pages.
+   Keep the existing image dimensions: only the artwork gets a small inset. */
+.racer-logo-badge {
+  box-sizing: border-box;
+  object-fit: contain;
+  aspect-ratio: 96 / 76;
+  padding: 5px;
+  border: 1px solid #506781;
+  border-radius: 11px;
+  background: linear-gradient(145deg, #1a2c46, #080e1b);
+  box-shadow: inset 0 1px 0 #ffffff12;
+}
+[data-theme=dark] .racer-logo-badge {
+  border-color: #344a63;
+}

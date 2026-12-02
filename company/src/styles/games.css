@@ -1,3 +1,4 @@
+@import "../../../shared/racer-logo-badge.css";
 .company-games{padding:44px 0 64px;line-height:1.85;overflow-wrap:anywhere;font-size:calc(15px * var(--font-scale,1))}
 .company-games .eyebrow{justify-content:flex-start;letter-spacing:1.7px;font-size:.72em}
 .games-hero{max-width:800px;margin:0 auto 44px;text-align:center}

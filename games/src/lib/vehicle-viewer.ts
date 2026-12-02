@@ -23,6 +23,7 @@ export function createVehicleViewer(stage:HTMLElement,canvas:HTMLCanvasElement,i
  scene.environment=environment.texture;scene.environmentIntensity=.65;room.dispose();pmrem.dispose();
  const floor=new THREE.GridHelper(12,24,'#36516c','#162c43');floor.position.y=-.018;scene.add(floor);
  let orbit={...DEFAULT_ORBIT},disposed=false,width=0,height=0,model:THREE.Group|undefined,selected:GarageVehicleId=initial;
+ let carWorkshop:ReturnType<typeof createCarWorkshop>|undefined;
  let bikeCorners:THREE.Vector3[]=[];
  function render(){
   if(disposed||stage.clientWidth===0||stage.clientHeight===0)return;
@@ -44,16 +45,22 @@ export function createVehicleViewer(stage:HTMLElement,canvas:HTMLCanvasElement,i
   if(disposed)return;
   const vehicle=GARAGE_VEHICLES.find(v=>v.id===id);if(!vehicle)return;
   if(model){scene.remove(model);disposeModel(model);}
-  selected=id;model=id==='future-bike'?createFutureBike():createCarWorkshop().traffic(0);scene.add(model);orbit={...DEFAULT_ORBIT,yaw:id==='future-bike'?.95:DEFAULT_ORBIT.yaw};
+  selected=id;carWorkshop=id==='future-bike'?undefined:createCarWorkshop();model=carWorkshop?carWorkshop.traffic(0):createFutureBike();scene.add(model);orbit={...DEFAULT_ORBIT,yaw:id==='future-bike'?.95:DEFAULT_ORBIT.yaw};
   if(id==='future-bike'){const bounds=new THREE.Box3().setFromObject(model);bikeCorners=[];for(const x of [bounds.min.x,bounds.max.x])for(const y of [bounds.min.y,bounds.max.y])for(const z of [bounds.min.z,bounds.max.z])bikeCorners.push(new THREE.Vector3(x,y,z));}
-  if(id==='future-bike'){stage.dataset.brakePreview='off';stage.dataset.brakeBrightness=String(model.userData.brakeBrightness);}else{delete stage.dataset.brakePreview;delete stage.dataset.brakeBrightness;}
+  setBrake(false);
   stage.dataset.model=vehicle.model;canvas.setAttribute('aria-label',vehicle.name+' · 3D');render();
+ }
+ function setBrake(active:boolean){
+  if(!model)return;
+  const brake=active?{level:1 as const,hold:0}:undefined;
+  if(selected==='future-bike')setFutureBikeBrake(model,brake,0,true);
+  else carWorkshop?.updateTrafficBrake(model,brake,0,true);
+  stage.dataset.brakePreview=active?'on':'off';stage.dataset.brakeBrightness=String(model.userData.brakeBrightness);
  }
  const resize=new ResizeObserver(render);resize.observe(stage);select(initial);
  return {select,brakePreview(active:boolean){
-  if(disposed||selected!=='future-bike'||!model)return;
-  setFutureBikeBrake(model,active?{level:1,hold:0}:undefined,0,true);
-  stage.dataset.brakePreview=active?'on':'off';stage.dataset.brakeBrightness=String(model.userData.brakeBrightness);
+  if(disposed||!model)return;
+  setBrake(active);
   if(active)orbit={yaw:Math.PI+.65,pitch:.20};render();
  },move(yaw:number,pitch:number){orbit=moveVehicleOrbit(orbit,yaw,pitch);render();},view(name:string){orbit=vehicleView(name);render();},dispose(){
   if(disposed)return;disposed=true;resize.disconnect();disposeModel(scene);environment.dispose();renderer.dispose();

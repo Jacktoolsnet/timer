@@ -1,3 +1,4 @@
+import {createBikeView} from '../lib/bike-view';
 import {selectedVehicle} from '../lib/vehicle-selection';
 import {trafficVehicle} from '../lib/race-vehicle';
 import {createBlindSpotWarnings} from '../lib/blind-spot-warning';
@@ -281,20 +282,24 @@ function init(){
  const traffic=race.traffic.map((_,i)=>{const car=workshop.traffic(i);scene.add(car);return car;});
  stage.dataset.bikes=String(traffic.filter(model=>model.userData.vehicleId==='future-bike').length);
  const mirrors=createRaceMirrors(renderer,scene,cockpit,driver.mirrors,roadAt,()=>endlessPose(race.distance,race.offset,race.heading,race.courseSeed));
+ const bikeView=createBikeView();
  const aim=new THREE.Vector3();const reducedMotion=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
  let hudTime=0;let portraitOffset=0;
  function draw(forceMirrors=false){
   road.update(race.distance,race.courseSeed);environment.update(race.distance,race.courseSeed,reducedMotion?0:race.elapsed);gates.update(run);boosts.update(race);racingLine.update(race,lineEnabled);audio.update(race,controls());updateGameplayHud();radar.update(run,radarOrientation);
   const pose=endlessPose(race.distance,race.offset,race.heading,race.courseSeed);
-  camera.position.copy(pose.position).addScaledVector(pose.up,1.45);camera.up.copy(pose.up);aim.copy(camera.position).addScaledVector(pose.forward,45).addScaledVector(pose.up,-14);camera.lookAt(aim);
-  if(!reducedMotion&&running)camera.rotateZ(-race.steering*.008*race.speed/MAX_SPEED);
+  camera.position.copy(pose.position).addScaledVector(pose.up,race.vehicleId==='future-bike'?1.23:1.45);camera.up.copy(pose.up);aim.copy(camera.position).addScaledVector(pose.forward,45).addScaledVector(pose.up,race.vehicleId==='future-bike'?-5:-14);camera.lookAt(aim);
+  if(race.vehicleId!=='future-bike'&&!reducedMotion&&running)camera.rotateZ(-race.steering*.008*race.speed/MAX_SPEED);
   const motion=!reducedMotion&&running;
-  cockpit.position.y=portraitOffset+(motion?Math.sin(race.distance*1.6)*.003*race.speed/MAX_SPEED+Math.sin(race.elapsed*58)*race.impact*.012:0);
+  cockpit.position.y=(race.vehicleId==='future-bike'?0:portraitOffset)+(motion?Math.sin(race.distance*1.6)*.003*race.speed/MAX_SPEED+Math.sin(race.elapsed*58)*race.impact*.012:0);
   cockpit.rotation.x=motion?race.acceleration*.001:0;
   // Steering articulates wheels/hands only. No steering-driven chassis/wing roll.
   cockpit.rotation.z=motion?Math.sin(race.elapsed*49)*race.impact*.016:0;
   driver.setVehicle(race.vehicleId??'future-racer');shell.dataset.vehicle=race.vehicleId;
-  driver.update(race.speed,race.distance,race.steering,motion,race.gForces,race.reversing);stage.dataset.lean=String(cockpit.rotation.z);
+  driver.update(race.speed,race.distance,race.steering,motion,race.gForces,race.reversing);
+  const view=bikeView.update(race.elapsed,race.speed,race.gForces.lateral,race.vehicleId==='future-bike',reducedMotion);
+  if(race.vehicleId==='future-bike'){camera.rotateZ(view.camera);cockpit.rotation.z=view.cockpit;}
+  stage.dataset.lean=String(race.vehicleId==='future-bike'?-view.lean:cockpit.rotation.z);stage.dataset.cameraRoll=String(view.camera);stage.dataset.cockpitRoll=String(cockpit.rotation.z);
   race.traffic.forEach((car,i)=>{
    const m=traffic[i],z=car.distance-race.distance,lateral=Math.max(-laneChangeSpeed(car),Math.min(laneChangeSpeed(car),(car.target-car.offset)*2));
    const heading=Math.atan2(roadAt(car.distance+1,race.courseSeed).x-roadAt(car.distance-1,race.courseSeed).x,2)+Math.atan2(lateral,Math.max(20,car.speed));
@@ -323,7 +328,7 @@ function init(){
  function resize(){const w=stage.clientWidth,h=stage.clientHeight;if(!w||!h)return;camera.aspect=w/h;
   const portraitScale=Math.max(1,1.3/camera.aspect);
   camera.fov=THREE.MathUtils.radToDeg(2*Math.atan(Math.tan(THREE.MathUtils.degToRad(70)/2)*portraitScale));
-  portraitOffset=-(portraitScale-1)*.22;cockpit.position.y=portraitOffset;
+  portraitOffset=-(portraitScale-1)*.22;cockpit.position.y=race.vehicleId==='future-bike'?0:portraitOffset;
   camera.updateProjectionMatrix();renderer.setSize(w,h,false);composer.setSize(w,h);if(!running&&!failed)draw(true);}
  const observer=new ResizeObserver(resize);observer.observe(stage);resize();
  start.disabled=false;pause.disabled=false;restart.disabled=false;shell.dataset.state='ready';showOverlay();

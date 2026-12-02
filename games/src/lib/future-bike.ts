@@ -77,7 +77,7 @@ export function setFutureBikeBrake(bike:THREE.Group,brake:TrafficBrake|undefined
  bike.userData.brakeBrightness=brightness;bike.userData.brakeLevel=brake?.level??0;
 }
 
-export function createFutureBike(){
+export function createFutureBike(options:{cockpit?:boolean}={}){
  const bike=new THREE.Group();bike.name='jacktools-future-bike';bike.userData={vehicleId:'future-bike',previewOnly:false};
  const paint=new THREE.MeshPhysicalMaterial({color:'#91a0b7',metalness:.7,roughness:.29,clearcoat:.65,clearcoatRoughness:.22,side:THREE.DoubleSide});paint.name='bike-titanium';
  const carbon=new THREE.MeshStandardMaterial({color:'#192535',metalness:.34,roughness:.43,side:THREE.DoubleSide});carbon.name='bike-carbon';
@@ -89,7 +89,8 @@ export function createFutureBike(){
  const brakeRed=new THREE.MeshBasicMaterial({color:'#ff171f',toneMapped:false});brakeRed.name='bike-brake-red';
  const magenta=new THREE.MeshBasicMaterial({color:'#ff3bbf',toneMapped:false});magenta.name='bike-magenta';
  // Coated alpha glass keeps the interior readable without an expensive refraction pass.
- const glass=new THREE.MeshPhysicalMaterial({color:'#adc5d8',metalness:0,roughness:.09,transmission:0,transparent:true,opacity:.22,depthWrite:false,ior:1.38,thickness:.012,clearcoat:.6,clearcoatRoughness:.12,envMapIntensity:.5,side:THREE.FrontSide});glass.name='bike-smoked-canopy';
+ const glass=new THREE.MeshPhysicalMaterial({color:'#adc5d8',metalness:0,roughness:.09,transmission:0,transparent:true,opacity:.22,depthWrite:false,ior:1.38,thickness:.012,clearcoat:.6,clearcoatRoughness:.12,envMapIntensity:.5,side:options.cockpit?THREE.DoubleSide:THREE.FrontSide});glass.name='bike-smoked-canopy';
+ if(options.cockpit){glass.opacity=.065;glass.roughness=.04;}
  const add=(name:string,geometry:THREE.BufferGeometry,material:THREE.Material,parent:THREE.Object3D=bike)=>{const mesh=new THREE.Mesh(geometry,material);mesh.name=name;parent.add(mesh);return mesh;};
  function ball(name:string,position:P,scale:P,material:THREE.Material){const m=add(name,new THREE.SphereGeometry(1,20,12),material);m.position.set(...position);m.scale.set(...scale);return m;}
  function tube(name:string,points:P[],radius:number,material:THREE.Material){return add(name,new THREE.TubeGeometry(new THREE.CatmullRomCurve3(points.map(p=>new THREE.Vector3(...p))),Math.max(12,Math.min(120,Math.ceil(points.length*1.5))),radius,6,false),material);}
@@ -128,6 +129,12 @@ export function createFutureBike(){
  tube('cyan-nose-stem',[noseSample(1.72,0),noseSample(1.65,0),noseSample(1.54,0),noseSample(1.42,0),noseSample(1.28,0)],.008,cyan);
  for(const side of [-1,1])tube('cyan-nose-branch-'+side,[noseSample(1.28,0),noseSample(1.17,side*.40),noseSample(1.08,side*.72),noseSample(.86,side*.95)],.008,cyan);
  add('closed-jet-glass-canopy',skin(glassRows,28,(r,u)=>glassPoint(r,u)),glass);
+ if(options.cockpit){
+  const reflection=new THREE.MeshBasicMaterial({color:'#c3eaff',transparent:true,opacity:.10,depthWrite:false,side:THREE.DoubleSide,toneMapped:false});reflection.name='bike-canopy-reflection';
+  const reflectionRows=glassRows.filter(r=>r[0]>=-.10&&r[0]<=1.12);
+  for(const u of [.20,.80])add('canopy-inner-reflection-'+u,skin(reflectionRows,2,(r,t)=>glassPoint(r,u+(t-.5)*.006)),reflection);
+ }
+
  // The rear fairing now closes behind the seat and flows into a tapered tail.
  const rearDeck=bodyRows.filter(r=>r[0]<-.82);
  const tailPoint=(r:number[],u:number):P=>[(u*2-1)*r[1]*.70,r[2]+(.018+.035*Math.sin(u*Math.PI)**2)*Math.min(1,r[1]/.05),r[0]];
@@ -181,9 +188,11 @@ export function createFutureBike(){
   rod('fork-stanchion-'+side,[side*.12,1.03,.94],[side*.12,.72,1.12],.032,carbon);
   rod('fork-slider-'+side,[side*.12,.78,1.09],[side*.12,.51,1.28],.027,brake);
  }
+ if(!options.cockpit){
  const display=box('instrument-binnacle',[.21,.115,.045],[0,.995,.66],carbon);display.rotation.x=-.35;
  const screen=box('instrument-glass',[.17,.075,.006],[0,1.0,.687],cyan);screen.rotation.x=-.35;
  for(let i=0;i<3;i++){const led=box('instrument-glyph-'+i,[.034,.005,.007],[-.048+i*.048,1.0,.694],carbon);led.rotation.x=-.35;}
+ }
  // Open triangular swingarms with real pivots on each side of the rear wheel.
  for(const side of [-1,1]){
   const shape=new THREE.Shape();shape.moveTo(.43,.58);shape.lineTo(.64,.79);shape.quadraticCurveTo(.87,.75,1.30,.57);shape.quadraticCurveTo(1.42,.51,1.29,.43);shape.lineTo(.51,.46);shape.closePath();
@@ -216,7 +225,7 @@ export function createFutureBike(){
   }
   const hub=add(which+'-wheel-hub',new THREE.CylinderGeometry(.065,.065,width*1.36,16),alloy,group);hub.rotation.z=Math.PI/2;
  }
- // Merge only static opaque parts by material. Keep the transparent glass separate for correct sorting.
+ // Batch static details by material. Keep the main canopy glass separate for sorting.
  // Semantic ranges remain inspectable by geometry tests without hundreds of draw calls.
  bike.updateMatrixWorld(true);
  const buckets=new Map<THREE.Material,{geometry:THREE.BufferGeometry;name:string}[]>(),originals=new Set<THREE.BufferGeometry>();

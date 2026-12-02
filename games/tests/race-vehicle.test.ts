@@ -1,3 +1,4 @@
+import {Mesh,MeshPhysicalMaterial,DoubleSide,Raycaster,Vector3} from 'three';
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {vehicleProfile,bikeLean,trafficVehicle,contactWidth,contactLength} from '../src/lib/race-vehicle.ts';
@@ -12,7 +13,7 @@ test('bike has finite bank-relative lean, neutral at rest, and a mixed traffic r
  const ids=Array.from({length:9},(_,i)=>trafficVehicle(i));assert.equal(ids.filter(id=>id==='future-bike').length,3);
  assert.equal(validVehicle('future-bike'),'future-bike');assert.equal(validVehicle('unknown'),'future-racer');
 });
-test('bike accelerates and responds faster in both modes, but not beyond the shared maximum',()=>{
+test('bike accelerates more strongly in both modes, but not beyond the shared maximum',()=>{
  const car=createRace(),bike=createRace();bike.vehicleId='future-bike';car.traffic=[];bike.traffic=[];
  for(let i=0;i<60;i++){stepRace(car,{...emptyControls(),gas:true},1/60);stepRace(bike,{...emptyControls(),gas:true},1/60);}
  assert.ok(bike.speed>car.speed*1.1);assert.equal(vehicleProfile().steering,1);
@@ -36,4 +37,23 @@ test('bike cockpit keeps live mirrors, hands and instruments but no car wheels o
  assert.ok(driver.group.rotation.z<0);assert.equal(driver.mirrors.length,2);assert.ok(driver.mirrors.every(m=>m.visible));
  driver.update(0,100,.5,true,{lateral:1,longitudinal:0,total:1});assert.equal(driver.group.rotation.z,0);
  driver.setVehicle('future-racer');driver.update(50,100,0,true);assert.equal(driver.group.getObjectByName('formula-front-wing')!.visible,true);assert.equal(driver.group.getObjectByName('bike-cockpit-body')!.visible,false);assert.equal(driver.group.rotation.z,0);
+});
+
+test('bike rider sits inside the original low canopy with an unobstructed mounted display and compact rear-view pods',()=>{
+ const driver=createCarWorkshop().cockpit();driver.setVehicle('future-bike');
+ for(const steer of [-1,0,1]){
+  driver.update(60,0,steer,true);driver.group.rotation.z=0;driver.group.updateMatrixWorld(true);
+  const body=driver.group.getObjectByName('bike-cockpit-body')!;
+  assert.deepEqual(body.position.toArray(),[0,-1.23,-.28]);
+  const glass=body.getObjectByName('closed-jet-glass-canopy') as Mesh;
+  assert.ok(glass.material instanceof MeshPhysicalMaterial);assert.equal(glass.material.side,DoubleSide);assert.ok(glass.material.opacity<.1);
+  const display=driver.group.getObjectByName('steering-speed-display')!;assert.equal(display.parent!.name,'bike-live-instruments');
+  for(const x of [-.14,0,.14])for(const y of [-.08,0,.08]){
+   const target=display.localToWorld(new Vector3(x,y,0));
+   const hit=new Raycaster(new Vector3(),target.normalize()).intersectObject(driver.group,true).find(hit=>{for(let node:typeof hit.object|null=hit.object;node;node=node.parent)if(!node.visible)return false;return true;});
+   assert.equal(hit?.object,display,'body, supports and handlebars must not cover the live speed display');
+  }
+  assert.ok(driver.mirrors.every(m=>Math.abs(m.position.x)<=.3&&m.scale.x<.6));
+ }
+ driver.setVehicle('future-racer');driver.update(60,0,0,true);assert.equal(driver.group.getObjectByName('steering-speed-display')!.parent,driver.steering);assert.ok(driver.mirrors.every(m=>Math.abs(m.position.x)>.9&&m.scale.x===1));
 });

@@ -194,6 +194,7 @@ test('low cockpit wing has exposed tips without drawing over the nose or tyres',
   driver.group.position.y=-(scale-1)*.22;camera.updateMatrixWorld(true);
   // Cockpit has a separate depth pass; test its internal self-occlusion, not world asphalt.
   const wing=driver.group.getObjectByName('formula-front-wing')!,visible=[0,0],ray=new Raycaster();
+  const visibleMeshes:Mesh[]=[];driver.group.traverseVisible(object=>{if(object instanceof Mesh)visibleMeshes.push(object);});
   wing.traverse(object=>{
    if(!(object instanceof Mesh))return;
    const positions=object.geometry.attributes.position;
@@ -202,7 +203,7 @@ test('low cockpit wing has exposed tips without drawing over the nose or tyres',
     point.multiplyScalar(1/3).applyMatrix4(object.matrixWorld);
     const projected=point.clone().project(camera);if(Math.abs(projected.x)>=1||Math.abs(projected.y)>=1)continue;
     ray.set(camera.position,point.clone().sub(camera.position).normalize());
-    const hit=ray.intersectObjects([driver.group],true)[0];
+    const hit=ray.intersectObjects(visibleMeshes,false)[0];
     if(hit?.object.parent===wing)visible[projected.x<0?0:1]++;
    }
   });

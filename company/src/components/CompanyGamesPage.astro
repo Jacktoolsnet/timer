@@ -15,7 +15,7 @@ const schema={'@context':'https://schema.org','@type':'CollectionPage',name:t.ti
   <section aria-labelledby="games-collection-title"><div class="games-section-heading"><h2 id="games-collection-title">{t.collection}</h2><span>01 / {t.status}</span></div>
    <article class="company-game-card">
     <figure class="company-game-art"><a href={gamePath(lang,'jacktools-racer')} aria-label={'JackTools Racer · '+t.details}><img src="/images/games/jacktools-racer-concept.png" alt={t.concept} width="1672" height="941" fetchpriority="high"/></a><figcaption>{t.concept}</figcaption></figure>
-    <div class="company-game-copy"><p class="eyebrow">{t.genre}</p><h3><img class="company-racer-logo" src="/images/games/jacktools-racer-mark.svg" width="72" height="48" alt=""/>JackTools Racer</h3><p class="company-game-pitch">{t.pitch}</p><p>{t.summary}</p><span class="company-game-status">{t.status}</span>
+    <div class="company-game-copy"><p class="eyebrow">{t.genre}</p><h3><img class="company-racer-logo racer-logo-badge" src="/images/games/jacktools-racer-mark.svg" width="72" height="48" alt=""/>JackTools Racer</h3><p class="company-game-pitch">{t.pitch}</p><p>{t.summary}</p><span class="company-game-status">{t.status}</span>
      <div class="company-game-actions"><a class="games-primary" href={play}>{t.play} ↗</a><a class="games-secondary" href={gamePath(lang,'jacktools-racer')}>{t.details} →</a></div>
     </div>
    </article>

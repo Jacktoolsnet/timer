@@ -11,6 +11,8 @@ test('current Future Racer assets load and remain legible on the catalogue in bo
  await expect(empty.locator('svg [id]')).toHaveCount(0);
  for(const theme of ['light','dark']){
   await page.locator('html').evaluate((el,theme)=>el.setAttribute('data-theme',theme),theme);
+  const badge=await mark.evaluate(el=>{const style=getComputedStyle(el);return {background:style.backgroundImage,padding:parseFloat(style.paddingLeft),radius:parseFloat(style.borderRadius)};});
+  expect(badge.background).toContain('linear-gradient');expect(badge.padding).toBeGreaterThanOrEqual(4);expect(badge.radius).toBeGreaterThan(0);
   await page.locator('.game-tile').screenshot({path:info.outputPath('racer-tile-'+theme+'.png')});
  }
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);

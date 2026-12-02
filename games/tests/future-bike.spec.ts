@@ -27,11 +27,15 @@ test('bike selection is localized in every language',async({page})=>{
 test('brake-light preview shows the rear pod, toggles without racing and resets when changing vehicles',async({page},info)=>{
  test.setTimeout(120000);const errors:string[]=[];page.on('pageerror',e=>errors.push(e.message));
  await page.goto('/de/jacktools-racer-modes/');await page.locator('.garage-launch').click();await expect(page.locator('#vehicle-status')).toBeHidden();
- const stage=page.locator('#vehicle-stage'),button=page.locator('[data-garage-brake]');await expect(button).toBeHidden();
+ const stage=page.locator('#vehicle-stage'),button=page.locator('[data-garage-brake]');await expect(button).toBeVisible();
+ await expect(page.locator('#vehicle-help')).toHaveCount(0);
  await page.locator('[data-vehicle-id=future-bike]').click();await expect(button).toBeVisible();await expect(button).toHaveText('Bremslicht testen');await expect(button).toHaveAttribute('aria-pressed','false');
  await button.click();await expect(button).toHaveAttribute('aria-pressed','true');await expect(stage).toHaveAttribute('data-brake-brightness','4');await expect(stage).toHaveAttribute('data-brake-preview','on');
  await stage.screenshot({path:info.outputPath('bike-brake-on.png')});
  await button.click();await expect(stage).toHaveAttribute('data-brake-brightness','0.55');await stage.screenshot({path:info.outputPath('bike-brake-tail.png')});
- await page.locator('[data-vehicle-id=future-racer]').click();await expect(button).toBeHidden();await page.locator('[data-vehicle-id=future-bike]').click();await expect(button).toHaveAttribute('aria-pressed','false');await expect(stage).toHaveAttribute('data-brake-preview','off');
- await page.locator('[data-garage-close]').click();await page.locator('.garage-launch').click();await expect(button).toBeHidden();expect(errors).toEqual([]);
+ await page.locator('[data-vehicle-id=future-racer]').click();await expect(button).toBeVisible();await expect(button).toHaveAttribute('aria-pressed','false');await expect(stage).toHaveAttribute('data-brake-brightness','0.55');
+ await button.click();await expect(button).toHaveAttribute('aria-pressed','true');await expect(stage).toHaveAttribute('data-brake-brightness','4');await stage.screenshot({path:info.outputPath('car-brake-on.png')});
+ await button.click();await expect(stage).toHaveAttribute('data-brake-brightness','0.55');await stage.screenshot({path:info.outputPath('car-brake-tail.png')});
+ await page.locator('[data-vehicle-id=future-bike]').click();await expect(button).toHaveAttribute('aria-pressed','false');await expect(stage).toHaveAttribute('data-brake-preview','off');
+ await page.locator('[data-garage-close]').click();await page.locator('.garage-launch').click();await expect(button).toBeVisible();expect(errors).toEqual([]);
 });

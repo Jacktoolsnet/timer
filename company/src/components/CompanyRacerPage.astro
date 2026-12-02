@@ -17,7 +17,7 @@ const schema={'@context':'https://schema.org','@graph':[
  <a slot="header-action" href={play}>{t.play} ↗</a>
  <article class="company-games company-racer-detail">
   <nav class="company-games-back" aria-label={t.back}><a href={gamePath(lang)}>← {t.back}</a></nav>
-  <header class="games-hero"><p class="eyebrow">{t.genre} · {t.status}</p><h1><img class="company-racer-logo" src="/images/games/jacktools-racer-mark.svg" width="88" height="60" alt=""/>JackTools Racer</h1><p class="company-game-pitch">{t.pitch}</p><p>{t.summary}</p><a class="games-primary" href={play}>{t.play} ↗</a></header>
+  <header class="games-hero"><p class="eyebrow">{t.genre} · {t.status}</p><h1><img class="company-racer-logo racer-logo-badge" src="/images/games/jacktools-racer-mark.svg" width="88" height="60" alt=""/>JackTools Racer</h1><p class="company-game-pitch">{t.pitch}</p><p>{t.summary}</p><a class="games-primary" href={play}>{t.play} ↗</a></header>
   <figure class="company-game-art detail-game-art"><img src="/images/games/jacktools-racer-concept.png" alt={t.concept} width="1672" height="941" fetchpriority="high"/><figcaption>{t.concept}</figcaption></figure>
   <section class="company-game-intro"><p class="eyebrow">JACKTOOLS / RACER</p><h2>{t.overview}</h2><p>{t.overviewText}</p></section>
   <section aria-labelledby="game-features"><h2 id="game-features">{t.featuresTitle}</h2><div class="company-game-features">{t.features.map(([title,body])=><section><h3>{title}</h3><p>{body}</p></section>)}</div></section>

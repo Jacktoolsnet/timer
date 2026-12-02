@@ -276,15 +276,22 @@ export function createCarWorkshop(){
    box(group,[.28,.014,.07],[side*.99,-.475,-1.1],magenta);
   }
   const carBody=[...group.children];
-  const bikeBody=createFutureBike();bikeBody.name='bike-cockpit-body';bikeBody.rotation.y=Math.PI;bikeBody.position.set(0,-1.72,.2);group.add(bikeBody);
-  // Reuse the proven live instruments and gloved controls, not the car chassis.
-  const bikeTrim=new THREE.Group();bikeTrim.name='bike-handlebar-mount';group.add(bikeTrim);
-  rod(bikeTrim,[0,-.8,-1.25],[0,-.50,-.92],.045,carbon);
-  tube(bikeTrim,[[-.48,-.47,-.92],[0,-.50,-.92],[.48,-.47,-.92]],.035,alloy);
+  // Eye is inside the real canopy, above the saddle (model eye: y=1.23,z=-.28).
+  // Previously lowering the whole bike below the camera hid the designed cockpit.
+  const bikeBody=createFutureBike({cockpit:true});bikeBody.name='bike-cockpit-body';bikeBody.rotation.y=Math.PI;bikeBody.position.set(0,-1.23,-.28);group.add(bikeBody);
+  const bikeTrim=new THREE.Group();bikeTrim.name='bike-integrated-cockpit';group.add(bikeTrim);
+  const bikeInstruments=new THREE.Group();bikeInstruments.name='bike-live-instruments';bikeInstruments.position.set(0,-.20,-.83);bikeInstruments.rotation.x=.35;bikeInstruments.scale.setScalar(.46);bikeTrim.add(bikeInstruments);
+  const binnacleShape=new THREE.Shape();binnacleShape.moveTo(-.25,-.145);binnacleShape.lineTo(.22,-.145);binnacleShape.lineTo(.26,-.10);binnacleShape.lineTo(.26,.205);binnacleShape.lineTo(.22,.235);binnacleShape.lineTo(-.22,.235);binnacleShape.lineTo(-.26,.19);binnacleShape.lineTo(-.26,-.10);binnacleShape.closePath();
+  const binnacle=new THREE.Mesh(new THREE.ExtrudeGeometry(binnacleShape,{depth:.045,bevelEnabled:true,bevelSize:.012,bevelThickness:.008,bevelSegments:3,steps:1}),carbon);binnacle.name='bike-sculpted-instrument-binnacle';binnacle.position.z=.024;bikeInstruments.add(binnacle);
+  tube(bikeInstruments,[[-.23,-.145,.077],[.20,-.145,.077],[.25,-.09,.077]],.004,cyan);
+  rod(bikeTrim,[0,-.39,-.82],[0,-.29,-.83],.022,alloy).name='bike-instrument-support';
+  // Small rear-camera displays sit in the inner fairing, not on a car-wide bar.
   for(const side of [-1,1]){
-   rod(bikeTrim,[side*.44,-.60,-1.2],[side*.99,-.55,-1.1],.022,carbon);
-   box(bikeTrim,[.29,.14,.065],[side*.99,-.55,-1.1],carbon);
-   box(bikeTrim,[.28,.014,.07],[side*.99,-.475,-1.1],cyan);
+   const pod=new THREE.Group();pod.name='bike-rearview-pod-'+side;pod.position.set(side*.30,-.20,-.64);pod.rotation.y=-side*.18;bikeTrim.add(pod);
+   const shape=new THREE.Shape();shape.moveTo(-.078,-.031);shape.lineTo(.060,-.031);shape.lineTo(.078,-.016);shape.lineTo(.078,.031);shape.lineTo(-.060,.031);shape.lineTo(-.078,.016);shape.closePath();
+   const shell=new THREE.Mesh(new THREE.ExtrudeGeometry(shape,{depth:.025,bevelEnabled:true,bevelSize:.004,bevelThickness:.004,bevelSegments:2,steps:1}),carbon);shell.position.z=-.033;pod.add(shell);
+   tube(pod,[[-.067,.031,0],[.058,.031,0],[.076,.016,0]],.0025,cyan);
+   rod(bikeTrim,[side*.28,-.27,-.67],[side*.30,-.23,-.65],.018,carbon);
   }
   let vehicle:VehicleId='future-racer',initialized=false;
   function setVehicle(id:VehicleId){
@@ -305,9 +312,6 @@ export function createCarWorkshop(){
    glove(steering,side);
   }
   const carControls=[...steering.children].filter(part=>!part.name.endsWith('racing-glove'));
-  const bikeControls=new THREE.Group();bikeControls.name='bike-clip-on-controls';steering.add(bikeControls);
-  tube(bikeControls,[[-.39,0,.03],[-.27,.04,.03],[0,0,.03],[.27,.04,.03],[.39,0,.03]],.032,carbon);
-  box(bikeControls,[.48,.34,.06],[0,.065,.035],carbon);
   const gMeter=new THREE.Group();gMeter.name='cockpit-g-meter';steering.add(gMeter);
   const makeGBar=(vertical:boolean)=>Array.from({length:G_METER_SEGMENTS},(_,i)=>{
    const material=new THREE.MeshBasicMaterial({color:centeredGColor(i,0),toneMapped:false});
@@ -316,16 +320,21 @@ export function createCarWorkshop(){
   });
   const gLeds=makeGBar(false),longitudinalLeds=makeGBar(true);
   let lastLateral=NaN,lastLongitudinal=NaN;
-  const screen=makeScreen(steering);
+  const screen=makeScreen(steering),screenMesh=steering.getObjectByName('steering-speed-display')!;
   return {group,steering,mirrors,setVehicle,update(speed:number,distance:number,steer:number,animate:boolean,forces?:GForces,reverse=false){
    const gain=steeringGain(speed);
    const lateral=signedGReading(forces?.lateral??0),longitudinal=signedGReading(forces?.longitudinal??0);
    if(lastLateral!==lateral){gLeds.forEach((led,i)=>led.color.set(centeredGColor(i,lateral,LATERAL_G_MAX)));lastLateral=lateral;}
    if(lastLongitudinal!==longitudinal){longitudinalLeds.forEach((led,i)=>led.color.set(centeredGColor(i,longitudinal)));lastLongitudinal=longitudinal;}
    const bike=vehicle==='future-bike';
-   carControls.forEach(part=>part.visible=!bike);bikeControls.visible=bike;
-   steering.position.set(0,bike?-.46:-.58,bike?-.92:-1.05);steering.scale.setScalar(bike?.72:.84);
-   steering.rotation.z=-steer*(bike?.08:.24)*Math.sqrt(gain);screen(speed,lateral,longitudinal,reverse);
+   carControls.forEach(part=>part.visible=!bike);
+   const instrumentParent=bike?bikeInstruments:steering;
+   if(gMeter.parent!==instrumentParent){instrumentParent.add(gMeter,screenMesh);}
+   for(let i=0;i<mirrors.length;i++){
+    const side=i===0?-1:1,glass=mirrors[i];glass.position.set(side*(bike?.30:.99),bike?-.20:-.55,bike?-.64:-1.055);glass.scale.setScalar(bike?.55:1);glass.rotation.set(0,bike?-side*.18:0,bike?0:side*.06);
+   }
+   steering.position.set(0,bike?-.28:-.58,bike?-.80:-1.05);steering.scale.setScalar(bike?.62:.84);
+   steering.rotation.z=-steer*(bike?.02:.24)*Math.sqrt(gain);screen(speed,lateral,longitudinal,reverse);
    if(bike)group.rotation.z=-bikeLean(speed,forces?.lateral??0)||0;
 
    for(let i=0;i<wheels.length;i++){
@@ -378,6 +387,8 @@ export function createCarWorkshop(){
   return group;
  }
  return {cockpit,traffic,updateTrafficBrake(group:THREE.Group,brake:TrafficBrake|undefined,time:number,reducedMotion=false){
-  brakeLights.get(group)?.color.set('#ff1c24').multiplyScalar(trafficBrakeBrightness(brake,time,reducedMotion));
+  const material=brakeLights.get(group);if(!material)return;
+  const brightness=trafficBrakeBrightness(brake,time,reducedMotion);material.color.set('#ff1c24').multiplyScalar(brightness);
+  group.userData.brakeBrightness=brightness;group.userData.brakeLevel=brake?.level??0;
  }};
 }
