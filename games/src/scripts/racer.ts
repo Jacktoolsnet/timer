@@ -1,4 +1,5 @@
 import {createBikeView} from '../lib/bike-view';
+import {addCockpitCompositing} from '../lib/cockpit-compositing';
 import {selectedVehicle} from '../lib/vehicle-selection';
 import {trafficVehicle} from '../lib/race-vehicle';
 import {createBlindSpotWarnings} from '../lib/blind-spot-warning';
@@ -269,8 +270,8 @@ function init(){
  const light=new THREE.DirectionalLight('#ffcee9',3.1);light.position.set(-20,60,20);scene.add(light);
  const renderTarget=new THREE.WebGLRenderTarget(1,1,{type:THREE.HalfFloatType,samples:4});
  const composer=new EffectComposer(renderer,renderTarget);composer.addPass(new RenderPass(scene,camera));
- const cockpitPass=new RenderPass(cockpitScene,camera);cockpitPass.clear=false;cockpitPass.clearDepth=true;composer.addPass(cockpitPass);
- const bloom=new UnrealBloomPass(new THREE.Vector2(1,1),.35,.25,.85);composer.addPass(bloom);composer.addPass(new OutputPass());
+ const bloom=new UnrealBloomPass(new THREE.Vector2(1,1),.35,.25,.85);
+ const cockpitCompositing=addCockpitCompositing(composer,cockpitScene,camera,bloom);composer.addPass(new OutputPass());
  const asphalt=new THREE.MeshStandardMaterial({color:'#9ba7c7',map:asphaltTexture(),roughness:.55,metalness:.3,side:THREE.DoubleSide});
  const warnings=createBlindSpotWarnings(stage);
  const workshop=createRaceWorkshop(),driver=workshop.cockpit(),cockpit=driver.group;camera.add(cockpit);
@@ -300,7 +301,7 @@ function init(){
   driver.setVehicle(race.vehicleId??'future-racer');shell.dataset.vehicle=race.vehicleId;
   driver.update(race.speed,race.distance,race.steering,motion,race.gForces,race.reversing);
   const view=bikeView.update(race.elapsed,race.speed,race.gForces.lateral,race.vehicleId==='future-bike',reducedMotion);
-  if(race.vehicleId==='future-bike'){cockpit.rotation.z=view.cockpit;}
+  if(race.vehicleId==='future-bike'){camera.rotateZ(view.camera);cockpit.rotation.z=view.cockpit;}
   stage.dataset.lean=String(race.vehicleId==='future-bike'?-view.lean:cockpit.rotation.z);stage.dataset.cameraRoll=String(view.camera);stage.dataset.cockpitRoll=String(cockpit.rotation.z);
   race.traffic.forEach((car,i)=>{
    const m=traffic[i],z=car.distance-race.distance,lateral=Math.max(-laneChangeSpeed(car),Math.min(laneChangeSpeed(car),(car.target-car.offset)*2));
@@ -316,7 +317,7 @@ function init(){
    m.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(pose.right,pose.up,pose.forward));
   });
   warnings.update(blindSpots(race,race.traffic,(distance,offset)=>{const p=endlessSurface(distance,-offset,0,race.courseSeed);return {x:-p.x,y:p.y,z:distance};},undefined,-roadBank(race.distance,race.courseSeed)),race.elapsed,reducedMotion);
-  camera.updateMatrixWorld(true);mirrors.update(race,forceMirrors);composer.render();
+  camera.updateMatrixWorld(true);mirrors.update(race,forceMirrors);cockpitCompositing.setVehicle(race.vehicleId);composer.render();
   region.textContent=t.regionNames[biomeAt(race.distance,race.courseSeed)];
   document.querySelector('#race-damage')!.textContent=(damageFraction(race)*100).toFixed(1)+' %';document.querySelector('#race-speed-limit')!.textContent=Math.round(speedLimit(race)*3.6)+' km/h';document.querySelector<HTMLElement>('#race-condition')!.dataset.damaged=String(damageFraction(race)>0);shell.dataset.damage=String(damageFraction(race));updateDraftIndicator(shell,'race',race.draft);
   speed.textContent=speedLabel(race.speed,race.reversing);distance.textContent=(race.distance/1000).toFixed(2)+' km';overtakes.textContent=String(race.overtakes);

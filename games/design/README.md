@@ -91,9 +91,8 @@ innen bleiben die festen Cyan-Säume und die dezent getönte Glasfläche sichtba
 Auch im Hochformat wird das Modell nicht unter den Augenpunkt verschoben.
 Kurvenkräfte erzeugen eine geschwindigkeitsabhängige, begrenzte Schräglage,
 zusätzlich zur Straßenüberhöhung. Schräglagenwechsel sind geglättet und auf
-1,25 rad/s begrenzt. Das Mitschwenken der Kamera ist zur Eingrenzung der
-Bildaussetzer vorerst deaktiviert: Nur das Motorrad neigt sich; der Blick bleibt
-relativ zur Straße stabil. Bei reduzierter Bewegung beträgt die sichtbare Neigung
+1,25 rad/s begrenzt. Der Kopf folgt 80 % der Neigung, während 20 % relativ
+zum Motorrad ausgeglichen werden. Bei reduzierter Bewegung beträgt die sichtbare Neigung
 nur 20 %. Pause friert den Blick ein;
 im Stand pendelt das Motorrad weich zurück in die aufrechte Haltung.
 Gemischte Gegnerfelder verwenden dieselben Modelle und Bremslichtsignale.
@@ -111,7 +110,7 @@ schmale, feste Reflexstreifen rechts/links liegen direkt auf der Kuppelfläche
 und werden in stabiler Reihenfolge über der Tönung gezeichnet. Die äußere
 Beschichtung bleibt in der Fahrzeugwahl und bei Gegnern unverändert erhalten.
 Die an das Auto angeglichene Fahrdynamik bleibt unverändert. Die Fahrer-Neigung
-ist wieder aktiviert; das zusätzliche Mitschwenken der Kamera bleibt deaktiviert.
+ist wieder aktiviert; die Kamera folgt jetzt 80 % der Neigung.
 Regression: `tests/bike-render-stability.spec.ts`.
 
 ### Stabile Bildausgabe
@@ -121,13 +120,35 @@ Browser-Komposition (`preserveDrawingBuffer`). Das ist eine Absicherung gegen
 kurzzeitig leere Zeichenflächen bei Repaints, keine Änderung der Fahrphysik.
 Gleich große ResizeObserver-Meldungen dürfen den Puffer nicht neu anlegen;
 echte Größenänderungen zeichnen synchron ein vollständiges Bild nach, auch
-bei laufender Fahrt bzw. pausiertem Rundkurs. Das zusätzliche Mitschwenken der Motorrad-Kamera ist vorerst deaktiviert.
+bei laufender Fahrt bzw. pausiertem Rundkurs.
 Browserregression: `tests/race-frame-retention.spec.ts` (Endlosmodus, beide
 Rundkurse, Desktop und Mobil; Pixelvergleich vor/nach der Browser-Komposition).
 
 Aktueller Vergleich gegen die Bildaussetzer: `BIKE_COCKPIT_BANKING=true` in
 `bike-view.ts` aktiviert wieder die geglättete Fahrer-Neigung (maximal 1,25 rad/s).
-Die Kamera bleibt ohne zusätzliches Mitschwenken; die an das Auto angeglichene
-Fahrdynamik, Glastönung und festen Reflexstreifen bleiben unverändert. Bei
+Die Kamera folgt 80 % der geglätteten Neigung; das kamera-relative Cockpit
+übernimmt die restlichen 20 %, damit keine doppelte Neigung entsteht. Die an
+das Auto angeglichene Fahrdynamik, Glastönung und Reflexstreifen bleiben erhalten. Bei
 reduzierter Bewegung wird die sichtbare Neigung auf 20 % abgeschwächt. Der
 Vergleich muss auch am zuvor betroffenen Browser erfolgen.
+
+
+### Diagnose: Neigung und Bloom
+
+Beim erneuten Aktivieren der Fahrer-Neigung wurde das Flackern im betroffenen
+Browser wieder gemeldet. Die Ursache ist noch nicht bestätigt. Als nächster
+isolierter Vergleich wird das Motorrad-Cockpit **nach** dem Bloom der Landschaft,
+aber vor dem gemeinsamen Output-/Tonemapping-Pass gezeichnet. Dadurch kann sein
+HDR-Bild nicht mehr durch den bildweiten Bloom-Filter verteilt werden. Das Auto
+behält seine bisherige Reihenfolge. Neigung, Glas, Reflexstreifen, Spiegel und
+Fahrdynamik bleiben erhalten; lediglich der zusätzliche Bloom-Hof der eigenen
+Motorrad-Leuchtstreifen entfällt. Implementierung: `cockpit-compositing.ts`.
+Regressionen prüfen die Pass-Reihenfolge/Fahrzeugwechsel sowie links/rechts
+gekipptes Cockpit mit Glas und aktivem Landschafts-Bloom. Ein erfolgreicher
+Headless-Test ersetzt nicht die Prüfung auf der zuvor betroffenen GPU.
+
+Nach der Trennung vom Landschafts-Bloom meldete der Nutzer kein Flackern mehr.
+Anschließend wurde das sanfte Kopfneigen wieder aktiviert (80 % Mitneigung,
+20 % Ausgleich), weiterhin mit derselben zeitbasierten Glättung. Kamera und
+Cockpit werden bei reduzierter Bewegung gemeinsam auf 20 % abgeschwächt;
+Pause/Resize frieren beide Winkel ein. Die Bloom-Trennung bleibt erhalten.

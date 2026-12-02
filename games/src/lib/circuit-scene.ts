@@ -1,4 +1,5 @@
 import {createBikeView} from './bike-view';
+import {addCockpitCompositing} from './cockpit-compositing';
 import {createBlindSpotWarnings} from './blind-spot-warning';
 import {createSpeedwayArena} from './speedway-arena';
 import {circuitPose} from './circuit-pose';
@@ -29,8 +30,9 @@ export function createCircuitScene(canvas:HTMLCanvasElement,stage:HTMLElement,co
  const camera=new THREE.PerspectiveCamera(70,16/9,.08,1800),cockpitScene=new THREE.Scene();cockpitScene.add(camera);
  const light=new THREE.DirectionalLight('#ffcee9',3.1);light.position.set(-20,60,20);
  for(const root of [scene,cockpitScene]){root.add(new THREE.HemisphereLight('#b0d0ff','#342446',2.6));root.add(light.clone());}
- const composer=new EffectComposer(renderer,new THREE.WebGLRenderTarget(1,1,{type:THREE.HalfFloatType,samples:4}));composer.addPass(new RenderPass(scene,camera));const pass=new RenderPass(cockpitScene,camera);pass.clear=false;pass.clearDepth=true;composer.addPass(pass);
- const bloom=new UnrealBloomPass(new THREE.Vector2(1,1),.35,.25,.85);composer.addPass(bloom);composer.addPass(new OutputPass());
+ const composer=new EffectComposer(renderer,new THREE.WebGLRenderTarget(1,1,{type:THREE.HalfFloatType,samples:4}));composer.addPass(new RenderPass(scene,camera));
+ const bloom=new UnrealBloomPass(new THREE.Vector2(1,1),.35,.25,.85);
+ const cockpitCompositing=addCockpitCompositing(composer,cockpitScene,camera,bloom);composer.addPass(new OutputPass());
  const workshop=createRaceWorkshop(),driver=workshop.cockpit();camera.add(driver.group);
  const fill=new THREE.PointLight('#9abaff',1.2,5,1);fill.position.set(0,.35,-.35);camera.add(fill);
  const opponents=Array.from({length:7},(_,i)=>{const model=workshop.traffic(i);scene.add(model);return model;});
@@ -75,7 +77,7 @@ export function createCircuitScene(canvas:HTMLCanvasElement,stage:HTMLElement,co
   camera.lookAt(camera.position.x+pose.forward.x*45-pose.up.x*lookDown,camera.position.y+pose.forward.y*45-pose.up.y*lookDown,camera.position.z+pose.forward.z*45-pose.up.z*lookDown);
   driver.group.position.y=car.vehicleId==='future-bike'?0:portraitOffset;driver.setVehicle(car.vehicleId??'future-racer');driver.update(car.speed,car.distance,car.steering,true,car.gForces,car.reversing);
   const view=bikeView.update(run.elapsed,car.speed,car.gForces.lateral,car.vehicleId==='future-bike',matchMedia('(prefers-reduced-motion: reduce)').matches);
-  if(car.vehicleId==='future-bike'){driver.group.rotation.z=view.cockpit;}
+  if(car.vehicleId==='future-bike'){camera.rotateZ(view.camera);driver.group.rotation.z=view.cockpit;}
   stage.dataset.lean=String(car.vehicleId==='future-bike'?-view.lean:driver.group.rotation.z);stage.dataset.cameraRoll=String(view.camera);stage.dataset.cockpitRoll=String(driver.group.rotation.z);
   run.cars.filter(c=>c.id!==0).forEach((c,i)=>{const q=circuitPoint(c.distance,c.offset),model=opponents[i];model.position.set(-q.x,q.y,q.z);const frame=circuitPose(course,c.distance,c.offset,c.heading);model.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(new THREE.Vector3(frame.right.x,frame.right.y,frame.right.z),new THREE.Vector3(frame.up.x,frame.up.y,frame.up.z),new THREE.Vector3(frame.forward.x,frame.forward.y,frame.forward.z)));workshop.updateTrafficBrake(model,c.brake,run.elapsed,matchMedia('(prefers-reduced-motion: reduce)').matches,bikeLean(c.speed,c.gForces.lateral));});
   line.visible=lineEnabled;
@@ -83,7 +85,7 @@ export function createCircuitScene(canvas:HTMLCanvasElement,stage:HTMLElement,co
    ribbon.pace(car.speed,lineTargets,true);lastLine=car.speed;
   }
   warnings.update(blindSpots(car,run.cars,circuitPoint,CIRCUIT_LENGTH,circuitFrame(car.distance).bank),run.elapsed,matchMedia('(prefers-reduced-motion: reduce)').matches);
-  Object.assign(mirrorRace,{speed:car.speed,heading:car.heading,distance:car.distance,elapsed:run.elapsed});camera.updateMatrixWorld(true);mirrors.update(mirrorRace);composer.render();
+  Object.assign(mirrorRace,{speed:car.speed,heading:car.heading,distance:car.distance,elapsed:run.elapsed});camera.updateMatrixWorld(true);mirrors.update(mirrorRace);cockpitCompositing.setVehicle(car.vehicleId);composer.render();
   if(ctx){
    ctx.setTransform(2,0,0,2,0,0);ctx.clearRect(0,0,200,200);ctx.lineJoin='round';ctx.beginPath();mapPoints.forEach((q,i)=>{const p=project(q);if(i)ctx.lineTo(p.x,p.y);else ctx.moveTo(p.x,p.y);});ctx.closePath();ctx.strokeStyle='#47ddeb';ctx.lineWidth=5;ctx.stroke();
    const line=project(circuitPoint(0));ctx.fillStyle='#fff';ctx.fillRect(line.x-5,line.y-2,10,4);

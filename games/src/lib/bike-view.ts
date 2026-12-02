@@ -1,10 +1,10 @@
 import {bikeLean} from './race-vehicle.ts';
-// Re-enable rider cockpit banking for a controlled comparison.
-// Camera follow remains disabled; car-equivalent driving dynamics stay unchanged.
+// World bloom and bike cockpit are composited separately. Restore the rider's
+// head following most of the bike lean, without changing driving dynamics.
 export const BIKE_COCKPIT_BANKING=true;
 /** Simulation-clock bike lean: pause/resize never advances the roll.
- * Camera follow is temporarily disabled to isolate the blank-frame issue.
- * Only the rider cockpit banks; the camera retains the road-relative horizon. */
+ * Head follows 80% of the lean; the camera-child cockpit takes only the remaining
+ * 20%, avoiding double banking. Reduced motion scales both down together. */
 export function createBikeView(){
  let last:number|undefined,lean=0;
  return {update(time:number,speed:number,lateralG:number,enabled:boolean,reduced=false){
@@ -16,6 +16,7 @@ export function createBikeView(){
   const delta=(target-lean)*(1-Math.exp(-dt*4.5));
   const maxStep=1.25*dt; // At least ~1 second to change from full left to full right.
   lean+=Math.max(-maxStep,Math.min(maxStep,delta));
-  return {lean,camera:0,cockpit:BIKE_COCKPIT_BANKING?-lean*(reduced?.2:1):0};
+  const roll=BIKE_COCKPIT_BANKING?-lean*(reduced?.2:1):0;
+  return {lean,camera:roll*.8,cockpit:roll*.2};
  }};
 }
