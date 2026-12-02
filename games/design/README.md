@@ -86,7 +86,7 @@ Verkleidung. Native Lenksäule und Clip-ons bleiben sichtbar. Die funktionsfähi
 Instrumente ersetzen die statischen Platzhalter in einem befestigten, konturierten
 Gehäuse. Rücksichtkameras sind als kleine Displays in die innere Verkleidung
 integriert; der breite Querträger und die Auto-Spiegelgehäuse entfallen. Sicht von
-innen, dezente flächengebundene Glasreflexe und Cyan-Säume machen die Kuppel erkennbar.
+innen bleiben die festen Cyan-Säume sichtbar; die Glasfläche selbst wird nicht gerendert.
 Auch im Hochformat wird das Modell nicht unter den Augenpunkt verschoben.
 Kurvenkräfte erzeugen eine geschwindigkeitsabhängige, begrenzte Schräglage,
 zusätzlich zur Straßenüberhöhung. Schräglagenwechsel sind geglättet und auf
@@ -101,3 +101,8 @@ Fahrzeug; die KI hält beim Spurwechsel weiterhin konservative Sicherheitsabstä
 Prüfungen: `tests/future-bike.test.ts`, `tests/future-bike.spec.ts` und
 `tests/vehicle-garage.spec.ts`, `tests/race-vehicle.test.ts` und
 `tests/bike-racing.spec.ts` (beide Rundkurse, Endlosfahrt und WebGL-Fallback).
+
+Die Motorrad-Fahreransicht enthält keine Glasfläche, Tönung oder Reflexstreifen.
+Die äußere Kuppel bleibt in der Fahrzeugwahl und bei Gegnern unverändert erhalten.
+So überlagert beim Lenken keine transparente Geometrie die Rennszene.
+Regression: `tests/bike-render-stability.spec.ts`.

@@ -13,8 +13,8 @@ test('bike has its own enclosed model-based cockpit, rather than a car handlebar
   const grid=new THREE.GridHelper(100,50,'#22687e','#1a465c');grid.position.y=-1.23;scene.add(grid);
   driver.group.updateMatrixWorld(true);renderer.render(scene,camera);
   const body=driver.group.getObjectByName('bike-cockpit-body'),canopy=body.getObjectByName('closed-jet-glass-canopy');
-  return {eye:body.position.toArray(),glass:canopy.material.side,glassDouble:THREE.DoubleSide,instruments:driver.group.getObjectByName('steering-speed-display').parent.name,mirrors:driver.mirrors.map((m:{position:{x:number}})=>m.position.x)};
+  return {eye:body.position.toArray(),hasGlass:!!canopy,instruments:driver.group.getObjectByName('steering-speed-display').parent.name,mirrors:driver.mirrors.map((m:{position:{x:number}})=>m.position.x)};
  });
- expect(result.eye).toEqual([0,-1.23,-.28]);expect(result.glass).toBe(result.glassDouble);expect(result.instruments).toBe('bike-live-instruments');expect(result.mirrors.every((x:number)=>Math.abs(x)<.4)).toBe(true);
+ expect(result.eye).toEqual([0,-1.23,-.28]);expect(result.hasGlass).toBe(false);expect(result.instruments).toBe('bike-live-instruments');expect(result.mirrors.every((x:number)=>Math.abs(x)<.4)).toBe(true);
  await page.locator('#cockpit-studio').screenshot({path:info.outputPath('bike-cockpit-studio.png')});expect(errors).toEqual([]);
 });

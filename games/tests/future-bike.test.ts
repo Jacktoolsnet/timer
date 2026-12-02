@@ -105,11 +105,14 @@ test('rear V brake lamp is separate from trim, supports braking and emergency pu
  setFutureBikeBrake(bike,undefined,0);assert.deepEqual(colour(),baseline);
 });
 
-test('rider variant keeps the approved exterior fairing and canopy geometry unchanged',()=>{
+test('rider variant keeps the approved fairing but omits all canopy overlays',()=>{
  const garage=createFutureBike(),rider=createFutureBike({cockpit:true});
- for(const name of ['bike-titanium-batch','closed-jet-glass-canopy']){
+ for(const name of ['bike-titanium-batch']){
   const original=garage.getObjectByName(name) as Mesh,inside=rider.getObjectByName(name) as Mesh;
   assert.ok(original&&inside,name);assert.deepEqual(inside.geometry.getAttribute('position').array,original.geometry.getAttribute('position').array);
  }
- const reflections=rider.getObjectByName('bike-canopy-reflection-batch')!;assert.ok(reflections.userData.parts.some((p:{name:string})=>p.name==='canopy-inner-reflection-0.2'));assert.equal(garage.getObjectByName('bike-canopy-reflection-batch'),undefined);
+ assert.ok(garage.getObjectByName('closed-jet-glass-canopy'));
+ assert.equal(rider.getObjectByName('closed-jet-glass-canopy'),undefined);
+ for(const model of [rider,garage])assert.equal(model.getObjectByName('bike-canopy-reflection-batch'),undefined);
+ rider.traverse(object=>{if(object instanceof Mesh)for(const m of Array.isArray(object.material)?object.material:[object.material])assert.equal(m.transparent,false,'rider model has no transparent overlays');});
 });

@@ -88,9 +88,10 @@ export function createFutureBike(options:{cockpit?:boolean}={}){
  const cyan=new THREE.MeshBasicMaterial({color:'#3beeff',toneMapped:false});cyan.name='bike-cyan';
  const brakeRed=new THREE.MeshBasicMaterial({color:'#ff171f',toneMapped:false});brakeRed.name='bike-brake-red';
  const magenta=new THREE.MeshBasicMaterial({color:'#ff3bbf',toneMapped:false});magenta.name='bike-magenta';
- // Coated alpha glass keeps the interior readable without an expensive refraction pass.
- const glass=new THREE.MeshPhysicalMaterial({color:'#adc5d8',metalness:0,roughness:.09,transmission:0,transparent:true,opacity:.22,depthWrite:false,ior:1.38,thickness:.012,clearcoat:.6,clearcoatRoughness:.12,envMapIntensity:.5,side:options.cockpit?THREE.DoubleSide:THREE.FrontSide});glass.name='bike-smoked-canopy';
- if(options.cockpit){glass.opacity=.065;glass.roughness=.04;}
+ // No glass surface in the rider's view: even a faint near-eye overlay can
+ // shimmer during banking. Showroom and opponents retain the approved canopy.
+ const glass=options.cockpit?undefined:new THREE.MeshPhysicalMaterial({color:'#adc5d8',metalness:0,roughness:.09,transmission:0,transparent:true,opacity:.22,depthWrite:false,ior:1.38,thickness:.012,clearcoat:.6,clearcoatRoughness:.12,envMapIntensity:.5,side:THREE.FrontSide});
+ if(glass)glass.name='bike-smoked-canopy';
  const add=(name:string,geometry:THREE.BufferGeometry,material:THREE.Material,parent:THREE.Object3D=bike)=>{const mesh=new THREE.Mesh(geometry,material);mesh.name=name;parent.add(mesh);return mesh;};
  function ball(name:string,position:P,scale:P,material:THREE.Material){const m=add(name,new THREE.SphereGeometry(1,20,12),material);m.position.set(...position);m.scale.set(...scale);return m;}
  function tube(name:string,points:P[],radius:number,material:THREE.Material){return add(name,new THREE.TubeGeometry(new THREE.CatmullRomCurve3(points.map(p=>new THREE.Vector3(...p))),Math.max(12,Math.min(120,Math.ceil(points.length*1.5))),radius,6,false),material);}
@@ -128,12 +129,7 @@ export function createFutureBike(options:{cockpit?:boolean}={}){
  const noseSample=(z:number,u:number):P=>{const i=bodyRows.findIndex(r=>r[0]>=z),r=bodyRows[Math.max(0,i)],p=nosePoint(r,u);p[1]+=.003;return p;};
  tube('cyan-nose-stem',[noseSample(1.72,0),noseSample(1.65,0),noseSample(1.54,0),noseSample(1.42,0),noseSample(1.28,0)],.008,cyan);
  for(const side of [-1,1])tube('cyan-nose-branch-'+side,[noseSample(1.28,0),noseSample(1.17,side*.40),noseSample(1.08,side*.72),noseSample(.86,side*.95)],.008,cyan);
- add('closed-jet-glass-canopy',skin(glassRows,28,(r,u)=>glassPoint(r,u)),glass);
- if(options.cockpit){
-  const reflection=new THREE.MeshBasicMaterial({color:'#c3eaff',transparent:true,opacity:.10,depthWrite:false,side:THREE.DoubleSide,toneMapped:false});reflection.name='bike-canopy-reflection';
-  const reflectionRows=glassRows.filter(r=>r[0]>=-.10&&r[0]<=1.12);
-  for(const u of [.20,.80])add('canopy-inner-reflection-'+u,skin(reflectionRows,2,(r,t)=>glassPoint(r,u+(t-.5)*.006)),reflection);
- }
+ if(glass)add('closed-jet-glass-canopy',skin(glassRows,28,(r,u)=>glassPoint(r,u)),glass);
 
  // The rear fairing now closes behind the seat and flows into a tapered tail.
  const rearDeck=bodyRows.filter(r=>r[0]<-.82);
@@ -230,7 +226,7 @@ export function createFutureBike(options:{cockpit?:boolean}={}){
  bike.updateMatrixWorld(true);
  const buckets=new Map<THREE.Material,{geometry:THREE.BufferGeometry;name:string}[]>(),originals=new Set<THREE.BufferGeometry>();
  bike.traverse(object=>{if(object instanceof THREE.Mesh&&object.material!==glass){const g=object.geometry.clone().applyMatrix4(object.matrixWorld);originals.add(object.geometry);if(g.index){const flat=g.toNonIndexed();g.dispose();buckets.set(object.material,[...(buckets.get(object.material)??[]),{geometry:flat,name:object.name}]);}else buckets.set(object.material,[...(buckets.get(object.material)??[]),{geometry:g,name:object.name}]);}});
- const canopy=bike.getObjectByName('closed-jet-glass-canopy')!;bike.clear();bike.add(canopy);
+ const canopy=bike.getObjectByName('closed-jet-glass-canopy');bike.clear();if(canopy)bike.add(canopy);
  for(const [material,parts] of buckets){
   // All meshes need the same attributes; UVs are deliberately unused here.
   for(const p of parts)for(const attr of Object.keys(p.geometry.attributes))if(!['position','normal'].includes(attr))p.geometry.deleteAttribute(attr);
