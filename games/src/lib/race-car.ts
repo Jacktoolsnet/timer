@@ -1,3 +1,4 @@
+import {createFrontWingSkin,createFrontWingLight,createFrontWingMount} from './front-wing-geometry.ts';
 import {smoothBodySections,createBodyInlayGeometry} from './body-inlay.ts';
 import {speedLabel} from './player-drive.ts';
 import {trafficBrakeBrightness,type TrafficBrake} from './traffic-brakes.ts';
@@ -140,24 +141,13 @@ export function createCarWorkshop(){
   * name remains a stable internal selector; the geometry is JackTools' design. */
  function frontWing(accent:THREE.Material,body:THREE.Material){
   const wing=new THREE.Group();wing.name='formula-front-wing';wing.userData.design='jacktools-future-v1';
-  const tipRise=(x:number)=>.14*Math.min(1,Math.max(0,(Math.abs(x)-.85)/.48))**2;
   for(const side of [-1,1]){
-   const geometry=cached('future-wing-half-'+side,()=>{
-    const shape=new THREE.Shape();shape.moveTo(side*.19,-.27);shape.lineTo(side*.94,-.3);
-    shape.quadraticCurveTo(side*1.35,-.3,side*1.34,-.12);shape.lineTo(side*1.34,.08);
-    shape.quadraticCurveTo(side*1.28,.3,side*.96,.27);shape.quadraticCurveTo(side*.59,.23,side*.19,.18);shape.closePath();
-    const g=new THREE.ExtrudeGeometry(shape,{depth:.045,bevelEnabled:true,bevelSize:.012,bevelThickness:.008,bevelSegments:2,steps:1,curveSegments:12});g.rotateX(Math.PI/2);
-    const positions=g.attributes.position;
-    for(let i=0;i<positions.count;i++)positions.setY(i,positions.getY(i)+tipRise(positions.getX(i)));
-    positions.needsUpdate=true;g.computeVertexNormals();return g;
-   });
-   const blade=new THREE.Mesh(geometry,body);blade.position.y=.065;wing.add(blade);
-   // Separate low rear flap and short swept tip, rather than stacked F1 endplates.
-   const flap=wedge(wing,.92,1.04,.035,.15,[side*.77,.12,-.17],carbon);flap.rotation.z=-side*.025;
-   tube(wing,[[side*.2,.18],[side*.62,.23],[side*1.02,.26],[side*1.28,.19],[side*1.33,.07]].map(([x,z])=>[x,.077+tipRise(x),z]),.014,accent);
-   tube(wing,[[side*.3,.14,-.24],[side*.82,.14,-.27],[side*1.19,.17,-.23]],.008,accent);
-   // Mounts stay under the nose, not inside the wheels or on the steering rig.
-   box(wing,[.045,.20,.12],[side*.145,.15,-.22],carbon);
+   for(const lower of [false,true]){
+    const blade=new THREE.Mesh(cached('future-front-blade-'+side+'-'+lower,()=>createFrontWingSkin(side,lower)),lower?carbon:body);
+    blade.name='future-front-'+(lower?'underside-':'upper-')+side;wing.add(blade);
+   }
+   const light=new THREE.Mesh(cached('future-front-leading-light-'+side,()=>createFrontWingLight(side)),accent);light.name='future-front-leading-light-'+side;wing.add(light);
+   const mount=new THREE.Mesh(cached('future-front-pylon-'+side,()=>createFrontWingMount(side)),carbon);mount.name='future-front-pylon-'+side;wing.add(mount);
   }
   batchStaticModel(wing);return wing;
  }
@@ -173,7 +163,7 @@ export function createCarWorkshop(){
  /** Full world model body used unchanged in endless and all circuit scenes. */
  function futureBody(group:THREE.Group,body:THREE.Material,accent:THREE.Material){
   sculpt(group,'future-undertray',[[-1.85,.35,.19,.09],[-1.15,.62,.22,.08],[.25,.57,.26,.1],[.8,.37,.31,.16]],carbon);
-  sculpt(group,'future-manta-nose',[[.36,.38,.68,.26],[.86,.52,.62,.23],[1.44,.64,.5,.21],[1.94,.37,.39,.2],[2.25,.09,.31,.2]],body);
+  sculpt(group,'future-manta-nose',[[.36,.38,.68,.26],[.86,.52,.62,.29],[1.44,.64,.5,.32],[1.94,.37,.39,.30],[2.25,.09,.31,.27]],body);
   tube(group,[[0,.32,2.25],[0,.4,1.94],[0,.51,1.44]],.013,cyan);
   for(const side of [-1,1]){
    tube(group,[[0,.51,1.44],[side*.24,.575,1.1],[side*.39,.64,.73],[side*.29,.69,.36]],.013,cyan);

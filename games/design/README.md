@@ -7,7 +7,8 @@ Die prozedurale Umsetzung liegt in `src/lib/race-car.ts` und wird in Endloslauf,
 Neon Ring und JackTools Speedway gemeinsam verwendet. Erkennungsmerkmale:
 
 - satinierte Titan-Silber-Karosserie mit breiter Kielnase und cyanfarbener Y-Signatur;
-- zwei niedrige, getrennte Frontflügelhälften mit nach oben geschwungenen Spitzen;
+- zwei niedrige, sichelförmig geschwungene Frontflügelhälften mit gewölbtem Profil und schmal auslaufenden, leicht angehobenen Spitzen;
+- steile aerodynamische Nasenstützen statt flacher Zusatz-Flaps; Cyan-Licht ausschließlich bündig entlang der Vorderkante;
 - fließende Schulterverkleidungen und farbige Außenkonturen;
 - seitliche Cockpitbögen ohne zentralen Sichtpfosten und ein nach hinten geneigter Überrollbügel mit echter Öffnung, dunkler Frontauflage und Cyan-Markierung;
 - fließendes Heckdeck mit zentral auslaufender Rückenverkleidung vom Kopfstützenbereich bis zur Heckbrücke;

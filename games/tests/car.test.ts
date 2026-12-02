@@ -331,3 +331,26 @@ test('rear body flows from a real open roll hoop through the dorsal spine into t
  }
  for(const mesh of [hoop,inset,spine,deck,wing,seat])mesh.geometry.dispose();
 });
+
+test('front-wing light exists only along the actual leading face and is embedded instead of floating',()=>{
+ const car=createCarWorkshop().traffic(0);car.updateMatrixWorld(true);
+ const wing=car.getObjectByName('formula-front-wing')!,light=wing.getObjectByName('future-cyan-signature') as Mesh,body=wing.getObjectByName('opponent-body')!;
+ assert.equal(light.userData.parts.length,2);assert.ok(light.userData.parts.every((part:{name:string})=>part.name.startsWith('future-front-leading-light-')),'no rear-edge or flap lighting');
+ const p=light.geometry.attributes.position;
+ for(let i=0;i<p.count;i+=3){
+  const point=new Vector3();for(let j=0;j<3;j++)point.add(new Vector3().fromBufferAttribute(p,i+j));point.multiplyScalar(1/3).applyMatrix4(light.matrixWorld);
+  const hit=new Raycaster(point.clone().add(new Vector3(0,0,.03)),new Vector3(0,0,-1)).intersectObject(body)[0];
+  assert.ok(hit&&Math.abs(point.z-hit.point.z-.0015)<.00001,'every luminous triangle hugs the true front edge');
+ }
+});
+
+test('front-wing pylon tops are enclosed by the nose rather than poking through its upper skin',()=>{
+ const car=createCarWorkshop().traffic(0);car.updateMatrixWorld(true);
+ const body=car.getObjectByName('opponent-body')!,wing=car.getObjectByName('formula-front-wing')!,carbon=wing.children.find(object=>object instanceof Mesh&&object.userData.parts?.some((part:{name:string})=>part.name.startsWith('future-front-pylon-'))) as Mesh,p=carbon.geometry.attributes.position;
+ for(const part of carbon.userData.parts.filter((part:{name:string})=>part.name.startsWith('future-front-pylon-')))for(let i=part.start;i<part.start+part.count;i++){
+  const point=new Vector3().fromBufferAttribute(p,i);if(point.y<.22)continue;point.applyMatrix4(carbon.matrixWorld);
+  const top=new Raycaster(new Vector3(point.x,2,point.z),new Vector3(0,-1,0)).intersectObject(body)[0];
+  const bottom=new Raycaster(new Vector3(point.x,0,point.z),new Vector3(0,1,0)).intersectObject(body)[0];
+  assert.ok(top&&bottom&&point.y<top.point.y-.005&&point.y>bottom.point.y,'upper pylon tip is embedded inside the raised nose underside');
+ }
+});

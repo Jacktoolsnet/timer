@@ -94,7 +94,9 @@ Games ist außerdem im gemeinsamen Build-/ZIP-Runner registriert.
   verkleidung bis zur niedrigen Heckbrücke. Die Schultern steigen seitlich direkt
   in den Heckflügel über; separate dünne Träger entfallen. Zwei getrennte,
   geschwungene Frontflügelhälften sitzen bodennah vor den Reifen; keine senkrechten
-  Endplatten. Bei Gegnern bleiben rund 18 cm Abstand vor den Vorderreifen.
+  Endplatten. Steile Nasenstützen verbinden die profilierten Flügel mit der
+  angehobenen Nasenunterseite; Cyan-Licht liegt nur auf der Vorderkante. Bei
+  Gegnern bleiben mindestens 15 cm Abstand vor den Vorderreifen.
   Der Flügel ist etwas breiter als die Reifen, das gesamte feste Fahrzeug bleibt
   aber in der unveränderten Kollisionshülle (2,75 m breit). Der Cockpitaufbau ist
   für die Fahrerperspektive angepasst, damit Straße, Instrumente und Spiegel frei
