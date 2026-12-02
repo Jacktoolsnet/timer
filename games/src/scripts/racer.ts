@@ -254,7 +254,9 @@ canvas.addEventListener('webglcontextlost',event=>{event.preventDefault();fatal(
 
 try{init();}catch(error){console.error('JackTools Racer renderer:',error);fatal(t.error);}
 function init(){
- const renderer=new THREE.WebGLRenderer({canvas,antialias:false,powerPreference:'high-performance'});
+ // Retain the completed frame across browser compositing/repaints.
+ // A resize must also redraw synchronously rather than exposing an empty canvas.
+ const renderer=new THREE.WebGLRenderer({canvas,antialias:false,powerPreference:'high-performance',preserveDrawingBuffer:true});
  renderer.setPixelRatio(Math.min(window.devicePixelRatio,1.5));
  renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.18;
  const scene=new THREE.Scene();scene.background=new THREE.Color('#070b1e');scene.fog=new THREE.FogExp2('#241736',.0011);
@@ -284,7 +286,7 @@ function init(){
  const mirrors=createRaceMirrors(renderer,scene,cockpit,driver.mirrors,roadAt,()=>endlessPose(race.distance,race.offset,race.heading,race.courseSeed));
  const bikeView=createBikeView();
  const aim=new THREE.Vector3();const reducedMotion=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
- let hudTime=0;let portraitOffset=0;
+ let hudTime=0;let portraitOffset=0,surfaceWidth=0,surfaceHeight=0;
  function draw(forceMirrors=false){
   road.update(race.distance,race.courseSeed);environment.update(race.distance,race.courseSeed,reducedMotion?0:race.elapsed);gates.update(run);boosts.update(race);racingLine.update(race,lineEnabled);audio.update(race,controls());updateGameplayHud();radar.update(run,radarOrientation);
   const pose=endlessPose(race.distance,race.offset,race.heading,race.courseSeed);
@@ -298,7 +300,7 @@ function init(){
   driver.setVehicle(race.vehicleId??'future-racer');shell.dataset.vehicle=race.vehicleId;
   driver.update(race.speed,race.distance,race.steering,motion,race.gForces,race.reversing);
   const view=bikeView.update(race.elapsed,race.speed,race.gForces.lateral,race.vehicleId==='future-bike',reducedMotion);
-  if(race.vehicleId==='future-bike'){camera.rotateZ(view.camera);cockpit.rotation.z=view.cockpit;}
+  if(race.vehicleId==='future-bike'){cockpit.rotation.z=view.cockpit;}
   stage.dataset.lean=String(race.vehicleId==='future-bike'?-view.lean:cockpit.rotation.z);stage.dataset.cameraRoll=String(view.camera);stage.dataset.cockpitRoll=String(cockpit.rotation.z);
   race.traffic.forEach((car,i)=>{
    const m=traffic[i],z=car.distance-race.distance,lateral=Math.max(-laneChangeSpeed(car),Math.min(laneChangeSpeed(car),(car.target-car.offset)*2));
@@ -325,11 +327,11 @@ function init(){
   hudTime+=FIXED_STEP;if(hudTime>.1){shell.dataset.distance=String(race.distance);shell.dataset.offset=String(race.offset);hudTime=0;}
  }
  renderFrame=()=>draw(true);
- function resize(){const w=stage.clientWidth,h=stage.clientHeight;if(!w||!h)return;camera.aspect=w/h;
+ function resize(){const w=stage.clientWidth,h=stage.clientHeight;if(!w||!h||w===surfaceWidth&&h===surfaceHeight)return;surfaceWidth=w;surfaceHeight=h;camera.aspect=w/h;
   const portraitScale=Math.max(1,1.3/camera.aspect);
   camera.fov=THREE.MathUtils.radToDeg(2*Math.atan(Math.tan(THREE.MathUtils.degToRad(70)/2)*portraitScale));
   portraitOffset=-(portraitScale-1)*.22;cockpit.position.y=race.vehicleId==='future-bike'?0:portraitOffset;
-  camera.updateProjectionMatrix();renderer.setSize(w,h,false);composer.setSize(w,h);if(!running&&!failed)draw(true);}
+  camera.updateProjectionMatrix();renderer.setSize(w,h,false);composer.setSize(w,h);if(!failed)draw(true);}
  const observer=new ResizeObserver(resize);observer.observe(stage);resize();
  start.disabled=false;pause.disabled=false;restart.disabled=false;shell.dataset.state='ready';showOverlay();
  let previous=0,accumulator=0;resetFrameClock=()=>{previous=0;accumulator=0;};

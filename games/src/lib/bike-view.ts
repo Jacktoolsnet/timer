@@ -1,7 +1,7 @@
 import {bikeLean} from './race-vehicle.ts';
-/** Simulation-clock view dynamics: pause/resize never advances the roll.
- * Camera follows most of the lean; only the head compensation remains visible
- * between cockpit and camera, rather than banking the motorcycle twice. */
+/** Simulation-clock bike lean: pause/resize never advances the roll.
+ * Camera follow is temporarily disabled to isolate the blank-frame issue.
+ * Only the motorcycle banks; the camera retains the road-relative horizon. */
 export function createBikeView(){
  let last:number|undefined,lean=0;
  return {update(time:number,speed:number,lateralG:number,enabled:boolean,reduced=false){
@@ -13,7 +13,6 @@ export function createBikeView(){
   const delta=(target-lean)*(1-Math.exp(-dt*4.5));
   const maxStep=1.25*dt; // At least ~1 second to change from full left to full right.
   lean+=Math.max(-maxStep,Math.min(maxStep,delta));
-  const camera=-lean*(reduced?.2:.8);
-  return {lean,camera,cockpit:-lean-camera};
+  return {lean,camera:0,cockpit:-lean*(reduced?.2:1)};
  }};
 }

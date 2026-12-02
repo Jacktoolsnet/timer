@@ -90,9 +90,10 @@ innen bleiben die festen Cyan-Säume sichtbar; die Glasfläche selbst wird nicht
 Auch im Hochformat wird das Modell nicht unter den Augenpunkt verschoben.
 Kurvenkräfte erzeugen eine geschwindigkeitsabhängige, begrenzte Schräglage,
 zusätzlich zur Straßenüberhöhung. Schräglagenwechsel sind geglättet und auf
-1,25 rad/s begrenzt. Die Kamera folgt 80 % der Neigung, der restliche Anteil
-entspricht dem Kopfausgleich; diese Anteile werden nicht doppelt addiert. Bei
-reduzierter Bewegung folgt die Kamera nur 20 %. Pause friert den Blick ein;
+1,25 rad/s begrenzt. Das Mitschwenken der Kamera ist zur Eingrenzung der
+Bildaussetzer vorerst deaktiviert: Nur das Motorrad neigt sich; der Blick bleibt
+relativ zur Straße stabil. Bei reduzierter Bewegung beträgt die sichtbare Neigung
+nur 20 %. Pause friert den Blick ein;
 im Stand pendelt das Motorrad weich zurück in die aufrechte Haltung.
 Gemischte Gegnerfelder verwenden dieselben Modelle und Bremslichtsignale.
 Kollisionsbreiten/-längen sowie der Abstand zur Bande berücksichtigen das gewählte
@@ -106,3 +107,14 @@ Die Motorrad-Fahreransicht enthält keine Glasfläche, Tönung oder Reflexstreif
 Die äußere Kuppel bleibt in der Fahrzeugwahl und bei Gegnern unverändert erhalten.
 So überlagert beim Lenken keine transparente Geometrie die Rennszene.
 Regression: `tests/bike-render-stability.spec.ts`.
+
+### Stabile Bildausgabe
+
+Beide Rennrenderer behalten das fertig gezeichnete Canvas-Bild auch nach der
+Browser-Komposition (`preserveDrawingBuffer`). Das ist eine Absicherung gegen
+kurzzeitig leere Zeichenflächen bei Repaints, keine Änderung der Fahrphysik.
+Gleich große ResizeObserver-Meldungen dürfen den Puffer nicht neu anlegen;
+echte Größenänderungen zeichnen synchron ein vollständiges Bild nach, auch
+bei laufender Fahrt bzw. pausiertem Rundkurs. Das zusätzliche Mitschwenken der Motorrad-Kamera ist vorerst deaktiviert.
+Browserregression: `tests/race-frame-retention.spec.ts` (Endlosmodus, beide
+Rundkurse, Desktop und Mobil; Pixelvergleich vor/nach der Browser-Komposition).

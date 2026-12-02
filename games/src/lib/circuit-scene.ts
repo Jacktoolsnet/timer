@@ -23,7 +23,8 @@ import {createRace} from './race-engine';
 export function createCircuitScene(canvas:HTMLCanvasElement,stage:HTMLElement,course:RoadCourse=NEON_CIRCUIT){
  const warnings=createBlindSpotWarnings(stage);
  const CIRCUIT_LENGTH=course.length,circuitFrame=course.sample,circuitPoint=(s:number,o=0,h=0)=>coursePoint(course,s,o,h);
- const renderer=new THREE.WebGLRenderer({canvas,antialias:false,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.18;
+ // Keep the last complete frame visible when Chrome recomposites the canvas.
+ const renderer=new THREE.WebGLRenderer({canvas,antialias:false,powerPreference:'high-performance',preserveDrawingBuffer:true});renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.18;
  const scene=new THREE.Scene();scene.background=new THREE.Color('#070b1e');scene.fog=new THREE.FogExp2('#241736',.0011);
  const camera=new THREE.PerspectiveCamera(70,16/9,.08,1800),cockpitScene=new THREE.Scene();cockpitScene.add(camera);
  const light=new THREE.DirectionalLight('#ffcee9',3.1);light.position.set(-20,60,20);
@@ -60,11 +61,12 @@ export function createCircuitScene(canvas:HTMLCanvasElement,stage:HTMLElement,co
  const mapCanvas=stage.querySelector<HTMLCanvasElement>('#circuit-map')!;mapCanvas.width=400;mapCanvas.height=400;const ctx=mapCanvas.getContext('2d');
  const project=(p:{x:number;z:number})=>({x:100+(p.x-(minX+maxX)/2)*scale,y:100-(p.z-(minZ+maxZ)/2)*scale});
  const bikeView=createBikeView();
- let portraitOffset=0,lastLine=NaN,dirty=true;
- function resize(){dirty=true;const w=stage.clientWidth,h=stage.clientHeight;camera.aspect=w/h;const portrait=Math.max(1,1.3/camera.aspect);camera.fov=THREE.MathUtils.radToDeg(2*Math.atan(Math.tan(THREE.MathUtils.degToRad(70)/2)*portrait));portraitOffset=-(portrait-1)*.22;camera.updateProjectionMatrix();renderer.setSize(w,h,false);composer.setSize(w,h);}
+ let portraitOffset=0,lastLine=NaN,dirty=true,surfaceWidth=0,surfaceHeight=0;
+ let lastRun:CircuitRun|undefined,lastLineEnabled=true;
+ function resize(){const w=stage.clientWidth,h=stage.clientHeight;if(!w||!h||w===surfaceWidth&&h===surfaceHeight)return;surfaceWidth=w;surfaceHeight=h;dirty=true;camera.aspect=w/h;const portrait=Math.max(1,1.3/camera.aspect);camera.fov=THREE.MathUtils.radToDeg(2*Math.atan(Math.tan(THREE.MathUtils.degToRad(70)/2)*portrait));portraitOffset=-(portrait-1)*.22;camera.updateProjectionMatrix();renderer.setSize(w,h,false);composer.setSize(w,h);if(lastRun)draw(lastRun,lastLineEnabled);}
  const observer=new ResizeObserver(resize);observer.observe(stage);resize();
  function draw(run:CircuitRun,lineEnabled=true){
-  dirty=false;
+  dirty=false;lastRun=run;lastLineEnabled=lineEnabled;
   const car=run.player,p=circuitPoint(car.distance,car.offset),pose=circuitPose(course,car.distance,car.offset,car.heading);
   environment.update(-p.x,p.z,run.cars.filter(c=>c.distance>car.distance).length+1,car.completed+1);
   const eyeHeight=car.vehicleId==='future-bike'?1.23:1.45,lookDown=car.vehicleId==='future-bike'?5:12;
@@ -73,7 +75,7 @@ export function createCircuitScene(canvas:HTMLCanvasElement,stage:HTMLElement,co
   camera.lookAt(camera.position.x+pose.forward.x*45-pose.up.x*lookDown,camera.position.y+pose.forward.y*45-pose.up.y*lookDown,camera.position.z+pose.forward.z*45-pose.up.z*lookDown);
   driver.group.position.y=car.vehicleId==='future-bike'?0:portraitOffset;driver.setVehicle(car.vehicleId??'future-racer');driver.update(car.speed,car.distance,car.steering,true,car.gForces,car.reversing);
   const view=bikeView.update(run.elapsed,car.speed,car.gForces.lateral,car.vehicleId==='future-bike',matchMedia('(prefers-reduced-motion: reduce)').matches);
-  if(car.vehicleId==='future-bike'){camera.rotateZ(view.camera);driver.group.rotation.z=view.cockpit;}
+  if(car.vehicleId==='future-bike'){driver.group.rotation.z=view.cockpit;}
   stage.dataset.lean=String(car.vehicleId==='future-bike'?-view.lean:driver.group.rotation.z);stage.dataset.cameraRoll=String(view.camera);stage.dataset.cockpitRoll=String(driver.group.rotation.z);
   run.cars.filter(c=>c.id!==0).forEach((c,i)=>{const q=circuitPoint(c.distance,c.offset),model=opponents[i];model.position.set(-q.x,q.y,q.z);const frame=circuitPose(course,c.distance,c.offset,c.heading);model.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(new THREE.Vector3(frame.right.x,frame.right.y,frame.right.z),new THREE.Vector3(frame.up.x,frame.up.y,frame.up.z),new THREE.Vector3(frame.forward.x,frame.forward.y,frame.forward.z)));workshop.updateTrafficBrake(model,c.brake,run.elapsed,matchMedia('(prefers-reduced-motion: reduce)').matches,bikeLean(c.speed,c.gForces.lateral));});
   line.visible=lineEnabled;
