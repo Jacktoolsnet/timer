@@ -11,7 +11,7 @@ function disposeModel(root:THREE.Object3D){
  for(const material of materials){for(const value of Object.values(material))if(value instanceof THREE.Texture)textures.add(value);material.dispose();}
  textures.forEach(t=>t.dispose());geometries.forEach(g=>g.dispose());
 }
-/** Actual code-native models. The motorcycle is deliberately only a garage study. */
+/** The actual code-native race models, with an independent showroom camera. */
 export function createVehicleViewer(stage:HTMLElement,canvas:HTMLCanvasElement,initial:GarageVehicleId=DEFAULT_VEHICLE.id){
  const renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:true});
  renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.1;

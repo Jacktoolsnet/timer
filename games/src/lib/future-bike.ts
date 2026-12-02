@@ -3,7 +3,7 @@ import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {smoothBodySections} from './body-inlay.ts';
 import {trafficBrakeBrightness,type TrafficBrake} from './traffic-brakes.ts';
 
-/** Garage-only design study. Positive Z is the nose; no race/physics registration. */
+/** Shared showroom and race model. Positive Z is the nose. */
 export const BIKE_WHEELS={front:{z:1.28,radius:.49,width:.20},rear:{z:-1.25,radius:.49,width:.25}} as const;
 export const BIKE_FRONT_ARCH_GAP=.025;
 export const BIKE_REAR_ARCH_GAP=.025;
