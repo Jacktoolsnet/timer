@@ -35,3 +35,19 @@ test('racer documents cover game processing and both race modes, with valid cros
   const info=html(lang,'jacktools-racer-info');assert.ok(info.includes(`/${legalLang}/jacktools-racer-privacy/`));
  }
 });
+
+test('Games reuses the Clock advertising notice without development/build instructions',()=>{
+ const source=readFileSync(new URL('../src/components/PrivacyContent.astro',import.meta.url),'utf8');
+ const clock=readFileSync(new URL('../../clock/src/components/PrivacyContent.astro',import.meta.url),'utf8');
+ for(const component of [source,clock])assert.match(component,/import AdvertisingPrivacy from '\.\.\/\.\.\/\.\.\/shared\/AdvertisingPrivacy\.astro'/);
+ assert.match(source,/<AdvertisingPrivacy de=\{de\} focusAvailable=\{false\} \/>/);
+ assert.doesNotMatch(source,/import\.meta\.env|adsensePlacement|adsEnabled/);
+ for(const lang of ['de','en'])for(const route of ['privacy','jacktools-racer-privacy']){
+  const content=article(lang,route);
+  assert.match(content,lang==='de'?/Wir verwenden Google AdSense von Google Ireland Limited/:/We use Google AdSense provided by Google Ireland Limited/);
+  for(const link of ['https://policies.google.com/technologies/ads','https://policies.google.com/privacy','https://myadcenter.google.com/'])assert.ok(content.includes(link));
+  assert.match(content,lang==='de'?/Google stellt die regionalen Einwilligungs- und Datenschutznachrichten bereit/:/Google provides regional consent and privacy messages/);
+  assert.doesNotMatch(content,/lokalen Entwicklungsansicht|lokalen Vorschau|Produktions-Build|AdSense-Konto|local development|local preview|production build|AdSense account|Fokusansicht|focus view/);
+  assert.doesNotMatch(html(lang,route),/pagead2\.googlesyndication\.com\/pagead\/js\/adsbygoogle\.js/);
+ }
+});

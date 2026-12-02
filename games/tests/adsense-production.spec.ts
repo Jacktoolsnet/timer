@@ -61,7 +61,7 @@ test('production result ad additionally requires an open result dialog and never
 test('production legal notices reflect active integration without themselves loading Google',async({page})=>{
  await mockGoogle(page);
  for(const route of ['privacy','jacktools-racer-privacy']){
-  await page.goto(base+'/de/'+route+'/');await expect(page.locator('.legal-page')).toContainText('Die AdSense-Einbindung ist für diese Seiten aktiviert.');
+  await page.goto(base+'/de/'+route+'/');await expect(page.locator('.legal-page')).toContainText('Wir verwenden Google AdSense von Google Ireland Limited');
   await expect(page.locator('script[src*="googlesyndication"]')).toHaveCount(0);
  }
 });
