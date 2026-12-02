@@ -75,8 +75,9 @@ Perspektiv- und Draufsicht. Das eigentliche prozedurale 3D-Modell steht in
 **Rennintegration:** Beide Fahrzeuge sind in `VEHICLES` auswählbar. Die bestätigte
 Auswahl wird lokal gespeichert; Abbrechen der Vorschau ändert sie nicht. Ein
 Fahrzeugwechsel im Rennmenü setzt den Lauf zurück und startet ihn nicht von selbst.
-Das Motorrad fährt im Endlosmodus und auf beiden Rundkursen, mit 12 % stärkerer
-Beschleunigung, 10 % direkterer Lenkung und weicherem Lenkansprechen. Gemeinsame
+Das Motorrad fährt im Endlosmodus und auf beiden Rundkursen mit exakt denselben
+Fahrdynamikparametern wie das Auto: Beschleunigung, Lenkstärke und Lenkansprechen
+sind identisch. Nur die modellgerechten Kollisionsabmessungen unterscheiden sich. Gemeinsame
 Geschwindigkeits-, Schadens-, Windschatten- und Bonusregeln bleiben bestehen.
 Die Bestenlisten bleiben gemeinsame Fahrzeug-Bestenlisten je Modus/Strecke.
 

@@ -13,15 +13,31 @@ test('bike has finite bank-relative lean, neutral at rest, and a mixed traffic r
  const ids=Array.from({length:9},(_,i)=>trafficVehicle(i));assert.equal(ids.filter(id=>id==='future-bike').length,3);
  assert.equal(validVehicle('future-bike'),'future-bike');assert.equal(validVehicle('unknown'),'future-racer');
 });
-test('bike accelerates more strongly in both modes, but not beyond the shared maximum',()=>{
+test('bike uses identical acceleration in both modes and the same maximum',()=>{
  const car=createRace(),bike=createRace();bike.vehicleId='future-bike';car.traffic=[];bike.traffic=[];
  for(let i=0;i<60;i++){stepRace(car,{...emptyControls(),gas:true},1/60);stepRace(bike,{...emptyControls(),gas:true},1/60);}
- assert.ok(bike.speed>car.speed*1.1);assert.equal(vehicleProfile().steering,1);
+ assert.equal(bike.speed,car.speed);assert.equal(vehicleProfile().steering,1);
  const a=createCircuitRun().player,b=createCircuitRun().player;b.vehicleId='future-bike';
  for(let i=0;i<30;i++){moveCircuitCar(a,{...emptyControls(),gas:true},1/60);moveCircuitCar(b,{...emptyControls(),gas:true},1/60);}
- assert.ok(b.speed>a.speed*1.1);
+ assert.equal(b.speed,a.speed);
  const capped=createRace();capped.vehicleId='future-bike';capped.traffic=[];capped.speed=MAX_SPEED;stepRace(capped,{...emptyControls(),gas:true},1/60);assert.equal(capped.speed,MAX_SPEED);
  b.speed=MAX_SPEED;moveCircuitCar(b,{...emptyControls(),gas:true},1/60);assert.equal(b.speed,MAX_SPEED);
+});
+test('car and bike have identical free-road dynamics through throttle, steering, braking and coasting',()=>{
+ const carProfile=vehicleProfile(),bikeProfile=vehicleProfile('future-bike');
+ for(const field of ['acceleration','steering','response'] as const)assert.equal(bikeProfile[field],carProfile[field],field);
+ const car=createRace(),bike=createRace();bike.vehicleId='future-bike';car.traffic=[];bike.traffic=[];
+ const a=createCircuitRun().player,b=createCircuitRun().player;b.vehicleId='future-bike';
+ for(let frame=0;frame<240;frame++){
+  const input={...emptyControls(),gas:frame<100||frame>=180,brake:frame>=100&&frame<140,steer:frame<60?0:frame<100?.08:frame<140?-.08:0};
+  stepRace(car,input,1/60);stepRace(bike,input,1/60);moveCircuitCar(a,input,1/60);moveCircuitCar(b,input,1/60);
+  for(const field of ['speed','steering','heading','distance','offset'] as const){
+   assert.equal(bike[field],car[field],'endless '+field+' at '+frame);
+   assert.equal(b[field],a[field],'circuit '+field+' at '+frame);
+  }
+  assert.deepEqual(bike.gForces,car.gForces);
+ }
+ assert.equal(car.rail,0);assert.ok(Math.abs(a.offset)<8.6,'comparison stays clear of differently sized collision envelopes');
 });
 test('swept collisions use actual widths and lengths for bikes and mixed pairs',()=>{
  assert.equal(contactWidth(),2.75);assert.equal(contactLength(),5.2);
