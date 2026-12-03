@@ -3,7 +3,7 @@ import AdvertisingPrivacy from '../../../shared/AdvertisingPrivacy.astro';
 interface Props { de: boolean }
 const { de } = Astro.props;
 ---
-<p>{de ? 'Stand: 26. November 2026. Die deutsche Fassung ist die redaktionelle Originalfassung; die englische Fassung ist eine Übersetzung.' : 'Last updated: 26 November 2026. German is the editorial original; the English version is a translation.'}</p>
+<p>{de ? 'Stand: 3. Dezember 2026. Die deutsche Fassung ist die redaktionelle Originalfassung; die englische Fassung ist eine Übersetzung.' : 'Last updated: 3 December 2026. German is the editorial original; the English version is a translation.'}</p>
 
 <p>{de ? 'Wir, die JackTools.Net UG (haftungsbeschränkt), informieren dich hier darüber, wie wir personenbezogene Daten beim Betrieb unserer Homepage verarbeiten.' : 'We, JackTools.Net UG (haftungsbeschränkt), explain below how we process personal data when operating our homepage.'}</p>
 <h2>{de ? '1. Verantwortlicher' : '1. Controller'}</h2>
@@ -15,7 +15,7 @@ const { de } = Astro.props;
 
 <h2>2. Was diese Homepage verarbeitet</h2>
 <p>Diese Homepage stellt JackTools.Net und seine Angebote vor. Das öffentliche Angebot benötigt kein Benutzerkonto. Für den Betrieb gibt es zusätzlich einen geschützten Administrationsbereich mit einem eigenen JackTools-Backend. Die rein lokalen Anzeigeeinstellungen der öffentlichen Homepage werden nicht an dieses Backend übertragen.</p>
-<p>Auf den Startseiten binden wir Google AdSense für Werbung ein. Dabei werden Verbindungen zu Google und gegebenenfalls weiteren Werbepartnern hergestellt. Anzeigeeinstellungen unserer Homepage werden davon getrennt lokal verwaltet. Beim Abruf der Website entstehen außerdem technisch erforderliche Verbindungsdaten.</p>
+<p>Auf den Startseiten, den Tool-Anleitungen und in einzelnen Blogartikeln binden wir Google AdSense für Werbung ein. Dabei werden Verbindungen zu Google und gegebenenfalls weiteren Werbepartnern hergestellt. Anzeigeeinstellungen unserer Homepage werden davon getrennt lokal verwaltet. Beim Abruf der Website entstehen außerdem technisch erforderliche Verbindungsdaten.</p>
 <h2>{de ? '3. Hosting und technische Serverprotokolle' : '3. Hosting and technical server logs'}</h2>
 <p>{de ? 'Unser Hostinganbieter ist die 1blu GmbH, Riedemannweg 60, 13627 Berlin, Deutschland. Nach den veröffentlichten Angaben von 1blu befinden sich sämtliche 1blu-Serversysteme im Rechenzentrum in Frankfurt am Main, Deutschland.' : 'Our hosting provider is 1blu GmbH, Riedemannweg 60, 13627 Berlin, Germany. According to 1blu’s published information, all 1blu server systems are located in its data centre in Frankfurt am Main, Germany.'}</p>
 <p>{de ? 'Angaben des Anbieters: ' : 'Provider information: '}<a href="https://www.1blu.de/impressum/" rel="noreferrer">{de ? 'Impressum' : 'Legal notice'}</a> · <a href="https://www.1blu.de/server/" rel="noreferrer">{de ? 'Serverstandort' : 'Server location'}</a>.</p>

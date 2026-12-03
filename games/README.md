@@ -181,9 +181,10 @@ Overrides; die echte `.env` wird nicht geändert.
 - Beide manuellen Plätze fragen nur nach expliziter TCF-Einwilligung für Google
   (Vendor 755) und Zwecke 1/3/4 an. Ohne CMP, Entscheidung oder bei Ablehnung
   bleibt der Platz vollständig verborgen, auch außerhalb der EU (konservativ).
-- Sichtbar wird der Platz erst bei `data-ad-status=filled`. Unfilled, optimierte
-  Leerplätze, Fehler und ausbleibende Antworten werden eingeklappt. Während der
-  Anfrage bleibt er wie bei den Tools messbar, aber ohne sichtbaren Leerblock.
+- Nach der Freigabe bleibt der Ladeplatz ohne Clipping im Seitenfluss. Nur
+  `unfilled` klappt ihn ein; `unfill-optimized` bleibt für Googles Ersatzinhalte
+  sichtbar. Kein Lade-Timeout. Die Werbebeschriftung erscheint nur bei `filled`.
+  Der Statusbeobachter ist mit Company, Tools und NullTopic gemeinsam.
 - Es wird kein Freigabestatus erfunden: Google entscheidet über Domain-Freigabe
   und Auslieferung. Der Build allein genehmigt weder Domain noch Platzierung.
 - `PUBLIC_ADSENSE_ENABLED=false` bzw. `PUBLIC_RANK_ADSENSE_ENABLED=false` schalten
@@ -538,8 +539,8 @@ setzt zusätzlich einen geöffneten Ergebnisdialog voraus.
   während der Fahrt, Belohnung, Sperre oder Wartepflicht fürs Veröffentlichen.
 - Keine eigene Consent-Box und keine eigenen Consent-Cookies. Google verwaltet
   die Nachricht und ihre Widerrufslinks; die volle TC-Prüfung bleibt bei Google.
-- `unfilled`, `unfill-optimized`, Fehler und 10 s ohne Antwort klappen den Bereich
-  ein; eine späte gefüllte Antwort kann ihn wieder öffnen. Kein automatischer
+- Nur `unfilled` klappt einen freigegebenen Platz ein. Ladeplätze werden nicht
+  zeitgesteuert versteckt; `unfill-optimized` bleibt sichtbar. Kein automatischer
   Refresh bei erneutem Öffnen, Periodenwechsel oder erneutem Rennen derselben Seite.
 - Widerruf blendet die Anzeige aus und unterbindet weitere lokale Anfragen;
   bereits geladene Skripte und übertragene Daten werden nicht zurückgesetzt.

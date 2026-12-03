@@ -1,6 +1,7 @@
 import {test,expect} from '@playwright/test';
 test('rank ad needs consent AND open dialog, collapses no-fill, revocation and avoids refresh',async({page})=>{
  let requests=0;
+ await page.route('**/api/v1/games/racer/**',r=>r.fulfill({json:{entries:[],ownRun:null}}));
  await page.route('https://pagead2.googlesyndication.com/**',async route=>{
   requests++;
   await route.fulfill({contentType:'application/javascript',body:'window.adsbygoogle={push(){window.adPushes=(window.adPushes||0)+1;}};'});
@@ -24,6 +25,14 @@ test('rank ad needs consent AND open dialog, collapses no-fill, revocation and a
  await consent(true);expect(requests).toBe(0); // consent alone cannot request an ad.
  await open();await expect.poll(()=>requests).toBe(1);
  await expect.poll(()=>page.evaluate(()=>(window as any).adPushes)).toBe(1);
+ await page.locator('#ad ins').evaluate(el=>{el.style.height='300px';});
+ await page.clock.install();await page.clock.fastForward(60000);
+ await expect(page.locator('#ad')).toHaveAttribute('data-ad-state','pending');
+ await expect(page.locator('#ad')).toBeVisible();
+ expect(await page.locator('#ad').evaluate(el=>el.getBoundingClientRect().height)).toBeGreaterThanOrEqual(300);
+ await page.locator('#ad ins').evaluate(el=>el.setAttribute('data-ad-status','unfill-optimized'));
+ await expect(page.locator('#ad')).toHaveAttribute('data-ad-state','optimized');
+ await expect(page.locator('#ad')).toBeVisible();
  await page.locator('#ad ins').evaluate(el=>el.setAttribute('data-ad-status','unfilled'));
  await expect(page.locator('#ad')).toBeHidden();
  await page.locator('#ad ins').evaluate(el=>el.setAttribute('data-ad-status','filled'));

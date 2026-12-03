@@ -28,17 +28,18 @@ async function consent(page:import('@playwright/test').Page,grant:boolean){
  await expect.poll(()=>page.evaluate(()=>typeof (window as any).cmpCallback)).toBe('function');
  await page.evaluate(grant=>(window as any).cmpCallback({cmpStatus:'loaded',eventStatus:'useractioncomplete',tcString:'test-only',listenerId:1,vendor:{consents:{755:grant}},purpose:{consents:{1:grant,3:grant,4:grant}}},true),grant);
 }
-test('production catalogue bootstraps Google CMP but only requests with consent and shows filled ads',async({page})=>{
+test('production catalogue bootstraps Google CMP but only requests with consent and preserves delivery layout',async({page})=>{
  await mockGoogle(page);await page.goto(base+'/de/');const ad=page.locator('[data-catalog-ad]');
  await expect(page.locator('script[src*="pagead2.googlesyndication.com"]')).toHaveCount(1);
  await expect(ad).toHaveAttribute('data-slot','4560273012');await expect(ad).toBeHidden();await expect(ad.locator('ins')).toHaveCount(0);
  await consent(page,false);expect(await page.evaluate(()=>(window as any).adPushes)).toBe(0);
  await consent(page,true);await expect(ad.locator('ins')).toHaveCount(1);expect(await page.evaluate(()=>(window as any).adPushes)).toBe(1);
- await expect(ad).toHaveAttribute('data-state','pending');expect((await ad.boundingBox())!.height).toBeLessThanOrEqual(1);
- await ad.locator('ins').evaluate(el=>el.setAttribute('data-ad-status','filled'));await expect(ad).toHaveAttribute('data-state','filled');await expect(ad.getByText('Werbung',{exact:true})).toBeVisible();
+ await expect(ad).toHaveAttribute('data-ad-state','pending');expect((await ad.boundingBox())!.height).toBeGreaterThanOrEqual(100);
+ await ad.locator('ins').evaluate(el=>el.setAttribute('data-ad-status','filled'));await expect(ad).toHaveAttribute('data-ad-state','filled');await expect(ad.getByText('Werbung',{exact:true})).toBeVisible();
  await consent(page,false);await expect(ad).toBeHidden();await consent(page,true);await expect(ad).toBeVisible();
  expect(await page.evaluate(()=>(window as any).adPushes)).toBe(1);
- await ad.locator('ins').evaluate(el=>el.setAttribute('data-ad-status','unfill-optimized'));await expect(ad).toBeHidden();await consent(page,true);await expect(ad).toBeHidden();
+ await ad.locator('ins').evaluate(el=>el.setAttribute('data-ad-status','unfill-optimized'));await expect(ad).toHaveAttribute('data-ad-state','optimized');await expect(ad).toBeVisible();await consent(page,true);await expect(ad).toBeVisible();
+ await ad.locator('ins').evaluate(el=>el.setAttribute('data-ad-status','unfilled'));await expect(ad).toBeHidden();
 });
 test('production remains empty without CMP, Google delivery or an approval signal',async({page})=>{
  await mockGoogle(page,false);await page.goto(base+'/de/');await expect(page.locator('[data-catalog-ad]')).toBeHidden();
@@ -51,7 +52,7 @@ test('production result ad additionally requires an open result dialog and never
  expect(await page.evaluate(()=>(window as any).adPushes)).toBe(0);await expect(ad).toBeHidden();
  // Test-only dialog control, no production hooks or actual race submissions.
  await page.evaluate(()=>{document.querySelector<HTMLDialogElement>('#race-entry-dialog')?.close();document.querySelector<HTMLDialogElement>('#race-rank-dialog')!.showModal();});
- await expect(ad.locator('ins')).toHaveCount(1);await expect(ad).toHaveAttribute('data-state','pending');expect((await ad.boundingBox())!.height).toBeLessThanOrEqual(1);
+ await expect(ad.locator('ins')).toHaveCount(1);await expect(ad).toHaveAttribute('data-ad-state','pending');expect((await ad.boundingBox())!.height).toBeGreaterThanOrEqual(100);
  await ad.locator('ins').evaluate(el=>el.setAttribute('data-ad-status','unfilled'));await expect(ad).toBeHidden();
  await ad.locator('ins').evaluate(el=>el.setAttribute('data-ad-status','filled'));await expect(ad).toBeVisible();
  await consent(page,false);await expect(ad).toBeHidden();await consent(page,true);await expect(ad).toBeVisible();
@@ -66,10 +67,13 @@ test('production legal notices reflect active integration without themselves loa
  }
 });
 
-test('pending production ads collapse after timeout but accept a late filled response',async({page})=>{
+test('pending production ads remain measurable without timeout and accept late fill',async({page})=>{
  await page.clock.install();await mockGoogle(page);await page.goto(base+'/de/');await consent(page,true);
- const ad=page.locator('[data-catalog-ad]');await expect(ad).toHaveAttribute('data-state','pending');
- await page.clock.fastForward(10001);await expect(ad).toBeHidden();await expect(ad).toHaveAttribute('data-state','empty');
- await ad.locator('ins').evaluate(el=>el.setAttribute('data-ad-status','filled'));await expect(ad).toBeVisible();await expect(ad).toHaveAttribute('data-state','filled');
+ const ad=page.locator('[data-catalog-ad]');await expect(ad).toHaveAttribute('data-ad-state','pending');
+ await ad.locator('ins').evaluate(el=>{el.style.height='600px';});
+ await page.clock.fastForward(60000);await expect(ad).toBeVisible();await expect(ad).toHaveAttribute('data-ad-state','pending');
+ expect((await ad.boundingBox())!.height).toBeGreaterThanOrEqual(600);
+ expect(await ad.evaluate(el=>getComputedStyle(el).overflow)).not.toBe('hidden');
+ await ad.locator('ins').evaluate(el=>el.setAttribute('data-ad-status','filled'));await expect(ad).toBeVisible();await expect(ad).toHaveAttribute('data-ad-state','filled');
  expect(await page.evaluate(()=>(window as any).adPushes)).toBe(1);
 });

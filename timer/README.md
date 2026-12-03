@@ -116,7 +116,7 @@ Tests in `test-results/` (nicht versioniert).
 
 Das Tool bleibt kostenlos und ohne Benutzerkonto nutzbar. Ein responsiver
 Google-AdSense-Werbeplatz steht zwischen Timeransicht und Einstellungen;
-in der Fokusansicht wird er ausgeblendet. Die Google-Einwilligungsnachrichten
+in der Fokusansicht bleibt er im Seitenfluss erreichbar. Die Google-Einwilligungsnachrichten
 sind getrennt vom optionalen Speichern lokaler Tool-Einstellungen.
 Datenschutzseiten erläutern AdSense, Cookies, Werbepartner und Widerruf.
 Deployment- und Testhinweise: `../docs/seo/ADSENSE-INTEGRATION.md`.

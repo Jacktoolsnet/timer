@@ -1,13 +1,12 @@
 ---
+import AdStyles from '../../../shared/AdStyles.astro';
 import {ADSENSE_CLIENT} from '../lib/adsense-config';
 ---
 <!-- The Google tag must load before consent so the account-configured Google
      CMP can appear. Manual ad requests remain separately consent-gated. -->
 <script is:inline async src={'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client='+ADSENSE_CLIENT} crossorigin="anonymous" referrerpolicy="strict-origin-when-cross-origin"></script>
+<AdStyles />
 <style is:global>
  [data-consent-ad][hidden]{display:none!important}
- /* Match the tools: keep pending slots measurable without a blank ad panel. */
- [data-consent-ad][data-state="pending"]{height:1px!important;min-height:0!important;max-height:1px!important;margin:0!important;padding:0!important;border:0!important;overflow:hidden!important}
- [data-consent-ad]:not([data-state="filled"])>p{display:none!important}
  @media print{[data-consent-ad]{display:none!important}}
 </style>

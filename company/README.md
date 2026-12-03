@@ -109,7 +109,7 @@ Company- und Metronom-Build gemeinsam veröffentlichen, damit die neuen Links ei
 Die lokalisierten Startseiten enthalten zwischen Spotlight und Toolübersicht
 genau einen responsiven AdSense-Slot (Client ca-pub-5182500947872057,
 Slot 4560273012). Der gelieferte Code heißt „Horizontal JackTools.Net“ und
-verwendet Format auto; es ist kein festes vertikales Hochformat.
+verwendet wie die Tools Format horizontal; es ist kein festes vertikales Hochformat.
 Impressum, Datenschutz und Weiterleitungsseiten enthalten diesen Slot nicht.
 Die Beschriftung „Werbung“ ist lokalisiert; Mindesthöhe reduziert Layoutsprünge.
 Adblocker oder fehlendes Inventar können den Werbeplatz leer lassen.
@@ -185,7 +185,8 @@ MessageDrop nutzt stattdessen ein eigenes ausdrücklich schematisches SVG ohne e
 Karten-/Nutzerdaten. Bilder werden verzögert geladen, in der Galerie vergrößert und
 beim Drucken ausgeblendet. FAQs werden für den Browser-Druck geöffnet und danach
 in ihren vorherigen Zustand zurückversetzt. Werbeeinheiten werden nur bei
-AdSense-Status `filled` sichtbar. Keine Veröffentlichung durch den Build.
+AdSense-Status `filled` als Werbung beschriftet; Ladeplätze und optimierte
+Ersatzinhalte bleiben ohne Clipping im Seitenfluss. Keine Veröffentlichung durch den Build.
 
 ### SEO der deutschen Anleitungen
 
@@ -296,7 +297,8 @@ Sprachmenü und wechselseitige hreflang-Verweise führen zur gleichen Anleitung.
 Jede Sprachversion hat eigene Titel, Beschreibungen, Canonicals und JSON-LD mit
 passendem `inLanguage`. Jede Startseite verlinkt ihre acht lokalen Anleitungen;
 die gemeinsame Komponente `RelatedTools.astro` bleibt ebenfalls in dieser Sprache.
-Werbung ist weiterhin nur bei gefülltem AdSense-Slot sichtbar. Keine Veröffentlichung
+Bestätigt ungefüllte AdSense-Slots werden eingeklappt; Ladeplätze und optimierte
+Ersatzinhalte bleiben unverdeckt. Die Beschriftung erscheint nur bei `filled`. Keine Veröffentlichung
 oder erneute AdSense-Einreichung wird durch die lokalen Änderungen ausgelöst.
 
 Zusätzliche Tests: `npx playwright test tests/guide-translations.spec.ts`.
@@ -326,7 +328,8 @@ CSS-Farbvariablen mit Standalone-Fallbacks, ohne externe Medien oder Bibliotheke
 
 Die Artikelseite hat ein responsives Inhaltsverzeichnis, eine A4-Druckansicht,
 BlogPosting-JSON-LD und einen festen Canonical. Autor/Herausgeber ist Jacktools.net.
-Die eine AdSense-Einheit verwendet unverändert die bestehende Filled-only-Logik.
+Die eine AdSense-Einheit nutzt die gemeinsame Statuslogik ohne Timeout/Clipping
+(siehe `../docs/seo/ADSENSE-INTEGRATION.md`).
 Auf den Leseseiten startet die dekorative Hintergrundanimation für ruhiges Lesen
 pausiert (ohne Render-Schleife). In den Einstellungen kann sie für diesen Besuch
 wieder eingeschaltet werden. Farbpalette und Typografie folgen weiterhin den Einstellungen.

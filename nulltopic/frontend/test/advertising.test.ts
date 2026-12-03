@@ -35,12 +35,12 @@ test('CMP bootstrap waits for separate production age/terms acknowledgement; no 
  send(granted);assert.equal(d.querySelector('ins')!.dataset.adSlot,ADS_SLOTS.vertical);assert.equal((w as any).adsbygoogle.length,1);
  initializeAdvertising();send(granted);assert.equal((w as any).adsbygoogle.length,1);
 }, {ack:false}));
-test('horizontal slot reveals only filled status; empty, optimized and revoked slots collapse',async()=>fixture(async(w,d,send)=>{
+test('horizontal pending and optimized slots remain eligible; only no-fill and revocation collapse',async()=>fixture(async(w,d,send)=>{
  send(granted);const p=d.querySelector<HTMLElement>('.ad')!,ins=d.querySelector<HTMLElement>('ins')!;
- assert.equal(ins.dataset.adSlot,ADS_SLOTS.horizontal);assert.equal(p.dataset.adState,'pending');assert.equal(p.getAttribute('aria-hidden'),'true');
+ assert.equal(ins.dataset.adSlot,ADS_SLOTS.horizontal);assert.equal(p.dataset.adState,'pending');assert.equal(p.getAttribute('aria-hidden'),'false');
  ins.dataset.adStatus='filled';await tick();assert.equal(p.dataset.adState,'filled');assert.equal(p.dataset.adActive,'true');
  ins.removeAttribute('data-ad-status');await tick();assert.equal(p.dataset.adState,'pending');assert.equal(p.dataset.adActive,'false');
- for(const state of ['unfilled','unfill-optimized']){ins.dataset.adStatus=state;await tick();assert.equal(p.dataset.adState,'empty');assert.equal(p.dataset.adActive,'false');}
+ for(const [status,state] of [['unfilled','empty'],['unfill-optimized','optimized']]){ins.dataset.adStatus=status;await tick();assert.equal(p.dataset.adState,state);assert.equal(p.dataset.adActive,'false');assert.equal(p.getAttribute('aria-hidden'),String(state==='empty'));}
  ins.dataset.adStatus='filled';await tick();assert.equal(p.dataset.adState,'filled');
  send({...granted,vendor:{consents:{'755':false}}});assert.equal(p.dataset.adState,'blocked');assert.equal(d.querySelector('ins'),null);
  send(granted);assert.equal((w as any).adsbygoogle.length,1,'reconsent never manufactures another impression');
@@ -62,3 +62,10 @@ test('built public pages contain only inert placement declarations; legal/privat
   assert.equal(d.querySelector('[data-ad-placement],ins.adsbygoogle,script[src*="googlesyndication"]'),null);
  }
 });
+
+test('pending delivery has no presentation timeout',async()=>fixture(async(w,d,send)=>{
+ const delays:number[]=[];const timeout=w.setTimeout.bind(w);
+ w.setTimeout=((handler:TimerHandler,delay?:number,...args:any[])=>{delays.push(delay||0);return timeout(handler,delay,...args);}) as typeof w.setTimeout;
+ send(granted);assert.equal(d.querySelector('.ad')!.getAttribute('data-ad-state'),'pending');
+ assert.equal(delays.includes(10000),false);
+}));

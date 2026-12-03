@@ -1,0 +1,9 @@
+<style is:global>
+  /* Do not clip or hide pending units: Google needs their natural layout. */
+  [data-ad-label] { display:none; }
+  [data-ad-placement][data-ad-state="filled"] > [data-ad-label] { display:block; }
+  [data-ad-placement][data-ad-state="empty"] { display:none !important; }
+  /* Focus mode keeps its full-screen tool, with ads reachable below by scrolling. */
+  body.focus-view:has(.tool-ad) { overflow-y:auto !important; }
+  @media print { [data-ad-placement] { display:none !important; } }
+</style>

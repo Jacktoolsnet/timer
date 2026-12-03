@@ -28,10 +28,18 @@ for (const [index,tool] of tools.entries()) {
     }));
     expect(boxes.ad.bottom).toBeLessThanOrEqual(boxes.settings.top+1);
    }
+   await ad.locator('ins').evaluate(el=>el.setAttribute('data-ad-status','filled'));
+   await expect(ad.locator('[data-ad-label]')).toBeVisible();
    await page.evaluate(() => document.body.classList.add('focus-view'));
-   await expect(ad).toBeHidden();
+   await expect(ad).toBeVisible();
+   expect(await page.evaluate(()=>getComputedStyle(document.body).overflowY)).toBe('auto');
    await page.evaluate(() => document.body.classList.remove('focus-view'));
    await expect(ad).toBeVisible();
+   for (const [status,state] of [['unfilled','empty'],['unfill-optimized','optimized'],['filled','filled']]) {
+    await ad.locator('ins').evaluate((el,value)=>el.setAttribute('data-ad-status',value),status);
+    await expect(ad).toHaveAttribute('data-ad-state',state);
+    if(state==='empty')await expect(ad).toBeHidden();else await expect(ad).toBeVisible();
+   }
    expect(await page.evaluate(() => (window as any).adsbygoogle.length)).toBe(1);
   }
   for (const lang of ['de','en']) {
@@ -47,10 +55,10 @@ test('interval timer also places advertising before settings', async ({page}) =>
  await page.goto('http://127.0.0.1:4380/de/training/');
  await expect(page.locator('.tool-ad')).toHaveCount(1);
  await page.evaluate(() => document.body.classList.add('focus-view'));
- await expect(page.locator('.tool-ad')).toBeHidden();
+ await expect(page.locator('.tool-ad')).toBeVisible();
 });
 
-test('empty and blocked slots collapse, late ads restore them, focus stays ad-free', async ({page}) => {
+test('pending slots have no timeout, no-fill collapses, focus preserves loaded ads', async ({page}) => {
  await page.clock.install();
  await page.goto('http://127.0.0.1:4380/de/');
  const ad = page.locator('.tool-ad');
@@ -58,16 +66,16 @@ test('empty and blocked slots collapse, late ads restore them, focus stays ad-fr
  // The pending slot is measurable, but not labelled as an actual advertisement.
  await expect(ad.locator('p')).toBeHidden();
  await page.clock.fastForward(11000);
- await expect(ad).toHaveAttribute('data-ad-state','empty');
- expect(await ad.evaluate(el => el.getBoundingClientRect().height)).toBe(0);
+ await expect(ad).toHaveAttribute('data-ad-state','pending');
+ await expect(ad).toBeVisible();
  await slot.evaluate(el => el.setAttribute('data-ad-status','filled'));
  await expect(ad).toHaveAttribute('data-ad-state','filled');
  await expect(ad.locator('p')).toBeVisible();
  expect(await ad.evaluate(el => el.getBoundingClientRect().height)).toBeGreaterThan(0);
  await page.evaluate(() => document.body.classList.add('focus-view'));
- await expect(ad).toBeHidden();
+ await expect(ad).toBeVisible();
  await page.evaluate(() => document.body.classList.remove('focus-view'));
- for (const status of ['unfilled','unfill-optimized']) {
+ for (const status of ['unfilled']) {
   await slot.evaluate((el,value) => el.setAttribute('data-ad-status',value), status);
   await expect(ad).toHaveAttribute('data-ad-state','empty');
   expect(await ad.evaluate(el => el.getBoundingClientRect().height)).toBe(0);
@@ -76,7 +84,7 @@ test('empty and blocked slots collapse, late ads restore them, focus stays ad-fr
 });
 
 
-test('pending slot stays compact and filled slot follows creative height', async ({page}) => {
+test('pending slot is not clipped and filled slot follows creative height', async ({page}) => {
  await page.goto('http://127.0.0.1:4380/de/');
  const ad = page.locator('.tool-ad');
  await expect(ad).toHaveAttribute('data-ad-state','pending');
@@ -89,8 +97,8 @@ test('pending slot stays compact and filled slot follows creative height', async
   const style = getComputedStyle(el);
   return {height:el.getBoundingClientRect().height, top:parseFloat(style.marginTop), bottom:parseFloat(style.marginBottom)};
  });
- expect(pending.height).toBeLessThanOrEqual(2);
- expect(pending.top + pending.bottom).toBeLessThanOrEqual(16);
+ expect(pending.height).toBeGreaterThanOrEqual(600);
+ expect(await ad.evaluate(el => getComputedStyle(el).overflow)).not.toBe('hidden');
  await ad.locator('ins').evaluate(el => {
   el.style.height = '280px';
   el.style.minHeight = '0px';

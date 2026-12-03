@@ -1,3 +1,4 @@
+import {observeAdStatus} from '../../../shared/ad-status.ts';
 /** Deliberately stricter than regional limited-ad eligibility: no explicit
  * Google + purpose 1/3/4 consent means no manual ad request. The page loads the Google tag separately for CMP bootstrap. The CMP and
  * Google still evaluate the complete TC string, restrictions and other purposes. */
@@ -16,33 +17,29 @@ export function setupConsentAd(placement:HTMLElement,dialog?:HTMLDialogElement){
  if(!/^\d+$/.test(slot))return;
  let allowed=false,attempted=false,disposed=false,subscribed=false,listenerId:number|undefined;
  let send:(()=>void)|undefined;
- let cmp:TcfApi|undefined,timer:number|undefined,adObserver:MutationObserver|undefined;
- const empty=()=>{placement.hidden=true;placement.dataset.state='empty';};
+ let cmp:TcfApi|undefined,stopObserving:(()=>void)|undefined;
+ const block=()=>{placement.hidden=true;placement.dataset.adState='blocked';};
+ const syncVisibility=()=>{placement.hidden=!allowed||placement.dataset.adState==='empty'||placement.dataset.adState==='blocked';};
  const maybeRequest=()=>{
   if(disposed||!allowed||!eligible())return;
   send?.();
-  if(attempted){placement.hidden=placement.dataset.state!=='filled';return;}
+  if(attempted){syncVisibility();return;}
   // Do not request an ad in an invisible or too narrow placement.
   placement.hidden=false;
   if(placement.clientWidth<300){placement.hidden=true;return;}
-  attempted=true;placement.dataset.state='pending';
+  attempted=true;placement.dataset.adState='pending';
   const ad=document.createElement('ins');ad.className='adsbygoogle';ad.style.display='block';
   ad.dataset.adClient='ca-pub-5182500947872057';ad.dataset.adSlot=slot;
   ad.dataset.adFormat='horizontal';ad.dataset.fullWidthResponsive='true';
   placement.append(ad);
-  const update=()=>{
-   const state=ad.dataset.adStatus;
-   if(state==='filled'){window.clearTimeout(timer);placement.dataset.state='filled';placement.hidden=!allowed;}
-   else if(state==='unfilled'||state==='unfill-optimized'){window.clearTimeout(timer);empty();}
-  };
-  adObserver=new MutationObserver(update);adObserver.observe(ad,{attributes:true,attributeFilter:['data-ad-status']});
+  stopObserving=observeAdStatus(ad,state=>{placement.dataset.adState=state;syncVisibility();});
   let ready=false,pushed=false;
   const request=()=>{
    if(disposed||!allowed||!eligible()||!ready||pushed)return;
    placement.hidden=false;
    if(placement.clientWidth<300){placement.hidden=true;return;}
    pushed=true;
-   try{host.adsbygoogle??=[] as Record<string,never>[];host.adsbygoogle.push({});}catch{empty();}
+   try{host.adsbygoogle??=[] as Record<string,never>[];host.adsbygoogle.push({});}catch{block();}
   };
   send=request;
   const existing=document.querySelector<HTMLScriptElement>('script[src*="pagead2.googlesyndication.com/pagead/js/adsbygoogle.js"]');
@@ -50,11 +47,9 @@ export function setupConsentAd(placement:HTMLElement,dialog?:HTMLDialogElement){
   else{
    const script=document.createElement('script');script.async=true;script.crossOrigin='anonymous';
    script.src='https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5182500947872057';
-   script.addEventListener('load',()=>{ready=true;request();},{once:true});script.addEventListener('error',empty,{once:true});document.head.append(script);
+   script.addEventListener('load',()=>{ready=true;request();},{once:true});script.addEventListener('error',block,{once:true});document.head.append(script);
   }
-  // Ad blockers / stalled delivery must not leave a permanent empty box.
-  // Keep observing: a late filled response may still become visible.
-  timer=window.setTimeout(()=>{if(placement.dataset.state==='pending')empty();},10000);
+
  };
  const connect=()=>{
   if(subscribed||!host.__tcfapi)return;
@@ -63,14 +58,14 @@ export function setupConsentAd(placement:HTMLElement,dialog?:HTMLDialogElement){
    if(disposed)return;
    listenerId=data?.listenerId??listenerId;
    allowed=hasRankAdConsent(data,success);
-   if(!allowed){placement.hidden=true;}else{maybeRequest();if(placement.dataset.state==='filled')placement.hidden=false;}
-  });}catch{subscribed=false;allowed=false;empty();}
+   if(!allowed){placement.hidden=true;}else{maybeRequest();}
+  });}catch{subscribed=false;allowed=false;block();}
  };
  const dialogObserver=dialog?new MutationObserver(()=>{if(eligible()){connect();maybeRequest();}}):undefined;
  if(dialog)dialogObserver!.observe(dialog,{attributes:true,attributeFilter:['open']});
  const poll=window.setInterval(connect,1000);connect();
  const dispose=()=>{
-  disposed=true;window.clearInterval(poll);window.clearTimeout(timer);dialogObserver?.disconnect();adObserver?.disconnect();empty();
+  disposed=true;window.clearInterval(poll);dialogObserver?.disconnect();stopObserving?.();block();
   if(listenerId!==undefined)try{cmp?.('removeEventListener',2,()=>{},listenerId);}catch{/* fail closed */}
  };
  window.addEventListener('pagehide',event=>{if(!event.persisted)dispose();},{once:true});

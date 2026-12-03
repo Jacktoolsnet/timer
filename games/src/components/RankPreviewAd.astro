@@ -5,7 +5,7 @@ const {lang}=Astro.props as {lang:string};
 const {enabled,slot}=adsensePlacement(import.meta.env,import.meta.env.PROD,true);
 const label=({de:'Werbung',en:'Advertisement',es:'Publicidad',fr:'Publicité'} as Record<string,string>)[lang]||'Advertisement';
 ---
-{enabled && <><AdSenseBootstrap/><aside class="race-rank-ad" data-consent-ad data-rank-ad data-slot={slot} hidden aria-label={label}><p>{label}</p></aside></>}
+{enabled && <><AdSenseBootstrap/><aside class="race-rank-ad" data-ad-placement data-ad-state="blocked" data-consent-ad data-rank-ad data-slot={slot} hidden aria-label={label}><p data-ad-label>{label}</p></aside></>}
 <script>
  {
   const dialog=document.querySelector<HTMLDialogElement>('#race-rank-dialog');
