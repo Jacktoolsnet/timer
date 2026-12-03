@@ -1064,16 +1064,6 @@
     "es": "Datos del operador en el aviso legal",
     "fr": "Coordonnées de l’éditeur dans les mentions légales"
   },
-  "Was hier entsteht": {
-    "en": "What we build",
-    "es": "Qué desarrollamos",
-    "fr": "Ce que nous développons"
-  },
-  "Mit dem Timer Zeit planen, im Taschenrechner Rechenschritte bearbeiten oder mit JackTools Racer eine Runde fahren: Die Projekte lösen unterschiedliche Aufgaben direkt im Browser. Die Anleitungen erklären Funktionen, Beispiele und Grenzen.": {
-    "en": "Plan your time with the timer, edit calculation steps in the calculator or take a drive in JackTools Racer: the projects serve different purposes directly in your browser. The guides explain features, examples and limitations.",
-    "es": "Organiza tu tiempo con el temporizador, edita operaciones en la calculadora o conduce en JackTools Racer: los proyectos cumplen distintas funciones directamente en el navegador. Las guías explican funciones, ejemplos y límites.",
-    "fr": "Organisez votre temps avec le minuteur, modifiez des étapes de calcul dans la calculatrice ou prenez le volant dans JackTools Racer : les projets répondent à différents besoins directement dans le navigateur. Les guides expliquent les fonctions, les exemples et les limites."
-  },
   "Entwicklung nachvollziehen": {
     "en": "Follow the development",
     "es": "Conocer el desarrollo",
@@ -1103,5 +1093,35 @@
     "en": "Send feedback",
     "es": "Enviar comentarios",
     "fr": "Envoyer un retour"
+  },
+  "Anleitung": {
+    "en": "Guide",
+    "es": "Guía",
+    "fr": "Guide"
+  },
+  "Zum Blog": {
+    "en": "Visit the blog",
+    "es": "Ir al blog",
+    "fr": "Voir le blog"
+  },
+  "Tools und Games entdecken": {
+    "en": "Discover tools and games",
+    "es": "Descubrir herramientas y juegos",
+    "fr": "Découvrir les outils et les jeux"
+  },
+  "Unsere Tools": {
+    "en": "Our tools",
+    "es": "Nuestras herramientas",
+    "fr": "Nos outils"
+  },
+  "Was uns antreibt": {
+    "en": "What drives us",
+    "es": "Lo que nos motiva",
+    "fr": "Ce qui nous motive"
+  },
+  "Wir möchten an Projekten arbeiten, die uns Freude machen und Raum für kreative Ideen lassen. KI unterstützt uns dabei, Neues auszuprobieren und eigene Ideen umzusetzen. Daraus sollen Tools und Spiele entstehen, die dir wirklich weiterhelfen oder einfach Spaß machen – mit einem hohen Anspruch an Datenschutz und Qualität.": {
+    "en": "We want to work on projects that we enjoy and that leave room for creative ideas. AI helps us try new things and bring our own ideas to life. The aim is to create tools and games that genuinely help you or are simply fun – with high standards for privacy and quality.",
+    "es": "Queremos trabajar en proyectos que disfrutemos y que dejen espacio para las ideas creativas. La IA nos ayuda a probar cosas nuevas y a dar vida a nuestras propias ideas. El objetivo es crear herramientas y juegos que realmente te ayuden o simplemente te diviertan, con un alto nivel de exigencia en privacidad y calidad.",
+    "fr": "Nous souhaitons travailler sur des projets qui nous plaisent et qui laissent de la place aux idées créatives. L’IA nous aide à explorer de nouvelles pistes et à concrétiser nos propres idées. L’objectif est de créer des outils et des jeux qui vous aident vraiment ou vous amusent tout simplement, avec une grande exigence en matière de protection des données et de qualité."
   }
 }

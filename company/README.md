@@ -417,25 +417,25 @@ im Frontend. Start, ENV-Namen, VS-Code-Einträge und Sicherheitsgrenzen stehen i
 
 ## Games auf der Company-Website
 
-Der Hauptmenüpunkt Games / Juegos / Jeux führt zur lokalen Übersicht
-`/[lang]/games/` (DE/EN/ES/FR). Der erste Eintrag ist JackTools Racer;
+Der Hauptmenüpunkt Games / Juegos / Jeux öffnet den Games-Tab der Hauptseite
+`/[lang]/#games` (DE/EN/ES/FR). Der erste Eintrag ist JackTools Racer;
 `/[lang]/games/jacktools-racer/` beschreibt Modus, Landschaften, KI-Verkehr,
 Steuerung, Fahrhilfen, Bestenlisten, Prototypstatus und Sicherheit.
 
 - „Mehr über das Spiel“ bleibt auf der Company-Seite.
 - „Prototyp ausprobieren“ öffnet die passende Sprachversion unter
-  `https://games.jacktools.net/[lang]/jacktools-racer/`.
+  `https://games.jacktools.net/[lang]/jacktools-racer-modes/`.
 - „Zur Games-Seite“ verlinkt die Sprachübersicht der Games-Subdomain.
-- Sprachwechsel bleibt auf derselben Games-Unterseite. Canonical, wechselseitige
-  hreflang-Verweise, Sitemap-Einträge, CollectionPage/VideoGame/Breadcrumb-Schema
-  und Social-Metadaten sind für alle acht neuen Seiten vorhanden.
+- Sprachwechsel bleibt auf derselben Spielbeschreibung beziehungsweise im Games-Tab.
+  Canonical, wechselseitige hreflang-Verweise, Sitemap-Einträge,
+  VideoGame/Breadcrumb-Schema und Social-Metadaten bleiben für die Spielbeschreibung erhalten.
 - Konzeptbild und Logo werden aus `public/images/games/` lokal ausgeliefert;
   keine eingebettete Spielinstanz oder zusätzlichen Backend-Aufrufe. Das Bild
-  ist ausdrücklich als KI-Konzeptbild und nicht als Spiel-Screenshot bezeichnet.
+  ist eine Illustration; die ausführliche Spielbeschreibung erläutert diesen Unterschied.
 - Gemeinsamer Company-Aufbau mit Paletten, Stilen, Hintergrund und sanftem
   Seiteneinstieg. Das Header-Menü wechselt bis 1000 px in eine zweite Zeile.
 
-Texte: `src/lib/games-copy.ts`. Templates: `CompanyGamesPage.astro` und
+Texte: `src/lib/games-copy.ts`. Templates: `CompanyPage.astro` und
 `CompanyRacerPage.astro`. Browser-Regressionsprüfungen: `tests/games.spec.ts`,
 zusätzlich bestehende Sprach- und Abschnittsnavigationstests.
 
@@ -461,8 +461,8 @@ Tests: `tests/racer-blog.spec.ts` plus bestehende Blog-Regressionsprüfungen.
 Der Einstieg erklärt JackTools.Net unabhängig vom gewählten Spotlight als Sammlung
 selbst entwickelter Browser-Tools und Spiele. Direkte Tool-Links bleiben bestehen;
 ein zusätzlicher Games-Link und der Sprung zur Projektvorstellung ergänzen sie.
-`AboutJackTools.astro` ersetzt den allgemeinen Ideenabschnitt nach der Toolübersicht
-und enthält auch die Vorschau des neuesten Blogbeitrags. Er nennt Ansprechpartner,
+`AboutJackTools.astro` stellt das Projekt vor der Toolübersicht vor. Der neueste
+Blogbeitrag folgt separat in `LatestBlogPost.astro` als Abschluss. Der About-Bereich nennt Ansprechpartner,
 Qualifikation und Gesellschaft entsprechend dem
 vorhandenen Impressum, erläutert Anleitungen/Entwicklungsberichte und bietet Feedback
 an. Keine erfundene Biografie, Nutzungszahlen oder Veröffentlichungs-/Pflegeversprechen.
@@ -476,3 +476,28 @@ verlinken auf die jeweilige Sprachversion. Die Byline ordnet nicht rückwirkend
 sämtliche Artikel einer natürlichen Person zu. Keine zusätzliche About-Unterseite
 und kein neuer Header-Menüpunkt. Tests: `tests/about-home.spec.ts`, einschließlich
 JavaScript-freiem Einstieg und 320-px-Layout mit vergrößerter Schrift.
+
+### Kompakter Aufbau der Hauptseite
+
+Reihenfolge: kurzer Einstieg, Über JackTools mit Kontakt/Feedback, Toolübersicht,
+neuester Blogbeitrag als eigener Abschluss. Die Toolkarten zeigen nur Titel,
+bestehende statische Vorschau und zwei Buttons (Anleitung und Tool öffnen).
+Die ausführlichen Beschreibungen und Beispiele bleiben auf den Tool-Anleitungsseiten.
+Die Übersicht verwendet je nach Bildschirmbreite drei, zwei oder eine Spalte.
+
+### Tools und Games als gemeinsame Übersicht
+
+Die Hauptseite enthält eine gemeinsame Übersicht mit den Tabs Tools und Games.
+`#tools` öffnet die Werkzeuge, `#games` die Spiele; Header, Spotlight und die
+Zurück-Links der Spielbeschreibung verweisen darauf. Beide Listen stehen bereits
+im HTML. Ohne JavaScript werden beide untereinander angezeigt; mit JavaScript
+wird nur das gewählte Panel gezeigt. Tabs unterstützen Tastatur, direkte Links,
+Neuladen, Browser-Zurück/Vorwärts und Sprachwechsel ohne persistente Speicherung.
+Der Werbeplatz bleibt außerhalb der umschaltbaren Inhalte unverändert.
+
+Die bisherigen `/{lang}/games/`-Übersichten leiten auf `/{lang}/#games` weiter.
+Apache-301-Regeln liegen im Deployment-Paket (`.htaccess`); die entsprechenden
+Nginx-Regeln in `hosting/tool-redirects.nginx.conf`. Die statischen Redirect-Seiten
+bieten Meta-Refresh und einen Link als Fallback. Nur die alte Übersicht entfällt
+in der Sitemap; die Racer-Beschreibungsseiten bleiben unter ihren bestehenden URLs.
+Tests: `tests/home-catalogue.spec.ts`, `tests/games.spec.ts`.

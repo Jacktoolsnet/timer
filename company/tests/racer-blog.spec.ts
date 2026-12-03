@@ -28,7 +28,7 @@ test('Racer origin story remains translated, illustrated and linked to the new d
   }
   await expect(page.locator('.racer-blog-actions a').nth(0)).toHaveAttribute('href',`https://games.jacktools.net/${lang}/jacktools-racer-modes/`);
   await expect(page.locator('.racer-blog-actions a').nth(1)).toHaveAttribute('href',`/${lang}/games/jacktools-racer/`);
-  await expect(page.locator('.racer-blog-actions a').nth(2)).toHaveAttribute('href',`/${lang}/games/`);
+  await expect(page.locator('.racer-blog-actions a').nth(2)).toHaveAttribute('href',`/${lang}/#games`);
   await expect(page.locator('.article-series a')).toHaveAttribute('href',getBlogPath(lang,'racer-update'));
   await expect(page.locator('.racer-history a')).toHaveAttribute('href',getBlogPath(lang,'racer-update'));
   await expect(page.locator('.article-series')).not.toHaveAttribute('aria-label',/NullTopic/);

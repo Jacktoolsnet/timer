@@ -12,14 +12,14 @@ test('Games navigation, local catalogue and Racer details work in four languages
  for(const [lang,label] of Object.entries(languages)){
   await page.goto('/'+lang+'/');
   const link=page.locator('.header-nav').getByRole('link',{name:label,exact:true});
-  await expect(link).toHaveAttribute('href',`/${lang}/games/`);await link.click();
-  await expect(page).toHaveURL(new RegExp('/'+lang+'/games/$'));await expect(page.locator('h1')).toHaveCount(1);
-  await expect(page.locator('.header-nav a[aria-current=page]')).toHaveText(label);
-  await expect(page.locator('link[rel=canonical]')).toHaveAttribute('href',`https://jacktools.net/${lang}/games/`);
+  await expect(link).toHaveAttribute('href',`/${lang}/#games`);await link.click();
+  await expect(page).toHaveURL(new RegExp('/'+lang+'/#games$'));await expect(page.locator('h1')).toHaveCount(1);
+  await expect(page.locator('.header-nav a[aria-current=location]')).toHaveText(label);
+  await expect(page.locator('link[rel=canonical]')).toHaveAttribute('href',`https://jacktools.net/${lang}/`);
   await expect(page.locator('link[rel=alternate][hreflang]')).toHaveCount(5);
   await expect(page.locator('.company-game-card h3')).toHaveText('JackTools Racer');
   await expect(page.locator('.company-game-card .games-primary')).toHaveAttribute('href',`https://games.jacktools.net/${lang}/jacktools-racer-modes/`);
-  await expect(page.locator('.company-games-external a')).toHaveAttribute('href',`https://games.jacktools.net/${lang}/`);
+  await expect(page.locator('.games-external-note')).toContainText('games.jacktools.net');
   await page.locator('.company-game-card .games-secondary').click();
   await expect(page).toHaveURL(new RegExp('/'+lang+'/games/jacktools-racer/$'));
   await expect(page.locator('h1')).toHaveText('JackTools Racer');
@@ -55,19 +55,22 @@ test('Games navigation, local catalogue and Racer details work in four languages
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
   if(lang==='de'){
    await page.screenshot({path:info.outputPath('racer-detail.png'),fullPage:true});
-   await page.locator('.company-games-back a').click();await expect(page).toHaveURL(/\/de\/games\/$/);
+   await page.locator('.company-games-back a').click();await expect(page).toHaveURL(/\/de\/#games$/);
    await page.screenshot({path:info.outputPath('games-overview.png'),fullPage:true});
   }
  }
  const sitemap=await page.request.get('/sitemap.xml');const xml=await sitemap.text();
- for(const lang of Object.keys(languages))for(const path of ['games/','games/jacktools-racer/'])expect(xml).toContain('https://jacktools.net/'+lang+'/'+path);
+ for(const lang of Object.keys(languages)){
+  expect(xml).toContain('https://jacktools.net/'+lang+'/games/jacktools-racer/');
+  expect(xml).not.toContain('https://jacktools.net/'+lang+'/games/</loc>');
+ }
  expect(errors).toEqual([]);
 });
 test('Games header and pages fit tablet, mobile and dark appearance',async({page})=>{
  for(const width of [320,820,1100]){
   await page.setViewportSize({width,height:900});await page.goto('/fr/games/jacktools-racer/');
   await page.evaluate(()=>{document.documentElement.dataset.theme='dark';document.documentElement.dataset.palette='violet';});
-  await expect(page.locator('.header-nav a[href="/fr/games/"]')).toBeVisible();
+  await expect(page.locator('.header-nav a[href="/fr/#games"]')).toBeVisible();
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
   const nav=await page.locator('.header-nav').boundingBox(),settings=await page.locator('.header-tools').boundingBox();
   expect(nav!.x+nav!.width<=settings!.x+1||nav!.y>=settings!.y+settings!.height-1).toBe(true);
@@ -77,7 +80,7 @@ test('Games header and pages fit tablet, mobile and dark appearance',async({page
 test('Company Racer marks match the Games SVG and follow all palettes in light and dark',async({page},info)=>{
  const raw=readFileSync(new URL('../../games/public/images/jacktools-racer-mark.svg',import.meta.url),'utf8');
  const paths=[...raw.matchAll(/\bd="([^"]*)"/g)].map(match=>match[1]);
- for(const route of ['/de/games/','/de/games/jacktools-racer/']){
+ for(const route of ['/de/#games','/de/games/jacktools-racer/']){
   await page.goto(route);const logo=page.locator('.company-racer-logo'),svg=logo.locator('svg');await expect(svg).toBeVisible();
   await expect(svg).toHaveAttribute('viewBox','0 0 96 76');await expect(logo).toHaveAttribute('aria-hidden','true');
   expect(await svg.locator('path').evaluateAll(nodes=>nodes.map(node=>node.getAttribute('d')))).toEqual(paths);

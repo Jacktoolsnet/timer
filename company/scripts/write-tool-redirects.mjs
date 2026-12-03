@@ -9,6 +9,11 @@ for(const [alias,target] of Object.entries(toolRedirects)){
  apache+=`RewriteRule ^${alias}/?$ ${target} [R=301,L,NE]\n`;
  for(const path of [`/${alias}`,`/${alias}/`])nginx+=`location = ${path} { return 301 ${target}$is_args$args; }\n`;
 }
+// Preserve old Games catalogue URLs; detail pages remain unchanged.
+for(const lang of ['de','en','es','fr']){
+ apache+=`RewriteRule ^${lang}/games/?$ /${lang}/#games [R=301,L,NE]\n`;
+ for(const path of [`/${lang}/games`,`/${lang}/games/`])nginx+=`location = ${path} { return 301 "/${lang}/$is_args$args#games"; }\n`;
+}
 apache+='</IfModule>\n';
 await mkdir(new URL('hosting/',root),{recursive:true});
 await writeFile(new URL('dist/.htaccess',root),apache);

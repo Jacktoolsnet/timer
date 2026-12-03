@@ -1,7 +1,26 @@
 ---
-import CompanyGamesPage from '../../../components/CompanyGamesPage.astro';
 import {languages,type Language} from '../../../lib/i18n';
+import {gamePath,gameCopy} from '../../../lib/games-copy';
 export function getStaticPaths(){return languages.map(lang=>({params:{lang},props:{lang}}));}
 const {lang}=Astro.props as {lang:Language};
+const target=gamePath(lang);
 ---
-<CompanyGamesPage lang={lang}/>
+<!doctype html>
+<html lang={lang}>
+ <head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>{gameCopy[lang].nav} · JackTools.Net</title>
+  <meta name="robots" content="noindex, follow"/>
+  <link rel="canonical" href={new URL(`/${lang}/`,Astro.site)}/>
+  <meta http-equiv="refresh" content={'0;url='+target}/>
+ </head>
+ <body>
+  <a id="games-destination" href={target}>{gameCopy[lang].collection}</a>
+  <script is:inline>
+   const destination=new URL(document.getElementById('games-destination').href);
+   destination.search=location.search;
+   location.replace(destination.href);
+  </script>
+ </body>
+</html>

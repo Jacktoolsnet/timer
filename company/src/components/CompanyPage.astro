@@ -1,7 +1,9 @@
 ---
 import AdBanner from './AdBanner.astro';
 import AboutJackTools from './AboutJackTools.astro';
-import {gamePath} from '../lib/games-copy';
+import LatestBlogPost from './LatestBlogPost.astro';
+import CompanyRacerMark from './CompanyRacerMark.astro';
+import {gameCopy,gamePath} from '../lib/games-copy';
 import MetronomePreview from './MetronomePreview.astro';
 import RelaxPreview from './RelaxPreview.astro';
 import Layout from '../layouts/Layout.astro';
@@ -12,6 +14,7 @@ interface Props { lang: Language }
 const { lang } = Astro.props;
 const t = companyTranslator(lang);
 const gt = guideTranslator(lang);
+const games = gameCopy[lang];
 const rawSpotlights = [
  {id:'timer',name:'Timer',title:'Zeit für das Wesentliche.',lead:'Countdown, Pomodoro oder automatische Intervalle: Plane konzentrierte Arbeit, Pausen und eigene Routinen mit einem anpassbaren Timer.',url:'https://timer.jacktools.net/de/',action:'Direkt zum Timer',caption:'Fokus und Pausen',value:'25:00',note:'Eine Sache nach der anderen.'},
  {id:'clock',name:'Uhr',title:'Deine Zeit. Auf einen Blick.',lead:'Analog, digital, binär, mit Klappzahlen, als Orbit-Uhr oder Sonnenuhr: Gestalte deine Zeit mit Datum, Zeitzonen und persönlichem Design.',url:'https://clock.jacktools.net/de/',action:'Direkt zur Uhr',caption:'Uhrzeit und Datum',value:'10:24',note:'Deine Uhr. Dein Stil.'},
@@ -29,7 +32,7 @@ const spotlights = rawSpotlights.map(tool => ({...tool,name:t(tool.name),title:t
    '@context':'https://schema.org','@graph':[
     {'@type':'Organization','@id':'https://jacktools.net/#organization',name:'JackTools.Net',url:'https://jacktools.net/'},
     {'@type':'WebSite','@id':'https://jacktools.net/#website',name:'JackTools.Net',alternateName:'jacktools.net',url:'https://jacktools.net/',inLanguage:['de','en','es','fr'],publisher:{'@id':'https://jacktools.net/#organization'}},
-    {'@type':'ItemList','@id':'https://jacktools.net/'+lang+'/#tools',name:t("Tools für Zeit, Fokus und Entspannung"),itemListElement:[
+    {'@type':'ItemList','@id':'https://jacktools.net/'+lang+'/#tools',name:t("Unsere Tools"),itemListElement:[
      [t("Timer"),localizedToolUrl('https://timer.jacktools.net/de/',lang)],[t("Uhr mit Datum"),localizedToolUrl('https://clock.jacktools.net/de/',lang)],
      [t("Stoppuhr mit Rundenzeiten"),localizedToolUrl('https://stopwatch.jacktools.net/de/',lang)],[t("Taschenrechner mit Rechenstreifen"),localizedToolUrl('https://calculator.jacktools.net/de/',lang)],[t("Breathe – Atemübungen"),localizedToolUrl('https://breathe.jacktools.net/de/',lang)],
      [t("Relax – Naturgeräusche und Klänge"),localizedToolUrl('https://relax.jacktools.net/de/',lang)],[t("Metronom mit Tap Tempo"),localizedToolUrl('https://metronome.jacktools.net/de/',lang)],[t("MessageDrop – Nachrichten auf der Karte"),'https://app.messagedrop.de']
@@ -37,11 +40,11 @@ const spotlights = rawSpotlights.map(tool => ({...tool,name:t(tool.name),title:t
    ]
   })} />
   <section class="company-hero" id="company-spotlight" data-tool="timer">
-    <div class="hero-copy"><p class="eyebrow">{t("KLEINE TOOLS. GROSSE IDEEN.")}</p><h1>{t("Tools")}<br />{t("für deinen")} <em>{t("Alltag.")}</em></h1><p class="hero-intro">{t("JackTools.Net ist eine Sammlung selbst entwickelter Browser-Tools und Spiele. Hier findest du praktische Helfer, Anleitungen und Einblicke in die Entwicklung.")}</p><p class="hero-slogan">{t("Weniger Ablenkung. Mehr Möglichkeiten.")}</p><p class="hero-lead">{t("Ein guter Helfer muss nicht kompliziert sein. Entdecke Tools für konzentrierte Momente, neue Routinen und Nachrichten, die ihren Platz in der Welt finden.")}</p><div class="hero-actions"><a class="primary" href="#tools">{t("Unsere Tools entdecken")} <span aria-hidden="true">↓</span></a><a class="text-link" href={localizedToolUrl("https://timer.jacktools.net/de/",lang)} rel="noreferrer">{t("Direkt zum Timer ↗")}</a><a class="hero-games-link" href={gamePath(lang)}>{t("Games entdecken")}</a></div><p class="hero-note"><a href="#ueber-jacktools">{t("Wer hinter JackTools steht")}</a></p></div>
+    <div class="hero-copy"><p class="eyebrow">{t("KLEINE TOOLS. GROSSE IDEEN.")}</p><h1>{t("Tools")}<br />{t("für deinen")} <em>{t("Alltag.")}</em></h1><p class="hero-intro">{t("JackTools.Net ist eine Sammlung selbst entwickelter Browser-Tools und Spiele. Hier findest du praktische Helfer, Anleitungen und Einblicke in die Entwicklung.")}</p><p class="hero-slogan">{t("Weniger Ablenkung. Mehr Möglichkeiten.")}</p><div class="hero-actions"><a class="primary" href="#tools">{t("Unsere Tools entdecken")} <span aria-hidden="true">↓</span></a><a class="text-link" href={localizedToolUrl("https://timer.jacktools.net/de/",lang)} rel="noreferrer">{t("Direkt zum Timer ↗")}</a><a class="hero-games-link" href={gamePath(lang)}>{t("Games entdecken")}</a></div><p class="hero-note"><a href="#ueber-jacktools">{t("Wer hinter JackTools steht")}</a></p></div>
     <div class="hero-art" aria-label={t("Illustration: Zeit für das Wesentliche")}><span class="orbit orbit-one"></span><span class="orbit orbit-two"></span><div class="art-label">{t("EIN MOMENT FÜR DICH")}</div><div class="preview-clock"><span>{t("FOKUS")}</span><strong>25:00</strong><span>{t("Eine Sache nach der anderen.")}</span></div><span class="floating-label label-focus">{t("◷ Zeit für Fokus")}</span><span class="floating-label label-message">{t("↗ Raum für Ideen")}</span><p class="art-footnote">{t("Weniger ist manchmal genau richtig.")}</p></div>
   </section>
   {spotlights.map(tool=><template data-spotlight={tool.id}>
-    <div class="hero-copy"><p class="eyebrow">{t("IM SPOTLIGHT · ")}{tool.name.toUpperCase()}</p><h1>{t("Tools")}<br />{t("für deinen")} <em>{t("Alltag.")}</em></h1><p class="hero-intro">{t("JackTools.Net ist eine Sammlung selbst entwickelter Browser-Tools und Spiele. Hier findest du praktische Helfer, Anleitungen und Einblicke in die Entwicklung.")}</p><p class="hero-slogan">{tool.title}</p><p class="hero-lead">{tool.lead}</p><div class="hero-actions"><a class="primary" href="#tools">{t("Unsere Tools entdecken")} <span aria-hidden="true">↓</span></a><a class="text-link" href={tool.url} rel="noreferrer">{tool.action} ↗</a><a class="hero-games-link" href={gamePath(lang)}>{t("Games entdecken")}</a></div><p class="hero-note"><a href="#ueber-jacktools">{t("Wer hinter JackTools steht")}</a></p></div>
+    <div class="hero-copy"><p class="eyebrow">{t("IM SPOTLIGHT · ")}{tool.name.toUpperCase()}</p><h1>{t("Tools")}<br />{t("für deinen")} <em>{t("Alltag.")}</em></h1><p class="hero-intro">{t("JackTools.Net ist eine Sammlung selbst entwickelter Browser-Tools und Spiele. Hier findest du praktische Helfer, Anleitungen und Einblicke in die Entwicklung.")}</p><p class="hero-slogan">{tool.title}</p><div class="hero-actions"><a class="primary" href="#tools">{t("Unsere Tools entdecken")} <span aria-hidden="true">↓</span></a><a class="text-link" href={tool.url} rel="noreferrer">{tool.action} ↗</a><a class="hero-games-link" href={gamePath(lang)}>{t("Games entdecken")}</a></div><p class="hero-note"><a href="#ueber-jacktools">{t("Wer hinter JackTools steht")}</a></p></div>
     <div class:list={['hero-art','spotlight-art','spotlight-'+tool.id]} role="img" aria-label={t("Statische Vorschau: ")+tool.name}>
       <span class="orbit orbit-one" aria-hidden="true"></span><span class="orbit orbit-two" aria-hidden="true"></span>
       <div class="art-label">{tool.caption}</div>
@@ -64,52 +67,121 @@ const spotlights = rawSpotlights.map(tool => ({...tool,name:t(tool.name),title:t
       window.addEventListener('pageshow', event => { if (event.persisted) selectSpotlight(); });
     })();
   </script>
-  <AdBanner lang={lang} />
-  <section class="tools-section" id="tools" aria-labelledby="tools-heading"><div class="section-heading"><div><p class="eyebrow">{t("DIE JACKTOOLS.NET-FAMILIE")}</p><h2 id="tools-heading">{t("Tools für Zeit, Fokus und Entspannung")}</h2></div></div>
-    <div class="product-grid time-tools-grid">
-    <article id="online-timer" class="product-card timer-feature" aria-labelledby="timer-card-title"><div class="product-copy"><span class="product-tag">{t("ZEIT & FOKUS")}</span><h3 id="timer-card-title">{t("Timer")}</h3><p>{t("Stelle einen Countdown ein, plane Fokuszeiten mit Pomodoro oder wiederhole Aktivphasen und Pausen mit dem Intervalltimer. Für Küche, Lernen und eigene Routinen.")}</p><ul class="feature-list"><li>{t("Countdown für kleine und große Vorhaben")}</li><li><a href={localizedToolUrl("https://timer.jacktools.net/de/pomodoro/",lang)}>{t("Pomodoro für Fokus und regelmäßige Pausen")}</a></li><li><a href={localizedToolUrl("https://timer.jacktools.net/de/training/",lang)}>{t("Intervalltimer für Aktivphasen und Pausen")}</a></li></ul><div class="timer-card-actions"><a class="primary tool-open" href={localizedToolUrl("https://timer.jacktools.net/de/",lang)} rel="noreferrer">{t("Countdown-Timer öffnen")} <span aria-hidden="true">↗</span></a><a class="secondary timer-guide-link" href={"/"+lang+"/tools/timer/"}>{gt('Timer kennenlernen: Anleitung & Beispiele')}</a></div></div><div class="timer-preview" aria-label={t("Statische Vorschau des Timers")}><div class="preview-tabs"><span>{t("Countdown")}</span><span class="active">{t("Pomodoro")}</span><span>{t("Intervall")}</span></div><div class="small-clock"><span>{t("FOKUSZEIT")}</span><strong>25:00</strong><span>{t("Runde 1 von 4")}</span></div><p>{t("Deine Zeit. Dein Rhythmus.")}</p></div></article>
-    <article id="online-uhr" class="product-card timer-feature clock-feature" aria-labelledby="clock-card-title">
-      <div class="product-copy"><span class="product-tag">{t("UHRZEIT & DATUM")}</span><h3 id="clock-card-title">{t("Uhr mit Datum")}</h3><p>{t("Analog, digital, binär, mit Klappzahlen, als Orbit-Uhr oder Sonnenuhr: Gestalte deine Zeit mit Datum, Zeitzonen und persönlichem Design.")}</p><ul class="feature-list"><li>{t("Binär-, Orbit- und Sonnenuhr mit wählbarer Zusatzanzeige")}</li><li>{t("Kalenderblatt und weitere Datumsansichten")}</li><li>{t("Uhr auf andere Bildschirme streamen – mit QR-Code koppeln")}</li><li>{t("Zeitzonen, Fokusansicht und optionales Bildschirm-Wachhalten")}</li></ul><div class="timer-card-actions"><a class="primary tool-open" href={localizedToolUrl("https://clock.jacktools.net/de/",lang)} rel="noreferrer">{t("Uhr öffnen")} <span aria-hidden="true">↗</span></a><a class="secondary timer-guide-link" href={"/"+lang+"/tools/clock/"}>{gt('Uhr kennenlernen: Anleitung & Beispiele')}</a></div></div>
-      <div class="timer-preview clock-preview" role="img" aria-label={t("Statische Vorschau der Uhr: analoges Zifferblatt und Kalenderblatt")}>
-        <div class="preview-tabs" aria-hidden="true"><span class="active">{t("Analog")}</span><span>{t("Digital")}</span><span>{t("Klappzahlen")}</span></div>
-        <div class="company-clock-scene" aria-hidden="true"><svg viewBox="0 0 240 240" class="company-clock-dial"><circle cx="120" cy="120" r="110"/>{Array.from({length:12},(_,i)=><path d="M120 20v8" transform={'rotate('+i*30+' 120 120)'}/>)}<path class="company-hour-hand" d="M120 120 84 96"/><path class="company-minute-hand" d="M120 120 165 60"/><circle class="company-clock-hub" cx="120" cy="120" r="4"/></svg><div class="company-calendar"><span>{t("OKTOBER")}</span><strong>05</strong><small>{t("Montag · 2026")}</small></div></div>
-        <p>{t("Deine Uhr. Dein Stil.")}</p>
-      </div>
-    </article>
-    <article id="online-stoppuhr" class="product-card timer-feature stopwatch-feature" aria-labelledby="stopwatch-card-title">
-      <div class="product-copy"><span class="product-tag">{t("ZEITMESSUNG & RUNDEN")}</span><h3 id="stopwatch-card-title">{t("Stoppuhr mit Rundenzeiten")}</h3><p>{t("Miss verstrichene Zeit, halte einzelne Runden fest und vergleiche Runden- und Gesamtzeiten. Für Übungen, Lernaufgaben oder kleine Experimente.")}</p><ul class="feature-list"><li>{t("Starten, pausieren und ohne Zeitverlust fortsetzen")}</li><li>{t("Rundenzeiten kopieren oder als CSV exportieren")}</li><li>{t("Analoge, digitale oder kombinierte Anzeige und Fokusansicht")}</li></ul><div class="timer-card-actions"><a class="primary tool-open" href={localizedToolUrl("https://stopwatch.jacktools.net/de/",lang)} rel="noreferrer">{t("Stoppuhr öffnen")} <span aria-hidden="true">↗</span></a><a class="secondary timer-guide-link" href={"/"+lang+"/tools/stopwatch/"}>{gt('Stoppuhr kennenlernen: Anleitung & Beispiele')}</a></div></div>
-      <div class="timer-preview stopwatch-preview" role="img" aria-label={t("Statische Vorschau der Stoppuhr mit Zeitmessung und zwei Rundenzeiten")}><div class="preview-tabs" aria-hidden="true"><span class="active">{t("Stoppuhr")}</span><span>{t("Runden")}</span><span>{t("CSV-Export")}</span></div><div class="small-clock" aria-hidden="true"><span>{t("VERSTRICHENE ZEIT")}</span><strong>01:24<span class="preview-hundredths">.36</span></strong><span>{t("Runde 2")}</span></div><div class="preview-laps" aria-hidden="true"><span>{t("Runde 1")} <b>00:42.18</b></span><span>{t("Runde 2")} <b>00:42.18</b></span></div></div>
-    </article>
-    <article id="taschenrechner" class="product-card timer-feature calculator-feature" aria-labelledby="calculator-card-title">
-      <div class="product-copy"><span class="product-tag">{t("RECHNEN & NACHVOLLZIEHEN")}</span><h3 id="calculator-card-title">{t("Taschenrechner mit Rechenstreifen")}</h3><p>{t("Behalte deinen Rechenweg im Blick. Jeder Schritt nutzt das vorherige Ergebnis und lässt sich benennen, bearbeiten, verschieben oder deaktivieren.")}</p><ul class="feature-list"><li>{t("Prozentwerte, Aufschläge und Steuern berechnen")}</li><li>{t("Rechenschritte ändern und Ergebnisse neu berechnen lassen")}</li><li>{t("Berechnungen als Datei speichern, wieder öffnen oder drucken")}</li></ul><div class="timer-card-actions"><a class="primary tool-open" href={localizedToolUrl("https://calculator.jacktools.net/de/",lang)} rel="noreferrer">{t("Taschenrechner öffnen")} <span aria-hidden="true">↗</span></a><a class="secondary timer-guide-link" href={"/"+lang+"/tools/calculator/"}>{gt('Taschenrechner kennenlernen: Anleitung & Beispiele')}</a></div></div>
-      <div class="timer-preview calculator-preview" role="img" aria-label={t("Statische Vorschau eines Rechenstreifens: 100 plus 20 Prozent ergibt 120, anschließend plus 20 Prozent ergibt 144")}><div class="preview-tabs" aria-hidden="true"><span class="active">{t("Rechenstreifen")}</span><span>{t("Prozent")}</span><span>{t("Drucken")}</span></div><div class="company-calculation" aria-hidden="true"><span>{t("DEIN RECHENWEG")}</span><div><span>{t("Startwert")}</span><b>100,00</b></div><div><span>+ 20 %</span><b>120,00</b></div><div><span>+ 20 %</span><b>144,00</b></div><p>{t("Ergebnis")} <strong>144,00</strong></p></div><p>{t("Schritt für Schritt. Klar und nachvollziehbar.")}</p></div>
-    </article>
-    <article id="atemuebungen" class="product-card timer-feature breathe-feature" aria-labelledby="breathe-card-title">
-      <div class="product-copy"><span class="product-tag">{t("ATEM & RUHE")}</span><h3 id="breathe-card-title">{t("Breathe – Atemübungen")}</h3><p>{t("Breathe begleitet deine ruhige Pause mit einem sanften Atemrhythmus. Folge dem wachsenden und schrumpfenden Kreis – in deinem Tempo und ohne Druck.")}</p><ul class="feature-list"><li>{t("Quadratatmen, 4–7–8 und weitere einstellbare Atemmuster")}</li><li>{t("Optionales Atemrauschen und sanfte Phasensignale")}</li><li>{t("Fokusansicht, Vollbild und optionales Bildschirm-Wachhalten")}</li></ul><div class="timer-card-actions"><a class="primary tool-open" href={localizedToolUrl("https://breathe.jacktools.net/de/",lang)} rel="noreferrer">{t("Atemübungen öffnen")} <span aria-hidden="true">↗</span></a><a class="secondary timer-guide-link" href={"/"+lang+"/tools/breathe/"}>{gt('Breathe kennenlernen: Anleitung & Beispiele')}</a></div><p class="breathe-product-hint">{t("Atme nur so, wie es angenehm ist. Ein Entspannungstool, kein medizinisches Angebot.")}</p></div>
-      <div class="timer-preview breathe-preview" role="img" aria-label={t("Statische Vorschau von Breathe: Verlaufskreis mit Atemphase und äußerem Fortschrittsring")}>
-        <div class="preview-tabs" aria-hidden="true"><span class="active">{t("Quadratatmen")}</span><span>4–7–8</span><span>{t("Dein Rhythmus")}</span></div>
-        <div class="company-breathe-scene" aria-hidden="true"><svg viewBox="0 0 100 100" class="company-breathe-ring"><circle cx="50" cy="50" r="48"/><circle class="company-breathe-progress" cx="50" cy="50" r="48" pathLength="100"/></svg><div class="company-breathe-circle"></div><div class="company-breathe-tile"><span>{t("Einatmen")}</span><strong>4</strong></div></div>
-        <p>{t("Dein Atem. Dein Tempo.")}</p>
-      </div>
-    </article>
-    <article id="naturgeraeusche" class="product-card timer-feature breathe-feature relax-feature" aria-labelledby="relax-card-title">
-     <div class="product-copy"><span class="product-tag">{t("KLANG & ENTSPANNUNG")}</span><h3 id="relax-card-title">{t("Relax – Naturgeräusche und Klänge")}</h3><p>{t("Stelle dir deine eigene Klanglandschaft zusammen. Sanfte Instrumente und Naturgeräusche treffen auf ruhige, farbige Animationen – zum Zuhören, Zuschauen und Abschalten.")}</p><ul class="feature-list"><li>{t("Sieben Instrumente: vom Windspiel bis zu Klangschalen, Harfe und Gong")}</li><li>{t("Regen, Wind, Rauschen, Lagerfeuer und Meeresrauschen frei kombinieren")}</li><li>{t("Klang-Presets, eigene Lautstärken und einzeln schaltbare Animationen")}</li><li>{t("Fokusansicht und Schlafmodus mit sanftem Ausblenden bei begrenzter Dauer")}</li></ul><div class="timer-card-actions"><a class="primary tool-open" href={localizedToolUrl("https://relax.jacktools.net/de/",lang)} rel="noreferrer">{t("Naturgeräusche öffnen")} <span aria-hidden="true">↗</span></a><a class="secondary timer-guide-link" href={"/"+lang+"/tools/relax/"}>{gt('Relax kennenlernen: Anleitung & Beispiele')}</a></div><p class="breathe-product-hint">{t("Höre leise und so, wie es angenehm ist. Ein Entspannungstool, kein medizinisches Angebot.")}</p></div>
-     <div class="timer-preview relax-preview" role="img" aria-label={t("Statische Vorschau von Relax: farbige Formen und sanfte Meereswellen")}><div class="preview-tabs" aria-hidden="true"><span>{t("Instrumente")}</span><span class="active">{t("Naturklänge")}</span><span>{t("Deine Mischung")}</span></div><RelaxPreview/><p>{t("Zuhören. Zuschauen. Zur Ruhe kommen.")}</p></div>
-    </article>
-    <article id="online-metronom" class="product-card timer-feature metronome-feature" aria-labelledby="metronome-card-title">
-     <div class="product-copy"><span class="product-tag">{t("MUSIK & RHYTHMUS")}</span><h3 id="metronome-card-title">{t("Metronom mit Tap Tempo")}</h3><p>{t("Übe dein Tempo und Taktgefühl mit einem Metronom, das du hören und sehen kannst. Wähle eigene Akzente und Unterteilungen – für Instrument, Gesang und Rhythmusübungen.")}</p><ul class="feature-list"><li>{t("20–300 BPM, Tap Tempo und 1–12 Schläge pro Takt")}</li><li>{t("Orbit, Pendel, Beat-Leiste und springender Ball")}</li><li>{t("Lückenmodus zum Üben mit hörbaren und stummen Takten")}</li><li>{t("Fokusansicht mit optionalen statischen Hintergründen")}</li></ul><div class="timer-card-actions"><a class="primary tool-open" href={localizedToolUrl("https://metronome.jacktools.net/de/",lang)} rel="noreferrer">{t("Metronom öffnen")} <span aria-hidden="true">↗</span></a><a class="secondary timer-guide-link" href={"/"+lang+"/tools/metronome/"}>{gt('Metronom kennenlernen: Anleitung & Beispiele')}</a></div></div>
-     <div class="timer-preview metronome-preview" role="img" aria-label={t("Statische Vorschau des Metronoms: Orbit mit vier Schlägen und 90 BPM")}><div class="preview-tabs" aria-hidden="true"><span class="active">Orbit</span><span>{t("Dein Rhythmus")}</span></div><MetronomePreview lang={lang}/><p>{t("Höre den Schlag. Sieh den ganzen Takt.")}</p></div>
-    </article>
-    <article id="messagedrop" class="product-card timer-feature message-card" aria-labelledby="message-card-title"><div class="message-art timer-preview" role="img" aria-label={t("Stilisierte Karte mit MessageDrop-Markern für Nachrichten, Bilder und Orte")}><svg class="message-map" viewBox="0 0 600 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect class="map-ground" width="600" height="300"/><path class="map-park" d="M420 0h180v155c-55 25-87-15-110-40S400 50 420 0Z"/><path class="map-water" d="M560-20c-80 65 70 100-10 165s-35 115 25 175"/><g class="map-blocks"><path d="M40 35h95v55H40zM175 25h110v65H175zM325 20h60v85h-60zM25 135h110v60H25zM170 140h115v55H170zM330 150h80v60h-80zM35 240h100v50H35zM175 245h110v55H175zM335 255h110v45H335z"/></g><g class="map-roads"><path d="M-20 112 630 120M-20 225 630 240M150-20 155 330M300-20 310 330M410-20 475 330"/></g><path class="map-path" d="m70 60 140 105 150 10 110-95"/></svg><img class="message-marker marker-message" src="/markers/message-marker.svg" width="44" height="55" alt="" aria-hidden="true" loading="lazy" /><img class="message-marker marker-image" src="/markers/image-marker.svg" width="40" height="50" alt="" aria-hidden="true" loading="lazy" /><img class="message-marker marker-location" src="/markers/location-marker.svg" width="36" height="45" alt="" aria-hidden="true" loading="lazy" /></div><div class="product-copy"><span class="product-tag">{t("ORTE & NACHRICHTEN")}</span><h3 id="message-card-title">{t("MessageDrop – Nachrichten auf der Karte")}</h3><p>{t("Die Welt hat etwas zu erzählen. Hinterlasse Nachrichten an realen Orten auf einer globalen Karte und entdecke, was andere dort teilen.")}</p><div class="timer-card-actions"><a class="primary tool-open" href="https://app.messagedrop.de" rel="noreferrer">{t("MessageDrop öffnen")} <span aria-hidden="true">↗</span></a><a class="secondary timer-guide-link" href={"/"+lang+"/tools/messagedrop/"}>{gt('MessageDrop kennenlernen: Anleitung & Beispiele')}</a></div></div></article>
-    </div>
-    <aside class="tool-suggestion"><h3>{t("Fehlt dir ein Helfer?")}</h3><p>{t("Wir entwickeln die Sammlung weiter. Teile uns mit, welches Tool deinen Alltag leichter machen würde.")}</p><a class="text-link" href="mailto:jacktoolsnet@gmail.com">{t("Eine Idee vorschlagen ↗")}</a></aside>
-  </section>
   <AboutJackTools lang={lang} />
+  <AdBanner lang={lang} />
+  <section class="home-catalogue" data-home-catalogue aria-label={t('Tools und Games entdecken')}>
+  <nav class="catalogue-tabs" aria-label={t('Tools und Games entdecken')}>
+    <a id="tools-tab" href="#tools" data-catalogue-tab="tools">{t('Tools')}</a>
+    <a id="games-tab" href="#games" data-catalogue-tab="games">{games.nav}</a>
+  </nav>
+  <section class="tools-section" id="tools" aria-labelledby="tools-heading"><div class="section-heading"><div><p class="eyebrow">{t("DIE JACKTOOLS.NET-FAMILIE")}</p><h2 id="tools-heading">{t("Unsere Tools")}</h2></div></div>
+    <div class="product-grid time-tools-grid">
+    <article id="online-timer" class="product-card compact-tool-card" aria-labelledby="timer-card-title">
+      <div class="compact-tool-title product-copy"><h3 id="timer-card-title">{t("Timer")}</h3></div>
+      <div class="timer-preview" aria-label={t("Statische Vorschau des Timers")}><div class="small-clock"><span>{t("FOKUSZEIT")}</span><strong>25:00</strong><span>{t("Runde 1 von 4")}</span></div></div>
+      <div class="timer-card-actions"><a class="secondary timer-guide-link" href={"/"+lang+"/tools/timer/"} aria-label={gt('Timer kennenlernen: Anleitung & Beispiele')}>{t("Anleitung")}</a><a class="primary tool-open" href={localizedToolUrl("https://timer.jacktools.net/de/",lang)} rel="noreferrer">{t("Countdown-Timer öffnen")}</a></div>
+    </article>
+    <article id="online-uhr" class="product-card compact-tool-card clock-feature" aria-labelledby="clock-card-title">
+      <div class="compact-tool-title product-copy"><h3 id="clock-card-title">{t("Uhr")}</h3></div>
+      <div class="timer-preview clock-preview" role="img" aria-label={t("Statische Vorschau der Uhr: analoges Zifferblatt und Kalenderblatt")}>
 
+        <div class="company-clock-scene" aria-hidden="true"><svg viewBox="0 0 240 240" class="company-clock-dial"><circle cx="120" cy="120" r="110"/>{Array.from({length:12},(_,i)=><path d="M120 20v8" transform={'rotate('+i*30+' 120 120)'}/>)}<path class="company-hour-hand" d="M120 120 84 96"/><path class="company-minute-hand" d="M120 120 165 60"/><circle class="company-clock-hub" cx="120" cy="120" r="4"/></svg><div class="company-calendar"><span>{t("OKTOBER")}</span><strong>05</strong><small>{t("Montag · 2026")}</small></div></div>
 
+      </div>
+      <div class="timer-card-actions"><a class="secondary timer-guide-link" href={"/"+lang+"/tools/clock/"} aria-label={gt('Uhr kennenlernen: Anleitung & Beispiele')}>{t("Anleitung")}</a><a class="primary tool-open" href={localizedToolUrl("https://clock.jacktools.net/de/",lang)} rel="noreferrer">{t("Uhr öffnen")}</a></div>
+    </article>
+    <article id="online-stoppuhr" class="product-card compact-tool-card stopwatch-feature" aria-labelledby="stopwatch-card-title">
+      <div class="compact-tool-title product-copy"><h3 id="stopwatch-card-title">{t("Stoppuhr")}</h3></div>
+      <div class="timer-preview stopwatch-preview" role="img" aria-label={t("Statische Vorschau der Stoppuhr mit Zeitmessung und zwei Rundenzeiten")}><div class="small-clock" aria-hidden="true"><span>{t("VERSTRICHENE ZEIT")}</span><strong>01:24<span class="preview-hundredths">.36</span></strong><span>{t("Runde 2")}</span></div><div class="preview-laps" aria-hidden="true"><span>{t("Runde 1")} <b>00:42.18</b></span><span>{t("Runde 2")} <b>00:42.18</b></span></div></div>
+      <div class="timer-card-actions"><a class="secondary timer-guide-link" href={"/"+lang+"/tools/stopwatch/"} aria-label={gt('Stoppuhr kennenlernen: Anleitung & Beispiele')}>{t("Anleitung")}</a><a class="primary tool-open" href={localizedToolUrl("https://stopwatch.jacktools.net/de/",lang)} rel="noreferrer">{t("Stoppuhr öffnen")}</a></div>
+    </article>
+    <article id="taschenrechner" class="product-card compact-tool-card calculator-feature" aria-labelledby="calculator-card-title">
+      <div class="compact-tool-title product-copy"><h3 id="calculator-card-title">{t("Taschenrechner")}</h3></div>
+      <div class="timer-preview calculator-preview" role="img" aria-label={t("Statische Vorschau eines Rechenstreifens: 100 plus 20 Prozent ergibt 120, anschließend plus 20 Prozent ergibt 144")}><div class="company-calculation" aria-hidden="true"><span>{t("DEIN RECHENWEG")}</span><div><span>{t("Startwert")}</span><b>100,00</b></div><div><span>+ 20 %</span><b>120,00</b></div><div><span>+ 20 %</span><b>144,00</b></div></div></div>
+      <div class="timer-card-actions"><a class="secondary timer-guide-link" href={"/"+lang+"/tools/calculator/"} aria-label={gt('Taschenrechner kennenlernen: Anleitung & Beispiele')}>{t("Anleitung")}</a><a class="primary tool-open" href={localizedToolUrl("https://calculator.jacktools.net/de/",lang)} rel="noreferrer">{t("Taschenrechner öffnen")}</a></div>
+    </article>
+    <article id="atemuebungen" class="product-card compact-tool-card breathe-feature" aria-labelledby="breathe-card-title">
+      <div class="compact-tool-title product-copy"><h3 id="breathe-card-title">{t("Breathe")}</h3></div>
+      <div class="timer-preview breathe-preview" role="img" aria-label={t("Statische Vorschau von Breathe: Verlaufskreis mit Atemphase und äußerem Fortschrittsring")}>
+
+        <div class="company-breathe-scene" aria-hidden="true"><svg viewBox="0 0 100 100" class="company-breathe-ring"><circle cx="50" cy="50" r="48"/><circle class="company-breathe-progress" cx="50" cy="50" r="48" pathLength="100"/></svg><div class="company-breathe-circle"></div><div class="company-breathe-tile"><span>{t("Einatmen")}</span><strong>4</strong></div></div>
+
+      </div>
+      <div class="timer-card-actions"><a class="secondary timer-guide-link" href={"/"+lang+"/tools/breathe/"} aria-label={gt('Breathe kennenlernen: Anleitung & Beispiele')}>{t("Anleitung")}</a><a class="primary tool-open" href={localizedToolUrl("https://breathe.jacktools.net/de/",lang)} rel="noreferrer">{t("Atemübungen öffnen")}</a></div>
+    </article>
+    <article id="naturgeraeusche" class="product-card compact-tool-card breathe-feature relax-feature" aria-labelledby="relax-card-title">
+      <div class="compact-tool-title product-copy"><h3 id="relax-card-title">{t("Relax")}</h3></div>
+      <div class="timer-preview relax-preview" role="img" aria-label={t("Statische Vorschau von Relax: farbige Formen und sanfte Meereswellen")}><RelaxPreview/></div>
+      <div class="timer-card-actions"><a class="secondary timer-guide-link" href={"/"+lang+"/tools/relax/"} aria-label={gt('Relax kennenlernen: Anleitung & Beispiele')}>{t("Anleitung")}</a><a class="primary tool-open" href={localizedToolUrl("https://relax.jacktools.net/de/",lang)} rel="noreferrer">{t("Naturgeräusche öffnen")}</a></div>
+    </article>
+    <article id="online-metronom" class="product-card compact-tool-card metronome-feature" aria-labelledby="metronome-card-title">
+      <div class="compact-tool-title product-copy"><h3 id="metronome-card-title">{t("Metronom")}</h3></div>
+      <div class="timer-preview metronome-preview" role="img" aria-label={t("Statische Vorschau des Metronoms: Orbit mit vier Schlägen und 90 BPM")}><MetronomePreview lang={lang}/></div>
+      <div class="timer-card-actions"><a class="secondary timer-guide-link" href={"/"+lang+"/tools/metronome/"} aria-label={gt('Metronom kennenlernen: Anleitung & Beispiele')}>{t("Anleitung")}</a><a class="primary tool-open" href={localizedToolUrl("https://metronome.jacktools.net/de/",lang)} rel="noreferrer">{t("Metronom öffnen")}</a></div>
+    </article>
+    <article id="messagedrop" class="product-card compact-tool-card message-card" aria-labelledby="message-card-title">
+      <div class="compact-tool-title product-copy"><h3 id="message-card-title">{t("MessageDrop")}</h3></div>
+      <div class="message-art timer-preview" role="img" aria-label={t("Stilisierte Karte mit MessageDrop-Markern für Nachrichten, Bilder und Orte")}><svg class="message-map" viewBox="0 0 600 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect class="map-ground" width="600" height="300"/><path class="map-park" d="M420 0h180v155c-55 25-87-15-110-40S400 50 420 0Z"/><path class="map-water" d="M560-20c-80 65 70 100-10 165s-35 115 25 175"/><g class="map-blocks"><path d="M40 35h95v55H40zM175 25h110v65H175zM325 20h60v85h-60zM25 135h110v60H25zM170 140h115v55H170zM330 150h80v60h-80zM35 240h100v50H35zM175 245h110v55H175zM335 255h110v45H335z"/></g><g class="map-roads"><path d="M-20 112 630 120M-20 225 630 240M150-20 155 330M300-20 310 330M410-20 475 330"/></g><path class="map-path" d="m70 60 140 105 150 10 110-95"/></svg><img class="message-marker marker-message" src="/markers/message-marker.svg" width="44" height="55" alt="" aria-hidden="true" loading="lazy" /><img class="message-marker marker-image" src="/markers/image-marker.svg" width="40" height="50" alt="" aria-hidden="true" loading="lazy" /><img class="message-marker marker-location" src="/markers/location-marker.svg" width="36" height="45" alt="" aria-hidden="true" loading="lazy" /></div>
+      <div class="timer-card-actions"><a class="secondary timer-guide-link" href={"/"+lang+"/tools/messagedrop/"} aria-label={gt('MessageDrop kennenlernen: Anleitung & Beispiele')}>{t("Anleitung")}</a><a class="primary tool-open" href="https://app.messagedrop.de" rel="noreferrer">{t("MessageDrop öffnen")}</a></div>
+    </article>
+    </div>
+  </section>
+  <section class="tools-section games-section" id="games" aria-labelledby="games-heading">
+    <div class="section-heading"><div><p class="eyebrow">JACKTOOLS / GAMES</p><h2 id="games-heading">{games.collection}</h2></div></div>
+    <div class="product-grid time-tools-grid">
+      <article class="product-card compact-tool-card company-game-card" aria-labelledby="racer-card-title">
+        <div class="compact-tool-title product-copy"><h3 id="racer-card-title"><CompanyRacerMark width={36}/>JackTools Racer</h3></div>
+        <div class="timer-preview game-preview"><img src="/images/games/jacktools-racer-concept.png" alt={games.concept} width="1672" height="941" loading="lazy" /></div>
+        <div class="timer-card-actions"><a class="secondary games-secondary" href={gamePath(lang,'jacktools-racer')}>{games.details}</a><a class="primary games-primary" href={`https://games.jacktools.net/${lang}/jacktools-racer-modes/`}>{games.play}</a></div>
+      </article>
+    </div>
+    <p class="games-external-note">{games.external}</p>
+  </section>
+  </section>
+  <LatestBlogPost lang={lang} />
 </Layout>
 
+<script>
+  import '../scripts/home-catalogue';
+</script>
 <style>
+.home-catalogue{padding-top:2rem}
+.catalogue-tabs{display:flex;flex-wrap:wrap;gap:.5rem;border-bottom:1px solid var(--line);padding-bottom:1rem}
+.catalogue-tabs a{display:inline-flex;align-items:center;justify-content:center;min-height:48px;min-width:120px;padding:.65rem 1.25rem;border:1px solid var(--line);border-radius:var(--radius,10px);font-size:calc(1rem * var(--font-scale,1));font-weight:650;color:var(--text);background:var(--surface);text-decoration:none;box-sizing:border-box}
+.catalogue-tabs a[aria-selected=true]{background:var(--accent);border-color:var(--accent);color:var(--bg)}
+.catalogue-tabs a:focus-visible{outline:3px solid var(--accent);outline-offset:4px}
+.tools-section[hidden]{display:none}
+.game-preview img{display:block;width:100%;height:100%;object-fit:cover;border-radius:10px}
+#racer-card-title{display:flex;justify-content:center;align-items:center;gap:.5rem}
+.games-external-note{font-size:calc(.875rem * var(--font-scale,1));color:var(--muted);line-height:1.8;max-width:48rem;margin-top:1.5rem}
+
+.company-hero{padding-block:3rem;gap:2rem}
+.tools-section{border-top:0;padding-top:3rem}
+.time-tools-grid{grid-template-columns:repeat(3,minmax(0,1fr));align-items:stretch}
+.compact-tool-card{display:flex;flex-direction:column;min-width:0;background:var(--surface)}
+.compact-tool-title{padding:1.5rem 1rem .5rem;text-align:center;min-height:3.75rem;box-sizing:border-box}
+.compact-tool-title h3{margin:0;font-size:calc(1.35rem * var(--font-scale,1));line-height:1.35;overflow-wrap:anywhere}
+.compact-tool-card :global(.timer-preview){height:260px;min-height:260px;padding:1rem;gap:0;box-sizing:border-box;flex:none;width:100%;margin:0}
+.compact-tool-card :global(.small-clock){width:190px;height:190px}
+.compact-tool-card :global(.small-clock strong){font-size:calc(2.5rem * var(--font-scale,1))}
+.compact-tool-card .company-clock-scene{flex-wrap:nowrap;gap:.65rem}
+.compact-tool-card .company-clock-dial{width:55%;max-width:160px}
+.compact-tool-card .company-calendar{min-width:0;max-width:45%;box-shadow:none}
+.compact-tool-card .company-calendar>span{padding:.5rem;font-size:.6rem;letter-spacing:.05em}
+.compact-tool-card .company-calendar strong{font-size:2rem;padding:.3rem .6rem}
+.compact-tool-card .company-calendar small{font-size:.6rem;padding:0 .4rem .5rem}
+.compact-tool-card .company-breathe-scene{width:min(100%,210px)}
+.compact-tool-card .company-calculation{box-sizing:border-box;padding:1rem}
+.compact-tool-card :global(.company-metronome-scene){width:180px;gap:4px;margin:0}
+.compact-tool-card :global(.company-metronome-tempo){font-size:24px}
+.compact-tool-card :global(.company-metronome-beats){display:none}
+.compact-tool-card .stopwatch-preview{gap:8px}
+.compact-tool-card .stopwatch-preview .small-clock{width:170px;height:170px;flex-shrink:0}
+.compact-tool-card .timer-card-actions{box-sizing:border-box;display:grid;grid-template-columns:minmax(0,1fr);gap:.75rem;width:100%;max-width:360px;padding:0 1.25rem 1.5rem;margin:auto auto 0}
+.compact-tool-card .timer-card-actions a{display:flex;width:100%;justify-content:center;min-height:44px;max-width:100%;font-size:calc(.875rem * var(--font-scale,1));padding:.7rem 1rem;text-align:center;overflow-wrap:anywhere;box-sizing:border-box}
+@media(max-width:1100px){.time-tools-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:760px){.time-tools-grid{grid-template-columns:1fr}.company-hero{padding-block:2rem}.company-hero .hero-art{display:none}}
+
 .hero-intro{font-size:calc(1rem * var(--font-scale,1));line-height:1.8;max-width:36rem;color:var(--text);margin:0 0 1.5rem}
 .hero-games-link,.hero-note a{display:inline-flex;align-items:center;min-height:44px;color:var(--accent);text-decoration:underline;text-underline-offset:.2em}
 .hero-games-link{font-size:calc(.875rem * var(--font-scale,1));font-weight:600}

@@ -61,12 +61,15 @@ paletteDropdown.addEventListener('focusout', event => {
 });
 
 const languageLinks = [...document.querySelectorAll<HTMLAnchorElement>('.language-menu a')];
-languageLinks.forEach(link => {
+function syncLanguageLinks() { languageLinks.forEach(link => {
   const target = new URL(link.href);
   target.search = location.search;
-  if (document.getElementById(location.hash.slice(1))) target.hash = location.hash;
+  target.hash = document.getElementById(location.hash.slice(1)) ? location.hash : '';
   link.href = target.href;
-});
+}); }
+syncLanguageLinks();
+window.addEventListener('hashchange',syncLanguageLinks);
+document.addEventListener('catalogue-change',syncLanguageLinks);
 document.querySelector('#preferences-close')?.addEventListener('click', () => {
   paletteDropdown.open = false;
   paletteTrigger.focus();
@@ -141,9 +144,9 @@ const sectionLinks = [...document.querySelectorAll<HTMLAnchorElement>('.header-n
 const sections = sectionLinks.map(link => ({link, section:document.getElementById(new URL(link.href).hash.slice(1))}));
 function syncSectionNavigation() {
   const boundary = (masthead?.getBoundingClientRect().height || 0) + 40;
-  const availableSections = sections.filter(item => item.section);
+  const availableSections = sections.filter(item => item.section && !item.section.hidden);
   let current = availableSections.filter(item => {
-    const box = item.section!.getBoundingClientRect();
+    const box = (item.section!.closest('[data-home-catalogue]') || item.section!).getBoundingClientRect();
     return box.top <= boundary && box.bottom > boundary;
   }).at(-1);
   // On tall desktop viewports the final section cannot reach the masthead.
@@ -155,7 +158,7 @@ function syncSectionNavigation() {
     && last.section!.getBoundingClientRect().bottom > boundary) {
     current = last;
   }
-  sectionLinks.forEach(link => {
+  sections.filter(item=>item.section).forEach(({link}) => {
     if (current?.link === link) link.setAttribute('aria-current','location');
     else link.removeAttribute('aria-current');
   });
@@ -175,3 +178,5 @@ window.addEventListener('scroll', () => {
 }, {passive:true});
 
 window.addEventListener('resize', syncSectionNavigation);
+
+document.addEventListener('catalogue-change',syncSectionNavigation);

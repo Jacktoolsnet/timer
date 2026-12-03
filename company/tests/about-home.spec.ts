@@ -18,10 +18,15 @@ for(const [lang,text] of Object.entries(labels)){
   await page.goto('/'+lang+'/');
   await expect(page.locator('h1')).toHaveCount(1);
   await expect(page.locator('#company-spotlight .hero-intro')).toContainText(text.intro);
-  await expect(page.locator('#company-spotlight').getByRole('link',{name:text.games,exact:true})).toHaveAttribute('href',`/${lang}/games/`);
+  await expect(page.locator('#company-spotlight').getByRole('link',{name:text.games,exact:true})).toHaveAttribute('href',`/${lang}/#games`);
   await expect(page.locator('.header-nav a')).toHaveCount(3);
   const about=page.locator('#ueber-jacktools');
   await expect(about).toHaveAttribute('aria-labelledby','about-title');
+  await expect(about.locator('#about-title')).toHaveText(({de:'Was uns antreibt',en:'What drives us',es:'Lo que nos motiva',fr:'Ce qui nous motive'} as Record<string,string>)[lang]);
+  await expect(about.locator('.about-motivation')).toContainText(({de:'Wir möchten',en:'We want',es:'Queremos',fr:'Nous souhaitons'} as Record<string,string>)[lang]);
+  await expect(about.locator('.about-intro header .about-motivation')).toHaveCount(1);
+  await expect(about.locator('.about-details > div')).toHaveCount(2);
+  await expect(about.locator('.about-motivation')).toContainText(({de:'Datenschutz und Qualität',en:'privacy and quality',es:'privacidad y calidad',fr:'protection des données et de qualité'} as Record<string,string>)[lang]);
   await expect(about.locator('#about-contact-name')).toHaveText('Christian Wagner');
   await expect(about).toContainText('Dipl.-Inform. (FH)');
   await expect(about).toContainText('JackTools.Net UG (haftungsbeschränkt)');
@@ -30,17 +35,23 @@ for(const [lang,text] of Object.entries(labels)){
   await expect(feedback).toHaveAttribute('target','_blank');
   await expect(feedback).toHaveAttribute('rel','noopener noreferrer');
   await expect(feedback).toHaveClass('about-feedback-button');
+  const blogButton=about.locator('.about-blog .about-blog-button');
+  await expect(blogButton).toBeVisible();
+  await expect(blogButton).toHaveAttribute('href',`/${lang}/blog/`);
+  await expect(blogButton).toHaveText(({de:'Zum Blog',en:'Visit the blog',es:'Ir al blog',fr:'Voir le blog'} as Record<string,string>)[lang]);
   await expect(about.locator('a[href="/impressum/"]')).toHaveCount(1);
-  await expect(about.locator(`a[href="/${lang}/blog/"]`)).toHaveCount(1);
+  await expect(page.locator(`.blog-home a[href="/${lang}/blog/"]`)).toHaveCount(1);
   await expect(page.locator('.blog-home')).toHaveCount(1);
-  await expect(about.locator('.blog-home .blog-post-card')).toHaveCount(1);
-  await expect(about.locator('#blog-home-title')).toHaveJSProperty('tagName','H3');
-  await expect(about.locator('.post-copy h4')).toHaveCount(1);
+  await expect(page.locator('.blog-home .blog-post-card')).toHaveCount(1);
+  await expect(page.locator('#blog-home-title')).toHaveJSProperty('tagName','H2');
+  await expect(page.locator('.blog-home .post-copy h3')).toHaveCount(1);
   await expect(about.locator('.about-actions')).toHaveCount(0);
   expect(await page.evaluate(()=>{
    const about=document.getElementById('ueber-jacktools')!;
-   return Boolean(document.getElementById('tools')!.compareDocumentPosition(about)&Node.DOCUMENT_POSITION_FOLLOWING)
-    && about.contains(document.querySelector('.blog-home'));
+   const tools=document.getElementById('tools')!;
+   return Boolean(about.compareDocumentPosition(tools)&Node.DOCUMENT_POSITION_FOLLOWING)
+    && Boolean(tools.compareDocumentPosition(document.querySelector('.blog-home')!)&Node.DOCUMENT_POSITION_FOLLOWING)
+    && !about.contains(document.querySelector('.blog-home'));
   })).toBe(true);
   await page.evaluate(()=>{document.documentElement.style.scrollBehavior='auto';});
   await page.locator('.site-footer').getByRole('link',{name:text.about,exact:true}).click();
@@ -63,7 +74,7 @@ test('every random spotlight keeps the project introduction and both local desti
   await expect(page.locator('#company-spotlight .hero-intro')).toContainText(labels.de.intro);
   await expect(page.locator('#company-spotlight a[href="#tools"]')).toHaveCount(1);
   await expect(page.locator('#company-spotlight a[href="#ueber-jacktools"]')).toHaveCount(1);
-  await expect(page.locator('#company-spotlight .hero-games-link')).toHaveAttribute('href','/de/games/');
+  await expect(page.locator('#company-spotlight .hero-games-link')).toHaveAttribute('href','/de/#games');
   await expect(page.locator('h1')).toHaveCount(1);
  }
 });
@@ -71,11 +82,11 @@ test('every random spotlight keeps the project introduction and both local desti
 test('blog byline and footer lead to the same localized home introduction',async({page})=>{
  for(const lang of Object.keys(labels)){
   await page.goto('/'+lang+'/blog/');
-  await page.locator('.blog-posts a').first().click();
+  await page.locator('.blog-posts .blog-post-card h3').first().click();
   await expect(page.locator('.article-author')).toHaveAttribute('href',`/${lang}/#ueber-jacktools`);
   await page.locator('.article-author').click();
   await expect(page).toHaveURL(new RegExp('/'+lang+'/#ueber-jacktools$'));
-  await expect(page.locator('#about-contact-name')).toBeInViewport();
+  await expect(page.locator('#about-title')).toBeInViewport();
  }
 });
 
@@ -104,6 +115,32 @@ test('project and contact information is present without JavaScript',async({brow
  await page.goto(baseURL+'/de/#ueber-jacktools');
  await expect(page.locator('#about-contact-name')).toHaveText('Christian Wagner');
  await expect(page.locator('.hero-intro')).toContainText(labels.de.intro);
- await expect(page.locator('.hero-games-link')).toHaveAttribute('href','/de/games/');
+ await expect(page.locator('.hero-games-link')).toHaveAttribute('href','/de/#games');
  await context.close();
 });
+
+for(const lang of Object.keys(labels)){
+ test(lang+': compact tool cards retain previews and both localized destinations',async({page},info)=>{
+  await page.goto('/'+lang+'/');
+  const cards=page.locator('#tools .product-card');
+  await expect(cards).toHaveCount(8);
+  for(const [index,slug] of ['timer','clock','stopwatch','calculator','breathe','relax','metronome','messagedrop'].entries()){
+   const card=cards.nth(index);
+   await expect(card.locator('h3')).toHaveCount(1);
+   await expect(card.locator('.timer-preview')).toBeVisible();
+   await expect(card.locator('a')).toHaveCount(2);
+   await expect(card.locator('.timer-guide-link')).toHaveAttribute('href',`/${lang}/tools/${slug}/`);
+   await expect(card.locator('.tool-open')).toHaveAttribute('href',slug==='messagedrop'?'https://app.messagedrop.de':`https://${slug}.jacktools.net/${lang}/`);
+   await expect(card.locator('.feature-list,.product-tag,.product-copy p')).toHaveCount(0);
+  }
+  await page.setViewportSize({width:320,height:900});
+  await page.evaluate(()=>{document.documentElement.dataset.fontSize='3';});
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+  if(lang==='de'){
+   await page.evaluate(()=>{document.documentElement.dataset.fontSize='0';});
+   await page.locator('#tools').screenshot({path:info.outputPath('compact-tools-mobile.png')});
+   await page.setViewportSize({width:1440,height:1000});
+   await page.locator('#tools').screenshot({path:info.outputPath('compact-tools-desktop.png')});
+  }
+ });
+}
