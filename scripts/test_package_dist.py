@@ -19,6 +19,7 @@ class PackageDistTests(unittest.TestCase):
             (dist / '.well-known').mkdir()
             (dist / 'empty').mkdir()
             files = {'index.html': '<h1>Test</h1>', '.htaccess': 'RewriteEngine On',
+                     'ads.txt': 'google.com, pub-5182500947872057, DIRECT, f08c47fec0942fa0\n',
                      '_astro/app.js': 'console.log(1)', '.well-known/example.txt': 'ok',
                      'download.zip': 'An application asset, not our deployment ZIP',
                      'Grüße.txt': 'UTF-8 content'}

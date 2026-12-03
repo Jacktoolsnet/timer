@@ -14,6 +14,8 @@ ROOT = Path(__file__).resolve().parents[1]
 PROJECTS = ('company', 'timer', 'clock', 'metronome', 'stopwatch', 'breathe',
             'relax', 'calculator', 'scenescript', 'lava', 'games')
 PROJECT_DIRS = {project: ROOT / project for project in PROJECTS}
+# Optional Sound website; intentionally not part of the default full build.
+PROJECT_DIRS['sound'] = ROOT / 'sound'
 # Optional neighboring website; intentionally not part of the default full build.
 PROJECT_DIRS['messagedrop'] = ROOT.parent / 'messagedrop/platform/messagedrop'
 

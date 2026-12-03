@@ -71,3 +71,27 @@ bleibt unverändert. Auch dieser Einzelbuild meldet `[FERTIG]` oder `[FEHLER]`.
 node scripts/build-messagedrop.mjs
 python3 scripts/package-dist.py messagedrop  # nur vorhandenen Build verpacken
 ```
+
+## ads.txt auf allen Websites
+
+Alle statischen Websites dieses Repositories liefern dieselbe `public/ads.txt`
+mit Publisher `pub-5182500947872057` aus. Astro übernimmt die Datei unverändert
+nach `dist/ads.txt`; der ZIP-Packer nimmt sie an der Archivwurzel mit auf.
+Damit genügt wie bisher das Entpacken des passenden Deployment-ZIPs.
+Die Datei auf der Hauptdomain bleibt maßgeblich; zusätzliche identische Dateien
+auf den Subdomains erfordern keine `subdomain=`-Einträge.
+
+Neben den elf Standard-Builds sind Sound (`sound/public/ads.txt`) und das
+NullTopic-Frontend (`nulltopic/frontend/public/ads.txt`) abgedeckt. Sound kann
+separat gebaut und mit `python3 scripts/package-dist.py sound` verpackt werden.
+NullTopic behält seinen separaten Frontend-/Backend-Deploymentablauf; es wird
+kein vermeintlich vollständiges statisches NullTopic-Deployment-ZIP erzeugt.
+Andere Repositories und die Backend-API werden dadurch nicht verändert.
+
+Bei einem Publisherwechsel müssen alle Kopien gemeinsam angepasst werden.
+Der Konsistenztest verhindert abweichende oder fehlende Einträge:
+
+```sh
+node --test scripts/ads-txt.test.mjs
+python3 -B -m unittest discover -s scripts -p 'test_package_dist.py'
+```
