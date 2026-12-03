@@ -459,8 +459,10 @@ Tests: `tests/racer-blog.spec.ts` plus bestehende Blog-Regressionsprüfungen.
 ## Hauptseite als Projekt- und Tool-Einstieg
 
 Der Einstieg erklärt JackTools.Net unabhängig vom gewählten Spotlight als Sammlung
-selbst entwickelter Browser-Tools und Spiele. Direkte Tool-Links bleiben bestehen;
-ein zusätzlicher Games-Link und der Sprung zur Projektvorstellung ergänzen sie.
+selbst entwickelter Browser-Tools und Spiele. Der Einstieg bietet einen Sprung
+zur Toolübersicht und einen direkten Link zum gewählten Tool. Die zusätzlichen
+Hero-Links „Games entdecken“ und „Wer hinter JackTools steht“ sind entfernt; Games
+bleibt über Header und Übersichtstab erreichbar.
 `AboutJackTools.astro` stellt das Projekt vor der Toolübersicht vor. Der neueste
 Blogbeitrag folgt separat in `LatestBlogPost.astro` als Abschluss. Der About-Bereich nennt Ansprechpartner,
 Qualifikation und Gesellschaft entsprechend dem
@@ -488,8 +490,8 @@ Die Übersicht verwendet je nach Bildschirmbreite drei, zwei oder eine Spalte.
 ### Tools und Games als gemeinsame Übersicht
 
 Die Hauptseite enthält eine gemeinsame Übersicht mit den Tabs Tools und Games.
-`#tools` öffnet die Werkzeuge, `#games` die Spiele; Header, Spotlight und die
-Zurück-Links der Spielbeschreibung verweisen darauf. Beide Listen stehen bereits
+`#tools` öffnet die Werkzeuge, `#games` die Spiele. Header und Zurück-Links der
+Spielbeschreibung verweisen auf die Tabs; das Spotlight verlinkt nur die Tools. Beide Listen stehen bereits
 im HTML. Ohne JavaScript werden beide untereinander angezeigt; mit JavaScript
 wird nur das gewählte Panel gezeigt. Tabs unterstützen Tastatur, direkte Links,
 Neuladen, Browser-Zurück/Vorwärts und Sprachwechsel ohne persistente Speicherung.

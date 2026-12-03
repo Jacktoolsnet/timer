@@ -17,8 +17,9 @@ for(const [lang,text] of Object.entries(labels)){
   const errors:string[]=[];page.on('pageerror',e=>errors.push(e.message));
   await page.goto('/'+lang+'/');
   await expect(page.locator('h1')).toHaveCount(1);
+  await expect(page.locator('#company-spotlight .hero-note')).toHaveCount(0);
   await expect(page.locator('#company-spotlight .hero-intro')).toContainText(text.intro);
-  await expect(page.locator('#company-spotlight').getByRole('link',{name:text.games,exact:true})).toHaveAttribute('href',`/${lang}/#games`);
+  await expect(page.locator('#company-spotlight').getByRole('link',{name:text.games,exact:true})).toHaveCount(0);
   await expect(page.locator('.header-nav a')).toHaveCount(3);
   const about=page.locator('#ueber-jacktools');
   await expect(about).toHaveAttribute('aria-labelledby','about-title');
@@ -64,7 +65,7 @@ for(const [lang,text] of Object.entries(labels)){
  });
 }
 
-test('every random spotlight keeps the project introduction and both local destinations',async({page})=>{
+test('every random spotlight keeps the introduction and Tools link without removed shortcuts',async({page})=>{
  await page.goto('/de/');
  for(const id of ['timer','clock','stopwatch','breathe','relax','message','calculator','metronome']){
   await page.evaluate(id=>{
@@ -73,8 +74,8 @@ test('every random spotlight keeps the project introduction and both local desti
   },id);
   await expect(page.locator('#company-spotlight .hero-intro')).toContainText(labels.de.intro);
   await expect(page.locator('#company-spotlight a[href="#tools"]')).toHaveCount(1);
-  await expect(page.locator('#company-spotlight a[href="#ueber-jacktools"]')).toHaveCount(1);
-  await expect(page.locator('#company-spotlight .hero-games-link')).toHaveAttribute('href','/de/#games');
+  await expect(page.locator('#company-spotlight a[href="#ueber-jacktools"]')).toHaveCount(0);
+  await expect(page.locator('#company-spotlight .hero-games-link')).toHaveCount(0);
   await expect(page.locator('h1')).toHaveCount(1);
  }
 });
@@ -115,7 +116,7 @@ test('project and contact information is present without JavaScript',async({brow
  await page.goto(baseURL+'/de/#ueber-jacktools');
  await expect(page.locator('#about-contact-name')).toHaveText('Christian Wagner');
  await expect(page.locator('.hero-intro')).toContainText(labels.de.intro);
- await expect(page.locator('.hero-games-link')).toHaveAttribute('href','/de/#games');
+ await expect(page.locator('.hero-games-link')).toHaveCount(0);
  await context.close();
 });
 
