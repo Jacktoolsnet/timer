@@ -17,9 +17,9 @@ test('prototype drives, cruises, brakes, steers, pauses, restarts and loads no a
  await expect(page.locator('script[src*="googlesyndication"]')).toHaveCount(0);await page.locator('#race-start').click();
  await expect(page.locator('#race-shell')).toHaveAttribute('data-state','running',{timeout:30000});
  if(testInfo.project.name==='mobile'){
-  await page.locator('[data-drive=gas]').scrollIntoViewIfNeeded();
-  const bounds=await page.locator('[data-drive=gas]').boundingBox();
-  await page.mouse.move(bounds!.x+bounds!.width/2,bounds!.y+bounds!.height/2);await page.mouse.down();
+  await page.locator('[data-race-touchpad]').scrollIntoViewIfNeeded();
+  const bounds=await page.locator('[data-race-touchpad]').boundingBox();
+  await page.mouse.move(bounds!.x+bounds!.width/2,bounds!.y+bounds!.height*.12);await page.mouse.down();
   await expect.poll(async()=>Number(await page.locator('#race-speed').textContent()),{timeout:20000}).toBeGreaterThan(30);await page.mouse.up();await page.locator('#race-stage').focus();
  }else {await page.keyboard.down('ArrowUp');await expect.poll(async()=>Number(await page.locator('#race-speed').textContent()),{timeout:20000}).toBeGreaterThan(30);await page.keyboard.up('ArrowUp');}
  const cruisingSpeed=Number(await page.locator('#race-speed').textContent());await expect.poll(async()=>Number(await page.locator('#race-speed').textContent())).toBeLessThan(cruisingSpeed);

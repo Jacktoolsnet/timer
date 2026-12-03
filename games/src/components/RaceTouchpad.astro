@@ -1,0 +1,27 @@
+---
+import type {Language} from '../lib/i18n';
+import {touchpadCopy} from '../lib/touchpad-copy';
+const {lang,prefix='race'}=Astro.props as {lang:Language;prefix?:string},t=touchpadCopy[lang];
+---
+<div class="touch-driving race-touch-controls">
+ <div class="race-touchpad" data-race-touchpad role="group" aria-label={t.label} aria-describedby={prefix+'-touchpad-help'}>
+  <span class="touchpad-label touchpad-gas" aria-hidden="true">↑ {t.gas}</span>
+  <span class="touchpad-label touchpad-brake" aria-hidden="true">{t.brake} ↓</span>
+  <span class="touchpad-left" aria-hidden="true">‹</span><span class="touchpad-right" aria-hidden="true">›</span>
+  <span class="touchpad-cross" aria-hidden="true"></span><span class="touchpad-thumb" aria-hidden="true"><i></i></span>
+  <span id={prefix+'-touchpad-help'} class="sr-only">{t.help}</span>
+ </div>
+</div>
+<style>
+ .race-touch-controls{left:50%;right:auto;transform:translateX(-50%);bottom:max(14px,env(safe-area-inset-bottom));width:min(calc(100% - 28px),clamp(224px,44vmin,280px));pointer-events:none;z-index:2}
+ .race-touchpad{display:block;position:relative;width:100%;aspect-ratio:1.12;border:1px solid #6befff77;border-radius:28px;background:linear-gradient(180deg,#0e344430,#0b142a55 48%,#46212538);box-shadow:inset 0 0 25px #54eaff0b,0 6px 24px #0003;pointer-events:auto;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;overflow:visible}
+ .touchpad-label{position:absolute;left:28px;right:28px;text-align:center;font:700 10px/1.3 ui-monospace,monospace;letter-spacing:.3px;pointer-events:none;text-wrap:balance}
+ .touchpad-gas{top:12px;color:#8ff6df}.touchpad-brake{bottom:11px;color:#ffc49c}
+ .touchpad-left,.touchpad-right{position:absolute;top:50%;transform:translateY(-50%);font:28px/1 ui-monospace,monospace;color:#9be9ff99;pointer-events:none}.touchpad-left{left:10px}.touchpad-right{right:10px}
+ .touchpad-cross{position:absolute;inset:30px;pointer-events:none;background:linear-gradient(90deg,transparent calc(50% - .5px),#8cdcf533 50%,transparent calc(50% + .5px)),linear-gradient(transparent calc(50% - .5px),#8cdcf533 50%,transparent calc(50% + .5px))}
+ .touchpad-thumb{position:absolute;left:50%;top:50%;width:52px;height:52px;transform:translate(calc(-50% + var(--thumb-x,0px)),calc(-50% + var(--thumb-y,0px)));display:grid;place-items:center;border:1px solid #8cecff99;border-radius:50%;background:radial-gradient(circle,#286078b8,#112b43d9);box-shadow:0 0 0 7px #65eaff0b,inset 0 0 18px #65eaff22;pointer-events:none}
+ .touchpad-thumb i{width:7px;height:7px;border-radius:50%;background:#c9faff;box-shadow:0 0 12px #61eaff}
+ .race-touchpad[data-active=true]{border-color:#9cffff;background-color:#12344622}.race-touchpad[data-active=true] .touchpad-thumb{border-color:#c3ffff;box-shadow:0 0 0 7px #65eaff17,0 0 20px #65eaff33}
+ @media(any-pointer:coarse){.race-touch-controls{display:block}}
+ @media(orientation:landscape) and (max-height:500px){.race-touch-controls{width:224px;bottom:max(10px,env(safe-area-inset-bottom))}.touchpad-label{font-size:9px}.touchpad-thumb{width:46px;height:46px}}
+</style>

@@ -1,4 +1,5 @@
 ---
+import RaceTouchpad from '../../components/RaceTouchpad.astro';
 import {circuitCopy} from '../../lib/circuit-copy';
 import RaceEntryDialog from '../../components/RaceEntryDialog.astro';
 import RaceRankPreview from '../../components/RaceRankPreview.astro';
@@ -96,7 +97,7 @@ const keyActions={gas:t.accelerate,brake:t.brake,left:t.left,right:t.right,pause
    </div>
    <RaceEntryDialog lang={lang}/>
    <RaceRankPreview t={t} lang={lang}/>
-   <div class="touch-driving" id="touch-driving"><div><button type="button" data-drive="left" aria-label={t.left}>←</button><button type="button" data-drive="right" aria-label={t.right}>→</button></div><div><button type="button" data-drive="brake" aria-label={t.brake}>▰</button><button type="button" data-drive="gas" aria-label={t.accelerate}>↑</button></div></div>
+   <RaceTouchpad lang={lang} prefix="race"/>
   </div>
   <p id="race-status" class="sr-only" role="status" aria-live="polite"></p>
  </section>

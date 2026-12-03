@@ -1,4 +1,5 @@
 ---
+import RaceTouchpad from './RaceTouchpad.astro';
 import LeaderboardEmpty from './LeaderboardEmpty.astro';
 import CircuitClassification from './CircuitClassification.astro';
 import RaceCondition from './RaceCondition.astro';
@@ -46,7 +47,7 @@ const actions={gas:common.accelerate,brake:common.brake,left:common.left,right:c
     <RaceMenuFooter lang={lang} prefix="circuit"/>
    </div></div>
    <RaceEntryDialog lang={lang}/>
-   <div class="touch-driving"><div><button type="button" data-drive="left" aria-label={common.left}>←</button><button type="button" data-drive="right" aria-label={common.right}>→</button></div><div><button type="button" data-drive="brake" aria-label={common.brake}>▰</button><button type="button" data-drive="gas" aria-label={common.accelerate}>↑</button></div></div>
+   <RaceTouchpad lang={lang} prefix="circuit"/>
   </div>
  </section>
  <noscript>{common.nojs}</noscript><script src="../scripts/circuit.ts"></script>

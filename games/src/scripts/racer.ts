@@ -1,3 +1,4 @@
+import {createRaceTouchpad} from '../lib/race-touchpad';
 import {createBikeView} from '../lib/bike-view';
 import {addCockpitCompositing} from '../lib/cockpit-compositing';
 import {selectedVehicle} from '../lib/vehicle-selection';
@@ -37,7 +38,6 @@ import {OutputPass} from 'three/addons/postprocessing/OutputPass.js';
 import {roadAt,emptyControls,FIXED_STEP,MAX_SPEED,type Controls} from '../lib/race-engine';
 import {copy} from '../lib/copy';
 
-type DriveKey='gas'|'brake'|'left'|'right';
 type Labels=ReturnType<typeof copy>;
 const shell=document.querySelector<HTMLElement>('#race-shell')!;
 const stage=document.querySelector<HTMLElement>('#race-stage')!;
@@ -124,10 +124,9 @@ const keyboard=emptyControls();
 const bindings:KeyBindings={...DEFAULT_BINDINGS};
 const capturedKeyLabels=new Map<string,string>();
 let bindingAction:BindingAction|null=null;
-const pointers=new Map<number,DriveKey>();
-function clearInput(){Object.assign(keyboard,emptyControls());pointers.clear();syncTouches();}
-function syncTouches(){document.querySelectorAll<HTMLButtonElement>('[data-drive]').forEach(button=>button.setAttribute('aria-pressed',String([...pointers.values()].includes(button.dataset.drive as DriveKey))));}
-const controls=():Controls=>{const result={...keyboard};for(const key of pointers.values())result[key]=true;return {...mergeDriving(result,padInput),holdSpeed:holdSpeedEnabled};};
+let touchpad:ReturnType<typeof createRaceTouchpad>|undefined;
+function clearInput(){Object.assign(keyboard,emptyControls());touchpad?.reset();}
+const controls=():Controls=>({...mergeDriving(keyboard,touchpad?.read()??padInput),holdSpeed:holdSpeedEnabled});
 function showOverlay(){
  const finished=run.phase==='finished';overlay.hidden=false;results.hidden=!finished;runNote.hidden=!finished;
  buttonLabel(start,finished?t.restart:started?t.resume:t.start);title.textContent=finished?t.timeUp:started?t.paused:t.ready;
@@ -236,13 +235,7 @@ window.addEventListener('blur',()=>{cancelBindingCapture();if(running)setRunning
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&running)setRunning(false);});
 // Do not trap keyboard navigation. Moving to menus/links pauses immediately.
 shell.addEventListener('focusout',event=>{if(running&&event.relatedTarget instanceof Node&&!shell.contains(event.relatedTarget))setRunning(false);});
-document.querySelectorAll<HTMLButtonElement>('[data-drive]').forEach(button=>{
- button.setAttribute('aria-pressed','false');
- button.addEventListener('pointerdown',event=>{if(!running)return;event.preventDefault();button.setPointerCapture(event.pointerId);pointers.set(event.pointerId,button.dataset.drive as DriveKey);syncTouches();});
- const release=(event:PointerEvent)=>{pointers.delete(event.pointerId);syncTouches();};
- button.addEventListener('pointerup',release);button.addEventListener('pointercancel',release);button.addEventListener('lostpointercapture',release);
- button.addEventListener('contextmenu',event=>event.preventDefault());
-});
+touchpad=createRaceTouchpad(shell.querySelector<HTMLElement>('[data-race-touchpad]')!,()=>running&&!failed&&!entry.open,()=>stage.focus({preventScroll:true}));
 function pollGamepad(){
  let pads:ReturnType<typeof navigator.getGamepads>=[];try{pads=navigator.getGamepads?.()??[];}catch{}
  const state=gamepads.poll(Array.from(pads));padInput=state.input;
@@ -343,7 +336,7 @@ function init(){
   accumulator+=dt;const input=controls();while(accumulator>=FIXED_STEP&&running){stepCheckpointRun(run,input,FIXED_STEP);accumulator-=FIXED_STEP;if(run.phase==='finished')finishRun();}
   draw();
  });
- window.addEventListener('pagehide',()=>{warnings.dispose();renderer.setAnimationLoop(null);mirrors.dispose();audio.dispose();observer.disconnect();clearInput();const geometries=new Set<THREE.BufferGeometry>(),materials=new Set<THREE.Material>();[scene,cockpitScene].forEach(root=>root.traverse(object=>{if(object instanceof THREE.Mesh||object instanceof THREE.LineSegments||object instanceof THREE.Points){geometries.add(object.geometry);for(const material of Array.isArray(object.material)?object.material:[object.material])materials.add(material);}}));geometries.forEach(g=>g.dispose());materials.forEach(m=>{const map=(m as THREE.MeshStandardMaterial).map;if(map)map.dispose();m.dispose();});cockpitCompositing.dispose();bloom.dispose();composer.dispose();renderer.dispose();},{once:true});
+ window.addEventListener('pagehide',()=>{touchpad?.dispose();warnings.dispose();renderer.setAnimationLoop(null);mirrors.dispose();audio.dispose();observer.disconnect();clearInput();const geometries=new Set<THREE.BufferGeometry>(),materials=new Set<THREE.Material>();[scene,cockpitScene].forEach(root=>root.traverse(object=>{if(object instanceof THREE.Mesh||object instanceof THREE.LineSegments||object instanceof THREE.Points){geometries.add(object.geometry);for(const material of Array.isArray(object.material)?object.material:[object.material])materials.add(material);}}));geometries.forEach(g=>g.dispose());materials.forEach(m=>{const map=(m as THREE.MeshStandardMaterial).map;if(map)map.dispose();m.dispose();});cockpitCompositing.dispose();bloom.dispose();composer.dispose();renderer.dispose();},{once:true});
  // A back-forward cache restoration reinitializes resources rather than reusing a disposed renderer.
  window.addEventListener('pageshow',event=>{if(event.persisted)window.location.reload();});
 }

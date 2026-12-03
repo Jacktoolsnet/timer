@@ -1,3 +1,4 @@
+import {createRaceTouchpad} from '../lib/race-touchpad';
 import {selectedVehicle} from '../lib/vehicle-selection';
 import {trafficVehicle} from '../lib/race-vehicle';
 import {createStableResults} from '../lib/stable-results';
@@ -12,7 +13,7 @@ import {createCircuitRun,stepCircuitRun,stepCircuitFinishers,resumeCircuitRun,ci
 import {createCircuitScene} from '../lib/circuit-scene';
 import {raceTime,circuitCopy} from '../lib/circuit-copy';
 import {createRaceEntry} from '../lib/race-entry';
-import {createRace,emptyControls,FIXED_STEP,type Controls} from '../lib/race-engine';
+import {createRace,emptyControls,FIXED_STEP} from '../lib/race-engine';
 import {RaceAudio} from '../lib/race-audio';
 import {DEFAULT_BINDINGS,boundAction,keyLabel,assignKey,type KeyBindings,type BindingAction} from '../lib/race-keyboard';
 import {createGamepadReader,mergeDriving} from '../lib/race-gamepad';
@@ -22,7 +23,7 @@ const t=JSON.parse(shell.dataset.copy!) as typeof circuitCopy.en,common=JSON.par
 const el=(id:string)=>document.querySelector<HTMLElement>('#circuit-'+id)!,button=(id:string)=>el(id) as HTMLButtonElement;
 function freshRun(){const next=createCircuitRun(track.course,track.laps);next.player.vehicleId=selectedVehicle();next.cars.filter(c=>c.id!==0).forEach((c,i)=>c.vehicleId=trafficVehicle(i));return next;}
 let run=freshRun(),running=false,started=false,failed=false,lineEnabled=true,hold=false,previous=0,accumulator=0,binding:BindingAction|null=null,lastCue='',laps=0,bestVisit=Infinity;
-const keyboard=emptyControls(),touches=new Map<number,keyof Controls>(),bindings:KeyBindings={...DEFAULT_BINDINGS},gamepad=createGamepadReader();let analog=emptyControls();
+const keyboard=emptyControls(),bindings:KeyBindings={...DEFAULT_BINDINGS},gamepad=createGamepadReader();let analog=emptyControls();
 const boardEmpty=el('board').querySelector<HTMLElement>('[data-leaderboard-empty]')!;
 const boardTransition=createStableResults(el('board-results'),el('board-list'),[boardEmpty]);
 const api=createLeaderboardApi(shell.dataset.apiBase||'',fetch,track.board);
@@ -30,14 +31,14 @@ let ticket:Promise<string|null>=Promise.resolve(null),generation=0,period:Leader
 const audio=new RaceAudio({sound:true,music:true}),audioRace=createRace();audioRace.traffic=[];
 const entry=createRaceEntry(document.querySelector<HTMLDialogElement>('#race-entry-dialog')!,()=>{pause();clear();});
 let scene:ReturnType<typeof createCircuitScene>|undefined;
+let touchpad:ReturnType<typeof createRaceTouchpad>|undefined;
 let classificationVersion='';
 function updateClassification(){
  const version=JSON.stringify(circuitResultRows(run));if(version===classificationVersion)return;
  classificationVersion=version;renderCircuitClassification(el('classification'),run,t,document.documentElement.lang as Language);
 }
-function clear(){Object.assign(keyboard,emptyControls());touches.clear();analog=emptyControls();syncTouch();}
-function syncTouch(){document.querySelectorAll<HTMLButtonElement>('[data-drive]').forEach(b=>b.setAttribute('aria-pressed',String([...touches.values()].includes(b.dataset.drive as keyof Controls))));}
-function controls(){const digital={...keyboard};for(const key of touches.values())if(key==='gas'||key==='brake'||key==='left'||key==='right')digital[key]=true;return {...mergeDriving(digital,analog),holdSpeed:hold};}
+function clear(){Object.assign(keyboard,emptyControls());analog=emptyControls();touchpad?.reset();}
+function controls(){return {...mergeDriving(keyboard,touchpad?.read()??analog),holdSpeed:hold};}
 function menu(){button('publish').hidden=run.phase!=='finished';el('overlay').hidden=false;button('pause').disabled=true;el('title').textContent=run.phase==='finished'?t.finished:started?t.pause:t.ready;el('body').textContent=t.rules;button('start').querySelector('span')!.textContent=run.phase==='finished'?t.restart:started?t.resume:t.start;el('result').hidden=run.phase!=='finished';}
 function pause(){if(!running)return;running=false;clear();audio.setPlaying(false);previous=0;accumulator=0;shell.dataset.state=run.phase==='finished'?'finished':'paused';binding=null;syncBindings();menu();scene?.draw(run,lineEnabled);button('start').focus({preventScroll:true});}
 function start(){
@@ -98,7 +99,7 @@ document.addEventListener('keydown',e=>{
 });
 document.addEventListener('keyup',e=>{const action=boundAction(bindings,e.code);if(action&&action!=='pause')keyboard[action]=false;});
 window.addEventListener('blur',()=>{pause();clear();binding=null;syncBindings();});document.addEventListener('visibilitychange',()=>{if(document.hidden)pause();});shell.addEventListener('focusout',e=>{if(e.relatedTarget instanceof Node&&!shell.contains(e.relatedTarget))pause();});
-document.querySelectorAll<HTMLButtonElement>('[data-drive]').forEach(b=>{b.addEventListener('pointerdown',e=>{if(!running)return;e.preventDefault();b.setPointerCapture(e.pointerId);touches.set(e.pointerId,b.dataset.drive as keyof Controls);syncTouch();});const release=(e:PointerEvent)=>{touches.delete(e.pointerId);syncTouch();};b.addEventListener('pointerup',release);b.addEventListener('pointercancel',release);b.addEventListener('lostpointercapture',release);b.addEventListener('contextmenu',e=>e.preventDefault());});
+touchpad=createRaceTouchpad(shell.querySelector<HTMLElement>('[data-race-touchpad]')!,()=>running&&!failed&&!entry.open,()=>stage.focus({preventScroll:true}));
 function hud(){
  const p=run.player;maxSpeed=Math.max(maxSpeed,p.speed);el('position').textContent=circuitPosition(run)+' / 8';el('lap').textContent=Math.min(run.laps,p.completed+1)+' / '+run.laps;el('lap-time').textContent=raceTime(run.phase==='finished'?p.lapTimes.at(-1)!:run.elapsed-p.lapStarted);el('best').textContent=raceTime(p.lapTimes.length?Math.min(...p.lapTimes):Number.isFinite(bestVisit)?bestVisit:null);el('gap').textContent=circuitPosition(run)===1?'—':Math.round(circuitGap(run))+' m';el('speed').textContent=speedLabel(p.speed,p.reversing);
  const count=el('countdown');count.hidden=!running||run.phase!=='countdown';const cue=run.phase==='countdown'?String(Math.ceil(run.countdown)):'GO';if(count.textContent!==cue)count.textContent=cue;
@@ -130,5 +131,5 @@ try{
   hud();if(running||scene!.dirty)scene!.draw(run,lineEnabled);
  });
 }catch(error){console.error('JackTools Racer circuit:',error);fatal();}
-window.addEventListener('pagehide',()=>{scene?.renderer.setAnimationLoop(null);scene?.dispose();audio.dispose();clear();},{once:true});
+window.addEventListener('pagehide',()=>{touchpad?.dispose();scene?.renderer.setAnimationLoop(null);scene?.dispose();audio.dispose();clear();},{once:true});
 window.addEventListener('pageshow',e=>{if(e.persisted)location.reload();});

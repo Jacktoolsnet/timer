@@ -31,9 +31,10 @@ test('circuit drives from sixth, supports pause countdown, settings, custom keys
  await page.locator('#circuit-start').click();await expect(shell).toHaveAttribute('data-state','countdown');await expect(shell).toHaveAttribute('data-state','running',{timeout:30000});
  await expect.poll(()=>tickets.length).toBe(1);expect(tickets[0].board).toEqual({game:'jacktools-racer',mode:'circuit',track:'neon-ring',ruleset:'neon-ring-v1'});
  if(info.project.name==='mobile'){
-  const gas=page.locator('[data-drive=gas]');await gas.scrollIntoViewIfNeeded();const bounds=await gas.boundingBox();await page.mouse.move(bounds!.x+bounds!.width/2,bounds!.y+bounds!.height/2);await page.mouse.down();
+  const gas=page.locator('[data-race-touchpad]');await gas.scrollIntoViewIfNeeded();const bounds=await gas.boundingBox();await page.mouse.move(bounds!.x+bounds!.width/2,bounds!.y+bounds!.height*.12);await page.mouse.down();
   await expect.poll(async()=>Number(await page.locator('#circuit-speed').textContent()),{timeout:25000}).toBeGreaterThan(40);await page.mouse.up();await page.locator('#circuit-stage').focus();
  }else{
+  await expect(page.locator('[data-race-touchpad]')).toBeHidden();
   await page.keyboard.down('ArrowUp');await expect.poll(async()=>Number(await page.locator('#circuit-speed').textContent()),{timeout:25000}).toBeGreaterThan(40);await page.keyboard.up('ArrowUp');
  }
  await page.locator('#circuit-stage').screenshot({path:info.outputPath('neon-ring-driving.png')});

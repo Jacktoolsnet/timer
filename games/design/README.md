@@ -231,3 +231,26 @@ auch die Rennuhr. Countdown und Pause bleiben von dieser Nachlaufphase getrennt.
 Regressionen: `circuit-finishers.test.ts` (beide Strecken, gemischte Fahrzeuge,
 schrittweise echte Zeiten, unveränderliche Ergebnisse) und
 `circuit-finishers.spec.ts` (echte Spielseite/Overlay, Desktop/Mobil, Neustart).
+
+### Analoges Smartphone-Touchpad
+
+`RaceTouchpad.astro` ersetzt die vier kleinen Fahrtasten in beiden Modi und auf
+beiden Rundkursen durch dieselbe vergrößerte, unten mittig angeordnete Daumenfläche. Horizontale Bewegung lenkt,
+oben gibt Gas, unten bremst bzw. aktiviert den vorhandenen Rückwärtsgang. Beide
+Achsen sind unabhängig: Diagonal sind volle Lenkung und volles Gas/Bremsen
+möglich. Eine kleine neutrale Mitte und eine direkte lineare Lenkkennlinie erleichtern
+Korrekturen. Der volle Ausschlag ist nach höchstens 60 CSS-Pixeln erreicht –
+unabhängig von der sichtbaren Padgröße. Die Fläche dient nur als Orientierung;
+der Daumen darf darüber hinaus gleiten und behält dann 100 % Eingabe. Die
+Daumenmarkierung folgt auch außerhalb der Fläche. Voller Ausschlag ist physikalisch
+identisch zu den Pfeiltasten. Die Eingabe erfolgt analog über `Controls.steer/throttle/braking`,
+nicht durch simuliertes Tastendrücken; die Fahrphysik bleibt unverändert.
+
+Nur ein erfasster Zeiger steuert. Loslassen, Abbruch, verlorene Pointer-Capture,
+Fensterwechsel, Größenänderung und Menü/Pause setzen sofort neutral zurück.
+Die aktive Touch-Eingabe ersetzt den Gamepad-Analogwert; tatsächlich gedrückte
+Tastaturachsen behalten ihre Priorität. Außerhalb der Spielfläche werden keine
+Touch-Gesten abgefangen. Darstellung auf Geräten mit Touch-Zeiger, vier Sprachen,
+keine neue Speicherpräferenz. Regressionen: `touchpad.test.ts` (Achsen, Diagonalen,
+Totzone, analoge Zusammenführung) und `touchpad.spec.ts` (echte Touch-Ereignisse,
+Mehrfinger/Abbruch sowie Fahrt und Pause mit Auto/Motorrad auf allen Strecken).
