@@ -12,18 +12,20 @@ for (const viewport of [{width:1440,height:1000},{width:1920,height:1400},{width
   await page.setViewportSize(viewport);
   await page.goto('/de/');
   const tools = page.locator('.header-nav a[href$="#tools"]');
-  const idea = page.locator('.header-nav a[href$="#idee"]');
+  const blog = page.locator('.header-nav a[href="/de/blog/"]');
+  await expect(blog).toBeVisible();
+  await expect(page.locator('.header-nav a[href$="#idee"]')).toHaveCount(0);
   await page.evaluate(() => {
    document.documentElement.style.scrollBehavior = 'auto';
    window.scrollTo(0, document.getElementById('tools')!.offsetTop);
   });
   await expect(tools).toHaveAttribute('aria-current','location');
   await page.evaluate(() => window.scrollTo(0,document.documentElement.scrollHeight));
-  await expect(idea).toHaveAttribute('aria-current','location');
+  await expect(blog).not.toHaveAttribute('aria-current','location');
   await expect(tools).not.toHaveAttribute('aria-current','location');
-  // Returning to the top must clear both active states again.
+  // Returning to the top must leave the section navigation inactive.
   await page.evaluate(() => window.scrollTo(0,0));
-  await expect(idea).not.toHaveAttribute('aria-current','location');
+  await expect(blog).not.toHaveAttribute('aria-current','location');
   await expect(tools).not.toHaveAttribute('aria-current','location');
  });
 }

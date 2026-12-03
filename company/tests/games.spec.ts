@@ -1,4 +1,7 @@
 import {test,expect} from '@playwright/test';
+import {gameCopy} from '../src/lib/games-copy';
+import {readFileSync} from 'node:fs';
+import {colorSchemes} from '../src/lib/appearance';
 const languages={de:'Games',en:'Games',es:'Juegos',fr:'Jeux'};
 test.beforeEach(async({page})=>{
  await page.emulateMedia({reducedMotion:'reduce'});
@@ -15,7 +18,7 @@ test('Games navigation, local catalogue and Racer details work in four languages
   await expect(page.locator('link[rel=canonical]')).toHaveAttribute('href',`https://jacktools.net/${lang}/games/`);
   await expect(page.locator('link[rel=alternate][hreflang]')).toHaveCount(5);
   await expect(page.locator('.company-game-card h3')).toHaveText('JackTools Racer');
-  await expect(page.locator('.company-game-card .games-primary')).toHaveAttribute('href',`https://games.jacktools.net/${lang}/jacktools-racer/`);
+  await expect(page.locator('.company-game-card .games-primary')).toHaveAttribute('href',`https://games.jacktools.net/${lang}/jacktools-racer-modes/`);
   await expect(page.locator('.company-games-external a')).toHaveAttribute('href',`https://games.jacktools.net/${lang}/`);
   await page.locator('.company-game-card .games-secondary').click();
   await expect(page).toHaveURL(new RegExp('/'+lang+'/games/jacktools-racer/$'));
@@ -24,9 +27,25 @@ test('Games navigation, local catalogue and Racer details work in four languages
   await expect(page.locator('meta[property="og:image"]')).toHaveAttribute('content','https://jacktools.net/images/games/jacktools-racer-concept.png');
   for(const target of Object.keys(languages))await expect(page.locator(`link[hreflang=${target}]`)).toHaveAttribute('href',`https://jacktools.net/${target}/games/jacktools-racer/`);
   const graphs=await page.locator('script[type="application/ld+json"]').allTextContents();
-  expect(JSON.parse(graphs[0])['@graph'].some((entity:any)=>entity['@type']==='VideoGame'&&entity.url===`https://games.jacktools.net/${lang}/jacktools-racer/`)).toBe(true);
-  await expect(page.locator('.company-game-features').first().locator('section')).toHaveCount(4);
-  await expect(page.locator('.company-games-end .games-primary')).toHaveAttribute('href',`https://games.jacktools.net/${lang}/jacktools-racer/`);
+  expect(JSON.parse(graphs[0])['@graph'].some((entity:any)=>entity['@type']==='VideoGame'&&entity.url===`https://games.jacktools.net/${lang}/jacktools-racer-modes/`)).toBe(true);
+  await expect(page.locator('[aria-labelledby=game-features] .company-game-features>section')).toHaveCount(6);
+  const t=gameCopy[lang as keyof typeof gameCopy];
+  await expect(page.locator('[data-game-mode]')).toHaveCount(2);
+  await expect(page.locator('[data-game-mode=endless]')).toContainText(t.endlessText);
+  await expect(page.locator('[data-game-mode=circuit]')).toContainText(t.circuitText);
+  await expect(page.locator('[data-game-mode=endless] a')).toHaveAttribute('href',`https://games.jacktools.net/${lang}/jacktools-racer/`);
+  await expect(page.locator('[data-game-mode=circuit] a')).toHaveAttribute('href',`https://games.jacktools.net/${lang}/jacktools-racer-circuits/`);
+  await expect(page.locator('[data-game-mode=circuit]')).toContainText('JackTools Speedway');
+  await expect(page.locator('.company-game-intro')).toContainText(t.overviewText);
+  for(const [title,body] of t.features){
+   const feature=page.locator('[aria-labelledby=game-features] section').filter({has:page.getByRole('heading',{name:title,exact:true})});
+   await expect(feature).toContainText(body);
+  }
+  await expect(page.locator('.company-game-description')).toContainText(t.scoresText);
+  await expect(page.locator('.company-game-description')).toContainText(t.prototypeText);
+  await expect(page.locator('meta[name=description]')).toHaveAttribute('content',t.detailDescription);
+  await expect(page.locator('.detail-game-art img')).toHaveAttribute('alt',t.concept);
+  await expect(page.locator('.company-games-end .games-primary')).toHaveAttribute('href',`https://games.jacktools.net/${lang}/jacktools-racer-modes/`);
   await page.evaluate(()=>window.scrollTo(0,0));
   await expect(page.locator('.header-nav a[aria-current=page]')).toHaveText(label);
   // Language switch stays on the corresponding Company game detail page.
@@ -55,15 +74,38 @@ test('Games header and pages fit tablet, mobile and dark appearance',async({page
  }
 });
 
-test('small Racer logos have a contrasting badge on light and dark pages',async({page},info)=>{
+test('Company Racer marks match the Games SVG and follow all palettes in light and dark',async({page},info)=>{
+ const raw=readFileSync(new URL('../../games/public/images/jacktools-racer-mark.svg',import.meta.url),'utf8');
+ const paths=[...raw.matchAll(/\bd="([^"]*)"/g)].map(match=>match[1]);
  for(const route of ['/de/games/','/de/games/jacktools-racer/']){
-  await page.goto(route);const logo=page.locator('.company-racer-logo');await expect(logo).toBeVisible();
-  for(const theme of ['light','dark']){
-   await page.locator('html').evaluate((el,theme)=>el.setAttribute('data-theme',theme),theme);
-   const style=await logo.evaluate(el=>{const s=getComputedStyle(el);return {background:s.backgroundImage,padding:parseFloat(s.paddingLeft),radius:parseFloat(s.borderRadius)};});
-   expect(style.background).toContain('linear-gradient');expect(style.padding).toBeGreaterThanOrEqual(4);expect(style.radius).toBeGreaterThan(0);
-   await logo.screenshot({path:info.outputPath((route.includes('racer')?'detail':'catalogue')+'-logo-'+theme+'.png')});
+  await page.goto(route);const logo=page.locator('.company-racer-logo'),svg=logo.locator('svg');await expect(svg).toBeVisible();
+  await expect(svg).toHaveAttribute('viewBox','0 0 96 76');await expect(logo).toHaveAttribute('aria-hidden','true');
+  expect(await svg.locator('path').evaluateAll(nodes=>nodes.map(node=>node.getAttribute('d')))).toEqual(paths);
+  const colours=new Set<string>();
+  for(const theme of ['light','dark'])for(const palette of colorSchemes){
+   await page.locator('html').evaluate((el,{theme,palette})=>{el.setAttribute('data-theme',theme);el.setAttribute('data-palette',palette);},{theme,palette});
+   const style=await svg.evaluate(el=>{
+    const accent=getComputedStyle(document.documentElement).getPropertyValue('--accent').trim(),path=el.querySelector('[stroke="var(--accent)"]')!;
+    return {accent,stroke:getComputedStyle(path).stroke,raw:path.getAttribute('stroke'),background:getComputedStyle(el.parentElement!).backgroundImage};
+   });
+   expect(style.raw).toBe('var(--accent)');expect(style.stroke).not.toBe('none');expect(style.background).toBe('none');
+   colours.add(style.stroke);
+   const bounds=(await logo.boundingBox())!,art=(await svg.boundingBox())!;
+   expect(Math.abs(bounds.width-art.width)).toBeLessThan(1);expect(Math.abs(art.width/art.height-96/76)).toBeLessThan(.02);
+   if(palette==='green')await logo.screenshot({path:info.outputPath((route.includes('racer')?'detail':'catalogue')+'-logo-'+theme+'.png')});
   }
+  expect(colours.size).toBeGreaterThanOrEqual(12);
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
  }
+});
+
+test('current Racer modes and features remain readable without JavaScript',async({browser},info)=>{
+ const context=await browser.newContext({javaScriptEnabled:false,viewport:info.project.use.viewport});
+ const page=await context.newPage();await page.goto('/de/games/jacktools-racer/');
+ await expect(page.locator('[data-game-mode]')).toHaveCount(2);
+ await expect(page.locator('.company-game-intro')).toContainText('Motorrad');
+ await expect(page.locator('[aria-labelledby=game-features]')).toContainText('Zehn Landschaften');
+ await expect(page.locator('[data-game-mode=circuit] a')).toHaveAttribute('href','https://games.jacktools.net/de/jacktools-racer-circuits/');
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+ await context.close();
 });

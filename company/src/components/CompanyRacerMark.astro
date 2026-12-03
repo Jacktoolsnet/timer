@@ -1,0 +1,10 @@
+---
+// Use the very same themed SVG as the Games portal, not a second logo copy.
+import VehicleArtwork from '../../../games/src/components/VehicleArtwork.astro';
+const {width=72}=Astro.props as {width?:number};
+---
+<span class="company-racer-logo" style={{width:width+'px'}} aria-hidden="true"><VehicleArtwork/></span>
+<style>
+ .company-racer-logo{display:inline-flex;flex-shrink:0;align-items:center;justify-content:center;aspect-ratio:96/76}
+ .company-racer-logo :global(svg){display:block;width:100%;height:auto;stroke:none}
+</style>

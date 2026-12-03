@@ -69,7 +69,7 @@ const canonical = new URL(Astro.props.canonicalPath ?? (Astro.url.pathname === '
     <meta property="og:title" content={title + ' · JackTools.Net'} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
-    <SocialMeta project="company" customImage={Astro.props.gamePage||Astro.props.blogKey==='racer'?{path:'/images/games/jacktools-racer-concept.png',alt:gameCopy[lang].concept,width:1672,height:941}:undefined} imageProject={Astro.props.socialImageProject} title={title + ' · JackTools.Net'} description={description} lang={lang} />
+    <SocialMeta project="company" customImage={Astro.props.gamePage||Astro.props.blogKey==='racer'||Astro.props.blogKey==='racer-update'?{path:'/images/games/jacktools-racer-concept.png',alt:gameCopy[lang].concept,width:1672,height:941}:undefined} imageProject={Astro.props.socialImageProject} title={title + ' · JackTools.Net'} description={description} lang={lang} />
     <script is:inline>
       try {
         const saved = JSON.parse(localStorage.getItem('jacktools.company.storage-consent.v1') === 'yes' ? localStorage.getItem('jacktools.company.appearance.v1') || 'null' : 'null');
@@ -147,7 +147,7 @@ const canonical = new URL(Astro.props.canonicalPath ?? (Astro.url.pathname === '
           </details>
           <slot name="admin-tools" />
         </div>
-        {Astro.props.route === 'admin' ? <slot name="admin-header" /> : <nav class="header-nav" aria-label={t.navigation}><div class="header-nav-links"><a href={home+'#tools'}>{t.tools}</a><a href={gamePath(lang)} aria-current={Astro.props.gamePage?'page':undefined}>{gameCopy[lang].nav}</a><a href={home+'#idee'}>{t.idea}</a><slot name="header-action" /></div></nav>}
+        {Astro.props.route === 'admin' ? <slot name="admin-header" /> : <nav class="header-nav" aria-label={t.navigation}><div class="header-nav-links"><a href={home+'#tools'}>{t.tools}</a><a href={gamePath(lang)} aria-current={Astro.props.gamePage?'page':undefined}>{gameCopy[lang].nav}</a><a href={getBlogPath(lang)} aria-current={Astro.props.blogKey ? 'page' : undefined}>Blog</a><slot name="header-action" /></div></nav>}
       </header>
       <main id="main"><slot /></main>
       <footer class="site-footer">

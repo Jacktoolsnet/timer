@@ -1,11 +1,12 @@
+import {racerUpdateBlogCopy} from './racer-update-blog';
 import {racerBlogCopy} from './racer-blog';
 import streamCopy from './stream-blog.json' with { type: 'json' };
 import binaryCopy from './binary-blog.json' with { type: 'json' };
 import clockCopy from './clock-blog.json' with { type: 'json' };
 import localized from './blog-localized.json' with { type: 'json' };
 import {languages,type Language} from './i18n';
-export type BlogKey='racer'|'stream'|'nulltopic'|'surface'|'clock'|'binary';
-export const blogSlugs:Record<Language,Record<BlogKey,string>>={de:{racer:'jacktools-racer-vom-retro-rennen-zum-browser-spiel',stream:'uhr-auf-andere-bildschirme-streamen',binary:'binaeruhr-zeit-in-punkten',clock:'uhr-orbit-sonnenuhr',nulltopic:'nulltopic-ki-agenten',surface:'surface-book-arch-linux-open-webui'},en:{racer:'jacktools-racer-from-retro-racing-to-browser-game',stream:'stream-clock-to-other-screens',binary:'binary-clock-time-in-dots',clock:'clock-orbit-sundial',nulltopic:'nulltopic-ai-agents',surface:'surface-book-arch-linux-open-webui'},es:{racer:'jacktools-racer-de-las-carreras-retro-al-navegador',stream:'transmitir-reloj-a-otras-pantallas',binary:'reloj-binario-hora-en-puntos',clock:'reloj-orbital-solar',nulltopic:'nulltopic-agentes-ia',surface:'surface-book-arch-linux-open-webui'},fr:{racer:'jacktools-racer-des-courses-retro-au-navigateur',stream:'diffuser-horloge-vers-autres-ecrans',binary:'horloge-binaire-heure-en-points',clock:'horloge-orbitale-solaire',nulltopic:'nulltopic-agents-ia',surface:'surface-book-arch-linux-open-webui'}};
+export type BlogKey='racer-update'|'racer'|'stream'|'nulltopic'|'surface'|'clock'|'binary';
+export const blogSlugs:Record<Language,Record<BlogKey,string>>={de:{'racer-update':'jacktools-racer-rundkurse-motorrad-flackern',racer:'jacktools-racer-vom-retro-rennen-zum-browser-spiel',stream:'uhr-auf-andere-bildschirme-streamen',binary:'binaeruhr-zeit-in-punkten',clock:'uhr-orbit-sonnenuhr',nulltopic:'nulltopic-ki-agenten',surface:'surface-book-arch-linux-open-webui'},en:{'racer-update':'jacktools-racer-circuits-motorcycle-flicker',racer:'jacktools-racer-from-retro-racing-to-browser-game',stream:'stream-clock-to-other-screens',binary:'binary-clock-time-in-dots',clock:'clock-orbit-sundial',nulltopic:'nulltopic-ai-agents',surface:'surface-book-arch-linux-open-webui'},es:{'racer-update':'jacktools-racer-circuitos-moto-parpadeo',racer:'jacktools-racer-de-las-carreras-retro-al-navegador',stream:'transmitir-reloj-a-otras-pantallas',binary:'reloj-binario-hora-en-puntos',clock:'reloj-orbital-solar',nulltopic:'nulltopic-agentes-ia',surface:'surface-book-arch-linux-open-webui'},fr:{'racer-update':'jacktools-racer-circuits-moto-scintillement',racer:'jacktools-racer-des-courses-retro-au-navigateur',stream:'diffuser-horloge-vers-autres-ecrans',binary:'horloge-binaire-heure-en-points',clock:'horloge-orbitale-solaire',nulltopic:'nulltopic-agents-ia',surface:'surface-book-arch-linux-open-webui'}};
 export function getBlogPath(lang:Language,key:BlogKey|'index'='index'){return `/${lang}/blog/${key==='index'?'':blogSlugs[lang][key]+'/'}`;}
 export interface BlogPost {
  lang:Language; key:BlogKey; path:string; title:string; description:string; excerpt:string; category:string; image:string;
@@ -51,8 +52,13 @@ export function racerPost(lang:Language):BlogPost{
  const c=racerBlogCopy[lang];
  return {lang,key:'racer',path:getBlogPath(lang,'racer'),title:c.title,description:c.description,excerpt:c.lead,category:c.category,image:'/images/games/jacktools-racer-concept.png',art:'racer',lead:c.lead,coverCaption:c.coverCaption,byline:c.byline,published:'2026-11-30'};
 }
-export const blogPosts=[racerPost('de'),streamPost('de'),binaryPost('de'),clockPost('de'),surfaceBookPost,nullTopicPost];
+export function racerUpdatePost(lang:Language):BlogPost{
+ const c=racerUpdateBlogCopy[lang];
+ return {lang,key:'racer-update',path:getBlogPath(lang,'racer-update'),title:c.title,description:c.description,excerpt:c.lead,category:c.category,image:'/images/games/jacktools-racer-concept.png',art:'racer',lead:c.lead,coverCaption:c.coverCaption,byline:c.byline,published:'2026-12-03'};
+}
+export const blogPosts=[racerUpdatePost('de'),racerPost('de'),streamPost('de'),binaryPost('de'),clockPost('de'),surfaceBookPost,nullTopicPost];
 export function getBlogPost(lang:Language,key:BlogKey):BlogPost{
+ if(key==='racer-update')return racerUpdatePost(lang);
  if(key==='racer')return racerPost(lang);
  if(key==='stream')return streamPost(lang);
  if(key==='binary')return binaryPost(lang);
@@ -60,5 +66,5 @@ export function getBlogPost(lang:Language,key:BlogKey):BlogPost{
  const base=key==='surface'?surfaceBookPost:nullTopicPost;
  return lang==='de'?base:{...base,...localized[lang][key],lang,image:base.image.replace('.svg',`-${lang}.svg`),path:getBlogPath(lang,key)};
 }
-export const getBlogPosts=(lang:Language)=>[getBlogPost(lang,'racer'),getBlogPost(lang,'stream'),getBlogPost(lang,'binary'),getBlogPost(lang,'clock'),getBlogPost(lang,'surface'),getBlogPost(lang,'nulltopic')];
+export const getBlogPosts=(lang:Language)=>[getBlogPost(lang,'racer-update'),getBlogPost(lang,'racer'),getBlogPost(lang,'stream'),getBlogPost(lang,'binary'),getBlogPost(lang,'clock'),getBlogPost(lang,'surface'),getBlogPost(lang,'nulltopic')];
 export const blogPaths=languages.flatMap(lang=>[getBlogPath(lang),...getBlogPosts(lang).map(post=>post.path)]);

@@ -30,7 +30,7 @@ for(const lang of languages){
   await expect(page.locator('.site-footer a[href$="/blog/"]')).toHaveAttribute('href',getBlogPath(lang));
  });
  test(`${lang}: complete translated pages, reciprocal SEO and language switch`,async({page,request})=>{
-  for(const key of ['index','nulltopic','surface','clock','binary','stream'] as const){
+  for(const key of ['index','racer-update','racer','nulltopic','surface','clock','binary','stream'] as const){
    const path=getBlogPath(lang,key);const canonical='https://jacktools.net'+path;
    await page.goto(path);
    await expect(page.locator('html')).toHaveAttribute('lang',lang);
@@ -91,7 +91,7 @@ for(const lang of languages){
    await expect(page.locator('.article-sidebar')).toBeHidden();
    await expect(page.locator('[data-ad-placement]')).toBeHidden();
    for(const button of await page.locator('.code-copy').all())await expect(button).toBeHidden();
-   await expect(page.locator((post.key==='clock'||post.key==='binary'||post.key==='stream')?'.article-cover img':'.article-cover svg')).toBeVisible();
+   await expect(page.locator((post.art==='racer'||post.art==='clock'||post.art==='binary'||post.art==='stream')?'.article-cover img':'.article-cover svg')).toBeVisible();
    await page.emulateMedia({media:'screen'});
   }
  });
