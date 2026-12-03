@@ -59,7 +59,9 @@ for(const [route,prefix,vehicle] of [['jacktools-racer','race','future-bike'],['
  await expect(pad).toHaveAttribute('data-active','false');await expect(pad).toHaveAttribute('data-throttle','0');
  await send('touchStart',.5,.08);await expect(pad).toHaveAttribute('data-active','true');
  await page.keyboard.press('Space');await expect(shell).toHaveAttribute('data-state','paused');await expect(pad).toBeHidden();await expect(pad).toHaveAttribute('data-throttle','0');
- await send('touchEnd');await page.locator('#'+prefix+'-start').click();await expect(shell).toHaveAttribute('data-state','countdown');
+ // Cancel the held CDP contact: touchEnd on the newly revealed menu can
+ // synthesize a click on its resume button after capture was released.
+ await send('touchCancel');await page.locator('#'+prefix+'-start').click();await expect(shell).toHaveAttribute('data-state','countdown');
  await expect(pad).toHaveAttribute('data-active','false');await expect(pad).toHaveAttribute('data-braking','0');
  await expect(shell).toHaveAttribute('data-state','running',{timeout:30000});await page.keyboard.press('Space');
  expect(errors).toEqual([]);
