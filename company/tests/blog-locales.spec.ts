@@ -10,16 +10,16 @@ for(const lang of languages){
  const ui=blogUi[lang];
  test(`${lang}: homepage, index and series stay in the selected language`,async({page})=>{
   await page.goto(`/${lang}/`);
-  await expect(page.locator('.header-nav .home-blog-link')).toHaveAttribute('href',getBlogPath(lang));
-  await expect(page.locator('.blog-home h2')).toHaveText(ui.homeTitle);
+  const blogLink=page.locator(`.header-nav a[href="${getBlogPath(lang)}"]`);
+  await expect(blogLink).toHaveAttribute('href',getBlogPath(lang));
+  await expect(page.locator('.blog-home #blog-home-title')).toHaveText(ui.homeTitle);
   await expect(page.locator('.blog-home .post-action')).toHaveText(ui.read);
-  await page.locator('.home-blog-link').click();
+  await blogLink.click();
   await expect(page.locator('.blog-post-card h3')).toHaveText(getBlogPosts(lang).map(post=>post.title));
   await page.locator(`.blog-post-card[href="${getBlogPath(lang,'surface')}"]`).click();
   await expect(page).toHaveURL(new RegExp(getBlogPath(lang,'surface')+'$'));
   await expect(page.locator('.article-sidebar h2')).toHaveText(ui.toc);
-  // Resolve the blocked ad before scrolling across this long article: its
-  // timeout can otherwise collapse the slot just as the link is clicked.
+  // Resolve the mocked ad before scrolling across this long article.
   await page.locator('ins.adsbygoogle').evaluate(slot=>slot.setAttribute('data-ad-status','unfilled'));
   await expect(page.locator('[data-ad-placement]')).toBeHidden();
   await page.locator('.article-series a').click();

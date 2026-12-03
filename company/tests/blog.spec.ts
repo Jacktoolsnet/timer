@@ -6,7 +6,7 @@ test.beforeEach(async({page})=>{
 test('German blog is discoverable from the homepage and index',async({page})=>{
  await page.goto('/de/');
  await expect(page.locator('.header-nav a[href="/de/blog/"]')).toHaveText('Blog');
- await expect(page.locator('.blog-home h2')).toHaveText('Ideen, Projekte und ihre Geschichten.');
+ await expect(page.locator('.blog-home #blog-home-title')).toHaveText('Ideen, Projekte und ihre Geschichten.');
  await page.locator('.blog-home .blog-post-card').click();
  await expect(page).toHaveURL(new RegExp(getBlogPath('de','racer-update')+'$'));
  await page.locator('.header-nav a[href="/de/blog/"]').click();

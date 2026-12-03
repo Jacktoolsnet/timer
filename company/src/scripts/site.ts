@@ -142,13 +142,17 @@ const sections = sectionLinks.map(link => ({link, section:document.getElementByI
 function syncSectionNavigation() {
   const boundary = (masthead?.getBoundingClientRect().height || 0) + 40;
   const availableSections = sections.filter(item => item.section);
-  let current = availableSections.filter(item => item.section!.getBoundingClientRect().top <= boundary).at(-1);
+  let current = availableSections.filter(item => {
+    const box = item.section!.getBoundingClientRect();
+    return box.top <= boundary && box.bottom > boundary;
+  }).at(-1);
   // On tall desktop viewports the final section cannot reach the masthead.
   // At the document bottom, select it when it is actually visible instead.
   const last = availableSections.at(-1);
   const atBottom = window.scrollY > 0
     && window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 2;
-  if (atBottom && last && last.section!.getBoundingClientRect().top < window.innerHeight) {
+  if (atBottom && last && last.section!.getBoundingClientRect().top < window.innerHeight
+    && last.section!.getBoundingClientRect().bottom > boundary) {
     current = last;
   }
   sectionLinks.forEach(link => {

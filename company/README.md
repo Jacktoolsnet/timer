@@ -455,3 +455,24 @@ Die vier lokalisierten Slugs stehen in `blog.ts`; Sprachwechsel, Sitemap,
 BlogPosting-Schema, Datum und Social-Vorschaubild sind eingebunden. Der Artikel
 verlinkt direkt zum Spiel, zur Company-Spielbeschreibung und zur Games-Übersicht.
 Tests: `tests/racer-blog.spec.ts` plus bestehende Blog-Regressionsprüfungen.
+
+## Hauptseite als Projekt- und Tool-Einstieg
+
+Der Einstieg erklärt JackTools.Net unabhängig vom gewählten Spotlight als Sammlung
+selbst entwickelter Browser-Tools und Spiele. Direkte Tool-Links bleiben bestehen;
+ein zusätzlicher Games-Link und der Sprung zur Projektvorstellung ergänzen sie.
+`AboutJackTools.astro` ersetzt den allgemeinen Ideenabschnitt nach der Toolübersicht
+und enthält auch die Vorschau des neuesten Blogbeitrags. Er nennt Ansprechpartner,
+Qualifikation und Gesellschaft entsprechend dem
+vorhandenen Impressum, erläutert Anleitungen/Entwicklungsberichte und bietet Feedback
+an. Keine erfundene Biografie, Nutzungszahlen oder Veröffentlichungs-/Pflegeversprechen.
+Der Feedback-Mail-Link steht als Button direkt in der Feedback-Spalte und verwendet
+`target="_blank"` mit `noopener noreferrer`. Ob ein Webmail-Tab oder eine externe
+Mail-Anwendung geöffnet wird, entscheidet die Browser-/Systemkonfiguration.
+
+Alle vier Sprachen verwenden den stabilen Anker `#ueber-jacktools`; `#idee` bleibt als
+Alias für bestehende Lesezeichen erhalten. Footer und organisatorische Blog-Bylines
+verlinken auf die jeweilige Sprachversion. Die Byline ordnet nicht rückwirkend
+sämtliche Artikel einer natürlichen Person zu. Keine zusätzliche About-Unterseite
+und kein neuer Header-Menüpunkt. Tests: `tests/about-home.spec.ts`, einschließlich
+JavaScript-freiem Einstieg und 320-px-Layout mit vergrößerter Schrift.

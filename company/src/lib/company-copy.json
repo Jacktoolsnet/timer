@@ -1008,5 +1008,100 @@
     "en": "Stream your clock to other screens – pair with a QR code",
     "es": "Transmite tu reloj a otras pantallas: vincula con un código QR",
     "fr": "Diffusez votre horloge vers d’autres écrans – association par QR code"
+  },
+  "Online-Tools & Browser-Spiele": {
+    "en": "Online tools & browser games",
+    "es": "Herramientas online y juegos de navegador",
+    "fr": "Outils en ligne et jeux par navigateur"
+  },
+  "Selbst entwickelte Browser-Tools und Spiele von JackTools.Net: Timer, Uhr, Taschenrechner und mehr. Mit Anleitungen, Entwicklungsberichten und direktem Kontakt.": {
+    "en": "Browser tools and games developed by JackTools.Net: timer, clock, calculator and more. With guides, development stories and a direct way to get in touch.",
+    "es": "Herramientas y juegos de navegador desarrollados por JackTools.Net: temporizador, reloj, calculadora y más. Con guías, relatos del desarrollo y contacto directo.",
+    "fr": "Des outils et jeux par navigateur développés par JackTools.Net : minuteur, horloge, calculatrice et plus encore. Avec des guides, des récits de développement et un contact direct."
+  },
+  "JackTools.Net ist eine Sammlung selbst entwickelter Browser-Tools und Spiele. Hier findest du praktische Helfer, Anleitungen und Einblicke in die Entwicklung.": {
+    "en": "JackTools.Net is a collection of browser tools and games we develop ourselves. Discover practical tools, guides and a look behind the scenes.",
+    "es": "JackTools.Net reúne herramientas y juegos de navegador de desarrollo propio. Aquí encontrarás utilidades prácticas, guías y una mirada al desarrollo.",
+    "fr": "JackTools.Net réunit des outils et des jeux par navigateur que nous développons nous-mêmes. Découvrez des outils pratiques, des guides et les coulisses du développement."
+  },
+  "Games entdecken": {
+    "en": "Discover games",
+    "es": "Descubrir juegos",
+    "fr": "Découvrir les jeux"
+  },
+  "Wer hinter JackTools steht": {
+    "en": "Who is behind JackTools",
+    "es": "Quién está detrás de JackTools",
+    "fr": "Qui est derrière JackTools"
+  },
+  "ÜBER JACKTOOLS": {
+    "en": "ABOUT JACKTOOLS",
+    "es": "SOBRE JACKTOOLS",
+    "fr": "À PROPOS DE JACKTOOLS"
+  },
+  "Eigene Projekte. Ein klarer Ansprechpartner.": {
+    "en": "Our own projects. A named contact.",
+    "es": "Proyectos propios. Un contacto identificado.",
+    "fr": "Nos propres projets. Un interlocuteur identifié."
+  },
+  "JackTools.Net verbindet praktische Browser-Tools, Spiele und Einblicke in ihre Entwicklung. Die Anwendungen, ihre Anleitungen und der Blog gehören hier zusammen.": {
+    "en": "JackTools.Net brings together practical browser tools, games and a look at how they are built. The applications, their guides and the blog are all part of the same project.",
+    "es": "JackTools.Net reúne herramientas prácticas de navegador, juegos y detalles de su desarrollo. Las aplicaciones, sus guías y el blog forman parte del mismo proyecto.",
+    "fr": "JackTools.Net rassemble des outils pratiques par navigateur, des jeux et les coulisses de leur développement. Les applications, leurs guides et le blog font partie du même projet."
+  },
+  "VERANTWORTLICH FÜR JACKTOOLS.NET": {
+    "en": "RESPONSIBLE FOR JACKTOOLS.NET",
+    "es": "RESPONSABLE DE JACKTOOLS.NET",
+    "fr": "RESPONSABLE DE JACKTOOLS.NET"
+  },
+  "Geschäftsführer und verantwortlich für die Inhalte.": {
+    "en": "Managing director and responsible for the content.",
+    "es": "Director gerente y responsable de los contenidos.",
+    "fr": "Gérant et responsable du contenu."
+  },
+  "Betreiberangaben im Impressum": {
+    "en": "Provider details in the legal notice",
+    "es": "Datos del operador en el aviso legal",
+    "fr": "Coordonnées de l’éditeur dans les mentions légales"
+  },
+  "Was hier entsteht": {
+    "en": "What we build",
+    "es": "Qué desarrollamos",
+    "fr": "Ce que nous développons"
+  },
+  "Mit dem Timer Zeit planen, im Taschenrechner Rechenschritte bearbeiten oder mit JackTools Racer eine Runde fahren: Die Projekte lösen unterschiedliche Aufgaben direkt im Browser. Die Anleitungen erklären Funktionen, Beispiele und Grenzen.": {
+    "en": "Plan your time with the timer, edit calculation steps in the calculator or take a drive in JackTools Racer: the projects serve different purposes directly in your browser. The guides explain features, examples and limitations.",
+    "es": "Organiza tu tiempo con el temporizador, edita operaciones en la calculadora o conduce en JackTools Racer: los proyectos cumplen distintas funciones directamente en el navegador. Las guías explican funciones, ejemplos y límites.",
+    "fr": "Organisez votre temps avec le minuteur, modifiez des étapes de calcul dans la calculatrice ou prenez le volant dans JackTools Racer : les projets répondent à différents besoins directement dans le navigateur. Les guides expliquent les fonctions, les exemples et les limites."
+  },
+  "Entwicklung nachvollziehen": {
+    "en": "Follow the development",
+    "es": "Conocer el desarrollo",
+    "fr": "Comprendre le développement"
+  },
+  "Im Blog berichten wir über Funktionen, technische Entscheidungen und Umwege bei der Umsetzung. So kannst du nachlesen, was hinter einer Anwendung steckt und woran wir arbeiten.": {
+    "en": "On the blog, we write about features, technical decisions and the detours along the way. See what goes into an application and what we are working on.",
+    "es": "En el blog contamos las funciones, las decisiones técnicas y los obstáculos durante el desarrollo. Así puedes conocer qué hay detrás de una aplicación y en qué estamos trabajando.",
+    "fr": "Sur le blog, nous présentons les fonctions, les choix techniques et les détours de leur mise en œuvre. Vous pouvez ainsi découvrir les coulisses d’une application et ce sur quoi nous travaillons."
+  },
+  "Dein Feedback hilft weiter": {
+    "en": "Your feedback helps",
+    "es": "Tus comentarios ayudan",
+    "fr": "Vos retours sont utiles"
+  },
+  "Eine Funktion fehlt oder etwas funktioniert nicht wie erwartet? Schreib uns die betroffene Seite und möglichst Browser und Gerät dazu. Auch Ideen für neue Helfer sind willkommen.": {
+    "en": "Missing a feature, or something not working as expected? Send us the page address and, if possible, your browser and device. Ideas for new tools are welcome too.",
+    "es": "¿Falta una función o algo no funciona como esperabas? Envíanos la dirección de la página y, si es posible, el navegador y el dispositivo. También recibimos ideas para nuevas herramientas.",
+    "fr": "Une fonction manque ou quelque chose ne fonctionne pas comme prévu ? Envoyez-nous l’adresse de la page et, si possible, le navigateur et l’appareil utilisés. Les idées de nouveaux outils sont également les bienvenues."
+  },
+  "Entwicklung im Blog verfolgen": {
+    "en": "Read the development blog",
+    "es": "Seguir el desarrollo en el blog",
+    "fr": "Suivre le développement sur le blog"
+  },
+  "Feedback senden": {
+    "en": "Send feedback",
+    "es": "Enviar comentarios",
+    "fr": "Envoyer un retour"
   }
 }

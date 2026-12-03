@@ -1,5 +1,8 @@
 import {test,expect} from '@playwright/test';
 const titles={de:'Tools',en:'Tools',es:'Herramientas',fr:'Outils'};
+test.beforeEach(async({page})=>{
+ await page.route('**/*',route=>['127.0.0.1','localhost'].includes(new URL(route.request().url()).hostname)?route.continue():route.abort());
+});
 test('company language tiles translate content, tool links and metadata',async({page})=>{
  await page.setViewportSize({width:320,height:740});
  for(const [lang,heading] of Object.entries(titles)) {
@@ -30,7 +33,9 @@ test('switching languages preserves appearance after opt-in and keeps the sectio
 });
 test('browser-language entry uses English when the browser language is unsupported',async({browser,baseURL})=>{
  for(const [locale,target] of [['de-CH','de'],['en-US','en'],['es-MX','es'],['fr-CA','fr'],['it-IT','en']]) {
-  const context=await browser.newContext({locale});const page=await context.newPage();
+  const context=await browser.newContext({locale});
+  await context.route('**/*',route=>['127.0.0.1','localhost'].includes(new URL(route.request().url()).hostname)?route.continue():route.abort());
+  const page=await context.newPage();
   await page.goto(baseURL+'/?from=test#tools');
   await expect(page).toHaveURL(baseURL+'/'+target+'/?from=test#tools');
   await page.goto(baseURL+'/de/');
