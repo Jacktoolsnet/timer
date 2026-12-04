@@ -1,4 +1,4 @@
-import {createRaceTouchpad} from '../lib/race-touchpad';
+import {createRaceDrivingInput} from '../lib/race-driving-input';
 import {createBikeView} from '../lib/bike-view';
 import {addCockpitCompositing} from '../lib/cockpit-compositing';
 import {selectedVehicle} from '../lib/vehicle-selection';
@@ -124,9 +124,9 @@ const keyboard=emptyControls();
 const bindings:KeyBindings={...DEFAULT_BINDINGS};
 const capturedKeyLabels=new Map<string,string>();
 let bindingAction:BindingAction|null=null;
-let touchpad:ReturnType<typeof createRaceTouchpad>|undefined;
-function clearInput(){Object.assign(keyboard,emptyControls());touchpad?.reset();}
-const controls=():Controls=>({...mergeDriving(keyboard,touchpad?.read()??padInput),holdSpeed:holdSpeedEnabled});
+let drivingInput:ReturnType<typeof createRaceDrivingInput>|undefined;
+function clearInput(){Object.assign(keyboard,emptyControls());drivingInput?.reset();}
+const controls=():Controls=>({...mergeDriving(keyboard,drivingInput?.read()??padInput),holdSpeed:holdSpeedEnabled});
 function showOverlay(){
  const finished=run.phase==='finished';overlay.hidden=false;results.hidden=!finished;runNote.hidden=!finished;
  buttonLabel(start,finished?t.restart:started?t.resume:t.start);title.textContent=finished?t.timeUp:started?t.paused:t.ready;
@@ -226,22 +226,24 @@ document.addEventListener('keydown',event=>{
  if(action==='pause'){
   // Native Space activation remains available for focused menu controls.
   if(!running&&event.code==='Space'&&target.closest('button,a,summary,[role="button"]'))return;
-  event.preventDefault();if(!event.repeat&&run.phase!=='finished')setRunning(!running,!running);return;
+  drivingInput?.keyboard();event.preventDefault();if(!event.repeat&&run.phase!=='finished')setRunning(!running,!running);return;
  }
- if(!running)return;event.preventDefault();keyboard[action]=true;
+ if(!running)return;drivingInput?.keyboard();event.preventDefault();keyboard[action]=true;
 });
 document.addEventListener('keyup',event=>{const action=boundAction(bindings,event.code);if(action&&action!=='pause')keyboard[action]=false;});
 window.addEventListener('blur',()=>{cancelBindingCapture();if(running)setRunning(false);else clearInput();});
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&running)setRunning(false);});
 // Do not trap keyboard navigation. Moving to menus/links pauses immediately.
 shell.addEventListener('focusout',event=>{if(running&&event.relatedTarget instanceof Node&&!shell.contains(event.relatedTarget))setRunning(false);});
-touchpad=createRaceTouchpad(shell.querySelector<HTMLElement>('[data-race-touchpad]')!,()=>running&&!failed&&!entry.open,()=>stage.focus({preventScroll:true}));
+drivingInput=createRaceDrivingInput(shell,()=>running&&!failed&&!entry.open,()=>stage.focus({preventScroll:true}));
 function pollGamepad(){
  let pads:ReturnType<typeof navigator.getGamepads>=[];try{pads=navigator.getGamepads?.()??[];}catch{}
  const state=gamepads.poll(Array.from(pads));padInput=state.input;
  if(state.connected!==padConnected){padConnected=state.connected;padHint.hidden=!padConnected;padHint.textContent=padConnected?t.gamepadDetected:'';}
  if(state.disconnected&&running){setRunning(false,true);body.hidden=false;body.textContent=t.gamepadLost;status.textContent=t.gamepadLost;}
- if(document.querySelector('#vehicle-dialog[open]')||!started||failed||document.hidden||run.phase==='finished'||!shell.contains(document.activeElement))return;
+ const eligible=!entry.open&&!document.querySelector('#vehicle-dialog[open]')&&started&&!failed&&!document.hidden&&run.phase!=='finished'&&shell.contains(document.activeElement);
+ drivingInput?.gamepad(state,eligible);
+ if(!eligible)return;
  if(state.pause)setRunning(!running,true);else if(state.resume&&!running)setRunning(true);
 }
 canvas.addEventListener('webglcontextlost',event=>{event.preventDefault();fatal(t.lost);});
@@ -336,7 +338,7 @@ function init(){
   accumulator+=dt;const input=controls();while(accumulator>=FIXED_STEP&&running){stepCheckpointRun(run,input,FIXED_STEP);accumulator-=FIXED_STEP;if(run.phase==='finished')finishRun();}
   draw();
  });
- window.addEventListener('pagehide',()=>{touchpad?.dispose();warnings.dispose();renderer.setAnimationLoop(null);mirrors.dispose();audio.dispose();observer.disconnect();clearInput();const geometries=new Set<THREE.BufferGeometry>(),materials=new Set<THREE.Material>();[scene,cockpitScene].forEach(root=>root.traverse(object=>{if(object instanceof THREE.Mesh||object instanceof THREE.LineSegments||object instanceof THREE.Points){geometries.add(object.geometry);for(const material of Array.isArray(object.material)?object.material:[object.material])materials.add(material);}}));geometries.forEach(g=>g.dispose());materials.forEach(m=>{const map=(m as THREE.MeshStandardMaterial).map;if(map)map.dispose();m.dispose();});cockpitCompositing.dispose();bloom.dispose();composer.dispose();renderer.dispose();},{once:true});
+ window.addEventListener('pagehide',()=>{drivingInput?.dispose();warnings.dispose();renderer.setAnimationLoop(null);mirrors.dispose();audio.dispose();observer.disconnect();clearInput();const geometries=new Set<THREE.BufferGeometry>(),materials=new Set<THREE.Material>();[scene,cockpitScene].forEach(root=>root.traverse(object=>{if(object instanceof THREE.Mesh||object instanceof THREE.LineSegments||object instanceof THREE.Points){geometries.add(object.geometry);for(const material of Array.isArray(object.material)?object.material:[object.material])materials.add(material);}}));geometries.forEach(g=>g.dispose());materials.forEach(m=>{const map=(m as THREE.MeshStandardMaterial).map;if(map)map.dispose();m.dispose();});cockpitCompositing.dispose();bloom.dispose();composer.dispose();renderer.dispose();},{once:true});
  // A back-forward cache restoration reinitializes resources rather than reusing a disposed renderer.
  window.addEventListener('pageshow',event=>{if(event.persisted)window.location.reload();});
 }

@@ -1,8 +1,8 @@
 import * as THREE from 'three';
-import {createCarWorkshop} from './race-car';
-import {createFutureBike,setFutureBikeBrake} from './future-bike';
-import {bikeLean,trafficVehicle} from './race-vehicle';
-import type {TrafficBrake} from './traffic-brakes';
+import {createCarWorkshop} from './race-car.ts';
+import {createFutureBike,setFutureBikeBrake} from './future-bike.ts';
+import {bikeLean,trafficVehicle} from './race-vehicle.ts';
+import type {TrafficBrake} from './traffic-brakes.ts';
 /** Ground-frame wrapper keeps bike banking separate from road banking. */
 export function createRaceWorkshop(){
  const cars=createCarWorkshop();

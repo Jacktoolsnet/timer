@@ -101,7 +101,8 @@ test('opponents have steady HDR contours, larger rear beacons and a soft road gl
   for(const mesh of [contours,beacon]){
    assert.ok(mesh?.material instanceof MeshBasicMaterial);
    const color=(mesh.material as MeshBasicMaterial).color;
-   assert.ok(Math.max(color.r,color.g,color.b)>2,'lighting must exceed the bloom threshold');
+   if(mesh===contours)assert.ok(Math.max(color.r,color.g,color.b)>2,'body contours exceed the bloom threshold');
+   else{assert.ok(color.r>.25&&color.g<.1&&color.b<.1,'tail light is saturated red');assert.equal((mesh.material as MeshBasicMaterial).toneMapped,false);}
   }
   const body=car.getObjectByName('opponent-body') as Mesh;
   assert.ok((body.material as MeshStandardMaterial).emissiveIntensity>=.25);
@@ -112,18 +113,19 @@ test('opponents have steady HDR contours, larger rear beacons and a soft road gl
   assert.equal(glow.position.y,.025);
  }
 });
-test('each opponent has an independent red brake matrix; steady visibility lighting never blinks',()=>{
+test('each opponent has an independent red rear signal; upper bar and matrix pulse together',()=>{
  const workshop=createCarWorkshop(),a=workshop.traffic(0),b=workshop.traffic(1);
  const material=(group:typeof a,name:string)=>(group.getObjectByName(name) as Mesh).material as MeshBasicMaterial;
  const left=material(a,'opponent-brake-light'),right=material(b,'opponent-brake-light');
  const baseline=right.color.r,beacon=material(a,'opponent-rear-beacon').color.clone();
  assert.notEqual(left,right);
  workshop.updateTrafficBrake(a,{level:1,hold:.35},0);
- assert.ok(left.color.r>3);assert.ok(left.color.r>left.color.g*10);assert.equal(right.color.r,baseline);
- workshop.updateTrafficBrake(a,{level:2,hold:.35},.3);assert.ok(left.color.r<1);
- workshop.updateTrafficBrake(a,{level:2,hold:.35},.5);assert.ok(left.color.r>4);
- workshop.updateTrafficBrake(a,{level:2,hold:.35},.3,true);assert.ok(left.color.r>3);
- assert.ok(material(a,'opponent-rear-beacon').color.equals(beacon));
+ assert.ok(left.color.r>=1.1);assert.ok(left.color.r>left.color.g*10);assert.equal(right.color.r,baseline);
+ workshop.updateTrafficBrake(a,{level:2,hold:.35},.3);assert.equal(left.color.r,baseline);
+ workshop.updateTrafficBrake(a,{level:2,hold:.35},.5);assert.ok(left.color.r>=1.1);
+ workshop.updateTrafficBrake(a,{level:2,hold:.35},.3,true);assert.ok(left.color.r>=1.1);
+ assert.ok(material(a,'opponent-rear-beacon').color.equals(left.color));assert.ok(!left.color.equals(beacon));
+ assert.equal(material(b,'opponent-rear-beacon').color.r,baseline);
 });
 
 test('player and all opponent colours share a rigid multi-element front wing with only three draw calls',()=>{

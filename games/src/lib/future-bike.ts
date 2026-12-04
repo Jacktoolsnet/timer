@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import {repairInvalidNormals} from './geometry-safety.ts';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {smoothBodySections} from './body-inlay.ts';
-import {trafficBrakeBrightness,type TrafficBrake} from './traffic-brakes.ts';
+import {trafficBrakeBrightness,REAR_LIGHT_COLOR,type TrafficBrake} from './traffic-brakes.ts';
 
 /** Shared showroom and race model. Positive Z is the nose. */
 export const BIKE_WHEELS={front:{z:1.28,radius:.49,width:.20},rear:{z:-1.25,radius:.49,width:.25}} as const;
@@ -71,10 +71,13 @@ function glassPoint(row:number[],u:number):P{const [z,w,roof,sill]=row,angle=(u-
 /** Same signal semantics as the cars: dim tail light, bright braking, hard-brake pulses.
  * The future race integration can pass its simulation clock; the garage is static. */
 export function setFutureBikeBrake(bike:THREE.Group,brake:TrafficBrake|undefined,time:number,reducedMotion=false){
- const mesh=bike.getObjectByName('bike-brake-red-batch');
- if(!(mesh instanceof THREE.Mesh)||!(mesh.material instanceof THREE.MeshBasicMaterial))return;
  const brightness=trafficBrakeBrightness(brake,time,reducedMotion);
- mesh.material.color.set('#ff171f').multiplyScalar(brightness);
+ // The visibility outline IS part of the rear signal, not a steady white/cyan
+ // beacon blooming over the lenses. Both surfaces brighten and pulse together.
+ for(const name of ['bike-brake-red-batch','bike-rear-visibility-batch']){
+  const mesh=bike.getObjectByName(name);
+  if(mesh instanceof THREE.Mesh&&mesh.material instanceof THREE.MeshBasicMaterial)mesh.material.color.set(REAR_LIGHT_COLOR).multiplyScalar(brightness);
+ }
  bike.userData.brakeBrightness=brightness;bike.userData.brakeLevel=brake?.level??0;
 }
 
@@ -88,7 +91,7 @@ export function createFutureBike(options:{cockpit?:boolean;traffic?:boolean}={})
  const brake=new THREE.MeshStandardMaterial({color:'#6e7c91',metalness:.85,roughness:.4});brake.name='bike-brake-steel';
  const leather=new THREE.MeshStandardMaterial({color:'#1b2434',roughness:.82});leather.name='bike-saddle';
  const cyan=new THREE.MeshBasicMaterial({color:'#3beeff',toneMapped:false});cyan.name='bike-cyan';
- const brakeRed=new THREE.MeshBasicMaterial({color:'#ff171f',toneMapped:false});brakeRed.name='bike-brake-red';
+ const brakeRed=new THREE.MeshBasicMaterial({color:REAR_LIGHT_COLOR,toneMapped:false,fog:false});brakeRed.name='bike-brake-red';
  const magenta=new THREE.MeshBasicMaterial({color:'#ff3bbf',toneMapped:false});magenta.name='bike-magenta';
  // Traffic must read against bright neon asphalt, not just in the showroom.
  // Solid HDR contours feed the existing world bloom; no extra lights, sprites
@@ -153,12 +156,14 @@ export function createFutureBike(options:{cockpit?:boolean;traffic?:boolean}={})
  const tailPoint=(r:number[],u:number):P=>[(u*2-1)*r[1]*.70,r[2]+(.018+.035*Math.sin(u*Math.PI)**2)*Math.min(1,r[1]/.05),r[0]];
  add('integrated-swept-tail-deck',skin(rearDeck,16,tailPoint),paint);
  for(const side of [-1,1]){
-  tube('tail-light-'+side,rearDeck.filter(r=>r[0]>-1.64).map(r=>{const p=bikeBodyPoint(r,side,.75);return [p[0],p[1]+.008,p[2]];}),traffic?.022:.009,magenta);
+  // These upper rear-deck strips are tail lamps, not HDR magenta trim.
+  // Use the same bounded red signal as the lower lenses so bloom cannot make them white.
+  tube('tail-light-'+side,rearDeck.filter(r=>r[0]>-1.64).map(r=>{const p=bikeBodyPoint(r,side,.75);return [p[0],p[1]+.008,p[2]];}),traffic?.022:.009,brakeRed);
   const insetRows=rearDeck.filter(r=>r[0]>-1.58&&r[0]<-.94);
   add('sculpted-tail-recess-'+side,skin(insetRows,4,(r,t)=>{const a=(r[0]-insetRows[0][0])/(insetRows.at(-1)![0]-insetRows[0][0]),taper=Math.sin(Math.PI*a);const p=tailPoint(r,.5+side*(.21+(t-.5)*taper*.22));p[1]+=.002;return p;}),carbon);
  }
  // A swept, closed carbon V-pod grows out of the aft fairing. The rear-facing
- // recessed red lenses remain readable below the magenta silhouette, not confused
+ // recessed red lenses remain readable below the red upper tail lamps, not confused
  // with decorative lighting or floating behind the tail on a bare bracket.
  const lampOutline=[[-1,.70],[-.80,1],[-.28,.45],[0,.28],[.28,.45],[.80,1],[1,.70],[.85,.35],[.25,0],[0,-.12],[-.25,0],[-.85,.35],[-1,.70]];
  const lampRows=[[-1.628,.17,1.169,1.087],[-1.53,.185,1.205,1.095],[-1.34,.215,1.235,1.12]];
@@ -172,9 +177,9 @@ export function createFutureBike(options:{cockpit?:boolean;traffic?:boolean}={})
   for(const x of [.052,.09]){const y=1.09+(x-.012)*.415;const separator=box('rear-brake-lens-divider-'+side+'-'+x,[.004,.025,.004],[side*x,y,-1.624],carbon);separator.rotation.z=side*.39;}
  }
  if(traffic){
-  const visibility=new THREE.MeshBasicMaterial({color:new THREE.Color('#9cf8ff').multiplyScalar(4.5),toneMapped:false,fog:false});visibility.name='bike-rear-visibility';
-  // Follow the upper V-pod edge, just above the separate red brake lenses.
-  tube('rear-visibility-outline',[[-.16,1.145,-1.638],[-.136,1.174,-1.638],[-.048,1.130,-1.638],[0,1.116,-1.638],[.048,1.130,-1.638],[.136,1.174,-1.638],[.16,1.145,-1.638]],.024,visibility);
+  const visibility=new THREE.MeshBasicMaterial({color:REAR_LIGHT_COLOR,toneMapped:false,fog:false});visibility.name='bike-rear-visibility';
+  // Red rear contour follows the V-pod; synchronized with the brake lenses.
+  tube('rear-visibility-outline',[[-.16,1.145,-1.646],[-.136,1.174,-1.646],[-.048,1.130,-1.646],[0,1.116,-1.646],[.048,1.130,-1.646],[.136,1.174,-1.646],[.16,1.145,-1.646]],.03,visibility);
  }
  // Opaque protection tub: contoured floor, solid walls and a sealed aft bulkhead.
  // No exposed suspension or view down into the chassis from beneath the glass.

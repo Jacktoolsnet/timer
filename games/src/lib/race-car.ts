@@ -5,7 +5,7 @@ import {bikeLean,type VehicleId} from './race-vehicle.ts';
 import {createFrontWingSkin,createFrontWingLight,createFrontWingMount} from './front-wing-geometry.ts';
 import {smoothBodySections,createBodyInlayGeometry} from './body-inlay.ts';
 import {speedLabel} from './player-drive.ts';
-import {trafficBrakeBrightness,type TrafficBrake} from './traffic-brakes.ts';
+import {trafficBrakeBrightness,REAR_LIGHT_COLOR,type TrafficBrake} from './traffic-brakes.ts';
 import * as THREE from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {createWheelRig,updateWheelRig} from './wheel-rig.ts';
@@ -21,7 +21,6 @@ export function createCarWorkshop(){
  const alloy=new THREE.MeshStandardMaterial({color:'#667890',metalness:.6,roughness:.35});
  const magenta=new THREE.MeshBasicMaterial({color:new THREE.Color('#ff36be').multiplyScalar(1.35),toneMapped:false});
  const cyan=new THREE.MeshBasicMaterial({color:new THREE.Color('#20dceb').multiplyScalar(1.45),toneMapped:false});cyan.name='future-cyan-signature';
- const rearBeacon=new THREE.MeshBasicMaterial({color:new THREE.Color('#ff5138').multiplyScalar(2.8)});rearBeacon.name='opponent-rear-beacon';
  const mirror=new THREE.MeshBasicMaterial({color:'#546b92'});
  const cube=new THREE.BoxGeometry(1,1,1),sphere=new THREE.SphereGeometry(1,20,14);
  const geometryCache=new Map<string,THREE.BufferGeometry>();
@@ -362,7 +361,7 @@ export function createCarWorkshop(){
    const combined=new THREE.Mesh(geometry,material);combined.name=material.name;combined.userData.parts=parts;group.add(combined);
   }
  }
- const brakeLights=new WeakMap<THREE.Group,THREE.MeshBasicMaterial>();
+ const brakeLights=new WeakMap<THREE.Group,THREE.MeshBasicMaterial[]>();
  function traffic(index:number){
   const group=new THREE.Group();group.name='formula-opponent';group.userData.design='jacktools-future-v1';
   const tint=new THREE.Color(['#ff38b9','#24ecff','#ff9e32'][index%3]);
@@ -375,12 +374,13 @@ export function createCarWorkshop(){
    tire(group,side*.99,.5,-1.23,.5,.49,cyan);
    for(const z of [-1.23,1.25])for(const y of [.39,.53])rod(group,[side*.27,y,z*.6],[side*.99,y,z],.023,carbon);
   }
-  // Central rear visibility strip and independent brake matrix stay readable.
+  // Instance-local red tail strip and brake matrix form one synchronized signal.
+  const rearBeacon=new THREE.MeshBasicMaterial({color:REAR_LIGHT_COLOR,toneMapped:false,fog:false});rearBeacon.name='opponent-rear-beacon';
   box(group,[1.1,.065,.035],[0,.88,-1.95],rearBeacon).name='opponent-rear-beacon';
   box(group,[.28,.21,.045],[0,.51,-1.88],carbon);
-  // Independent central brake matrix; the upper visibility bar stays steady.
-  const brakeMaterial=new THREE.MeshBasicMaterial({color:new THREE.Color('#ff1c24').multiplyScalar(.55)});
-  brakeMaterial.name='opponent-brake-light';brakeLights.set(group,brakeMaterial);
+  // Both the upper strip and central matrix brighten/pulse on actual braking.
+  const brakeMaterial=new THREE.MeshBasicMaterial({color:REAR_LIGHT_COLOR,toneMapped:false,fog:false});
+  brakeMaterial.name='opponent-brake-light';brakeLights.set(group,[brakeMaterial,rearBeacon]);
   for(let x=0;x<4;x++)for(let y=0;y<3;y++)box(group,[.05,.05,.025],[(x-1.5)*.065,.46+y*.065,-1.915],brakeMaterial);
   batchStaticModel(group);
   // Swept blades remain at least 15 cm ahead of the actual front tyres.
@@ -388,11 +388,13 @@ export function createCarWorkshop(){
   const glow=new THREE.Mesh(cached('opponent-glow-plane',()=>new THREE.PlaneGeometry(3.1,4.8)),new THREE.MeshBasicMaterial({map:underglowTexture,color:tint,transparent:true,opacity:.36,depthWrite:false,side:THREE.DoubleSide,blending:THREE.AdditiveBlending}));
   glow.name='opponent-underglow';glow.rotation.x=-Math.PI/2;glow.position.set(0,.025,-.1);group.add(glow);
   group.traverse(object=>{if(object instanceof THREE.Mesh)repairInvalidNormals(object.geometry);});
+  updateTrafficBrake(group,undefined,0);
   return group;
  }
- return {cockpit,traffic,updateTrafficBrake(group:THREE.Group,brake:TrafficBrake|undefined,time:number,reducedMotion=false){
-  const material=brakeLights.get(group);if(!material)return;
-  const brightness=trafficBrakeBrightness(brake,time,reducedMotion);material.color.set('#ff1c24').multiplyScalar(brightness);
+ function updateTrafficBrake(group:THREE.Group,brake:TrafficBrake|undefined,time:number,reducedMotion=false){
+  const materials=brakeLights.get(group);if(!materials)return;
+  const brightness=trafficBrakeBrightness(brake,time,reducedMotion);for(const material of materials)material.color.set(REAR_LIGHT_COLOR).multiplyScalar(brightness);
   group.userData.brakeBrightness=brightness;group.userData.brakeLevel=brake?.level??0;
- }};
+ }
+ return {cockpit,traffic,updateTrafficBrake};
 }

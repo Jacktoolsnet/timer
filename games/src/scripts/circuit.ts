@@ -1,4 +1,4 @@
-import {createRaceTouchpad} from '../lib/race-touchpad';
+import {createRaceDrivingInput} from '../lib/race-driving-input';
 import {selectedVehicle} from '../lib/vehicle-selection';
 import {trafficVehicle} from '../lib/race-vehicle';
 import {createStableResults} from '../lib/stable-results';
@@ -31,14 +31,14 @@ let ticket:Promise<string|null>=Promise.resolve(null),generation=0,period:Leader
 const audio=new RaceAudio({sound:true,music:true}),audioRace=createRace();audioRace.traffic=[];
 const entry=createRaceEntry(document.querySelector<HTMLDialogElement>('#race-entry-dialog')!,()=>{pause();clear();});
 let scene:ReturnType<typeof createCircuitScene>|undefined;
-let touchpad:ReturnType<typeof createRaceTouchpad>|undefined;
+let drivingInput:ReturnType<typeof createRaceDrivingInput>|undefined;
 let classificationVersion='';
 function updateClassification(){
  const version=JSON.stringify(circuitResultRows(run));if(version===classificationVersion)return;
  classificationVersion=version;renderCircuitClassification(el('classification'),run,t,document.documentElement.lang as Language);
 }
-function clear(){Object.assign(keyboard,emptyControls());analog=emptyControls();touchpad?.reset();}
-function controls(){return {...mergeDriving(keyboard,touchpad?.read()??analog),holdSpeed:hold};}
+function clear(){Object.assign(keyboard,emptyControls());analog=emptyControls();drivingInput?.reset();}
+function controls(){return {...mergeDriving(keyboard,drivingInput?.read()??analog),holdSpeed:hold};}
 function menu(){button('publish').hidden=run.phase!=='finished';el('overlay').hidden=false;button('pause').disabled=true;el('title').textContent=run.phase==='finished'?t.finished:started?t.pause:t.ready;el('body').textContent=t.rules;button('start').querySelector('span')!.textContent=run.phase==='finished'?t.restart:started?t.resume:t.start;el('result').hidden=run.phase!=='finished';}
 function pause(){if(!running)return;running=false;clear();audio.setPlaying(false);previous=0;accumulator=0;shell.dataset.state=run.phase==='finished'?'finished':'paused';binding=null;syncBindings();menu();scene?.draw(run,lineEnabled);button('start').focus({preventScroll:true});}
 function start(){
@@ -94,12 +94,12 @@ document.addEventListener('keydown',e=>{
  if(binding){if(e.code==='Tab'){binding=null;syncBindings();return;}e.preventDefault();if(e.repeat)return;if(e.code==='Escape'){binding=null;syncBindings();return;}if(assignKey(bindings,binding,e.code)!=='ok'){el('key-status').textContent=t.keyError;return;}binding=null;el('key-status').textContent='';syncBindings();return;}
  const target=e.target as HTMLElement;if(!shell.contains(document.activeElement)||target.matches('input,textarea,select')||target.isContentEditable)return;
  const action=boundAction(bindings,e.code);if(!action)return;
- if(action==='pause'){if(!running&&target.closest('button,a,summary')&&e.code==='Space')return;e.preventDefault();if(!e.repeat){if(running)pause();else start();}return;}
- if(running){e.preventDefault();keyboard[action]=true;}
+ if(action==='pause'){if(!running&&target.closest('button,a,summary')&&e.code==='Space')return;drivingInput?.keyboard();e.preventDefault();if(!e.repeat){if(running)pause();else start();}return;}
+ if(running){drivingInput?.keyboard();e.preventDefault();keyboard[action]=true;}
 });
 document.addEventListener('keyup',e=>{const action=boundAction(bindings,e.code);if(action&&action!=='pause')keyboard[action]=false;});
 window.addEventListener('blur',()=>{pause();clear();binding=null;syncBindings();});document.addEventListener('visibilitychange',()=>{if(document.hidden)pause();});shell.addEventListener('focusout',e=>{if(e.relatedTarget instanceof Node&&!shell.contains(e.relatedTarget))pause();});
-touchpad=createRaceTouchpad(shell.querySelector<HTMLElement>('[data-race-touchpad]')!,()=>running&&!failed&&!entry.open,()=>stage.focus({preventScroll:true}));
+drivingInput=createRaceDrivingInput(shell,()=>running&&!failed&&!entry.open,()=>stage.focus({preventScroll:true}));
 function hud(){
  const p=run.player;maxSpeed=Math.max(maxSpeed,p.speed);el('position').textContent=circuitPosition(run)+' / 8';el('lap').textContent=Math.min(run.laps,p.completed+1)+' / '+run.laps;el('lap-time').textContent=raceTime(run.phase==='finished'?p.lapTimes.at(-1)!:run.elapsed-p.lapStarted);el('best').textContent=raceTime(p.lapTimes.length?Math.min(...p.lapTimes):Number.isFinite(bestVisit)?bestVisit:null);el('gap').textContent=circuitPosition(run)===1?'—':Math.round(circuitGap(run))+' m';el('speed').textContent=speedLabel(p.speed,p.reversing);
  const count=el('countdown');count.hidden=!running||run.phase!=='countdown';const cue=run.phase==='countdown'?String(Math.ceil(run.countdown)):'GO';if(count.textContent!==cue)count.textContent=cue;
@@ -116,7 +116,9 @@ try{
   let pads:ReturnType<typeof navigator.getGamepads>=[];try{pads=navigator.getGamepads?.()??[];}catch{}
   const state=gamepad.poll(Array.from(pads));analog=state.input;
   if(state.disconnected)pause();
-  if(!entry.open&&!document.querySelector('#vehicle-dialog[open]')&&shell.contains(document.activeElement)){if(state.pause){if(running)pause();else start();}else if(state.resume&&!running)start();}
+  const eligible=!entry.open&&!document.hidden&&!failed&&!document.querySelector('#vehicle-dialog[open]')&&shell.contains(document.activeElement);
+  drivingInput?.gamepad(state,eligible);
+  if(eligible){if(state.pause){if(running)pause();else start();}else if(state.resume&&!running)start();}
   const dt=previous?Math.min(.25,(now-previous)/1000):0;previous=now;
   if(running&&!failed){
    accumulator+=dt;const input=controls();while(accumulator>=FIXED_STEP&&running){stepCircuitRun(run,input,FIXED_STEP);accumulator-=FIXED_STEP;if(run.phase==='finished')finish();}
@@ -131,5 +133,5 @@ try{
   hud();if(running||scene!.dirty)scene!.draw(run,lineEnabled);
  });
 }catch(error){console.error('JackTools Racer circuit:',error);fatal();}
-window.addEventListener('pagehide',()=>{touchpad?.dispose();scene?.renderer.setAnimationLoop(null);scene?.dispose();audio.dispose();clear();},{once:true});
+window.addEventListener('pagehide',()=>{drivingInput?.dispose();scene?.renderer.setAnimationLoop(null);scene?.dispose();audio.dispose();clear();},{once:true});
 window.addEventListener('pageshow',e=>{if(e.persisted)location.reload();});

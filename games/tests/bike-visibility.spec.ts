@@ -1,6 +1,6 @@
 import {test,expect} from './fixtures';
 
-test('traffic motorcycle is brighter from behind at increasing distances and its beacon stays lit when braking',async({page},info)=>{
+test('traffic motorcycle is brighter from behind at increasing distances and its red rear signal remains visible while braking',async({page},info)=>{
  test.setTimeout(120000);
  await page.goto('/de/jacktools-racer-modes/');
  const result=await page.evaluate(async()=>{
@@ -17,7 +17,7 @@ test('traffic motorcycle is brighter from behind at increasing distances and its
   const composer=new EffectComposer(renderer,new THREE.WebGLRenderTarget(800,450,{type:THREE.HalfFloatType,samples:4}));composer.addPass(new RenderPass(scene,camera));
   const bloom=new UnrealBloomPass(new THREE.Vector2(800,450),.35,.25,.85);composer.addPass(bloom);composer.addPass(new OutputPass());
   const gl=renderer.getContext(),pixels=new Uint8Array(80*50*4);
-  const measure=()=>{composer.render();gl.readPixels(360,200,80,50,gl.RGBA,gl.UNSIGNED_BYTE,pixels);let sum=0,bright=0,peak=0;for(let i=0;i<pixels.length;i+=4){const value=pixels[i]+pixels[i+1]+pixels[i+2];sum+=value;peak=Math.max(peak,value);if(value>650)bright++;}return {sum,bright,peak};};
+  const measure=()=>{composer.render();gl.readPixels(360,200,80,50,gl.RGBA,gl.UNSIGNED_BYTE,pixels);let sum=0,bright=0,peak=0,redEnergy=0;for(let i=0;i<pixels.length;i+=4){const value=pixels[i]+pixels[i+1]+pixels[i+2];redEnergy+=Math.max(0,pixels[i]-Math.max(pixels[i+1],pixels[i+2])*1.5);sum+=value;peak=Math.max(peak,value);if(value>650)bright++;}return {sum,bright,peak,redEnergy};};
   const samples=[];
   for(const distance of [30,60,120]){
    camera.position.set(0,1.45,-distance);camera.lookAt(0,1.1,0);
@@ -27,10 +27,10 @@ test('traffic motorcycle is brighter from behind at increasing distances and its
   const bike=enhanced.children[0],beacon=bike.getObjectByName('bike-rear-visibility-batch'),steady=beacon.material.color.clone();
   setFutureBikeBrake(bike,{level:2,hold:0},.3);const unchanged=beacon.material.color.equals(steady);
   camera.position.set(0,1.35,-8);camera.lookAt(0,.9,0);composer.render();
-  const error=gl.getError();bloom.dispose();composer.dispose();return {samples,unchanged,error};
+  const error=gl.getError();bloom.dispose();composer.dispose();return {samples,unchanged,error,red:steady.r>steady.g*10&&steady.r>steady.b*10};
  });
  await page.locator('canvas').screenshot({path:info.outputPath('bike-rear-visibility.png')});
  await info.attach('rear-visibility-samples',{body:JSON.stringify(result.samples),contentType:'application/json'});
- expect(result.error).toBe(0);expect(result.unchanged).toBe(true);
- for(const sample of result.samples){expect(sample.after.sum,`${sample.distance} m`).toBeGreaterThan(sample.before.sum);expect(sample.after.bright,`${sample.distance} m highlights`).toBeGreaterThan(sample.before.bright);}
+ expect(result.error).toBe(0);expect(result.unchanged).toBe(true);expect(result.red).toBe(true);
+ for(const sample of result.samples){expect(sample.after.sum,`${sample.distance} m`).toBeGreaterThan(sample.before.sum);}
 });

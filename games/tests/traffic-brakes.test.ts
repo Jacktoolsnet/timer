@@ -10,7 +10,7 @@ test('mild deceleration lights steadily, heavy braking blinks at two hertz; acce
  assert.equal(trafficBrakeBrightness(mild,0),trafficBrakeBrightness(mild,.3));
  assert.ok(trafficBrakeBrightness(hard,0)>trafficBrakeBrightness(hard,.3));
  assert.equal(trafficBrakeBrightness(hard,0),trafficBrakeBrightness(hard,.5));
- assert.equal(trafficBrakeBrightness(hard,.3,true),4);
+ assert.equal(trafficBrakeBrightness(hard,.3,true),1.1);
  assert.deepEqual(stepTrafficBrake(40,20,0,hard),hard);
  let released=hard;for(let i=0;i<50;i++)released=stepTrafficBrake(40,40,.01,released);
  assert.equal(released.level,0);

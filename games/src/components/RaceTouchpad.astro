@@ -3,7 +3,7 @@ import type {Language} from '../lib/i18n';
 import {touchpadCopy} from '../lib/touchpad-copy';
 const {lang,prefix='race'}=Astro.props as {lang:Language;prefix?:string},t=touchpadCopy[lang];
 ---
-<div class="touch-driving race-touch-controls">
+<div class="touch-driving race-touch-controls" data-driving-controls="touchpad">
  <div class="race-touchpad" data-race-touchpad role="group" aria-label={t.label} aria-describedby={prefix+'-touchpad-help'}>
   <span class="touchpad-label touchpad-gas" aria-hidden="true">↑ {t.gas}</span>
   <span class="touchpad-label touchpad-brake" aria-hidden="true">{t.brake} ↓</span>
@@ -11,6 +11,11 @@ const {lang,prefix='race'}=Astro.props as {lang:Language;prefix?:string},t=touch
   <span class="touchpad-cross" aria-hidden="true"></span><span class="touchpad-thumb" aria-hidden="true"><i></i></span>
   <span id={prefix+'-touchpad-help'} class="sr-only">{t.help}</span>
  </div>
+</div>
+<div class="touch-driving race-arrow-controls" data-driving-controls="keys" data-race-keypad role="group" aria-label={t.keyLabel} aria-describedby={prefix+'-keypad-help'}>
+ <div class="arrow-steering">{[['left',t.left,'M15 5l-7 7 7 7'],['right',t.right,'m9 5 7 7-7 7']].map(([key,label,path])=><button type="button" class="race-drive-key" data-drive={key} aria-label={label}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d={path}/></svg></button>)}</div>
+ <div class="arrow-pedals">{[['gas',t.gas,'m5 15 7-7 7 7'],['brake',t.brake,'m5 9 7 7 7-7']].map(([key,label,path])=><button type="button" class="race-drive-key" data-drive={key} aria-label={label}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d={path}/></svg></button>)}</div>
+ <span class="sr-only" id={prefix+'-keypad-help'}>{t.keyHelp}</span>
 </div>
 <style>
  .race-touch-controls{left:50%;right:auto;transform:translateX(-50%);bottom:max(14px,env(safe-area-inset-bottom));width:min(calc(100% - 28px),clamp(224px,44vmin,280px));pointer-events:none;z-index:2}
@@ -22,6 +27,13 @@ const {lang,prefix='race'}=Astro.props as {lang:Language;prefix?:string},t=touch
  .touchpad-thumb{position:absolute;left:50%;top:50%;width:52px;height:52px;transform:translate(calc(-50% + var(--thumb-x,0px)),calc(-50% + var(--thumb-y,0px)));display:grid;place-items:center;border:1px solid #8cecff99;border-radius:50%;background:radial-gradient(circle,#286078b8,#112b43d9);box-shadow:0 0 0 7px #65eaff0b,inset 0 0 18px #65eaff22;pointer-events:none}
  .touchpad-thumb i{width:7px;height:7px;border-radius:50%;background:#c9faff;box-shadow:0 0 12px #61eaff}
  .race-touchpad[data-active=true]{border-color:#9cffff;background-color:#12344622}.race-touchpad[data-active=true] .touchpad-thumb{border-color:#c3ffff;box-shadow:0 0 0 7px #65eaff17,0 0 20px #65eaff33}
- @media(any-pointer:coarse){.race-touch-controls{display:block}}
+ :global(.race-shell[data-driving-source=screen][data-driving-mode=touchpad]:is([data-state=running],[data-state=countdown])) .race-touch-controls{display:block}
+ :global(.race-shell[data-driving-source=screen][data-driving-mode=keys][data-touch-device=true]:is([data-state=running],[data-state=countdown])) .race-arrow-controls{display:flex}
+ .race-arrow-controls{--drive-key-size:clamp(64px,9vmin,84px);left:max(14px,env(safe-area-inset-left));right:max(14px,env(safe-area-inset-right));bottom:max(14px,env(safe-area-inset-bottom));align-items:flex-end;z-index:2;gap:16px}
+ .arrow-steering{display:flex;gap:10px}.arrow-pedals{display:grid;gap:10px}
+ .race-drive-key{display:grid;place-items:center;flex-shrink:0;width:var(--drive-key-size);height:var(--drive-key-size);min-height:64px;padding:12px;border:1px solid #68dfffa3;border-bottom:4px solid #244c68;border-radius:20px;background:linear-gradient(145deg,#18364de8,#0a1729e8);color:#abf0ff;box-shadow:inset 0 1px 0 #b0faff24,0 5px 16px #0005;pointer-events:auto;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+ .race-drive-key svg{width:34px;height:34px;pointer-events:none}.race-drive-key[data-drive=gas]{color:#a7ffd3;border-color:#60daa8a3}.race-drive-key[data-drive=brake]{color:#ffc49c;border-color:#fca26da3}
+ .race-drive-key[data-pressed=true]{background:linear-gradient(145deg,#286284ed,#153b55ed);border-color:#b7f9ff;color:#fff;box-shadow:inset 0 0 20px #69eaff44,0 0 18px #3cdfff55;transform:translateY(2px)}
+ .race-drive-key:focus-visible{outline:2px solid #fff;outline-offset:3px}
  @media(orientation:landscape) and (max-height:500px){.race-touch-controls{width:224px;bottom:max(10px,env(safe-area-inset-bottom))}.touchpad-label{font-size:9px}.touchpad-thumb{width:46px;height:46px}}
 </style>

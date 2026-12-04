@@ -1,0 +1,17 @@
+---
+import type {Language} from '../lib/i18n';
+import {touchpadCopy} from '../lib/touchpad-copy';
+const {lang}=Astro.props as {lang:Language},t=touchpadCopy[lang];
+---
+<fieldset class="race-control-choice">
+ <legend>{t.choose}</legend>
+ <div>
+  <button type="button" class="race-menu-button" data-driving-mode-choice="keys" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="2" y="10" width="6" height="6" rx="1"/><rect x="9" y="3" width="6" height="6" rx="1"/><rect x="9" y="10" width="6" height="6" rx="1"/><rect x="16" y="10" width="6" height="6" rx="1"/><path d="m11 7 1-2 1 2M4 13h2m12 0h2m-8-1v2"/></svg><span>{t.keys}</span></button>
+  <button type="button" class="race-menu-button" data-driving-mode-choice="touchpad" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="3"/><path d="m10 7 2-2 2 2m-4 10 2 2 2-2m-7-7-2 2 2 2m10-4 2 2-2 2"/></svg><span>{t.pad}</span></button>
+ </div>
+</fieldset>
+<style>
+ .race-control-choice{border:0;padding:0;margin:16px 0;min-width:0}.race-control-choice legend{padding:0 0 8px;font:700 10px/1.3 ui-monospace,monospace;text-transform:uppercase;letter-spacing:1px;color:#b1c9de}
+ .race-control-choice>div{display:grid;grid-template-columns:1fr 1fr;gap:8px}.race-control-choice button{min-width:0;justify-content:center;min-height:48px}.race-control-choice svg{width:24px;height:24px;flex-shrink:0}
+ .race-control-choice button[aria-pressed=true]{border-color:#65edff;color:#b5f9ff;background:linear-gradient(130deg,#113e52,#14263e);box-shadow:inset 0 0 0 1px #65edff33,0 0 16px #2ce3ff10}
+</style>

@@ -98,10 +98,10 @@ test('rear V brake lamp is separate from trim, supports braking and emergency pu
  const baseline=colour(),trim=bike.getObjectByName('bike-magenta-batch') as Mesh,trimColour=(trim.material as import('three').MeshBasicMaterial).color.clone();
  const names=bike.children.flatMap(m=>(m.userData.parts??[]).map((p:{name:string})=>p.name));
  for(const name of ['integrated-rear-brake-housing','sealed-rear-brake-backing','rear-brake-lens--1','rear-brake-lens-1'])assert.ok(names.includes(name));
- setFutureBikeBrake(bike,{level:1,hold:0},0);assert.equal(bike.userData.brakeBrightness,4);assert.ok(colour().r>baseline.r*6);
- setFutureBikeBrake(bike,{level:2,hold:0},0);const bright=colour();setFutureBikeBrake(bike,{level:2,hold:0},.3);assert.ok(bright.r>colour().r*8);
- setFutureBikeBrake(bike,{level:2,hold:0},.3,true);assert.equal(bike.userData.brakeBrightness,4);
- assert.deepEqual((trim.material as import('three').MeshBasicMaterial).color,trimColour);assert.equal(other.userData.brakeBrightness,.55);
+ setFutureBikeBrake(bike,{level:1,hold:0},0);assert.equal(bike.userData.brakeBrightness,1.1);assert.ok(colour().r>baseline.r*3);
+ setFutureBikeBrake(bike,{level:2,hold:0},0);const bright=colour();setFutureBikeBrake(bike,{level:2,hold:0},.3);assert.ok(bright.r>colour().r*3.5);
+ setFutureBikeBrake(bike,{level:2,hold:0},.3,true);assert.equal(bike.userData.brakeBrightness,1.1);
+ assert.deepEqual((trim.material as import('three').MeshBasicMaterial).color,trimColour);assert.equal(other.userData.brakeBrightness,.3);
  setFutureBikeBrake(bike,undefined,0);assert.deepEqual(colour(),baseline);
 });
 
@@ -121,16 +121,36 @@ test('rider variant keeps the approved fairing and canopy with only a subtle gla
  rider.traverse(object=>{if(object instanceof Mesh)for(const m of Array.isArray(object.material)?object.material:[object.material])assert.equal(m.transparent,['closed-jet-glass-canopy','bike-canopy-reflection-batch'].includes(object.name),'only canopy glass and its two highlights are transparent');});
 });
 
-test('traffic bike has a steady HDR rear outline and brighter shoulders without changing the rider or brake signals',()=>{
+test('traffic bike rear contour is red and synchronized with braking, without changing the rider model',()=>{
  const bike=createFutureBike({traffic:true}),garage=createFutureBike(),rider=createFutureBike({cockpit:true,traffic:true});
  const beacon=bike.getObjectByName('bike-rear-visibility-batch') as Mesh;
  assert.ok(beacon);assert.ok(beacon.material instanceof MeshBasicMaterial);
  const material=beacon.material;assert.equal(material.fog,false);assert.equal(material.toneMapped,false);assert.equal(material.transparent,false);
- assert.ok(material.color.g>2&&material.color.b>3);assert.equal(beacon.userData.parts[0].name,'rear-visibility-outline');
+ assert.ok(material.color.r>.25&&material.color.g<.1&&material.color.b<.1);assert.equal(beacon.userData.parts[0].name,'rear-visibility-outline');
  const bounds=new Box3().setFromObject(beacon);assert.ok(bounds.max.z< -1.61);assert.ok(bounds.min.y>1.08);
  assert.equal(garage.getObjectByName('bike-rear-visibility-batch'),undefined);assert.equal(rider.getObjectByName('bike-rear-visibility-batch'),undefined);
  const paint=(bike.getObjectByName('bike-titanium-batch') as Mesh).material as MeshPhysicalMaterial;
  assert.equal(paint.emissiveIntensity,.65);assert.ok(paint.emissive.getHex()>0);
- const before=material.color.clone();setFutureBikeBrake(bike,{level:2,hold:0},0);setFutureBikeBrake(bike,{level:2,hold:0},.3);
- assert.deepEqual(material.color,before,'visibility remains steady during brake flashes');
+ const before=material.color.clone();setFutureBikeBrake(bike,{level:2,hold:0},0);assert.ok(material.color.r>before.r*3.5);setFutureBikeBrake(bike,{level:2,hold:0},.3);
+ assert.deepEqual(material.color,before,'low pulse returns to the visible red tail level');
+});
+
+
+test('upper rear-deck tail lamps are red like the lower brake lenses, never HDR magenta trim',()=>{
+ for(const traffic of [false,true]){
+  const bike=createFutureBike({traffic}),red=bike.getObjectByName('bike-brake-red-batch') as Mesh;
+  const trim=bike.getObjectByName('bike-magenta-batch') as Mesh;
+  const names=(mesh:Mesh)=>(mesh.userData.parts??[]).map((part:{name:string})=>part.name);
+  for(const name of ['tail-light--1','tail-light-1']){
+   assert.ok(names(red).includes(name),'upper tail lamp belongs to the red signal');
+   assert.ok(!names(trim).includes(name),'upper tail lamp is not a white-blooming accent');
+  }
+  assert.ok(names(red).includes('rear-brake-lens-1'));
+  for(const level of [0,1,2] as const){
+   setFutureBikeBrake(bike,{level,hold:.35},0);
+   const material=red.material as MeshBasicMaterial;
+   assert.ok(material.color.r>material.color.g*10&&material.color.r>material.color.b*10);
+   assert.ok(material.color.r<=1.1,'upper and lower signals keep bounded red radiance');
+  }
+ }
 });

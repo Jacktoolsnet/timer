@@ -234,8 +234,8 @@ schrittweise echte Zeiten, unveränderliche Ergebnisse) und
 
 ### Analoges Smartphone-Touchpad
 
-`RaceTouchpad.astro` ersetzt die vier kleinen Fahrtasten in beiden Modi und auf
-beiden Rundkursen durch dieselbe vergrößerte, unten mittig angeordnete Daumenfläche. Horizontale Bewegung lenkt,
+`RaceTouchpad.astro` bietet in beiden Modi und auf beiden Rundkursen eine
+vergrößerte, unten mittig angeordnete Daumenfläche als Alternative zu Pfeiltasten. Horizontale Bewegung lenkt,
 oben gibt Gas, unten bremst bzw. aktiviert den vorhandenen Rückwärtsgang. Beide
 Achsen sind unabhängig: Diagonal sind volle Lenkung und volles Gas/Bremsen
 möglich. Eine kleine neutrale Mitte und eine direkte lineare Lenkkennlinie erleichtern
@@ -250,7 +250,72 @@ Nur ein erfasster Zeiger steuert. Loslassen, Abbruch, verlorene Pointer-Capture,
 Fensterwechsel, Größenänderung und Menü/Pause setzen sofort neutral zurück.
 Die aktive Touch-Eingabe ersetzt den Gamepad-Analogwert; tatsächlich gedrückte
 Tastaturachsen behalten ihre Priorität. Außerhalb der Spielfläche werden keine
-Touch-Gesten abgefangen. Darstellung auf Geräten mit Touch-Zeiger, vier Sprachen,
-keine neue Speicherpräferenz. Regressionen: `touchpad.test.ts` (Achsen, Diagonalen,
+Touch-Gesten abgefangen. Die reine Pad-Eingabe benötigt keine Speicherpräferenz; die nachfolgend
+beschriebene Auswahl der Steuerungsart ist davon getrennt. Vier Sprachen. Regressionen: `touchpad.test.ts` (Achsen, Diagonalen,
 Totzone, analoge Zusammenführung) und `touchpad.spec.ts` (echte Touch-Ereignisse,
 Mehrfinger/Abbruch sowie Fahrt und Pause mit Auto/Motorrad auf allen Strecken).
+
+### Einheitliche rote Rück- und Bremslichter
+
+Auto und Motorrad verwenden `REAR_LIGHT_COLOR` und dieselbe Helligkeitskurve
+in `traffic-brakes.ts`: sichtbares rotes Dauerlicht (0,3), stärkeres Licht beim
+Bremsen (1,1), bei starkem Bremsen zwei Pulse pro Sekunde (1,1 ↔ 0,3). Die rote
+Grundbeleuchtung bleibt auch in der dunkleren Blinkphase sichtbar. Reduzierte
+Bewegung ersetzt das Blinken durch gleichmäßiges Bremslicht. Die bestehende
+Auswertung der tatsächlichen Verzögerung und ihre kurze Haltezeit bleiben gleich.
+
+Die vorher cyan/weiß überstrahlende Motorrad-Heckkontur gehört jetzt zum roten
+Signal und wird mit den V-Linsen synchronisiert. Beim Auto gilt dasselbe für
+oberen Heckstreifen und zentrale LED-Matrix. Materialien sind pro Fahrzeug
+getrennt, unbeleuchtet, ohne Tonemapping/Fog; Karosserie, Akzentlinien und die
+bisherigen Render-/Flacker-Schutzmaßnahmen bleiben unverändert. Garage,
+Endlosfahrt und beide Rundkurse verwenden dieselben Modelle und Signalupdates.
+Regressionen: `rear-lights.test.ts` (beide Typen, alle Zustände, Instanztrennung),
+`rear-lights.spec.ts` (rote Signale mit echtem HDR/Bloom in 8/30/70 m Entfernung),
+aktualisierte Modell-, Motorrad-Sichtbarkeits- und Garagenprüfungen.
+
+Die Signalradiance ist bewusst begrenzt: Zu hohe HDR-Werte würden durch die
+ACES-Ausgabe Rot zu Orange/Weiß entsättigen. Der Rotanteil des gerenderten
+Bremslichts wird deshalb zusätzlich mit echtem Bloom im Browser geprüft.
+
+### Wahl zwischen Touchpad und Pfeiltasten
+
+`RaceControlChoice.astro` bietet im Start-/Pausenmenü beider Fahrmodi eine
+lokalisierte Zwei-Knopf-Auswahl. Ohne eigene Auswahl gilt unter 768 CSS-Pixeln
+Breite das Touchpad, auf größeren Ansichten die Tastatur; auf Touch-Geräten mit
+weniger als 500 Pixeln Höhe bleibt das Touchpad auch im Telefon-Querformat aktiv.
+Eine ausdrücklich gewählte Steuerungsart wird unter
+`jacktools-racer-driving-mode-v1` gespeichert, gilt auch für die anderen Strecken
+und überschreibt die automatische Vorgabe. Ohne Speicher funktioniert die Wahl
+weiterhin auf der geöffneten Seite. Es werden nur `keys` oder `touchpad` gespeichert.
+
+Die Tastatur einschließlich individueller Belegung und Gamepads funktionieren
+weiterhin. Im Pfeiltasten-Modus werden auf Touch-Geräten zusätzlich vier mindestens
+64 × 64 CSS-Pixel große, neonformatierte Bildschirmtasten angezeigt: links die
+beiden Lenktasten, rechts Gas und Bremse/Rückwärtsgang. Touch-Fähigkeit wird über
+Pointer-Mediaquery und `maxTouchPoints` erkannt; Webbrowser stellen keine verlässliche
+Abfrage für eine tatsächlich angeschlossene physische Tastatur bereit. Das
+Touchpad kann auch auf einem Desktop ausdrücklich ausgewählt und bedient werden.
+
+`race-driving-input.ts` verwaltet Auswahl und gemeinsame Zurücksetzung. Die
+Bildschirmtasten erfassen mehrere Finger getrennt und geben dieselben vollen
+Ausschläge wie die physischen Pfeiltasten ab. Loslassen, Pointer-Abbruch bzw.
+Capture-Verlust, Pause, Ausblenden, Fensterwechsel, Größenänderung und Wechsel der
+Steuerungsart lösen gehaltene Eingaben. Außerhalb laufender Rennen/Countdowns
+werden beide Bildschirmvarianten ausgeblendet. Regressionen: `driving-mode.test.ts`,
+`driving-mode.spec.ts` und die bestehenden Touchpad-Fahrtprüfungen.
+
+Auch die beiden dünnen, oberen Motorrad-Heckstreifen (`tail-light-±1`) gehören
+zum roten Signalmaterial der unteren Bremslichtlinsen. Sie behalten ihre Form,
+verwenden aber nicht mehr das verstärkte magentafarbene Dekormaterial, das mit
+Bloom weißlich erscheinen konnte. Das gilt für Garage und Verkehrsmodell;
+die seitlichen Design-Akzente bleiben unverändert.
+
+Die Bildschirmsteuerung folgt zusätzlich der zuletzt aktiv genutzten Eingabe:
+gebundene Tastatur-Steuertasten oder ein freigegebener Controller blenden sie in
+beiden Rennmodi aus. Eine Berührung der Spielfläche (bzw. ausdrückliche Auswahl
+im Menü) zeigt die gewählte Variante wieder; die gespeicherte Layout-Auswahl
+bleibt unverändert. Controller-Verbindung, neutrale Eingaben, gehaltene Trigger
+und minimale Analogschwankungen schalten nicht ständig zurück. Beim Wechsel
+werden gehaltene Bildschirm-Eingaben gelöst; Controller-Trennung gibt die
+Bildschirmsteuerung wieder frei. Die aktive Eingabequelle wird nicht gespeichert.
