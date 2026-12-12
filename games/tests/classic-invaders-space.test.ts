@@ -1,13 +1,13 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {InstancedMesh,Mesh,Vector3,PerspectiveCamera,Raycaster,Matrix4} from 'three';
+import {InstancedMesh,Mesh,Vector3,PerspectiveCamera,Raycaster,Matrix4,AdditiveBlending} from 'three';
 import {createClassicSpace} from '../src/lib/classic-invaders-space.ts';
 import {positionClassicCockpit,classicStackPoint,CLASSIC_SPACE_LATERAL_SCALE} from '../src/lib/classic-invaders-view.ts';
 import {newClassic,startClassic,stepClassic,BONUS_Z} from '../src/lib/classic-invaders-engine.ts';
 test('main view contains solid shared spacecraft hulls, not planes or sprites',()=>{
  const space=createClassicSpace(),state=newClassic(),stats=space.draw(state,true);
  const ships=space.root.children.filter(c=>c.name==='volumetric-invader');assert.equal(ships.length,32);assert.ok(stats.farthest-stats.nearest>10);
- const hull=ships[0].getObjectByName('raised-hull') as Mesh;hull.geometry.computeBoundingBox();const size=hull.geometry.boundingBox!.getSize(new Vector3());assert.ok(size.y>2&&size.x>1&&size.z>2);assert.equal(ships[0].children.length,4);
+ const hull=ships[0].getObjectByName('alien-chassis') as Mesh;hull.geometry.computeBoundingBox();const size=hull.geometry.boundingBox!.getSize(new Vector3());assert.ok(size.y>2&&size.x>1&&size.z>2);assert.equal(ships[0].children.length,4);
  const depths=ships.map(o=>o.position.y);assert.ok(Math.max(...depths)-Math.min(...depths)>10);
 });
 test('actual asteroid volume erodes with shield damage and restarts without residual holes',()=>{
@@ -43,7 +43,7 @@ test('each altitude stack shows only its lowest surviving ship, from the armoure
    const stack=ships.filter(o=>o.userData.col===col),front=stack.find(o=>o.userData.row===3)!;
    const screen=stack.map(o=>o.getWorldPosition(new Vector3()).project(camera));
    for(const p of screen){assert.ok(Math.abs(p.x-screen[0].x)<1e-10);assert.ok(Math.abs(p.y-screen[0].y)<1e-10);}
-   for(const layer of stack){const target=layer.getWorldPosition(new Vector3()),ray=new Raycaster(camera.position,target.clone().sub(camera.position).normalize()),hit=ray.intersectObjects(stack,true)[0];assert.equal(hit.object.parent!.userData.alienId,front.userData.alienId);assert.ok(['raised-hull','armour-and-nacelles'].includes(hit.object.name),'an opaque belly surface, not the top reactor, faces the pilot');}
+   for(const layer of stack){const target=layer.getWorldPosition(new Vector3()),ray=new Raycaster(camera.position,target.clone().sub(camera.position).normalize()),hit=ray.intersectObjects(stack,true)[0];assert.equal(hit.object.parent!.userData.alienId,front.userData.alienId);assert.ok(['alien-chassis','carapace-armour'].includes(hit.object.name),'an opaque belly surface, not the top reactor, faces the pilot');}
   }
  }
  state.x=0;state.aliens=state.aliens.filter(a=>a.col!==3||a.row!==3);space.draw(state,true);positionClassicCockpit(camera,0,CLASSIC_SPACE_LATERAL_SCALE);
@@ -80,7 +80,17 @@ test('bonus cruiser crosses the visible firing line and shares the actual plasma
   const bonus=space.root.getObjectByName('volumetric-bonus-cruiser')!,screen=bonus.getWorldPosition(new Vector3()).project(camera);
   const aim=classicStackPoint(playerX,-8.7+progress,playerX,progress).applyMatrix4(space.root.matrixWorld).project(camera);
   assert.ok(bonus.visible);assert.ok(Math.abs(screen.x)<1e-10,'the cruiser crosses directly over the firing column');assert.ok(Math.abs(screen.y)<.4,'the bonus target stays in the central viewport, not at the top edge');assert.ok(Math.abs(screen.y-aim.y)<1e-10,'no extra vertical aiming is needed to hit the cruiser');
-  const plasma=space.root.children.find(o=>o instanceof InstancedMesh&&o.geometry.type==='BoxGeometry') as InstancedMesh;plasma.getMatrixAt(0,matrix);
+  const plasma=space.root.getObjectByName('plasma-core') as InstancedMesh;plasma.getMatrixAt(0,matrix);
   const shot=new Vector3().setFromMatrixPosition(matrix);assert.ok(shot.distanceTo(bonus.position)<1e-4,'the rendered laser and collision target must meet at the same physical position');
  }
+});
+
+test('ion pulses keep bounded matched cores, depth-tested additive halos and magnetic rings',()=>{
+ const space=createClassicSpace(),state=newClassic();state.bolts=[{id:1000,x:0,z:13,friendly:true},{id:1001,x:4,z:0,friendly:false}];space.draw(state);
+ const core=space.root.getObjectByName('plasma-core') as InstancedMesh,halo=space.root.getObjectByName('plasma-halo') as InstancedMesh,rings=space.root.getObjectByName('plasma-pulse-rings') as InstancedMesh;
+ for(const mesh of [core,halo,rings])assert.equal(mesh.count,2);
+ const cm=core.material as import('three').MeshBasicMaterial,hm=halo.material as import('three').MeshBasicMaterial;
+ assert.equal(cm.transparent,false);assert.equal(hm.depthWrite,false);assert.equal(hm.depthTest,true);assert.equal(hm.blending,AdditiveBlending);assert.ok(hm.opacity<=.25);
+ for(let i=0;i<2;i++){const a=new Matrix4(),b=new Matrix4(),c=new Matrix4();core.getMatrixAt(i,a);halo.getMatrixAt(i,b);rings.getMatrixAt(i,c);assert.deepEqual(a.elements,b.elements);assert.deepEqual(a.elements,c.elements);assert.ok(a.elements.every(Number.isFinite));}
+ state.bolts=[];space.draw(state,true);for(const mesh of [core,halo,rings])assert.equal(mesh.count,0);
 });

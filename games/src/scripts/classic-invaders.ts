@@ -1,3 +1,6 @@
+import {InvadersLaserAudio} from '../lib/invaders-laser-audio';
+import {InvadersMusic} from '../lib/invaders-music';
+import {invadersTension} from '../lib/invaders-music-score';
 import {newClassic,startClassic,stepClassic,formationInterval,type ClassicInput} from '../lib/classic-invaders-engine';
 import {createClassicScene} from '../lib/classic-invaders-scene';
 import {classicCopy} from '../lib/classic-invaders-copy';
@@ -15,17 +18,19 @@ let scene:ReturnType<typeof createClassicScene>|undefined;
 const pad=createRaceTouchpad(el('pad'),()=>running&&!countdownUntil&&run.phase==='playing'&&source==='screen'&&!entry.open,()=>stage.focus({preventScroll:true}));
 function clear(){keys.clear();pad.reset();heldFire=false;const id=firePointer;firePointer=null;if(id!==null&&el('fire').hasPointerCapture(id))el('fire').releasePointerCapture(id);el('fire').dataset.held='false';}
 function changeSource(next:string){if(source!==next)clear();source=next;shell.dataset.controls=next;}
-let audio:AudioContext|undefined;const nodes=new Set<OscillatorNode>();
-function unlock(){if(!checked('sound'))return;try{audio??=new AudioContext();void audio.resume().catch(()=>{});}catch{/* Silent play still works. */}}
-function silence(){for(const o of nodes){try{o.stop();}catch{}o.disconnect();}nodes.clear();void audio?.suspend().catch(()=>{});}
+let audio:AudioContext|undefined,music:InvadersMusic|undefined,laser:InvadersLaserAudio|undefined;const nodes=new Set<OscillatorNode>();
+function syncMusic(){const playing=running&&!countdownUntil&&!failed;music?.setEnabled(checked('music'));music?.setPlaying(playing);shell.dataset.music=playing&&checked('music')?'playing':'silent';}
+function unlock(){if(!checked('sound')&&!checked('music'))return;try{audio??=new AudioContext();music??=new InvadersMusic(audio,audio.destination);laser??=new InvadersLaserAudio(audio,audio.destination);void audio.resume().catch(()=>{});syncMusic();}catch{/* Silent play still works. */}}
+function silenceEffects(){laser?.stop();for(const o of nodes){try{o.stop();}catch{}o.disconnect();}nodes.clear();}
+function silence(){silenceEffects();music?.setPlaying(false);shell.dataset.music='silent';void audio?.suspend().catch(()=>{});}
 function tone(freq:number,duration:number,type:OscillatorType='triangle',delay=0,volume=.05){
  if(!audio||audio.state!=='running'||!checked('sound'))return;const o=audio.createOscillator(),g=audio.createGain(),at=audio.currentTime+delay;o.type=type;o.frequency.setValueAtTime(freq,at);o.frequency.exponentialRampToValueAtTime(Math.max(45,freq*.55),at+duration);g.gain.setValueAtTime(0,at);g.gain.linearRampToValueAtTime(volume,at+.006);g.gain.exponentialRampToValueAtTime(.0001,at+duration);o.connect(g).connect(audio.destination);nodes.add(o);o.start(at);o.stop(at+duration+.01);o.onended=()=>{nodes.delete(o);o.disconnect();g.disconnect();};
 }
 function hideCountdown(){countdownUntil=0;countdownNumber=-1;el('countdown').hidden=true;}
 function menu(){el('title').textContent=failed?'WebGL':run.phase==='gameover'?t.finished:run.phase==='ready'?c.ready:t.paused;el('body').textContent=failed?t.error:run.phase==='gameover'?(run.reason==='invasion'?c.invasion:c.lost):c.intro;el('start').textContent=(run.phase==='gameover'?t.restart:run.phase==='ready'?c.start:t.resume)+' →';el('restart').hidden=run.phase==='ready'||run.phase==='gameover';el('result').hidden=run.phase!=='gameover';el('final-score').textContent=String(run.score);el('final-wave').textContent=String(run.wave);el('final-kills').textContent=String(run.kills);overlay.hidden=false;}
 function pause(){hideCountdown();if(!running){clear();return;}running=false;clear();previous=accumulator=0;silence();shell.dataset.state=run.phase==='gameover'?'gameover':'paused';menu();el('start').focus({preventScroll:true});}
-function start(){if(failed||running)return;if(!accepted){entry.showModal();return;}if(run.phase==='gameover'){run=newClassic();scene?.draw(run);}startClassic(run);running=true;clear();previous=accumulator=0;overlay.hidden=true;el('wave-banner').hidden=true;shell.dataset.state='countdown';el('count').textContent='3';countdownNumber=-1;countdownUntil=-1;el('countdown').hidden=false;hud();stage.focus({preventScroll:true});unlock();}
-// Confirmations belong to JackInvaders, shared by its two local modes; never advertising consent.
+function start(){if(failed||running)return;if(!accepted){entry.showModal();return;}if(run.phase==='gameover'){run=newClassic();music?.restart();scene?.draw(run);}startClassic(run);running=true;clear();previous=accumulator=0;overlay.hidden=true;el('wave-banner').hidden=true;shell.dataset.state='countdown';el('count').textContent='3';countdownNumber=-1;countdownUntil=-1;el('countdown').hidden=false;hud();stage.focus({preventScroll:true});unlock();}
+// Confirmations belong to JackInvaders, never advertising consent.
 const checks=[...form.querySelectorAll<HTMLInputElement>('input[type=checkbox]')],confirm=gate<HTMLButtonElement>('confirm');
 function forget(){accepted=false;try{localStorage.removeItem(ACK_KEY);}catch{}checks.forEach(x=>x.checked=false);confirm.disabled=true;gate('revoke').hidden=true;pause();if(!entry.open)entry.showModal();}
 try{accepted=localStorage.getItem(ACK_KEY)==='accepted-v1';}catch{}
@@ -34,8 +39,8 @@ form.addEventListener('change',()=>{confirm.disabled=!checks.every(x=>x.checked)
 form.addEventListener('submit',e=>{e.preventDefault();if(!checks.every(x=>x.checked))return;accepted=true;try{localStorage.setItem(ACK_KEY,'accepted-v1');}catch{}entry.close();el('start').focus({preventScroll:true});});
 entry.addEventListener('cancel',e=>e.preventDefault());entry.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();}},true);gate('revoke').addEventListener('click',forget);el('review').addEventListener('click',()=>{pause();gate('revoke').hidden=!accepted;entry.showModal();});document.addEventListener('entry-confirmation-cleared',forget);
 window.addEventListener('storage',e=>{if(accepted&&(e.key===ACK_KEY||e.key===null)){try{if(localStorage.getItem(ACK_KEY)!=='accepted-v1')forget();}catch{forget();}}});
-el('start').addEventListener('click',start);el('restart').addEventListener('click',()=>{pause();run=newClassic();scene?.draw(run);start();});el('pause').addEventListener('click',pause);
-el('sound').addEventListener('change',()=>{if(!checked('sound'))silence();else if(running)unlock();});
+el('start').addEventListener('click',start);el('restart').addEventListener('click',()=>{pause();run=newClassic();music?.restart();scene?.draw(run);start();});el('pause').addEventListener('click',pause);
+for(const id of ['sound','music'])el(id).addEventListener('change',()=>{if(!checked('sound'))silenceEffects();syncMusic();if(running&&(checked('sound')||checked('music')))unlock();else if(!checked('sound')&&!checked('music'))void audio?.suspend().catch(()=>{});});
 el('fullscreen').addEventListener('click',async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await shell.requestFullscreen();}catch{}});document.addEventListener('fullscreenchange',()=>el('fullscreen').setAttribute('aria-pressed',String(document.fullscreenElement===shell)));
 document.addEventListener('keydown',e=>{
  if(entry.open||!shell.contains(document.activeElement)||e.isComposing||e.altKey||e.ctrlKey||e.metaKey||(e.target as HTMLElement).closest('input,textarea,select'))return;
@@ -56,13 +61,13 @@ try{
  scene=createClassicScene(canvas,stage);scene.draw(run);hud();shell.dataset.state='ready';el<HTMLButtonElement>('start').disabled=false;
  scene.renderer.setAnimationLoop((now:number)=>{
   if(!running||failed){previous=0;return;}
-  if(countdownUntil){if(countdownUntil<0)countdownUntil=now+3000;const left=Math.max(0,Math.ceil((countdownUntil-now)/1000));if(left!==countdownNumber){countdownNumber=left;el('count').textContent=String(left);tone(left?340:760,left?.09:.18);}if(!left){hideCountdown();clear();shell.dataset.state=run.phase;}previous=now;accumulator=0;return;}
+  if(countdownUntil){if(countdownUntil<0)countdownUntil=now+3000;const left=Math.max(0,Math.ceil((countdownUntil-now)/1000));if(left!==countdownNumber){countdownNumber=left;el('count').textContent=String(left);tone(left?340:760,left?.09:.18);}if(!left){hideCountdown();clear();shell.dataset.state=run.phase;syncMusic();}previous=now;accumulator=0;return;}
   const dt=previous?Math.min(.1,(now-previous)/1000):0;previous=now;accumulator+=dt;
   const touch=pad.read(),left=keys.has('ArrowLeft')||keys.has('KeyA'),right=keys.has('ArrowRight')||keys.has('KeyD'),input:ClassicInput={move:left||right?Number(right)-Number(left):touch?.steer??0,fire:keys.has('Space')||heldFire||checked('auto')};
   const before={beat:run.beat,shots:run.shots,hits:run.hits,kills:run.kills,shields:run.shieldHits,ufo:run.ufoKills,phase:run.phase};
   while(accumulator>=1/60){stepClassic(run,input,1/60);accumulator-=1/60;if(run.phase==='gameover'){pause();break;}}
-  if(running){if(run.beat>before.beat)tone([110,98,87,98][run.beat%4],.075,'triangle',0,.035);if(run.shots>before.shots)tone(630,.1);if(run.kills>before.kills)tone(230,.11);if(run.hits>before.hits)tone(72,.3,'sawtooth');if(run.shieldHits>before.shields)tone(140,.04,'triangle',0,.02);if(run.ufoKills>before.ufo||run.phase==='wave-clear'&&before.phase!=='wave-clear'){tone(523,.15);tone(659,.15,'triangle',.1);tone(784,.22,'triangle',.2);}shell.dataset.state=run.phase;}
-  scene!.draw(run);hud();
+  if(running){if(run.beat>before.beat)tone([110,98,87,98][run.beat%4],.075,'triangle',0,.035);if(run.shots>before.shots&&checked('sound'))laser?.fire();if(run.kills>before.kills)tone(230,.11);if(run.hits>before.hits)tone(72,.3,'sawtooth');if(run.shieldHits>before.shields)tone(140,.04,'triangle',0,.02);if(run.ufoKills>before.ufo||run.phase==='wave-clear'&&before.phase!=='wave-clear'){tone(523,.15);tone(659,.15,'triangle',.1);tone(784,.22,'triangle',.2);}shell.dataset.state=run.phase;}
+  music?.setTension(invadersTension(run.wave,run.lives,run.aliens.length,Math.max(-18,...run.aliens.map(a=>a.z))),run.phase==='wave-clear');scene!.draw(run);hud();
  });
 }catch(error){console.error('JackInvaders Classic renderer:',error);fatal();}
-if(!accepted)entry.showModal();window.addEventListener('pagehide',()=>{running=false;hideCountdown();clear();pad.dispose();scene?.dispose();silence();void audio?.close().catch(()=>{});},{once:true});window.addEventListener('pageshow',e=>{if(e.persisted)window.location.reload();});
+if(!accepted)entry.showModal();window.addEventListener('pagehide',()=>{running=false;hideCountdown();clear();pad.dispose();scene?.dispose();silence();music?.dispose();laser?.dispose();void audio?.close().catch(()=>{});},{once:true});window.addEventListener('pageshow',e=>{if(e.persisted)window.location.reload();});

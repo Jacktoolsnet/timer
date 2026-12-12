@@ -532,3 +532,66 @@ flight speed and 100–200 point reward are unchanged. `BONUS_Z` is shared by th
 collision engine, cockpit model, hit effects and tactical map. Regression tests
 check model/plasma coincidence across rail positions, approach depths and screen
 aspects, plus actual single-shot interception of a moving cruiser in both directions.
+
+### Detailed ion-defence cockpit (2026-12-12)
+
+`classic-invaders-cockpit.ts` replaces the basic turret with a chamfered armoured
+tub, bolted canopy frame, recessed consoles, guarded switches, rotary selectors,
+handgrips and a single magnetic-coil ion cannon with cooling rails and an inset
+energy cell. Static hardware is merged into at most eighteen material batches;
+32 status lamps share one instanced draw. No camera movement or gameplay rules
+were added. Portrait layout keeps telemetry above the touch controls and fits
+console edges without cropping; the main battlefield camera is unchanged.
+
+A local canvas texture shows real wave/contacts/lives and weapon recharge in
+DE/EN/ES/FR. It updates at most ten times per second while idle, immediately on
+state changes, and is disposed with the renderer. Selectors and capacitor lamps
+track actual movement, remaining lives and cooldown, not a fictional heat penalty.
+Reduced motion disables muzzle flashes, recoil and decorative blinking.
+
+Plasma now has an opaque pale core, a depth-tested low-opacity additive halo and
+two magnetic pulse rings. All three use identical pooled transforms and respect
+solid rock/ship occlusion; cyan player shots and magenta hostile shots stay
+visually distinct. A small muzzle flash lights only the cockpit. There is no
+bloom, HDR shader or full-scene flash; the existing clear-depth render passes and
+finite, bounded instance pools remain intact. Geometry, telemetry, viewport,
+reduced-motion and laser-compositing regressions accompany desktop/mobile tests.
+
+### Biomechanical invader castes (2026-12-12)
+
+`classic-invader-models.ts` replaces the smooth generic drones with five original
+shared designs: overseer, manta, crab, scarab and a bonus harvester. Their visible
+undersides have interlocking carapace plates, serrated vents, slanted luminous
+sensor sockets, jointed limbs, split mandibles, inset hex reactors and integrated
+energy channels. The four formation castes differ in geometry as well as colour;
+there are no human canopies or flat sprite replacements. Small energy surfaces
+breathe gently, with steady illumination in reduced-motion mode.
+
+Each design uses four opaque baked material batches, about 5,500–8,700 vertices,
+and the original visual envelope. The convex solid belly preserves real depth
+occlusion: only the lowest surviving ship in each column is visible. Camera,
+projection, hitboxes, enemy speed, firing and scores are unchanged. The tactical
+map and cockpit reuse the same cached geometry/materials instead of constructing
+a separate detailed model per ship. Cache resources join the renderer's deduped
+disposal sets, including currently inactive castes. Regression tests cover distinct
+castes, cache reuse, bounded geometry, visible underside sensors, reduced motion,
+original occlusion and continued bonus-target alignment with the shot path.
+
+### Adaptive JackInvaders score (2026-12-12)
+
+Six original D-minor space-action motifs run at 124 BPM, independently from
+sound effects. A 16-bar harmonic clock and two-bar melodic crossfades keep the
+bass, restrained synth hooks and one percussion section continuous. All six
+motifs play before one repeats. Fewer/closer invaders, later waves and the last
+life increase rhythmic density and filter brightness, not overall tempo;
+wave-clear releases drums and resolves to a softer sustained chord.
+
+The local Web Audio synth has no downloaded assets or external music requests.
+A user gesture unlocks one shared context, music begins after the countdown,
+and both switches default on in all four languages. Pause, hidden tabs,
+confirmation withdrawal, game-over and page exit cancel queued notes; muting
+music also mutes echo tails without stopping effects. A 25 ms look-ahead timer
+is independent of render FPS and never catches up a background backlog. Nodes
+are disconnected on completion and disposal. Unit tests cover composition,
+harmonic handovers, adaptive density, suspended contexts and cleanup; browser
+tests cover gesture unlock and independent effects/music lifecycle.
