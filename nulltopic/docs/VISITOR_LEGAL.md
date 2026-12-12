@@ -51,3 +51,14 @@ Visitor terms describe the intended advertising policy in present, conditional t
 
 
 Operator registration now has separate German/English working documents and versioned new-account terms agreement. See OPERATOR_LEGAL.md. This addresses the account-document implementation item above, but provider/operational facts and substantive legal review remain launch blockers; no existing visitor text or acknowledgement is silently reclassified.
+
+## 2026-12-12 standard Google tag disclosure
+
+Visitor privacy draft 5 replaces the obsolete claim that the public production
+frontend only has inert placeholders. It now discloses the direct official Google
+head tag before visitor acknowledgement. The exact preceding draft 4 is archived
+in docs/legal-archive/2026-11-13-visitor-privacy-draft-4.json. Visitor terms and
+historical agreements/confirmation records are unchanged. The privacy notice
+remains a draft; CMP publication, actual configuration and operational/legal review
+remain required before production use. This section supersedes earlier inert-ad
+implementation descriptions, without claiming verified consent or legal compliance.

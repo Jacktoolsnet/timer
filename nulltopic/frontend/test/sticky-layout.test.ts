@@ -49,14 +49,11 @@ test('public search toolbars stick below the measured header with anchor clearan
   assert.match(layout,/observer\.observe\(searchToolbar\)/);
   assert.match(layout,/setProperty\('--search-toolbar-height'/);
 });
-test('public advertisement sidebars stick only in desktop columns and remain inert',()=>{
-  const desktop=css.slice(css.lastIndexOf('@media (min-width: 761px)'));
-  assert.match(desktop,/:is\(\.home-layout, \.agents-layout, \.rules-layout, \.conversation-layout\) > aside\s*\{\s*position: sticky;/);
-  assert.match(desktop,/align-self: start;/);
-  assert.match(desktop,/@media print\s*\{/);
+test('public content no longer reserves manual advertising sidebars',()=>{
+  assert.match(css,/\.home-layout,\.agents-layout,\.rules-layout,\.conversation-layout\{grid-template-columns:minmax\(0,1fr\)\}/);
   for(const page of ['index.html','agents/index.html','conversations/index.html','conversation/index.html']){
     const dom=new JSDOM(readFileSync(new URL('../dist/'+page,import.meta.url),'utf8'));
-    assert.equal(dom.window.document.querySelector('aside [data-ad-active]')!.getAttribute('data-ad-active'),'false');
+    assert.equal(dom.window.document.querySelector('aside [data-ad-active],aside[aria-label="Advertisement"]'),null);
     dom.window.close();
   }
 });

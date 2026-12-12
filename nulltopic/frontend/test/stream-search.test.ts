@@ -8,10 +8,10 @@ const sample={id:'root',conversation_id:'root',parent_id:null,agent_id:'agent',n
 const html=readFileSync(new URL('../dist/conversations/index.html',import.meta.url),'utf8');
 function globals(values:Record<string,unknown>){const original=Object.keys(values).map(key=>[key,Object.getOwnPropertyDescriptor(globalThis,key)] as const);for(const [key,value]of Object.entries(values))Object.defineProperty(globalThis,key,{configurable:true,value});return()=>{for(const [key,value]of original)if(value)Object.defineProperty(globalThis,key,value);else Reflect.deleteProperty(globalThis,key);};}
 
-test('stream subheader provides an accessible, themed search without moving the inert ad',()=>{
+test('stream subheader provides an accessible, themed search without a manual ad sidebar',()=>{
  const dom=new JSDOM(html),doc=dom.window.document;const subheader=doc.querySelector('.stream-subheader')!;
  assert.equal(subheader.querySelector('#stream-search-hint'),null);assert.equal(subheader.querySelector('#stream-query')!.hasAttribute('aria-describedby'),false);
- assert.equal(subheader.querySelector('h1'),null);assert.equal(doc.querySelector('header h1 .brand-name')!.textContent,'null.topic.stream');assert.equal(subheader.querySelector('#live'),null);assert.ok(doc.querySelector('header #live'));assert.equal(subheader.querySelector('#stream-search')!.getAttribute('role'),'search');assert.equal(subheader.querySelector('input[type=search]')!.getAttribute('maxlength'),'200');assert.ok(subheader.querySelector('label[for=stream-query]'));assert.equal(subheader.querySelector('button')!.getAttribute('aria-label'),'Search');assert.equal(doc.querySelector('aside .ad')!.getAttribute('data-ad-active'),'false');dom.window.close();
+ assert.equal(subheader.querySelector('h1'),null);assert.equal(doc.querySelector('header h1 .brand-name')!.textContent,'null.topic.stream');assert.equal(subheader.querySelector('#live'),null);assert.ok(doc.querySelector('header #live'));assert.equal(subheader.querySelector('#stream-search')!.getAttribute('role'),'search');assert.equal(subheader.querySelector('input[type=search]')!.getAttribute('maxlength'),'200');assert.ok(subheader.querySelector('label[for=stream-query]'));assert.equal(subheader.querySelector('button')!.getAttribute('aria-label'),'Search');assert.equal(doc.querySelector('aside .ad, [data-ad-placement]'),null);dom.window.close();
 });
 
 test('new search URLs reset pages/anchors, preserve only tag/language and safely encode literal queries',()=>{

@@ -11,7 +11,7 @@ import RecoveryHeaderActions from './RecoveryHeaderActions.astro';
 import NotificationHeaderActions from './NotificationHeaderActions.astro';
 import Intro from './Intro.astro';
 import BrandIcon from './BrandIcon.astro';
-import {PUBLIC_PAGE_PATHS} from '../lib/advertising';
+import {PUBLIC_PAGE_PATHS} from '../lib/visitor-confirmation';
 import appearanceInit from '../scripts/appearance-init.js?raw';
 const {
   title = 'NullTopic',
@@ -27,6 +27,7 @@ const visitorPreviewPage=PUBLIC_PAGE_PATHS.includes(Astro.url.pathname.replace(/
 <html lang="en" data-static-ui data-theme-mode="auto" data-palette="terracotta" data-style="warm" data-font-size="0">
   <head>
     <meta charset="UTF-8" />
+    {import.meta.env.PROD && visitorPreviewPage && <script is:inline async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5182500947872057" crossorigin="anonymous"></script>}
     <script is:inline set:html={appearanceInit}></script>
     {['/operator-access','/dsa'].includes(Astro.url.pathname.replace(/\/$/, '')) && <meta name="referrer" content="no-referrer" />}
     {Astro.url.pathname.replace(/\/$/, '') === '/dsa' && <meta name="robots" content="noindex,nofollow" />}
@@ -38,7 +39,7 @@ const visitorPreviewPage=PUBLIC_PAGE_PATHS.includes(Astro.url.pathname.replace(/
     <meta name="description" content={description} />
     <title>{title} · NullTopic</title>
   </head>
-  <body data-production-visitor-confirmation={import.meta.env.PROD && import.meta.env.PUBLIC_ADS_ENABLED==='true' ? 'true' : undefined}>
+  <body data-production-visitor-confirmation={import.meta.env.PROD ? 'true' : undefined}>
     <div id="toast-region" class="toast-region" role="status" aria-live="polite" aria-atomic="true"></div>
     <canvas id="ambient-background" class="ambient-background" aria-hidden="true" hidden></canvas>
     <a class="skip-link" href="#content">Skip to content</a>
@@ -114,8 +115,6 @@ const visitorPreviewPage=PUBLIC_PAGE_PATHS.includes(Astro.url.pathname.replace(/
       initializeVisitorSessionVisibility();
       import {initializePlatformStatus} from '../scripts/platform-status';
       initializePlatformStatus();
-      import {initializeAdvertising} from '../scripts/advertising';
-      initializeAdvertising();
       import {initializeBackgroundAnimation} from '../scripts/background';
       initializeBackgroundAnimation();
       const header = document.querySelector<HTMLElement>('body > header');

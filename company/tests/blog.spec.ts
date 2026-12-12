@@ -38,7 +38,6 @@ test('article has complete content, truthful roles, accessible illustrations and
  for(const a of await page.locator('.article-sidebar a').all()){
   await expect(page.locator((await a.getAttribute('href'))!)).toHaveCount(1);
  }
- await page.locator('ins.adsbygoogle').evaluate(el=>el.setAttribute('data-ad-status','unfilled'));
  await expect(page.locator('[data-ad-placement]')).toBeHidden();
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
  await page.screenshot({path:`/tmp/nulltopic-blog-${info.project.name}.png`,fullPage:true});

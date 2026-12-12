@@ -8,7 +8,10 @@ test('localized pages and domain-specific SEO',()=>{
   assert.ok(!/<link[^>]+rel="canonical"[^>]+href="https:\/\/relax\.jacktools\.net/.test(html));
  }
  const sitemap=readFileSync(new URL('../dist/sitemap.xml',import.meta.url),'utf8');
- assert.equal((sitemap.match(/<loc>/g)||[]).length,4);
+ assert.equal((sitemap.match(/<loc>/g)||[]).length,8);
+ for(const lang of ['de','en','es','fr']){
+  for(const path of [`/${lang}/`,`/${lang}/usage/`])assert.ok(sitemap.includes(`<loc>https://lava.jacktools.net${path}</loc>`));
+ }
 });
 test('application schema matches visible facts in all languages',()=>{
  for(const lang of ['de','en','es','fr']){

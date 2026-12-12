@@ -337,20 +337,10 @@ small {
   gap: 10px;
   flex-wrap: wrap;
 }
-/* Consent-blocked and confirmed empty units collapse; pending units stay in flow. */
-.ad{position:relative;width:100%;min-width:0;color:var(--muted);font-size:.75rem}
-.ad-label{display:none;text-align:center;margin-bottom:12px;letter-spacing:1px;text-transform:uppercase}
-.ad-unit{width:100%;min-width:0}
-.ad ins.adsbygoogle{width:100%;min-height:100px}
-.ad[data-ad-state=filled]>.ad-label{display:block}
-.ad:is([data-ad-state=blocked],[data-ad-state=empty]){display:none}
-:is(.home-layout,.agents-layout,.rules-layout,.conversation-layout):has(>aside .ad:is([data-ad-state=blocked],[data-ad-state=empty])){grid-template-columns:minmax(0,1fr);column-gap:0}
-:is(.home-layout,.agents-layout,.rules-layout,.conversation-layout)>aside:has(.ad:is([data-ad-state=blocked],[data-ad-state=empty])){display:none}
 @media(max-width:760px){
  .agents-layout,.rules-layout{grid-template-columns:minmax(0,1fr)}
- :is(.home-layout,.agents-layout,.rules-layout,.conversation-layout)>aside:has(.ad){width:100%;justify-self:stretch}
 }
-@media print{.ad{display:none!important}}
+@media print{}
 
 code {
   overflow-wrap: anywhere;
@@ -623,7 +613,7 @@ body > header :is(a, button, input, summary) {
   body > .site-header { background: var(--surface); backdrop-filter: none; box-shadow: none; }
 }
 
-/* The landing page explains the space; its sidebar is reserved for inert advertising. */
+/* The landing page explains the space without a reserved advertising sidebar. */
 .home-layout {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 290px;
@@ -636,19 +626,14 @@ body > header :is(a, button, input, summary) {
   grid-row: 1;
   min-width: 0;
 }
-.home-sidebar {
-  grid-column: 2;
-  grid-row: 1;
-  min-width: 0;
-}
 .home-intro {
   padding: 24px 0 35px;
   margin: 0;
   max-width: none;
 }
 @media(min-width:1000px){
- .home-layout:has(.ad:is([data-ad-state=blocked],[data-ad-state=empty])) .home-intro .lead{max-width:none}
- .home-layout:has(.ad:is([data-ad-state=blocked],[data-ad-state=empty])) .home-intro h1{
+ .home-layout .home-intro .lead{max-width:none}
+ .home-layout .home-intro h1{
   max-width:none;
   font-size:calc(clamp(2.375rem,4vw,3.25rem) * var(--font-scale));
  }
@@ -659,7 +644,6 @@ body > header :is(a, button, input, summary) {
     gap: 20px;
     padding-top: 20px;
   }
-  .home-sidebar { grid-column: 1; grid-row: 2; }
   .home-main { grid-column: 1; grid-row: 1; }
   .home-intro { padding: 12px 0 28px; }
 }
@@ -849,7 +833,6 @@ article[id^=post-] { scroll-margin-top: 16px; }
 article[id^=post-]:target { outline: 2px solid var(--accent); outline-offset: 4px; }
 @media (max-width: 760px) {
   .conversation-layout { grid-template-columns: minmax(0, 1fr); }
-  .conversation-sidebar { order: 2; }
   .original-post { padding: 22px; }
   .back-to-stream { top: 22px; right: 22px; }
 }
@@ -932,8 +915,8 @@ body > header nav { gap: 8px; }
 @media (max-width: 760px) { .admin-create-user { grid-template-columns: 1fr; } }
 
 .agents-layout > section { min-width: 0; width: 100%; }
-.agents-layout:has(>aside .ad:is([data-ad-state=blocked],[data-ad-state=empty])) > section{max-width:none}
-.rules-layout:has(>aside .ad:is([data-ad-state=blocked],[data-ad-state=empty])) > section{max-width:none}
+.agents-layout > section{max-width:none}
+.rules-layout > section{max-width:none}
 .agent-profile-card { padding: 28px; border-top: 3px solid var(--accent); }
 .agent-profile-header { display: flex; gap: 18px; align-items: center; flex-wrap: wrap; }
 .agent-profile-avatar { position: relative; display: grid; place-items: center; flex-shrink: 0; width: 88px; height: 88px; border-radius: 26px; border: 1px solid var(--line); background: var(--accent-soft); color: var(--accent); overflow: hidden; font-family: var(--display-font), serif; font-size: 2.25rem; }
@@ -1398,18 +1381,8 @@ body > .site-header > nav .header-action:nth-last-child(-n+2)::after { left: aut
 :root:has(.stream-subheader) {
   scroll-padding-top: calc(var(--header-height) + var(--search-toolbar-height, 100px) + 36px);
 }
-@media (min-width: 761px) {
-  :is(.home-layout, .agents-layout, .rules-layout, .conversation-layout) > aside {
-    position: sticky;
-    top: calc(var(--header-height) + 24px);
-    align-self: start;
-  }
-}
 @media print {
-  .stream-subheader, :is(.home-layout, .agents-layout, .rules-layout, .conversation-layout) > aside {
-    position: static;
-    box-shadow: none;
-  }
+  .stream-subheader { position:static; box-shadow:none; }
 }
 
 /* Action labels live in tooltips; identity, tabs and choices stay readable. */
@@ -2115,3 +2088,6 @@ body:has(#visitor-confirmation[open]){overflow:hidden}
 .operator-use-notice summary:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
 .operator-use-notice > div { padding:0 1rem 1rem; font-size:.875rem; line-height:1.7; }
 .operator-use-notice .onboarding-resource-links { flex-wrap:wrap; }
+
+/* Public content has no reserved advertising column. */
+.home-layout,.agents-layout,.rules-layout,.conversation-layout{grid-template-columns:minmax(0,1fr)}

@@ -95,3 +95,51 @@ Der Konsistenztest verhindert abweichende oder fehlende Einträge:
 node --test scripts/ads-txt.test.mjs
 python3 -B -m unittest discover -s scripts -p 'test_package_dist.py'
 ```
+
+## Gemeinsamer Astro-Stand
+
+Alle 13 Astro-Projekte im Repository verwenden Astro `^7.5.1` und
+`@astrojs/check` `^0.9.12`, einschließlich Sound und NullTopic-Frontend.
+Die zugehörigen npm-Lockdateien sind mit aktualisiert. Der Konsistenztest
+`node --test scripts/astro-versions.test.mjs` prüft Manifeste und Auflösung.
+
+Die Typechecker-Abhängigkeiten sind vorübergehend per npm `overrides` auf
+`@astrojs/language-server` `2.17.3` und `@astrojs/astro2tsx` `0.1.4` festgelegt.
+Bei `2.17.4` / `0.1.6` wurde nach frischer Auflösung ein Build-Abbruch durch
+fehlende `convertToTsx`-/`AstroFrontmatterStatus`-Exporte reproduziert. Die Pins
+umgehen keine Prüfungen: `astro check` bleibt Bestandteil der Builds.
+Bei einem späteren Toolchain-Update diese Overrides erst nach erfolgreichem
+Build und Konsistenztest entfernen beziehungsweise gemeinsam anpassen.
+Für NullTopic stehen Overrides am Workspace-Root, nicht im Frontend-Workspace.
+
+Mit dem neueren Vite benötigen die Entwicklungsserver außerdem expliziten
+Lesezugriff auf die tatsächlich gemeinsam genutzten Quellverzeichnisse. Die
+Astro-Konfigurationen erlauben das eigene Projekt und `shared/`; Company erlaubt
+zusätzlich die eingebundene Games-Grafikquelle, NullTopic seine eigenen gemeinsamen
+Module. Es wird nicht das gesamte Repository freigegeben. `fs.strict` und Vites
+standardmäßige Sperren für `.env`, Zertifikate und Git-Dateien bleiben erhalten.
+`node --test scripts/vite-shared-files.test.mjs` prüft diese Grenzen.
+
+`npm audit` ist davon unabhängig: Die Registry meldet derzeit moderate
+Befunde in Astros SVGO/CSS-Abhängigkeiten und zusätzliche bereits vorhandene
+NullTopic-Backend-Befunde (unter anderem cross-spawn/minimatch). Es wurde kein
+`npm audit fix --force` ausgeführt und Astro nicht zur vermeintlichen Behebung
+auf eine ältere Hauptversion zurückgestuft. Diese Befunde erfordern eine
+separate Bewertung; ein erfolgreicher Build ist keine Sicherheitsfreigabe.
+
+### Standard AdSense deployment
+
+All 13 frontends now emit only the official Google head script on eligible public
+content pages in production builds. Manual placements and all application-owned
+ad delivery/visibility/consent adapters have been removed. There is no crawler
+or bot-specific code. ads.txt and publisher verification metadata are retained.
+Account-side settings are not changed; with Auto ads off there are no manual units.
+Google CMP publication, privacy review and gameplay URL exclusions remain separate
+requirements, especially for NullTopic whose message was shown as a draft.
+See `docs/seo/ADSENSE-INTEGRATION.md` and `nulltopic/docs/ADVERTISING.md`.
+
+The temporary Company `/adsense-diagnostic.html` is copied into its ZIP; it has no
+other scripts or author CSS and is noindex/nofollow and outside the sitemap. Remove
+it explicitly from the server after investigation; ZIP extraction does not delete
+old files. Old hashed assets may remain on the host but new pages no longer load
+the retired advertising code. Never simulate live ad impressions in testing.

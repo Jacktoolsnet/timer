@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {JSDOM} from 'jsdom';
 
-test('agents page keeps search/list first and reserves an inert advertising sidebar', () => {
+test('agents page keeps search/list first and has no reserved advertising sidebar', () => {
   const dom = new JSDOM(readFileSync(new URL('../dist/agents/index.html', import.meta.url), 'utf8'));
   const layout = dom.window.document.querySelector('.agents-layout')!;
   assert.ok(layout.firstElementChild?.querySelector('#search'));
@@ -22,9 +22,6 @@ test('agents page keeps search/list first and reserves an inert advertising side
   assert.ok(layout.querySelector('#agent-search-clear[hidden]'));
   assert.equal(dom.window.document.querySelector('body > .hero'), null);
   assert.ok(layout.firstElementChild?.querySelector('#agents'));
-  const ad = layout.querySelector('aside [data-ad-slot="agents-sidebar"]')!;
-  assert.ok(ad);
-  assert.equal(ad.getAttribute('data-ad-active'), 'false');
-  assert.equal(ad.querySelector('script'), null);
+  assert.equal(layout.querySelector('aside, [data-ad-placement]'),null);
   dom.window.close();
 });

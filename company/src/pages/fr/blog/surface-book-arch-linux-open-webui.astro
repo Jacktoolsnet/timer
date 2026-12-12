@@ -2,7 +2,6 @@
 import SurfaceBlogStyles from '../../../components/SurfaceBlogStyles.astro';
 import BlogArticle from '../../../components/BlogArticle.astro';
 import BlogCode from '../../../components/BlogCode.astro';
-import AdBanner from '../../../components/AdBanner.astro';
 import {getBlogPost} from '../../../lib/blog';
 import {getSurfaceCode} from '../../../lib/blog-code-examples';
 const post=getBlogPost('fr','surface');
@@ -56,7 +55,7 @@ const {liveKeyboard,installedKeyboard,firstChecks,wifiList,wifiReconnect,wifiChe
   <blockquote><p>L’étape utile n’était pas de « tout recommencer », mais d’ouvrir un second shell pour rétablir d’abord la connexion.</p></blockquote>
   <p>La cause exacte de la coupure Wi-Fi n’est pas établie. Cet incident isolé ne permet donc pas de conclure à un problème général de pilotes sur tous les Surface Book.</p>
  </section>
- <AdBanner lang="fr" />
+
  <section id="installation" aria-labelledby="installation-heading">
   <h2 id="installation-heading">Les commandes ne remplacent pas les décisions</h2>
   <p>Une installation ne se résume pas à une liste de commandes. En particulier, le disque cible, le partitionnement et la conservation éventuelle de données ne peuvent pas être décidés de façon responsable par un bloc générique pour tous les Surface Book.</p>

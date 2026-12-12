@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {readFileSync,existsSync} from 'node:fs';
 import {JSDOM} from 'jsdom';
 import {AGENT_TERMS_PATH,AGENT_TERMS_TITLE} from '../src/lib/agent-terms';
-import {PUBLIC_PAGE_PATHS,productionAdLocation} from '../src/lib/advertising';
+import {PUBLIC_PAGE_PATHS,productionVisitorLocation} from '../src/lib/visitor-confirmation';
 import {rules} from '../../backend/src/rules';
 import {agentTermsSections,AGENT_TERMS_EDITION} from '../src/lib/agent-terms-sections';
 import {initializeHumanLanguage,translate} from '../src/lib/i18n';
@@ -21,7 +21,7 @@ test('agent terms have their own readable, printable route without ads or automa
   assert.ok(d.querySelector('.agent-terms [data-print-legal]'));assert.ok(d.querySelector('.agent-terms article'));
   assert.equal(d.querySelector('[data-ad-placement],ins.adsbygoogle,script[src*="googlesyndication"]'),null);
   assert.equal(d.querySelector('dialog[open]'),null);assert.equal(PUBLIC_PAGE_PATHS.includes(AGENT_TERMS_PATH),false);
-  assert.equal(productionAdLocation({hostname:'nulltopic.com',protocol:'https:',pathname:AGENT_TERMS_PATH}),false);
+  assert.equal(productionVisitorLocation({hostname:'nulltopic.com',protocol:'https:',pathname:AGENT_TERMS_PATH}),false);
   assert.equal(d.querySelector('header nav a[href="'+AGENT_TERMS_PATH+'"]'),null);assert.equal(d.querySelector('header nav [aria-current=page]'),null);
   assert.ok(d.querySelector('footer .footer-main nav a[href="'+AGENT_TERMS_PATH+'"]'));
   assert.equal(d.querySelector('a[href="/rules"]'),null);

@@ -1,15 +1,19 @@
 ---
+import InvadersEntry from '../../components/InvadersEntry.astro';
+import InvadersModes from '../../components/InvadersModes.astro';
+import {classicCopy} from '../../lib/classic-invaders-copy';
 import Layout from '../../layouts/Layout.astro';
 import {languages} from '../../lib/i18n';
 import {invadersCopy} from '../../lib/invaders-copy';
 export function getStaticPaths(){return languages.map(lang=>({params:{lang},props:{lang}}));}
-const {lang}=Astro.props,t=invadersCopy[lang];
+const {lang}=Astro.props,t=invadersCopy[lang],classic=classicCopy[lang];
 const noJs={de:'Zum Spielen bitte JavaScript aktivieren. Die Spielanleitung und Dokumente sind ohne JavaScript zugänglich.',en:'Enable JavaScript to play. The guide and documents remain available without JavaScript.',es:'Activa JavaScript para jugar. La guía y los documentos siguen disponibles sin JavaScript.',fr:'Activez JavaScript pour jouer. Le guide et les documents restent accessibles sans JavaScript.'}[lang];
 const schema={'@context':'https://schema.org','@type':'VideoGame',name:'JackInvaders',description:t.description,inLanguage:lang,url:new URL('/'+lang+'/jackinvaders/',Astro.site).href,gamePlatform:'Web browser',playMode:'SinglePlayer',isAccessibleForFree:true,genre:'Arcade space defence'};
 ---
 <Layout lang={lang} title="JackInvaders" description={t.description} route="jackinvaders">
  <script type="application/ld+json" set:html={JSON.stringify(schema).replaceAll('<','\\u003c')}/>
  <header class="invaders-heading"><div><p class="eyebrow">{t.tag}</p><h1><img src="/images/jackinvaders.svg" width="48" height="48" alt=""/> JackInvaders</h1></div><a href={'/'+lang+'/'}>← {t.back}</a></header>
+ <InvadersModes lang={lang} active="orbital"/>
  <noscript><p class="invaders-caption">{noJs}</p></noscript>
  <section id="invaders-shell" data-state="loading" data-controls="screen" aria-label="JackInvaders">
   <div id="invaders-stage" tabindex="0" role="group" aria-label={t.description}>
@@ -20,12 +24,12 @@ const schema={'@context':'https://schema.org','@type':'VideoGame',name:'JackInva
    <aside class="invaders-panel invaders-systems"><h2>{t.status}</h2><canvas id="invaders-map" width="400" height="280" role="img" aria-label={t.station}></canvas><p><span>{t.station}</span><b id="invaders-station">100%</b></p><meter id="invaders-station-meter" min="0" max="100" value="100" aria-label={t.station}></meter><svg id="invaders-turret-map" viewBox="0 0 120 56" role="img" aria-label={t.turret}><ellipse id="invaders-shield-aura" cx="60" cy="29" rx="54" ry="25"/><path d="M28 42h64l6 8H22zm16-5V25l8-8h16l8 8v12zM42 25 14 12l-3 7 31 16m36-10 28-13 3 7-31 16M50 28h20M60 18v19"/></svg><p><span>{t.turret}</span><b id="invaders-hull">100%</b></p><meter id="invaders-hull-meter" min="0" max="100" value="100" aria-label={t.turret}></meter><p><span>{t.shield}</span><b id="invaders-shield">100%</b></p><meter id="invaders-shield-meter" min="0" max="100" value="100" aria-label={t.shield}></meter></aside>
    <div class="invaders-crosshair" aria-hidden="true"><i></i><i></i></div>
    <div class="invaders-touch"><div id="invaders-pad" data-race-touchpad role="group" aria-label={t.aim}><span class="invaders-pad-axis"></span><span class="invaders-thumb"></span></div><button id="invaders-fire" type="button" aria-label={t.fire}><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="9"/><path d="M16 1v9m0 12v9M1 16h9m12 0h9"/></svg><span>{t.fire}</span></button></div>
-   <div id="invaders-overlay"><div class="invaders-menu"><p class="invaders-wordmark">JACK<span>INVADERS</span></p><h2 id="invaders-title">{t.ready}</h2><p id="invaders-body">{t.intro}</p><p id="invaders-result" hidden></p><div class="invaders-menu-main"><button id="invaders-start" type="button" disabled>{t.start} →</button><button id="invaders-restart" type="button" hidden>↻ {t.restart}</button></div><div class="invaders-options">{[['assist',t.assist],['auto',t.auto],['sound',t.sound]].map(([key,label])=><label><input id={'invaders-'+key} type="checkbox" role="switch" checked={key!=='auto'}/><span>{label}</span></label>)}<button id="invaders-fullscreen" type="button">⛶ {t.fullscreen}</button></div><p class="invaders-controls-help">{t.controls}</p><nav class="invaders-menu-footer"><button id="invaders-review" type="button">{t.review}</button><a href={'/'+lang+'/jackinvaders-usage/'}>{t.usage}</a><a href={'/'+lang+'/'}>{t.back} ↗</a></nav></div></div>
+   <div id="invaders-overlay"><div class="invaders-menu"><p class="invaders-wordmark">JACK<span>INVADERS</span></p><h2 id="invaders-title">{t.ready}</h2><p id="invaders-body">{t.intro}</p><p id="invaders-result" hidden></p><div class="invaders-menu-main"><button id="invaders-start" type="button" disabled>{t.start} →</button><button id="invaders-restart" type="button" hidden>↻ {t.restart}</button></div><div class="invaders-options">{[['assist',t.assist],['auto',t.auto],['sound',t.sound]].map(([key,label])=><label><input id={'invaders-'+key} type="checkbox" role="switch" checked={key!=='auto'}/><span>{label}</span></label>)}<button id="invaders-fullscreen" type="button">⛶ {t.fullscreen}</button></div><p class="invaders-controls-help">{t.controls}</p><nav class="invaders-menu-footer"><a href={'/'+lang+'/jackinvaders-classic/'}>{classic.mode} ↗</a><button id="invaders-review" type="button">{t.review}</button><a href={'/'+lang+'/jackinvaders-usage/'}>{t.usage}</a><a href={'/'+lang+'/'}>{t.back} ↗</a></nav></div></div>
   </div>
  </section>
  <p class="invaders-caption">{t.prototype} · {t.info}</p>
  <nav class="invaders-docs" aria-label={t.documents}>{[['privacy',t.privacy],['terms',t.terms],['usage',t.usage]].map(([route,label])=><a href={'/'+lang+'/jackinvaders-'+route+'/'}>{label} ↗</a>)}</nav>
- <dialog id="invaders-entry" closedby="none" aria-labelledby="invaders-entry-title"><form id="invaders-entry-form"><h2 id="invaders-entry-title">{t.ackTitle}</h2><p>JackInvaders · {t.prototype}</p><div class="invaders-options invaders-checks">{[['age',t.age],['terms',t.accept],['privacy',t.ackPrivacy]].map(([key,label])=><label><input name={key} type="checkbox" role="switch" required/><span>{label}</span></label>)}</div><nav class="invaders-docs">{[['privacy',t.privacy],['terms',t.terms],['usage',t.usage]].map(([route,label])=><a href={'/'+lang+'/jackinvaders-'+route+'/'} target="_blank" rel="noopener">{label} ↗</a>)}</nav><button id="invaders-revoke" type="button" hidden>{t.revoke}</button><div class="invaders-entry-actions"><a href={'/'+lang+'/'}>← {t.back}</a><button type="submit" id="invaders-confirm" disabled>{t.confirm}</button></div></form></dialog>
+ <InvadersEntry lang={lang}/>
 </Layout>
 <script>import '../../scripts/invaders';</script>
 <style is:global>

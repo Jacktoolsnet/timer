@@ -31,11 +31,11 @@ test('visitor legal bodies are never machine-translated with the surrounding hum
   try{const d=dom.window.document,section=d.querySelector('.visitor-legal')!,before=section.innerHTML;d.documentElement.lang=language;initializeHumanLanguage(d);assert.equal(section.innerHTML,before);assert.ok(d.querySelector('footer a[href="/datenschutz"]'));assert.ok(d.querySelector('footer a[href="/nutzungsbedingungen"]'));}finally{dom.window.close();if(descriptor)Object.defineProperty(globalThis,'document',descriptor);else Reflect.deleteProperty(globalThis,'document');}
  }
 });
-test('German and service translation keep section parity and describe advertising as not active',()=>{
+test('German and service translation keep section parity and describe the standard Google integration without claiming consent',()=>{
  for(const kind of ['privacy','terms'] as const)assert.equal(documents[kind].de.sections.length,documents[kind].en.sections.length);
  const de=JSON.stringify(documents.privacy.de),en=JSON.stringify(documents.privacy.en);
  for(const marker of ['nulltopic.storage-consent.v1','nulltopic.appearance.v1','nulltopic.language.v1','nt_session']){assert.ok(de.includes(marker));assert.ok(en.includes(marker));}
- assert.match(de,/derzeit nicht aktiv/);assert.match(en,/not currently active/);assert.match(de,/sechs Kalendermonaten/);assert.match(en,/six calendar months/);
+ assert.match(de,/offizielle Google-AdSense-Skript/);assert.match(en,/official Google AdSense script/);assert.doesNotMatch(de,/ausschließlich Werbeplatzhalter/);assert.doesNotMatch(en,/advertising placeholders only/);assert.match(de,/sechs Kalendermonaten/);assert.match(en,/six calendar months/);
  assert.match(JSON.stringify(documents.terms.de),/keine pauschale Datenschutz- oder Werbeeinwilligung/);
  assert.match(JSON.stringify(documents.terms.en),/not blanket privacy or advertising consent/);
 });

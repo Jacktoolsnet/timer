@@ -2,7 +2,6 @@
 import SurfaceBlogStyles from '../../../components/SurfaceBlogStyles.astro';
 import BlogArticle from '../../../components/BlogArticle.astro';
 import BlogCode from '../../../components/BlogCode.astro';
-import AdBanner from '../../../components/AdBanner.astro';
 import {surfaceBookPost as post, nullTopicPost} from '../../../lib/blog';
 const chapters=[['ausgangslage','Ein altes Surface Book'],['system','Arch Linux mit GNOME'],['vorbereitung','UEFI & Boot-USB'],['wlan','WLAN-Abbruch auffangen'],['installation','Installation mit Überblick'],['webui','Open WebUI & OpenAI'],['terminal','Open Terminal in Open WebUI'],['ausblick','Der nächste Schritt'],['spickzettel','Installations-Spickzettel']];
 const liveKeyboard=`# Direkt nach dem Start des Arch-USB-Sticks (als root):
@@ -102,7 +101,7 @@ archinstall`;
   <blockquote><p>Der hilfreiche Schritt war nicht „alles noch einmal“, sondern: eine zweite Shell öffnen und zuerst die Verbindung zurückholen.</p></blockquote>
   <p>Die genaue Ursache des WLAN-Abbruchs ist nicht belegt. Aus diesem einzelnen Vorfall lässt sich deshalb kein allgemeiner Treiberfehler aller Surface Books ableiten.</p>
  </section>
- <AdBanner lang="de" />
+
  <section id="installation" aria-labelledby="installation-heading">
   <h2 id="installation-heading">Einrichtungsbefehle sind kein Ersatz für Entscheidungen</h2>
   <p>Eine Installation ist mehr als eine Liste von Befehlen. Vor allem die Auswahl des Ziellaufwerks, die Partitionierung und ein möglicher Erhalt vorhandener Daten lassen sich nicht verantwortungsvoll mit einem pauschalen Codeblock für jedes Surface Book festlegen.</p>

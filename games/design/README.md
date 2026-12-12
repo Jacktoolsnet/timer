@@ -414,3 +414,80 @@ limits and that an unattended station still loses; players remain essential.
 
 City geometry is instanced or merged per material and textures are generated
 locally. No downloaded city assets, network services or new dependencies.
+
+## JackInvaders — Classic 3D companion mode (2026-12-12)
+
+`/[lang]/jackinvaders-classic/` is the primary catalog launch; the original
+`/[lang]/jackinvaders/` orbital prototype remains available and unchanged in its
+simulation. Both pages link to each other through a localized mode picker and
+share the existing entry-confirmation scope and legal documents. The guide now
+explains both modes separately. There is no leaderboard, score upload or new
+persistent gameplay data in the classic mode.
+
+Classic uses a rail-mounted cockpit camera with an orthographic tactical inset,
+one horizontal movement axis,
+32 attackers in four rows, synchronized march/reverse/descent, a faster cadence
+as the formation thins, column-front enemy fire, four erodible voxel shelters,
+three lives with temporary hit protection, an invasion loss condition, bonus
+cruisers and escalating waves. Shelters remain damaged between waves. Fire is
+rate-limited and capped at three allied bolts. Segment/rectangle intersections
+handle fast shots and nearest-hit cover consistently. Scores count each kill once.
+
+Arrow keys or A/D move; hold Space to fire; P pauses. Start/resume use a visible
+3-second count-in while physics and held controls are frozen. Focus/tab loss and
+confirmation withdrawal pause safely. Touch uses a captured horizontal pad and
+an independent large hold-fire button; keyboard input hides touch controls.
+
+Simulation (`classic-invaders-engine.ts`) is deterministic and DOM-free. Rendering
+(`classic-invaders-scene.ts`) uses shared original 3D drone geometry, instanced
+cover/bolts/fragments, bounded lights/materials, no bloom or camera shake, and
+reduced-motion alternatives. The scene and inputs are disposed on navigation.
+The browser controller owns fixed-step timing, local synthesized sound and menus.
+
+### Classic cockpit + tactical view (2026-12-12)
+
+Classic gameplay is unchanged. The gunner is reclined and looks exactly along
+world +Y, straight upwards. The logical X/Z reference remains horizontal, not a
+sloping ramp in front of the cockpit; the main scene now distributes actors
+through a volume rather than placing them on that reference plane. The camera follows only lateral movement
+beneath the centre of the arena. A proper Z-axis half-turn keeps screen left/right
+and the original tactical overview consistent when viewing from underneath.
+`classic-invaders-view.ts` holds the explicit orientation; unit tests verify the
+90-degree view, horizontal plane and equal row spacing at every rail position.
+Ships, destructible cover and shots share the same continuous depth profile;
+no free aim axis or gameplay/collision change is introduced.
+A separate camera-space cockpit pass contains one central cannon, its articulated cradle, cooling ribs,
+armour, status LEDs and luminous canopy supports. The original fitted
+orthographic view is rendered into the labelled right-hand tactical inset.
+All three passes share one WebGL context, with explicit viewport/scissor/depth
+resetting. No postprocessing, banking or camera shake is used. Portrait adjusts
+field of view and cockpit width; the inset stays clear of the touch controls.
+
+### Volumetric cockpit battle (2026-12-12)
+
+The main view is no longer the tactical board rendered through another camera.
+`classic-invaders-space.ts` constructs a separate, genuinely three-dimensional
+battle volume: close fractured asteroid cover with mineral inclusions, detailed
+solid hulls with raised reactors/engine nacelles, several fleet altitude layers,
+an outer rock belt, a distant planet and stars. Near rocks exhibit stronger
+lateral parallax than the fleet. Four baked shared geometry/material batches per
+ship keep draw calls bounded; cover and projectiles are instanced.
+
+The camera remains exactly vertical. Ships and plasma use a continuous
+presentation depth profile. The protective boulders use a separate near-rail
+placement so their actual geometry, rather than a screen-space mask, blocks
+sight of the fleet when the player passes underneath. The logical formation order remains readable and physics, enemy
+fire, hit tests, damage, scoring and controls are unchanged. The right-hand
+tactical view still renders the original board independently. Both views use
+one WebGL context, explicit render/depth/scissor passes and no postprocessing.
+Geometry/height/parallax tests ensure this cannot regress into a flat billboard.
+
+The protective asteroid clusters now sit only a few metres directly over the
+horizontal gunner rail, rather than at their schematic tactical-map Z position.
+Their local footprint follows the destructible cover cells, but their rough
+solid mass spans the canopy; the gunner can really pass underneath. Lateral
+world scale is shared by the camera and main scene. GPU depth testing hides
+the distant fleet behind them without manually hiding enemies or drawing masks.
+A geometry-raycast regression verifies all 32 ships are occluded beneath each
+of the four intact boulders, and visible in the gap between them. The cockpit
+was uniformly reduced in physical scale (same screen size) to leave clearance.

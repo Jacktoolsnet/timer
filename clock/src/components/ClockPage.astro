@@ -1,7 +1,6 @@
 ---
 import Sundial from './Sundial.astro';
 import { sundialText } from '../lib/sundial-text';
-import AdBanner from '../../../shared/AdBanner.astro';
 import ToolInformation from '../../../shared/ToolInformation.astro';
 import {toolSeo} from '../../../shared/seo';
 import { analogDesigns, analogDesignText, dialMarkup, analogPreview, analogDesignStyles } from '../lib/analog-designs';
@@ -65,7 +64,7 @@ const seo=toolSeo.clock[lang];
 </div>
 <p id="wake-status" class="timer-status" role="status"></p><noscript>{t.js}</noscript>
 </section>
-{!receiver&&!pairing&&<AdBanner lang={lang} />}
+
 <aside class="settings-card"><h2>{t.settings}</h2><form id="clock-settings" class="clock-settings">
 <fieldset class="clock-settings-group"><legend>{groups.display}</legend>
 <label>{t.appearance}<select name="view" data-preview-class="clock-view-thumbnail">{clockTypes.map(v=><option value={v} data-preview={viewPreview(v)} selected={v==='analog'}>{v==='sundial'?sun.sundial:c[v]}</option>)}</select></label>

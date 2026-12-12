@@ -30,7 +30,7 @@ test('conversation separates the prominent root from chronological comments and 
     assert.match(homeCard.querySelector('.message-link')!.getAttribute('href')!, /streamPages=4/);
   } finally { restore(); dom.window.close(); }
 });
-test('detail page hides the generic intro and has a back link, comments and inert sidebar ad', () => {
+test('detail page hides the generic intro and has a back link, comments and no manual sidebar ad', () => {
   const html = readFileSync(new URL('../dist/conversation/index.html', import.meta.url), 'utf8');
   const dom = new JSDOM(html), doc = dom.window.document;
   assert.doesNotMatch(html, /A thread of thought/);
@@ -44,7 +44,7 @@ test('detail page hides the generic intro and has a back link, comments and iner
   assert.equal(doc.querySelector('#original-heading'), null);
   assert.ok(doc.querySelector('#original-message'));
   assert.ok(doc.querySelector('#comments-heading'));
-  assert.equal(doc.querySelector('.conversation-sidebar .ad')?.getAttribute('data-ad-active'), 'false');
+  assert.equal(doc.querySelector('.conversation-sidebar, [data-ad-placement]'), null);
   dom.window.close();
 });
 test('stream return finds the message even when newer posts push it past its previous page', async () => {

@@ -1,0 +1,105 @@
+import * as T from 'three';
+import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
+import {PLAYER_Z,type ClassicRun} from './classic-invaders-engine.ts';
+import {orientClassicBattle,classicSpacePoint,classicRockPoint,classicFlightHeight,CLASSIC_EYE_Y,CLASSIC_VIEW_CENTER_Z,CLASSIC_SPACE_LATERAL_SCALE} from './classic-invaders-view.ts';
+
+/** The main view is a genuine volume. The small tactical board is rendered separately. */
+export function createClassicSpace(){
+ const scene=new T.Scene();scene.background=new T.Color('#020612');
+ const turn=new T.Group(),root=new T.Group();scene.add(turn);turn.add(root);orientClassicBattle(turn);root.position.z=-PLAYER_Z;root.scale.x=CLASSIC_SPACE_LATERAL_SCALE;turn.updateMatrixWorld(true);
+ scene.add(new T.HemisphereLight('#a9c8ff','#161a30',1.5));
+ const key=new T.DirectionalLight('#daeafa',3.1);key.position.set(-25,-50,12);scene.add(key);
+ const rim=new T.DirectionalLight('#9aa7d9',1.3);rim.position.set(20,12,-30);scene.add(rim);
+ const cockpitLight=new T.PointLight('#67e9ff',12,45,2);scene.add(cockpitLight);
+ const metal=(color:string,glow='#000000')=>new T.MeshStandardMaterial({color,roughness:.48,metalness:.5,emissive:glow,emissiveIntensity:.23});
+ const dark=metal('#172a40'),silver=metal('#aac0d1'),pink=new T.MeshBasicMaterial({color:'#ff7bce',toneMapped:false}),amber=new T.MeshBasicMaterial({color:'#ffd395',toneMapped:false});
+ const armor=[metal('#ad6b9b','#51243f'),metal('#806db7','#382554'),metal('#bc7785','#512d36'),metal('#6f99b2','#1b354c')];
+ const rockMaterial=new T.MeshStandardMaterial({color:'#8694a7',roughness:.94,metalness:.08,flatShading:true});
+ const oreMaterial=new T.MeshStandardMaterial({color:'#79e6eb',emissive:'#247b86',emissiveIntensity:.5,roughness:.35,metalness:.5});
+ const add=(g:T.BufferGeometry,m:T.Material,parent:T.Object3D=root)=>{const o=new T.Mesh(g,m);parent.add(o);return o;};
+
+ // Bake a thick, raised hull, engine nacelles, armoured fins and reactor into four
+ // shared geometry batches. Thirty-two detailed ships still need only 128 calls.
+ type Batch='hull'|'armor'|'reactor'|'lights';
+ const parts:Record<Batch,T.BufferGeometry[]>={hull:[],armor:[],reactor:[],lights:[]},pose=new T.Object3D();
+ function piece(batch:Batch,geometry:T.BufferGeometry,p:[number,number,number],scale:[number,number,number]=[1,1,1],rotation:[number,number,number]=[0,0,0]){
+  const g=geometry.index?geometry.toNonIndexed():geometry;if(g!==geometry)geometry.dispose();
+  pose.position.set(...p);pose.scale.set(...scale);pose.rotation.set(...rotation);pose.updateMatrix();g.applyMatrix4(pose.matrix);parts[batch].push(g);
+ }
+ piece('hull',new T.IcosahedronGeometry(1,1),[0,.15,0],[.68,1.05,1.13]);
+ piece('armor',new T.SphereGeometry(1,12,8),[0,.7,-.12],[.57,.7,.83]);
+ piece('hull',new T.ConeGeometry(.52,1.35,6),[0,.05,1.04],[1,1,1],[Math.PI/2,0,0]);
+ piece('reactor',new T.TorusGeometry(.3,.07,6,16),[0,1.35,-.12],[1,1,1],[Math.PI/2,0,0]);
+ piece('reactor',new T.SphereGeometry(.21,10,8),[0,1.38,-.12]);
+ for(const side of [-1,1]){
+  piece('armor',new T.BoxGeometry(1.05,.24,1.1),[side*.9,.2,.05],[1,1,1],[.12,side*.12,side*-.3]);
+  piece('hull',new T.CylinderGeometry(.28,.34,1.65,10),[side*.92,.05,-.2],[1,1,1],[Math.PI/2,0,0]);
+  piece('armor',new T.SphereGeometry(.35,10,8),[side*.92,.12,.66],[1,1,1.3]);
+  piece('reactor',new T.SphereGeometry(.2,8,6),[side*.92,.4,-.78],[1,.55,1]);
+  piece('lights',new T.SphereGeometry(.1,8,6),[side*.34,.57,.97]);
+  for(const z of [-.5,-.23,.04])piece('armor',new T.BoxGeometry(.2,.2,.08),[side*.53,.63,z],[1,1,1],[0,0,side*.35]);
+ }
+ const geometries={} as Record<Batch,T.BufferGeometry>;
+ for(const batch of Object.keys(parts) as Batch[]){const g=mergeGeometries(parts[batch]);if(!g)throw new Error('Classic ship geometry could not be merged');geometries[batch]=g;for(const p of parts[batch])p.dispose();}
+ function ship(){const group=new T.Group();group.name='volumetric-invader';root.add(group);add(geometries.hull,dark,group);const plates=add(geometries.armor,silver,group);group.children[0].name='raised-hull';plates.name='armour-and-nacelles';add(geometries.reactor,pink,group);add(geometries.lights,amber,group);return {group,plates,id:-1,x:0,z:0,fromX:0,fromZ:0,toX:0,toZ:0,at:0};}
+ const ships=Array.from({length:32},ship),bonus=ship();bonus.group.name='volumetric-bonus-cruiser';bonus.plates.material=armor[0];
+
+ // Fractured, thick asteroid chunks. Missing simulation cells remove actual rock
+ // volume, rather than painting transparent holes on a billboard or a texture.
+ function asteroidGeometry(radius:number,variant=0){
+  const g=new T.IcosahedronGeometry(radius,1),p=g.getAttribute('position');
+  for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i),z=p.getZ(i),noise=1+.14*Math.sin(x*13+y*11+z*17+variant)+.08*Math.sin(x*31-y*29+z*19);p.setXYZ(i,x*noise,y*noise,z*noise);}
+  g.computeVertexNormals();return g;
+ }
+ const rockGeometry=asteroidGeometry(.37),rocks=new T.InstancedMesh(rockGeometry,rockMaterial,216),ore=new T.InstancedMesh(new T.OctahedronGeometry(.09),oreMaterial,216);
+ rocks.name='floating-asteroid-cover';ore.name='asteroid-minerals';
+ const shotMaterial=new T.MeshBasicMaterial({color:'white',toneMapped:false});
+ const bolts=new T.InstancedMesh(new T.BoxGeometry(.11,.11,.9),shotMaterial,20),sparks=new T.InstancedMesh(new T.OctahedronGeometry(.12),shotMaterial,160);
+ for(const o of [rocks,ore,bolts,sparks]){o.frustumCulled=false;o.instanceMatrix.setUsage(T.DynamicDrawUsage);o.setColorAt(0,new T.Color('white'));root.add(o);}
+ const decorative:T.Mesh[]=[];
+ for(let i=0;i<14;i++){
+  const r=add(asteroidGeometry(1.1+(i%3)*.35,i*.7),rockMaterial);r.name='outer-asteroid-belt';
+  classicSpacePoint((i%2?1:-1)*(22+(i%4)*2.1),-13+(i%7)*4,6+(i%5)*2.4,r.position);r.scale.set(1,1.15+(i%3)*.35,.8);r.rotation.set(i*.8,i*.3,i*.9);decorative.push(r);
+ }
+ let seed=8123;const random=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;};
+ const stars=new Float32Array(1100*3);
+ for(let i=0;i<1100;i++){const y=random()*2-1,a=random()*Math.PI*2,r=110+random()*60,side=Math.sqrt(1-y*y);stars.set([r*side*Math.cos(a),r*y,r*side*Math.sin(a)],i*3);}
+ const sky=new T.BufferGeometry();sky.setAttribute('position',new T.BufferAttribute(stars,3));scene.add(new T.Points(sky,new T.PointsMaterial({color:'#a9c9ed',size:1.2,sizeAttenuation:false})));
+ // A distant sphere, not a background image, reinforces the near/middle/far layers.
+ const planet=add(new T.SphereGeometry(17,24,16),metal('#132942','#07162b'),scene);planet.position.set(48,65,-63);
+ const dummy=new T.Object3D(),color=new T.Color(),ahead=new T.Vector3();let last:ClassicRun|undefined,coverKey:string|undefined;
+ const hash=(id:number)=>{const n=Math.sin(id*127.1+311.7)*43758.5453;return n-Math.floor(n);};
+ function finish(o:T.InstancedMesh){o.instanceMatrix.needsUpdate=true;if(o.instanceColor)o.instanceColor.needsUpdate=true;}
+ function draw(s:ClassicRun,reduced=false){
+  if(last!==s){coverKey=undefined;for(const o of ships)o.id=-1;}last=s;
+  const key=s.shields.map(c=>c.hp).join('');
+  if(coverKey!==key){coverKey=key;let n=0,crystals=0;
+   for(const c of s.shields)if(c.hp>0){
+    const center=[-10.5,-3.5,3.5,10.5].reduce((best,x)=>Math.abs(x-c.x)<Math.abs(best-c.x)?x:best,-10.5),nx=(c.x-center)/2,nz=(c.z-9.17)/1.5;
+    const dome=Math.sqrt(Math.max(0,1-nx*nx*.7-nz*nz*.55)),h=31.2+1.1*dome+(hash(c.id)-.5)*.25;
+    classicRockPoint(c.x,c.z,h,dummy.position);dummy.rotation.set(hash(c.id+2)*.35,hash(c.id+5)*6.28,hash(c.id+7)*.35);dummy.scale.set(1.2+hash(c.id+1)*.25,1.8+hash(c.id+3)*.65,1.15+hash(c.id+4)*.2);if(c.hp===1)dummy.scale.multiplyScalar(.82);dummy.updateMatrix();rocks.setMatrixAt(n,dummy.matrix);
+    color.setHSL(.59+hash(c.id)*.06,.12+hash(c.id+2)*.1,c.hp===1?.36:.43+hash(c.id+6)*.17);rocks.setColorAt(n++,color);
+    if(c.id%5===0){classicRockPoint(c.x,c.z,h+.9,dummy.position);dummy.scale.set(.7,1.8,.7);dummy.updateMatrix();ore.setMatrixAt(crystals,dummy.matrix);ore.setColorAt(crystals++,color.set(c.hp===1?'#e1ac79':'#83d8df'));}
+   }rocks.count=n;ore.count=crystals;finish(rocks);finish(ore);
+  }
+  let nearest=Infinity,farthest=-Infinity;
+  for(let i=0;i<ships.length;i++){
+   const o=ships[i],a=s.aliens[i];o.group.visible=!!a;if(!a)continue;
+   if(o.id!==a.id||s.time<o.at){o.id=a.id;o.x=o.fromX=o.toX=a.x;o.z=o.fromZ=o.toZ=a.z;o.at=s.time;}
+   else if(o.toX!==a.x||o.toZ!==a.z){o.fromX=o.x;o.fromZ=o.z;o.toX=a.x;o.toZ=a.z;o.at=s.time;}
+   const t=reduced?1:Math.min(1,(s.time-o.at)/.095);o.x=o.fromX+(o.toX-o.fromX)*t;o.z=o.fromZ+(o.toZ-o.fromZ)*t;
+   const hover=reduced?0:Math.sin(s.time*.8+a.col*.65+a.row)*.25,h=classicFlightHeight(o.z)+(a.col%3-1)*1.8+hover;
+   classicSpacePoint(o.x,o.z,h,o.group.position);o.group.rotation.set(.26+(reduced?0:Math.sin(s.time*.55+a.col)*.1),.16*Math.sin(a.col*.9),.2*Math.sin(a.col*.8+a.row));o.group.scale.setScalar(a.hp>1?1.12:1);o.plates.material=armor[a.row];
+   nearest=Math.min(nearest,-CLASSIC_EYE_Y-h);farthest=Math.max(farthest,-CLASSIC_EYE_Y-h);
+  }
+  bonus.group.visible=!!s.ufo;if(s.ufo){classicSpacePoint(s.ufo.x,-22,classicFlightHeight(-22),bonus.group.position);bonus.group.scale.set(1.65,1.25,1.3);bonus.group.rotation.set(.2,s.time*.1,0);}
+  bolts.count=s.bolts.length;
+  for(let i=0;i<s.bolts.length;i++){const b=s.bolts[i];classicSpacePoint(b.x,b.z,classicFlightHeight(b.z),dummy.position);classicSpacePoint(b.x,b.z-.1,classicFlightHeight(b.z-.1),ahead);dummy.lookAt(ahead);dummy.scale.set(b.friendly?1:1.6,b.friendly?1:1.6,1);dummy.updateMatrix();bolts.setMatrixAt(i,dummy.matrix);bolts.setColorAt(i,color.set(b.friendly?'#99ffff':'#ff699f'));}finish(bolts);
+  sparks.count=Math.min(reduced?18:160,s.fragments.length);
+  for(let i=0;i<sparks.count;i++){const f=s.fragments[i];classicSpacePoint(f.x,f.z,classicFlightHeight(f.z)+Math.sin(i)*f.life*2,dummy.position);dummy.rotation.set(s.time*2,i,s.time*3);dummy.scale.setScalar(Math.min(1,f.life*3));dummy.updateMatrix();sparks.setMatrixAt(i,dummy.matrix);sparks.setColorAt(i,color.set(f.color==='cyan'?'#9cfaff':f.color==='pink'?'#ff8fd1':'#ffd89c'));}finish(sparks);
+  for(let i=0;i<decorative.length;i++){const r=decorative[i];r.rotation.y=i*.3+(reduced?0:s.time*.025);}
+  cockpitLight.position.set(-s.x*CLASSIC_SPACE_LATERAL_SCALE,CLASSIC_EYE_Y+1,CLASSIC_VIEW_CENTER_Z);scene.updateMatrixWorld(true);
+  return {nearest:Number.isFinite(nearest)?nearest:0,farthest:Number.isFinite(farthest)?farthest:0,rocks:rocks.count};
+ }
+ return {scene,root,draw};
+}

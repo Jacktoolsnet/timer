@@ -166,45 +166,16 @@ python3 ../scripts/check-sitemaps.py
 Nach dem Upload HTTPS und den Sitemap-Content-Type prüfen und die Subdomain in
 Search Console anmelden. Es wurde kein DNS geändert und nichts veröffentlicht.
 
-## AdSense: im Produktions-Build standardmäßig aktiv
+## Standard Google AdSense script
 
-Games verwendet denselben Publisher `ca-pub-5182500947872057` und vorhandenen
-Display-Slot `4560273012` wie die anderen Tools. Ohne `.env` sind Katalog und
-Ergebnisdialog im statischen Produktions-Build bereits eingebunden. Lokales
-`astro dev` lädt Google grundsätzlich nicht; dort wird auch der Datenschutztext
-als lokale Vorschau gekennzeichnet. `.env.example` beschreibt nur optionale
-Overrides; die echte `.env` wird nicht geändert.
-
-- Der Google-Tag lädt auf der Übersicht und auf der Endlos-Spielseite, damit
-  Googles im Konto veröffentlichte CMP-Nachricht erscheinen kann. Das stellt
-  bereits eine Verbindung zu Google her, ist aber keine manuelle Anzeigenanfrage.
-- Beide manuellen Plätze fragen nur nach expliziter TCF-Einwilligung für Google
-  (Vendor 755) und Zwecke 1/3/4 an. Ohne CMP, Entscheidung oder bei Ablehnung
-  bleibt der Platz vollständig verborgen, auch außerhalb der EU (konservativ).
-- Nach der Freigabe bleibt der Ladeplatz ohne Clipping im Seitenfluss. Nur
-  `unfilled` klappt ihn ein; `unfill-optimized` bleibt für Googles Ersatzinhalte
-  sichtbar. Kein Lade-Timeout. Die Werbebeschriftung erscheint nur bei `filled`.
-  Der Statusbeobachter ist mit Company, Tools und NullTopic gemeinsam.
-- Es wird kein Freigabestatus erfunden: Google entscheidet über Domain-Freigabe
-  und Auslieferung. Der Build allein genehmigt weder Domain noch Platzierung.
-- `PUBLIC_ADSENSE_ENABLED=false` bzw. `PUBLIC_RANK_ADSENSE_ENABLED=false` schalten
-  die jeweiligen Plätze einschließlich Bootstrap aus. Eigene echte Slot-IDs
-  können getrennt über die beiden `*_SLOT`-Variablen gesetzt werden. Eine leere
-  oder ungültige explizite ID schaltet den betreffenden Platz ab.
-
-**Im AdSense-Konto erforderlich:** games.jacktools.net hinzufügen/freigeben,
-unter „Datenschutz und Mitteilungen“ die Google-Nachricht für diese Domain
-veröffentlichen (DE/EN/ES/FR, Ablehnen und Widerruf), Datenschutzhinweis verlinken
-und die Domain-/ads.txt-Zuordnung prüfen. Auto-Ads auf Spielseiten deaktivieren,
-damit Google keine automatischen Anzeigen über dem Rennen platziert. Diese
-Kontoeinstellungen können nicht aus dem Repository heraus vorgenommen oder
-als erledigt bestätigt werden. CMP-Auslieferung, echte Anzeigen und Widerruf
-vor Livegang auf der tatsächlichen Domain testen. Die lokale Design-Speicherung
-und die Spiel-Startbestätigung sind ausdrücklich keine Werbeeinwilligung.
-
-Offizielle Hinweise:
-- https://support.google.com/adsense/answer/2768340 (Werbung auf Spielseiten)
-- https://support.google.com/adsense/answer/13554116 (CMP-Anforderungen)
+Production content pages contain only Google's official asynchronous head script.
+Manual catalogue/result-dialog units, slot overrides, TCF polling and custom
+filled/unfilled handling have been removed. Development does not load Google.
+The script does not check browser agents or local entry confirmations. Legal
+pages remain untagged. Publish Google's CMP for the domain and review Auto ads
+URL exclusions (especially gameplay) in the account; code changes do not perform
+that configuration. No application ad requests occur while Auto ads is off.
+See ../docs/seo/ADSENSE-INTEGRATION.md. Tests must block all Google traffic.
 
 ## Hintergrundanimationen
 
@@ -527,31 +498,12 @@ Anfragebegrenzung bleiben davon unberührt. Erst **Veröffentlichen** benutzt di
 bisherige validierte, idempotente `/runs/`-Schnittstelle. Die endgültige Platzierung
 kann sich durch zwischenzeitliche Einträge ändern.
 
-### Anzeigenplatz im Rangdialog
+### No manual advertising in the rank dialog
 
-Der Platz ist im Produktions-Build standardmäßig aktiv und verwendet dieselbe
-Einwilligungs-/No-fill-Logik wie der Katalog (`rank-ad.ts`). Der Google-Bootstrap
-lädt bereits beim Öffnen der Seite, damit die Google-CMP nicht auf eine Anzeige
-warten muss, die ihrerseits auf die CMP wartet. Eine manuelle Anzeigenanfrage
-setzt zusätzlich einen geöffneten Ergebnisdialog voraus.
-
-- Nur nach Rennende unter den Entscheidungen, mit 150 px Abstand. Keine Werbung
-  während der Fahrt, Belohnung, Sperre oder Wartepflicht fürs Veröffentlichen.
-- Keine eigene Consent-Box und keine eigenen Consent-Cookies. Google verwaltet
-  die Nachricht und ihre Widerrufslinks; die volle TC-Prüfung bleibt bei Google.
-- Nur `unfilled` klappt einen freigegebenen Platz ein. Ladeplätze werden nicht
-  zeitgesteuert versteckt; `unfill-optimized` bleibt sichtbar. Kein automatischer
-  Refresh bei erneutem Öffnen, Periodenwechsel oder erneutem Rennen derselben Seite.
-- Widerruf blendet die Anzeige aus und unterbindet weitere lokale Anfragen;
-  bereits geladene Skripte und übertragene Daten werden nicht zurückgesetzt.
-- Die konkrete Dialog-Platzierung und unbeabsichtigte Klicks auf realen Geräten
-  prüfen. Keine Zusicherung einer Google-Freigabe. Für echte spielinterne
-  Vollbild-Werbepausen wäre Googles H5 Games Ad Placement API erforderlich.
-
-Quellen:
-- https://support.google.com/publisherpolicies/answer/11035030 (Interaktionen)
-- https://support.google.com/adsense/answer/10762946 (unbefüllte Einheiten)
-- https://support.google.com/adsense/answer/9959170 (H5 Games Ads)
+The former rank-dialog placement and its custom consent/status adapter have been
+removed. The dialog's ranking and publication controls are unchanged. Only the
+standard Google head script remains; account-managed placements require separate
+review and gameplay exclusions.
 
 ## Portalhinweise und Startbestätigung
 

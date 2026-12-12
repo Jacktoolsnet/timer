@@ -1,6 +1,5 @@
 ---
 import Layout from '../components/Layout.astro';
-import AdSlot from '../components/AdSlot.astro';
 ---
 <Layout title="Conversation" showIntro={false} description="A public message and its comments.">
   <div class="conversation-layout">
@@ -18,7 +17,7 @@ import AdSlot from '../components/AdSlot.astro';
         <div id="conversation"></div>
       </section>
     </div>
-    <aside class="conversation-sidebar" aria-label="Advertisement"><AdSlot slot="conversation-sidebar"/></aside>
+
   </div>
 </Layout>
 <script>

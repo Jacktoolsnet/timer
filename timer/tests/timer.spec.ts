@@ -420,7 +420,7 @@ test('focus remains usable when fullscreen is denied', async ({ page }) => {
 test('advertising is disclosed separately from local preferences', async ({ page }) => {
   await page.route('https://pagead2.googlesyndication.com/**', route => route.fulfill({contentType:'application/javascript', body:''}));
   await page.goto('/de/timer/');
-  await expect(page.locator('.tool-ad')).toHaveCount(1);
+  await expect(page.locator('.tool-ad')).toHaveCount(0);
   await expect(page.locator('a[href*="buymeacoffee"]')).toHaveCount(0);
   await expect(page.locator('.footer-credit')).toContainText(/entwickelt von jacktools\.net/i);
   await page.locator('#privacy-open').click();

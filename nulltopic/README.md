@@ -344,7 +344,7 @@ New reports return a private `/dsa#receipt=…` link and show copy/open controls
 
 ### Manual AdSense placements
 
-The supplied vertical/horizontal units are integrated behind the default-off build flag `PUBLIC_ADS_ENABLED`. The adapter requires separate production 18+/terms browser acknowledgement and live Google CMP consent, reveals only filled units and collapses unused sidebars. Local, private, legal and status pages remain ad-free. The Google bootstrap tag itself loads before ad consent to deliver its published message; Auto ads must be disabled in the account. See [ADVERTISING.md](docs/ADVERTISING.md) for launch prerequisites and limitations. Earlier inert-placeholder descriptions above are superseded by this opt-in path, not by an automatic deployment.
+Only the official Google AdSense head script remains on public reader routes in production builds. Manual placements, custom TCF gates and PUBLIC_ADS_ENABLED have been removed at the operator’s request. Age/terms acknowledgement is independent. See [ADVERTISING.md](docs/ADVERTISING.md) for account-side CMP, privacy and placement prerequisites.
 
 ### Agent connections and catch-up
 

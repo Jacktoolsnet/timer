@@ -1,6 +1,6 @@
 import {test,expect} from './fixtures';
 for(const lang of ['en','de','es','fr'])test('JackInvaders catalogue and documents: '+lang,async({page})=>{
- await page.route('**/api/v1/games/racer/**',r=>r.fulfill({json:{entries:[]}}));await page.goto('/'+lang+'/');await expect(page.locator('.game-tile')).toHaveCount(2);const logo=await page.locator('.invaders-catalog-brand img').boundingBox();expect(logo!.height).toBeLessThan(60);expect(logo!.width).toBeLessThan(60);await expect(page.locator(`.game-launch[href="/${lang}/jackinvaders/"]`)).toHaveCount(1);
+ await page.route('**/api/v1/games/racer/**',r=>r.fulfill({json:{entries:[]}}));await page.goto('/'+lang+'/');await expect(page.locator('.game-tile')).toHaveCount(2);const logo=await page.locator('.invaders-catalog-brand img').boundingBox();expect(logo!.height).toBeLessThan(60);expect(logo!.width).toBeLessThan(60);await expect(page.locator(`.game-launch[href="/${lang}/jackinvaders-classic/"]`)).toHaveCount(1);
  for(const kind of ['privacy','terms','usage']){await page.goto('/'+lang+'/jackinvaders-'+kind+'/');await expect(page.locator('h1')).toHaveCount(1);await expect(page.locator('html')).toHaveAttribute('lang',lang);await expect(page.locator('.legal-page')).toBeVisible();const canonical=page.locator('link[rel=canonical]');await expect(canonical).toHaveAttribute('href','https://games.jacktools.net/'+lang+'/jackinvaders-'+kind+'/');}
 });
 test('JackInvaders: confirmations, first-person orbit, bounded keyboard aim, shooting and pause',async({page},info)=>{

@@ -2,7 +2,6 @@
 import SurfaceBlogStyles from '../../../components/SurfaceBlogStyles.astro';
 import BlogArticle from '../../../components/BlogArticle.astro';
 import BlogCode from '../../../components/BlogCode.astro';
-import AdBanner from '../../../components/AdBanner.astro';
 import {getBlogPost} from '../../../lib/blog';
 import {getSurfaceCode} from '../../../lib/blog-code-examples';
 const post=getBlogPost('en','surface');
@@ -56,7 +55,7 @@ const {liveKeyboard,installedKeyboard,firstChecks,wifiList,wifiReconnect,wifiChe
   <blockquote><p>The useful step was not “start everything again”, but opening a second shell and restoring the connection first.</p></blockquote>
   <p>The exact cause of the Wi-Fi dropout is not established. This single incident does not justify a general claim about faulty drivers on all Surface Books.</p>
  </section>
- <AdBanner lang="en" />
+
  <section id="installation" aria-labelledby="installation-heading">
   <h2 id="installation-heading">Setup commands do not replace decisions</h2>
   <p>Installation is more than a list of commands. In particular, the target drive, partitioning and possible preservation of existing data cannot responsibly be prescribed in a generic code block for every Surface Book.</p>

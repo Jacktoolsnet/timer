@@ -20,7 +20,6 @@ for(const lang of languages){
   await expect(page).toHaveURL(new RegExp(getBlogPath(lang,'surface')+'$'));
   await expect(page.locator('.article-sidebar h2')).toHaveText(ui.toc);
   // Resolve the mocked ad before scrolling across this long article.
-  await page.locator('ins.adsbygoogle').evaluate(slot=>slot.setAttribute('data-ad-status','unfilled'));
   await expect(page.locator('[data-ad-placement]')).toBeHidden();
   await page.locator('.article-series a').click();
   await expect(page).toHaveURL(new RegExp(getBlogPath(lang,'nulltopic')+'$'));

@@ -22,7 +22,7 @@ const invadersDocument=route.startsWith('jackinvaders');
 const gameLegalLang=invadersDocument?lang:(lang==='de'?'de':'en');
 const gameEnglishFallback=!invadersDocument&&!['de','en'].includes(lang);
 const gameDocumentPrefix = route.startsWith('jackinvaders') ? 'jackinvaders-' : route.startsWith('jacktools-racer') ? 'jacktools-racer-' : '';
-const socialImage = route.startsWith('jackinvaders') ? '/images/jackinvaders-concept.png' : '/images/jacktools-racer-concept.png';
+const socialImage = route==='jackinvaders-classic' ? '/images/jackinvaders-classic-preview.png' : route.startsWith('jackinvaders') ? '/images/jackinvaders-concept.png' : '/images/jacktools-racer-concept.png';
 const canonical = new URL(Astro.url.pathname === '/' ? '/en/' : Astro.url.pathname, Astro.site);
 const twoLegalLanguages = legal && !route.startsWith('jackinvaders') && route !== 'usage' && !route.endsWith('-usage') && route !== 'licenses';
 const alternateLanguages = twoLegalLanguages ? (['en', 'de'] as const) : languages;
@@ -32,6 +32,7 @@ const alternateLanguages = twoLegalLanguages ? (['en', 'de'] as const) : languag
   <head>
     <meta name="google-adsense-account" content="ca-pub-5182500947872057" />
     <meta charset="UTF-8" />
+    {import.meta.env.PROD && !legal && route !== 'licenses' && <script is:inline async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5182500947872057" crossorigin="anonymous"></script>}
     {Astro.url.pathname === '/' && <script is:inline>
       // Only negotiate language on the neutral entry URL, never on localized pages.
       const supportedLanguages = ['en', 'de', 'es', 'fr'];
@@ -62,7 +63,7 @@ const alternateLanguages = twoLegalLanguages ? (['en', 'de'] as const) : languag
     <meta property="og:site_name" content="JackTools Games" />
     <meta property="og:locale" content={{de:'de_DE',en:'en_GB',es:'es_ES',fr:'fr_FR'}[lang]} />
     <meta property="og:image" content={new URL(socialImage, Astro.site)} />
-    <meta property="og:image:alt" content={route.startsWith('jackinvaders') ? 'JackInvaders — orbital turret concept' : 'JackTools Racer — racing cockpit concept'} />
+    <meta property="og:image:alt" content={route==='jackinvaders-classic' ? 'JackInvaders Classic 3D — gameplay screenshot' : route.startsWith('jackinvaders') ? 'JackInvaders — orbital turret concept' : 'JackTools Racer — racing cockpit concept'} />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content={title} />
     <meta name="twitter:description" content={description} />

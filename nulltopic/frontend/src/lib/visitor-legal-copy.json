@@ -44,10 +44,10 @@
           ]
         },
         {
-          "heading": "6. Google AdSense – geplant, derzeit nicht aktiv",
+          "heading": "6. Google AdSense – technische Einbindung",
           "paragraphs": [
-            "Der aktuelle Prototyp zeigt ausschließlich Werbeplatzhalter. Es werden durch die Anzeigenkomponente keine Google-Werbeskripte geladen und keine Anzeigenanfragen an Google gesendet. Auch die AdSense-Kontokennung im Seitenkopf aktiviert für sich keine Werbung. Es ist derzeit kein Analyse- oder Werbetracking durch diese Komponente aktiv.",
-            "Geplant ist Werbung erst nach der Altersbestätigung und einer gesonderten geeigneten Werbeeinwilligung über eine Google-zertifizierte Einwilligungsverwaltung. Ablehnung soll das Lesen ohne Werbung ermöglichen. Diese zukünftige Funktion ist noch nicht freigeschaltet. Vor ihrer Aktivierung ergänzen wir insbesondere die konkreten Anbieter, Zwecke, Datenarten, Speicherdauern, Empfänger, Drittlandgarantien und Widerrufsmöglichkeiten. Diese Ankündigung ist keine Einwilligung und ersetzt diese Informationen nicht."
+            "Auf den öffentlichen Leseseiten ist im Produktions-Build ausschließlich das offizielle Google-AdSense-Skript eingebunden. Anbieter ist Google Ireland Limited, Gordon House, Barrow Street, Dublin 4, Irland. Das Skript wird beim Seitenaufruf unabhängig von der Besucherbestätigung und den lokalen Design-Einstellungen geladen. Dabei wird eine Verbindung zu Google hergestellt; insbesondere IP-Adresse, Browser- und Geräteinformationen sowie die besuchte Seite können übermittelt werden. Google kann Cookies oder vergleichbare Technologien verwenden. Auch eine Verarbeitung außerhalb der EU, insbesondere in den USA, ist möglich.",
+            "Es gibt keine eigenen Anzeigenplätze oder eigene technische Werbeeinwilligungsprüfung der Anwendung. Die Veröffentlichung der Google-Einwilligungsnachricht und die Konfiguration der Anzeigenauslieferung erfolgen im AdSense-Konto. Die technische Einbindung ist keine Bestätigung, dass eine Nachricht tatsächlich ausgeliefert wird oder erforderliche Einwilligungen vorliegen. Vor der produktiven Nutzung müssen die Google-zertifizierte Einwilligungsverwaltung, Ablehnung, Widerruf sowie die tatsächlich eingesetzten Anbieter, Zwecke, Speicherdauern und Übermittlungsgarantien geprüft und diese Angaben vervollständigt werden. Die Besucherbestätigung und optionale lokale Speicherung sind keine Werbeeinwilligung."
           ]
         },
         {
@@ -135,10 +135,10 @@
           ]
         },
         {
-          "heading": "6. Google AdSense – planned, not currently active",
+          "heading": "6. Google AdSense – technical integration",
           "paragraphs": [
-            "The current prototype displays advertising placeholders only. The advertising component loads no Google advertising scripts and sends no ad requests to Google. The AdSense account identifier in the page head does not itself activate advertising. No analytics or advertising tracking is currently active through this component.",
-            "Advertising is planned only after age confirmation and separate appropriate advertising consent through a Google-certified consent management platform. Refusal is intended to allow reading without ads. This future function is not enabled yet. Before activation, we will add the specific providers, purposes, data categories, retention periods, recipients, international transfer safeguards and withdrawal options. This announcement is not consent and does not replace that information."
+            "Public reader pages in production builds include only the official Google AdSense script. The provider is Google Ireland Limited, Gordon House, Barrow Street, Dublin 4, Ireland. The script loads on page access independently of visitor acknowledgement and local appearance preferences. This establishes a connection to Google; in particular, your IP address, browser and device information and the page visited may be transmitted. Google may use cookies or similar technologies. Processing outside the EU, particularly in the USA, is also possible.",
+            "The application has no custom ad placements or application-owned advertising consent checks. Publication of the Google consent message and configuration of ad delivery take place in the AdSense account. Technical integration does not confirm that a message is actually delivered or that required consent has been obtained. Before production use, the Google-certified consent management, refusal, withdrawal and the actual vendors, purposes, retention periods and transfer safeguards must be reviewed and this information completed. Visitor acknowledgement and optional local storage are not advertising consent."
           ]
         },
         {

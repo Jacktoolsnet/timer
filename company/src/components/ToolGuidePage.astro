@@ -1,6 +1,5 @@
 ---
 import Layout from '../layouts/Layout.astro';
-import AdBanner from './AdBanner.astro';
 import ToolShowcase from './ToolShowcase.astro';
 import galleries from '../lib/tool-galleries.json';
 import GuideSeo from './GuideSeo.astro';
@@ -26,7 +25,7 @@ const pictures = (galleries as Record<string,{id:string;title:string;caption:str
     <ToolShowcase pictures={pictures} name={g.name} lang={lang} intro={g.slug === 'messagedrop' ? t("Einblicke in die öffentliche Einrichtung und ergänzende Schaubilder zu Karte, Beiträgen und Sichtbarkeit. Keine privaten Nutzerinhalte. Zum Vergrößern ein Bild anklicken.") : t("Entdecke verschiedene Ansichten und Farbstile von {name}. Die Screenshots stammen aus der Online-Anwendung. Jedes Bild lässt sich vergrößern.").replace("{name}",g.name)} />
     <nav class="guide-toc" aria-labelledby="toc-heading"><strong id="toc-heading">{t("In dieser Anleitung")}</strong><div class="toc-grid"><a href="#ueberblick"><span>{t("Funktionen im Überblick")}</span><small>{t("Was das Tool für dich bereithält")}</small></a>{g.sections.map(section=><a href={'#'+section.id}><span>{section.title}</span><small>{section.summary}</small></a>)}<a href="#fragen"><span>{t("Fragen & Grenzen")}</span><small>{t("Wichtige Antworten vor dem Start")}</small></a></div></nav>
     <section id="ueberblick"><p class="eyebrow">{t("DAS TOOL KENNENLERNEN")}</p><h2>{t("{name}: die wichtigsten Funktionen").replace("{name}",g.name)}</h2><div class="feature-grid">{g.features.map(feature=><div><h3>{feature.title}</h3><p>{feature.text}</p></div>)}</div></section>
-    <AdBanner lang={lang} />
+
     {g.sections.map(section=><section id={section.id}>
       <h2>{section.title}</h2>
       {section.paragraphs.map(paragraph=><p>{paragraph}</p>)}
@@ -58,7 +57,7 @@ const pictures = (galleries as Record<string,{id:string;title:string;caption:str
 @page tool-guide{size:A4;margin:16mm}
 @media print{
 :global(html:has(.tool-guide)),:global(body:has(.tool-guide)){background:#fff!important;color:#000!important;margin:0!important}:global(body:has(.tool-guide)){page:tool-guide}
-:global(body:has(.tool-guide) .site-header),:global(body:has(.tool-guide) .site-footer),:global(body:has(.tool-guide) .ambient-background),:global(body:has(.tool-guide) .skip-link),:global(body:has(.tool-guide) dialog),:global(body:has(.tool-guide) [data-ad-placement]){display:none!important}
+:global(body:has(.tool-guide) .site-header),:global(body:has(.tool-guide) .site-footer),:global(body:has(.tool-guide) .ambient-background),:global(body:has(.tool-guide) .skip-link),:global(body:has(.tool-guide) dialog){display:none!important}
 :global(body:has(.tool-guide) .site-shell),:global(body:has(.tool-guide) main){display:block!important;width:auto!important;max-width:none!important;min-height:0!important;margin:0!important;padding:0!important;overflow:visible!important}
 .tool-guide,.tool-guide *{background:transparent!important;color:#000!important;box-shadow:none!important;text-shadow:none!important;letter-spacing:normal!important;font-family:Arial,Helvetica,sans-serif!important}.tool-guide{font-size:11pt;line-height:1.45;padding:0}.tool-identity,.guide-toc,.tool-screenshot,.end-links,.related-guides,.eyebrow{display:none!important}
 .tool-guide-hero{display:block;padding:0 0 4mm;border-bottom:1pt solid #999}.tool-guide-hero::before{content:attr(data-print-title);font-size:10pt}.tool-guide h1{font-size:24pt;line-height:1.15;margin:4mm 0}.tool-guide h2{font-size:15pt;margin:0 0 3mm}.tool-guide h3{font-size:12pt;margin:0 0 2mm}.tool-guide h1,.tool-guide h2,.tool-guide h3,.tool-guide summary{break-after:avoid-page}.tool-guide section{padding:5mm 0;border-bottom:1pt solid #ccc}.tool-guide p,.tool-guide li{orphans:3;widows:3}.tool-guide p{margin:0 0 3mm}.feature-grid{display:block}.feature-grid>div{border:0;padding:3mm 0;break-inside:avoid-page}.guide-example{padding:3mm 4mm;border:1pt solid #999;margin:4mm 0;break-inside:avoid-page}.tool-guide details{padding:3mm 0;break-inside:avoid-page}.tool-guide summary{list-style:none;min-height:0;margin-bottom:2mm}.tool-guide summary::marker{content:''}.tool-guide details::details-content{content-visibility:visible;display:block}.tool-guide details>p{display:block!important}.tool-guide a[href^="https://"]::after{content:' (' attr(href) ')';font-size:9pt;font-weight:normal;overflow-wrap:anywhere}.guide-primary{display:inline;border:0;padding:0;margin:0;font-size:10pt;text-decoration:underline}.guide-end{border:0;padding:5mm 0 0;margin:0}

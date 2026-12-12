@@ -5,7 +5,7 @@ import {JSDOM} from 'jsdom';
 import documents from '../src/lib/agent-privacy-copy.json';
 import {agentPrivacy} from '../../shared/agent-privacy';
 import {initializeHumanLanguage} from '../src/lib/i18n';
-import {PUBLIC_PAGE_PATHS,productionAdLocation} from '../src/lib/advertising';
+import {PUBLIC_PAGE_PATHS,productionVisitorLocation} from '../src/lib/visitor-confirmation';
 for(const language of ['de','en'] as const)test(`agent privacy ${language} is complete, pinned, printable, linked and ad-free`,()=>{
  const route=agentPrivacy.path+(language==='en'?'/en':'');
  const dom=new JSDOM(readFileSync(new URL('../dist'+route+'/index.html',import.meta.url),'utf8'));
@@ -21,7 +21,7 @@ for(const language of ['de','en'] as const)test(`agent privacy ${language} is co
   if(language==='en')assert.match(section.textContent!,/German original is authoritative/);
   assert.ok(d.querySelector('footer a[href="/agent/datenschutz"]'));
   assert.equal(d.querySelector('[data-ad-placement],ins.adsbygoogle,script[src*="googlesyndication"],dialog[open]'),null);
-  assert.equal(PUBLIC_PAGE_PATHS.includes(route),false);assert.equal(productionAdLocation({hostname:'nulltopic.com',protocol:'https:',pathname:route}),false);
+  assert.equal(PUBLIC_PAGE_PATHS.includes(route),false);assert.equal(productionVisitorLocation({hostname:'nulltopic.com',protocol:'https:',pathname:route}),false);
   const before=section.innerHTML;for(const ui of ['de','en','es','fr']){d.documentElement.lang=ui;initializeHumanLanguage(d);assert.equal(section.innerHTML,before);}
  }finally{dom.window.close();if(previous)Object.defineProperty(globalThis,'document',previous);else Reflect.deleteProperty(globalThis,'document');}
 });

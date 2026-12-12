@@ -2,7 +2,7 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {JSDOM} from 'jsdom';
-import {PRODUCTION_VISITOR_KEY} from '../src/lib/advertising';
+import {PRODUCTION_VISITOR_KEY} from '../src/lib/visitor-confirmation';
 import {initializeVisitorPreview,isVisitorPreviewHost,VISITOR_PREVIEW_KEY,VISITOR_PREVIEW_VERSION} from '../src/scripts/visitor-preview';
 function fixture(host='localhost',stored?:string,language='de',production=false){
  const dom=new JSDOM(readFileSync(new URL('../dist/index.html',import.meta.url),'utf8'),{url:(production?'https://':'http://')+host+'/'}),w=dom.window,d=w.document;

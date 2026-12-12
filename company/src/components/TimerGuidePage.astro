@@ -1,6 +1,5 @@
 ---
 import Layout from '../layouts/Layout.astro';
-import AdBanner from './AdBanner.astro';
 import GuideSeo from './GuideSeo.astro';
 import RelatedTools from './RelatedTools.astro';
 import ToolShowcase from './ToolShowcase.astro';
@@ -49,7 +48,7 @@ const t = guideTranslator(lang);
         <div><h3>{t("Intervalltimer")}</h3><p>{t("Für wiederkehrende Aktivphasen und Pausen, etwa beim Üben oder bei einer Bewegungsroutine. Nach dem Start läuft die Phasenfolge automatisch.")}</p><a href={localizedToolUrl("https://timer.jacktools.net/de/training/",lang)}>{t("Intervalltimer öffnen")}</a></div>
       </div>
     </section>
-    <AdBanner lang={lang} />
+
     <section id="countdown"><h2>{t("So stellst du einen Countdown ein")}</h2>
       <ol><li>{t("Öffne den ")}<a href={localizedToolUrl("https://timer.jacktools.net/de/timer/",lang)}>{t("Countdown-Timer")}</a>{t(" und trage Stunden, Minuten und Sekunden ein. Alternativ kannst du eine Schnellwahl verwenden.")}</li><li>{t("Bestätige eigene Zeitangaben mit „Einstellungen übernehmen“. Das setzt den aktuellen Countdown auf die gewählte Dauer zurück.")}</li><li>{t("Prüfe, ob der Signalton eingeschaltet und die Geräte-Lautstärke passend eingestellt ist. Starte den Countdown über die Start-Taste.")}</li><li>{t("Bei einer Unterbrechung kannst du pausieren und anschließend fortsetzen. Zurücksetzen beginnt wieder bei der eingestellten Dauer.")}</li></ol>
       <aside class="guide-example"><h3>{t("Beispiel: zehn Minuten Ordnung schaffen")}</h3><p>{t("Stelle 00 Stunden, 10 Minuten und 00 Sekunden ein. Nimm dir nur eine Fläche vor, etwa den Schreibtisch. Wenn die Zeit abgelaufen ist, entscheide bewusst, ob du fertig bist oder einen neuen Durchgang starten möchtest. Der Countdown wiederholt sich nicht automatisch.")}</p></aside>
@@ -164,7 +163,7 @@ const t = guideTranslator(lang);
   @media print {
     :global(html:has(.timer-guide)), :global(body:has(.timer-guide)){background:#fff!important;color:#000!important;margin:0!important}
     :global(body:has(.timer-guide)){page:timer-guide}
-    :global(body:has(.timer-guide) .site-header), :global(body:has(.timer-guide) .site-footer), :global(body:has(.timer-guide) .skip-link), :global(body:has(.timer-guide) dialog), :global(body:has(.timer-guide) .ambient-background), :global(body:has(.timer-guide) [data-ad-placement]){display:none!important}
+    :global(body:has(.timer-guide) .site-header), :global(body:has(.timer-guide) .site-footer), :global(body:has(.timer-guide) .skip-link), :global(body:has(.timer-guide) dialog), :global(body:has(.timer-guide) .ambient-background){display:none!important}
     :global(body:has(.timer-guide) .site-shell), :global(body:has(.timer-guide) main){display:block!important;width:auto!important;max-width:none!important;min-height:0!important;margin:0!important;padding:0!important;overflow:visible!important}
     .timer-guide,.timer-guide *{color:#000!important;background:transparent!important;box-shadow:none!important;text-shadow:none!important;letter-spacing:normal!important;font-family:Arial,Helvetica,sans-serif!important}
     .timer-guide{font-size:11pt;line-height:1.45;padding:0}

@@ -1,5 +1,5 @@
 import {currentLanguage,localizeTrustedUI,t} from '../lib/i18n';
-import {productionAdLocation,PRODUCTION_VISITOR_KEY,PUBLIC_PAGE_PATHS} from '../lib/advertising';
+import {productionVisitorLocation,PRODUCTION_VISITOR_KEY,PUBLIC_PAGE_PATHS} from '../lib/visitor-confirmation';
 import {VISITOR_TERMS_VERSION} from '../lib/visitor-legal-versions';
 /** Browser acknowledgement only: not verified age, a server gate or advertising consent. */
 export const VISITOR_PREVIEW_KEY='nulltopic.visitor-confirmation.v1';
@@ -8,7 +8,7 @@ export function isVisitorPreviewHost(hostname:string){return ['localhost','127.0
 export function initializeVisitorPreview(){
  const dialog=document.querySelector<HTMLDialogElement>('#visitor-confirmation');
  const local=isVisitorPreviewHost(window.location.hostname);
- const automatic=PUBLIC_PAGE_PATHS.includes(window.location.pathname.replace(/\/$/,'')||'/')&&(local||(document.body.dataset.productionVisitorConfirmation==='true'&&productionAdLocation(window.location)));
+ const automatic=PUBLIC_PAGE_PATHS.includes(window.location.pathname.replace(/\/$/,'')||'/')&&(local||(document.body.dataset.productionVisitorConfirmation==='true'&&productionVisitorLocation(window.location)));
  if(!dialog||typeof dialog.showModal!=='function')return;
  // Manual review works on every page; automatic prompting stays restricted to public shells.
  const storageKey=local?VISITOR_PREVIEW_KEY:PRODUCTION_VISITOR_KEY;

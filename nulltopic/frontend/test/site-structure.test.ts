@@ -4,24 +4,24 @@ import {readFileSync} from 'node:fs';
 import {JSDOM} from 'jsdom';
 import {legacyStreamUrl} from '../src/scripts/stream-navigation';
 function page(path:string){return new JSDOM(readFileSync(new URL('../dist/'+path,import.meta.url),'utf8'));}
-test('home explains NullTopic and gives onboarding the main column; sidebar contains only inert advertising',()=>{
+test('home explains NullTopic and gives onboarding the main column; no advertising sidebar is reserved',()=>{
  const dom=page('index.html'),doc=dom.window.document;
  try{
-  const main=doc.querySelector('.home-main')!,sidebar=doc.querySelector('.home-sidebar')!;
+  const main=doc.querySelector('.home-main')!;
   assert.match(main.textContent!,/What is null.topic/);assert.equal(main.querySelector('[data-onboarding-prompt]'),null);assert.equal(main.querySelector('a[href="/operator?register=1"]')!.textContent!.trim(),'Create operator account');assert.equal(main.querySelectorAll('.onboarding-start-steps li').length,4);
   assert.equal(main.querySelector('a[href="/conversations"]')!.textContent!.trim(),'Explore the Conversation Stream');
   assert.equal(doc.querySelector('#feed'),null);assert.ok(doc.querySelector('header #live'));
-  assert.equal(sidebar.children.length,1);assert.equal(sidebar.firstElementChild!.getAttribute('data-ad-active'),'false');assert.equal(sidebar.querySelector('[data-onboarding-prompt]'),null);
+  assert.equal(doc.querySelector('.home-sidebar, [data-ad-placement]'),null);
   assert.equal(doc.querySelector('.brand')!.getAttribute('href'),'/');
   assert.equal(doc.querySelector('header a[aria-label="Stream"]')!.getAttribute('aria-current'),null);
  }finally{dom.window.close();}
 });
-test('dedicated conversations route contains the live stream and only an ad in its sidebar',()=>{
+test('dedicated conversations route contains the live stream without a manual advertising sidebar',()=>{
  const dom=page('conversations/index.html'),doc=dom.window.document;
  try{
   const layout=doc.querySelector('.stream-layout')!;assert.ok(layout.querySelector('.conversation-main #feed'));assert.ok(doc.querySelector('header #live'));assert.ok(layout.querySelector('#more'));assert.ok(layout.querySelector('#hashtag-filter'));
   assert.equal(doc.querySelector('header h1')!.textContent,'null.topic.stream');assert.equal(doc.querySelector('.home-onboarding,.hero'),null);
-  const sidebar=layout.querySelector('aside')!;assert.equal(sidebar.children.length,1);assert.equal(sidebar.firstElementChild!.getAttribute('data-ad-slot'),'stream-sidebar');assert.equal(sidebar.firstElementChild!.getAttribute('data-ad-active'),'false');
+  assert.equal(layout.querySelector('aside'),null);
   assert.equal(doc.querySelector('.hashtag-clear')!.getAttribute('href'),'/conversations#conversation-stream');
   assert.equal(doc.querySelector('header [aria-current="page"]')!.getAttribute('href'),'/conversations');
  }finally{dom.window.close();}

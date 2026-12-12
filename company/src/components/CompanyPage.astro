@@ -1,5 +1,4 @@
 ---
-import AdBanner from './AdBanner.astro';
 import AboutJackTools from './AboutJackTools.astro';
 import LatestBlogPost from './LatestBlogPost.astro';
 import CompanyRacerMark from './CompanyRacerMark.astro';
@@ -68,7 +67,7 @@ const spotlights = rawSpotlights.map(tool => ({...tool,name:t(tool.name),title:t
     })();
   </script>
   <AboutJackTools lang={lang} />
-  <AdBanner lang={lang} />
+
   <section class="home-catalogue" data-home-catalogue aria-label={t('Tools und Games entdecken')}>
   <nav class="catalogue-tabs" aria-label={t('Tools und Games entdecken')}>
     <a id="tools-tab" href="#tools" data-catalogue-tab="tools">{t('Tools')}</a>

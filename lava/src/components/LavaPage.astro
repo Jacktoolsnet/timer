@@ -1,5 +1,4 @@
 ---
-import AdBanner from '../../../shared/AdBanner.astro';
 import ToolInformation from '../../../shared/ToolInformation.astro';
 import {toolSeo} from '../../../shared/seo';
 import {presetLabels} from '../lib/presets';
@@ -33,12 +32,12 @@ const settingsTitle={de:'Einstellungen',en:'Settings',es:'Ajustes',fr:'Réglages
  <div class="lava-stage" id="lava-stage">
   <div class="ambient" aria-hidden="true"></div>
   <div class="lava-liquid" aria-hidden="true"><canvas id="lava-canvas"></canvas><canvas id="lava-trail-canvas"></canvas><div class="fallback"><i></i><i></i><i></i></div></div>
-  
+
   <button class="stage-play" id="lava-toggle" data-start={t[10]} data-pause={t[11]} aria-label={t[10]} title={t[10]} aria-pressed="false"><svg class="play-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 11 7-11 7Z"/></svg><svg class="pause-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M16 5v14"/></svg></button>
 
   <button class="fullscreen-exit" id="exit-fullscreen" aria-label={lang === 'de' ? 'Fokus verlassen' : lang === 'es' ? 'Salir del enfoque' : lang === 'fr' ? 'Quitter la concentration' : 'Leave focus'}>×</button>
  </div>
- <AdBanner lang={lang} />
+
 <section class="settings-card relax-settings lava-controls" aria-labelledby="lava-settings-title">
  <h2 id="lava-settings-title">{settingsTitle}</h2>
  <div class="relax-settings-grid">

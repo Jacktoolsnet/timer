@@ -34,12 +34,7 @@ for (const guide of toolGuides) {
     await expect(gallery.locator('#gallery-image')).toHaveAttribute('alt',(await image.getAttribute('alt'))!);
     await page.keyboard.press('Escape');
     await expect(gallery).toBeHidden();
-    const ad = page.locator('.company-ad');
-    await ad.locator('ins').evaluate(el=>el.setAttribute('data-ad-status','unfilled'));
-    await expect(ad).toBeHidden();
-    await ad.locator('ins').evaluate(el=>el.setAttribute('data-ad-status','filled'));
-    await expect(ad.locator('p')).toBeVisible();
-    await ad.locator('ins').evaluate(el=>el.setAttribute('data-ad-status','unfilled'));
+    await expect(page.locator('[data-ad-placement]')).toHaveCount(0);
     await page.evaluate(()=>scrollTo(0,0));
     await page.screenshot({path:`/tmp/guide-${guide.slug}-${info.project.name}.png`,fullPage:true});
     await page.evaluate(()=>{document.documentElement.dataset.fontSize='3';});
@@ -50,7 +45,7 @@ for (const guide of toolGuides) {
     await page.evaluate(()=>window.dispatchEvent(new Event('beforeprint')));
     await expect(page.locator('.tool-guide details:not([open])')).toHaveCount(0);
     await expect(image).toBeHidden();
-    await expect(ad).toBeHidden();
+    await expect(page.locator('[data-ad-placement]')).toHaveCount(0);
     await expect(page.locator('.site-header')).toBeHidden();
     await expect(page.locator('.guide-toc')).toBeHidden();
     await expect(page.locator('h1')).toBeVisible();

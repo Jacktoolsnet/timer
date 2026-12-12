@@ -30,6 +30,7 @@ const canonical = new URL(Astro.props.canonicalPath ?? (Astro.url.pathname === '
 <!doctype html>
 <html lang={lang} data-palette="green" data-style="technical" data-theme-mode="auto" data-font-size="0">
   <head>
+    {import.meta.env.PROD && !legal && !isAdmin && Astro.props.route !== 'licenses' && <script is:inline async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5182500947872057" crossorigin="anonymous"></script>}
     <meta name="google-adsense-account" content="ca-pub-5182500947872057" />
     <meta charset="UTF-8" />
     {Astro.url.pathname === '/' && <script is:inline>

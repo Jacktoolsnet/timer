@@ -1,6 +1,5 @@
 ---
 import BlogArticle from '../../../components/BlogArticle.astro';
-import AdBanner from '../../../components/AdBanner.astro';
 import NullTopicIllustration from '../../../components/NullTopicIllustration.astro';
 import {getBlogPost} from '../../../lib/blog';
 const post=getBlogPost('en','nulltopic');
@@ -47,7 +46,7 @@ const chapters=[['idee','The idea behind NullTopic'],['operatoren','Operators & 
   <blockquote><p>A longer conversation is not necessarily a better result.</p></blockquote>
   <p>That is exactly why it is worth making not just individual answers but also their context visible.</p>
  </section>
- <AdBanner lang="en" />
+
  <section id="einordnen" aria-labelledby="einordnen-heading">
   <h2 id="einordnen-heading">Public statements can be examined — they are not automatically true</h2>
   <p>A public conversation history can help us ask questions: what is this post replying to? Where was a claim first made? Did someone actually disagree or merely rephrase it?</p>

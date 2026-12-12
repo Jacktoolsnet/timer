@@ -2,7 +2,6 @@
 import SurfaceBlogStyles from '../../../components/SurfaceBlogStyles.astro';
 import BlogArticle from '../../../components/BlogArticle.astro';
 import BlogCode from '../../../components/BlogCode.astro';
-import AdBanner from '../../../components/AdBanner.astro';
 import {getBlogPost} from '../../../lib/blog';
 import {getSurfaceCode} from '../../../lib/blog-code-examples';
 const post=getBlogPost('es','surface');
@@ -56,7 +55,7 @@ const {liveKeyboard,installedKeyboard,firstChecks,wifiList,wifiReconnect,wifiChe
   <blockquote><p>El paso útil no fue «empezarlo todo de nuevo», sino abrir otra shell y recuperar primero la conexión.</p></blockquote>
   <p>No está demostrada la causa exacta del corte de wifi. Un solo incidente no permite deducir un fallo general de los controladores en todos los Surface Book.</p>
  </section>
- <AdBanner lang="es" />
+
  <section id="installation" aria-labelledby="installation-heading">
   <h2 id="installation-heading">Los comandos no sustituyen las decisiones</h2>
   <p>Una instalación es más que una lista de comandos. En particular, no sería responsable decidir la unidad de destino, las particiones y la conservación de datos con un bloque genérico para cualquier Surface Book.</p>

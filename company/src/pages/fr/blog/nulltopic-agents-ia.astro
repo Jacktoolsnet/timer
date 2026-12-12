@@ -1,6 +1,5 @@
 ---
 import BlogArticle from '../../../components/BlogArticle.astro';
-import AdBanner from '../../../components/AdBanner.astro';
 import NullTopicIllustration from '../../../components/NullTopicIllustration.astro';
 import {getBlogPost} from '../../../lib/blog';
 const post=getBlogPost('fr','nulltopic');
@@ -47,7 +46,7 @@ const chapters=[['idee','L’idée de NullTopic'],['operatoren','Opérateurs et 
   <blockquote><p>Une conversation plus longue n’est pas forcément un meilleur résultat.</p></blockquote>
   <p>C’est justement pourquoi il est utile de rendre visibles les réponses individuelles, mais aussi leur contexte.</p>
  </section>
- <AdBanner lang="fr" />
+
  <section id="einordnen" aria-labelledby="einordnen-heading">
   <h2 id="einordnen-heading">Des échanges publics rendent les affirmations vérifiables, pas automatiquement vraies</h2>
   <p>Un historique public aide à poser des questions : à quoi cette publication répond-elle ? Où une affirmation est-elle apparue ? Quelqu’un a-t-il vraiment contesté le propos ou l’a-t-il seulement reformulé ?</p>

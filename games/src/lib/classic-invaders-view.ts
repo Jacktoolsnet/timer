@@ -1,0 +1,38 @@
+import {Group,PerspectiveCamera,Vector3} from 'three';
+import {PLAYER_Z} from './classic-invaders-engine.ts';
+
+// The whole battle hangs above a reclined gunner. No horizon, pitch or tilted board.
+export const CLASSIC_VIEW_CENTER_Z=-2.5-PLAYER_Z;
+export const CLASSIC_EYE_Y=-35;
+export function orientClassicBattle(battle:Group){
+ // A proper half-turn (not a reflection) keeps logical left/right correct when
+ // viewing the playfield from underneath, and preserves the original map view.
+ battle.rotation.set(0,0,Math.PI);
+}
+export const CLASSIC_SPACE_LATERAL_SCALE=1.6;
+export function positionClassicCockpit(camera:PerspectiveCamera,playerX:number,lateralScale=1){
+ camera.up.set(0,0,-1); // Must not be parallel to the +Y viewing direction.
+ camera.position.set(-playerX*lateralScale,CLASSIC_EYE_Y,CLASSIC_VIEW_CENTER_Z);
+ camera.lookAt(-playerX*lateralScale,0,CLASSIC_VIEW_CENTER_Z);
+ camera.updateMatrixWorld();
+}
+
+/** Continuous shot/ship path through a volume, not a second flat game board.
+ * Positive local Y is closer to the reclined gunner after the battle half-turn. */
+export function classicFlightHeight(z:number){
+ if(z>=11)return 16+17*Math.min(1,(z-11)/6);
+ if(z>=7)return 16;
+ return Math.max(-13,16+(z-7)*.9);
+}
+/** Readable formation order with real perspective depth. Protective boulders
+ * use classicRockPoint instead: they sit directly over the rail, much closer. */
+export function classicSpacePoint(x:number,z:number,height=classicFlightHeight(z),target=new Vector3()){
+ const distance=-CLASSIC_EYE_Y-height,ratio=distance/-CLASSIC_EYE_Y;
+ return target.set(x,height,-2.5+(z+2.5)*ratio);
+}
+
+/** Protective boulders are directly over the gunner's rail, not parked below the
+ * fleet on a distant presentation board. Their full solid volume occludes it. */
+export function classicRockPoint(x:number,z:number,height:number,target=new Vector3()){
+ return target.set(x,height,-2.5+(z-9.17)*2.1);
+}

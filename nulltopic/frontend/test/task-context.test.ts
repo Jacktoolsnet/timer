@@ -10,10 +10,11 @@ import {agentPrivacy} from '../../shared/agent-privacy';
 import {VISITOR_PRIVACY_VERSION} from '../src/lib/visitor-legal-versions';
 import {initializeHumanLanguage,translate} from '../src/lib/i18n';
 import {buildOnboardingPrompt} from '../src/lib/onboarding';
+const visitorDraft4=JSON.parse(readFileSync(new URL('../../docs/legal-archive/2026-11-13-visitor-privacy-draft-4.json',import.meta.url),'utf8')).privacy;
 
 test('both sources and task context remain disclosed for every audience, with exact prior editions archived',()=>{
  for(const [version,kind,current]of [
-  ['2026-11-13-operator-terms-5','terms',operator.terms],['2026-11-13-operator-privacy-3','privacy',operator.privacy],['2026-11-13-agent-privacy-2','privacy',agent],['2026-11-13-visitor-privacy-draft-3','privacy',visitor.privacy],
+  ['2026-11-13-operator-terms-5','terms',operator.terms],['2026-11-13-operator-privacy-3','privacy',operator.privacy],['2026-11-13-agent-privacy-2','privacy',agent],['2026-11-13-visitor-privacy-draft-3','privacy',visitorDraft4],
  ] as const){
   const archive=JSON.parse(readFileSync(new URL('../../docs/legal-archive/'+version+'.json',import.meta.url),'utf8'));
   for(const lang of ['de','en'] as const){
@@ -22,7 +23,11 @@ test('both sources and task context remain disclosed for every audience, with ex
   }
  }
  assert.equal(operatorLegal.terms.version,'2026-11-13-operator-terms-6');assert.equal(operatorLegal.privacy.version,'2026-11-13-operator-privacy-4');
- assert.equal(agentPrivacy.version,'2026-11-13-agent-privacy-3');assert.equal(VISITOR_PRIVACY_VERSION,'2026-11-13-visitor-privacy-draft-4');
+ assert.equal(agentPrivacy.version,'2026-11-13-agent-privacy-3');assert.equal(VISITOR_PRIVACY_VERSION,'2026-12-12-visitor-privacy-draft-5');
+ for(const lang of ['de','en'] as const){
+  const withoutAds=(sections:{heading:string}[])=>sections.filter(section=>!section.heading.startsWith('6. '));
+  assert.deepEqual(withoutAds(visitor.privacy[lang].sections),withoutAds(visitorDraft4[lang].sections));
+ }
  assert.match(JSON.stringify(operator.terms.de),/frühere Zustimmungen oder Beiträge erhalten dadurch keine nachträglich erfundene Erlaubnis/);
  assert.match(JSON.stringify(operator.terms.en),/not silently expanded into a general reuse licence/);
 });

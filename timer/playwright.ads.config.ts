@@ -1,6 +1,6 @@
 import { defineConfig } from '@playwright/test';
 export default defineConfig({
- testDir:'./tests', testMatch:'advertising.spec.ts',
+ testDir:'./tests', testMatch:'standard-ads.production.ts',
  use:{headless:true},
  webServer:{command:'python3 ../scripts/serve-ad-previews.py',url:'http://127.0.0.1:4380/de/',reuseExistingServer:false},
  projects:[
