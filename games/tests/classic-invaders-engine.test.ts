@@ -37,3 +37,15 @@ test('an ordinary player-fired shot can intercept the moving bonus cruiser in ei
   assert.equal(s.shots,1);assert.equal(s.ufoKills,1);assert.equal(s.ufo,null);assert.ok(s.score>=100&&s.score<=200);assert.equal(s.kills,0);assert.equal(s.phase,'playing');
  }
 });
+
+test('enemy fire retains the firing column while the player dodges and cannot home in',()=>{
+ const s=playing();s.x=-10;s.aliens=[{...s.aliens[0],x:6,z:-5}];s.enemyFire=0;
+ stepClassic(s,{move:1,fire:false},1/60);
+ const shot=s.bolts.find(b=>!b.friendly)!;assert.ok(shot);assert.equal(shot.x,6);
+ s.enemyFire=99;let z=shot.z;
+ for(let i=0;i<180;i++){
+  stepClassic(s,{move:i<90?1:-1,fire:false},1/60);
+  const live=s.bolts.find(b=>b.id===shot.id);assert.ok(live);assert.equal(live.x,6);assert.ok(live.z>z);z=live.z;
+ }
+ assert.equal(s.hits,0);
+});

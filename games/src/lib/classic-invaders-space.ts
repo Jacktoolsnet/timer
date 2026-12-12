@@ -83,6 +83,11 @@ export function createClassicSpace(models=createInvaderModels()){
   bonus.group.visible=!!s.ufo;if(s.ufo){classicStackPoint(s.ufo.x,BONUS_Z,s.x,progress,bonus.group.position);bonus.group.scale.set(1.65,1.25,1.3);bonus.group.rotation.set(.2,s.time*.1,0);}
   bolts.count=halos.count=pulseRings.count=s.bolts.length;
   for(let i=0;i<s.bolts.length;i++){const b=s.bolts[i];classicStackPoint(b.x,b.z,s.x,progress,dummy.position);classicStackPoint(b.x,b.z-.1,s.x,progress,ahead);
+   // Stack compensation aligns the player's outgoing beam with the sightline.
+   // Applying it to hostile shots makes their world X depend on the pilot and
+   // pulls them toward the cockpit as they approach: apparent homing. Enemy
+   // bolts stay on the simulation's fixed firing column, including their axis.
+   if(!b.friendly)dummy.position.x=ahead.x=b.x;
    const frontDistance=-CLASSIC_EYE_Y-classicFlightHeight(Math.min(PLAYER_Z-.1,-8.7+progress));
    for(const p of [dummy.position,ahead])p.z+=2*(1-T.MathUtils.clamp((-CLASSIC_EYE_Y-p.y-2)/Math.max(.1,frontDistance-2),0,1));dummy.lookAt(ahead);dummy.scale.set(b.friendly?1:1.6,b.friendly?1:1.6,1);dummy.updateMatrix();bolts.setMatrixAt(i,dummy.matrix);bolts.setColorAt(i,color.set(b.friendly?'#e7ffff':'#ffe0eb'));halos.setMatrixAt(i,dummy.matrix);halos.setColorAt(i,color.set(b.friendly?'#28c6ff':'#ff387c'));pulseRings.setMatrixAt(i,dummy.matrix);pulseRings.setColorAt(i,color.set(b.friendly?'#65ecff':'#ff86b3'));}finish(bolts);finish(halos);finish(pulseRings);
   sparks.count=Math.min(reduced?18:160,s.fragments.length);

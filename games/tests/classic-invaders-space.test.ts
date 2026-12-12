@@ -94,3 +94,20 @@ test('ion pulses keep bounded matched cores, depth-tested additive halos and mag
  for(let i=0;i<2;i++){const a=new Matrix4(),b=new Matrix4(),c=new Matrix4();core.getMatrixAt(i,a);halo.getMatrixAt(i,b);rings.getMatrixAt(i,c);assert.deepEqual(a.elements,b.elements);assert.deepEqual(a.elements,c.elements);assert.ok(a.elements.every(Number.isFinite));}
  state.bolts=[];space.draw(state,true);for(const mesh of [core,halo,rings])assert.equal(mesh.count,0);
 });
+
+test('hostile plasma stays on its firing column, never steering toward the moving cockpit',()=>{
+ const space=createClassicSpace(),state=newClassic(),matrix=new Matrix4(),position=new Vector3(),axis=new Vector3();
+ const core=space.root.getObjectByName('plasma-core') as InstancedMesh;
+ for(const progress of [0,8.1,16.2]){
+  for(const a of state.aliens)a.z=-18+a.row*3.1+progress;
+  for(const shotX of [-9,0,9])for(const z of [-5,0,8,12,15,17]){
+   state.bolts=[{id:10000,x:shotX,z,friendly:false}];let fixed:Vector3|undefined;
+   for(const playerX of [-14,0,14]){
+    state.x=playerX;space.draw(state,true);core.getMatrixAt(0,matrix);position.setFromMatrixPosition(matrix);
+    assert.ok(Math.abs(position.x-shotX)<1e-5,'incoming laser remains at the fixed simulation X, at every depth');
+    if(fixed)assert.ok(position.distanceTo(fixed)<1e-5,'moving the pilot cannot move a hostile projectile');else fixed=position.clone();
+    axis.set(0,0,1).transformDirection(matrix);assert.ok(Math.abs(axis.x)<1e-5,'the plasma core must not point sideways toward the player');
+   }
+  }
+ }
+});
