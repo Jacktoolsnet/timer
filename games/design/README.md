@@ -491,3 +491,18 @@ the distant fleet behind them without manually hiding enemies or drawing masks.
 A geometry-raycast regression verifies all 32 ships are occluded beneath each
 of the four intact boulders, and visible in the gap between them. The cockpit
 was uniformly reduced in physical scale (same screen size) to leave clearance.
+
+### Upward depth stacks and ship undersides
+
+The fleet now occupies eight depth columns with four altitude layers each, not
+four separate rows across the cockpit image. `classicStackPoint` aligns the
+layers along each column's upward sightline; consecutive layers are six metres
+apart. All surviving ships remain solid rendered meshes. The closer belly
+naturally depth-occludes the higher layers; destroying it exposes the next one
+without rearranging the remaining stack. The tactical board still shows all rows.
+
+Main-view ship geometry is turned over: the raised canopy/reactor faces away
+from the pilot, while a solid armoured belly, service panel and recessed engine
+outlets face the gunner. Ships/plasma/impact fragments share the stack depth
+mapping. Raycast tests verify actual nearest-hull occlusion and exposure of the
+next layer, not just a visibility flag or a painted-on perspective trick.

@@ -1,7 +1,7 @@
 import * as T from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {PLAYER_Z,type ClassicRun} from './classic-invaders-engine.ts';
-import {orientClassicBattle,classicSpacePoint,classicRockPoint,classicFlightHeight,CLASSIC_EYE_Y,CLASSIC_VIEW_CENTER_Z,CLASSIC_SPACE_LATERAL_SCALE} from './classic-invaders-view.ts';
+import {orientClassicBattle,classicSpacePoint,classicRockPoint,classicFlightHeight,classicStackPoint,classicFormationProgress,CLASSIC_EYE_Y,CLASSIC_VIEW_CENTER_Z,CLASSIC_SPACE_LATERAL_SCALE} from './classic-invaders-view.ts';
 
 /** The main view is a genuine volume. The small tactical board is rendered separately. */
 export function createClassicSpace(){
@@ -39,8 +39,17 @@ export function createClassicSpace(){
   piece('lights',new T.SphereGeometry(.1,8,6),[side*.34,.57,.97]);
   for(const z of [-.5,-.23,.04])piece('armor',new T.BoxGeometry(.2,.2,.08),[side*.53,.63,z],[1,1,1],[0,0,side*.35]);
  }
+ // Armoured belly ('soles'), recessed service panel and downward-facing engine
+ // outlets. Flip the completed craft so the canopy/reactor are on the far side.
+ piece('armor',new T.IcosahedronGeometry(1,1),[0,-.72,0],[1.4,.28,1.56]);
+ piece('hull',new T.BoxGeometry(.78,.12,1.1),[0,-1.02,.08]);
+ for(const side of [-1,1]){
+  piece('reactor',new T.TorusGeometry(.14,.035,6,14),[side*.82,-1.05,-.48],[1,1,1],[Math.PI/2,0,0]);
+  piece('reactor',new T.SphereGeometry(.09,8,6),[side*.82,-1.06,-.48],[1,.4,1]);
+  piece('lights',new T.BoxGeometry(.08,.035,.28),[side*.43,-1.1,.38]);
+ }
  const geometries={} as Record<Batch,T.BufferGeometry>;
- for(const batch of Object.keys(parts) as Batch[]){const g=mergeGeometries(parts[batch]);if(!g)throw new Error('Classic ship geometry could not be merged');geometries[batch]=g;for(const p of parts[batch])p.dispose();}
+ for(const batch of Object.keys(parts) as Batch[]){const g=mergeGeometries(parts[batch]);if(!g)throw new Error('Classic ship geometry could not be merged');g.rotateZ(Math.PI);geometries[batch]=g;for(const p of parts[batch])p.dispose();}
  function ship(){const group=new T.Group();group.name='volumetric-invader';root.add(group);add(geometries.hull,dark,group);const plates=add(geometries.armor,silver,group);group.children[0].name='raised-hull';plates.name='armour-and-nacelles';add(geometries.reactor,pink,group);add(geometries.lights,amber,group);return {group,plates,id:-1,x:0,z:0,fromX:0,fromZ:0,toX:0,toZ:0,at:0};}
  const ships=Array.from({length:32},ship),bonus=ship();bonus.group.name='volumetric-bonus-cruiser';bonus.plates.material=armor[0];
 
@@ -82,24 +91,31 @@ export function createClassicSpace(){
     if(c.id%5===0){classicRockPoint(c.x,c.z,h+.9,dummy.position);dummy.scale.set(.7,1.8,.7);dummy.updateMatrix();ore.setMatrixAt(crystals,dummy.matrix);ore.setColorAt(crystals++,color.set(c.hp===1?'#e1ac79':'#83d8df'));}
    }rocks.count=n;ore.count=crystals;finish(rocks);finish(ore);
   }
+  const progress=classicFormationProgress(s.aliens);
   let nearest=Infinity,farthest=-Infinity;
   for(let i=0;i<ships.length;i++){
    const o=ships[i],a=s.aliens[i];o.group.visible=!!a;if(!a)continue;
    if(o.id!==a.id||s.time<o.at){o.id=a.id;o.x=o.fromX=o.toX=a.x;o.z=o.fromZ=o.toZ=a.z;o.at=s.time;}
    else if(o.toX!==a.x||o.toZ!==a.z){o.fromX=o.x;o.fromZ=o.z;o.toX=a.x;o.toZ=a.z;o.at=s.time;}
    const t=reduced?1:Math.min(1,(s.time-o.at)/.095);o.x=o.fromX+(o.toX-o.fromX)*t;o.z=o.fromZ+(o.toZ-o.fromZ)*t;
-   const hover=reduced?0:Math.sin(s.time*.8+a.col*.65+a.row)*.25,h=classicFlightHeight(o.z)+(a.col%3-1)*1.8+hover;
-   classicSpacePoint(o.x,o.z,h,o.group.position);o.group.rotation.set(.26+(reduced?0:Math.sin(s.time*.55+a.col)*.1),.16*Math.sin(a.col*.9),.2*Math.sin(a.col*.8+a.row));o.group.scale.setScalar(a.hp>1?1.12:1);o.plates.material=armor[a.row];
+   classicStackPoint(o.x,o.z,s.x,progress,o.group.position);
+   // One rigid underside pose per column: the nearer solid hull occludes the
+   // smaller layers behind it without hiding or removing any higher enemy.
+   o.group.rotation.set(.035,0,.025*Math.sin(a.col*.8)+(reduced?0:Math.sin(s.time*.65+a.col)*.012));o.group.scale.setScalar(1);
+   o.group.userData.col=a.col;o.group.userData.row=a.row;o.group.userData.alienId=a.id;o.group.userData.underside=true;o.plates.material=armor[a.row];
+   const h=o.group.position.y;
    nearest=Math.min(nearest,-CLASSIC_EYE_Y-h);farthest=Math.max(farthest,-CLASSIC_EYE_Y-h);
   }
   bonus.group.visible=!!s.ufo;if(s.ufo){classicSpacePoint(s.ufo.x,-22,classicFlightHeight(-22),bonus.group.position);bonus.group.scale.set(1.65,1.25,1.3);bonus.group.rotation.set(.2,s.time*.1,0);}
   bolts.count=s.bolts.length;
-  for(let i=0;i<s.bolts.length;i++){const b=s.bolts[i];classicSpacePoint(b.x,b.z,classicFlightHeight(b.z),dummy.position);classicSpacePoint(b.x,b.z-.1,classicFlightHeight(b.z-.1),ahead);dummy.lookAt(ahead);dummy.scale.set(b.friendly?1:1.6,b.friendly?1:1.6,1);dummy.updateMatrix();bolts.setMatrixAt(i,dummy.matrix);bolts.setColorAt(i,color.set(b.friendly?'#99ffff':'#ff699f'));}finish(bolts);
+  for(let i=0;i<s.bolts.length;i++){const b=s.bolts[i];classicStackPoint(b.x,b.z,s.x,progress,dummy.position);classicStackPoint(b.x,b.z-.1,s.x,progress,ahead);
+   const frontDistance=-CLASSIC_EYE_Y-classicFlightHeight(Math.min(PLAYER_Z-.1,-8.7+progress));
+   for(const p of [dummy.position,ahead])p.z+=2*(1-T.MathUtils.clamp((-CLASSIC_EYE_Y-p.y-2)/Math.max(.1,frontDistance-2),0,1));dummy.lookAt(ahead);dummy.scale.set(b.friendly?1:1.6,b.friendly?1:1.6,1);dummy.updateMatrix();bolts.setMatrixAt(i,dummy.matrix);bolts.setColorAt(i,color.set(b.friendly?'#99ffff':'#ff699f'));}finish(bolts);
   sparks.count=Math.min(reduced?18:160,s.fragments.length);
-  for(let i=0;i<sparks.count;i++){const f=s.fragments[i];classicSpacePoint(f.x,f.z,classicFlightHeight(f.z)+Math.sin(i)*f.life*2,dummy.position);dummy.rotation.set(s.time*2,i,s.time*3);dummy.scale.setScalar(Math.min(1,f.life*3));dummy.updateMatrix();sparks.setMatrixAt(i,dummy.matrix);sparks.setColorAt(i,color.set(f.color==='cyan'?'#9cfaff':f.color==='pink'?'#ff8fd1':'#ffd89c'));}finish(sparks);
+  for(let i=0;i<sparks.count;i++){const f=s.fragments[i];classicStackPoint(f.x,f.z,s.x,progress,dummy.position);dummy.position.y+=Math.sin(i)*f.life*2;dummy.position.z+=Math.cos(i*1.7)*f.life*.6;dummy.rotation.set(s.time*2,i,s.time*3);dummy.scale.setScalar(Math.min(1,f.life*3));dummy.updateMatrix();sparks.setMatrixAt(i,dummy.matrix);sparks.setColorAt(i,color.set(f.color==='cyan'?'#9cfaff':f.color==='pink'?'#ff8fd1':'#ffd89c'));}finish(sparks);
   for(let i=0;i<decorative.length;i++){const r=decorative[i];r.rotation.y=i*.3+(reduced?0:s.time*.025);}
   cockpitLight.position.set(-s.x*CLASSIC_SPACE_LATERAL_SCALE,CLASSIC_EYE_Y+1,CLASSIC_VIEW_CENTER_Z);scene.updateMatrixWorld(true);
-  return {nearest:Number.isFinite(nearest)?nearest:0,farthest:Number.isFinite(farthest)?farthest:0,rocks:rocks.count};
+  return {nearest:Number.isFinite(nearest)?nearest:0,farthest:Number.isFinite(farthest)?farthest:0,rocks:rocks.count,progress};
  }
  return {scene,root,draw};
 }

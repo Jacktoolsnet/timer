@@ -1,5 +1,5 @@
 import * as T from 'three';
-import {orientClassicBattle,positionClassicCockpit,classicSpacePoint,CLASSIC_SPACE_LATERAL_SCALE} from './classic-invaders-view.ts';
+import {orientClassicBattle,positionClassicCockpit,classicStackPoint,CLASSIC_SPACE_LATERAL_SCALE} from './classic-invaders-view.ts';
 import {createClassicSpace} from './classic-invaders-space.ts';
 import {FIELD_HALF,PLAYER_Z,INVASION_Z,type ClassicRun} from './classic-invaders-engine.ts';
 /** One unchanged simulation: volumetric cockpit and independent tactical overview. */
@@ -77,7 +77,7 @@ export function createClassicScene(canvas:HTMLCanvasElement,stage:HTMLElement){
   // Reticle follows the actual firing column at the leading enemy row, not a free aim axis.
   const front=s.aliens.length?Math.max(...s.aliens.map(a=>a.z)):-8.7;
   const depth=space.draw(s,reduced.matches);
-  classicSpacePoint(s.x,front,undefined,aim).applyMatrix4(space.root.matrixWorld).project(camera);
+  classicStackPoint(s.x,front,s.x,depth.progress,aim).applyMatrix4(space.root.matrixWorld).project(camera);
   reticle.style.top=((1-aim.y)*50)+'%';
   gun.position.z=-2.5+(!reduced.matches&&s.cooldown>.17?.06:0);
   renderer.setScissorTest(false);renderer.setViewport(0,0,width,height);renderer.autoClear=true;

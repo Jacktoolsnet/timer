@@ -33,3 +33,20 @@ test('all four solid boulders really hide the fleet when the gunner moves direct
 test('an empty shelter list never creates ghost asteroid instances',()=>{
  const space=createClassicSpace(),state=newClassic();state.shields=[];assert.equal(space.draw(state,true).rocks,0);
 });
+
+test('each altitude stack shows only its lowest surviving ship, from the armoured underside',()=>{
+ const space=createClassicSpace(),state=newClassic(),camera=new PerspectiveCamera(72,1.5,.1,350);
+ for(const playerX of [-8,0,8]){
+  state.x=playerX;space.draw(state,true);positionClassicCockpit(camera,playerX,CLASSIC_SPACE_LATERAL_SCALE);
+  const ships=space.root.children.filter(o=>o.name==='volumetric-invader'&&o.visible);
+  for(let col=0;col<8;col++){
+   const stack=ships.filter(o=>o.userData.col===col),front=stack.find(o=>o.userData.row===3)!;
+   const screen=stack.map(o=>o.getWorldPosition(new Vector3()).project(camera));
+   for(const p of screen){assert.ok(Math.abs(p.x-screen[0].x)<1e-10);assert.ok(Math.abs(p.y-screen[0].y)<1e-10);}
+   for(const layer of stack){const target=layer.getWorldPosition(new Vector3()),ray=new Raycaster(camera.position,target.clone().sub(camera.position).normalize()),hit=ray.intersectObjects(stack,true)[0];assert.equal(hit.object.parent!.userData.alienId,front.userData.alienId);assert.ok(['raised-hull','armour-and-nacelles'].includes(hit.object.name),'an opaque belly surface, not the top reactor, faces the pilot');}
+  }
+ }
+ state.x=0;state.aliens=state.aliens.filter(a=>a.col!==3||a.row!==3);space.draw(state,true);positionClassicCockpit(camera,0,CLASSIC_SPACE_LATERAL_SCALE);
+ const stack=space.root.children.filter(o=>o.name==='volumetric-invader'&&o.visible&&o.userData.col===3),top=stack.find(o=>o.userData.row===0)!,target=top.getWorldPosition(new Vector3());
+ const hit=new Raycaster(camera.position,target.clone().sub(camera.position).normalize()).intersectObjects(stack,true)[0];assert.equal(hit.object.parent!.userData.row,2,'destroying the bottom ship exposes the next higher layer');
+});

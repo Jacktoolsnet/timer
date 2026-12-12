@@ -36,3 +36,18 @@ export function classicSpacePoint(x:number,z:number,height=classicFlightHeight(z
 export function classicRockPoint(x:number,z:number,height:number,target=new Vector3()){
  return target.set(x,height,-2.5+(z-9.17)*2.1);
 }
+
+export function classicFormationProgress(aliens:ReadonlyArray<{z:number;row:number}>){
+ const a=aliens[0];return a?a.z-(-18+a.row*3.1):0;
+}
+/** Each column is a depth stack. Rows differ in altitude, not screen height. */
+export function classicStackHeight(z:number,progress:number){
+ const frontZ=Math.min(PLAYER_Z-.1,-8.7+progress),frontHeight=classicFlightHeight(frontZ);
+ return Math.min(33,z>=frontZ?frontHeight+(33-frontHeight)*(z-frontZ)/(PLAYER_Z-frontZ):frontHeight+(z-frontZ)*(6/3.1));
+}
+/** Align a column's layers along its upward sightline. Higher ships are farther
+ * away and naturally hidden by the solid belly of the lowest surviving ship. */
+export function classicStackPoint(x:number,z:number,playerX:number,progress:number,target=new Vector3()){
+ const frontHeight=classicFlightHeight(Math.min(PLAYER_Z-.1,-8.7+progress)),height=classicStackHeight(z,progress),ratio=(-CLASSIC_EYE_Y-height)/(-CLASSIC_EYE_Y-frontHeight);
+ return target.set(playerX+(x-playerX)*ratio,height,-2.5-8*ratio);
+}
