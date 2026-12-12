@@ -376,3 +376,54 @@ test('circuit results use their ticket board, reject endless payloads and rank l
  const endlessQuery=new URLSearchParams({...selected,mode:'endless',track:'procedural',ruleset:'endless-v1',period:'all'});
  const endless=await (await call('leaderboard?'+endlessQuery)).json();assert.ok(endless.entries.every((r:{distanceMm:number})=>r.distanceMm!==10518694));
 });
+
+test('Invaders leaderboard: separate anonymous boards, preview, idempotent publication, calendar periods and expiry',async()=>{
+ await db.query('DELETE FROM jt_rate_limits');
+ const selected={game:'jackinvaders',mode:'classic',track:'formation',ruleset:'classic3d-v1'},origin='https://games.jacktools.net';
+ const call=(path:string,method='GET',body?:unknown)=>request('games/invaders/'+path,method,body,undefined,{Origin:origin});
+ const query=new URLSearchParams({...selected,period:'all'});
+ assert.equal((await request('games/invaders/leaderboard?'+query)).status,403);
+ assert.equal((await call('tickets','POST',{board:{...selected,game:'jacktools-racer'},seed:42})).status,400);
+ const result={points:80,wave:1,kills:4,elapsedMs:50000,shots:20,ufoKills:0,hits:3,reason:'lives'};
+ const previewBody={board:selected,period:'today',points:80,wave:1,kills:4};
+ const preview=await (await call('preview/','POST',previewBody)).json();assert.equal(preview.rank,1);assert.equal(preview.entries[0].isOwn,true);
+ assert.equal((await db.query('SELECT count(*)::int AS n FROM jt_invaders_runs')).rows[0].n,0);
+ const started=await call('tickets/','POST',{board:selected,seed:42});assert.equal(started.status,201);const {ticket}=await started.json();
+ assert.match(ticket,/^[a-f0-9]{64}$/);assert.equal(started.headers.get('set-cookie'),null);
+ assert.equal((await call('runs/','POST',{ticket,result})).status,400);
+ await db.query("UPDATE jt_invaders_tickets SET started_at=now()-interval '60 seconds'");
+ assert.equal((await call('runs/','POST',{ticket,result:{...result,points:999999}})).status,400);
+ const submitted=await Promise.all([call('runs/','POST',{ticket,result}),call('runs/','POST',{ticket,result})]);
+ for(const r of submitted)assert.equal(r.status,201);
+ const ids=await Promise.all(submitted.map(r=>r.json()));assert.equal(ids[0].runId,ids[1].runId);const ownId=ids[0].runId;
+ assert.equal((await db.query('SELECT count(*)::int AS n FROM jt_invaders_runs')).rows[0].n,1);
+ const list=await call('leaderboard/?'+query+'&ownRun='+ownId);assert.equal(list.status,200);assert.equal(list.headers.get('access-control-allow-origin'),origin);
+ const data=await list.json();assert.equal(data.ownRun.rank,1);assert.deepEqual(Object.keys(data.entries[0]).sort(),['rank','points','wave','kills','elapsedMs','isOwn'].sort());
+ assert.equal((await call('preview/','POST',{...previewBody,name:'Alice'})).status,400);
+ assert.equal((await call('leaderboard/?'+query+'&name=Alice')).status,400);
+ assert.equal((await call('leaderboard/?'+query.toString().replace('period=all','period=rolling'))).status,400);
+ await db.query(`INSERT INTO jt_invaders_runs(id,game,mode,track,ruleset,seed,points,wave,kills,elapsed_ms,completed_at)
+  SELECT md5('invaders-fixture-'||n)::uuid,'jackinvaders','classic','formation','classic3d-v1',1,100+n,1,1,50000,now()-interval '1 minute' FROM generate_series(1,105) n`);
+ const top=await (await call('leaderboard/?'+query+'&ownRun='+ownId)).json();assert.equal(top.entries.length,100);assert.equal(top.ownRun.rank,106);assert.equal(top.entries[0].points,205);
+ const middle=await (await call('preview/','POST',{...previewBody,period:'all',points:153})).json();assert.equal(middle.rank,53);assert.deepEqual(middle.entries.map((r:{rank:number})=>r.rank),[51,52,53,54,55]);
+ assert.equal((await db.query('SELECT count(*)::int AS n FROM jt_invaders_runs')).rows[0].n,106);
+ // Ties use wave, then kills, then the earliest submission.
+ await db.query(`INSERT INTO jt_invaders_runs(id,game,mode,track,ruleset,seed,points,wave,kills,elapsed_ms,completed_at)
+  VALUES('bbbbbbbb-0000-0000-0000-000000000001','jackinvaders','classic','formation','classic3d-v1',1,999,3,70,100000,now()-interval '5 seconds'),
+  ('bbbbbbbb-0000-0000-0000-000000000002','jackinvaders','classic','formation','classic3d-v1',1,999,2,70,100000,now()-interval '6 seconds'),
+  ('bbbbbbbb-0000-0000-0000-000000000003','jackinvaders','classic','formation','classic3d-v1',1,999,3,71,100000,now()-interval '4 seconds')`);
+ const tie=await (await call('leaderboard/?'+query)).json();assert.deepEqual(tie.entries.slice(0,3).map((r:{wave:number;kills:number})=>[r.wave,r.kills]),[[3,71],[3,70],[2,70]]);
+ await db.query("UPDATE jt_invaders_runs SET ruleset='old-season' WHERE id='bbbbbbbb-0000-0000-0000-000000000003'");
+ assert.equal((await (await call('leaderboard/?'+query)).json()).entries[0].kills,70);
+ for(const [period,unit] of [['today','day'],['week','week'],['month','month']]){
+  await db.query(`UPDATE jt_invaders_runs SET completed_at=(date_trunc($1,now() AT TIME ZONE 'Europe/Berlin') AT TIME ZONE 'Europe/Berlin')-interval '1 millisecond' WHERE id=$2`,[unit,ownId]);
+  assert.equal((await (await call('leaderboard/?'+new URLSearchParams({...selected,period,ownRun:ownId}))).json()).ownRun,null);
+  await db.query(`UPDATE jt_invaders_runs SET completed_at=(date_trunc($1,now() AT TIME ZONE 'Europe/Berlin') AT TIME ZONE 'Europe/Berlin') WHERE id=$2`,[unit,ownId]);
+  assert.ok((await (await call('leaderboard/?'+new URLSearchParams({...selected,period,ownRun:ownId}))).json()).ownRun);
+ }
+ const exp=await (await call('tickets/','POST',{board:selected,seed:43})).json();await db.query("UPDATE jt_invaders_tickets SET expires_at=now()-interval '1 second'");
+ assert.equal((await call('runs/','POST',{ticket:exp.ticket,result})).status,409);
+ const columns=await db.query("SELECT column_name FROM information_schema.columns WHERE table_name='jt_invaders_runs'");assert.equal(columns.rows.some(r=>/name|user|ip|device/.test(r.column_name)),false);
+ const original=config.games.enabled;config.games.enabled=false;try{assert.equal((await call('leaderboard/?'+query)).status,503);}finally{config.games.enabled=original;}
+ await db.query('UPDATE jt_rate_limits SET hits=600 WHERE key_hash=$1',[digest(config.secret,'invaders:rate:requests:127.0.0.1')]);const limited=await call('leaderboard/?'+query);assert.equal(limited.status,429);assert.equal(limited.headers.get('retry-after'),'900');
+});

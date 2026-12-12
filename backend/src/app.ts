@@ -1,5 +1,6 @@
 import {fileURLToPath} from 'node:url';
 import {join} from 'node:path';
+import {invadersRouter} from './invaders.js';
 import {racerRouter} from './racer.js';
 import {statusPage} from './status-page.js';
 import {createCertificateMonitor,type CertificateMonitor} from './certificate-monitor.js';
@@ -41,6 +42,7 @@ export async function createApp(config:Config,db:Database,certificates:Certifica
  app.use(express.json({limit:'16kb',strict:true}));
  app.use('/api/v1/tv',tvRouter(config,db));
  app.use('/api/v1/games/racer',racerRouter(config,db));
+ app.use('/api/v1/games/invaders',invadersRouter(config,db));
  app.get('/',async(_req,res)=>{
   let connected=false;
   try{await db.query('SELECT 1');connected=true;}catch{/* Public status never exposes raw database errors. */}

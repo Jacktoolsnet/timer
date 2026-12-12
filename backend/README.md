@@ -763,3 +763,34 @@ keine Paketmetadaten oder Umgebungsdateien für die Lizenzanzeige.
 `npm run deploy:zip` nimmt die generierten Dateien automatisch mit auf.
 Auf dem Server werden nur die fertigen öffentlichen Dateien ausgeliefert.
 Die Backend-Nachweise auf der Company-Seite bleiben zusätzlich bestehen.
+
+### JackInvaders-Bestenliste
+
+Migration `005_invaders_leaderboard.sql` wird beim regulären Backend-Start
+zusätzlich zu den bestehenden Migrationen angewendet. Backend nach dem Update
+neu starten; dieselben `GAMES_ENABLED`-/`GAMES_ALLOWED_ORIGINS`-Werte wie beim
+Racer gelten. Keine zusätzlichen Umgebungsvariablen oder Admin-Anmeldung nötig.
+
+Eigener Router `/api/v1/games/invaders` und eigene Tabellen, keine vermischten
+Racer-Wertungen. Board:
+`{game:"jackinvaders",mode:"classic",track:"formation",ruleset:"classic3d-v1"}`.
+
+- `POST /tickets/`: `{board,seed}` → undurchsichtiges, 24 Stunden gültiges Ticket.
+- `POST /preview/`: `{board,period,points,wave,kills}` → hypothetischer Rang,
+  bis zu zwei Einträge davor/danach. Speichert keine Mission.
+- `POST /runs/`: `{ticket,result}` nach freiwilligem Veröffentlichen. Resultat:
+  `{points,wave,kills,elapsedMs,shots,ufoKills,hits,reason}`, Endgrund `lives` oder
+  `invasion`. Schema, Score-/Wellen-/Schuss-/Zeitgrenzen und Serverlaufzeit werden
+  geprüft; dies ersetzt keine serverautorisierte Simulation. Ein Ticket kann
+  durch transaktionale Sperre und idempotente Wiederholung nur eine Mission speichern.
+- `GET /leaderboard/`: Boardfelder, `period=today|week|month|all`, optional
+  `ownRun=UUID`. Alle gültigen Missionen bleiben gespeichert; angezeigt werden
+  Top 100 plus die eigene Mission auch außerhalb der Top 100. Sortierung:
+  Punkte, Welle, Abschüsse absteigend, danach früherer Eintrag und stabile UUID.
+  Kalenderzeiträume Europe/Berlin, Wochenbeginn Montag.
+
+Öffentlich: Rang, Punkte, Welle, Abschüsse, Spielzeit, eigenes-Ergebnis-Marker.
+Keine Namen, Konten, IPs oder Gerätekennungen in Missionstabellen. Prüftickets
+und Request-Limits sind vom Racer getrennt. Browser nutzt keine API-Cookies und
+speichert keine Ticket-/Lauf-Identität dauerhaft. Offline bleibt das Spiel spielbar.
+Datenschutz- und Spielanleitungsseiten in allen vier Sprachen beschreiben den Ablauf.

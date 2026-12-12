@@ -1,4 +1,12 @@
 import {test,expect} from './fixtures';
+// Keep browser runs isolated from any locally running backend/database.
+test.beforeEach(async({page})=>{await page.route('**/api/v1/games/invaders/**',async route=>{
+ const path=new URL(route.request().url()).pathname;
+ if(path.endsWith('/tickets/'))return route.fulfill({status:201,json:{ticket:'a'.repeat(64)}});
+ if(path.endsWith('/leaderboard/'))return route.fulfill({json:{entries:[],ownRun:null}});
+ if(path.endsWith('/preview/')){const b=route.request().postDataJSON();return route.fulfill({json:{rank:1,entries:[{rank:1,points:b.points,wave:b.wave,kills:b.kills,isOwn:true}]}});}
+ return route.fulfill({status:503,json:{error:'test_publication_not_requested'}});
+});});
 for(const lang of ['en','de','es','fr'])test('classic mode, catalog and localized guide: '+lang,async({page})=>{
  await page.route('**/api/v1/games/racer/**',r=>r.fulfill({json:{entries:[]}}));await page.goto('/'+lang+'/');await expect(page.locator('.game-launch').nth(1)).toHaveAttribute('href','/'+lang+'/jackinvaders/');await page.locator('.game-launch').nth(1).click();await expect(page.locator('html')).toHaveAttribute('lang',lang);await expect(page.locator('h1')).toHaveCount(1);await expect(page.locator('.invaders-modes')).toHaveCount(0);await expect(page.locator('link[rel=canonical]')).toHaveAttribute('href','https://games.jacktools.net/'+lang+'/jackinvaders/');await page.goto('/'+lang+'/jackinvaders-usage/');await expect(page.locator('.legal-page')).toContainText(/Classic|Klassisch|Clásico|Classique/);await expect(page.locator('.legal-page a[href="/'+lang+'/jackinvaders/"]')).not.toHaveCount(0);
 });
@@ -52,4 +60,72 @@ test('music and effects are independent, gesture-unlocked and quiet during pause
  await page.locator('#classic-stage').focus();const before=(await probe()).notes;await page.keyboard.down('Space');
  await expect.poll(async()=>(await probe()).notes).toBeGreaterThan(before);await page.keyboard.up('Space');await page.locator('#classic-pause').click();
  expect((await probe()).contexts).toBe(1);
+});
+
+test('Invaders console shares Racer menu styling, icons and accessible independent switches',async({page},info)=>{
+ test.setTimeout(90000);await page.goto('/de/jackinvaders/');
+ for(const name of ['age','terms','privacy'])await page.locator(`#invaders-entry input[name=${name}]`).check();
+ await page.locator('#invaders-confirm').click();const shell=page.locator('#classic-shell');await expect(shell).toHaveAttribute('data-state','ready',{timeout:60000});
+ const menu=page.getByRole('dialog',{name:'Halte die Linie.'});await expect(menu).toBeVisible();
+ await expect(menu.locator('#classic-start .race-icon')).toHaveCount(1);await expect(menu.locator('#classic-fullscreen .race-icon')).toHaveCount(1);
+ for(const id of ['sound','music'])await expect(menu.locator('#classic-'+id)).toBeChecked();
+ await menu.locator('#classic-auto').check();await expect(menu.locator('#classic-auto')).toBeChecked();await menu.locator('#classic-auto').uncheck();
+ const sizes=await menu.evaluate(node=>{const box=node.getBoundingClientRect(),stage=document.querySelector('#classic-stage')!.getBoundingClientRect(),start=node.querySelector('#classic-start')!.getBoundingClientRect(),grid=node.querySelector('.classic-settings')!.getBoundingClientRect();return {contained:box.top>=stage.top&&box.bottom<=stage.bottom+1,button:start.width,grid:grid.width,columns:getComputedStyle(node.querySelector('.classic-settings')!).gridTemplateColumns.split(' ').length};});
+ expect(sizes.contained).toBe(true);expect(Math.abs(sizes.button-sizes.grid)).toBeLessThan(2);expect(sizes.columns).toBe(2);
+ await page.locator('#classic-stage').screenshot({path:info.outputPath('invaders-start-menu.png')});
+ await page.locator('#classic-start').click();await expect(shell).toHaveAttribute('data-state','playing');await page.locator('#classic-pause').click();
+ await expect(page.locator('#classic-start [data-label]')).toHaveText('Weiter');await expect(page.locator('#classic-start .race-icon')).toHaveCount(1);await expect(page.locator('#classic-restart .race-icon')).toHaveCount(1);
+ await page.locator('#classic-stage').screenshot({path:info.outputPath('invaders-pause-menu.png')});
+ await page.locator('#classic-review').click();await expect(page.locator('#invaders-entry')).toBeVisible();
+});
+
+async function finishFixture(page:import('@playwright/test').Page){
+ // Test-only Vite response fixture: no production debug/state mutation interface.
+ await page.route('**/src/lib/classic-invaders-engine.ts*',async route=>{
+  const response=await route.fetch(),source=await response.text();
+  const renamed=source.replace('export function newClassic(', 'function fixtureOriginalNewClassic(');
+  expect(renamed).not.toBe(source);
+  await route.fulfill({response,body:renamed+`\nexport function newClassic(seed){const s=fixtureOriginalNewClassic(seed);Object.assign(s,{time:50,score:80,kills:4,shots:20,hits:2,lives:1,shields:[],bolts:[{id:99999,x:0,z:16.5,friendly:false}],march:99,enemyFire:99,ufoDelay:99});return s;}\n`});
+ });
+}
+test('Invaders global ranking: periods, game-over preview, neighbours and voluntary single publication',async({page},info)=>{
+ test.setTimeout(120000);await finishFixture(page);
+ const calls:{path:string;body:any}[]=[];let published=false;
+ const id='aaaaaaaa-0000-0000-0000-000000000001',own={rank:5,points:80,wave:1,kills:4,elapsedMs:50000,isOwn:true};
+ await page.route('**/api/v1/games/invaders/**',async route=>{
+  const req=route.request(),url=new URL(req.url()),body=req.postDataJSON();calls.push({path:url.pathname+url.search,body});
+  if(url.pathname.endsWith('/tickets/'))return route.fulfill({status:201,json:{ticket:'b'.repeat(64)}});
+  if(url.pathname.endsWith('/leaderboard/'))return route.fulfill({json:{entries:published?[own]:[{...own,rank:1,points:200,isOwn:false}],ownRun:published?own:null}});
+  if(url.pathname.endsWith('/preview/'))return route.fulfill({json:{rank:5,entries:[{...own,rank:3,points:100,isOwn:false},{...own,rank:4,points:90,isOwn:false},own,{...own,rank:6,points:70,isOwn:false},{...own,rank:7,points:60,isOwn:false}]}});
+  if(url.pathname.endsWith('/runs/')){published=true;return route.fulfill({status:201,json:{runId:id}});}
+  return route.abort();
+ });
+ await page.goto('/de/jackinvaders/');for(const name of ['age','terms','privacy'])await page.locator(`#invaders-entry input[name=${name}]`).check();await page.locator('#invaders-confirm').click();
+ await expect(page.locator('#classic-shell')).toHaveAttribute('data-state','ready',{timeout:60000});
+ await expect(page.locator('#invaders-board-rows tr')).toHaveCount(1);
+ for(const period of ['week','month','all']){await page.locator(`[data-board-period=${period}]`).click();await expect(page.locator('#invaders-board-results')).not.toHaveAttribute('aria-busy','true');}
+ expect(calls.filter(c=>c.path.includes('/tickets/'))).toHaveLength(0);
+ await page.locator('#classic-start').click();await expect(page.locator('#classic-shell')).toHaveAttribute('data-state','gameover');
+ const dialog=page.locator('#invaders-rank-dialog');await expect(dialog).toBeVisible();await expect(page.locator('#invaders-preview-rank')).toHaveText('#5');await expect(page.locator('#invaders-preview-rows tr')).toHaveCount(5);
+ expect(calls.filter(c=>c.path.includes('/tickets/'))).toHaveLength(1);expect(calls.filter(c=>c.path.includes('/runs/'))).toHaveLength(0);
+ const preview=calls.find(c=>c.path.includes('/preview/'))!.body;expect(Object.keys(preview).sort()).toEqual(['board','period','points','wave','kills'].sort());
+ expect(preview.board.game).toBe('jackinvaders');expect(preview.points).toBe(80);
+ await page.screenshot({path:info.outputPath('invaders-rank-preview.png')});
+ await page.locator('#invaders-rank-cancel').click();await expect(dialog).not.toBeVisible();expect(published).toBe(false);
+ await page.locator('#invaders-submit-run').click();await expect(dialog).toBeVisible();await page.locator('[data-preview-period=week]').click();await expect(page.locator('#invaders-preview-results')).not.toHaveAttribute('aria-busy','true');
+ await page.locator('#invaders-rank-publish').click();await expect(dialog).not.toBeVisible();await expect(page.locator('#invaders-submit-run')).toBeDisabled();await expect(page.locator('#invaders-board-own')).toContainText('#5');
+ const submissions=calls.filter(c=>c.path.includes('/runs/'));expect(submissions).toHaveLength(1);expect(submissions[0].body.ticket).toBe('b'.repeat(64));
+ expect(submissions[0].body.result).toMatchObject({points:80,wave:1,kills:4,hits:3,reason:'lives',shots:20,ufoKills:0});
+ expect(calls.some(c=>c.path.includes('ownRun='+id))).toBe(true);
+ expect(calls.filter(c=>c.path.includes('/leaderboard/')).map(c=>new URL('https://test'+c.path).searchParams.get('period'))).toEqual(expect.arrayContaining(['today','week','month','all']));
+ await page.locator('#classic-stage').screenshot({path:info.outputPath('invaders-leaderboard.png')});
+});
+
+test('Invaders ranking failures remain nonfatal and unpublished results stay unpublished',async({page})=>{
+ test.setTimeout(90000);await finishFixture(page);let writes=0;
+ await page.route('**/api/v1/games/invaders/**',async route=>{if(route.request().url().includes('/runs/'))writes++;await route.fulfill({status:503,json:{error:'invaders_disabled'}});});
+ await page.goto('/en/jackinvaders/');for(const name of ['age','terms','privacy'])await page.locator(`#invaders-entry input[name=${name}]`).check();await page.locator('#invaders-confirm').click();
+ await expect(page.locator('#invaders-board-retry')).toBeVisible();await page.locator('#classic-start').click();await expect(page.locator('#classic-shell')).toHaveAttribute('data-state','gameover');
+ await expect(page.locator('#invaders-rank-dialog')).toBeVisible();await expect(page.locator('#invaders-rank-publish')).toBeDisabled();await expect(page.locator('#invaders-rank-submit-status')).toContainText('offline');
+ await page.locator('#invaders-rank-cancel').click();expect(writes).toBe(0);await page.locator('#classic-review').click();await page.locator('#invaders-revoke').click();await expect(page.locator('#invaders-entry')).toBeVisible();await expect(page.locator('#invaders-submit-section')).toBeHidden();
 });
