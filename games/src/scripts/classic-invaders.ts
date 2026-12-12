@@ -2,7 +2,7 @@ import {newClassic,startClassic,stepClassic,formationInterval,type ClassicInput}
 import {createClassicScene} from '../lib/classic-invaders-scene';
 import {classicCopy} from '../lib/classic-invaders-copy';
 import {invadersCopy} from '../lib/invaders-copy';
-import {ACK_KEY} from '../lib/invaders-engine';
+import {ACK_KEY} from '../lib/invaders-storage';
 import {createRaceTouchpad} from '../lib/race-touchpad';
 import type {Language} from '../lib/i18n';
 const lang=document.documentElement.lang as Language,c=classicCopy[lang]??classicCopy.en,t=invadersCopy[lang]??invadersCopy.en;

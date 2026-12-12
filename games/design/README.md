@@ -320,7 +320,7 @@ und minimale Analogschwankungen schalten nicht ständig zurück. Beim Wechsel
 werden gehaltene Bildschirm-Eingaben gelöst; Controller-Trennung gibt die
 Bildschirmsteuerung wieder frei. Die aktive Eingabequelle wird nicht gespeichert.
 
-## JackInvaders — first playable prototype (2026-12-04)
+## JackInvaders — first playable prototype (2026-12-04) — archived orbital prototype
 
 Route `/[lang]/jackinvaders/`, catalogue entry and game-specific privacy, terms
 and usage pages in DE/EN/ES/FR. Shared portal themes remain outside the canvas;
@@ -415,14 +415,17 @@ limits and that an unattended station still loses; players remain essential.
 City geometry is instanced or merged per material and textures are generated
 locally. No downloaded city assets, network services or new dependencies.
 
-## JackInvaders — Classic 3D companion mode (2026-12-12)
+## JackInvaders — current cockpit game (2026-12-12)
 
-`/[lang]/jackinvaders-classic/` is the primary catalog launch; the original
-`/[lang]/jackinvaders/` orbital prototype remains available and unchanged in its
-simulation. Both pages link to each other through a localized mode picker and
-share the existing entry-confirmation scope and legal documents. The guide now
-explains both modes separately. There is no leaderboard, score upload or new
-persistent gameplay data in the classic mode.
+`/[lang]/jackinvaders/` now launches the approved upward-facing cockpit game.
+The former `/[lang]/jackinvaders-classic/` URLs are noindex redirects preserving
+language, query string and hash. The orbital simulation, city, renderer, controller,
+mode selector, old concept asset and their retired tests have been removed.
+Earlier orbital sections above are historical design notes, not shipped features.
+The catalog, legal guide, social image and sitemap reference only the current game
+in all four languages. The confirmation key remains unchanged in
+`invaders-storage.ts`, so existing confirmations and portal deletion still work.
+No leaderboard, score upload or new persistent gameplay data was added.
 
 Classic uses a rail-mounted cockpit camera with an orthographic tactical inset,
 one horizontal movement axis,

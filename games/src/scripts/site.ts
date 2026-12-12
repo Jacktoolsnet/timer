@@ -1,4 +1,4 @@
-import {ACK_KEY} from '../lib/invaders-engine';
+import {ACK_KEY} from '../lib/invaders-storage';
 import {ENTRY_CONFIRMATION_KEY} from '../lib/race-entry-storage';
 import {RECORDS_KEY} from '../lib/race-records';
 import { initializeBackgroundAnimation } from './background';

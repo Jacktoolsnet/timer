@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {readFileSync,existsSync} from 'node:fs';
 const read=(file:string)=>readFileSync(new URL('../dist/'+file,import.meta.url),'utf8');
 test('all four languages have canonical, reciprocal alternates and real routes',()=>{
- for(const lang of ['en','de','es','fr'])for(const route of ['jackinvaders-classic/','jackinvaders/','jackinvaders-usage/','','usage/','jacktools-racer-usage/','jacktools-racer/','jacktools-racer-info/','jacktools-racer-modes/','jacktools-racer-circuits/','jacktools-racer-circuit/','jacktools-racer-speedway/']){
+ for(const lang of ['en','de','es','fr'])for(const route of ['jackinvaders/','jackinvaders-usage/','','usage/','jacktools-racer-usage/','jacktools-racer/','jacktools-racer-info/','jacktools-racer-modes/','jacktools-racer-circuits/','jacktools-racer-circuit/','jacktools-racer-speedway/']){
   const path=lang+'/'+route;const html=read(path+'index.html');
   assert.match(html,new RegExp('<html lang="'+lang+'"'));
   assert.ok(html.includes('rel="canonical" href="https://games.jacktools.net/'+path+'"'));
@@ -14,7 +14,7 @@ test('all four languages have canonical, reciprocal alternates and real routes',
  }
 });
 test('legal pages exist, are excluded from sitemap and do not load ads',()=>{
- const sitemap=read('sitemap.xml');assert.equal((sitemap.match(/<loc>/g)||[]).length,48);
+ const sitemap=read('sitemap.xml');assert.equal((sitemap.match(/<loc>/g)||[]).length,44);
  for(const lang of ['de','en'])for(const route of ['legal','privacy','terms','jacktools-racer-privacy','jacktools-racer-terms']){
   const html=read(lang+'/'+route+'/index.html');assert.match(html,/noindex, follow/);assert.ok(!sitemap.includes('/'+route+'/'));assert.ok(!html.includes('googlesyndication.com/pagead/js'));
  }
@@ -40,4 +40,15 @@ test('new game identity is canonical and legacy URLs redirect without being inde
   }
  }
  assert.ok(read('.htaccess').includes('RedirectMatch 301'));
+});
+
+test('JackInvaders exposes only the cockpit game and redirects former classic bookmarks',()=>{
+ const sitemap=read('sitemap.xml');assert.ok(!sitemap.includes('/jackinvaders-classic/'));
+ for(const lang of ['en','de','es','fr']){
+  const game=read(lang+'/jackinvaders/index.html'),legacy=read(lang+'/jackinvaders-classic/index.html'),guide=read(lang+'/jackinvaders-usage/index.html');
+  assert.ok(game.includes('id="classic-shell"'));assert.ok(!game.includes('id="invaders-shell"'));assert.ok(!game.includes('invaders-modes'));
+  assert.match(legacy,/noindex, follow/);assert.ok(legacy.includes('/'+lang+'/jackinvaders/'));assert.match(legacy,/location.replace/);
+  assert.ok(!guide.includes('Orbital'));assert.ok(!guide.includes('orbital'));
+ }
+ assert.ok(!existsSync(new URL('../dist/images/jackinvaders-concept.png',import.meta.url)));
 });
