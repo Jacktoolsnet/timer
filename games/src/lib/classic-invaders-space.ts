@@ -1,6 +1,6 @@
 import * as T from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
-import {PLAYER_Z,type ClassicRun} from './classic-invaders-engine.ts';
+import {PLAYER_Z,BONUS_Z,type ClassicRun} from './classic-invaders-engine.ts';
 import {orientClassicBattle,classicSpacePoint,classicRockPoint,classicFlightHeight,classicStackPoint,classicFormationProgress,CLASSIC_EYE_Y,CLASSIC_VIEW_CENTER_Z,CLASSIC_SPACE_LATERAL_SCALE} from './classic-invaders-view.ts';
 
 /** The main view is a genuine volume. The small tactical board is rendered separately. */
@@ -106,7 +106,8 @@ export function createClassicSpace(){
    const h=o.group.position.y;
    nearest=Math.min(nearest,-CLASSIC_EYE_Y-h);farthest=Math.max(farthest,-CLASSIC_EYE_Y-h);
   }
-  bonus.group.visible=!!s.ufo;if(s.ufo){classicSpacePoint(s.ufo.x,-22,classicFlightHeight(-22),bonus.group.position);bonus.group.scale.set(1.65,1.25,1.3);bonus.group.rotation.set(.2,s.time*.1,0);}
+  // Keep the bonus target on the same visible firing line as its collision path.
+  bonus.group.visible=!!s.ufo;if(s.ufo){classicStackPoint(s.ufo.x,BONUS_Z,s.x,progress,bonus.group.position);bonus.group.scale.set(1.65,1.25,1.3);bonus.group.rotation.set(.2,s.time*.1,0);}
   bolts.count=s.bolts.length;
   for(let i=0;i<s.bolts.length;i++){const b=s.bolts[i];classicStackPoint(b.x,b.z,s.x,progress,dummy.position);classicStackPoint(b.x,b.z-.1,s.x,progress,ahead);
    const frontDistance=-CLASSIC_EYE_Y-classicFlightHeight(Math.min(PLAYER_Z-.1,-8.7+progress));

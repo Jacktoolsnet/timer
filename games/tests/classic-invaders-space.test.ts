@@ -1,9 +1,9 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {InstancedMesh,Mesh,Vector3,PerspectiveCamera,Raycaster} from 'three';
+import {InstancedMesh,Mesh,Vector3,PerspectiveCamera,Raycaster,Matrix4} from 'three';
 import {createClassicSpace} from '../src/lib/classic-invaders-space.ts';
-import {positionClassicCockpit,CLASSIC_SPACE_LATERAL_SCALE} from '../src/lib/classic-invaders-view.ts';
-import {newClassic,startClassic,stepClassic} from '../src/lib/classic-invaders-engine.ts';
+import {positionClassicCockpit,classicStackPoint,CLASSIC_SPACE_LATERAL_SCALE} from '../src/lib/classic-invaders-view.ts';
+import {newClassic,startClassic,stepClassic,BONUS_Z} from '../src/lib/classic-invaders-engine.ts';
 test('main view contains solid shared spacecraft hulls, not planes or sprites',()=>{
  const space=createClassicSpace(),state=newClassic(),stats=space.draw(state,true);
  const ships=space.root.children.filter(c=>c.name==='volumetric-invader');assert.equal(ships.length,32);assert.ok(stats.farthest-stats.nearest>10);
@@ -26,7 +26,7 @@ test('all four solid boulders really hide the fleet when the gunner moves direct
  const space=createClassicSpace(),state=newClassic();space.draw(state,true);
  const rocks=space.root.getObjectByName('floating-asteroid-cover') as InstancedMesh;rocks.computeBoundingSphere();
  const ships=space.root.children.filter(o=>o.name==='volumetric-invader'),camera=new PerspectiveCamera(72,1.5,.1,350);
- function hidden(playerX:number){positionClassicCockpit(camera,playerX,CLASSIC_SPACE_LATERAL_SCALE);return ships.filter(ship=>{const target=ship.getWorldPosition(new Vector3()),distance=camera.position.distanceTo(target),ray=new Raycaster(camera.position,target.clone().sub(camera.position).normalize(),0,distance);return ray.intersectObject(rocks).length>0;}).length;}
+ function hidden(playerX:number){state.x=playerX;space.draw(state,true);positionClassicCockpit(camera,playerX,CLASSIC_SPACE_LATERAL_SCALE);return ships.filter(ship=>{const target=ship.getWorldPosition(new Vector3()),distance=camera.position.distanceTo(target),ray=new Raycaster(camera.position,target.clone().sub(camera.position).normalize(),0,distance);return ray.intersectObject(rocks).length>0;}).length;}
  assert.equal(hidden(0),0,'the gap between boulders leaves the fleet visible');
  for(const x of [-10.5,-3.5,3.5,10.5])assert.equal(hidden(x),32,`the actual rock geometry must occlude the whole fleet below boulder ${x}`);
 });
@@ -49,4 +49,38 @@ test('each altitude stack shows only its lowest surviving ship, from the armoure
  state.x=0;state.aliens=state.aliens.filter(a=>a.col!==3||a.row!==3);space.draw(state,true);positionClassicCockpit(camera,0,CLASSIC_SPACE_LATERAL_SCALE);
  const stack=space.root.children.filter(o=>o.name==='volumetric-invader'&&o.visible&&o.userData.col===3),top=stack.find(o=>o.userData.row===0)!,target=top.getWorldPosition(new Vector3());
  const hit=new Raycaster(camera.position,target.clone().sub(camera.position).normalize()).intersectObjects(stack,true)[0];assert.equal(hit.object.parent!.userData.row,2,'destroying the bottom ship exposes the next higher layer');
+});
+
+test('approaching invaders stay vertically centred and grow through real perspective on desktop and portrait screens',()=>{
+ const space=createClassicSpace(),state=newClassic();state.x=state.aliens.find(a=>a.col===3)!.x;
+ for(const aspect of [1.5,390/844]){
+  const camera=new PerspectiveCamera(72,aspect,.1,350);positionClassicCockpit(camera,state.x,CLASSIC_SPACE_LATERAL_SCALE);
+  let previousSize=0,centreY:number|undefined;
+  for(const progress of [0,4.05,8.1,12.15,16.2,20.25,22.95]){
+   state.time++;for(const a of state.aliens)a.z=-18+a.row*3.1+progress;
+   space.draw(state,true);
+   const stack=space.root.children.filter(o=>o.name==='volumetric-invader'&&o.visible&&o.userData.col===3);
+   for(const ship of stack){const screen=ship.getWorldPosition(new Vector3()).project(camera);centreY??=screen.y;assert.ok(Math.abs(screen.y-centreY)<1e-10,`progress ${progress}: ship must stay on the initial central sightline, not drift up (${screen.y})`);assert.ok(Math.abs(screen.y)<.4,'the fleet stays in the central area of the viewport');}
+   const front=stack.find(o=>o.userData.row===3)!;
+   const top=front.localToWorld(new Vector3(0,0,-1.3)).project(camera),bottom=front.localToWorld(new Vector3(0,0,1.3)).project(camera),size=Math.abs(top.y-bottom.y);
+   assert.ok(size>previousSize,'the same solid hull must appear larger at every approach step');assert.ok(Math.abs(top.y)<1&&Math.abs(bottom.y)<1,'the approaching ship remains inside the vertical viewport');previousSize=size;
+   const target=stack.find(o=>o.userData.row===0)!.getWorldPosition(new Vector3()),hit=new Raycaster(camera.position,target.clone().sub(camera.position).normalize()).intersectObjects(stack,true)[0];assert.equal(hit.object.parent!.userData.row,3,'the bottom ship still hides higher layers throughout the approach');
+  }
+ }
+});
+
+
+test('bonus cruiser crosses the visible firing line and shares the actual plasma path at every approach depth',()=>{
+ const space=createClassicSpace(),state=newClassic(),matrix=new Matrix4();
+ for(const aspect of [1.5,390/844])for(const progress of [0,8.1,16.2,24.075])for(const playerX of [-8,0,8]){
+  const camera=new PerspectiveCamera(72,aspect,.1,350);state.x=playerX;state.time++;
+  for(const a of state.aliens)a.z=-18+a.row*3.1+progress;
+  state.ufo={x:playerX,direction:1};state.bolts=[{id:10000,x:playerX,z:BONUS_Z,friendly:true}];
+  space.draw(state,true);positionClassicCockpit(camera,playerX,CLASSIC_SPACE_LATERAL_SCALE);
+  const bonus=space.root.getObjectByName('volumetric-bonus-cruiser')!,screen=bonus.getWorldPosition(new Vector3()).project(camera);
+  const aim=classicStackPoint(playerX,-8.7+progress,playerX,progress).applyMatrix4(space.root.matrixWorld).project(camera);
+  assert.ok(bonus.visible);assert.ok(Math.abs(screen.x)<1e-10,'the cruiser crosses directly over the firing column');assert.ok(Math.abs(screen.y)<.4,'the bonus target stays in the central viewport, not at the top edge');assert.ok(Math.abs(screen.y-aim.y)<1e-10,'no extra vertical aiming is needed to hit the cruiser');
+  const plasma=space.root.children.find(o=>o instanceof InstancedMesh&&o.geometry.type==='BoxGeometry') as InstancedMesh;plasma.getMatrixAt(0,matrix);
+  const shot=new Vector3().setFromMatrixPosition(matrix);assert.ok(shot.distanceTo(bonus.position)<1e-4,'the rendered laser and collision target must meet at the same physical position');
+ }
 });

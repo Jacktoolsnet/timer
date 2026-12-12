@@ -46,8 +46,11 @@ export function classicStackHeight(z:number,progress:number){
  return Math.min(33,z>=frontZ?frontHeight+(33-frontHeight)*(z-frontZ)/(PLAYER_Z-frontZ):frontHeight+(z-frontZ)*(6/3.1));
 }
 /** Align a column's layers along its upward sightline. Higher ships are farther
- * away and naturally hidden by the solid belly of the lowest surviving ship. */
+ * away and naturally hidden by the solid belly of the lowest surviving ship.
+ * Preserve the initial central sightline as depth changes. A fixed eight-metre
+ * offset would grow in screen space and push approaching ships off the top. */
 export function classicStackPoint(x:number,z:number,playerX:number,progress:number,target=new Vector3()){
  const frontHeight=classicFlightHeight(Math.min(PLAYER_Z-.1,-8.7+progress)),height=classicStackHeight(z,progress),ratio=(-CLASSIC_EYE_Y-height)/(-CLASSIC_EYE_Y-frontHeight);
- return target.set(playerX+(x-playerX)*ratio,height,-2.5-8*ratio);
+ const distance=-CLASSIC_EYE_Y-height,initialDistance=-CLASSIC_EYE_Y-classicFlightHeight(-8.7);
+ return target.set(playerX+(x-playerX)*ratio,height,CLASSIC_VIEW_CENTER_Z+PLAYER_Z-8*distance/initialDistance);
 }

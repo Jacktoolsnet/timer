@@ -26,3 +26,14 @@ test('classic final player hit stays game over even if no aliens remain',()=>{
  stepClassic(s,{move:0,fire:false},.05);
  assert.equal(s.hits,1);assert.equal(s.lives,0);assert.equal(s.phase,'gameover');assert.equal(s.reason,'lives');
 });
+
+
+test('an ordinary player-fired shot can intercept the moving bonus cruiser in either direction',()=>{
+ for(const direction of [-1,1] as const){
+  const s=playing();s.march=99;s.enemyFire=99;s.ufoDelay=99;
+  s.aliens=[s.aliens[0]];s.aliens[0].x=12;s.ufo={x:-direction*5.4,direction};
+  stepClassic(s,{move:0,fire:true},1/60);
+  for(let i=0;i<75;i++)stepClassic(s,{move:0,fire:false},1/60);
+  assert.equal(s.shots,1);assert.equal(s.ufoKills,1);assert.equal(s.ufo,null);assert.ok(s.score>=100&&s.score<=200);assert.equal(s.kills,0);assert.equal(s.phase,'playing');
+ }
+});

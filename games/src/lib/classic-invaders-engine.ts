@@ -1,5 +1,5 @@
 /** Original formation-shooter rules. Simulation is deterministic and independent of WebGL. */
-export const FIELD_HALF=16,PLAYER_Z=17,PLAYER_LIMIT=14.7,INVASION_Z=15.4;
+export const FIELD_HALF=16,PLAYER_Z=17,PLAYER_LIMIT=14.7,INVASION_Z=15.4,BONUS_Z=-22;
 export type Alien={id:number;col:number;row:number;x:number;z:number;hp:number;value:number};
 export type ShieldCell={id:number;x:number;z:number;hp:number};
 export type Bolt={id:number;x:number;z:number;friendly:boolean};
@@ -62,7 +62,7 @@ export function stepClassic(s:ClassicRun,input:ClassicInput,dt:number){
   const end=b.z+dt*(b.friendly?-42:Math.min(13,8+s.wave*.6));let best=Infinity;const collision:{kind:'shield'|'alien'|'player'|'ufo'|'';target?:ShieldCell|Alien}={kind:''};
   function candidate(t:number|null,k:typeof collision.kind,item?:ShieldCell|Alien){if(t!==null&&t<best){best=t;collision.kind=k;collision.target=item;}}
   for(const cell of s.shields)if(cell.hp>0)candidate(rectHit(b.x,b.z,b.x,end,cell.x,cell.z,.24,.24),'shield',cell);
-  if(b.friendly){for(const a of s.aliens)if(a.hp>0)candidate(rectHit(b.x,b.z,b.x,end,a.x,a.z,1.05,.82),'alien',a);if(s.ufo)candidate(rectHit(b.x,b.z,b.x,end,s.ufo.x,-22,1.5,.75),'ufo');}
+  if(b.friendly){for(const a of s.aliens)if(a.hp>0)candidate(rectHit(b.x,b.z,b.x,end,a.x,a.z,1.05,.82),'alien',a);if(s.ufo)candidate(rectHit(b.x,b.z,b.x,end,s.ufo.x,BONUS_Z,1.5,.75),'ufo');}
   else if(s.invulnerable===0)candidate(rectHit(b.x,b.z,b.x,end,s.x,PLAYER_Z,.8,.8),'player');
   if(collision.kind==='shield'){
    const cell=collision.target as ShieldCell;cell.hp-=b.friendly?1:2;s.shieldHits++;const z=b.z+(end-b.z)*best;
@@ -70,7 +70,7 @@ export function stepClassic(s:ClassicRun,input:ClassicInput,dt:number){
    burst(s,b.x,z,'gold');
   }else if(collision.kind==='alien'){
    const a=collision.target as Alien;a.hp--;burst(s,a.x,a.z,'pink');if(a.hp<=0){s.kills++;s.score+=a.value;}
-  }else if(collision.kind==='ufo'&&s.ufo){burst(s,s.ufo.x,-22,'gold');s.score+=100+50*Math.floor(random(s)*3);s.ufoKills++;s.ufo=null;}
+  }else if(collision.kind==='ufo'&&s.ufo){burst(s,s.ufo.x,BONUS_Z,'gold');s.score+=100+50*Math.floor(random(s)*3);s.ufoKills++;s.ufo=null;}
   else if(collision.kind==='player')hurt(s);
   else if(end>-25&&end<22){b.z=end;remaining.push(b);}
  }

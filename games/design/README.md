@@ -509,3 +509,26 @@ from the pilot, while a solid armoured belly, service panel and recessed engine
 outlets face the gunner. Ships/plasma/impact fragments share the stack depth
 mapping. Raycast tests verify actual nearest-hull occlusion and exposure of the
 next layer, not just a visibility flag or a painted-on perspective trick.
+
+### Centred approach (2026-12-12)
+
+The fleet depth stacks remain on the initial central aiming sightline at every
+approach step. The previous eight-metre longitudinal offset was divided by an
+increasingly short eye distance, causing ships and the reticle to drift out of
+the top of the viewport. Scaling the offset by absolute eye distance preserves
+the initial vertical composition while
+the unchanged solid models grow naturally with perspective. Lateral marching,
+depth-layer occlusion, rock cover and gameplay are unchanged. A projection/raycast
+regression checks seven approach steps on desktop and portrait aspect ratios,
+including increasing apparent size and visibility near the defence line.
+
+### Reachable bonus cruiser (2026-12-12)
+
+The bonus cruiser now uses the same depth-stack projection as plasma and the
+main formation, instead of the obsolete board-like mapping that placed it near
+the top edge. It crosses the existing central firing sightline behind the fleet;
+intact enemies and rocks still intercept shots first. Its original spawn timing,
+flight speed and 100–200 point reward are unchanged. `BONUS_Z` is shared by the
+collision engine, cockpit model, hit effects and tactical map. Regression tests
+check model/plasma coincidence across rail positions, approach depths and screen
+aspects, plus actual single-shot interception of a moving cruiser in both directions.

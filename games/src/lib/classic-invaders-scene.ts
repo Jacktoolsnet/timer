@@ -1,7 +1,7 @@
 import * as T from 'three';
 import {orientClassicBattle,positionClassicCockpit,classicStackPoint,CLASSIC_SPACE_LATERAL_SCALE} from './classic-invaders-view.ts';
 import {createClassicSpace} from './classic-invaders-space.ts';
-import {FIELD_HALF,PLAYER_Z,INVASION_Z,type ClassicRun} from './classic-invaders-engine.ts';
+import {FIELD_HALF,PLAYER_Z,INVASION_Z,BONUS_Z,type ClassicRun} from './classic-invaders-engine.ts';
 /** One unchanged simulation: volumetric cockpit and independent tactical overview. */
 export function createClassicScene(canvas:HTMLCanvasElement,stage:HTMLElement){
  const renderer=new T.WebGLRenderer({canvas,antialias:true,preserveDrawingBuffer:true,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));renderer.outputColorSpace=T.SRGBColorSpace;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.15;
@@ -69,7 +69,7 @@ export function createClassicScene(canvas:HTMLCanvasElement,stage:HTMLElement){
    if(o.id!==a.id||s.time<o.at){o.id=a.id;o.x=o.toX=a.x;o.z=o.toZ=a.z;o.at=s.time;}else if(o.toX!==a.x||o.toZ!==a.z){o.x=o.group.position.x;o.z=o.group.position.z;o.toX=a.x;o.toZ=a.z;o.at=s.time;}
    const t=reduced.matches?1:Math.min(1,(s.time-o.at)/.065);o.group.position.set(o.x+(o.toX-o.x)*t,.65,o.z+(o.toZ-o.z)*t);o.wing.material=rows[a.row];o.group.scale.setScalar(a.hp>1?1.12:1);for(let j=0;j<2;j++)o.legs[j].rotation.y=reduced.matches?0:((s.beat+j)%2?.3:-.3);
   }
-  player.position.set(s.x,.6,PLAYER_Z);player.rotation.z=reduced.matches?0:-s.vx*.012;player.visible=s.phase!=='gameover'||s.reason==='invasion';shieldRing.visible=s.invulnerable>0;exhaust.scale.y=reduced.matches?1:.75+.2*Math.sin(s.time*35);ufo.visible=!!s.ufo;if(s.ufo)ufo.position.set(s.ufo.x,.85,-22);
+  player.position.set(s.x,.6,PLAYER_Z);player.rotation.z=reduced.matches?0:-s.vx*.012;player.visible=s.phase!=='gameover'||s.reason==='invasion';shieldRing.visible=s.invulnerable>0;exhaust.scale.y=reduced.matches?1:.75+.2*Math.sin(s.time*35);ufo.visible=!!s.ufo;if(s.ufo)ufo.position.set(s.ufo.x,.85,BONUS_Z);
   bolts.count=s.bolts.length;for(let i=0;i<bolts.count;i++){const b=s.bolts[i];dummy.position.set(b.x,.75,b.z);dummy.rotation.set(0,0,b.friendly?0:Math.sin(s.time*18)*.15);dummy.scale.set(b.friendly?1:1.6,1,b.friendly?1:1.3);dummy.updateMatrix();bolts.setMatrixAt(i,dummy.matrix);bolts.setColorAt(i,color.set(b.friendly?'#8affff':'#ff699f'));}bolts.instanceMatrix.needsUpdate=true;if(bolts.instanceColor)bolts.instanceColor.needsUpdate=true;
   sparks.count=Math.min(reduced.matches?18:160,s.fragments.length);for(let i=0;i<sparks.count;i++){const f=s.fragments[i];dummy.position.set(f.x,.6+f.life*.8,f.z);dummy.rotation.set(s.time*3,i,s.time*2);dummy.scale.setScalar(Math.min(1,f.life*3));dummy.updateMatrix();sparks.setMatrixAt(i,dummy.matrix);sparks.setColorAt(i,color.set(f.color==='cyan'?'#86f9ff':f.color==='pink'?'#ff88d1':'#ffd78b'));}sparks.instanceMatrix.needsUpdate=true;if(sparks.instanceColor)sparks.instanceColor.needsUpdate=true;
   // Pure camera follow: no aiming, banking or simulation changes.
