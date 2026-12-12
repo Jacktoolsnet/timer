@@ -319,3 +319,98 @@ bleibt unverändert. Controller-Verbindung, neutrale Eingaben, gehaltene Trigger
 und minimale Analogschwankungen schalten nicht ständig zurück. Beim Wechsel
 werden gehaltene Bildschirm-Eingaben gelöst; Controller-Trennung gibt die
 Bildschirmsteuerung wieder frei. Die aktive Eingabequelle wird nicht gespeichert.
+
+## JackInvaders — first playable prototype (2026-12-04)
+
+Route `/[lang]/jackinvaders/`, catalogue entry and game-specific privacy, terms
+and usage pages in DE/EN/ES/FR. Shared portal themes remain outside the canvas;
+inside is the independent dark orbital cockpit. The catalogue concept image is
+AI-generated art direction, not a gameplay screenshot. Original icon is SVG.
+
+`invaders-engine.ts` is a deterministic, DOM/Three-independent fixed-step model:
+station radius 15, orbital platform radius 23, persistent 100-rock protective
+shell, bounded yaw/pitch, spatial waves, segment/sphere projectile collisions
+and nearest-hit occlusion for both sides. Shields absorb damage before hull;
+station damage is applied to six sectors and spills beyond exhausted sectors.
+The platform automatically travels between sectors for six seconds; aiming
+and firing are locked during transit. Combat faces outward with the station
+behind the turret. Aim assist only gently follows a target within about five
+degrees while firing. No auto-orbit during an active wave. Run ends on station
+or turret loss; clearing waves grants small turret repairs. No leaderboard,
+backend gameplay calls, game advertising, purchases or persisted scores.
+
+`invaders-scene.ts` uses bounded materials without HDR/post-processing, pooled
+lasers/enemies/particles and an explicit clear-depth cockpit pass. Rock noise
+is a function of vertex position, preserving coincident vertices without cracks.
+Resize redraws the last state; pagehide disposes renderer, geometry, material
+and texture resources. Reduced motion skips animated orbit-camera travel and
+limits particles. `invaders.ts` owns keyboard/touch controls, menus, pause on
+blur/hidden/focus exit, pointer capture cleanup, local synthesized sound and
+live spherical radar/sector health panels. P pauses, arrows aim, Space fires;
+mobile has an independent aim pad and large hold-to-fire button. Touch aim
+remains captured beyond pad bounds; optional auto-fire and aim assist are in
+the pause menu. Physical driving keys hide the touch controls; touching restores.
+
+Start confirmations are independently scoped to `jacktools-invaders-entry-v1`.
+No acknowledgement of Racer documents is reused. Missing/revoked confirmations
+cannot be dismissed with Escape; an explicit overview link remains available.
+Complete confirmations survive reload; blocked storage falls back to this visit.
+Portal deletion removes the key even when performed on another game page.
+Legal pages reuse the shared print layout. No production publishing was done.
+
+Regression coverage: `invaders.test.ts`, `invaders.spec.ts`, existing portal,
+SEO and Racer suites. Tests exercise actual WebGL desktop/mobile play, required
+confirmations, mechanical aim stops, projectiles, independent multi-touch,
+capture cancellation, pause/resume and revocation. Screenshots are test artifacts,
+not replacements for the concept illustration.
+
+### Visual/orbit refinement (2026-12-04)
+
+Six-second great-circle transfers now ease out of the previous gun bearing, fly
+along the station horizon with a radial-up camera, and ease into the next outward
+combat bearing. Quaternion interpolation prevents roll flips; reduced-motion mode
+keeps its stationary target-sector view. The camera never shakes when firing.
+
+The station has procedural plated hull/window/emissive maps, maintenance rails,
+hangars and antenna beacons. Shared cratered asteroid maps and continuous deformed
+geometry add detail without cracks. Swept-wing drones, mechanical gun barrels,
+armored gloves/forearms, instruments, soft particle sprites and a ringed planet
+refine the scene. All textures are generated locally, disposed with the renderer;
+no external assets, post-processing, HDR bloom or additional dependencies.
+
+### Countdown, cockpit and enemy arrivals (2026-12-04)
+
+Every start/resume has a three-second local count-in with optional sound cues.
+Simulation, enemy fire and held inputs remain frozen; pausing, leaving focus,
+opening confirmations or hiding the tab cancels it. Resuming starts a fresh count.
+The prompt is localized in EN/DE/ES/FR and the pause button stays available.
+
+Enemy formations materialize in staggered, short warp rings, approaching from
+slightly farther away. They cannot fire until their entry finishes and become
+targetable only once largely visible. Reduced-motion mode reveals them in place
+without rings/scaling. Normal hit/cover logic remains unchanged afterwards.
+
+The cockpit now uses chamfered layered armor, gimbal mounts, hydraulic braces,
+cables, cooling fins, hexagonal pulse emitters and detailed joystick controls.
+A live, symbol-based center screen shows station/shield/hull values. Static
+geometry is baked per material, independently of moving recoil assemblies, to
+keep mobile draw-call counts bounded. All generated resources are disposed.
+
+### Inhabited city station (2026-12-04)
+
+Station radius is now 48 instead of 15 (3.2× diameter). Orbit, enemy approach,
+cover, collisions, radar and camera horizon use shared radii; the player flies
+above the skyline with no geometry crossing the flight path. A seeded batched
+city adds hundreds of window-lit towers, rooftop strips, curved road ribbons,
+56 moving civilian vehicles, biodomes, parks, sports arenas and pools. Traffic
+uses simulation time and remains still when paused/counting down.
+
+Sixteen surface guns track enemies, with at most two active at once. Green
+physical support shots have a slow 5.2-second cooldown and 0.4 damage compared
+with the player's 1 damage. They check station/rock/player line of sight, wait
+for enemy entry, and shut down in destroyed/heavily damaged sectors. Support
+kills award no personal kill count or score. Unit tests verify cover, support
+limits and that an unattended station still loses; players remain essential.
+
+City geometry is instanced or merged per material and textures are generated
+locally. No downloaded city assets, network services or new dependencies.

@@ -9,7 +9,7 @@ const title=de?'Nutzungsbedingungen für das Games-Portal':'Games portal terms o
 <Layout lang={lang} title={title} description={de?'Bedingungen für den Besuch der Spieleübersicht und Informationsseiten von JackTools Games.':'Terms for visiting the JackTools Games catalogue and information pages.'} route="terms" legal noindex>
  <article class="legal-page"><p class="eyebrow">JACKTOOLS / GAMES-PORTAL</p><h1>{title}</h1>
  <nav class="legal-nav"><a href="/de/terms/" lang="de">Deutsch · Original</a><a href="/en/terms/" lang="en">English · Translation</a></nav>
- <PortalTermsContent de={de}/><GameDocumentLinks lang={lang}/>
+ <PortalTermsContent de={de}/><GameDocumentLinks lang={lang}/><GameDocumentLinks lang={lang} game="invaders"/>
  <p class="legal-back"><a href={'/'+lang+'/legal/'}>{de?'Impressum':'Legal notice'}</a> · <a href={'/'+lang+'/privacy/'}>{de?'Portal-Datenschutz':'Portal privacy'}</a></p>
  <p class="legal-back"><a href={'/'+lang+'/'}>← Games</a></p></article>
 </Layout>

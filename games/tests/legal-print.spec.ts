@@ -1,7 +1,7 @@
 import {test,expect} from '@playwright/test';
 test('all portal and game documents print as clean, theme-independent A4 pages without controls',async({page},info)=>{
  test.setTimeout(180000);
- const routes=['de/legal','en/legal','de/privacy','en/privacy','de/terms','en/terms',...['de','en','es','fr'].map(lang=>lang+'/usage'),...['de','en'].flatMap(lang=>['privacy','terms'].map(kind=>lang+'/jacktools-racer-'+kind)),...['de','en','es','fr'].map(lang=>lang+'/jacktools-racer-usage')];
+ const routes=[...['de','en','es','fr'].flatMap(lang=>['privacy','terms','usage'].map(kind=>lang+'/jackinvaders-'+kind)),'de/legal','en/legal','de/privacy','en/privacy','de/terms','en/terms',...['de','en','es','fr'].map(lang=>lang+'/usage'),...['de','en'].flatMap(lang=>['privacy','terms'].map(kind=>lang+'/jacktools-racer-'+kind)),...['de','en','es','fr'].map(lang=>lang+'/jacktools-racer-usage')];
  for(const route of routes){
   await page.goto('/'+route+'/');
   await page.evaluate(()=>{

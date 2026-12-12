@@ -1,0 +1,10 @@
+---
+import Layout from '../layouts/Layout.astro';
+import {invadersCopy} from '../lib/invaders-copy';
+import type {Language} from '../lib/i18n';
+const {lang,kind}=Astro.props as {lang:Language;kind:'privacy'|'terms'|'usage'},t=invadersCopy[lang];
+const body=kind==='privacy'?t.privacyBody:kind==='terms'?t.termsBody:t.usageBody;
+---
+<Layout lang={lang} title={t[kind]+' · JackInvaders'} description={t.description} route={'jackinvaders-'+kind} legal noindex={kind!=='usage'}>
+ <article class="legal-page"><p class="eyebrow">JACKTOOLS / JACKINVADERS</p><h1>{t[kind]}</h1><h2>JackInvaders · {t.prototype}</h2><p>{body}</p><nav class="legal-nav">{(['privacy','terms','usage'] as const).filter(k=>k!==kind).map(k=><a href={'/'+lang+'/jackinvaders-'+k+'/'}>{t[k]}</a>)}</nav><p><a href={'/'+(lang==='de'?'de':'en')+'/privacy/'}>{t.privacy} · Games</a> · <a href={'/'+(lang==='de'?'de':'en')+'/legal/'}>JackTools.Net</a></p><p class="legal-back"><a href={'/'+lang+'/jackinvaders/'}>← JackInvaders</a></p><p><a href={'/'+lang+'/'}>{t.back}</a></p></article>
+</Layout>

@@ -18,9 +18,13 @@ interface Props { lang: Language; title: string; description: string; route: str
 const { lang, title, description, route, noindex = false, legal = false } = Astro.props;
 const t = getDictionary(lang);
 const motion = backgroundCopy[lang];
-const gameDocumentPrefix = route.startsWith('jacktools-racer') ? 'jacktools-racer-' : '';
+const invadersDocument=route.startsWith('jackinvaders');
+const gameLegalLang=invadersDocument?lang:(lang==='de'?'de':'en');
+const gameEnglishFallback=!invadersDocument&&!['de','en'].includes(lang);
+const gameDocumentPrefix = route.startsWith('jackinvaders') ? 'jackinvaders-' : route.startsWith('jacktools-racer') ? 'jacktools-racer-' : '';
+const socialImage = route.startsWith('jackinvaders') ? '/images/jackinvaders-concept.png' : '/images/jacktools-racer-concept.png';
 const canonical = new URL(Astro.url.pathname === '/' ? '/en/' : Astro.url.pathname, Astro.site);
-const twoLegalLanguages = legal && route !== 'usage' && !route.endsWith('-usage') && route !== 'licenses';
+const twoLegalLanguages = legal && !route.startsWith('jackinvaders') && route !== 'usage' && !route.endsWith('-usage') && route !== 'licenses';
 const alternateLanguages = twoLegalLanguages ? (['en', 'de'] as const) : languages;
 ---
 <!doctype html>
@@ -47,7 +51,7 @@ const alternateLanguages = twoLegalLanguages ? (['en', 'de'] as const) : languag
     <meta name="color-scheme" content="light dark" />
     {noindex && <meta name="robots" content="noindex, follow" />}
     <title>{title} · Jacktools</title>
-    <link rel="icon" type="image/svg+xml" href={route === 'jacktools-racer' ? '/images/jacktools-racer-mark.svg' : '/favicon.svg?v=brand-green-1'} />
+    <link rel="icon" type="image/svg+xml" href={route.startsWith('jackinvaders') ? '/images/jackinvaders.svg' : route === 'jacktools-racer' ? '/images/jacktools-racer-mark.svg' : '/favicon.svg?v=brand-green-1'} />
     <link rel="canonical" href={canonical} />
     {alternateLanguages.map(l => <link rel="alternate" hreflang={l} href={new URL('/' + l + '/' + (route ? route + '/' : ''), Astro.site)} />)}
     <link rel="alternate" hreflang="x-default" href={new URL('/en/' + (route ? route + '/' : ''), Astro.site)} />
@@ -57,12 +61,12 @@ const alternateLanguages = twoLegalLanguages ? (['en', 'de'] as const) : languag
     <meta property="og:url" content={canonical} />
     <meta property="og:site_name" content="JackTools Games" />
     <meta property="og:locale" content={{de:'de_DE',en:'en_GB',es:'es_ES',fr:'fr_FR'}[lang]} />
-    <meta property="og:image" content={new URL('/images/jacktools-racer-concept.png', Astro.site)} />
-    <meta property="og:image:alt" content="JackTools Racer — racing cockpit concept" />
+    <meta property="og:image" content={new URL(socialImage, Astro.site)} />
+    <meta property="og:image:alt" content={route.startsWith('jackinvaders') ? 'JackInvaders — orbital turret concept' : 'JackTools Racer — racing cockpit concept'} />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content={title} />
     <meta name="twitter:description" content={description} />
-    <meta name="twitter:image" content={new URL('/images/jacktools-racer-concept.png', Astro.site)} />
+    <meta name="twitter:image" content={new URL(socialImage, Astro.site)} />
     <script is:inline>
       try {
       } catch {}
@@ -149,7 +153,7 @@ const alternateLanguages = twoLegalLanguages ? (['en', 'de'] as const) : languag
       <main id="main"><slot /></main>
       <footer class="site-footer">
         <div><a class="footer-brand" href={'/' + lang + '/'}>jacktools.net</a><p>{t.footer}</p></div>
-        <nav aria-label={t.legal}><OpenSourceLink lang={lang}/><a href={'/' + (lang === 'de' ? 'de' : 'en') + '/legal/'}>{t.legal}{!['de','en'].includes(lang) && ' (EN)'}</a><a href={'/' + (lang === 'de' ? 'de' : 'en') + '/' + gameDocumentPrefix + 'privacy/'}>{t.privacy}{!['de','en'].includes(lang) && ' (EN)'}</a><a href={'/' + lang + '/' + gameDocumentPrefix + 'usage/'}>{t.usage}</a><a href={'/' + (lang === 'de' ? 'de' : 'en') + '/' + gameDocumentPrefix + 'terms/'}>{lang === 'de' ? 'Nutzungsbedingungen' : lang === 'es' ? 'Condiciones (EN)' : lang === 'fr' ? 'Conditions (EN)' : 'Terms'}</a><button id="privacy-open">{t.preferences}</button></nav>
+        <nav aria-label={t.legal}><OpenSourceLink lang={lang}/><a href={'/' + (lang === 'de' ? 'de' : 'en') + '/legal/'}>{t.legal}{!['de','en'].includes(lang) && ' (EN)'}</a><a href={'/' + gameLegalLang + '/' + gameDocumentPrefix + 'privacy/'}>{t.privacy}{gameEnglishFallback && ' (EN)'}</a><a href={'/' + lang + '/' + gameDocumentPrefix + 'usage/'}>{t.usage}</a><a href={'/' + gameLegalLang + '/' + gameDocumentPrefix + 'terms/'}>{lang === 'de' ? 'Nutzungsbedingungen' : lang === 'es' ? (gameEnglishFallback?'Condiciones (EN)':'Condiciones') : lang === 'fr' ? (gameEnglishFallback?'Conditions (EN)':'Conditions') : 'Terms'}</a><button id="privacy-open">{t.preferences}</button></nav>
         <p class="footer-credit">{t.creditBefore} ❤️ ☕ {t.creditAnd} 🍫 {t.creditAfter} <a href="https://jacktools.net" rel="noreferrer" referrerpolicy="no-referrer"><strong>jacktools.net</strong></a></p>
       </footer>
     </div>

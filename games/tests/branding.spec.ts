@@ -9,6 +9,6 @@ test('legacy bookmarks redirect to the renamed game and catalogue uses the new i
  }
  await page.goto('/de/');
  await expect(page.locator('.game-tile h3 .racer-brand')).toHaveAttribute('aria-label','JackTools Racer');
- await expect(page.locator('.game-launch')).toHaveAttribute('href','/de/jacktools-racer-modes/');
- await expect(page.locator('.game-tile figure img')).toHaveAttribute('src','/images/jacktools-racer-concept.png');
+ await expect(page.locator('.game-launch').first()).toHaveAttribute('href','/de/jacktools-racer-modes/');
+ await expect(page.locator('.game-tile figure img').first()).toHaveAttribute('src','/images/jacktools-racer-concept.png');
 });

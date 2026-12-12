@@ -1,7 +1,7 @@
 import {test,expect} from './fixtures';
 test('catalogue, translations, standard preferences and legal navigation',async({page})=>{
- await page.goto('/de/');await expect(page).toHaveTitle(/Browsergames/);await expect(page.locator('.game-tile')).toHaveCount(1);
- await expect(page.locator('.game-launch')).toHaveAttribute('href','/de/jacktools-racer-modes/');
+ await page.goto('/de/');await expect(page).toHaveTitle(/Browsergames/);await expect(page.locator('.game-tile')).toHaveCount(2);
+ await expect(page.locator('.game-launch').first()).toHaveAttribute('href','/de/jacktools-racer-modes/');
  await page.locator('#palette-dropdown summary').click();await expect(page.locator('[name=colorScheme]')).toHaveCount(8);
  await page.getByRole('radio',{name:'Blau',exact:true}).check();await expect(page.locator('html')).toHaveAttribute('data-palette','blue');
  await page.getByRole('radio',{name:'Minimal',exact:true}).check();await expect(page.locator('html')).toHaveAttribute('data-style','minimal');
@@ -45,7 +45,7 @@ test('renderer failure has a useful fallback instead of a broken play button',as
 });
 test('leaving the game pauses and settings can be cleared',async({page})=>{
  await page.goto('/en/jacktools-racer/');await expect(page.locator('#race-shell')).toHaveAttribute('data-state','ready',{timeout:20000});await page.locator('#race-start').click();
- await page.locator('.race-heading a').focus();await expect(page.locator('#race-shell')).toHaveAttribute('data-state','paused');
+ await page.locator('.race-heading a[href="/en/"]').focus();await expect(page.locator('#race-shell')).toHaveAttribute('data-state','paused');
  await page.locator('#palette-dropdown summary').click();await page.locator('#remember-preferences').check();await page.locator('#preferences-close').click();await page.locator('#privacy-open').click();await page.locator('#clear-storage').click();
  expect(await page.evaluate(()=>Object.keys(localStorage).filter(k=>k.startsWith('jacktools.games')))).toEqual([]);
 });

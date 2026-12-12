@@ -1,3 +1,4 @@
+import {ACK_KEY} from '../lib/invaders-engine';
 import {ENTRY_CONFIRMATION_KEY} from '../lib/race-entry-storage';
 import {RECORDS_KEY} from '../lib/race-records';
 import { initializeBackgroundAnimation } from './background';
@@ -13,6 +14,7 @@ document.querySelector('#clear-storage')?.addEventListener('click', e => {
     localStorage.removeItem(CONSENT_KEY);
     localStorage.removeItem(RECORDS_KEY);
     localStorage.removeItem(ENTRY_CONFIRMATION_KEY);
+    localStorage.removeItem(ACK_KEY);
     document.dispatchEvent(new Event('entry-confirmation-cleared'));
     remember.checked = false;
     localStorage.removeItem(APPEARANCE_KEY);
