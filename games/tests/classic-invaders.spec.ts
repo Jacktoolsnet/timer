@@ -118,7 +118,8 @@ test('Invaders global ranking: periods, game-over preview, neighbours and volunt
  expect(submissions[0].body.result).toMatchObject({points:80,wave:1,kills:4,hits:3,reason:'lives',shots:20,ufoKills:0});
  expect(calls.some(c=>c.path.includes('ownRun='+id))).toBe(true);
  expect(calls.filter(c=>c.path.includes('/leaderboard/')).map(c=>new URL('https://test'+c.path).searchParams.get('period'))).toEqual(expect.arrayContaining(['today','week','month','all']));
- await page.locator('#classic-stage').screenshot({path:info.outputPath('invaders-leaderboard.png')});
+ await expect(page.locator('#invaders-board-results')).not.toHaveAttribute('aria-busy','true');
+ await page.screenshot({path:info.outputPath('invaders-leaderboard.png')});
 });
 
 test('Invaders ranking failures remain nonfatal and unpublished results stay unpublished',async({page})=>{
