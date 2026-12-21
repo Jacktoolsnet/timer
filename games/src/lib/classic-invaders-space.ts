@@ -69,6 +69,11 @@ export function createClassicSpace(models=createInvaderModels()){
  const laserGlow=add(new T.CylinderGeometry(.18,.18,1,8),new T.MeshBasicMaterial({color:'#d65cff',transparent:true,opacity:.22,blending:T.AdditiveBlending,depthWrite:false,toneMapped:false}));laserGlow.name='continuous-laser-halo';
  const links=new T.InstancedMesh(new T.CylinderGeometry(.045,.045,1,6),new T.MeshBasicMaterial({color:'#c7ff79',toneMapped:false}),12);links.name='split-shot-arcs';links.frustumCulled=false;root.add(links);
  const rayStart=new T.Vector3(),rayEnd=new T.Vector3(),rayDirection=new T.Vector3(),up=new T.Vector3(0,1,0);
+ const clashRings=new T.InstancedMesh(new T.RingGeometry(.72,1,6),new T.MeshBasicMaterial({color:'white',transparent:true,opacity:.65,blending:T.AdditiveBlending,depthWrite:false,toneMapped:false,side:T.DoubleSide}),32);
+ const clashCores=new T.InstancedMesh(new T.IcosahedronGeometry(.15,1),new T.MeshBasicMaterial({color:'#e4ffff',toneMapped:false}),16);
+ clashRings.name='shot-neutralisation-rings';clashCores.name='shot-neutralisation-cores';
+ for(const mesh of [clashRings,clashCores]){mesh.frustumCulled=false;mesh.instanceMatrix.setUsage(T.DynamicDrawUsage);root.add(mesh);}
+ clashRings.setColorAt(0,new T.Color('white'));
  const hostileOrigins=new Map<number,T.Vector3>();
  const dummy=new T.Object3D(),color=new T.Color(),ahead=new T.Vector3(),glowScale=new T.Vector3(1.012,1.012,1.012);let last:ClassicRun|undefined,coverKey:string|undefined;
  let coverPieces:{center:number;matrix:T.Matrix4}[]=[];
@@ -116,6 +121,17 @@ export function createClassicSpace(models=createInvaderModels()){
   links.count=Math.min(12,s.splitLinks.length);
   for(let i=0;i<links.count;i++){const link=s.splitLinks[i];classicStackPoint(link.x,link.z,s.x,progress,rayStart);classicStackPoint(link.toX,link.toZ,s.x,progress,rayEnd);rayDirection.subVectors(rayEnd,rayStart);const length=rayDirection.length();rayDirection.normalize();dummy.position.copy(rayStart).add(rayEnd).multiplyScalar(.5);dummy.quaternion.setFromUnitVectors(up,rayDirection);dummy.scale.set(Math.min(1,link.life/.08),length,Math.min(1,link.life/.08));dummy.updateMatrix();links.setMatrixAt(i,dummy.matrix);}links.instanceMatrix.needsUpdate=true;
 
+  clashCores.count=Math.min(16,s.clashImpacts.length);clashRings.count=clashCores.count*2;
+  for(let i=0;i<clashCores.count;i++){
+   const hit=s.clashImpacts[i],age=1-hit.life/.42;
+   classicStackPoint(hit.x,hit.z,s.x,progress,dummy.position);
+   const distance=Math.max(0,-CLASSIC_EYE_Y-dummy.position.y),safe=Math.min(1,distance/12),fade=Math.min(1,hit.life/.14);
+   dummy.rotation.set(0,0,0);dummy.scale.setScalar(safe*fade*(reduced?.5:1-age*.6));dummy.updateMatrix();clashCores.setMatrixAt(i,dummy.matrix);
+   for(let side=0;side<2;side++){
+    const size=safe*fade*(reduced?.38:.22+age*(side?.8:1.35));
+    dummy.rotation.set(Math.PI/2,0,side*Math.PI/6+(reduced?0:age*(side?-1:1)));dummy.scale.setScalar(size);dummy.updateMatrix();clashRings.setMatrixAt(i*2+side,dummy.matrix);clashRings.setColorAt(i*2+side,color.set(side?'#e592ff':'#8cffff').multiplyScalar(reduced?.55:1));
+   }
+  }finish(clashCores);finish(clashRings);
   let nearest=Infinity,farthest=-Infinity;
   for(let i=0;i<ships.length;i++){
    const o=ships[i],a=s.aliens[i];o.group.visible=!!a;if(!a)continue;

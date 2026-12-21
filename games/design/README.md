@@ -812,3 +812,19 @@ fixtures collect the actual supplies, fire the weapons, display countdown badges
 and verify laser expiry. Backend checks include the new weapon envelope and
 rejection of the previous board identifier; database integration fixtures were
 updated, but require a configured test database to run.
+
+### More forgiving shot neutralisation (2026-12-21)
+
+Opposing projectile sweeps now accept .85 lateral units (1 for heavy plasma),
+up from .4/.5, without increasing the 1.35 depth envelope. Chronological obstacle
+hits and intact-rock separation still take precedence; a friendly bolt removes
+only one hostile bolt. Both are consumed, with no score or enemy-accuracy bonus.
+The existing interception recap counter increments once. A bounded .42-second
+impact adds two expanding cyan/violet hexagonal energy rings, a small luminous
+core and the existing sparks, plus a quiet two-tone discharge using sound mute
+and pause cleanup. Two cached instanced batches suffice for up to sixteen
+simultaneous pulses. Near-eye size is capped, and reduced motion keeps the
+pulse compact/static. Simulation time freezes effects during pauses; they clear
+on restart. Tests cover glancing hits, genuine misses, obstacles, chronology,
+one-time consumption, expiry/caps, geometry reuse and near-camera safety;
+desktop/mobile browsers exercise the previously missed .7-unit grazing hit.

@@ -10,7 +10,7 @@ export type ShieldCell={id:number;x:number;z:number;hp:number};
 export type EnemyLaunch={alienId:number;alienX:number;alienZ:number;playerX:number;progress:number;muzzleX:number};
 export type Bolt={id:number;x:number;z:number;friendly:boolean;split?:boolean;heavy?:boolean;launch?:EnemyLaunch};
 export type Fragment={x:number;z:number;vx:number;vz:number;life:number;color:'cyan'|'pink'|'gold';surface?:'rock'};
-export type ClassicRun={phase:'ready'|'playing'|'wave-clear'|'gameover';reason:''|'lives'|'invasion';time:number;wave:number;score:number;lives:number;x:number;vx:number;invulnerable:number;respawn:number;cooldown:number;waveDelay:number;direction:1|-1;formationOffset:number;march:number;beat:number;enemyFire:number;ufoDelay:number;ufo:{x:number;direction:1|-1}|null;aliens:Alien[];shields:ShieldCell[];bolts:Bolt[];fragments:Fragment[];coverImpacts:{x:number;z:number;life:number}[];seed:number;id:number;shots:number;kills:number;hits:number;shieldHits:number;ufoKills:number;drops:number;powerSeed:number;powerDropAt:number;powerDropMade:boolean;pickups:PowerPickup[];doubleTime:number;powerShield:boolean;shieldBlocks:number;shieldPulse:number;repairs:number;powerCollected:number;lastPower:PowerKind|null;powerNotice:number;waveStats:WaveStats;waveSummary:WaveSummary|null;rapidTime:number;laserTime:number;splitTime:number;laserActive:boolean;laserEnd:number;laserBlock:''|'rock'|'armour';splitLinks:{x:number;z:number;toX:number;toZ:number;life:number}[]};
+export type ClassicRun={phase:'ready'|'playing'|'wave-clear'|'gameover';reason:''|'lives'|'invasion';time:number;wave:number;score:number;lives:number;x:number;vx:number;invulnerable:number;respawn:number;cooldown:number;waveDelay:number;direction:1|-1;formationOffset:number;march:number;beat:number;enemyFire:number;ufoDelay:number;ufo:{x:number;direction:1|-1}|null;aliens:Alien[];shields:ShieldCell[];bolts:Bolt[];fragments:Fragment[];coverImpacts:{x:number;z:number;life:number}[];seed:number;id:number;shots:number;kills:number;hits:number;shieldHits:number;ufoKills:number;drops:number;powerSeed:number;powerDropAt:number;powerDropMade:boolean;pickups:PowerPickup[];doubleTime:number;powerShield:boolean;shieldBlocks:number;shieldPulse:number;repairs:number;powerCollected:number;lastPower:PowerKind|null;powerNotice:number;waveStats:WaveStats;waveSummary:WaveSummary|null;rapidTime:number;laserTime:number;splitTime:number;laserActive:boolean;laserEnd:number;laserBlock:''|'rock'|'armour';splitLinks:{x:number;z:number;toX:number;toZ:number;life:number}[];clashImpacts:{x:number;z:number;life:number}[]};
 export type ClassicInput={move:number;fire:boolean};
 const clamp=(x:number,a:number,b:number)=>Math.max(a,Math.min(b,x));
 function random(s:ClassicRun){s.seed=(Math.imul(s.seed,1664525)+1013904223)>>>0;return s.seed/4294967296;}
@@ -34,7 +34,7 @@ function formation(s:ClassicRun){
  s.direction=s.wave%2?1:-1;s.march=.7;s.enemyFire=1.1;s.ufo=null;s.ufoDelay=17+random(s)*9;
 }
 export function newClassic(seed=0x1ac1a55):ClassicRun{
- const s:ClassicRun={phase:'ready',reason:'',time:0,wave:1,score:0,lives:3,x:0,vx:0,invulnerable:0,respawn:0,cooldown:0,waveDelay:0,direction:1,formationOffset:0,march:0,beat:0,enemyFire:1,ufoDelay:20,ufo:null,aliens:[],shields:[],bolts:[],fragments:[],coverImpacts:[],seed,id:0,shots:0,kills:0,hits:0,shieldHits:0,ufoKills:0,drops:0,powerSeed:(seed^0x6a09e667)>>>0,powerDropAt:0,powerDropMade:false,pickups:[],doubleTime:0,powerShield:false,shieldBlocks:0,shieldPulse:0,repairs:0,powerCollected:0,lastPower:null,powerNotice:0,waveStats:{shots:0,hits:0,intercepted:0,scoreStart:0},waveSummary:null,rapidTime:0,laserTime:0,splitTime:0,laserActive:false,laserEnd:-25,laserBlock:'',splitLinks:[]};
+ const s:ClassicRun={phase:'ready',reason:'',time:0,wave:1,score:0,lives:3,x:0,vx:0,invulnerable:0,respawn:0,cooldown:0,waveDelay:0,direction:1,formationOffset:0,march:0,beat:0,enemyFire:1,ufoDelay:20,ufo:null,aliens:[],shields:[],bolts:[],fragments:[],coverImpacts:[],seed,id:0,shots:0,kills:0,hits:0,shieldHits:0,ufoKills:0,drops:0,powerSeed:(seed^0x6a09e667)>>>0,powerDropAt:0,powerDropMade:false,pickups:[],doubleTime:0,powerShield:false,shieldBlocks:0,shieldPulse:0,repairs:0,powerCollected:0,lastPower:null,powerNotice:0,waveStats:{shots:0,hits:0,intercepted:0,scoreStart:0},waveSummary:null,rapidTime:0,laserTime:0,splitTime:0,laserActive:false,laserEnd:-25,laserBlock:'',splitLinks:[],clashImpacts:[]};
  for(const center of [-10.5,-3.5,3.5,10.5])for(let row=0;row<6;row++)for(let col=0;col<9;col++){
   if(row===0&&(col===0||col===8)||row>=4&&col>=3&&col<=5)continue;
   s.shields.push({id:s.id++,x:center+(col-4)*.43,z:8.1+row*.43,hp:2});
@@ -55,6 +55,7 @@ export function stepClassic(s:ClassicRun,input:ClassicInput,dt:number){
  if(!Number.isFinite(dt)||dt<=0||s.phase==='ready'||s.phase==='gameover')return;dt=Math.min(.05,dt);s.time+=dt;
  for(const f of s.fragments){f.x+=f.vx*dt;f.z+=f.vz*dt;f.life-=dt;}s.fragments=s.fragments.filter(f=>f.life>0);
  for(const hit of s.coverImpacts)hit.life-=dt;s.coverImpacts=s.coverImpacts.filter(hit=>hit.life>0);
+ for(const impact of s.clashImpacts)impact.life-=dt;s.clashImpacts=s.clashImpacts.filter(impact=>impact.life>0);
  s.invulnerable=Math.max(0,s.invulnerable-dt);s.respawn=Math.max(0,s.respawn-dt);s.cooldown=Math.max(0,s.cooldown-dt);
  s.powerNotice=Math.max(0,s.powerNotice-dt);s.shieldPulse=Math.max(0,s.shieldPulse-dt);
  s.laserActive=false;for(const link of s.splitLinks)link.life-=dt;s.splitLinks=s.splitLinks.filter(link=>link.life>0);
@@ -154,10 +155,11 @@ function enemyVolley(s:ClassicRun,a:Alien,heavy:boolean){
  for(const offset of heavy?[-.34,.34]:[0])s.bolts.push({id:s.id++,x:a.x+offset,z:a.z+1,friendly:false,launch:{alienId:a.id,alienX:a.x,alienZ:a.z,playerX:s.x,progress:a.z-(-18+a.row*3.1),muzzleX:heavy?Math.sign(offset)*1.055:0},...(heavy?{heavy:true}:{})});
 }
 
-// Match the visible energy beams, with a small lateral tolerance for aiming.
-export const BOLT_CLASH_RADIUS=.4,BOLT_CLASH_LENGTH=1.35;
+// Forgiving lateral interception; swept depth and cover still determine order.
+export const BOLT_CLASH_RADIUS=.85,HEAVY_CLASH_RADIUS=1, BOLT_CLASH_LENGTH=1.35;
 type BoltHit={time:number;bolt:Bolt;kind:'shield'|'alien'|'player'|'ufo'|'clash'|'pickup';target?:ShieldCell|Alien|PowerPickup;other?:Bolt};
 function clashBurst(s:ClassicRun,x:number,z:number){
+ if(s.clashImpacts.length>=16)s.clashImpacts.shift();s.clashImpacts.push({x,z,life:.42});
  for(let i=0;i<8;i++){
   if(s.fragments.length>=160)s.fragments.shift();
   const angle=i*Math.PI/4;
@@ -182,7 +184,7 @@ function advanceBolts(s:ClassicRun,dt:number,pickupStarts:ReadonlyMap<number,num
    for(const other of bolts)if(!other.friendly){
     // Relative swept motion catches fast beams even if their centres cross
     // between frames. Same-side shots never cancel each other.
-    const time=rectHit(b.x-other.x,b.z-other.z,b.x-other.x,end-ends.get(other)!,0,0,other.heavy?.5:BOLT_CLASH_RADIUS,BOLT_CLASH_LENGTH);
+    const time=rectHit(b.x-other.x,b.z-other.z,b.x-other.x,end-ends.get(other)!,0,0,other.heavy?HEAVY_CLASH_RADIUS:BOLT_CLASH_RADIUS,BOLT_CLASH_LENGTH);
     if(time!==null)events.push({time,bolt:b,kind:'clash',other});
    }
   }else if(s.invulnerable===0)candidate(rectHit(b.x,b.z,b.x,end,s.x,PLAYER_Z,.8,.8),b,'player');

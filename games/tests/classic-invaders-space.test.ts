@@ -183,3 +183,10 @@ test('blocked continuous ray ends at the near asteroid surface rather than the d
  // gunner's world by the same half-turn as every asteroid hit pulse.
  assert.ok(Math.abs(endpoint.y+31.6)<1e-6);assert.ok(endpoint.toArray().every(Number.isFinite));
 });
+
+test('neutralised shots produce cached dual energy rings and a small core without giant near-eye flashes',()=>{
+ const s=newClassic(),space=createClassicSpace();s.clashImpacts=[{x:0,z:16.5,life:.3}];space.draw(s);
+ const rings=space.scene.getObjectByName('shot-neutralisation-rings') as InstancedMesh,cores=space.scene.getObjectByName('shot-neutralisation-cores') as InstancedMesh;
+ assert.equal(rings.count,2);assert.equal(cores.count,1);const matrix=new Matrix4();rings.getMatrixAt(0,matrix);const size=new Vector3().setFromMatrixScale(matrix);assert.ok(size.x<.3,'near-eye pulses stay compact');
+ const geometry=rings.geometry,before=JSON.stringify(s);space.draw(s,true);assert.equal(JSON.stringify(s),before);assert.equal(rings.geometry,geometry);s.clashImpacts=[];space.draw(s);assert.equal(rings.count,0);assert.equal(cores.count,0);
+});

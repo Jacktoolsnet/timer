@@ -43,3 +43,13 @@ test('repeated clashes keep particle pools bounded and particles expire',()=>{
  for(let i=0;i<40;i++){s.bolts=pair().map(b=>({...b,z:0}));stepClassic(s,neutral,.001);assert.ok(s.fragments.length<=160);}
  s.bolts=[];for(let i=0;i<30;i++)stepClassic(s,neutral,1/60);assert.equal(s.fragments.length,0);
 });
+
+test('generous lateral tolerance catches glancing regular and heavy shots without deleting wide misses',()=>{
+ for(const heavy of [false,true])for(const x of [.65,heavy?.98:.83]){const s=game([{id:1000,x:0,z:.6,friendly:true},{id:1001,x,z:-1.6,friendly:false,heavy}]);stepClassic(s,neutral,.05);assert.equal(s.bolts.length,0);assert.equal(s.waveStats.intercepted,1);assert.equal(s.clashImpacts.length,1);assert.equal(s.clashImpacts[0].life,.42);}
+ const s=game([{id:1000,x:0,z:.6,friendly:true},{id:1001,x:1.02,z:-1.6,friendly:false,heavy:true}]);stepClassic(s,neutral,.05);assert.equal(s.bolts.length,2);
+});
+test('neutralisation pulses are bounded, expire, freeze outside play and reset with a new run',()=>{
+ const s=game([]);for(let i=0;i<60;i++){s.bolts=pair();stepClassic(s,neutral,.01);assert.ok(s.clashImpacts.length<=16);}
+ s.phase='ready';const before=JSON.stringify(s.clashImpacts);stepClassic(s,neutral,.05);assert.equal(JSON.stringify(s.clashImpacts),before);
+ s.phase='playing';s.bolts=[];for(let i=0;i<50;i++)stepClassic(s,neutral,.01);assert.equal(s.clashImpacts.length,0);assert.equal(newClassic().clashImpacts.length,0);
+});
