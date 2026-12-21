@@ -7,13 +7,13 @@ test.beforeEach(async({page})=>{
  await page.emulateMedia({reducedMotion:'reduce'});
  await page.route('**/*',r=>['127.0.0.1','localhost'].includes(new URL(r.request().url()).hostname)?r.continue():r.abort());
 });
-test('second Racer diary is featured, fully localized, dated, indexed and connected to its original',async({page},info)=>{
+test('second Racer diary remains available, fully localized, dated, indexed and connected to its original',async({page},info)=>{
  const errors:string[]=[];page.on('pageerror',error=>errors.push(error.message));
  for(const lang of languages){
   const post=getBlogPost(lang,'racer-update'),copy=racerUpdateBlogCopy[lang];
-  expect(getBlogPosts(lang)[0].key).toBe('racer-update');
-  await page.goto('/'+lang+'/');await expect(page.locator('.blog-home .blog-post-card')).toHaveAttribute('href',post.path);
-  await page.locator('.blog-home .blog-post-card').click();
+  expect(getBlogPosts(lang)[0].key).toBe('invaders');
+  await page.goto('/'+lang+'/');await expect(page.locator('.blog-home .blog-post-card')).toHaveAttribute('href',getBlogPath(lang,'invaders'));
+  await page.goto(post.path);
   await expect(page.locator('h1')).toHaveText(post.title);await expect(page.locator('html')).toHaveAttribute('lang',lang);
   await expect(page.locator('meta[name=description]')).toHaveAttribute('content',post.description);
   await expect(page.locator('link[rel=canonical]')).toHaveAttribute('href','https://jacktools.net'+post.path);
@@ -40,7 +40,7 @@ test('second Racer diary is featured, fully localized, dated, indexed and connec
   if(lang==='de')await page.screenshot({path:info.outputPath('racer-update.png'),fullPage:true});
   await page.locator('.article-series a').click();await expect(page).toHaveURL(getBlogPath(lang,'racer'));
   await expect(page.locator('.article-series a')).toHaveAttribute('href',post.path);
-  await page.goto(getBlogPath(lang));await expect(page.locator('.blog-post-card').first()).toHaveAttribute('href',post.path);
+  await page.goto(getBlogPath(lang));await expect(page.locator('.blog-post-card').nth(1)).toHaveAttribute('href',post.path);
   expect((await (await page.request.get('/sitemap.xml')).text())).toContain('https://jacktools.net'+post.path);
  }
  expect(errors).toEqual([]);

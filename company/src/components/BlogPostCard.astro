@@ -7,7 +7,7 @@ const {post=nullTopicPost,headingLevel=3}=Astro.props;
 const Heading=headingLevel===4?'h4':'h3';
 ---
 <a class="blog-post-card" href={post.path}>
-  <div class="post-art">{(post.art==='racer'||post.art==='clock'||post.art==='binary'||post.art==='stream')?<img src={post.image} alt="" width={post.art==='racer'?1672:1000} height={post.art==='racer'?941:620} loading="lazy" style="display:block;width:100%;height:auto" />:<NullTopicIllustration variant={post.art} lang={post.lang} />}</div>
+  <div class="post-art">{(post.art==='invaders'||post.art==='racer'||post.art==='clock'||post.art==='binary'||post.art==='stream')?<img src={post.image} alt="" width={post.art==='invaders'?1150:post.art==='racer'?1672:1000} height={post.art==='invaders'?780:post.art==='racer'?941:620} loading="lazy" style="display:block;width:100%;height:auto" />:<NullTopicIllustration variant={post.art} lang={post.lang} />}</div>
   <div class="post-copy"><p class="post-category">{post.category}</p><Heading>{post.title}</Heading><p class="post-excerpt">{post.excerpt}</p><span class="post-action">{blogUi[post.lang].read}</span></div>
 </a>
 <style>

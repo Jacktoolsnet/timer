@@ -16,6 +16,7 @@ import { languages, languageNames, type Language } from '../lib/i18n';
 import { getCompanyDictionary } from '../lib/company-ui';
 import {getBlogPath,type BlogKey} from '../lib/blog';
 import {gameCopy,gamePath} from '../lib/games-copy';
+import {invadersBlogCopy} from '../lib/invaders-blog';
 import {adminText} from '../lib/admin-text';
 import '../../../shared/content-links.css';
 interface Props { gamePage?:'index'|'jacktools-racer'; adminView?:'overview'|'profile'|'users'|'certificates'; blogKey?:BlogKey|'index'; lang: Language; title: string; description: string; route: string; noindex?: boolean; legal?: boolean; homeAlternates?: boolean; canonicalPath?:string; socialImageProject?:SocialProject; guideSlug?:string; quietBackground?:boolean; ogType?:'website'|'article' }
@@ -70,7 +71,7 @@ const canonical = new URL(Astro.props.canonicalPath ?? (Astro.url.pathname === '
     <meta property="og:title" content={title + ' · JackTools.Net'} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
-    <SocialMeta project="company" customImage={Astro.props.gamePage||Astro.props.blogKey==='racer'||Astro.props.blogKey==='racer-update'?{path:'/images/games/jacktools-racer-concept.png',alt:gameCopy[lang].concept,width:1672,height:941}:undefined} imageProject={Astro.props.socialImageProject} title={title + ' · JackTools.Net'} description={description} lang={lang} />
+    <SocialMeta project="company" customImage={Astro.props.blogKey==='invaders'?{path:'/images/games/jackinvaders-preview.png',alt:invadersBlogCopy[lang].coverCaption,width:1150,height:780}:Astro.props.gamePage||Astro.props.blogKey==='racer'||Astro.props.blogKey==='racer-update'?{path:'/images/games/jacktools-racer-concept.png',alt:gameCopy[lang].concept,width:1672,height:941}:undefined} imageProject={Astro.props.socialImageProject} title={title + ' · JackTools.Net'} description={description} lang={lang} />
     <script is:inline>
       try {
         const saved = JSON.parse(localStorage.getItem('jacktools.company.storage-consent.v1') === 'yes' ? localStorage.getItem('jacktools.company.appearance.v1') || 'null' : 'null');
