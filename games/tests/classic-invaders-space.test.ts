@@ -156,3 +156,12 @@ test('a cover hit briefly lights only its own pile red, fades, and resets on a n
  s.coverImpacts=[];space.draw(s);assert.equal(glow.count,0);
  s.coverImpacts=[{x:-3.5,z:8,life:.32}];space.draw(s);space.draw(newClassic());assert.equal(glow.count,0);
 });
+
+test('cockpit role designs follow the same wave rules as the tactical map and simulation',()=>{
+ const s=newClassic(),space=createClassicSpace();s.wave=3;
+ const scout={...s.aliens.find(a=>a.row===3)!,x:-5.5,z:-8.7},gunner={...s.aliens.find(a=>a.row===1)!,x:0,z:-8.7,charge:.4},armour={...s.aliens.find(a=>a.row===0)!,x:5.5,z:-8.7,hp:2};s.aliens=[scout,gunner,armour];space.draw(s,true);
+ const ships=space.root.children.filter(o=>o.name==='volumetric-invader'&&o.visible);
+ assert.deepEqual(ships.map(o=>o.userData.role),['scout','gunner','armored']);assert.deepEqual(ships.map(o=>o.userData.kind),['scarab','crab','overseer']);
+ assert.equal(ships[1].userData.charging,true);assert.equal(ships[2].userData.armourBroken,false);
+ armour.hp=1;gunner.charge=0;space.draw(s,true);assert.equal(ships[1].userData.charging,false);assert.equal(ships[2].userData.armourBroken,true);
+});

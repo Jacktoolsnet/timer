@@ -1,4 +1,5 @@
 ---
+import InvadersRoleGuide from './InvadersRoleGuide.astro';
 import {invadersBoardCopy} from '../lib/invaders-board-copy';
 import {classicCopy} from '../lib/classic-invaders-copy';
 import Layout from '../layouts/Layout.astro';
@@ -8,5 +9,5 @@ const {lang,kind}=Astro.props as {lang:Language;kind:'privacy'|'terms'|'usage'},
 const body=kind==='privacy'?t.privacyBody:t.termsBody;
 ---
 <Layout lang={lang} title={t[kind]+' · JackInvaders'} description={c.description} route={'jackinvaders-'+kind} legal noindex={kind!=='usage'}>
- <article class="legal-page"><p class="eyebrow">JACKTOOLS / JACKINVADERS</p><h1>{t[kind]}</h1><h2>JackInvaders · {t.prototype}</h2>{kind==='usage'?<><h2>{c.mode}</h2><p>{c.guide}</p><p>{c.safety}</p><h2>{board.leaderboardTitle}</h2><p>{board.help}</p><p><a href={'/'+lang+'/jackinvaders/'}>{c.start} →</a></p></>:<><p>{body}</p>{kind==='privacy'&&<><h2>{board.leaderboardTitle}</h2><p>{board.help}</p></>}</>}<nav class="legal-nav">{(['privacy','terms','usage'] as const).filter(k=>k!==kind).map(k=><a href={'/'+lang+'/jackinvaders-'+k+'/'}>{t[k]}</a>)}</nav><p><a href={'/'+(lang==='de'?'de':'en')+'/privacy/'}>{t.privacy} · Games</a> · <a href={'/'+(lang==='de'?'de':'en')+'/legal/'}>JackTools.Net</a></p><p class="legal-back"><a href={'/'+lang+'/jackinvaders/'}>← JackInvaders</a></p><p><a href={'/'+lang+'/'}>{t.back}</a></p></article>
+ <article class="legal-page"><p class="eyebrow">JACKTOOLS / JACKINVADERS</p><h1>{t[kind]}</h1><h2>JackInvaders · {t.prototype}</h2>{kind==='usage'?<><h2>{c.mode}</h2><p>{c.guide}</p><InvadersRoleGuide lang={lang}/><p>{c.safety}</p><h2>{board.leaderboardTitle}</h2><p>{board.help}</p><p><a href={'/'+lang+'/jackinvaders/'}>{c.start} →</a></p></>:<><p>{body}</p>{kind==='privacy'&&<><h2>{board.leaderboardTitle}</h2><p>{board.help}</p></>}</>}<nav class="legal-nav">{(['privacy','terms','usage'] as const).filter(k=>k!==kind).map(k=><a href={'/'+lang+'/jackinvaders-'+k+'/'}>{t[k]}</a>)}</nav><p><a href={'/'+(lang==='de'?'de':'en')+'/privacy/'}>{t.privacy} · Games</a> · <a href={'/'+(lang==='de'?'de':'en')+'/legal/'}>JackTools.Net</a></p><p class="legal-back"><a href={'/'+lang+'/jackinvaders/'}>← JackInvaders</a></p><p><a href={'/'+lang+'/'}>{t.back}</a></p></article>
 </Layout>

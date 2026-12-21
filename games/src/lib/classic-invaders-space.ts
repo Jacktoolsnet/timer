@@ -1,5 +1,6 @@
 import * as T from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
+import {invaderRole,invaderModelIndex,invaderCharge} from './invaders-roles.ts';
 import {createInvaderModels} from './classic-invader-models.ts';
 import {PLAYER_Z,BONUS_Z,type ClassicRun} from './classic-invaders-engine.ts';
 import {orientClassicBattle,classicSpacePoint,classicRockPoint,classicFlightHeight,classicStackPoint,classicFormationProgress,CLASSIC_EYE_Y,CLASSIC_ROCK_BASE_HEIGHT,CLASSIC_ROCK_IMPACT_HEIGHT,CLASSIC_VIEW_CENTER_Z,CLASSIC_SPACE_LATERAL_SCALE} from './classic-invaders-view.ts';
@@ -94,7 +95,7 @@ export function createClassicSpace(models=createInvaderModels()){
    // One rigid underside pose per column: the nearer solid hull occludes the
    // smaller layers behind it without hiding or removing any higher enemy.
    o.group.rotation.set(.035,0,.025*Math.sin(a.col*.8)+(reduced?0:Math.sin(s.time*.65+a.col)*.012));o.group.scale.setScalar(1);
-   o.group.userData.col=a.col;o.group.userData.row=a.row;o.group.userData.alienId=a.id;o.group.userData.underside=true;o.setVariant(a.row);
+   o.group.userData.col=a.col;o.group.userData.row=a.row;o.group.userData.alienId=a.id;o.group.userData.underside=true;o.setVariant(invaderModelIndex(a,s.wave));o.setBattleState(a.hp,invaderCharge(a));o.group.userData.role=invaderRole(a,s.wave);
    const h=o.group.position.y;
    nearest=Math.min(nearest,-CLASSIC_EYE_Y-h);farthest=Math.max(farthest,-CLASSIC_EYE_Y-h);
   }
@@ -108,7 +109,7 @@ export function createClassicSpace(models=createInvaderModels()){
    // bolts stay on the simulation's fixed firing column, including their axis.
    if(!b.friendly)dummy.position.x=ahead.x=b.x;
    const frontDistance=-CLASSIC_EYE_Y-classicFlightHeight(Math.min(PLAYER_Z-.1,-8.7+progress));
-   for(const p of [dummy.position,ahead])p.z+=2*(1-T.MathUtils.clamp((-CLASSIC_EYE_Y-p.y-2)/Math.max(.1,frontDistance-2),0,1));dummy.lookAt(ahead);dummy.scale.set(b.friendly?1:1.6,b.friendly?1:1.6,1);dummy.updateMatrix();bolts.setMatrixAt(i,dummy.matrix);bolts.setColorAt(i,color.set(b.friendly?'#e7ffff':'#ffe0eb'));halos.setMatrixAt(i,dummy.matrix);halos.setColorAt(i,color.set(b.friendly?'#28c6ff':'#ff387c'));pulseRings.setMatrixAt(i,dummy.matrix);pulseRings.setColorAt(i,color.set(b.friendly?'#65ecff':'#ff86b3'));}finish(bolts);finish(halos);finish(pulseRings);
+   for(const p of [dummy.position,ahead])p.z+=2*(1-T.MathUtils.clamp((-CLASSIC_EYE_Y-p.y-2)/Math.max(.1,frontDistance-2),0,1));dummy.lookAt(ahead);dummy.scale.set(b.friendly?1:b.heavy?1.9:1.6,b.friendly?1:b.heavy?1.9:1.6,1);dummy.updateMatrix();bolts.setMatrixAt(i,dummy.matrix);bolts.setColorAt(i,color.set(b.friendly?'#e7ffff':b.heavy?'#fff1c4':'#ffe0eb'));halos.setMatrixAt(i,dummy.matrix);halos.setColorAt(i,color.set(b.friendly?'#28c6ff':b.heavy?'#ffbf43':'#ff387c'));pulseRings.setMatrixAt(i,dummy.matrix);pulseRings.setColorAt(i,color.set(b.friendly?'#65ecff':b.heavy?'#ffe39a':'#ff86b3'));}finish(bolts);finish(halos);finish(pulseRings);
   coverPulses.count=Math.min(reduced?4:16,s.coverImpacts.length);
   for(let i=0;i<coverPulses.count;i++){
    const hit=s.coverImpacts[i],age=1-hit.life/.32;

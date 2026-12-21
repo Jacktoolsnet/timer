@@ -1,0 +1,20 @@
+---
+import {invadersRolesCopy} from '../lib/invaders-roles-copy';
+import type {Language} from '../lib/i18n';
+const {lang,showHeading=true}=Astro.props as {lang:Language;showHeading?:boolean};const t=invadersRolesCopy[lang];
+---
+<div class="invaders-role-guide">
+ {showHeading&&<h3>{t.title}</h3>}<p>{t.intro}</p>
+ <dl>{(['scout','gunner','armored'] as const).map(role=><div data-enemy-role={role}><dt>{t[role]}</dt><dd>{t[role+'Body' as 'scoutBody'|'gunnerBody'|'armoredBody']}</dd></div>)}</dl>
+</div>
+<style>
+ .invaders-role-guide{margin-top:18px;min-width:0}
+ h3{font-size:18px;margin:0 0 12px;color:inherit}
+ p{font-size:12px;line-height:1.8;color:inherit;opacity:.8}
+ dl{display:grid;gap:16px;margin:16px 0 0}
+ dl>div{border-left:3px solid #61e3ed;padding-left:12px}
+ dl>div[data-enemy-role=gunner]{border-color:#e1ae39}
+ dl>div[data-enemy-role=armored]{border-color:#b581ee}
+ dt{font-size:13px;font-weight:700;line-height:1.5;margin:0 0 5px;color:inherit}
+ dd{margin:0;font-size:12px;line-height:1.8;color:inherit;opacity:.8}
+</style>

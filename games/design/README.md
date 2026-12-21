@@ -615,3 +615,12 @@ pointer input and do not add transparent WebGL surfaces or postprocessing.
 Close-up impact particles have bounded angular size to avoid opaque cyan blobs.
 Pure-model, lifecycle, projection and normal/reduced-motion desktop/mobile tests
 cover these effects and their reset, alongside game/ranking regressions.
+
+### JackInvaders enemy roles (2026-12-21)
+
+- `invaders-roles.ts` is shared by simulation, cockpit and tactical map: scouts from wave 1, charging heavy gunners from wave 2, armoured opponents from wave 3.
+- The 32-ship formation, row scores (560 points per full wave), two-hit top row from wave 3, and recently tuned formation speed remain unchanged. Roles do not add movement multipliers.
+- Exposed gunners signal their attack for 0.85 seconds, then fire two slower, straight gold shots from fixed barrel columns. Killing a charging gunner cancels its attack. Existing hostile-shot caps, invulnerability and beam interception still apply.
+- Role silhouettes use the existing four opaque mesh batches: scouts keep their light wings and legs, heavy gunners have broad rectangular twin weapon pods with large muzzle rings, and armoured ships have a solid tapered tower-shield body with layered side guards instead of insect limbs. Outline-only ray tests verify that these roles remain distinct without colour. Charge and broken-armour states use cached materials, not per-frame allocations or whole-screen flashes.
+- The role guide is localized in all four languages and available in the menu, information page and usage guide. Published result fields and leaderboard scoring are unchanged.
+- Unit coverage verifies staged introduction, telegraph timing, firing columns, pool caps, interception, one-life protection, hit counts, rendering state isolation and ordinary score awards; desktop/mobile browser tests cover role presentation and the real charged volley.

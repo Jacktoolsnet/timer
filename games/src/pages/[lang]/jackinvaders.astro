@@ -1,4 +1,6 @@
 ---
+import InvadersRoleGuide from '../../components/InvadersRoleGuide.astro';
+import {invadersRolesCopy} from '../../lib/invaders-roles-copy';
 import InvadersLeaderboard from '../../components/InvadersLeaderboard.astro';
 import InvadersRankPreview from '../../components/InvadersRankPreview.astro';
 import InvadersReticle from '../../components/InvadersReticle.astro';
@@ -54,6 +56,7 @@ const schema={'@context':'https://schema.org','@type':'VideoGame',name:'JackInva
       <label class="race-menu-button classic-setting"><RaceIcon name="music"/><span>{t.music}</span><input id="classic-music" type="checkbox" role="switch" checked/></label>
      </div>
      <details class="race-more classic-help"><summary>{t.usage}</summary><p>{c.controls}</p></details>
+     <details class="race-more classic-help"><summary>{invadersRolesCopy[lang].title}</summary><InvadersRoleGuide lang={lang} showHeading={false}/></details>
      <nav class="classic-menu-links" aria-label={entryCopy[lang].manage}>
       <button id="classic-review" class="race-menu-button" type="button" aria-haspopup="dialog" aria-controls="invaders-entry"><RaceIcon name="privacy"/><span>{entryCopy[lang].manage}</span></button>
       <a class="race-menu-button" href={'/'+lang+'/'}><RaceIcon name="modes"/><span>{t.back}</span></a>

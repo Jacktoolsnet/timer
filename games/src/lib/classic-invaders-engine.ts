@@ -1,8 +1,10 @@
+import {invaderRole,GUNNER_CHARGE_SECONDS,HEAVY_BOLT_SPEED} from './invaders-roles.ts';
+
 /** Original formation-shooter rules. Simulation is deterministic and independent of WebGL. */
 export const FIELD_HALF=16,PLAYER_Z=17,PLAYER_LIMIT=14.7,INVASION_Z=15.4,BONUS_Z=-22;
-export type Alien={id:number;col:number;row:number;x:number;z:number;hp:number;value:number};
+export type Alien={id:number;col:number;row:number;x:number;z:number;hp:number;value:number;charge?:number};
 export type ShieldCell={id:number;x:number;z:number;hp:number};
-export type Bolt={id:number;x:number;z:number;friendly:boolean};
+export type Bolt={id:number;x:number;z:number;friendly:boolean;heavy?:boolean};
 export type Fragment={x:number;z:number;vx:number;vz:number;life:number;color:'cyan'|'pink'|'gold';surface?:'rock'};
 export type ClassicRun={phase:'ready'|'playing'|'wave-clear'|'gameover';reason:''|'lives'|'invasion';time:number;wave:number;score:number;lives:number;x:number;vx:number;invulnerable:number;respawn:number;cooldown:number;waveDelay:number;direction:1|-1;march:number;beat:number;enemyFire:number;ufoDelay:number;ufo:{x:number;direction:1|-1}|null;aliens:Alien[];shields:ShieldCell[];bolts:Bolt[];fragments:Fragment[];coverImpacts:{x:number;z:number;life:number}[];seed:number;id:number;shots:number;kills:number;hits:number;shieldHits:number;ufoKills:number;drops:number};
 export type ClassicInput={move:number;fire:boolean};
@@ -58,10 +60,23 @@ export function stepClassic(s:ClassicRun,input:ClassicInput,dt:number){
   for(const a of s.aliens)for(const cell of s.shields)if(cell.hp>0&&Math.abs(a.x-cell.x)<1.2&&Math.abs(a.z-cell.z)<1.1)cell.hp=0;
   if(s.aliens.some(a=>a.z>=INVASION_Z)){s.phase='gameover';s.reason='invasion';return;}
  }
+ // Only exposed ships may attack. Heavy gunners advertise their paired
+ // shot before firing; destroying a charging gunner cancels that attack.
+ const bottom=new Map<number,Alien>();for(const a of s.aliens){const old=bottom.get(a.col);if(!old||a.z>old.z)bottom.set(a.col,a);}
+ const candidates=[...bottom.values()],exposed=new Set(candidates.map(a=>a.id));
+ for(const a of s.aliens)if(a.charge!==undefined){
+  if(!exposed.has(a.id)||a.hp<=0){delete a.charge;continue;}
+  a.charge=Math.max(0,a.charge-dt);
+  if(a.charge<=1e-8){delete a.charge;enemyVolley(s,a,true);}
+ }
  s.enemyFire-=dt;
- if(s.enemyFire<=0&&s.aliens.length){
-  const bottom=new Map<number,Alien>();for(const a of s.aliens){const old=bottom.get(a.col);if(!old||a.z>old.z)bottom.set(a.col,a);}const candidates=[...bottom.values()];
-  const count=s.wave>=4?2:1;for(let i=0;i<count&&s.bolts.filter(b=>!b.friendly).length<Math.min(12,5+s.wave);i++){const a=candidates[Math.floor(random(s)*candidates.length)];s.bolts.push({id:s.id++,x:a.x,z:a.z+1,friendly:false});}
+ if(s.enemyFire<=0&&candidates.length){
+  const count=s.wave>=4?2:1;
+  for(let i=0;i<count;i++){
+   const a=candidates[Math.floor(random(s)*candidates.length)];
+   if(invaderRole(a,s.wave)==='gunner'){if(a.charge===undefined)a.charge=GUNNER_CHARGE_SECONDS;}
+   else enemyVolley(s,a,false);
+  }
   s.enemyFire=Math.max(.4,1.05-(s.wave-1)*.08)*(.8+random(s)*.45);
  }
  s.ufoDelay-=dt;if(!s.ufo&&s.ufoDelay<=0){const direction=random(s)>.5?1:-1;s.ufo={x:-direction*18,direction};s.ufoDelay=20+random(s)*12;}
@@ -71,6 +86,12 @@ export function stepClassic(s:ClassicRun,input:ClassicInput,dt:number){
  if(!classicGameOver(s)&&!s.aliens.length){s.phase='wave-clear';s.waveDelay=2.2;s.bolts=[];s.ufo=null;s.score+=s.wave*100;}
 }
 
+
+function enemyVolley(s:ClassicRun,a:Alien,heavy:boolean){
+ const available=Math.min(12,5+s.wave)-s.bolts.filter(b=>!b.friendly).length;
+ if(available<(heavy?2:1))return;
+ for(const offset of heavy?[-.34,.34]:[0])s.bolts.push({id:s.id++,x:a.x+offset,z:a.z+1,friendly:false,...(heavy?{heavy:true}:{})});
+}
 
 // Match the visible energy beams, with a small lateral tolerance for aiming.
 export const BOLT_CLASH_RADIUS=.4,BOLT_CLASH_LENGTH=1.35;
@@ -83,7 +104,7 @@ function clashBurst(s:ClassicRun,x:number,z:number){
  }
 }
 function advanceBolts(s:ClassicRun,dt:number){
- const bolts=[...s.bolts],ends=new Map(bolts.map(b=>[b,b.z+dt*(b.friendly?-42:Math.min(13,8+s.wave*.6))]));
+ const bolts=[...s.bolts],ends=new Map(bolts.map(b=>[b,b.z+dt*(b.friendly?-42:b.heavy?HEAVY_BOLT_SPEED:Math.min(13,8+s.wave*.6))]));
  const events:BoltHit[]=[],consumed=new Set<Bolt>();
  function candidate(time:number|null,bolt:Bolt,kind:BoltHit['kind'],target?:ShieldCell|Alien){if(time!==null)events.push({time,bolt,kind,target});}
  for(const b of bolts){
@@ -95,7 +116,7 @@ function advanceBolts(s:ClassicRun,dt:number){
    for(const other of bolts)if(!other.friendly){
     // Relative swept motion catches fast beams even if their centres cross
     // between frames. Same-side shots never cancel each other.
-    const time=rectHit(b.x-other.x,b.z-other.z,b.x-other.x,end-ends.get(other)!,0,0,BOLT_CLASH_RADIUS,BOLT_CLASH_LENGTH);
+    const time=rectHit(b.x-other.x,b.z-other.z,b.x-other.x,end-ends.get(other)!,0,0,other.heavy?.5:BOLT_CLASH_RADIUS,BOLT_CLASH_LENGTH);
     if(time!==null)events.push({time,bolt:b,kind:'clash',other});
    }
   }else if(s.invulnerable===0)candidate(rectHit(b.x,b.z,b.x,end,s.x,PLAYER_Z,.8,.8),b,'player');
