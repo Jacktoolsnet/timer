@@ -1,3 +1,5 @@
+import {specialWave} from '../lib/invaders-special-waves';
+import {invadersSpecialCopy} from '../lib/invaders-special-copy';
 import {drawInvadersLives} from '../lib/invaders-lives';
 import {invadersPowerCopy} from '../lib/invaders-power-copy';
 import {createInvadersDamage} from '../lib/invaders-damage';
@@ -16,6 +18,7 @@ import {createRaceEntry} from '../lib/race-entry';
 import {createRaceTouchpad} from '../lib/race-touchpad';
 import type {Language} from '../lib/i18n';
 const lang=document.documentElement.lang as Language,c=classicCopy[lang]??classicCopy.en,t=invadersCopy[lang]??invadersCopy.en;
+const specialCopy=invadersSpecialCopy[lang]??invadersSpecialCopy.en;
 const powerCopy=invadersPowerCopy[lang]??invadersPowerCopy.en;
 const el=<E extends HTMLElement=HTMLElement>(id:string)=>document.querySelector<E>('#classic-'+id)!;
 const gate=<E extends HTMLElement=HTMLElement>(id:string)=>document.querySelector<E>('#invaders-'+id)!;
@@ -65,7 +68,7 @@ function hud(){
  const notice=run.shieldPulse>0?powerCopy.blocked:run.powerNotice>0&&run.lastPower?powerCopy.collected+': '+powerCopy[run.lastPower]:'';
  el('power-notice').hidden=!notice;if(el('power-notice').textContent!==notice)el('power-notice').textContent=notice;
  shell.dataset.powerShield=String(run.powerShield);shell.dataset.doubleTime=String(run.doubleTime);shell.dataset.powerCollected=String(run.powerCollected);shell.dataset.shieldBlocks=String(run.shieldBlocks);shell.dataset.repairs=String(run.repairs);
- damage.draw(run);el('score').textContent=String(run.score).padStart(6,'0');el('wave').textContent=String(run.wave).padStart(2,'0');drawInvadersLives(el('lives'),run,{lives:c.lives,protectedLife:powerCopy.protectedLife});el('enemies').textContent=String(run.aliens.length);el('status').textContent=run.phase==='wave-clear'?c.next:run.aliens.length<=4?c.last:c.mode;el('status').dataset.danger=String(run.aliens.length<=4||run.aliens.some(a=>a.z>7));el('wave-banner').hidden=run.phase!=='wave-clear'||!running||!!countdownUntil;el('wave-bonus').textContent='+'+run.wave*100;
+ damage.draw(run);el('score').textContent=String(run.score).padStart(6,'0');el('wave').textContent=String(run.wave).padStart(2,'0');drawInvadersLives(el('lives'),run,{lives:c.lives,protectedLife:powerCopy.protectedLife});el('enemies').textContent=String(run.aliens.length);const chief=run.aliens.find(a=>a.commander);const encounter=specialWave(run.wave);shell.dataset.specialWave=encounter;shell.dataset.commandHp=String(chief?.hp??0);el('status').textContent=run.phase==='wave-clear'?c.next:chief?`${specialCopy.command} · ${specialCopy.core}: ${chief.hp}`:encounter==='pincer'?specialCopy.pincer:run.aliens.length<=4?c.last:c.mode;el('status').dataset.danger=String(run.aliens.length<=4||run.aliens.some(a=>a.z>7));el('wave-banner').hidden=run.phase!=='wave-clear'||!running||!!countdownUntil;el('wave-bonus').textContent='+'+run.wave*100;
  for(const [key,value] of Object.entries({time:run.time,x:run.x,wave:run.wave,lives:run.lives,shots:run.shots,kills:run.kills,beat:run.beat,enemies:run.aliens.length,interval:formationInterval(run)}))shell.dataset[key]=String(value);
 }
 function fatal(){failed=true;pause();shell.dataset.state='error';menu();el<HTMLButtonElement>('start').disabled=true;overlay.hidden=false;}

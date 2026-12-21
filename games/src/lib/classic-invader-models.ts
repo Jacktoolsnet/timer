@@ -8,11 +8,12 @@ export const INVADER_DESIGNS=[
  {id:'crab',armor:'#b69354',energy:'#ffd36b',eyes:'#fff0b0',limbs:3},
  {id:'scarab',armor:'#74a8a0',energy:'#65edc4',eyes:'#ffba64',limbs:3},
  {id:'harvester',armor:'#b69b6b',energy:'#ffd888',eyes:'#fff0c1',limbs:4},
+ {id:'command',armor:'#b66b83',energy:'#ff537e',eyes:'#91fff0',limbs:0},
 ] as const;
 type Batch='hull'|'armor'|'energy'|'eyes';
 const batchNames:Record<Batch,string>={hull:'alien-chassis',armor:'carapace-armour',energy:'energy-channels',eyes:'invader-sensors'};
 
-/** Five cached designs, four opaque material batches per ship, shared by map and cockpit. */
+/** Six cached designs, four opaque material batches per ship, shared by map and cockpit. */
 export function createInvaderModels(){
  const chassis=new T.MeshStandardMaterial({color:'#162331',roughness:.5,metalness:.45});
  const materials=INVADER_DESIGNS.map(d=>({hull:chassis,
@@ -33,7 +34,22 @@ export function createInvaderModels(){
   function vein(points:number[][],y:number,width=.025){
    for(let i=1;i<points.length;i++){const [x0,z0]=points[i-1],[x1,z1]=points[i],angle=Math.atan2(z1-z0,x1-x0);piece('energy',new T.BoxGeometry(Math.hypot(x1-x0,z1-z0),.014,width),[(x0+x1)/2,y,(z0+z1)/2],[1,1,1],[0,-angle,0]);}
   }
-  if(index===0){
+  if(index===5){
+   // Broad carrier with a forked prow, a central armoured spine and two
+   // exposed cyan reactor wells. Geometry, not a colour-only role badge.
+   plate('hull',[[-1.52,-1.34],[-.65,-1.68],[0,-1.35],[.65,-1.68],[1.52,-1.34],[1.52,1.08],[.95,1.73],[.45,1.18],[-.45,1.18],[-.95,1.73],[-1.52,1.08]],-.55,.66);
+   piece('armor',new T.IcosahedronGeometry(1,1),[0,.25,0],[1.1,1.05,1.5]);
+   plate('armor',[[-.28,-1.7],[.28,-1.7],[.38,1.1],[0,1.72],[-.38,1.1]],-1.18,.2);
+   for(const side of [-1,1]){
+    plate('armor',mirror([[.48,-1.52],[1.41,-1.2],[1.41,1.02],[.97,1.5],[.55,1.03]],side),-1.06,.16);
+    vein(mirror([[.65,-1.36],[1.25,-1.05],[1.25,1.02],[.99,1.29]],side),-1.25,.06);
+    piece('hull',new T.CylinderGeometry(.56,.59,.22,12),[side*.82,-1.27,0]);
+    piece('energy',new T.TorusGeometry(.48,.055,6,16),[side*.82,-1.43,0],[1,1,1],[Math.PI/2,0,0]);
+    piece('eyes',new T.CylinderGeometry(.42,.42,.045,12),[side*.82,-1.46,0]);
+    for(let i=0;i<3;i++)piece('energy',new T.BoxGeometry(.2,.03,.045),[side*1.03,-1.25,.7+i*.16]);
+    piece('hull',new T.CylinderGeometry(.16,.19,.3,10),[side*1.055,-1.38,.68]);
+   }
+  }else if(index===0){
    // The armoured caste is a solid, tapered tower shield, not an insect with a badge.
    // Its broad continuous guards deliberately replace the scouts' pincers and legs.
    const shield=[[-.67,-1.37],[.67,-1.37],[1.09,-.87],[1.09,.55],[.66,1.08],[0,1.49],[-.66,1.08],[-1.09,.55],[-1.09,-.87]];
@@ -143,9 +159,10 @@ export function createInvaderModels(){
   function setVariant(index:number){if(index===current)return;current=index;const d=INVADER_DESIGNS[index];if(!d)throw new Error('Unknown invader design');for(const batch of Object.keys(meshes) as Batch[]){meshes[batch].geometry=geometries[index][batch];meshes[batch].material=materials[index][batch];}group.userData.kind=d.id;group.userData.underside=true;}
   function setBattleState(hp:number,charge=0){
    meshes.armor.material=current===0&&hp===1?crackedArmour:materials[current].armor;
-   meshes.energy.material=current===2&&charge>0?chargingEnergy[Math.min(4,Math.floor(charge*5))]:materials[current].energy;
-   group.userData.charging=current===2&&charge>0;
+   meshes.energy.material=(current===2||current===5)&&charge>0?chargingEnergy[Math.min(4,Math.floor(charge*5))]:materials[current].energy;
+   group.userData.charging=(current===2||current===5)&&charge>0;
    group.userData.armourBroken=current===0&&hp===1;
+   group.userData.coreHp=current===5?hp:0;
   }
   setVariant(initial);return {group,setVariant,setBattleState};
  }

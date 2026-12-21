@@ -707,3 +707,29 @@ All four menu/info/usage translations explain both collection methods and cover.
 Tests cover each bonus at range, moving crossings, real fired shots, blocking
 obstacles, interception, one-shot consumption, one-time collection and defeat;
 desktop/mobile browser tests fire the actual turret at distant capsules.
+
+### Special formations and command encounters (2026-12-21)
+
+Waves 1–3 remain unchanged. Every fourth wave uses a pincer: two four-column
+wings march in opposite directions, closing and reopening a central corridor.
+Only the outer turnaround descends. Bounds use the full virtual wings, so lost
+outer ships cannot freeze or strand a remaining column. Depth-stack alignment,
+column spacing and the existing capped formation cadence remain intact.
+
+Every sixth wave takes priority over the pincer schedule. One rear armoured
+invader becomes a six-hit command carrier, with a larger forked silhouette,
+central armoured spine and two exposed cyan reactor wells. Either well accepts
+damage; hits on the central armour consume the shot and throw gold sparks.
+Lower ships and rocks still intercept shots first. The carrier uses the existing
+telegraphed, slow, straight paired shot, with the same living/exposed checks and
+projectile cap. Destroying a charging carrier cancels its attack.
+
+The encounter retains 32 ships, 560 ordinary formation points and one kill for
+the commander: no extra target, bonus score or leaderboard schema change.
+A sixth cached opaque four-batch model is shared by cockpit and map; no runtime
+geometry allocation or camera changes are introduced. The compact HUD identifies
+the formation and counts remaining reactor hits. Menu, info and usage guides
+explain the encounters in all four languages. Unit tests cover scheduling,
+spacing/turnarounds, depleted wings, weak spots, blockers, attacks and visible
+reactor geometry. Desktop/mobile browser tests cover both encounters and firing
+six real turret hits into the command ship.

@@ -1,14 +1,15 @@
 import {powerRandom,choosePower,collectPower,POWER_SPEED,type PowerPickup,type PowerKind} from './invaders-powerups.ts';
+import {specialWave,COMMAND_HP,commandCoreHit} from './invaders-special-waves.ts';
 import {invaderRole,GUNNER_CHARGE_SECONDS,HEAVY_BOLT_SPEED} from './invaders-roles.ts';
 
 /** Original formation-shooter rules. Simulation is deterministic and independent of WebGL. */
 export const FIELD_HALF=16,PLAYER_Z=17,PLAYER_LIMIT=14.7,INVASION_Z=15.4,BONUS_Z=-22;
-export type Alien={id:number;col:number;row:number;x:number;z:number;hp:number;value:number;charge?:number};
+export type Alien={id:number;col:number;row:number;x:number;z:number;hp:number;value:number;charge?:number;commander?:boolean};
 export type ShieldCell={id:number;x:number;z:number;hp:number};
 export type EnemyLaunch={alienId:number;alienX:number;alienZ:number;playerX:number;progress:number;muzzleX:number};
 export type Bolt={id:number;x:number;z:number;friendly:boolean;heavy?:boolean;launch?:EnemyLaunch};
 export type Fragment={x:number;z:number;vx:number;vz:number;life:number;color:'cyan'|'pink'|'gold';surface?:'rock'};
-export type ClassicRun={phase:'ready'|'playing'|'wave-clear'|'gameover';reason:''|'lives'|'invasion';time:number;wave:number;score:number;lives:number;x:number;vx:number;invulnerable:number;respawn:number;cooldown:number;waveDelay:number;direction:1|-1;march:number;beat:number;enemyFire:number;ufoDelay:number;ufo:{x:number;direction:1|-1}|null;aliens:Alien[];shields:ShieldCell[];bolts:Bolt[];fragments:Fragment[];coverImpacts:{x:number;z:number;life:number}[];seed:number;id:number;shots:number;kills:number;hits:number;shieldHits:number;ufoKills:number;drops:number;powerSeed:number;powerDropAt:number;powerDropMade:boolean;pickups:PowerPickup[];doubleTime:number;powerShield:boolean;shieldBlocks:number;shieldPulse:number;repairs:number;powerCollected:number;lastPower:PowerKind|null;powerNotice:number};
+export type ClassicRun={phase:'ready'|'playing'|'wave-clear'|'gameover';reason:''|'lives'|'invasion';time:number;wave:number;score:number;lives:number;x:number;vx:number;invulnerable:number;respawn:number;cooldown:number;waveDelay:number;direction:1|-1;formationOffset:number;march:number;beat:number;enemyFire:number;ufoDelay:number;ufo:{x:number;direction:1|-1}|null;aliens:Alien[];shields:ShieldCell[];bolts:Bolt[];fragments:Fragment[];coverImpacts:{x:number;z:number;life:number}[];seed:number;id:number;shots:number;kills:number;hits:number;shieldHits:number;ufoKills:number;drops:number;powerSeed:number;powerDropAt:number;powerDropMade:boolean;pickups:PowerPickup[];doubleTime:number;powerShield:boolean;shieldBlocks:number;shieldPulse:number;repairs:number;powerCollected:number;lastPower:PowerKind|null;powerNotice:number};
 export type ClassicInput={move:number;fire:boolean};
 const clamp=(x:number,a:number,b:number)=>Math.max(a,Math.min(b,x));
 function random(s:ClassicRun){s.seed=(Math.imul(s.seed,1664525)+1013904223)>>>0;return s.seed/4294967296;}
@@ -24,11 +25,14 @@ export function formationInterval(s:ClassicRun){
 }
 function formation(s:ClassicRun){
  s.aliens=[];for(let row=0;row<4;row++)for(let col=0;col<8;col++)s.aliens.push({id:s.id++,col,row,x:(col-3.5)*3.4,z:-18+row*3.1,hp:s.wave>=3&&row===0?2:1,value:row===0?30:row===1?20:10});
+ if(specialWave(s.wave)==='pincer')for(const a of s.aliens)a.x=a.col<4?-13+a.col*3:4+(a.col-4)*3;
+ if(specialWave(s.wave)==='command'){const chief=s.aliens.find(a=>a.row===0&&a.col===3)!;chief.commander=true;chief.hp=COMMAND_HP;}
+ s.formationOffset=0;
  s.powerDropAt=12+Math.floor(powerRandom(s)*13);s.powerDropMade=false;
  s.direction=s.wave%2?1:-1;s.march=.7;s.enemyFire=1.1;s.ufo=null;s.ufoDelay=17+random(s)*9;
 }
 export function newClassic(seed=0x1ac1a55):ClassicRun{
- const s:ClassicRun={phase:'ready',reason:'',time:0,wave:1,score:0,lives:3,x:0,vx:0,invulnerable:0,respawn:0,cooldown:0,waveDelay:0,direction:1,march:0,beat:0,enemyFire:1,ufoDelay:20,ufo:null,aliens:[],shields:[],bolts:[],fragments:[],coverImpacts:[],seed,id:0,shots:0,kills:0,hits:0,shieldHits:0,ufoKills:0,drops:0,powerSeed:(seed^0x6a09e667)>>>0,powerDropAt:0,powerDropMade:false,pickups:[],doubleTime:0,powerShield:false,shieldBlocks:0,shieldPulse:0,repairs:0,powerCollected:0,lastPower:null,powerNotice:0};
+ const s:ClassicRun={phase:'ready',reason:'',time:0,wave:1,score:0,lives:3,x:0,vx:0,invulnerable:0,respawn:0,cooldown:0,waveDelay:0,direction:1,formationOffset:0,march:0,beat:0,enemyFire:1,ufoDelay:20,ufo:null,aliens:[],shields:[],bolts:[],fragments:[],coverImpacts:[],seed,id:0,shots:0,kills:0,hits:0,shieldHits:0,ufoKills:0,drops:0,powerSeed:(seed^0x6a09e667)>>>0,powerDropAt:0,powerDropMade:false,pickups:[],doubleTime:0,powerShield:false,shieldBlocks:0,shieldPulse:0,repairs:0,powerCollected:0,lastPower:null,powerNotice:0};
  for(const center of [-10.5,-3.5,3.5,10.5])for(let row=0;row<6;row++)for(let col=0;col<9;col++){
   if(row===0&&(col===0||col===8)||row>=4&&col>=3&&col<=5)continue;
   s.shields.push({id:s.id++,x:center+(col-4)*.43,z:8.1+row*.43,hp:2});
@@ -64,8 +68,18 @@ export function stepClassic(s:ClassicRun,input:ClassicInput,dt:number){
  if(input.fire&&s.cooldown===0&&s.respawn===0&&s.bolts.filter(b=>b.friendly).length+barrels.length<=limit){for(const offset of barrels)s.bolts.push({id:s.id++,x:s.x+offset,z:PLAYER_Z-1.1,friendly:true});s.cooldown=.22;s.shots+=barrels.length;}
  s.march-=dt;
  if(s.march<=0&&s.aliens.length){
-  const stride=s.aliens.length<=6?.72:.9,touch=s.aliens.some(a=>Math.abs(a.x+s.direction*stride)>FIELD_HALF-1.1);
-  if(touch){s.direction=s.direction===1?-1:1;s.drops++;for(const a of s.aliens)a.z+=1.35;}else for(const a of s.aliens)a.x+=s.direction*stride;
+  const stride=s.aliens.length<=6?.72:.9;
+  if(specialWave(s.wave)==='pincer'){
+   const next=s.formationOffset+s.direction*stride;
+   // Fixed full-wing bounds: destroying outer ships cannot trap the wings.
+   if(next>2.3||next< -1.9){
+    s.direction=s.direction===1?-1:1;
+    if(next< -1.9){s.drops++;for(const a of s.aliens)a.z+=1.35;}
+   }else{s.formationOffset=next;for(const a of s.aliens)a.x+=(a.col<4?1:-1)*s.direction*stride;}
+  }else{
+   const touch=s.aliens.some(a=>Math.abs(a.x+s.direction*stride)>FIELD_HALF-1.1);
+   if(touch){s.direction=s.direction===1?-1:1;s.drops++;for(const a of s.aliens)a.z+=1.35;}else for(const a of s.aliens)a.x+=s.direction*stride;
+  }
   s.beat++;s.march+=formationInterval(s);
   for(const a of s.aliens)for(const cell of s.shields)if(cell.hp>0&&Math.abs(a.x-cell.x)<1.2&&Math.abs(a.z-cell.z)<1.1)cell.hp=0;
   if(s.aliens.some(a=>a.z>=INVASION_Z)){s.phase='gameover';s.reason='invasion';s.pickups=[];return;}
@@ -84,7 +98,7 @@ export function stepClassic(s:ClassicRun,input:ClassicInput,dt:number){
   const count=s.wave>=4?2:1;
   for(let i=0;i<count;i++){
    const a=candidates[Math.floor(random(s)*candidates.length)];
-   if(invaderRole(a,s.wave)==='gunner'){if(a.charge===undefined)a.charge=GUNNER_CHARGE_SECONDS;}
+   if(a.commander||invaderRole(a,s.wave)==='gunner'){if(a.charge===undefined)a.charge=GUNNER_CHARGE_SECONDS;}
    else enemyVolley(s,a,false);
   }
   s.enemyFire=Math.max(.4,1.05-(s.wave-1)*.08)*(.8+random(s)*.45);
@@ -126,7 +140,7 @@ function advanceBolts(s:ClassicRun,dt:number,pickupStarts:ReadonlyMap<number,num
    // Both the beam and capsule move during this step. Relative swept motion
    // catches distant capsules without tunnelling or collecting through cover.
    for(const pickup of s.pickups){const start=pickupStarts.get(pickup.id);if(start!==undefined)candidate(rectHit(b.x-pickup.x,b.z-start,b.x-pickup.x,end-pickup.z,0,0,.8,.75),b,'pickup',pickup);}
-   for(const a of s.aliens)if(a.hp>0)candidate(rectHit(b.x,b.z,b.x,end,a.x,a.z,1.05,.82),b,'alien',a);
+   for(const a of s.aliens)if(a.hp>0)candidate(rectHit(b.x,b.z,b.x,end,a.x,a.z,a.commander?1.57:1.05,.82),b,'alien',a);
    if(s.ufo)candidate(rectHit(b.x,b.z,b.x,end,s.ufo.x,BONUS_Z,1.5,.75),b,'ufo');
    for(const other of bolts)if(!other.friendly){
     // Relative swept motion catches fast beams even if their centres cross
@@ -161,7 +175,8 @@ function advanceBolts(s:ClassicRun,dt:number,pickupStarts:ReadonlyMap<number,num
    s.coverImpacts.push({x:b.x,z,life:.32});if(s.coverImpacts.length>16)s.coverImpacts.shift();
   }else if(kind==='alien'){
    const a=target as Alien;if(a.hp<=0)continue;
-   a.hp--;burst(s,a.x,a.z,'pink');if(a.hp<=0){s.kills++;s.score+=a.value;if(!s.powerDropMade&&(s.kills-1)%32+1>=s.powerDropAt){s.powerDropMade=true;if(s.pickups.length<1)s.pickups.push({id:s.id++,kind:choosePower(s),x:a.x,z:a.z});}}
+   if(a.commander&&!commandCoreHit(b.x,a.x)){burst(s,b.x,z,'gold');consumed.add(b);continue;}
+   a.hp--;burst(s,b.x,a.z,'pink');if(a.hp<=0){s.kills++;s.score+=a.value;if(!s.powerDropMade&&(s.kills-1)%32+1>=s.powerDropAt){s.powerDropMade=true;if(s.pickups.length<1)s.pickups.push({id:s.id++,kind:choosePower(s),x:a.x,z:a.z});}}
   }else if(kind==='ufo'){
    if(!s.ufo)continue;
    burst(s,s.ufo.x,BONUS_Z,'gold');s.score+=100+50*Math.floor(random(s)*3);s.ufoKills++;s.ufo=null;

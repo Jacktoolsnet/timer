@@ -8,7 +8,8 @@ export function invaderRole(alien:{row:number},wave:number):InvaderRole{
  if(wave>=2&&alien.row===1)return 'gunner';
  return 'scout';
 }
-export function invaderModelIndex(alien:{row:number},wave:number){
+export function invaderModelIndex(alien:{row:number;commander?:boolean},wave:number){
+ if(alien.commander)return 5;
  const role=invaderRole(alien,wave);
  return role==='armored'?0:role==='gunner'?2:alien.row%2?3:1;
 }

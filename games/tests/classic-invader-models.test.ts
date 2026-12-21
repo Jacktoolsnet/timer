@@ -7,13 +7,13 @@ const signature=(g:T.BufferGeometry)=>createHash('sha256').update(Buffer.from(g.
 
 test('four original alien castes and a distinct carrier use four opaque batches with bounded solid detail',()=>{
  const models=createInvaderModels(),scene=new T.Scene(),signatures=new Set<string>();
- assert.equal(new Set(INVADER_DESIGNS.map(d=>d.id)).size,5);
+ assert.equal(new Set(INVADER_DESIGNS.map(d=>d.id)).size,6);
  for(let i=0;i<5;i++){
   const model=models.create(scene,i);assert.equal(model.group.children.length,4);assert.equal(model.group.userData.kind,INVADER_DESIGNS[i].id);assert.equal(model.group.userData.underside,true);
   const armour=model.group.getObjectByName('carapace-armour') as T.Mesh;signatures.add(signature(armour.geometry));
   const bounds=new T.Box3().setFromObject(model.group),size=bounds.getSize(new T.Vector3());assert.ok(size.x<3.1&&size.z<3.3&&size.y>2,'detail stays inside the original visual envelope');
   let vertices=0;model.group.traverse(o=>{if(o instanceof T.Mesh){vertices+=o.geometry.getAttribute('position').count;const material=o.material as T.Material;assert.equal(material.transparent,false);assert.equal(material.depthWrite,true);assert.ok(Array.from(o.geometry.getAttribute('position').array).every(Number.isFinite));}});assert.ok(vertices>2500&&vertices<12000,'solid detail stays within the shared rendering budget');
- }assert.equal(signatures.size,5,'these are different geometries, not just colour swaps');assert.equal(models.resources.geometries.length,20);assert.equal(models.resources.materials.length,22);
+ }assert.equal(signatures.size,5,'these are different geometries, not just colour swaps');assert.equal(models.resources.geometries.length,24);assert.equal(models.resources.materials.length,25);
 });
 test('columns and both views reuse shared assets and switching castes does not allocate new geometry',()=>{
  const models=createInvaderModels(),parent=new T.Group(),a=models.create(parent,3),b=models.create(parent,3),c=models.create(parent,0);
