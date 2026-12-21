@@ -4,6 +4,9 @@ import {PLAYER_Z} from './classic-invaders-engine.ts';
 // The whole battle hangs above a reclined gunner. No horizon, pitch or tilted board.
 export const CLASSIC_VIEW_CENTER_Z=-2.5-PLAYER_Z;
 export const CLASSIC_EYE_Y=-35;
+// Leave more room between the reclined gunner and protective boulders.
+export const CLASSIC_ROCK_BASE_HEIGHT=29.2;
+export const CLASSIC_ROCK_IMPACT_HEIGHT=31.6;
 export function orientClassicBattle(battle:Group){
  // A proper half-turn (not a reflection) keeps logical left/right correct when
  // viewing the playfield from underneath, and preserves the original map view.

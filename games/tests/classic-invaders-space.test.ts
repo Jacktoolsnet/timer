@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {InstancedMesh,Mesh,Vector3,PerspectiveCamera,Raycaster,Matrix4,AdditiveBlending} from 'three';
+import {InstancedMesh,Mesh,Vector3,PerspectiveCamera,Raycaster,Matrix4,AdditiveBlending,Color} from 'three';
 import {createClassicSpace} from '../src/lib/classic-invaders-space.ts';
 import {positionClassicCockpit,classicStackPoint,CLASSIC_SPACE_LATERAL_SCALE} from '../src/lib/classic-invaders-view.ts';
 import {newClassic,startClassic,stepClassic,BONUS_Z} from '../src/lib/classic-invaders-engine.ts';
@@ -22,13 +22,18 @@ test('volume presentation never mutates simulation or emits non-finite transform
  state.aliens=[];const stats=space.draw(state);assert.equal(stats.nearest,0);assert.equal(stats.farthest,0);assert.equal(stats.rocks,state.shields.filter(c=>c.hp>0).length);
 });
 
-test('all four solid boulders really hide the fleet when the gunner moves directly underneath',()=>{
+test('more distant boulders still occlude the column directly above the gunner, with readable peripheral gaps',()=>{
  const space=createClassicSpace(),state=newClassic();space.draw(state,true);
  const rocks=space.root.getObjectByName('floating-asteroid-cover') as InstancedMesh;rocks.computeBoundingSphere();
  const ships=space.root.children.filter(o=>o.name==='volumetric-invader'),camera=new PerspectiveCamera(72,1.5,.1,350);
- function hidden(playerX:number){state.x=playerX;space.draw(state,true);positionClassicCockpit(camera,playerX,CLASSIC_SPACE_LATERAL_SCALE);return ships.filter(ship=>{const target=ship.getWorldPosition(new Vector3()),distance=camera.position.distanceTo(target),ray=new Raycaster(camera.position,target.clone().sub(camera.position).normalize(),0,distance);return ray.intersectObject(rocks).length>0;}).length;}
- assert.equal(hidden(0),0,'the gap between boulders leaves the fleet visible');
- for(const x of [-10.5,-3.5,3.5,10.5])assert.equal(hidden(x),32,`the actual rock geometry must occlude the whole fleet below boulder ${x}`);
+ function hidden(playerX:number){state.x=playerX;space.draw(state,true);positionClassicCockpit(camera,playerX,CLASSIC_SPACE_LATERAL_SCALE);return ships.filter(ship=>{const target=ship.getWorldPosition(new Vector3()),distance=camera.position.distanceTo(target),ray=new Raycaster(camera.position,target.clone().sub(camera.position).normalize(),0,distance);return ray.intersectObject(rocks).length>0;});}
+ const gap=hidden(0);assert.ok(gap.length<16);assert.ok(!gap.some(ship=>[3,4].includes(ship.userData.col)),'the central firing gap remains open');
+ for(const x of [-10.5,-3.5,3.5,10.5]){
+  const blocked=hidden(x),nearest=state.aliens.reduce((a,b)=>Math.abs(a.x-x)<Math.abs(b.x-x)?a:b).col;
+  assert.ok(blocked.length>=16);assert.equal(blocked.filter(ship=>ship.userData.col===nearest).length,4,'a solid boulder still hides the entire nearest stack');
+ }
+ const matrix=new Matrix4(),position=new Vector3();
+ for(let i=0;i<rocks.count;i++){rocks.getMatrixAt(i,matrix);position.setFromMatrixPosition(matrix);assert.ok(position.y<30.6,'boulders are farther from the eye than their former 31–32 metre layer');}
 });
 test('an empty shelter list never creates ghost asteroid instances',()=>{
  const space=createClassicSpace(),state=newClassic();state.shields=[];assert.equal(space.draw(state,true).rocks,0);
@@ -120,4 +125,34 @@ test('near-eye life-loss fragments remain small rather than becoming screen-fill
   sparks.getMatrixAt(i,matrix);const e=matrix.elements,distance=35-e[13],scale=Math.hypot(e[0],e[1],e[2]);
   assert.ok(distance>0);assert.ok(scale/distance<=1/14+1e-6,'constant bounded angular size even at the near plane');assert.ok(e.every(Number.isFinite));
  }
+});
+
+
+test('shield hits show surface-aligned pulses, persistent fractures and visible chunk erosion',()=>{
+ const s=newClassic(),space=createClassicSpace();startClassic(s);s.march=s.enemyFire=s.ufoDelay=99;
+ s.shields=[{id:2000,x:0,z:8,hp:2}];space.draw(s);
+ const rocks=space.root.getObjectByName('floating-asteroid-cover') as InstancedMesh,lines=space.root.getObjectByName('asteroid-damage-lines') as InstancedMesh,pulses=space.root.getObjectByName('asteroid-hit-pulses') as InstancedMesh;
+ const pristine=new Matrix4(),damaged=new Matrix4();rocks.getMatrixAt(0,pristine);assert.equal(lines.count,0);
+ s.bolts=[{id:2001,x:0,z:8.4,friendly:true}];stepClassic(s,{move:0,fire:false},.05);space.draw(s);
+ assert.equal(s.shields[0].hp,1);assert.equal(s.coverImpacts.length,1);assert.ok(s.fragments.every(f=>f.surface==='rock'));
+ assert.equal(lines.count,1);assert.equal(pulses.count,1);rocks.getMatrixAt(0,damaged);assert.ok(damaged.getMaxScaleOnAxis()<pristine.getMaxScaleOnAxis()*.8);
+ const flash=new Matrix4();pulses.getMatrixAt(0,flash);assert.ok(new Vector3().setFromMatrixPosition(flash).y>31,'hit flashes are on the boulder surface, not the distant fleet plane');
+ s.bolts=[{id:2002,x:0,z:8.4,friendly:true}];stepClassic(s,{move:0,fire:false},.05);space.draw(s,true);
+ assert.equal(s.shields[0].hp,0);assert.equal(rocks.count,0);assert.equal(lines.count,0);assert.equal(s.score,0);
+ for(let i=0;i<60;i++)stepClassic(s,{move:0,fire:false},1/60);space.draw(s);assert.equal(pulses.count,0);
+ space.draw(newClassic());assert.equal(lines.count,0);assert.equal(pulses.count,0);
+});
+
+
+test('a cover hit briefly lights only its own pile red, fades, and resets on a new run',()=>{
+ const s=newClassic(),space=createClassicSpace();s.shields=[{id:2000,x:-3.5,z:8,hp:2},{id:2001,x:3.5,z:8,hp:2}];space.draw(s);
+ const glow=space.root.getObjectByName('asteroid-hit-glow') as InstancedMesh;assert.equal(glow.count,0);
+ s.coverImpacts=[{x:-3.5,z:8,life:.32}];space.draw(s);assert.equal(glow.count,1);
+ const color=new Color();
+ glow.getColorAt(0,color);const bright=color.r;assert.ok(color.r>color.g*4&&color.r>color.b*4);
+ const matrix=new Matrix4();glow.getMatrixAt(0,matrix);assert.ok(new Vector3().setFromMatrixPosition(matrix).x<0);
+ s.coverImpacts[0].life=.08;space.draw(s);glow.getColorAt(0,color);assert.ok(color.r<bright*.3);
+ s.coverImpacts[0].life=.32;space.draw(s,true);glow.getColorAt(0,color);assert.ok(color.r<bright*.3);
+ s.coverImpacts=[];space.draw(s);assert.equal(glow.count,0);
+ s.coverImpacts=[{x:-3.5,z:8,life:.32}];space.draw(s);space.draw(newClassic());assert.equal(glow.count,0);
 });

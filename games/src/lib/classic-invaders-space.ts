@@ -2,7 +2,7 @@ import * as T from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {createInvaderModels} from './classic-invader-models.ts';
 import {PLAYER_Z,BONUS_Z,type ClassicRun} from './classic-invaders-engine.ts';
-import {orientClassicBattle,classicSpacePoint,classicRockPoint,classicFlightHeight,classicStackPoint,classicFormationProgress,CLASSIC_EYE_Y,CLASSIC_VIEW_CENTER_Z,CLASSIC_SPACE_LATERAL_SCALE} from './classic-invaders-view.ts';
+import {orientClassicBattle,classicSpacePoint,classicRockPoint,classicFlightHeight,classicStackPoint,classicFormationProgress,CLASSIC_EYE_Y,CLASSIC_ROCK_BASE_HEIGHT,CLASSIC_ROCK_IMPACT_HEIGHT,CLASSIC_VIEW_CENTER_Z,CLASSIC_SPACE_LATERAL_SCALE} from './classic-invaders-view.ts';
 
 /** The main view is a genuine volume. The small tactical board is rendered separately. */
 export function createClassicSpace(models=createInvaderModels()){
@@ -36,8 +36,13 @@ export function createClassicSpace(models=createInvaderModels()){
  const haloMaterial=new T.MeshBasicMaterial({color:'white',transparent:true,opacity:.22,blending:T.AdditiveBlending,depthWrite:false,toneMapped:false});
  const ringPieces=[-.42,.42].map(z=>new T.TorusGeometry(.14,.02,5,12).translate(0,0,z)),pulseRingsGeometry=mergeGeometries(ringPieces)!;for(const g of ringPieces)g.dispose();
  const bolts=new T.InstancedMesh(coreGeometry,shotMaterial,20),halos=new T.InstancedMesh(haloGeometry,haloMaterial,20),pulseRings=new T.InstancedMesh(pulseRingsGeometry,new T.MeshBasicMaterial({color:'white',transparent:true,opacity:.45,blending:T.AdditiveBlending,depthWrite:false,toneMapped:false}),20),sparks=new T.InstancedMesh(new T.OctahedronGeometry(.12),shotMaterial,160);
+ const coverGlow=new T.InstancedMesh(rockGeometry,new T.MeshBasicMaterial({color:'white',transparent:true,opacity:.6,blending:T.AdditiveBlending,depthWrite:false,toneMapped:false}),216);coverGlow.name='asteroid-hit-glow';
+ const damageLines=new T.InstancedMesh(rockGeometry,new T.MeshBasicMaterial({color:'#eaa462',wireframe:true,toneMapped:false}),216);
+ const impactGeometry=new T.RingGeometry(.28,.39,24);impactGeometry.rotateX(-Math.PI/2);
+ const coverPulses=new T.InstancedMesh(impactGeometry,new T.MeshBasicMaterial({color:'#ffd59a',transparent:true,opacity:.65,blending:T.AdditiveBlending,depthWrite:false,toneMapped:false}),16);
+ damageLines.name='asteroid-damage-lines';coverPulses.name='asteroid-hit-pulses';
  bolts.name='plasma-core';halos.name='plasma-halo';pulseRings.name='plasma-pulse-rings';sparks.name='impact-sparks';
- for(const o of [rocks,ore,bolts,halos,pulseRings,sparks]){o.frustumCulled=false;o.instanceMatrix.setUsage(T.DynamicDrawUsage);o.setColorAt(0,new T.Color('white'));root.add(o);}
+ for(const o of [rocks,ore,damageLines,coverGlow,coverPulses,bolts,halos,pulseRings,sparks]){o.frustumCulled=false;o.instanceMatrix.setUsage(T.DynamicDrawUsage);o.setColorAt(0,new T.Color('white'));root.add(o);}
  const decorative:T.Mesh[]=[];
  for(let i=0;i<14;i++){
   const r=add(asteroidGeometry(1.1+(i%3)*.35,i*.7),rockMaterial);r.name='outer-asteroid-belt';
@@ -49,21 +54,35 @@ export function createClassicSpace(models=createInvaderModels()){
  const sky=new T.BufferGeometry();sky.setAttribute('position',new T.BufferAttribute(stars,3));scene.add(new T.Points(sky,new T.PointsMaterial({color:'#a9c9ed',size:1.2,sizeAttenuation:false})));
  // A distant sphere, not a background image, reinforces the near/middle/far layers.
  const planet=add(new T.SphereGeometry(17,24,16),metal('#132942','#07162b'),scene);planet.position.set(48,65,-63);
- const dummy=new T.Object3D(),color=new T.Color(),ahead=new T.Vector3();let last:ClassicRun|undefined,coverKey:string|undefined;
+ const dummy=new T.Object3D(),color=new T.Color(),ahead=new T.Vector3(),glowScale=new T.Vector3(1.012,1.012,1.012);let last:ClassicRun|undefined,coverKey:string|undefined;
+ let coverPieces:{center:number;matrix:T.Matrix4}[]=[];
+ const shelterCenter=(x:number)=>[-10.5,-3.5,3.5,10.5].reduce((best,center)=>Math.abs(center-x)<Math.abs(best-x)?center:best,-10.5);
  const hash=(id:number)=>{const n=Math.sin(id*127.1+311.7)*43758.5453;return n-Math.floor(n);};
  function finish(o:T.InstancedMesh){o.instanceMatrix.needsUpdate=true;if(o.instanceColor)o.instanceColor.needsUpdate=true;}
  function draw(s:ClassicRun,reduced=false){
   if(last!==s){coverKey=undefined;for(const o of ships)o.id=-1;}last=s;
   const key=s.shields.map(c=>c.hp).join('');
-  if(coverKey!==key){coverKey=key;let n=0,crystals=0;
+  if(coverKey!==key){coverKey=key;coverPieces=[];let n=0,crystals=0,damaged=0;
    for(const c of s.shields)if(c.hp>0){
-    const center=[-10.5,-3.5,3.5,10.5].reduce((best,x)=>Math.abs(x-c.x)<Math.abs(best-c.x)?x:best,-10.5),nx=(c.x-center)/2,nz=(c.z-9.17)/1.5;
-    const dome=Math.sqrt(Math.max(0,1-nx*nx*.7-nz*nz*.55)),h=31.2+1.1*dome+(hash(c.id)-.5)*.25;
-    classicRockPoint(c.x,c.z,h,dummy.position);dummy.rotation.set(hash(c.id+2)*.35,hash(c.id+5)*6.28,hash(c.id+7)*.35);dummy.scale.set(1.2+hash(c.id+1)*.25,1.8+hash(c.id+3)*.65,1.15+hash(c.id+4)*.2);if(c.hp===1)dummy.scale.multiplyScalar(.82);dummy.updateMatrix();rocks.setMatrixAt(n,dummy.matrix);
-    color.setHSL(.59+hash(c.id)*.06,.12+hash(c.id+2)*.1,c.hp===1?.36:.43+hash(c.id+6)*.17);rocks.setColorAt(n++,color);
+    const center=shelterCenter(c.x),nx=(c.x-center)/2,nz=(c.z-9.17)/1.5;
+    const dome=Math.sqrt(Math.max(0,1-nx*nx*.7-nz*nz*.55)),h=CLASSIC_ROCK_BASE_HEIGHT+1.1*dome+(hash(c.id)-.5)*.25;
+    classicRockPoint(c.x,c.z,h,dummy.position);dummy.rotation.set(hash(c.id+2)*.35,hash(c.id+5)*6.28,hash(c.id+7)*.35);dummy.scale.set(1.2+hash(c.id+1)*.25,1.8+hash(c.id+3)*.65,1.15+hash(c.id+4)*.2);if(c.hp===1)dummy.scale.multiplyScalar(.74);dummy.updateMatrix();rocks.setMatrixAt(n,dummy.matrix);coverPieces.push({center,matrix:dummy.matrix.clone()});
+    color.setHSL(c.hp===1?.075:.59+hash(c.id)*.06,c.hp===1?.22:.12+hash(c.id+2)*.1,c.hp===1?.47:.43+hash(c.id+6)*.17);rocks.setColorAt(n++,color);
+    if(c.hp===1){dummy.scale.multiplyScalar(1.006);dummy.updateMatrix();damageLines.setMatrixAt(damaged,dummy.matrix);damageLines.setColorAt(damaged++,color.set('#eaa462'));}
     if(c.id%5===0){classicRockPoint(c.x,c.z,h+.9,dummy.position);dummy.scale.set(.7,1.8,.7);dummy.updateMatrix();ore.setMatrixAt(crystals,dummy.matrix);ore.setColorAt(crystals++,color.set(c.hp===1?'#e1ac79':'#83d8df'));}
-   }rocks.count=n;ore.count=crystals;finish(rocks);finish(ore);
+   }rocks.count=n;ore.count=crystals;damageLines.count=damaged;finish(rocks);finish(ore);finish(damageLines);
   }
+  // Illuminate only the struck pile. Repeated hits refresh its short glow;
+  // no blinking cycle or full-screen flash, and nothing persists after fading.
+  const hitStrength=new Map<number,number>();
+  for(const hit of s.coverImpacts){const center=shelterCenter(hit.x);hitStrength.set(center,Math.max(hitStrength.get(center)??0,hit.life/.32));}
+  let glowing=0;
+  for(const piece of coverPieces){
+   const strength=hitStrength.get(piece.center)??0;if(strength<=0)continue;
+   dummy.matrix.copy(piece.matrix);dummy.matrix.scale(glowScale);
+   coverGlow.setMatrixAt(glowing,dummy.matrix);coverGlow.setColorAt(glowing++,color.set('#ff263e').multiplyScalar(strength*(reduced?.4:1.6)));
+  }
+  coverGlow.count=glowing;finish(coverGlow);
   const progress=classicFormationProgress(s.aliens);models.animate(s.time,reduced);
   let nearest=Infinity,farthest=-Infinity;
   for(let i=0;i<ships.length;i++){
@@ -90,12 +109,19 @@ export function createClassicSpace(models=createInvaderModels()){
    if(!b.friendly)dummy.position.x=ahead.x=b.x;
    const frontDistance=-CLASSIC_EYE_Y-classicFlightHeight(Math.min(PLAYER_Z-.1,-8.7+progress));
    for(const p of [dummy.position,ahead])p.z+=2*(1-T.MathUtils.clamp((-CLASSIC_EYE_Y-p.y-2)/Math.max(.1,frontDistance-2),0,1));dummy.lookAt(ahead);dummy.scale.set(b.friendly?1:1.6,b.friendly?1:1.6,1);dummy.updateMatrix();bolts.setMatrixAt(i,dummy.matrix);bolts.setColorAt(i,color.set(b.friendly?'#e7ffff':'#ffe0eb'));halos.setMatrixAt(i,dummy.matrix);halos.setColorAt(i,color.set(b.friendly?'#28c6ff':'#ff387c'));pulseRings.setMatrixAt(i,dummy.matrix);pulseRings.setColorAt(i,color.set(b.friendly?'#65ecff':'#ff86b3'));}finish(bolts);finish(halos);finish(pulseRings);
+  coverPulses.count=Math.min(reduced?4:16,s.coverImpacts.length);
+  for(let i=0;i<coverPulses.count;i++){
+   const hit=s.coverImpacts[i],age=1-hit.life/.32;
+   classicRockPoint(hit.x,hit.z,CLASSIC_ROCK_IMPACT_HEIGHT,dummy.position);dummy.rotation.set(0,0,0);
+   dummy.scale.setScalar((reduced?.65:.55+age*1.6)*Math.min(1,hit.life/.08));dummy.updateMatrix();coverPulses.setMatrixAt(i,dummy.matrix);
+   coverPulses.setColorAt(i,color.set('#ffd59a').multiplyScalar(Math.min(1,hit.life/.12)));
+  }finish(coverPulses);
   sparks.count=Math.min(reduced?18:160,s.fragments.length);
-  for(let i=0;i<sparks.count;i++){const f=s.fragments[i];classicStackPoint(f.x,f.z,s.x,progress,dummy.position);dummy.position.y+=Math.sin(i)*f.life*2;dummy.position.z+=Math.cos(i*1.7)*f.life*.6;dummy.rotation.set(s.time*2,i,s.time*3);
+  for(let i=0;i<sparks.count;i++){const f=s.fragments[i];if(f.surface==='rock')classicRockPoint(f.x,f.z,CLASSIC_ROCK_IMPACT_HEIGHT,dummy.position);else classicStackPoint(f.x,f.z,s.x,progress,dummy.position);dummy.position.y+=Math.sin(i)*f.life*2;dummy.position.z+=Math.cos(i*1.7)*f.life*.6;dummy.rotation.set(s.time*2,i,s.time*3);
    // Hull impacts occur very close to the eye. Cap their apparent size so a
    // handful of cyan fragments cannot become opaque, screen-filling polygons.
    const distance=Math.max(0,-CLASSIC_EYE_Y-dummy.position.y);
-   dummy.scale.setScalar(Math.min(1,f.life*3)*Math.min(1,distance/14));dummy.updateMatrix();sparks.setMatrixAt(i,dummy.matrix);sparks.setColorAt(i,color.set(f.color==='cyan'?'#9cfaff':f.color==='pink'?'#ff8fd1':'#ffd89c'));}finish(sparks);
+   dummy.scale.setScalar(Math.min(1,f.life*3)*Math.min(1,distance/(f.surface==='rock'?6:14)));dummy.updateMatrix();sparks.setMatrixAt(i,dummy.matrix);sparks.setColorAt(i,color.set(f.color==='cyan'?'#9cfaff':f.color==='pink'?'#ff8fd1':'#ffd89c'));}finish(sparks);
   for(let i=0;i<decorative.length;i++){const r=decorative[i];r.rotation.y=i*.3+(reduced?0:s.time*.025);}
   cockpitLight.position.set(-s.x*CLASSIC_SPACE_LATERAL_SCALE,CLASSIC_EYE_Y+1,CLASSIC_VIEW_CENTER_Z);scene.updateMatrixWorld(true);
   return {nearest:Number.isFinite(nearest)?nearest:0,farthest:Number.isFinite(farthest)?farthest:0,rocks:rocks.count,progress};

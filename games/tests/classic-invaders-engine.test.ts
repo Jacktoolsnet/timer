@@ -49,3 +49,14 @@ test('enemy fire retains the firing column while the player dodges and cannot ho
  }
  assert.equal(s.hits,0);
 });
+
+test('cover impact cues are bounded, expire, and do not change shield durability or scores',()=>{
+ const s=playing();s.shields=[{id:2000,x:0,z:8,hp:2}];
+ for(let i=0;i<60;i++){
+  s.shields[0].hp=2;s.bolts=[{id:2001+i,x:0,z:8.4,friendly:true}];stepClassic(s,{move:0,fire:false},1/60);
+  assert.equal(s.shields[0].hp,1);assert.ok(s.coverImpacts.length<=16);assert.ok(s.fragments.length<=160);
+ }
+ assert.equal(s.score,0);assert.equal(s.hits,0);s.bolts=[];
+ for(let i=0;i<60;i++)stepClassic(s,{move:0,fire:false},1/60);assert.equal(s.coverImpacts.length,0);
+ assert.equal(newClassic().coverImpacts.length,0);
+});

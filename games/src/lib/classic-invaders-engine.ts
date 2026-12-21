@@ -3,29 +3,35 @@ export const FIELD_HALF=16,PLAYER_Z=17,PLAYER_LIMIT=14.7,INVASION_Z=15.4,BONUS_Z
 export type Alien={id:number;col:number;row:number;x:number;z:number;hp:number;value:number};
 export type ShieldCell={id:number;x:number;z:number;hp:number};
 export type Bolt={id:number;x:number;z:number;friendly:boolean};
-export type Fragment={x:number;z:number;vx:number;vz:number;life:number;color:'cyan'|'pink'|'gold'};
-export type ClassicRun={phase:'ready'|'playing'|'wave-clear'|'gameover';reason:''|'lives'|'invasion';time:number;wave:number;score:number;lives:number;x:number;vx:number;invulnerable:number;respawn:number;cooldown:number;waveDelay:number;direction:1|-1;march:number;beat:number;enemyFire:number;ufoDelay:number;ufo:{x:number;direction:1|-1}|null;aliens:Alien[];shields:ShieldCell[];bolts:Bolt[];fragments:Fragment[];seed:number;id:number;shots:number;kills:number;hits:number;shieldHits:number;ufoKills:number;drops:number};
+export type Fragment={x:number;z:number;vx:number;vz:number;life:number;color:'cyan'|'pink'|'gold';surface?:'rock'};
+export type ClassicRun={phase:'ready'|'playing'|'wave-clear'|'gameover';reason:''|'lives'|'invasion';time:number;wave:number;score:number;lives:number;x:number;vx:number;invulnerable:number;respawn:number;cooldown:number;waveDelay:number;direction:1|-1;march:number;beat:number;enemyFire:number;ufoDelay:number;ufo:{x:number;direction:1|-1}|null;aliens:Alien[];shields:ShieldCell[];bolts:Bolt[];fragments:Fragment[];coverImpacts:{x:number;z:number;life:number}[];seed:number;id:number;shots:number;kills:number;hits:number;shieldHits:number;ufoKills:number;drops:number};
 export type ClassicInput={move:number;fire:boolean};
 const clamp=(x:number,a:number,b:number)=>Math.max(a,Math.min(b,x));
 function random(s:ClassicRun){s.seed=(Math.imul(s.seed,1664525)+1013904223)>>>0;return s.seed/4294967296;}
-// The full formation keeps its original pace. Thin formations accelerate more
-// gently, with a readable ceiling even in late waves (at most ~5.6 beats/s).
-export const MIN_FORMATION_INTERVAL=.18;
-export function formationInterval(s:ClassicRun){return Math.max(MIN_FORMATION_INTERVAL,(.145+.43*(s.aliens.length/32)**.85)/(1+(s.wave-1)*.12));}
+// Keep the full formation's opening pace, but give the early waves a much
+// gentler endgame. Remaining opponents approach a wave-specific speed limit
+// smoothly rather than all dropping onto the same rapid minimum interval.
+export const MIN_FORMATION_INTERVAL=.24;
+export function formationInterval(s:ClassicRun){
+ const endInterval=.32-Math.min(4,Math.max(0,s.wave-1))*.02;
+ const fullInterval=Math.max(endInterval,.575/(1+(s.wave-1)*.12));
+ const remaining=clamp((s.aliens.length-1)/31,0,1);
+ return endInterval+(fullInterval-endInterval)*remaining**.85;
+}
 function formation(s:ClassicRun){
  s.aliens=[];for(let row=0;row<4;row++)for(let col=0;col<8;col++)s.aliens.push({id:s.id++,col,row,x:(col-3.5)*3.4,z:-18+row*3.1,hp:s.wave>=3&&row===0?2:1,value:row===0?30:row===1?20:10});
  s.direction=s.wave%2?1:-1;s.march=.7;s.enemyFire=1.1;s.ufo=null;s.ufoDelay=17+random(s)*9;
 }
 export function newClassic(seed=0x1ac1a55):ClassicRun{
- const s:ClassicRun={phase:'ready',reason:'',time:0,wave:1,score:0,lives:3,x:0,vx:0,invulnerable:0,respawn:0,cooldown:0,waveDelay:0,direction:1,march:0,beat:0,enemyFire:1,ufoDelay:20,ufo:null,aliens:[],shields:[],bolts:[],fragments:[],seed,id:0,shots:0,kills:0,hits:0,shieldHits:0,ufoKills:0,drops:0};
+ const s:ClassicRun={phase:'ready',reason:'',time:0,wave:1,score:0,lives:3,x:0,vx:0,invulnerable:0,respawn:0,cooldown:0,waveDelay:0,direction:1,march:0,beat:0,enemyFire:1,ufoDelay:20,ufo:null,aliens:[],shields:[],bolts:[],fragments:[],coverImpacts:[],seed,id:0,shots:0,kills:0,hits:0,shieldHits:0,ufoKills:0,drops:0};
  for(const center of [-10.5,-3.5,3.5,10.5])for(let row=0;row<6;row++)for(let col=0;col<9;col++){
   if(row===0&&(col===0||col===8)||row>=4&&col>=3&&col<=5)continue;
   s.shields.push({id:s.id++,x:center+(col-4)*.43,z:8.1+row*.43,hp:2});
  }formation(s);return s;
 }
 export function startClassic(s:ClassicRun){if(s.phase==='ready')s.phase='playing';}
-function burst(s:ClassicRun,x:number,z:number,color:Fragment['color']){
- for(let i=0;i<12;i++){if(s.fragments.length>=160)s.fragments.shift();s.fragments.push({x,z,vx:(random(s)-.5)*11,vz:(random(s)-.5)*11,life:.25+random(s)*.5,color});}
+function burst(s:ClassicRun,x:number,z:number,color:Fragment['color'],surface?:'rock'){
+ for(let i=0;i<12;i++){if(s.fragments.length>=160)s.fragments.shift();s.fragments.push({x,z,vx:(random(s)-.5)*11,vz:(random(s)-.5)*11,life:.25+random(s)*.5,color,...(surface?{surface}:{})});}
 }
 /** Segment against a rectangle, including starts inside. Prevents fast bolts tunnelling through cover. */
 export function rectHit(x0:number,z0:number,x1:number,z1:number,x:number,z:number,rx:number,rz:number){
@@ -37,6 +43,7 @@ const classicGameOver=(s:ClassicRun)=>s.phase==='gameover';
 export function stepClassic(s:ClassicRun,input:ClassicInput,dt:number){
  if(!Number.isFinite(dt)||dt<=0||s.phase==='ready'||s.phase==='gameover')return;dt=Math.min(.05,dt);s.time+=dt;
  for(const f of s.fragments){f.x+=f.vx*dt;f.z+=f.vz*dt;f.life-=dt;}s.fragments=s.fragments.filter(f=>f.life>0);
+ for(const hit of s.coverImpacts)hit.life-=dt;s.coverImpacts=s.coverImpacts.filter(hit=>hit.life>0);
  s.invulnerable=Math.max(0,s.invulnerable-dt);s.respawn=Math.max(0,s.respawn-dt);s.cooldown=Math.max(0,s.cooldown-dt);
  if(s.phase==='wave-clear'){
   s.vx=0;s.waveDelay-=dt;if(s.waveDelay<=0){s.wave++;formation(s);s.phase='playing';s.invulnerable=Math.max(s.invulnerable,1);s.bolts=[];}return;
@@ -45,7 +52,7 @@ export function stepClassic(s:ClassicRun,input:ClassicInput,dt:number){
  if(input.fire&&s.cooldown===0&&s.respawn===0&&s.bolts.filter(b=>b.friendly).length<3){s.bolts.push({id:s.id++,x:s.x,z:PLAYER_Z-1.1,friendly:true});s.cooldown=.22;s.shots++;}
  s.march-=dt;
  if(s.march<=0&&s.aliens.length){
-  const stride=.9,touch=s.aliens.some(a=>Math.abs(a.x+s.direction*stride)>FIELD_HALF-1.1);
+  const stride=s.aliens.length<=6?.72:.9,touch=s.aliens.some(a=>Math.abs(a.x+s.direction*stride)>FIELD_HALF-1.1);
   if(touch){s.direction=s.direction===1?-1:1;s.drops++;for(const a of s.aliens)a.z+=1.35;}else for(const a of s.aliens)a.x+=s.direction*stride;
   s.beat++;s.march+=formationInterval(s);
   for(const a of s.aliens)for(const cell of s.shields)if(cell.hp>0&&Math.abs(a.x-cell.x)<1.2&&Math.abs(a.z-cell.z)<1.1)cell.hp=0;
@@ -110,7 +117,8 @@ function advanceBolts(s:ClassicRun,dt:number){
    const cell=target as ShieldCell;if(cell.hp<=0)continue;
    cell.hp-=b.friendly?1:2;s.shieldHits++;
    if(!b.friendly)for(const neighbor of s.shields)if(neighbor!==cell&&neighbor.hp>0&&Math.hypot(neighbor.x-b.x,neighbor.z-z)<.64)neighbor.hp=Math.max(0,neighbor.hp-1);
-   burst(s,b.x,z,'gold');
+   burst(s,b.x,z,'gold','rock');
+   s.coverImpacts.push({x:b.x,z,life:.32});if(s.coverImpacts.length>16)s.coverImpacts.shift();
   }else if(kind==='alien'){
    const a=target as Alien;if(a.hp<=0)continue;
    a.hp--;burst(s,a.x,a.z,'pink');if(a.hp<=0){s.kills++;s.score+=a.value;}

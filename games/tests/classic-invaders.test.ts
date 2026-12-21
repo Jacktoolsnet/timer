@@ -31,10 +31,10 @@ test('wave three and later retain a readable end-of-wave marching ceiling',()=>{
    assert.ok(interval<=previous+1e-12);previous=interval;
   }
   s.aliens=newClassic().aliens;
-  assert.ok(Math.abs(formationInterval(s)-Math.max(MIN_FORMATION_INTERVAL,.575/(1+(wave-1)*.12)))<1e-12);
+  assert.ok(Math.abs(formationInterval(s)-Math.max(.32-Math.min(4,wave-1)*.02,.575/(1+(wave-1)*.12)))<1e-12);
  }
  const s=game();s.wave=3;s.aliens=s.aliens.slice(0,1);
- assert.equal(formationInterval(s),.18);
+ assert.ok(Math.abs(formationInterval(s)-.28)<1e-12);
 });
 test('the last wave-three opponent no longer gains larger lateral jumps',()=>{
  const s=game();s.wave=3;s.aliens=[{...s.aliens[0],x:0}];s.march=0;s.enemyFire=s.ufoDelay=99;s.shields=[];
@@ -43,7 +43,7 @@ test('the last wave-three opponent no longer gains larger lateral jumps',()=>{
   stepClassic(s,neutral,1/60);
   assert.ok(Math.abs(s.aliens[0].x-lastX)<=.90000001);lastX=s.aliens[0].x;
  }
- assert.ok(s.beat<=6);assert.ok(Math.abs(lastX)<=5.4000001);
+ assert.ok(s.beat<=4);assert.ok(Math.abs(lastX)<=2.8800001);
 });
 test('the armoured final opponents of wave three remain hittable by ordinary pursuit and held fire',()=>{
  const s=game();s.wave=3;s.aliens=s.aliens.slice(0,3).map((a,i)=>({...a,x:(i-1)*3.4,hp:2}));
@@ -53,4 +53,21 @@ test('the armoured final opponents of wave three remain hittable by ordinary pur
   stepClassic(s,{move:a?Math.max(-1,Math.min(1,(a.x-s.x)*.8)):0,fire:true},1/60);
  }
  assert.equal(s.kills,3);assert.equal(s.phase,'wave-clear');assert.ok(s.shots>=6);
+});
+
+
+test('waves two and three allow deliberate aiming against the final six opponents',()=>{
+ for(const wave of [1,2,3]){
+  let previous=Infinity;
+  for(const count of [6,5,4,3,2,1]){
+   const s=game();s.wave=wave;s.aliens=s.aliens.slice(0,count);
+   const interval=formationInterval(s);assert.ok(interval>=.28-1e-12);assert.ok(interval<=previous);previous=interval;
+   assert.ok(.72/interval<2.6,'final opponents must remain well below the previous five units/second');
+  }
+ }
+ const s=game();s.aliens=s.aliens.slice(0,1);
+ s.wave=1;assert.ok(Math.abs(formationInterval(s)-.32)<1e-12);
+ s.wave=2;assert.ok(Math.abs(formationInterval(s)-.30)<1e-12);
+ s.wave=3;assert.ok(Math.abs(formationInterval(s)-.28)<1e-12);
+ s.wave=5;assert.ok(Math.abs(formationInterval(s)-MIN_FORMATION_INTERVAL)<1e-12);
 });
