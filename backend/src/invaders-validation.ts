@@ -1,5 +1,5 @@
 import {ApiError,object} from './http.js';
-export const INVADERS_BOARD={game:'jackinvaders',mode:'classic',track:'formation',ruleset:'classic3d-v1'} as const;
+export const INVADERS_BOARD={game:'jackinvaders',mode:'classic',track:'formation',ruleset:'classic3d-v2'} as const;
 export function invadersBoard(value:unknown){
  const b=object(value,['game','mode','track','ruleset']);
  if(!Object.entries(INVADERS_BOARD).every(([k,v])=>b[k]===v))throw new ApiError(400,'invaders_board_invalid');
@@ -17,13 +17,15 @@ export function invadersRank(value:unknown){
 export function invadersResult(value:unknown){
  const b=object(value,['points','wave','kills','elapsedMs','shots','ufoKills','hits','reason']);
  const rank=invadersRank({points:b.points,wave:b.wave,kills:b.kills});
- const elapsedMs=integer(b.elapsedMs,1,21600000),shots=integer(b.shots,0,1000000),ufoKills=integer(b.ufoKills,0,100000),hits=integer(b.hits,0,3);
+ const elapsedMs=integer(b.elapsedMs,1,21600000),shots=integer(b.shots,0,1000000),ufoKills=integer(b.ufoKills,0,100000),hits=integer(b.hits,0,100000);
  if(!['lives','invasion'].includes(String(b.reason)))throw new ApiError(400,'invaders_result_invalid');
  const completed=rank.wave-1,currentKills=rank.kills-completed*32;
+ // At most one capsule per wave; the earliest drop follows twelve defeats.
+ const maxRepairs=completed+Number(currentKills>=12);
  const base=completed*560+completed*rank.wave*50;
- if(currentKills<0||currentKills>32||shots<rank.kills+ufoKills||shots>Math.floor(elapsedMs/210)+3||
+ if(currentKills<0||currentKills>32||shots<rank.kills+ufoKills||shots>2*(Math.floor(elapsedMs/210)+3)||
   ufoKills>Math.floor(elapsedMs/17000)+1||rank.points<base+currentKills*10+ufoKills*100||
   rank.points>base+Math.min(560,currentKills*30)+ufoKills*200||
-  (b.reason==='lives'?hits!==3:hits>=3))throw new ApiError(400,'invaders_result_implausible');
+  hits>3+maxRepairs||(b.reason==='lives'?hits<3:hits>=3+maxRepairs))throw new ApiError(400,'invaders_result_implausible');
  return {...rank,elapsedMs,shots,ufoKills,hits,reason:b.reason as 'lives'|'invasion'};
 }

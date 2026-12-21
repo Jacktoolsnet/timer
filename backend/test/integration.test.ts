@@ -379,7 +379,7 @@ test('circuit results use their ticket board, reject endless payloads and rank l
 
 test('Invaders leaderboard: separate anonymous boards, preview, idempotent publication, calendar periods and expiry',async()=>{
  await db.query('DELETE FROM jt_rate_limits');
- const selected={game:'jackinvaders',mode:'classic',track:'formation',ruleset:'classic3d-v1'},origin='https://games.jacktools.net';
+ const selected={game:'jackinvaders',mode:'classic',track:'formation',ruleset:'classic3d-v2'},origin='https://games.jacktools.net';
  const call=(path:string,method='GET',body?:unknown)=>request('games/invaders/'+path,method,body,undefined,{Origin:origin});
  const query=new URLSearchParams({...selected,period:'all'});
  assert.equal((await request('games/invaders/leaderboard?'+query)).status,403);
@@ -403,15 +403,15 @@ test('Invaders leaderboard: separate anonymous boards, preview, idempotent publi
  assert.equal((await call('leaderboard/?'+query+'&name=Alice')).status,400);
  assert.equal((await call('leaderboard/?'+query.toString().replace('period=all','period=rolling'))).status,400);
  await db.query(`INSERT INTO jt_invaders_runs(id,game,mode,track,ruleset,seed,points,wave,kills,elapsed_ms,completed_at)
-  SELECT md5('invaders-fixture-'||n)::uuid,'jackinvaders','classic','formation','classic3d-v1',1,100+n,1,1,50000,now()-interval '1 minute' FROM generate_series(1,105) n`);
+  SELECT md5('invaders-fixture-'||n)::uuid,'jackinvaders','classic','formation','classic3d-v2',1,100+n,1,1,50000,now()-interval '1 minute' FROM generate_series(1,105) n`);
  const top=await (await call('leaderboard/?'+query+'&ownRun='+ownId)).json();assert.equal(top.entries.length,100);assert.equal(top.ownRun.rank,106);assert.equal(top.entries[0].points,205);
  const middle=await (await call('preview/','POST',{...previewBody,period:'all',points:153})).json();assert.equal(middle.rank,53);assert.deepEqual(middle.entries.map((r:{rank:number})=>r.rank),[51,52,53,54,55]);
  assert.equal((await db.query('SELECT count(*)::int AS n FROM jt_invaders_runs')).rows[0].n,106);
  // Ties use wave, then kills, then the earliest submission.
  await db.query(`INSERT INTO jt_invaders_runs(id,game,mode,track,ruleset,seed,points,wave,kills,elapsed_ms,completed_at)
-  VALUES('bbbbbbbb-0000-0000-0000-000000000001','jackinvaders','classic','formation','classic3d-v1',1,999,3,70,100000,now()-interval '5 seconds'),
-  ('bbbbbbbb-0000-0000-0000-000000000002','jackinvaders','classic','formation','classic3d-v1',1,999,2,70,100000,now()-interval '6 seconds'),
-  ('bbbbbbbb-0000-0000-0000-000000000003','jackinvaders','classic','formation','classic3d-v1',1,999,3,71,100000,now()-interval '4 seconds')`);
+  VALUES('bbbbbbbb-0000-0000-0000-000000000001','jackinvaders','classic','formation','classic3d-v2',1,999,3,70,100000,now()-interval '5 seconds'),
+  ('bbbbbbbb-0000-0000-0000-000000000002','jackinvaders','classic','formation','classic3d-v2',1,999,2,70,100000,now()-interval '6 seconds'),
+  ('bbbbbbbb-0000-0000-0000-000000000003','jackinvaders','classic','formation','classic3d-v2',1,999,3,71,100000,now()-interval '4 seconds')`);
  const tie=await (await call('leaderboard/?'+query)).json();assert.deepEqual(tie.entries.slice(0,3).map((r:{wave:number;kills:number})=>[r.wave,r.kills]),[[3,71],[3,70],[2,70]]);
  await db.query("UPDATE jt_invaders_runs SET ruleset='old-season' WHERE id='bbbbbbbb-0000-0000-0000-000000000003'");
  assert.equal((await (await call('leaderboard/?'+query)).json()).entries[0].kills,70);

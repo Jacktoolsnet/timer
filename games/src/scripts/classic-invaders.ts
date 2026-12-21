@@ -1,3 +1,5 @@
+import {drawInvadersLives} from '../lib/invaders-lives';
+import {invadersPowerCopy} from '../lib/invaders-power-copy';
 import {createInvadersDamage} from '../lib/invaders-damage';
 import {createInvadersLeaderboardMenu} from './invaders-leaderboard-menu';
 import {invadersBoardCopy} from '../lib/invaders-board-copy';
@@ -14,6 +16,7 @@ import {createRaceEntry} from '../lib/race-entry';
 import {createRaceTouchpad} from '../lib/race-touchpad';
 import type {Language} from '../lib/i18n';
 const lang=document.documentElement.lang as Language,c=classicCopy[lang]??classicCopy.en,t=invadersCopy[lang]??invadersCopy.en;
+const powerCopy=invadersPowerCopy[lang]??invadersPowerCopy.en;
 const el=<E extends HTMLElement=HTMLElement>(id:string)=>document.querySelector<E>('#classic-'+id)!;
 const gate=<E extends HTMLElement=HTMLElement>(id:string)=>document.querySelector<E>('#invaders-'+id)!;
 const shell=el('shell'),stage=el('stage'),overlay=el('overlay'),canvas=el<HTMLCanvasElement>('canvas'),entry=gate<HTMLDialogElement>('entry');
@@ -56,7 +59,13 @@ stage.addEventListener('pointerdown',e=>{if(running&&(e.pointerType==='touch'||e
 el('fire').addEventListener('pointerdown',e=>{if(!running||countdownUntil||run.phase!=='playing'||firePointer!==null||e.pointerType==='mouse'&&e.button!==0)return;e.preventDefault();firePointer=e.pointerId;el('fire').setPointerCapture(e.pointerId);heldFire=true;el('fire').dataset.held='true';stage.focus({preventScroll:true});});
 for(const type of ['pointerup','pointercancel','lostpointercapture'])el('fire').addEventListener(type,e=>{if((e as PointerEvent).pointerId===firePointer){const id=firePointer;firePointer=null;heldFire=false;el('fire').dataset.held='false';if(id!==null&&el('fire').hasPointerCapture(id))el('fire').releasePointerCapture(id);}});el('fire').addEventListener('contextmenu',e=>e.preventDefault());
 window.addEventListener('blur',pause);window.addEventListener('resize',clear);document.addEventListener('visibilitychange',()=>{if(document.hidden)pause();});shell.addEventListener('focusout',e=>{if(running&&e.relatedTarget instanceof Node&&!shell.contains(e.relatedTarget))pause();});
-function hud(){damage.draw(run);el('score').textContent=String(run.score).padStart(6,'0');el('wave').textContent=String(run.wave).padStart(2,'0');el('lives').textContent=run.lives?'♥ '.repeat(run.lives).trim():'—';el('lives').setAttribute('aria-label',`${c.lives}: ${run.lives}`);el('enemies').textContent=String(run.aliens.length);el('status').textContent=run.phase==='wave-clear'?c.next:run.aliens.length<=4?c.last:c.mode;el('status').dataset.danger=String(run.aliens.length<=4||run.aliens.some(a=>a.z>7));el('wave-banner').hidden=run.phase!=='wave-clear'||!running||!!countdownUntil;el('wave-bonus').textContent='+'+run.wave*100;
+function hud(){
+ for(const kind of ['double','shield','repair'] as const){const badge=shell.querySelector<HTMLElement>('[data-power='+kind+']')!;badge.hidden=kind==='double'?run.doubleTime<=0:kind==='shield'?!run.powerShield:!(run.powerNotice>0&&run.lastPower==='repair');badge.querySelector('[data-power-time]')!.textContent=kind==='double'?Math.ceil(run.doubleTime)+' '+powerCopy.seconds:'';}
+ const supply=run.pickups[0];el('supply').hidden=!supply;el('supply').textContent=supply?powerCopy.incoming+': '+powerCopy[supply.kind]+' ↓':'';
+ const notice=run.shieldPulse>0?powerCopy.blocked:run.powerNotice>0&&run.lastPower?powerCopy.collected+': '+powerCopy[run.lastPower]:'';
+ el('power-notice').hidden=!notice;if(el('power-notice').textContent!==notice)el('power-notice').textContent=notice;
+ shell.dataset.powerShield=String(run.powerShield);shell.dataset.doubleTime=String(run.doubleTime);shell.dataset.powerCollected=String(run.powerCollected);shell.dataset.shieldBlocks=String(run.shieldBlocks);shell.dataset.repairs=String(run.repairs);
+ damage.draw(run);el('score').textContent=String(run.score).padStart(6,'0');el('wave').textContent=String(run.wave).padStart(2,'0');drawInvadersLives(el('lives'),run,{lives:c.lives,protectedLife:powerCopy.protectedLife});el('enemies').textContent=String(run.aliens.length);el('status').textContent=run.phase==='wave-clear'?c.next:run.aliens.length<=4?c.last:c.mode;el('status').dataset.danger=String(run.aliens.length<=4||run.aliens.some(a=>a.z>7));el('wave-banner').hidden=run.phase!=='wave-clear'||!running||!!countdownUntil;el('wave-bonus').textContent='+'+run.wave*100;
  for(const [key,value] of Object.entries({time:run.time,x:run.x,wave:run.wave,lives:run.lives,shots:run.shots,kills:run.kills,beat:run.beat,enemies:run.aliens.length,interval:formationInterval(run)}))shell.dataset[key]=String(value);
 }
 function fatal(){failed=true;pause();shell.dataset.state='error';menu();el<HTMLButtonElement>('start').disabled=true;overlay.hidden=false;}
@@ -68,9 +77,9 @@ try{
   if(countdownUntil){if(countdownUntil<0)countdownUntil=now+3000;const left=Math.max(0,Math.ceil((countdownUntil-now)/1000));if(left!==countdownNumber){countdownNumber=left;el('count').textContent=String(left);tone(left?340:760,left?.09:.18);}if(!left){hideCountdown();clear();shell.dataset.state=run.phase;syncMusic();}previous=now;accumulator=0;return;}
   const dt=previous?Math.min(.1,(now-previous)/1000):0;previous=now;accumulator+=dt;
   const touch=pad.read(),left=keys.has('ArrowLeft')||keys.has('KeyA'),right=keys.has('ArrowRight')||keys.has('KeyD'),input:ClassicInput={move:left||right?Number(right)-Number(left):touch?.steer??0,fire:keys.has('Space')||heldFire||checked('auto')};
-  const before={beat:run.beat,shots:run.shots,hits:run.hits,kills:run.kills,shields:run.shieldHits,ufo:run.ufoKills,phase:run.phase};
+  const before={power:run.powerCollected,blocks:run.shieldBlocks,beat:run.beat,shots:run.shots,hits:run.hits,kills:run.kills,shields:run.shieldHits,ufo:run.ufoKills,phase:run.phase};
   while(accumulator>=1/60){stepClassic(run,input,1/60);accumulator-=1/60;if(run.phase==='gameover'){beginEnding();break;}}
-  if(running){if(run.beat>before.beat)tone([110,98,87,98][run.beat%4],.075,'triangle',0,.035);if(run.shots>before.shots&&checked('sound'))laser?.fire();if(run.kills>before.kills)tone(230,.11);if(run.hits>before.hits)tone(72,.3,'sawtooth');if(run.shieldHits>before.shields)tone(140,.04,'triangle',0,.02);if(run.ufoKills>before.ufo||run.phase==='wave-clear'&&before.phase!=='wave-clear'){tone(523,.15);tone(659,.15,'triangle',.1);tone(784,.22,'triangle',.2);}shell.dataset.state=run.phase;}
+  if(running){if(run.powerCollected>before.power){tone(660,.1,'sine',0,.055);tone(880,.13,'sine',.09,.055);tone(1100,.18,'sine',.18,.045);}if(run.shieldBlocks>before.blocks){tone(360,.2,'sine',0,.06);tone(180,.2,'triangle',.04,.04);}if(run.beat>before.beat)tone([110,98,87,98][run.beat%4],.075,'triangle',0,.035);if(run.shots>before.shots&&checked('sound'))laser?.fire();if(run.kills>before.kills)tone(230,.11);if(run.hits>before.hits)tone(72,.3,'sawtooth');if(run.shieldHits>before.shields)tone(140,.04,'triangle',0,.02);if(run.ufoKills>before.ufo||run.phase==='wave-clear'&&before.phase!=='wave-clear'){tone(523,.15);tone(659,.15,'triangle',.1);tone(784,.22,'triangle',.2);}shell.dataset.state=run.phase;}
   music?.setTension(invadersTension(run.wave,run.lives,run.aliens.length,Math.max(-18,...run.aliens.map(a=>a.z))),run.phase==='wave-clear');scene!.draw(run);hud();
  });
 }catch(error){console.error('JackInvaders Classic renderer:',error);fatal();}

@@ -18,7 +18,7 @@
    <path d="m106 78 5-5m18 0 5 5m0 24-5 5m-18 0-5-5M101 90h8m22 0h8M120 71v8m0 22v8"/>
    <circle cx="120" cy="90" r="1.5" fill="currentColor" stroke="none"/>
   </g>
-  <!-- Three live capacitor slots: one pip per available player projectile. -->
+  <!-- Three live capacitor slots: one pip per available projectile (or pair during double shot). -->
   <g class="reticle-slots" stroke-width="1">
    {[0,1,2].map(slot=><path data-reticle-slot={slot} data-available="true" d={`M${106+slot*10} 127h8v4h-8Z`}/>)}
   </g>

@@ -624,3 +624,23 @@ cover these effects and their reset, alongside game/ranking regressions.
 - Role silhouettes use the existing four opaque mesh batches: scouts keep their light wings and legs, heavy gunners have broad rectangular twin weapon pods with large muzzle rings, and armoured ships have a solid tapered tower-shield body with layered side guards instead of insect limbs. Outline-only ray tests verify that these roles remain distinct without colour. Charge and broken-armour states use cached materials, not per-frame allocations or whole-screen flashes.
 - The role guide is localized in all four languages and available in the menu, information page and usage guide. Published result fields and leaderboard scoring are unchanged.
 - Unit coverage verifies staged introduction, telegraph timing, firing columns, pool caps, interception, one-life protection, hit counts, rendering state isolation and ordinary score awards; desktop/mobile browser tests cover role presentation and the real charged volley.
+
+### Rare supply capsules (2026-12-21)
+
+- At most one capsule per wave, after a seeded kill threshold from 12 to 24. A separate deterministic supply RNG preserves the existing formation / firing randomness. Only a destroyed ship releases it; armour hits do not.
+- Gold twin arrows: eight combat seconds of parallel double fire, three pairs maximum, 220 ms cooldown. Each beam is counted in shot statistics. Duration refreshes rather than stacks, freezes between waves and during pauses/countdowns, and restores the normal three-shot limit on expiry.
+- Blue shield: one absorbed impact, no hull damage or cracks, short 350 ms safety window against a paired volley. Never prevents invasion. Green plus: one missing life and one crack stage repaired, maximum three lives; cumulative hits are not erased. Drops prefer bonuses that can be used, avoiding repairs at full health.
+- Capsules descend at a fixed 7.5 units/s and must meet the turret's swept horizontal path. They phase through cover/projectiles and expire when missed. Existing score awards are unchanged. Movement and catching remain possible in the short wave transition; firing does not.
+- Main volume and tactical map use opaque cached 3D supply capsules: thick rear caps, open curved metal cages, luminous reactors and bevelled raised symbols. Four mesh batches per kind and a shallow, bounded rocking pose preserve legibility on phones; reduced motion holds the pose static. No transparent shells or per-frame geometry allocations. Localized status badges, remaining seconds and a small confirmation melody identify collection; shield absorption has its own sound. No extra controls, homing, full-screen flashes or postprocessing. Four-language menu/info/usage guides explain the rules.
+- Leaderboards switch together in frontend/backend to `classic3d-v2`; previous rows stay stored under v1, not merged into the new rules. Result envelopes allow double-shot projectile counts and the bounded repaired-life total. No DB migration, new personal data or consent changes. Deploy both packages / restart the backend together.
+- Pure tests cover rare deterministic drops, useful selection, swept catches, missed capsules, cover passage, bounded firing/expiry, absorption, repairs, invasion, wave persistence and restart; desktop/mobile browser fixtures exercise each supply through collection, pause, countdown and reset without accessing a real backend.
+
+The lives HUD uses three fixed SVG heart slots with bevel-like facets, pink energy
+colour and restrained highlights. Lost hearts remain dim outlines, keeping the
+header stable. An active one-hit shield encloses only the current (rightmost
+remaining) heart in a blue shield contour; it is never displayed as a fourth life.
+Absorption removes the contour without losing a heart. Damage and repair update
+the same slots; repairing while protected moves the contour to the current heart.
+The SVGs are decorative within one localized accessible image label (four
+languages). DOM updates are keyed by life count and protected slot; no new
+animations, gameplay rules, result fields or backend changes are involved.

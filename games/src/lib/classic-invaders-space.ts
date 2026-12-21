@@ -1,3 +1,4 @@
+import {createPowerVisuals} from './invaders-power-visuals.ts';
 import * as T from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {invaderRole,invaderModelIndex,invaderCharge} from './invaders-roles.ts';
@@ -55,6 +56,7 @@ export function createClassicSpace(models=createInvaderModels()){
  const sky=new T.BufferGeometry();sky.setAttribute('position',new T.BufferAttribute(stars,3));scene.add(new T.Points(sky,new T.PointsMaterial({color:'#a9c9ed',size:1.2,sizeAttenuation:false})));
  // A distant sphere, not a background image, reinforces the near/middle/far layers.
  const planet=add(new T.SphereGeometry(17,24,16),metal('#132942','#07162b'),scene);planet.position.set(48,65,-63);
+ const supplies=createPowerVisuals(root);
  const dummy=new T.Object3D(),color=new T.Color(),ahead=new T.Vector3(),glowScale=new T.Vector3(1.012,1.012,1.012);let last:ClassicRun|undefined,coverKey:string|undefined;
  let coverPieces:{center:number;matrix:T.Matrix4}[]=[];
  const shelterCenter=(x:number)=>[-10.5,-3.5,3.5,10.5].reduce((best,center)=>Math.abs(center-x)<Math.abs(best-x)?center:best,-10.5);
@@ -101,6 +103,8 @@ export function createClassicSpace(models=createInvaderModels()){
   }
   // Keep the bonus target on the same visible firing line as its collision path.
   bonus.group.visible=!!s.ufo;if(s.ufo){classicStackPoint(s.ufo.x,BONUS_Z,s.x,progress,bonus.group.position);bonus.group.scale.set(1.65,1.25,1.3);bonus.group.rotation.set(.2,s.time*.1,0);}
+  supplies.draw(s,(p,target)=>classicStackPoint(p.x,p.z,s.x,progress,target),.85,reduced);
+  for(const badge of supplies.root.children)badge.scale.multiplyScalar(Math.min(1,Math.max(.12,(-CLASSIC_EYE_Y-badge.position.y)/12)));
   bolts.count=halos.count=pulseRings.count=s.bolts.length;
   for(let i=0;i<s.bolts.length;i++){const b=s.bolts[i];classicStackPoint(b.x,b.z,s.x,progress,dummy.position);classicStackPoint(b.x,b.z-.1,s.x,progress,ahead);
    // Stack compensation aligns the player's outgoing beam with the sightline.

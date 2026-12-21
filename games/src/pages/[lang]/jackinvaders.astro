@@ -1,4 +1,8 @@
 ---
+import InvadersLives from '../../components/InvadersLives.astro';
+import InvadersPowerGuide from '../../components/InvadersPowerGuide.astro';
+import {invadersPowerCopy} from '../../lib/invaders-power-copy';
+import {POWER_COLORS,POWER_ICONS} from '../../lib/invaders-powerups';
 import InvadersRoleGuide from '../../components/InvadersRoleGuide.astro';
 import {invadersRolesCopy} from '../../lib/invaders-roles-copy';
 import InvadersLeaderboard from '../../components/InvadersLeaderboard.astro';
@@ -26,8 +30,12 @@ const schema={'@context':'https://schema.org','@type':'VideoGame',name:'JackInva
    <InvadersDamage/>
    <aside class="classic-map" aria-label={c.map}><span>{c.map}</span><div id="classic-map-view" aria-hidden="true"></div></aside>
    <InvadersReticle/>
-   <div class="classic-hud"><div><span>{t.score}</span><b id="classic-score">000000</b></div><div><span>{t.wave}</span><b id="classic-wave">01</b></div><div><span>{c.lives}</span><b id="classic-lives">♥ ♥ ♥</b></div><button id="classic-pause" type="button" aria-label={t.pause}><RaceIcon name="pause"/></button></div>
+   <div class="classic-hud"><div><span>{t.score}</span><b id="classic-score">000000</b></div><div><span>{t.wave}</span><b id="classic-wave">01</b></div><div><span>{c.lives}</span><InvadersLives label={c.lives}/></div><button id="classic-pause" type="button" aria-label={t.pause}><RaceIcon name="pause"/></button></div>
    <div class="classic-formation-status"><span id="classic-status">{c.mode}</span><span>{c.remaining} <b id="classic-enemies">32</b></span></div>
+   <div id="classic-powers" aria-label={invadersPowerCopy[lang].title}>
+    {(['double','shield','repair'] as const).map(kind=><div data-power={kind} hidden style={'--power-color:'+POWER_COLORS[kind]}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d={POWER_ICONS[kind]}/></svg><span>{invadersPowerCopy[lang][kind]} <b data-power-time></b></span></div>)}
+    <p id="classic-supply" hidden></p><p id="classic-power-notice" role="status" aria-live="polite" aria-atomic="true" hidden></p>
+   </div>
    <div id="classic-countdown" hidden role="status" aria-live="polite" aria-atomic="true"><span>{t.getReady}</span><b id="classic-count">3</b></div>
    <div id="classic-wave-banner" hidden role="status" aria-live="polite"><span>{c.clear}</span><b id="classic-wave-bonus">+100</b></div>
    <div class="classic-touch">
@@ -57,6 +65,7 @@ const schema={'@context':'https://schema.org','@type':'VideoGame',name:'JackInva
      </div>
      <details class="race-more classic-help"><summary>{t.usage}</summary><p>{c.controls}</p></details>
      <details class="race-more classic-help"><summary>{invadersRolesCopy[lang].title}</summary><InvadersRoleGuide lang={lang} showHeading={false}/></details>
+     <details class="race-more classic-help"><summary>{invadersPowerCopy[lang].title}</summary><InvadersPowerGuide lang={lang} showHeading={false}/></details>
      <nav class="classic-menu-links" aria-label={entryCopy[lang].manage}>
       <button id="classic-review" class="race-menu-button" type="button" aria-haspopup="dialog" aria-controls="invaders-entry"><RaceIcon name="privacy"/><span>{entryCopy[lang].manage}</span></button>
       <a class="race-menu-button" href={'/'+lang+'/'}><RaceIcon name="modes"/><span>{t.back}</span></a>
@@ -75,6 +84,7 @@ const schema={'@context':'https://schema.org','@type':'VideoGame',name:'JackInva
 <style is:global>
 .classic-heading{display:flex;align-items:center;justify-content:space-between;gap:16px;margin:32px 0 18px}.classic-heading h1{display:flex;align-items:center;gap:12px;color:var(--text);font:700 clamp(24px,4vw,36px) var(--portal-heading);margin:8px 0}.classic-heading>a{font-size:13px;color:var(--muted)}
 #classic-shell{border:1px solid #35566d;border-radius:var(--portal-radius);overflow:hidden;background:#030817;color:#d9f9ff}#classic-stage{position:relative;height:min(78vh,850px);min-height:640px;overflow:hidden;touch-action:none;isolation:isolate;font-family:ui-monospace,monospace}#classic-stage:focus-visible{outline:2px solid #8affff;outline-offset:-3px}#classic-canvas{position:absolute;inset:0;width:100%;height:100%}
+#classic-powers{position:absolute;top:109px;left:22px;max-width:min(220px,55%);display:grid;gap:6px;pointer-events:none;color:#b9e8ed;font-size:11px}#classic-powers>div{display:flex;align-items:center;gap:7px;padding:7px 10px;background:#071929e8;border:1px solid var(--power-color);border-radius:8px;color:var(--power-color)}#classic-powers svg{width:23px;height:23px;flex-shrink:0}#classic-powers b{font-variant-numeric:tabular-nums}#classic-powers p{margin:0;font-size:10px;line-height:1.5;color:#a6e2e8;text-shadow:0 1px 3px #000}#classic-power-notice{color:#94f3be!important}#classic-shell:not([data-state=playing]):not([data-state=wave-clear]) #classic-powers{visibility:hidden}@media(max-width:600px){#classic-powers{left:12px;top:101px;max-width:51%;font-size:10px}#classic-powers>div{padding:5px 7px}}
 .classic-map{position:absolute;right:18px;top:118px;width:190px;border:1px solid #6bcad580;border-radius:12px;overflow:hidden;pointer-events:none;box-shadow:0 6px 24px #0008}.classic-map>span{display:block;background:#0a1e31e8;padding:9px 10px;color:#a6e9f2;text-transform:uppercase;font-size:10px;letter-spacing:1px}#classic-map-view{height:228px}.classic-hud{position:absolute;top:18px;left:22px;right:22px;display:flex;gap:36px;align-items:center;pointer-events:none}.classic-hud>div{display:grid;gap:5px}.classic-hud span{font-size:10px;letter-spacing:1.7px;text-transform:uppercase;color:#92b6ce}.classic-hud b{font-size:22px;font-variant-numeric:tabular-nums;letter-spacing:2px;color:#a6faff}#classic-lives{color:#ff9acb}.classic-hud button{margin-left:auto;pointer-events:auto;border:1px solid #50738f;border-radius:10px;width:46px;height:44px;background:#0c1c31d9;color:#b5f7ff;cursor:pointer}.classic-formation-status{position:absolute;top:84px;left:22px;right:22px;display:flex;justify-content:space-between;gap:12px;color:#95adc7;font-size:10px;pointer-events:none}#classic-status[data-danger=true]{color:#ffadd1}
 #classic-countdown{position:absolute;left:50%;top:46%;transform:translate(-50%,-50%);z-index:3;display:grid;justify-items:center;min-width:160px;padding:22px 30px;border:1px solid #7befff85;border-radius:24px;background:#071e32ed;box-shadow:0 0 50px #28c8ed26}#classic-countdown span{font-size:11px;text-transform:uppercase;letter-spacing:1px;color:#a4dce6}#classic-countdown b{font-size:82px;line-height:1.3;color:#b9ffff;text-shadow:0 0 22px #44d5e933}#classic-wave-banner{position:absolute;top:40%;left:50%;transform:translate(-50%,-50%);display:grid;gap:10px;text-align:center;padding:22px 30px;border:1px solid #83f3db;border-radius:16px;background:#071d2de8;color:#aeffed;font-size:18px;pointer-events:none}#classic-wave-banner b{font-size:34px}
 /* Shared Racer console: compact on phones, results alongside controls on wide screens. */

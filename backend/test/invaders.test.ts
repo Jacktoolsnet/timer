@@ -4,7 +4,7 @@ import {INVADERS_BOARD,invadersBoard,invadersResult,invadersRank,invadersSeed} f
 const result={points:80,wave:1,kills:4,elapsedMs:50000,shots:20,ufoKills:0,hits:3,reason:'lives'};
 test('Invaders has an explicitly versioned board, separate from Racer and invented modes',()=>{
  assert.deepEqual(invadersBoard(INVADERS_BOARD),INVADERS_BOARD);
- for(const value of [{...INVADERS_BOARD,game:'jacktools-racer'},{...INVADERS_BOARD,ruleset:'classic3d-v2'},{...INVADERS_BOARD,mode:'orbital'},{...INVADERS_BOARD,name:'Alice'},{}])assert.throws(()=>invadersBoard(value));
+ for(const value of [{...INVADERS_BOARD,game:'jacktools-racer'},{...INVADERS_BOARD,ruleset:'classic3d-v1'},{...INVADERS_BOARD,mode:'orbital'},{...INVADERS_BOARD,name:'Alice'},{}])assert.throws(()=>invadersBoard(value));
  assert.equal(invadersSeed(4294967295),4294967295);for(const n of [-1,1.5,NaN,'42',4294967296])assert.throws(()=>invadersSeed(n));
 });
 test('Invaders accepts real scoring envelopes and distinguishes lives from invasion endings',()=>{
@@ -17,4 +17,13 @@ test('Invaders accepts real scoring envelopes and distinguishes lives from invas
 test('rank preview needs only ranking values, never accepts identities or result metadata',()=>{
  assert.deepEqual(invadersRank({points:80,wave:1,kills:4}),{points:80,wave:1,kills:4});
  for(const change of [{ticket:'secret'},{elapsedMs:50000},{wave:0},{kills:-1},{points:Infinity}])assert.throws(()=>invadersRank({points:80,wave:1,kills:4,...change}));
+});
+
+
+test('power-up rules accept bounded double-shot and repaired-life runs without mixing old boards',()=>{
+ assert.equal(INVADERS_BOARD.ruleset,'classic3d-v2');
+ assert.equal(invadersResult({...result,shots:400}).shots,400);
+ assert.equal(invadersResult({...result,points:240,kills:12,hits:4}).hits,4);
+ assert.equal(invadersResult({...result,points:240,kills:12,hits:3,reason:'invasion'}).hits,3);
+ for(const change of [{shots:600},{hits:4},{points:240,kills:12,hits:5},{points:240,kills:12,hits:4,reason:'invasion'}])assert.throws(()=>invadersResult({...result,...change}));
 });

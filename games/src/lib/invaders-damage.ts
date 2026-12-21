@@ -1,8 +1,8 @@
 import type {ClassicRun} from './classic-invaders-engine.ts';
 export const DAMAGE_END_DELAY=1150,REDUCED_DAMAGE_END_DELAY=260;
-export function invadersDamageState(run:Pick<ClassicRun,'phase'|'hits'>){
+export function invadersDamageState(run:Pick<ClassicRun,'phase'|'hits'>&Partial<Pick<ClassicRun,'repairs'>>){
  const shattered=run.phase==='gameover';
- return {level:shattered?3:Math.min(3,Math.max(0,Number.isFinite(run.hits)?Math.floor(run.hits):0)),shattered};
+ return {level:shattered?3:Math.min(3,Math.max(0,Number.isFinite(run.hits)?Math.floor(run.hits)-(run.repairs??0):0)),shattered};
 }
 /** Local SVG/DOM presentation only. No camera shake, WebGL postprocessing or
  * scoring changes. Persistent cracks follow this run; transient animations clean up. */
