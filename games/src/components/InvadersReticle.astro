@@ -1,0 +1,40 @@
+---
+// Transparent, vector-native gun sight. No target lock or fictitious flight data.
+---
+<div class="classic-reticle" id="classic-reticle" data-state="ready" aria-hidden="true">
+ <svg viewBox="0 0 240 180" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" focusable="false">
+  <!-- Open collimator brackets keep the target itself unobscured. -->
+  <g class="reticle-frame" stroke-width="1.2">
+   <path d="M72 40H57L42 55v20m126-35h15l15 15v20M42 105v20l15 15h15m126-35v20l-15 15h-15"/>
+   <path d="m94 22 9 6h34l9-6M103 158h34m-17-12v7"/>
+   <path d="M23 76v28m-6-21h6m-6 14h6m194-21v28m0-21h6m-6 14h6"/>
+  </g>
+  <g class="reticle-wings" stroke-width="1.5">
+   <path d="M56 90h24l7 7h8m49 0h9l7-7h24M120 45v12m-5-7h10"/>
+  </g>
+  <circle class="reticle-track" cx="120" cy="90" r="34" stroke-width="1"/>
+  <circle class="reticle-charge" cx="120" cy="90" r="34" stroke-width="2" pathLength="100" stroke-dasharray="100" transform="rotate(-90 120 90)"/>
+  <g class="reticle-core" stroke-width="1.4">
+   <path d="m106 78 5-5m18 0 5 5m0 24-5 5m-18 0-5-5M101 90h8m22 0h8M120 71v8m0 22v8"/>
+   <circle cx="120" cy="90" r="1.5" fill="currentColor" stroke="none"/>
+  </g>
+  <!-- Three live capacitor slots: one pip per available player projectile. -->
+  <g class="reticle-slots" stroke-width="1">
+   {[0,1,2].map(slot=><path data-reticle-slot={slot} data-available="true" d={`M${106+slot*10} 127h8v4h-8Z`}/>)}
+  </g>
+ </svg>
+</div>
+<style is:global>
+.classic-reticle{position:absolute;left:50%;top:35%;width:220px;max-width:48%;aspect-ratio:4/3;transform:translate(-50%,-50%);pointer-events:none;color:#9cf4df;filter:drop-shadow(0 0 3px #63e3c94d);display:none;--reticle-charge:0}
+#classic-shell[data-state=playing] .classic-reticle{display:block}
+.classic-reticle svg{display:block;width:100%;height:100%;overflow:visible}
+.reticle-frame{opacity:.42}.reticle-wings{opacity:.7}.reticle-core{opacity:.95}.reticle-track{opacity:.12}.reticle-charge{opacity:.72;stroke-dashoffset:var(--reticle-charge)}
+.reticle-slots [data-available=true]{fill:currentColor;opacity:.7}.reticle-slots [data-available=false]{fill:none;opacity:.2}
+.classic-reticle[data-state=blocked] .reticle-slots{color:#ffd58b}
+.classic-reticle[data-state=respawn]{color:#b3c9c7}.classic-reticle[data-state=respawn] .reticle-charge{opacity:.2}
+@media(max-width:600px){.classic-reticle{width:168px;max-width:48%}}
+@media(orientation:landscape) and (max-height:540px){.classic-reticle{width:155px}}
+@media(prefers-reduced-motion:no-preference){.reticle-charge{transition:stroke-dashoffset .045s linear}.reticle-slots path{transition:fill .1s,opacity .1s}}
+@media(prefers-reduced-motion:reduce){.reticle-charge{display:none}}
+@media(forced-colors:active){.classic-reticle{color:CanvasText;filter:none}.classic-reticle[data-state=blocked] .reticle-slots{color:Highlight}}
+</style>

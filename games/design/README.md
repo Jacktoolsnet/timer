@@ -595,3 +595,23 @@ is independent of render FPS and never catches up a background backlog. Nodes
 are disconnected on completion and disposal. Unit tests cover composition,
 harmonic handovers, adaptive density, suspended contexts and cleanup; browser
 tests cover gesture unlock and independent effects/music lifecycle.
+
+### Cockpit damage and defeat presentation (2026-12-13)
+
+Life loss triggers one soft red edge-to-centre pulse, not a repeating flash or
+camera shake. Two hand-drawn SVG fracture stages remain attached to the viewport
+through pauses and waves, leaving the firing sightline clear. A final fracture
+network and six translucent, drifting pieces mark defeat. The result menu and
+ranking preview wait 1.15 seconds so they do not obscure this moment. Gameplay
+and audio stop immediately; no time, score, hit count or leaderboard result is
+changed by the presentation. Invasion defeats use the same final canopy break.
+New missions reset the glass, pending timers and transient animations.
+
+Reduced motion suppresses the red pulse and moving pieces and uses a short
+260 ms transition with static fractures instead. Pause, hidden tabs, failed
+WebGL contexts and page disposal cancel transient work safely; acknowledgement
+withdrawal also prevents a queued ranking preview. SVG overlays never intercept
+pointer input and do not add transparent WebGL surfaces or postprocessing.
+Close-up impact particles have bounded angular size to avoid opaque cyan blobs.
+Pure-model, lifecycle, projection and normal/reduced-motion desktop/mobile tests
+cover these effects and their reset, alongside game/ranking regressions.

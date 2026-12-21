@@ -111,3 +111,13 @@ test('hostile plasma stays on its firing column, never steering toward the movin
   }
  }
 });
+
+test('near-eye life-loss fragments remain small rather than becoming screen-filling polygons',()=>{
+ const s=newClassic(),space=createClassicSpace(),matrix=new Matrix4();
+ s.fragments=Array.from({length:12},(_,i)=>({x:0,z:17,vx:0,vz:0,life:.7-i*.02,color:'cyan' as const}));space.draw(s);
+ const sparks=space.root.getObjectByName('impact-sparks') as InstancedMesh;assert.equal(sparks.count,12);
+ for(let i=0;i<sparks.count;i++){
+  sparks.getMatrixAt(i,matrix);const e=matrix.elements,distance=35-e[13],scale=Math.hypot(e[0],e[1],e[2]);
+  assert.ok(distance>0);assert.ok(scale/distance<=1/14+1e-6,'constant bounded angular size even at the near plane');assert.ok(e.every(Number.isFinite));
+ }
+});

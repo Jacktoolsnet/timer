@@ -1,8 +1,11 @@
 import {createStableResults} from '../lib/stable-results';
+import {createInvadersLeaderboardApi} from '../lib/invaders-leaderboard';
 import {createLeaderboardApi,type LeaderboardPeriod} from '../lib/racer-leaderboard';
 /** Read-only catalogue. Never creates tickets, identifies a player or publishes. */
 export function setupCatalogLeaderboard(root:HTMLElement){
- const api=createLeaderboardApi(root.dataset.apiBase||'');
+ const isInvaders=root.dataset.game==='invaders';
+ const base=root.dataset.apiBase||'';
+ const api=isInvaders?createInvadersLeaderboardApi(base):createLeaderboardApi(base);
  const labels=JSON.parse(root.dataset.copy!);
  const status=root.querySelector<HTMLElement>('[data-catalog-status]')!;
  const retry=root.querySelector<HTMLButtonElement>('[data-catalog-retry]')!;
@@ -22,7 +25,9 @@ export function setupCatalogLeaderboard(root:HTMLElement){
    const nextRows:HTMLTableRowElement[]=[];
    for(const run of result.entries.slice(0,10)){
     const row=document.createElement('tr');
-    for(const value of [number.format(run.rank),number.format(run.points),km.format(run.distanceMm/1000000)+' km',number.format(run.checkpoints)]){
+    const rank=(run.rank<=3?['🥇','🥈','🥉'][run.rank-1]+' ':'')+number.format(run.rank);
+    const values='wave' in run?[rank,number.format(run.points),number.format(run.wave),number.format(run.kills)]:[rank,number.format(run.points),km.format(run.distanceMm/1000000)+' km',number.format(run.checkpoints)];
+    for(const value of values){
      const cell=document.createElement('td');cell.textContent=value;row.append(cell);
     }
     nextRows.push(row);

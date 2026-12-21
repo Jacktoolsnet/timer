@@ -1,0 +1,43 @@
+---
+// Hand-drawn safety-glass fractures; transparent centre until the final impact.
+const cracks=[
+ {level:1,lines:'M174 143 149 104 135 55 113 0M174 143 115 147 61 125 0 131M174 143 130 188 109 241 58 287 0 308M174 143 221 123 264 96 320 82M174 143 214 185 238 241 292 289M174 143 184 86 209 36 201 0',branches:'M149 104 107 86 72 52M135 55 154 30 157 0M115 147 92 174 49 184M61 125 27 91M130 188 156 229 147 267M109 241 67 228 33 239M214 185 250 177 280 187M238 241 212 279 209 326M221 123 231 75 250 52M184 86 165 65'},
+ {level:2,lines:'M816 226 845 172 869 113 916 69 934 0M816 226 876 219 931 241 1000 232M816 226 854 279 880 351 939 404 1000 428M816 226 756 203 717 165 664 146M816 226 767 276 737 340 689 371M816 226 799 155 773 101 779 50',branches:'M845 172 809 132 815 88M869 113 918 116 954 101M876 219 901 181 940 162M931 241 949 281 983 307M854 279 821 319 819 364M880 351 917 332 954 343M756 203 741 238 700 254M767 276 725 269 685 282M737 340 753 382 741 428M799 155 764 148 735 119'},
+ {level:3,lines:'M535 348 481 298 420 258 363 181 320 82 326 0M535 348 466 349 397 365 318 344 239 368 148 337 58 287M535 348 477 402 436 473 359 526 310 605 260 700M535 348 545 422 523 501 547 575 532 639 546 700M535 348 594 404 669 439 735 493 822 517 909 571 1000 584M535 348 607 338 674 354 737 340M535 348 572 289 621 250 664 146 647 65 663 0M535 348 506 265 516 198 477 131 477 0M535 348 592 327 649 281 685 282M239 368 172 443 104 467 65 539 0 551M318 344 288 412 305 477 262 530M436 473 496 476 523 501M669 439 651 512 684 580 667 700M735 493 790 433 880 351M547 575 604 625 610 700M363 181 302 187 238 241M397 365 382 425 344 450',branches:'M481 298 479 247 452 221M466 349 430 316 386 302M477 402 433 414 405 450M545 422 578 453 577 493M594 404 615 379 645 380M607 338 619 300 650 280M572 289 550 251 556 209M506 265 471 246 455 201M535 348 516 362 502 354 505 331 528 321 549 328 556 349 543 367 516 362M516 362 511 386M549 328 564 315M505 331 487 319M543 367 554 389M318 344 288 316M359 526 383 573 372 609M822 517 846 485 891 477M104 467 73 441 32 442M651 512 622 544 621 581'},
+];
+const shards=[
+ {points:'535,348 481,298 420,258 363,181 320,82 477,0 506,265',dx:'-95px',dy:'-120px',turn:'-13deg'},
+ {points:'535,348 506,265 516,198 477,131 477,0 663,0 621,250 572,289',dx:'30px',dy:'-150px',turn:'9deg'},
+ {points:'535,348 572,289 621,250 664,146 756,203 816,226 767,276 737,340 674,354 607,338',dx:'150px',dy:'-40px',turn:'17deg'},
+ {points:'535,348 607,338 674,354 737,340 735,493 669,439 594,404',dx:'150px',dy:'80px',turn:'12deg'},
+ {points:'535,348 594,404 669,439 651,512 684,580 667,700 546,700 547,575 523,501 545,422',dx:'35px',dy:'170px',turn:'-11deg'},
+ {points:'535,348 545,422 523,501 436,473 359,526 310,605 260,700 172,443 239,368 318,344 397,365 466,349',dx:'-110px',dy:'120px',turn:'-17deg'},
+];
+---
+<div id="classic-damage" class="invaders-damage" data-level="0" data-shattered="false" aria-hidden="true">
+ <div class="damage-vignette"></div><div class="damage-flash"></div>
+ <svg class="damage-glass" viewBox="0 0 1000 700" preserveAspectRatio="none" fill="none" focusable="false">
+  {cracks.map(({level,lines,branches})=><g data-crack-level={level}>
+   <path class="glass-seam" d={lines}/><path class="glass-highlight" d={lines}/><path class="glass-branches" d={branches}/>
+  </g>)}
+ </svg>
+ <svg class="damage-shards" viewBox="0 0 1000 700" preserveAspectRatio="none" focusable="false">
+  {shards.map(({points,dx,dy,turn})=><polygon class="glass-shard" points={points} style={`--shard-x:${dx};--shard-y:${dy};--shard-turn:${turn}`}/>)}
+ </svg>
+</div>
+<style is:global>
+.invaders-damage{position:absolute;inset:0;pointer-events:none;z-index:2;overflow:hidden}
+.invaders-damage>svg,.damage-vignette,.damage-flash{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.damage-flash{opacity:0;background:radial-gradient(ellipse at 50% 42%,#c82b3218 8%,#bb152650 62%,#d8273ac4 100%)}
+.damage-vignette{opacity:0;background:radial-gradient(ellipse at 50% 40%,transparent 55%,#7d11232b 100%)}
+.invaders-damage[data-level="2"] .damage-vignette{opacity:.55}.invaders-damage[data-level="3"] .damage-vignette{opacity:1}
+.damage-glass [data-crack-level]{display:none}
+.invaders-damage[data-level="1"] [data-crack-level="1"],.invaders-damage[data-level="2"] [data-crack-level="1"],.invaders-damage[data-level="2"] [data-crack-level="2"],.invaders-damage[data-level="3"] [data-crack-level]{display:block}
+.glass-seam{stroke:#07101dd9;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.glass-highlight{stroke:#d6f5ffa1;stroke-width:1;stroke-linecap:round;stroke-linejoin:round}
+.glass-branches{stroke:#c6e7f76b;stroke-width:.7;stroke-linecap:round;stroke-linejoin:round}
+.glass-shard{opacity:0;fill:#c0e8ff1f;stroke:#e1faffb3;stroke-width:1;transform-origin:center;transform-box:fill-box}
+#classic-shell:not([data-state=ending]) .damage-shards{display:none}
+@media(max-width:600px){.glass-seam{stroke-width:2}.glass-highlight{stroke-width:1.2}.glass-branches{stroke-width:.9}}
+@media(prefers-reduced-motion:reduce){.damage-flash,.damage-shards{display:none!important}.damage-vignette{background:radial-gradient(ellipse at 50% 40%,transparent 65%,#7d112318 100%)}}
+</style>

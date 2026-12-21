@@ -1,0 +1,29 @@
+---
+import '../../styles/game-info.css';
+import GameDocumentLinks from '../../components/GameDocumentLinks.astro';
+import Layout from '../../layouts/Layout.astro';
+import {languages,type Language} from '../../lib/i18n';
+import {classicCopy} from '../../lib/classic-invaders-copy';
+import {invadersCopy} from '../../lib/invaders-copy';
+import {invadersBoardCopy} from '../../lib/invaders-board-copy';
+import {invadersInfoCopy} from '../../lib/invaders-info-copy';
+import {catalogCopy} from '../../lib/catalog-copy';
+export function getStaticPaths(){return languages.map(lang=>({params:{lang},props:{lang}}));}
+const {lang}=Astro.props as {lang:Language};
+const c=classicCopy[lang],t=invadersCopy[lang],board=invadersBoardCopy(lang),info=invadersInfoCopy[lang],catalog=catalogCopy[lang];
+---
+<Layout lang={lang} title={catalog.more+' — JackInvaders'} description={c.description} route="jackinvaders-info">
+ <a slot="header-focus" class="primary header-launch" href={'/'+lang+'/jackinvaders/'}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 5 11 7-11 7Z"/></svg><span>{t.play}</span></a>
+ <article class="invaders-info game-info">
+  <header class="info-heading"><p class="eyebrow">{c.tag}</p><h1>JackInvaders</h1><p class="game-pitch">{c.pitch}</p><p>{c.description}</p></header>
+  <figure class="info-art"><img src="/images/jackinvaders-classic-preview.png" alt={c.description} width="1150" height="780"/></figure>
+  <div class="info-sections">
+   <section><p class="eyebrow">01 / JACKINVADERS · {c.mode}</p><h2>{catalog.about}</h2><p>{c.intro}</p></section>
+   <section><h2>{info.controls}</h2><p>{c.controls}</p><p>{c.guide}</p></section>
+   <section><h2>{info.sound}</h2><p>{info.soundBody}</p></section>
+   <section><h2>{board.leaderboardTitle}</h2><p>{board.help}</p></section>
+   <section><h2>{info.privacy}</h2><p>{c.safety}</p><p>{t.privacyBody}</p><GameDocumentLinks lang={lang} game="invaders"/></section>
+  </div>
+  <nav class="info-actions"><a href={'/'+lang+'/'}>← {t.back}</a></nav>
+ </article>
+</Layout>

@@ -89,7 +89,7 @@ async function finishFixture(page:import('@playwright/test').Page){
  });
 }
 test('Invaders global ranking: periods, game-over preview, neighbours and voluntary single publication',async({page},info)=>{
- test.setTimeout(120000);await finishFixture(page);
+ test.setTimeout(180000);await finishFixture(page);
  const calls:{path:string;body:any}[]=[];let published=false;
  const id='aaaaaaaa-0000-0000-0000-000000000001',own={rank:5,points:80,wave:1,kills:4,elapsedMs:50000,isOwn:true};
  await page.route('**/api/v1/games/invaders/**',async route=>{
@@ -129,4 +129,47 @@ test('Invaders ranking failures remain nonfatal and unpublished results stay unp
  await expect(page.locator('#invaders-board-retry')).toBeVisible();await page.locator('#classic-start').click();await expect(page.locator('#classic-shell')).toHaveAttribute('data-state','gameover');
  await expect(page.locator('#invaders-rank-dialog')).toBeVisible();await expect(page.locator('#invaders-rank-publish')).toBeDisabled();await expect(page.locator('#invaders-rank-submit-status')).toContainText('offline');
  await page.locator('#invaders-rank-cancel').click();expect(writes).toBe(0);await page.locator('#classic-review').click();await page.locator('#invaders-revoke').click();await expect(page.locator('#invaders-entry')).toBeVisible();await expect(page.locator('#invaders-submit-section')).toBeHidden();
+});
+
+test('fighter-style sight remains on the firing column, reports real slots and hides in menus',async({page},info)=>{
+ test.setTimeout(120000);await page.goto('/en/jackinvaders/');for(const name of ['age','terms','privacy'])await page.locator(`#invaders-entry input[name=${name}]`).check();await page.locator('#invaders-confirm').click();
+ const shell=page.locator('#classic-shell'),sight=page.locator('#classic-reticle');await expect(shell).toHaveAttribute('data-state','ready',{timeout:60000});await expect(sight).toBeHidden();
+ await page.locator('#classic-start').click();await expect(shell).toHaveAttribute('data-state','countdown');await expect(sight).toBeHidden();await expect(shell).toHaveAttribute('data-state','playing');await expect(sight).toBeVisible();await expect(sight).toHaveAttribute('aria-hidden','true');await expect(sight).toHaveAttribute('data-available','3');
+ const layout=await sight.evaluate(node=>{const box=node.getBoundingClientRect(),stage=document.querySelector('#classic-stage')!.getBoundingClientRect();return {width:box.width,center:(box.left+box.width/2-stage.left)/stage.width,y:(box.top+box.height/2-stage.top)/stage.height,pointer:getComputedStyle(node).pointerEvents};});
+ expect(layout.width).toBeLessThanOrEqual(220);expect(layout.center).toBeCloseTo(.5,3);expect(layout.y).toBeGreaterThan(.2);expect(layout.y).toBeLessThan(.5);expect(layout.pointer).toBe('none');
+ await expect(sight.locator('[data-reticle-slot]')).toHaveCount(3);await expect(sight.locator('svg')).toHaveCount(1);
+ await page.locator('#classic-stage').focus();await page.keyboard.down('Space');await expect.poll(async()=>Number(await shell.getAttribute('data-shots'))).toBeGreaterThan(0);await expect.poll(async()=>Number(await sight.getAttribute('data-available'))).toBeLessThan(3);await page.keyboard.up('Space');
+ await page.screenshot({path:info.outputPath('invaders-fighter-hud.png')});
+ await page.keyboard.press('KeyP');await expect(shell).toHaveAttribute('data-state','paused');await expect(sight).toBeHidden();
+});
+
+for(const reduced of [false,true])test(`canopy damage: persistent hit stages, final break and safe restart (${reduced?'reduced':'normal'} motion)`,async({page},info)=>{
+ test.setTimeout(150000);await page.emulateMedia({reducedMotion:reduced?'reduce':'no-preference'});
+ await page.addInitScript(()=>{
+  const original=Element.prototype.animate;Object.assign(window,{damageAnimationCount:0});
+  Element.prototype.animate=function(...args:Parameters<typeof original>){if(this.classList.contains('damage-flash')||this.classList.contains('glass-shard'))(window as unknown as {damageAnimationCount:number}).damageAnimationCount++;return original.apply(this,args);};
+ });
+ await page.route('**/src/lib/classic-invaders-engine.ts*',async route=>{
+  const response=await route.fetch(),source=await response.text();
+  const patched=source.replace('export function newClassic(','function damageFixtureNewClassic(').replace('export function stepClassic(','function damageFixtureStepClassic(');
+  expect(patched).not.toBe(source);
+  await route.fulfill({response,body:patched+`\nexport function newClassic(seed){const s=damageFixtureNewClassic(seed);Object.assign(s,{shields:[],march:99,enemyFire:99,ufoDelay:99});return s;}\nexport function stepClassic(s,input,dt){if(s.phase==='playing'&&s.invulnerable<=0&&!s.bolts.some(b=>!b.friendly))s.bolts.push({id:s.id++,x:s.x,z:16.5,friendly:false});return damageFixtureStepClassic(s,input,dt);}\n`});
+ });
+ await page.goto('/en/jackinvaders/');for(const name of ['age','terms','privacy'])await page.locator(`#invaders-entry input[name=${name}]`).check();await page.locator('#invaders-confirm').click();
+ const shell=page.locator('#classic-shell'),damage=page.locator('#classic-damage');await expect(shell).toHaveAttribute('data-state','ready',{timeout:60000});await expect(damage).toHaveAttribute('data-level','0');
+ await page.evaluate(()=>{
+  const shell=document.querySelector('#classic-shell')!;
+  new MutationObserver(()=>{if(shell.getAttribute('data-state')==='ending')Object.assign(window,{damageEndingCapture:{menuHidden:(document.querySelector('#classic-overlay') as HTMLElement).hidden,rankOpen:(document.querySelector('#invaders-rank-dialog') as HTMLDialogElement).open,shattered:document.querySelector('#classic-damage')?.getAttribute('data-shattered')}});}).observe(shell,{attributes:true,attributeFilter:['data-state']});
+ });
+ await page.locator('#classic-start').click();await expect(damage).toHaveAttribute('data-level','1');await page.locator('#classic-stage').focus();await page.keyboard.press('KeyP');await expect(shell).toHaveAttribute('data-state','paused');await expect(damage).toHaveAttribute('data-level','1');
+ await page.waitForTimeout(300);await expect(damage).toHaveAttribute('data-level','1');
+ expect(await damage.evaluate(node=>getComputedStyle(node).pointerEvents)).toBe('none');
+ if(reduced){expect(await damage.locator('.damage-flash').evaluate(node=>getComputedStyle(node).display)).toBe('none');expect(await page.evaluate(()=>(window as unknown as {damageAnimationCount:number}).damageAnimationCount)).toBe(0);}
+ await page.keyboard.press('KeyP');await expect(shell).toHaveAttribute('data-state','countdown');await expect(damage).toHaveAttribute('data-level','1');
+ await expect(damage).toHaveAttribute('data-level','2');await expect(damage.locator('[data-crack-level="1"]')).toBeVisible();await expect(damage.locator('[data-crack-level="2"]')).toBeVisible();
+ await page.screenshot({path:info.outputPath(`canopy-damage-${reduced?'reduced':'normal'}.png`)});
+ await expect(shell).toHaveAttribute('data-state','gameover');await expect(damage).toHaveAttribute('data-shattered','true');await expect(damage).toHaveAttribute('data-level','3');
+ expect(await page.evaluate(()=>(window as unknown as {damageEndingCapture:unknown}).damageEndingCapture)).toEqual({menuHidden:true,rankOpen:false,shattered:'true'});
+ await expect(page.locator('#invaders-rank-dialog')).toBeVisible();await page.locator('#invaders-rank-cancel').click();await page.locator('#classic-start').click();await expect(shell).toHaveAttribute('data-state','countdown');await expect(damage).toHaveAttribute('data-level','0');await expect(damage).toHaveAttribute('data-shattered','false');
+ await page.keyboard.press('KeyP');
 });

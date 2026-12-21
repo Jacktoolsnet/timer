@@ -1,4 +1,5 @@
 ---
+import '../../styles/game-info.css';
 import {speedwayCopy} from '../../lib/speedway-copy';
 import {damageCopy} from '../../lib/damage-copy';
 import GameDocumentLinks from '../../components/GameDocumentLinks.astro';
@@ -12,7 +13,7 @@ const {lang}=Astro.props as {lang:Language};const t=copy(lang),c=catalogCopy[lan
 ---
 <Layout lang={lang} title={c.more+' — JackTools Racer'} description={t.gameDescription} route="jacktools-racer-info">
  <a slot="header-focus" class="primary header-launch" href={'/'+lang+'/jacktools-racer-modes/'}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 5 11 7-11 7Z"/></svg><span>{t.play}</span></a>
- <article class="racer-info">
+ <article class="racer-info game-info">
   <header class="info-heading"><p class="eyebrow">{t.genre}</p><h1>JackTools Racer</h1><p class="game-pitch">{t.pitch}</p><p>{t.body}</p></header>
   <figure class="info-art"><img src="/images/jacktools-racer-concept.png" alt={t.concept} width="1672" height="941"/></figure>
   <div class="info-sections">
@@ -27,19 +28,3 @@ const {lang}=Astro.props as {lang:Language};const t=copy(lang),c=catalogCopy[lan
   <nav class="info-actions"><a href={'/'+lang+'/'}>← {t.back}</a></nav>
  </article>
 </Layout>
-<style>
- .header-launch{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-width:0;min-height:44px;max-width:min(230px,calc(100vw - 145px));padding:10px 14px;font-size:calc(12px * var(--font-scale,1));line-height:1.35;text-align:center;white-space:normal}
- .header-launch svg{width:18px;height:18px;flex-shrink:0}.header-launch span{min-width:0;text-wrap:balance}
- .racer-info{max-width:1000px;margin:55px auto}
- .info-heading{max-width:700px;margin:0 auto 32px;text-align:center}
- .info-heading h1{margin:14px 0}.info-heading p{color:var(--muted);line-height:1.85}
- .info-heading .game-pitch{color:var(--text);font-size:clamp(20px,3vw,28px)}
- .info-art{margin:0 0 32px}.info-art{overflow:hidden;border-radius:var(--portal-radius,18px)}.info-art img{display:block;width:100%;height:auto}
- .info-sections{display:grid;grid-template-columns:minmax(0,1fr);gap:20px;align-items:start}
- .info-sections section{border:1px solid var(--line);border-radius:18px;background:var(--surface);padding:26px}
- .info-sections h2{font-size:24px;margin:0 0 14px;font-weight:600;line-height:1.4}
- .info-sections p{font-size:14px;line-height:1.9;color:var(--muted)}
- .info-sections p:last-child{margin-bottom:0}.info-sections .eyebrow{justify-content:flex-start;margin-top:0;font-size:10px}
- .info-actions{display:flex;align-items:center;justify-content:center;gap:24px;flex-wrap:wrap;margin-top:32px}
- @media(max-width:700px){.racer-info{margin:36px auto}.info-sections section{padding:20px}.info-sections h2{font-size:21px}}
-</style>

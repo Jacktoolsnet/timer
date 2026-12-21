@@ -1,3 +1,4 @@
+import {invadersReticleState} from './invaders-reticle.ts';
 import * as T from 'three';
 import {orientClassicBattle,positionClassicCockpit,classicStackPoint,CLASSIC_SPACE_LATERAL_SCALE} from './classic-invaders-view.ts';
 import {createClassicSpace} from './classic-invaders-space.ts';
@@ -42,7 +43,7 @@ export function createClassicScene(canvas:HTMLCanvasElement,stage:HTMLElement){
  const instruments=createClassicCockpit(document.createElement('canvas'),document.documentElement.lang as Language);
  const cockpit=instruments.scene,eye=new T.PerspectiveCamera(62,1,.05,30);
  const space=createClassicSpace(models);
- const reticle=stage.querySelector<HTMLElement>('.classic-reticle')!,aim=new T.Vector3(),viewDirection=new T.Vector3();
+ const reticle=stage.querySelector<HTMLElement>('.classic-reticle')!,slots=[...reticle.querySelectorAll<SVGElement>('[data-reticle-slot]')],aim=new T.Vector3(),viewDirection=new T.Vector3();
  const dummy=new T.Object3D(),color=new T.Color();let last:ClassicRun|undefined,lastShieldKey='';const reduced=matchMedia('(prefers-reduced-motion: reduce)');
  function draw(s:ClassicRun){
   if(last!==s){for(const o of enemies)o.id=-1;lastShieldKey='';}last=s;const shieldKey=s.shields.map(c=>c.hp).join('');if(shieldKey!==lastShieldKey){lastShieldKey=shieldKey;let i=0;for(const cell of s.shields)if(cell.hp>0){dummy.position.set(cell.x,.28,cell.z);dummy.rotation.set(0,0,0);dummy.scale.set(1,cell.hp<2?.65:1,1);dummy.updateMatrix();covers.setMatrixAt(i,dummy.matrix);covers.setColorAt(i++,color.set(cell.hp<2?'#b99967':'#75c4c6'));}covers.count=i;covers.instanceMatrix.needsUpdate=true;if(covers.instanceColor)covers.instanceColor.needsUpdate=true;}
@@ -60,6 +61,8 @@ export function createClassicScene(canvas:HTMLCanvasElement,stage:HTMLElement){
   const depth=space.draw(s,reduced.matches);
   classicStackPoint(s.x,front,s.x,depth.progress,aim).applyMatrix4(space.root.matrixWorld).project(camera);
   reticle.style.top=((1-aim.y)*50)+'%';
+  const sight=invadersReticleState(s);reticle.dataset.state=sight.state;reticle.dataset.available=String(sight.available);reticle.style.setProperty('--reticle-charge',String((1-sight.charge)*100));
+  slots.forEach((slot,i)=>slot.dataset.available=String(i<sight.available));
   instruments.draw(s,reduced.matches);
   renderer.setScissorTest(false);renderer.setViewport(0,0,width,height);renderer.autoClear=true;
   renderer.render(space.scene,camera);

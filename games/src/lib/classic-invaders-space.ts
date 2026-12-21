@@ -36,7 +36,7 @@ export function createClassicSpace(models=createInvaderModels()){
  const haloMaterial=new T.MeshBasicMaterial({color:'white',transparent:true,opacity:.22,blending:T.AdditiveBlending,depthWrite:false,toneMapped:false});
  const ringPieces=[-.42,.42].map(z=>new T.TorusGeometry(.14,.02,5,12).translate(0,0,z)),pulseRingsGeometry=mergeGeometries(ringPieces)!;for(const g of ringPieces)g.dispose();
  const bolts=new T.InstancedMesh(coreGeometry,shotMaterial,20),halos=new T.InstancedMesh(haloGeometry,haloMaterial,20),pulseRings=new T.InstancedMesh(pulseRingsGeometry,new T.MeshBasicMaterial({color:'white',transparent:true,opacity:.45,blending:T.AdditiveBlending,depthWrite:false,toneMapped:false}),20),sparks=new T.InstancedMesh(new T.OctahedronGeometry(.12),shotMaterial,160);
- bolts.name='plasma-core';halos.name='plasma-halo';pulseRings.name='plasma-pulse-rings';
+ bolts.name='plasma-core';halos.name='plasma-halo';pulseRings.name='plasma-pulse-rings';sparks.name='impact-sparks';
  for(const o of [rocks,ore,bolts,halos,pulseRings,sparks]){o.frustumCulled=false;o.instanceMatrix.setUsage(T.DynamicDrawUsage);o.setColorAt(0,new T.Color('white'));root.add(o);}
  const decorative:T.Mesh[]=[];
  for(let i=0;i<14;i++){
@@ -91,7 +91,11 @@ export function createClassicSpace(models=createInvaderModels()){
    const frontDistance=-CLASSIC_EYE_Y-classicFlightHeight(Math.min(PLAYER_Z-.1,-8.7+progress));
    for(const p of [dummy.position,ahead])p.z+=2*(1-T.MathUtils.clamp((-CLASSIC_EYE_Y-p.y-2)/Math.max(.1,frontDistance-2),0,1));dummy.lookAt(ahead);dummy.scale.set(b.friendly?1:1.6,b.friendly?1:1.6,1);dummy.updateMatrix();bolts.setMatrixAt(i,dummy.matrix);bolts.setColorAt(i,color.set(b.friendly?'#e7ffff':'#ffe0eb'));halos.setMatrixAt(i,dummy.matrix);halos.setColorAt(i,color.set(b.friendly?'#28c6ff':'#ff387c'));pulseRings.setMatrixAt(i,dummy.matrix);pulseRings.setColorAt(i,color.set(b.friendly?'#65ecff':'#ff86b3'));}finish(bolts);finish(halos);finish(pulseRings);
   sparks.count=Math.min(reduced?18:160,s.fragments.length);
-  for(let i=0;i<sparks.count;i++){const f=s.fragments[i];classicStackPoint(f.x,f.z,s.x,progress,dummy.position);dummy.position.y+=Math.sin(i)*f.life*2;dummy.position.z+=Math.cos(i*1.7)*f.life*.6;dummy.rotation.set(s.time*2,i,s.time*3);dummy.scale.setScalar(Math.min(1,f.life*3));dummy.updateMatrix();sparks.setMatrixAt(i,dummy.matrix);sparks.setColorAt(i,color.set(f.color==='cyan'?'#9cfaff':f.color==='pink'?'#ff8fd1':'#ffd89c'));}finish(sparks);
+  for(let i=0;i<sparks.count;i++){const f=s.fragments[i];classicStackPoint(f.x,f.z,s.x,progress,dummy.position);dummy.position.y+=Math.sin(i)*f.life*2;dummy.position.z+=Math.cos(i*1.7)*f.life*.6;dummy.rotation.set(s.time*2,i,s.time*3);
+   // Hull impacts occur very close to the eye. Cap their apparent size so a
+   // handful of cyan fragments cannot become opaque, screen-filling polygons.
+   const distance=Math.max(0,-CLASSIC_EYE_Y-dummy.position.y);
+   dummy.scale.setScalar(Math.min(1,f.life*3)*Math.min(1,distance/14));dummy.updateMatrix();sparks.setMatrixAt(i,dummy.matrix);sparks.setColorAt(i,color.set(f.color==='cyan'?'#9cfaff':f.color==='pink'?'#ff8fd1':'#ffd89c'));}finish(sparks);
   for(let i=0;i<decorative.length;i++){const r=decorative[i];r.rotation.y=i*.3+(reduced?0:s.time*.025);}
   cockpitLight.position.set(-s.x*CLASSIC_SPACE_LATERAL_SCALE,CLASSIC_EYE_Y+1,CLASSIC_VIEW_CENTER_Z);scene.updateMatrixWorld(true);
   return {nearest:Number.isFinite(nearest)?nearest:0,farthest:Number.isFinite(farthest)?farthest:0,rocks:rocks.count,progress};

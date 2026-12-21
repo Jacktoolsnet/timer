@@ -15,16 +15,17 @@ const schema={'@context':'https://schema.org','@type':'CollectionPage',name:t.ti
  <script type="application/ld+json" set:html={JSON.stringify(schema).replaceAll('<','\\u003c')}/>
  <section class="intro games-intro"><p class="eyebrow">{t.eyebrow}</p><h1>{t.heading}<br/><em>{t.accent}</em></h1><p class="intro-copy">{t.intro}</p></section>
  <section class="games-collection" aria-label={t.title}>
-  <article class="game-tile">
+  <article class="game-tile" aria-label="JackTools Racer">
    <figure><img src="/images/jacktools-racer-concept.png" alt={t.concept} width="1672" height="941" fetchpriority="high"/></figure>
    <div class="game-tile-copy"><p class="eyebrow">{t.genre}</p><h3><RacerBrand/><span class="title-dot" aria-hidden="true">↗</span></h3><p class="game-pitch">{t.pitch}</p><p>{t.body}</p><ul class="game-tags"><li>{t.stage}</li><li>{t.local}</li><li>{t.input}</li></ul><a class="primary game-launch" href={'/'+lang+'/jacktools-racer-modes/'}>{t.play}<span aria-hidden="true">→</span></a><a class="game-more-info" href={'/'+lang+'/jacktools-racer-info/'}>{catalogCopy[lang].more}<span aria-hidden="true">↗</span></a></div>
+   <CatalogLeaderboard lang={lang}/>
   </article>
-  <article class="game-tile">
+  <article class="game-tile" aria-label="JackInvaders">
    <figure><img src="/images/jackinvaders-classic-preview.png" alt={classic.description} width="1150" height="780" loading="lazy"/></figure>
-   <div class="game-tile-copy"><p class="eyebrow">{classic.tag}</p><h3><span class="invaders-catalog-brand"><img src="/images/jackinvaders.svg" width="48" height="48" alt=""/>JackInvaders</span></h3><p class="game-pitch">{classic.pitch}</p><p>{classic.description}</p><ul class="game-tags"><li>{inv.prototype}</li><li>{classic.mode}</li><li>WebGL · Touch</li></ul><a class="primary game-launch" href={'/'+lang+'/jackinvaders/'}>{inv.play}<span aria-hidden="true">→</span></a><a class="game-more-info" href={'/'+lang+'/jackinvaders-usage/'}>{inv.usage}<span aria-hidden="true">↗</span></a></div>
+   <div class="game-tile-copy"><p class="eyebrow">{classic.tag}</p><h3><span class="invaders-catalog-brand"><img src="/images/jackinvaders.svg" width="48" height="48" alt=""/>JackInvaders</span></h3><p class="game-pitch">{classic.pitch}</p><p>{classic.description}</p><ul class="game-tags"><li>{inv.prototype}</li><li>{classic.mode}</li><li>WebGL · Touch</li></ul><a class="primary game-launch" href={'/'+lang+'/jackinvaders/'}>{inv.play}<span aria-hidden="true">→</span></a><a class="game-more-info" href={'/'+lang+'/jackinvaders-info/'}>{catalogCopy[lang].more}<span aria-hidden="true">↗</span></a></div>
+   <CatalogLeaderboard lang={lang} game="invaders"/>
   </article>
  </section>
- <CatalogLeaderboard lang={lang}/>
 
 </Layout>
 
