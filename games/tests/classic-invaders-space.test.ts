@@ -165,3 +165,12 @@ test('cockpit role designs follow the same wave rules as the tactical map and si
  assert.equal(ships[1].userData.charging,true);assert.equal(ships[2].userData.armourBroken,false);
  armour.hp=1;gunner.charge=0;space.draw(s,true);assert.equal(ships[1].userData.charging,false);assert.equal(ships[2].userData.armourBroken,true);
 });
+
+test('continuous ray is visibly anchored below the reticle, with cached finite geometry and bounded split links',()=>{
+ const s=newClassic(),space=createClassicSpace();startClassic(s);s.laserActive=true;s.laserEnd=-25;s.splitLinks=[{x:0,z:0,toX:4,toZ:0,life:.2}];space.draw(s);
+ const ray=space.scene.getObjectByName('continuous-laser-core') as Mesh,links=space.scene.getObjectByName('split-shot-arcs') as InstancedMesh;assert.equal(ray.visible,true);assert.equal(links.count,1);
+ const camera=new PerspectiveCamera(72,1.5,.1,350);positionClassicCockpit(camera,0,CLASSIC_SPACE_LATERAL_SCALE);
+ const a=new Vector3(0,-.5,0).applyMatrix4(ray.matrixWorld).project(camera),b=new Vector3(0,.5,0).applyMatrix4(ray.matrixWorld).project(camera);assert.ok(Math.abs(a.y-b.y)>.25,'a sustained ray must not collapse to a dot on the upward sightline');
+ const geometry=ray.geometry,before=JSON.stringify(s);space.draw(s,true);assert.equal(ray.geometry,geometry);assert.equal(JSON.stringify(s),before);space.scene.traverse(o=>assert.ok(o.matrixWorld.elements.every(Number.isFinite)));
+ s.laserActive=false;s.splitLinks=[];space.draw(s);assert.equal(ray.visible,false);assert.equal(links.count,0);
+});

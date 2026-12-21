@@ -1,7 +1,7 @@
 import {LeaderboardError,type LeaderboardPeriod} from './racer-leaderboard.ts';
 import type {ClassicRun} from './classic-invaders-engine.ts';
 export {LEADERBOARD_PERIODS,LeaderboardError,type LeaderboardPeriod} from './racer-leaderboard.ts';
-export const INVADERS_BOARD={game:'jackinvaders',mode:'classic',track:'formation',ruleset:'classic3d-v2'} as const;
+export const INVADERS_BOARD={game:'jackinvaders',mode:'classic',track:'formation',ruleset:'classic3d-v3'} as const;
 export type InvadersResult={points:number;wave:number;kills:number;elapsedMs:number;shots:number;ufoKills:number;hits:number;reason:'lives'|'invasion'};
 export type InvadersRank=Pick<InvadersResult,'points'|'wave'|'kills'>&{rank:number;isOwn:boolean};
 export type InvadersEntry=InvadersRank&{elapsedMs:number};

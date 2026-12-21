@@ -1,3 +1,4 @@
+import {WAVE_MOODS,waveMood,waveMoodBlend} from './invaders-wave-flow.ts';
 import {createPowerVisuals} from './invaders-power-visuals.ts';
 import * as T from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
@@ -10,8 +11,8 @@ import {orientClassicBattle,classicSpacePoint,classicRockPoint,classicFlightHeig
 export function createClassicSpace(models=createInvaderModels()){
  const scene=new T.Scene();scene.background=new T.Color('#020612');
  const turn=new T.Group(),root=new T.Group();scene.add(turn);turn.add(root);orientClassicBattle(turn);root.position.z=-PLAYER_Z;root.scale.x=CLASSIC_SPACE_LATERAL_SCALE;turn.updateMatrixWorld(true);
- scene.add(new T.HemisphereLight('#a9c8ff','#161a30',1.5));
- const key=new T.DirectionalLight('#daeafa',3.1);key.position.set(-25,-50,12);scene.add(key);
+ const ambient=new T.HemisphereLight('#a9c8ff','#161a30',1.5);scene.add(ambient);
+ const keyLight=new T.DirectionalLight('#daeafa',3.1);keyLight.position.set(-25,-50,12);scene.add(keyLight);
  const rim=new T.DirectionalLight('#9aa7d9',1.3);rim.position.set(20,12,-30);scene.add(rim);
  const cockpitLight=new T.PointLight('#67e9ff',12,45,2);scene.add(cockpitLight);
  const metal=(color:string,glow='#000000')=>new T.MeshStandardMaterial({color,roughness:.48,metalness:.5,emissive:glow,emissiveIntensity:.23});
@@ -53,10 +54,21 @@ export function createClassicSpace(models=createInvaderModels()){
  let seed=8123;const random=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;};
  const stars=new Float32Array(1100*3);
  for(let i=0;i<1100;i++){const y=random()*2-1,a=random()*Math.PI*2,r=110+random()*60,side=Math.sqrt(1-y*y);stars.set([r*side*Math.cos(a),r*y,r*side*Math.sin(a)],i*3);}
- const sky=new T.BufferGeometry();sky.setAttribute('position',new T.BufferAttribute(stars,3));scene.add(new T.Points(sky,new T.PointsMaterial({color:'#a9c9ed',size:1.2,sizeAttenuation:false})));
+ const sky=new T.BufferGeometry();sky.setAttribute('position',new T.BufferAttribute(stars,3));const starMaterial=new T.PointsMaterial({color:'#a9c9ed',size:1.2,sizeAttenuation:false});scene.add(new T.Points(sky,starMaterial));
  // A distant sphere, not a background image, reinforces the near/middle/far layers.
  const planet=add(new T.SphereGeometry(17,24,16),metal('#132942','#07162b'),scene);planet.position.set(48,65,-63);
+ // Cached distant orbital arcs provide depth without adding anything to the
+ // firing lane. Lighting blends only during the automatic intermission.
+ const orbitMaterial=new T.MeshBasicMaterial({color:'#789ac9',transparent:true,opacity:.13,depthWrite:false,toneMapped:false});
+ const orbitGeometry=new T.TorusGeometry(23,.055,4,80);
+ const orbits=Array.from({length:2},(_,i)=>{const ring=add(orbitGeometry,orbitMaterial,scene);ring.name='distant-orbital-arc';ring.position.copy(planet.position);ring.rotation.set(.7+i*.65,.3,i*.8);return ring;});
+ const moodColors=WAVE_MOODS.map(m=>({sky:new T.Color(m.sky),key:new T.Color(m.key),rim:new T.Color(m.rim),stars:new T.Color(m.stars),planet:new T.Color(m.planet)}));
  const supplies=createPowerVisuals(root);
+ const rayMaterial=new T.MeshBasicMaterial({color:'#efb7ff',toneMapped:false});
+ const laserRay=add(new T.CylinderGeometry(.065,.065,1,8),rayMaterial);laserRay.name='continuous-laser-core';
+ const laserGlow=add(new T.CylinderGeometry(.18,.18,1,8),new T.MeshBasicMaterial({color:'#d65cff',transparent:true,opacity:.22,blending:T.AdditiveBlending,depthWrite:false,toneMapped:false}));laserGlow.name='continuous-laser-halo';
+ const links=new T.InstancedMesh(new T.CylinderGeometry(.045,.045,1,6),new T.MeshBasicMaterial({color:'#c7ff79',toneMapped:false}),12);links.name='split-shot-arcs';links.frustumCulled=false;root.add(links);
+ const rayStart=new T.Vector3(),rayEnd=new T.Vector3(),rayDirection=new T.Vector3(),up=new T.Vector3(0,1,0);
  const hostileOrigins=new Map<number,T.Vector3>();
  const dummy=new T.Object3D(),color=new T.Color(),ahead=new T.Vector3(),glowScale=new T.Vector3(1.012,1.012,1.012);let last:ClassicRun|undefined,coverKey:string|undefined;
  let coverPieces:{center:number;matrix:T.Matrix4}[]=[];
@@ -64,6 +76,11 @@ export function createClassicSpace(models=createInvaderModels()){
  const hash=(id:number)=>{const n=Math.sin(id*127.1+311.7)*43758.5453;return n-Math.floor(n);};
  function finish(o:T.InstancedMesh){o.instanceMatrix.needsUpdate=true;if(o.instanceColor)o.instanceColor.needsUpdate=true;}
  function draw(s:ClassicRun,reduced=false){
+  const mood=waveMood(s.wave),next=waveMood(s.wave+1),blend=waveMoodBlend(s.phase,s.waveDelay,reduced),from=moodColors[WAVE_MOODS.indexOf(mood)],to=moodColors[WAVE_MOODS.indexOf(next)];
+  (scene.background as T.Color).lerpColors(from.sky,to.sky,blend);keyLight.color.lerpColors(from.key,to.key,blend);rim.color.lerpColors(from.rim,to.rim,blend);starMaterial.color.lerpColors(from.stars,to.stars,blend);(planet.material as T.MeshStandardMaterial).color.lerpColors(from.planet,to.planet,blend);orbitMaterial.color.lerpColors(from.rim,to.rim,blend);
+  scene.userData.waveMood=mood.id;scene.userData.nextMood=next.id;scene.userData.moodBlend=blend;
+  for(let i=0;i<orbits.length;i++)orbits[i].rotation.z=i*.8+(reduced?0:s.time*.008);
+
   if(last!==s){hostileOrigins.clear();coverKey=undefined;for(const o of ships)o.id=-1;}last=s;
   const key=s.shields.map(c=>c.hp).join('');
   if(coverKey!==key){coverKey=key;coverPieces=[];let n=0,crystals=0,damaged=0;
@@ -88,6 +105,17 @@ export function createClassicSpace(models=createInvaderModels()){
   }
   coverGlow.count=glowing;finish(coverGlow);
   const progress=classicFormationProgress(s.aliens);models.animate(s.time,reduced);
+  laserRay.visible=laserGlow.visible=s.laserActive&&s.phase==='playing';
+  if(laserRay.visible){
+   classicStackPoint(s.x,PLAYER_Z-1.1,s.x,progress,rayStart);rayStart.z+=1.5;classicStackPoint(s.x,s.laserEnd,s.x,progress,rayEnd);
+   // Offset only the near muzzle: a ray exactly on the upward sightline
+   // projects to a dot. The far endpoint remains on the real firing column.
+   rayDirection.subVectors(rayEnd,rayStart);const length=rayDirection.length();rayDirection.normalize();
+   for(const ray of [laserRay,laserGlow]){ray.position.copy(rayStart).add(rayEnd).multiplyScalar(.5);ray.quaternion.setFromUnitVectors(up,rayDirection);ray.scale.set(1,length,1);}
+  }
+  links.count=Math.min(12,s.splitLinks.length);
+  for(let i=0;i<links.count;i++){const link=s.splitLinks[i];classicStackPoint(link.x,link.z,s.x,progress,rayStart);classicStackPoint(link.toX,link.toZ,s.x,progress,rayEnd);rayDirection.subVectors(rayEnd,rayStart);const length=rayDirection.length();rayDirection.normalize();dummy.position.copy(rayStart).add(rayEnd).multiplyScalar(.5);dummy.quaternion.setFromUnitVectors(up,rayDirection);dummy.scale.set(Math.min(1,link.life/.08),length,Math.min(1,link.life/.08));dummy.updateMatrix();links.setMatrixAt(i,dummy.matrix);}links.instanceMatrix.needsUpdate=true;
+
   let nearest=Infinity,farthest=-Infinity;
   for(let i=0;i<ships.length;i++){
    const o=ships[i],a=s.aliens[i];o.group.visible=!!a;if(!a)continue;

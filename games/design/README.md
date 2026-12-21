@@ -733,3 +733,82 @@ explain the encounters in all four languages. Unit tests cover scheduling,
 spacing/turnarounds, depleted wings, weak spots, blockers, attacks and visible
 reactor geometry. Desktop/mobile browser tests cover both encounters and firing
 six real turret hits into the command ship.
+
+### Automatic wave recap and atmosphere (2026-12-21)
+
+The automatic intermission now lasts 3.6 combat-clock seconds and shows a compact
+three-column recap: points earned in that wave (including its usual clear bonus),
+enemy hit rate and hostile shots intercepted. No extra confirmation or score is
+introduced. Shot counts include each double-shot beam; enemy hits include armour
+damage and bonus ships, but exclude rocks, supplies and deflected command armour.
+Interceptions count hostile beams once, not volleys. Zero shots produce 0%.
+Counters reset at formation creation; an immutable completed-wave snapshot stays
+stable during the intermission, supply collection and pauses. The recap's polite
+live region is updated once per summary rather than once per rendered frame.
+All recap labels and accuracy tooltips are translated into four languages.
+
+Six restrained space moods cycle through blue, violet, emerald, amber, azure and
+rose. During the intermission the sky, key/rim lights, stars, distant planet and
+orbital arcs crossfade toward the next palette. There is no colour discontinuity
+at the next formation, no camera movement or screen flash, and enemy energy/role
+colours stay unchanged. Two shared-geometry distant orbital arcs add depth outside
+the firing volume. All assets/colours are cached, and reduced motion disables
+animated palette transitions and orbital rotation. Simulation time freezes the
+presentation while paused.
+
+A quiet three-note ascending launch signature varies with the mood and plays once
+per wave, including the first after its countdown. Pause/resume never replays it;
+restart resets that marker. Existing sound mute, audio unlock and pause/disposal
+cleanup apply, independently of music. Existing adaptive music still relaxes
+between waves. Unit tests cover counters, summaries, blockers, resets, palettes,
+transition continuity, resource reuse, reduced motion and cue bounds. Browser
+tests cover automatic recap/resume/advance and one cue per wave on desktop and
+mobile, including reduced motion. Leaderboard payloads and publication stay
+unchanged; no new personal data is saved.
+
+### Three additional weapon supplies (2026-12-21)
+
+The existing one-capsule-per-wave system now also chooses rapid fire (8 combat
+seconds), continuous laser (4 seconds) and split shot (8 seconds). Active bonuses
+are avoided while useful alternatives exist; laser weight is .35 versus 1 for
+other useful choices. Formation/enemy RNG is still independent. Timers refresh,
+never stack, and freeze in menus/countdowns and between waves. Repair and shield
+remain unchanged. Each type has its own colour, SVG icon, cached four-batch solid
+3D relief and four-language menu/info/usage guide plus timed HUD badge.
+
+Rapid fire lowers cooldown from .22 to .08 seconds and allows six single beams
+(or the existing three twin pairs), within the existing projectile/render caps.
+Split beams retain their flag after bonus expiry. A damaging hit jumps once to
+the nearest living ship on either side in that formation row, applying one hit
+to each. No recursion, repeat award, hit through cover or commander-armour bypass;
+rocks/supplies/interceptions do not trigger it. Up to twelve brief cached 3D links
+show the lateral path.
+
+The laser replaces projectile fire while available and the fire control is held
+(or auto-fire enabled). A continuous cached magenta core/halo follows the real
+player column, with .12-second damage pulses independent of rapid/double/split.
+It pierces normal formation layers, melts the nearest blocking cover cell first,
+stops at a command carrier's non-reactor armour, and intercepts hostile beams
+only along its visible segment. Releasing fire, expiry, respawn or wave completion
+stops it. The miniature map shares the actual endpoint. Existing single cannon
+is selected during laser priority; ordinary recoil is suppressed. A quiet energy
+tone follows damage pulses and respects sound mute/pause cleanup. Other timed
+bonuses continue counting down during laser priority. All paths share the normal
+kill/drop logic; no extra points or capsules. Wave accuracy counts successful
+original beams/pulses, not every secondary victim, so it remains at most 100%.
+
+These materially stronger weapons use leaderboard ruleset classic3d-v3 in both
+client and backend. Older v1/v2 rows remain stored separately. Plausibility checks
+allow at most two fired beams per 80 ms and up to five victims per original laser
+pulse (four formation layers plus bonus ship), still enforcing the existing
+score, wave, life, origin and ticket bounds. This is not authoritative anti-cheat.
+Deploy the updated Games AND company backend artifacts together; restart the
+backend. No environment or database schema changes are required.
+
+Tests exercise rates, caps, timer expiry/pause/reset, multi-target awards,
+interception, cover, commander weak spots, bounded non-recursive branches,
+weighted drops, all six 3D symbols and localized guides. Desktop/mobile browser
+fixtures collect the actual supplies, fire the weapons, display countdown badges
+and verify laser expiry. Backend checks include the new weapon envelope and
+rejection of the previous board identifier; database integration fixtures were
+updated, but require a configured test database to run.

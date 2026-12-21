@@ -7,7 +7,7 @@ const smooth=(x:number)=>{const t=clamp(x);return t*t*(3-2*t);};
 export function createInvadersWeaponSelector(){
  let last:ClassicRun|undefined,lastTime=0,from=0,target=0,at=0,progress=0;
  return (s:ClassicRun,reduced=false)=>{
-  const desired=s.doubleTime>0?1:0;
+  const desired=s.doubleTime>0&&s.laserTime<=0?1:0;
   if(last!==s||s.time<lastTime){progress=from=target=desired;at=s.time;}
   else{
    progress=from+(target-from)*smooth((s.time-at)/WEAPON_SWITCH_SECONDS);

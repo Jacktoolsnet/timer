@@ -1,5 +1,5 @@
 import {ApiError,object} from './http.js';
-export const INVADERS_BOARD={game:'jackinvaders',mode:'classic',track:'formation',ruleset:'classic3d-v2'} as const;
+export const INVADERS_BOARD={game:'jackinvaders',mode:'classic',track:'formation',ruleset:'classic3d-v3'} as const;
 export function invadersBoard(value:unknown){
  const b=object(value,['game','mode','track','ruleset']);
  if(!Object.entries(INVADERS_BOARD).every(([k,v])=>b[k]===v))throw new ApiError(400,'invaders_board_invalid');
@@ -22,8 +22,10 @@ export function invadersResult(value:unknown){
  const completed=rank.wave-1,currentKills=rank.kills-completed*32;
  // At most one capsule per wave; the earliest drop follows twelve defeats.
  const maxRepairs=completed+Number(currentKills>=12);
+ // A piercing pulse can hit four formation layers plus a bonus ship.
+ // Rapid double fire is bounded by two beams per 80 ms.
  const base=completed*560+completed*rank.wave*50;
- if(currentKills<0||currentKills>32||shots<rank.kills+ufoKills||shots>2*(Math.floor(elapsedMs/210)+3)||
+ if(currentKills<0||currentKills>32||shots*5<rank.kills+ufoKills||shots>2*(Math.floor(elapsedMs/80)+3)||
   ufoKills>Math.floor(elapsedMs/17000)+1||rank.points<base+currentKills*10+ufoKills*100||
   rank.points>base+Math.min(560,currentKills*30)+ufoKills*200||
   hits>3+maxRepairs||(b.reason==='lives'?hits<3:hits>=3+maxRepairs))throw new ApiError(400,'invaders_result_implausible');

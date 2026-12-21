@@ -1,10 +1,11 @@
+import {WAVE_CLEAR_SECONDS} from '../src/lib/invaders-wave-flow.ts';
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {newClassic,startClassic,stepClassic,formationInterval,type ClassicRun} from '../src/lib/classic-invaders-engine.ts';
 import {invaderRole,invaderModelIndex,invaderCharge,GUNNER_CHARGE_SECONDS,HEAVY_BOLT_SPEED} from '../src/lib/invaders-roles.ts';
 const neutral={move:0,fire:false};
 const advance=(s:ClassicRun,seconds:number)=>{for(let i=0;i<Math.round(seconds*60);i++)stepClassic(s,neutral,1/60);};
-function wave(n:number){const s=newClassic();startClassic(s);for(let i=1;i<n;i++){s.aliens=[];stepClassic(s,neutral,1/60);advance(s,2.3);}s.shields=[];s.invulnerable=0;s.march=s.enemyFire=s.ufoDelay=99;return s;}
+function wave(n:number){const s=newClassic();startClassic(s);for(let i=1;i<n;i++){s.aliens=[];stepClassic(s,neutral,1/60);advance(s,WAVE_CLEAR_SECONDS+.1);}s.shields=[];s.invulnerable=0;s.march=s.enemyFire=s.ufoDelay=99;return s;}
 function gunner(){const s=wave(2);s.aliens=[{...s.aliens.find(a=>a.row===1)!,x:0,z:-5}];s.enemyFire=0;return s;}
 test('roles unlock gradually without changing formation size, wave points, armour progression or pace',()=>{
  for(const n of [1,2,3]){

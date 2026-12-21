@@ -773,7 +773,13 @@ Racer gelten. Keine zusätzlichen Umgebungsvariablen oder Admin-Anmeldung nötig
 
 Eigener Router `/api/v1/games/invaders` und eigene Tabellen, keine vermischten
 Racer-Wertungen. Board:
-`{game:"jackinvaders",mode:"classic",track:"formation",ruleset:"classic3d-v1"}`.
+`{game:"jackinvaders",mode:"classic",track:"formation",ruleset:"classic3d-v3"}`.
+
+Schnellfeuer, Dauerlaser und Kettenschuss werden im Regelwerk `classic3d-v3`
+berücksichtigt: Mehrfachtreffer können mehr Abschüsse als abgefeuerte Strahlen
+erzeugen. Alte v1-/v2-Läufe bleiben in ihren getrennten Boards gespeichert.
+Frontend und Backend gemeinsam aktualisieren; keine neue Migration oder
+zusätzliche Konfiguration nötig.
 
 - `POST /tickets/`: `{board,seed}` → undurchsichtiges, 24 Stunden gültiges Ticket.
 - `POST /preview/`: `{board,period,points,wave,kills}` → hypothetischer Rang,

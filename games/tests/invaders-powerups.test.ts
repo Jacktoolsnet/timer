@@ -21,7 +21,7 @@ test('a defeated enemy drops one supply after the scheduled kill, not on armour 
 });
 test('supply selection avoids full-life repairs and already active bonuses when useful alternatives exist',()=>{
  const s=playing();for(let i=0;i<100;i++)assert.notEqual(choosePower(s),'repair');
- s.powerShield=true;for(let i=0;i<20;i++)assert.equal(choosePower(s),'double');
+ s.powerShield=true;s.rapidTime=8;s.laserTime=4;s.splitTime=8;for(let i=0;i<20;i++)assert.equal(choosePower(s),'double');
  s.doubleTime=8;s.lives=2;for(let i=0;i<20;i++)assert.equal(choosePower(s),'repair');
 });
 test('catching a capsule needs alignment and uses the swept player path without an action key',()=>{

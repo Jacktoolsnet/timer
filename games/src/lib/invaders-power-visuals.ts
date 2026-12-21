@@ -1,6 +1,6 @@
 import * as T from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
-import {POWER_COLORS,type PowerPickup} from './invaders-powerups.ts';
+import {POWER_COLORS,POWER_KINDS,type PowerPickup} from './invaders-powerups.ts';
 import type {ClassicRun} from './classic-invaders-engine.ts';
 type Batch='housing'|'metal'|'colour'|'energy';
 /** Solid open-cage capsules with raised symbols, cached in four batches per kind.
@@ -9,7 +9,7 @@ export function createPowerVisuals(parent:T.Object3D){
  const root=new T.Group();root.name='power-up-supplies';parent.add(root);
  const housing=new T.MeshStandardMaterial({color:'#14263a',metalness:.55,roughness:.4});
  const metal=new T.MeshStandardMaterial({color:'#a3bac9',metalness:.7,roughness:.32});
- const badges=(['double','shield','repair'] as const).map(kind=>{
+ const badges=POWER_KINDS.map(kind=>{
   const group=new T.Group();group.name='supply-'+kind;group.userData.kind=kind;group.userData.visual='volumetric-capsule';root.add(group);
   const colour=new T.MeshStandardMaterial({color:POWER_COLORS[kind],emissive:POWER_COLORS[kind],emissiveIntensity:.55,metalness:.24,roughness:.35});
   const energy=new T.MeshBasicMaterial({color:POWER_COLORS[kind],toneMapped:false});
@@ -50,9 +50,18 @@ export function createPowerVisuals(parent:T.Object3D){
    relief('metal',[[0,-.5],[.45,-.3],[.38,.22],[0,.54],[-.38,.22],[-.45,-.3]],.79,.2);
    relief('colour',[[0,-.42],[.35,-.25],[.29,.17],[0,.43],[-.29,.17],[-.35,-.25]],.87,.1);
    relief('energy',[[0,-.26],[.045,-.2],[.045,.17],[0,.25],[-.045,.17],[-.045,-.2]],.905,.025);
-  }else{
+  }else if(kind==='repair'){
    relief('metal',[[-.18,-.46],[.18,-.46],[.18,-.18],[.46,-.18],[.46,.18],[.18,.18],[.18,.46],[-.18,.46],[-.18,.18],[-.46,.18],[-.46,-.18],[-.18,-.18]],.79,.2);
    relief('colour',[[-.12,-.4],[.12,-.4],[.12,-.12],[.4,-.12],[.4,.12],[.12,.12],[.12,.4],[-.12,.4],[-.12,.12],[-.4,.12],[-.4,-.12],[-.12,-.12]],.88,.12);
+  }
+  if(kind==='rapid'){
+   relief('colour',[[.08,-.5],[-.37,.1],[-.04,.1],[-.12,.51],[.4,-.14],[.07,-.14]],.87,.22);
+  }else if(kind==='laser'){
+   piece('colour',new T.BoxGeometry(.14,.25,1.05),0,.8,0);
+   for(const z of [-.4,.4])piece('metal',new T.TorusGeometry(.23,.06,6,16),0,.78,z);
+   for(const x of [-.35,.35])piece('energy',new T.BoxGeometry(.08,.15,.45),x,.8,0);
+  }else if(kind==='split'){
+   relief('colour',[[-.07,.5],[.07,.5],[.07,.02],[.45,-.3],[.45,-.5],[.24,-.5],[0,-.16],[-.24,-.5],[-.45,-.5],[-.45,-.3],[-.07,.02]],.87,.22);
   }
   for(const batch of Object.keys(parts) as Batch[]){
    const geometry=mergeGeometries(parts[batch]);if(!geometry)throw new Error('Supply capsule geometry merge failed');

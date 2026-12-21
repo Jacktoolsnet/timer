@@ -1,3 +1,4 @@
+import {firingCooldown} from './invaders-powerups.ts';
 import {createInvadersWeaponSelector} from './invaders-weapon-selector.ts';
 import * as T from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
@@ -140,9 +141,9 @@ export function createClassicCockpit(canvas?:HTMLCanvasElement,lang:Language='en
  let last:ClassicRun|undefined,lastDisplay=-Infinity,lastKey='';const colour=new T.Color();
  function draw(s:ClassicRun,reduced=false){
   if(last!==s||s.time<lastDisplay){lastDisplay=-Infinity;lastKey='';}last=s;
-  const charge=T.MathUtils.clamp(1-s.cooldown/.22,0,1),pulse=reduced?0:T.MathUtils.clamp((s.cooldown-.16)/.06,0,1);
+  const cycle=firingCooldown(s),charge=T.MathUtils.clamp(1-s.cooldown/cycle,0,1),pulse=reduced?0:T.MathUtils.clamp((s.cooldown-cycle*.73)/(cycle*.27),0,1);
   const weapon=selectWeapon(s,reduced);gun.visible=weapon.singleVisible;twin.visible=weapon.twinVisible;gun.rotation.x=.15+weapon.singleAngle;twin.rotation.x=.15+weapon.twinAngle;
-  const firingPulse=weapon.changing?0:pulse;for(const module of [gun,twin])module.position.z=-2.5+firingPulse*.075;
+  const firingPulse=weapon.changing||s.laserActive?0:pulse;for(const module of [gun,twin])module.position.z=-2.5+firingPulse*.075;
   for(const flash of flashes)flash.visible=firingPulse>0&&(flash.parent===gun?gun.visible:twin.visible);flashMaterial.opacity=firingPulse*.55;pulseLight.intensity=firingPulse*1.8;
   scene.userData.weapon=weapon.mode;scene.userData.weaponChanging=weapon.changing;scene.userData.weaponProgress=weapon.progress;
   selectors[0].rotation.z=-.8+s.vx*.028;selectors[1].rotation.z=-.6+charge*1.2;selectors[2].rotation.z=-.7+s.lives*.38;

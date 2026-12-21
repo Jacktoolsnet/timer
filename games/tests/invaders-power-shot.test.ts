@@ -1,11 +1,11 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {newClassic,startClassic,stepClassic,PLAYER_Z} from '../src/lib/classic-invaders-engine.ts';
-import type {PowerKind} from '../src/lib/invaders-powerups.ts';
+import {POWER_KINDS,type PowerKind} from '../src/lib/invaders-powerups.ts';
 const idle={move:0,fire:false};
 function playing(kind:PowerKind='double',z=-12){const s=newClassic();startClassic(s);s.shields=[];s.march=s.enemyFire=s.ufoDelay=99;s.powerDropMade=true;s.pickups=[{id:9000,kind,x:0,z}];return s;}
-test('all three bonuses activate immediately when a friendly beam meets a distant moving capsule',()=>{
- for(const kind of ['double','shield','repair'] as const){
+test('all six bonuses activate immediately when a friendly beam meets a distant moving capsule',()=>{
+ for(const kind of POWER_KINDS){
   const s=playing(kind);s.x=12;s.lives=2;s.hits=1;s.bolts=[{id:s.id++,x:0,z:-10.5,friendly:true}];const {score,kills,shots}=s;stepClassic(s,idle,.05);
   assert.equal(s.powerCollected,1);assert.equal(s.lastPower,kind);assert.equal(s.pickups.length,0);assert.equal(s.bolts.length,0);assert.equal(s.score,score);assert.equal(s.kills,kills);assert.equal(s.shots,shots);assert.equal(s.time,.05);
   if(kind==='double')assert.equal(s.doubleTime,8);if(kind==='shield'){assert.equal(s.powerShield,true);assert.equal(s.lives,2);}if(kind==='repair'){assert.equal(s.lives,3);assert.equal(s.repairs,1);}
