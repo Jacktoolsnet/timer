@@ -107,7 +107,7 @@ export function createClassicSpace(models=createInvaderModels()){
   const progress=classicFormationProgress(s.aliens);models.animate(s.time,reduced);
   laserRay.visible=laserGlow.visible=s.laserActive&&s.phase==='playing';
   if(laserRay.visible){
-   classicStackPoint(s.x,PLAYER_Z-1.1,s.x,progress,rayStart);rayStart.z+=1.5;classicStackPoint(s.x,s.laserEnd,s.x,progress,rayEnd);
+   classicStackPoint(s.x,PLAYER_Z-1.1,s.x,progress,rayStart);rayStart.z+=1.5;if(s.laserBlock==='rock')classicRockPoint(s.x,s.laserEnd,CLASSIC_ROCK_IMPACT_HEIGHT,rayEnd);else classicStackPoint(s.x,s.laserEnd,s.x,progress,rayEnd);
    // Offset only the near muzzle: a ray exactly on the upward sightline
    // projects to a dot. The far endpoint remains on the real firing column.
    rayDirection.subVectors(rayEnd,rayStart);const length=rayDirection.length();rayDirection.normalize();

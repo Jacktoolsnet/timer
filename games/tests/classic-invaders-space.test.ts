@@ -174,3 +174,12 @@ test('continuous ray is visibly anchored below the reticle, with cached finite g
  const geometry=ray.geometry,before=JSON.stringify(s);space.draw(s,true);assert.equal(ray.geometry,geometry);assert.equal(JSON.stringify(s),before);space.scene.traverse(o=>assert.ok(o.matrixWorld.elements.every(Number.isFinite)));
  s.laserActive=false;s.splitLinks=[];space.draw(s);assert.equal(ray.visible,false);assert.equal(links.count,0);
 });
+
+test('blocked continuous ray ends at the near asteroid surface rather than the distant fleet plane',()=>{
+ const s=newClassic(),space=createClassicSpace();startClassic(s);s.laserActive=true;s.laserEnd=8;s.laserBlock='rock';space.draw(s);
+ const ray=space.scene.getObjectByName('continuous-laser-core') as Mesh;
+ const endpoint=new Vector3(0,.5,0).applyMatrix4(ray.matrixWorld);
+ // The far end is the exposed rock surface at local Y=31.6, rotated into the
+ // gunner's world by the same half-turn as every asteroid hit pulse.
+ assert.ok(Math.abs(endpoint.y+31.6)<1e-6);assert.ok(endpoint.toArray().every(Number.isFinite));
+});
