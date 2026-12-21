@@ -60,7 +60,10 @@ const confirmations=createRaceEntry(entry,()=>{leaderboard.cancel();pause();clea
 el('review').addEventListener('click',()=>{pause();confirmations.review(()=>el('review').focus({preventScroll:true}));});
 el('start').addEventListener('click',start);el('restart').addEventListener('click',()=>{pause();run=newClassic();music?.restart();scene?.draw(run);start();});el('pause').addEventListener('click',pause);
 for(const id of ['sound','music'])el(id).addEventListener('change',()=>{if(!checked('sound'))silenceEffects();syncMusic();if(running&&(checked('sound')||checked('music')))unlock();else if(!checked('sound')&&!checked('music'))void audio?.suspend().catch(()=>{});});
-el('fullscreen').addEventListener('click',async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await shell.requestFullscreen();}catch{}});document.addEventListener('fullscreenchange',()=>el('fullscreen').setAttribute('aria-pressed',String(document.fullscreenElement===shell)));
+async function toggleFullscreen(){try{if(document.fullscreenElement===shell)await document.exitFullscreen();else await shell.requestFullscreen();}catch{/* Unsupported fullscreen must not interrupt play. */}finally{if(running)stage.focus({preventScroll:true});}}
+for(const id of ['fullscreen','hud-fullscreen'])el(id).addEventListener('click',toggleFullscreen);
+function syncFullscreen(){const active=document.fullscreenElement===shell,label=active?t.exitFullscreen:t.fullscreen;for(const id of ['fullscreen','hud-fullscreen']){const button=el(id);button.setAttribute('aria-pressed',String(active));button.setAttribute('aria-label',label);button.title=label;const text=button.querySelector('[data-label]');if(text)text.textContent=label;}}
+document.addEventListener('fullscreenchange',syncFullscreen);syncFullscreen();
 document.addEventListener('keydown',e=>{
  if(ending||entry.open||leaderboard.isPreviewOpen()||!shell.contains(document.activeElement)||e.isComposing||e.altKey||e.ctrlKey||e.metaKey||(e.target as HTMLElement).closest('input,textarea,select'))return;
  if(e.code==='KeyP'){e.preventDefault();if(!e.repeat){if(running)pause();else start();}return;}

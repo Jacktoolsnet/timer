@@ -184,7 +184,10 @@ privacyMenu.addEventListener('click',()=>{
  clearInput();entry.review(()=>privacyMenu.focus({preventScroll:true}));
 });
 fullscreen.addEventListener('click',async()=>{try{if(document.fullscreenElement===shell)await document.exitFullscreen();else if(shell.requestFullscreen)await shell.requestFullscreen();else status.textContent=t.fullscreenError;}catch{status.textContent=t.fullscreenError;}});
-document.addEventListener('fullscreenchange',()=>{const active=document.fullscreenElement===shell;buttonLabel(fullscreen,active?t.exitFullscreen:t.fullscreen);fullscreen.setAttribute('aria-pressed',String(active));});
+const hudFullscreen=document.querySelector<HTMLButtonElement>('#race-hud-fullscreen')!;
+hudFullscreen.addEventListener('click',()=>fullscreen.click());
+function syncFullscreen(){const active=document.fullscreenElement===shell,label=active?t.exitFullscreen:t.fullscreen;buttonLabel(fullscreen,label);for(const button of [fullscreen,hudFullscreen]){button.setAttribute('aria-pressed',String(active));button.setAttribute('aria-label',label);button.title=label;}}
+document.addEventListener('fullscreenchange',syncFullscreen);syncFullscreen();
 const bindingButtons=[...document.querySelectorAll<HTMLButtonElement>('[data-bind-action]')];
 const keyStatus=document.querySelector<HTMLElement>('#race-key-status')!;
 const actionLabels:Record<BindingAction,string>={gas:t.accelerate,brake:t.brake,left:t.left,right:t.right,pause:t.pause};

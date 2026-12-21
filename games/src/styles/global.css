@@ -888,3 +888,9 @@ body { isolation:isolate; }
 @media(prefers-reduced-motion:no-preference){.results-loader{transition:opacity .22s ease-out}.stable-results[data-results-loading=true]>.results-loader>.results-spinner{animation:results-spin .85s linear infinite}}
 @keyframes results-spin{to{transform:rotate(360deg)}}
 @media(forced-colors:active){.results-spinner{border-color:CanvasText!important;border-top-color:Highlight!important;animation:none!important}}
+
+/* Adjacent in-race actions share one responsive anchor. Menu controls remain available. */
+.race-hud-actions{position:absolute;z-index:2;top:12px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:8px}
+.race-hud-actions .race-menu-trigger{position:static;transform:none;min-width:44px;min-height:44px;justify-content:center}
+.race-fullscreen-toggle[aria-pressed=false] .icon-exit,.race-fullscreen-toggle[aria-pressed=true] .icon-enter{display:none}
+@media(max-width:600px){.race-hud-actions{top:7px;gap:6px}.race-hud-actions .race-menu-trigger>span{display:none}}
