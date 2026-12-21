@@ -1,0 +1,35 @@
+/* Menu content determines the embedded game's height. Only the document scrolls;
+ * the fixed/aspect-ratio playfield returns as soon as the menu is hidden. */
+:is(#race-shell,#circuit-shell,#classic-shell) :is(.race-stage,#classic-stage):has(> .race-overlay:not([hidden])){
+ height:auto;
+ aspect-ratio:auto;
+ touch-action:pan-y;
+}
+:is(#race-shell,#circuit-shell,#classic-shell) .race-overlay:not([hidden]){
+ position:relative;
+ inset:auto;
+ min-height:inherit;
+ overflow:visible;
+ touch-action:pan-y;
+}
+:is(#race-shell,#circuit-shell,#classic-shell) .race-overlay:not([hidden]) > .race-overlay-card{
+ max-height:none;
+ overflow:visible;
+ overscroll-behavior:auto;
+}
+:is(#race-shell,#circuit-shell,#classic-shell) .race-overlay-card .race-board-scroll{
+ max-height:none;
+ overflow:visible;
+}
+/* Fullscreen has no surrounding document: use its root as the one scrolling
+ * surface for a long menu, never a second scrollbar inside the menu card. */
+:is(#race-shell,#circuit-shell,#classic-shell):fullscreen:has(.race-overlay:not([hidden])){
+ height:100dvh;
+ overflow-y:auto;
+ touch-action:pan-y;
+}
+:is(#race-shell,#circuit-shell,#classic-shell):fullscreen :is(.race-stage,#classic-stage):has(> .race-overlay:not([hidden])){
+ flex:none;
+ min-height:100dvh;
+ height:auto;
+}

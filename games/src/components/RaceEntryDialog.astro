@@ -1,23 +1,25 @@
 ---
+import {invadersEntryCopy} from '../lib/invaders-entry-copy';
 import {entryCopy} from '../lib/entry-copy';
 import type {Language} from '../lib/i18n';
-const {lang}=Astro.props as {lang:Language};const t=entryCopy[lang],legalLang=lang==='de'?'de':'en';
+const {lang,game='racer'}=Astro.props as {lang:Language;game?:'racer'|'invaders'};const invaders=game==='invaders',t=invaders?invadersEntryCopy(lang):entryCopy[lang],legalLang=invaders?lang:lang==='de'?'de':'en';
+const prefix=invaders?'jackinvaders':'jacktools-racer',dialogId=invaders?'invaders-entry':'race-entry-dialog',titleId=invaders?'invaders-entry-title':'race-entry-title',introId=invaders?'invaders-entry-intro':'race-entry-intro';
 ---
-<dialog id="race-entry-dialog" closedby="none" data-save-unavailable={t.saveUnavailable} class="race-entry-dialog" aria-labelledby="race-entry-title" aria-describedby="race-entry-intro">
- <form id="race-entry-form">
-  <p class="eyebrow">JACKTOOLS / RACER</p><h2 id="race-entry-title" tabindex="-1" autofocus>{t.title}</h2><p id="race-entry-intro">{t.intro}</p>
+<dialog id={dialogId} closedby="none" data-save-unavailable={t.saveUnavailable} class="race-entry-dialog" aria-labelledby={titleId} aria-describedby={introId}>
+ <form id={invaders?"invaders-entry-form":"race-entry-form"}>
+  <p class="eyebrow">{invaders?"JACKTOOLS / JACKINVADERS":"JACKTOOLS / RACER"}</p><h2 id={titleId} tabindex="-1" autofocus>{t.title}</h2><p id={introId}>{t.intro}</p>
   <section class="entry-safety"><h3>{t.road}</h3><p>{t.safety}</p></section>
   <div class="entry-checks">
    <label><input type="checkbox" role="switch" name="age" required/><span>{t.age}</span></label>
    <label><input type="checkbox" role="switch" name="terms" required/><span>{t.accept}</span></label>
-   <div class="entry-links"><a href={'/'+legalLang+'/jacktools-racer-terms/'} target="_blank" rel="noopener">{t.terms} ↗</a><a href={'/'+lang+'/jacktools-racer-usage/'} target="_blank" rel="noopener">{t.usage} ↗</a></div>
+   <div class="entry-links"><a href={'/'+legalLang+'/'+prefix+'-terms/'} target="_blank" rel="noopener">{t.terms} ↗</a><a href={'/'+lang+'/'+prefix+'-usage/'} target="_blank" rel="noopener">{t.usage} ↗</a></div>
    <label><input type="checkbox" role="switch" name="privacy" required/><span>{t.privacy}</span></label>
-   <div class="entry-links"><a href={'/'+legalLang+'/jacktools-racer-privacy/'} target="_blank" rel="noopener">{t.privacyLink} ↗</a></div>
+   <div class="entry-links"><a href={'/'+legalLang+'/'+prefix+'-privacy/'} target="_blank" rel="noopener">{t.privacyLink} ↗</a></div>
   </div>
   {t.legalNote&&<p class="entry-note">{t.legalNote}</p>}<p class="entry-note">{t.note}</p>
-  <p id="race-entry-save-status" class="entry-note" role="status" aria-live="polite"></p>
-  <button type="button" id="race-entry-revoke" hidden>{t.revoke}</button>
-  <div class="entry-actions"><a id="race-entry-back" href={'/'+lang+'/jacktools-racer-info/'}>{t.cancel}</a><button type="submit" id="race-entry-confirm" disabled>{t.start}</button></div>
+  <p id={invaders?"invaders-entry-save-status":"race-entry-save-status"} class="entry-note" role="status" aria-live="polite"></p>
+  <button type="button" class="entry-revoke" id={invaders?"invaders-revoke":"race-entry-revoke"} hidden>{t.revoke}</button>
+  <div class="entry-actions"><a id={invaders?"invaders-entry-back":"race-entry-back"} href={'/'+lang+'/'+prefix+'-info/'}>{t.cancel}</a><button type="submit" id={invaders?"invaders-confirm":"race-entry-confirm"} disabled>{t.start}</button></div>
  </form>
 </dialog>
 <style>
@@ -36,11 +38,13 @@ const {lang}=Astro.props as {lang:Language};const t=entryCopy[lang],legalLang=la
  @media(prefers-reduced-motion:no-preference){input[type=checkbox]{transition:background .18s,border-color .18s}input[type=checkbox]::before{transition:transform .18s,background .18s}}
  @media(forced-colors:active){input[type=checkbox]{background:Canvas;border-color:ButtonText}input[type=checkbox]::before{background:ButtonText}input[type=checkbox]:checked{background:Highlight;border-color:Highlight}input[type=checkbox]:checked::before{background:HighlightText}}
  .entry-links{display:flex;flex-wrap:wrap;gap:10px 18px;margin:0 0 5px 56px;font-size:12px;color:#8bf4ff;text-decoration:underline;text-underline-offset:3px}
+ .entry-links a{color:inherit}
  .entry-note{font-size:11px;color:#a7b7cb}
- #race-entry-revoke{width:100%;margin-top:10px;border-color:#dba27f;color:#ffcead;background:#322337}
- #race-entry-revoke[hidden]{display:none!important}
+ .entry-revoke{width:100%;margin-top:10px;border-color:#dba27f;color:#ffcead;background:#322337}
+ .entry-revoke[hidden]{display:none!important}
  .entry-actions{display:grid;grid-template-columns:1fr 1.5fr;gap:10px;margin-top:20px}
  button,.entry-actions a{display:flex;align-items:center;justify-content:center;text-align:center;padding:13px 12px;border:1px solid #3b5872;border-radius:10px;background:#192a40;color:#e2efff;font-size:13px;font-weight:650;min-height:46px}
+ button:disabled{opacity:.45;cursor:not-allowed}
  button[type=submit]{background:#76eff0;color:#081826;border-color:#76eff0}
  @media(max-width:500px){.race-entry-dialog{padding:20px}.entry-actions{grid-template-columns:1fr}h2{font-size:22px}}
 </style>
