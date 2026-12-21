@@ -4,10 +4,10 @@ import * as T from 'three';
 import {createClassicCockpit,cockpitCopy} from '../src/lib/classic-invaders-cockpit.ts';
 import {newClassic} from '../src/lib/classic-invaders-engine.ts';
 
-test('detailed cockpit has one magnetic cannon, recessed telemetry, real selectors and bounded batched detail',()=>{
+test('detailed cockpit caches single/twin magnetic weapons, recessed telemetry and bounded batched detail',()=>{
  const cockpit=createClassicCockpit(),names:string[]=[],meshes:T.Mesh[]=[];cockpit.scene.traverse(o=>{names.push(o.name);if(o instanceof T.Mesh)meshes.push(o);});
  assert.equal(names.filter(n=>n==='single-ion-cannon').length,1);assert.equal(names.filter(n=>n==='rotary-selector').length,3);assert.ok(names.includes('live-system-display'));assert.ok(names.includes('local-muzzle-plasma'));
- const batches=meshes.filter(o=>o.name.startsWith('cockpit-batch-'));assert.ok(batches.length<=18);assert.ok(batches.reduce((n,o)=>n+o.geometry.getAttribute('position').count,0)>10000);assert.ok(meshes.length<30);
+ const batches=meshes.filter(o=>o.name.startsWith('cockpit-batch-'));assert.ok(batches.length<=24);let visibleBatches=0;cockpit.scene.traverseVisible(o=>{if(o.name.startsWith('cockpit-batch-'))visibleBatches++;});assert.ok(visibleBatches<=18,'only the raised weapon is drawn');assert.equal(cockpit.twin.visible,false);assert.ok(batches.reduce((n,o)=>n+o.geometry.getAttribute('position').count,0)>10000);assert.ok(meshes.length<36);
  const leds=cockpit.scene.getObjectByName('cockpit-status-leds') as T.InstancedMesh;assert.equal(leds.count,32);assert.ok(leds.instanceColor);assert.equal(cockpit.texture,null);
 });
 test('capacitor, selectors and muzzle react to actual firing without altering the simulation or camera',()=>{

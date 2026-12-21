@@ -29,9 +29,9 @@ test('catching a capsule needs alignment and uses the swept player path without 
  assert.equal(s.powerCollected,1);assert.equal(s.doubleTime,DOUBLE_SECONDS);assert.equal(s.pickups.length,0);assert.equal(s.shots,0);assert.equal(s.score,0);
  const missed=playing();missed.x=10;missed.pickups=[{id:999,kind:'shield',x:-10,z:PLAYER_Z-.9}];advance(missed,1);assert.equal(missed.pickups.length,0);assert.equal(missed.powerCollected,0);assert.equal(missed.score,0);
 });
-test('capsules phase through intact rock and both sides of plasma without being consumed or damaging cover',()=>{
+test('capsules phase through intact rock and hostile plasma, but friendly plasma collects them',()=>{
  const s=playing();s.shields=[{id:999,x:0,z:8,hp:2}];s.pickups=[{id:1000,kind:'shield',x:0,z:7.8}];s.bolts=[{id:1001,x:0,z:1,friendly:true},{id:1002,x:0,z:12,friendly:false}];advance(s,.1);assert.equal(s.shields[0].hp,2);assert.equal(s.pickups.length,1);assert.ok(s.pickups[0].z>8);
- const plasma=playing();plasma.pickups=[{id:1000,kind:'double',x:0,z:0}];plasma.bolts=[{id:1001,x:0,z:2,friendly:true},{id:1002,x:0,z:-2,friendly:false}];advance(plasma,.1);assert.equal(plasma.pickups.length,1);assert.equal(plasma.powerCollected,0);
+ const plasma=playing();plasma.pickups=[{id:1000,kind:'double',x:0,z:0}];plasma.bolts=[{id:1001,x:0,z:2,friendly:true},{id:1002,x:0,z:-2,friendly:false}];advance(plasma,.1);assert.equal(plasma.pickups.length,0);assert.equal(plasma.powerCollected,1);assert.ok(plasma.doubleTime>7.8&&plasma.doubleTime<=8);
 });
 test('double shot fires parallel beams, counts each projectile and caps at three pairs',()=>{
  const s=playing();collectPower(s,'double');stepClassic(s,{move:0,fire:true},1/60);

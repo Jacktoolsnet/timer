@@ -5,7 +5,8 @@ import {invaderRole,GUNNER_CHARGE_SECONDS,HEAVY_BOLT_SPEED} from './invaders-rol
 export const FIELD_HALF=16,PLAYER_Z=17,PLAYER_LIMIT=14.7,INVASION_Z=15.4,BONUS_Z=-22;
 export type Alien={id:number;col:number;row:number;x:number;z:number;hp:number;value:number;charge?:number};
 export type ShieldCell={id:number;x:number;z:number;hp:number};
-export type Bolt={id:number;x:number;z:number;friendly:boolean;heavy?:boolean};
+export type EnemyLaunch={alienId:number;alienX:number;alienZ:number;playerX:number;progress:number;muzzleX:number};
+export type Bolt={id:number;x:number;z:number;friendly:boolean;heavy?:boolean;launch?:EnemyLaunch};
 export type Fragment={x:number;z:number;vx:number;vz:number;life:number;color:'cyan'|'pink'|'gold';surface?:'rock'};
 export type ClassicRun={phase:'ready'|'playing'|'wave-clear'|'gameover';reason:''|'lives'|'invasion';time:number;wave:number;score:number;lives:number;x:number;vx:number;invulnerable:number;respawn:number;cooldown:number;waveDelay:number;direction:1|-1;march:number;beat:number;enemyFire:number;ufoDelay:number;ufo:{x:number;direction:1|-1}|null;aliens:Alien[];shields:ShieldCell[];bolts:Bolt[];fragments:Fragment[];coverImpacts:{x:number;z:number;life:number}[];seed:number;id:number;shots:number;kills:number;hits:number;shieldHits:number;ufoKills:number;drops:number;powerSeed:number;powerDropAt:number;powerDropMade:boolean;pickups:PowerPickup[];doubleTime:number;powerShield:boolean;shieldBlocks:number;shieldPulse:number;repairs:number;powerCollected:number;lastPower:PowerKind|null;powerNotice:number};
 export type ClassicInput={move:number;fire:boolean};
@@ -52,6 +53,7 @@ export function stepClassic(s:ClassicRun,input:ClassicInput,dt:number){
  s.powerNotice=Math.max(0,s.powerNotice-dt);s.shieldPulse=Math.max(0,s.shieldPulse-dt);
  if(s.phase==='playing')s.doubleTime=Math.max(0,s.doubleTime-dt);
  const move=Number.isFinite(input.move)?clamp(input.move,-1,1):0,oldX=s.x;s.vx=move*14;s.x=clamp(s.x+s.vx*dt,-PLAYER_LIMIT,PLAYER_LIMIT);
+ const pickupStarts=new Map(s.pickups.map(pickup=>[pickup.id,pickup.z]));
  for(const pickup of s.pickups){const end=pickup.z+POWER_SPEED*dt;if(rectHit(pickup.x-oldX,pickup.z,pickup.x-s.x,end,0,PLAYER_Z,1.15,.85)!==null){collectPower(s,pickup.kind);pickup.z=99;}else pickup.z=end;}
  s.pickups=s.pickups.filter(p=>p.z<PLAYER_Z+1);
  if(s.phase==='wave-clear'){
@@ -70,7 +72,7 @@ export function stepClassic(s:ClassicRun,input:ClassicInput,dt:number){
  }
  // Only exposed ships may attack. Heavy gunners advertise their paired
  // shot before firing; destroying a charging gunner cancels that attack.
- const bottom=new Map<number,Alien>();for(const a of s.aliens){const old=bottom.get(a.col);if(!old||a.z>old.z)bottom.set(a.col,a);}
+ const bottom=new Map<number,Alien>();for(const a of s.aliens){if(a.hp<=0)continue;const old=bottom.get(a.col);if(!old||a.z>old.z)bottom.set(a.col,a);}
  const candidates=[...bottom.values()],exposed=new Set(candidates.map(a=>a.id));
  for(const a of s.aliens)if(a.charge!==undefined){
   if(!exposed.has(a.id)||a.hp<=0){delete a.charge;continue;}
@@ -89,7 +91,7 @@ export function stepClassic(s:ClassicRun,input:ClassicInput,dt:number){
  }
  s.ufoDelay-=dt;if(!s.ufo&&s.ufoDelay<=0){const direction=random(s)>.5?1:-1;s.ufo={x:-direction*18,direction};s.ufoDelay=20+random(s)*12;}
  if(s.ufo){s.ufo.x+=s.ufo.direction*6*dt;if(Math.abs(s.ufo.x)>19)s.ufo=null;}
- advanceBolts(s,dt);
+ advanceBolts(s,dt,pickupStarts);
  if(classicGameOver(s))s.pickups=[];
  s.aliens=s.aliens.filter(a=>a.hp>0);
  if(!classicGameOver(s)&&!s.aliens.length){s.phase='wave-clear';s.waveDelay=2.2;s.bolts=[];s.ufo=null;s.score+=s.wave*100;}
@@ -97,14 +99,15 @@ export function stepClassic(s:ClassicRun,input:ClassicInput,dt:number){
 
 
 function enemyVolley(s:ClassicRun,a:Alien,heavy:boolean){
+ if(a.hp<=0||!s.aliens.includes(a))return;
  const available=Math.min(12,5+s.wave)-s.bolts.filter(b=>!b.friendly).length;
  if(available<(heavy?2:1))return;
- for(const offset of heavy?[-.34,.34]:[0])s.bolts.push({id:s.id++,x:a.x+offset,z:a.z+1,friendly:false,...(heavy?{heavy:true}:{})});
+ for(const offset of heavy?[-.34,.34]:[0])s.bolts.push({id:s.id++,x:a.x+offset,z:a.z+1,friendly:false,launch:{alienId:a.id,alienX:a.x,alienZ:a.z,playerX:s.x,progress:a.z-(-18+a.row*3.1),muzzleX:heavy?Math.sign(offset)*1.055:0},...(heavy?{heavy:true}:{})});
 }
 
 // Match the visible energy beams, with a small lateral tolerance for aiming.
 export const BOLT_CLASH_RADIUS=.4,BOLT_CLASH_LENGTH=1.35;
-type BoltHit={time:number;bolt:Bolt;kind:'shield'|'alien'|'player'|'ufo'|'clash';target?:ShieldCell|Alien;other?:Bolt};
+type BoltHit={time:number;bolt:Bolt;kind:'shield'|'alien'|'player'|'ufo'|'clash'|'pickup';target?:ShieldCell|Alien|PowerPickup;other?:Bolt};
 function clashBurst(s:ClassicRun,x:number,z:number){
  for(let i=0;i<8;i++){
   if(s.fragments.length>=160)s.fragments.shift();
@@ -112,14 +115,17 @@ function clashBurst(s:ClassicRun,x:number,z:number){
   s.fragments.push({x,z,vx:Math.cos(angle)*4.5,vz:Math.sin(angle)*4.5,life:.16+random(s)*.12,color:i%2?'cyan':'pink'});
  }
 }
-function advanceBolts(s:ClassicRun,dt:number){
+function advanceBolts(s:ClassicRun,dt:number,pickupStarts:ReadonlyMap<number,number>){
  const bolts=[...s.bolts],ends=new Map(bolts.map(b=>[b,b.z+dt*(b.friendly?-42:b.heavy?HEAVY_BOLT_SPEED:Math.min(13,8+s.wave*.6))]));
  const events:BoltHit[]=[],consumed=new Set<Bolt>();
- function candidate(time:number|null,bolt:Bolt,kind:BoltHit['kind'],target?:ShieldCell|Alien){if(time!==null)events.push({time,bolt,kind,target});}
+ function candidate(time:number|null,bolt:Bolt,kind:BoltHit['kind'],target?:ShieldCell|Alien|PowerPickup){if(time!==null)events.push({time,bolt,kind,target});}
  for(const b of bolts){
   const end=ends.get(b)!;
   for(const cell of s.shields)if(cell.hp>0)candidate(rectHit(b.x,b.z,b.x,end,cell.x,cell.z,.24,.24),b,'shield',cell);
   if(b.friendly){
+   // Both the beam and capsule move during this step. Relative swept motion
+   // catches distant capsules without tunnelling or collecting through cover.
+   for(const pickup of s.pickups){const start=pickupStarts.get(pickup.id);if(start!==undefined)candidate(rectHit(b.x-pickup.x,b.z-start,b.x-pickup.x,end-pickup.z,0,0,.8,.75),b,'pickup',pickup);}
    for(const a of s.aliens)if(a.hp>0)candidate(rectHit(b.x,b.z,b.x,end,a.x,a.z,1.05,.82),b,'alien',a);
    if(s.ufo)candidate(rectHit(b.x,b.z,b.x,end,s.ufo.x,BONUS_Z,1.5,.75),b,'ufo');
    for(const other of bolts)if(!other.friendly){
@@ -130,14 +136,18 @@ function advanceBolts(s:ClassicRun,dt:number){
    }
   }else if(s.invulnerable===0)candidate(rectHit(b.x,b.z,b.x,end,s.x,PLAYER_Z,.8,.8),b,'player');
  }
- // An obstacle wins an exact tie. IDs make simultaneous interceptions stable.
- events.sort((a,b)=>a.time-b.time||Number(a.kind==='clash')-Number(b.kind==='clash')||a.bolt.id-b.bolt.id||(a.other?.id??0)-(b.other?.id??0));
+ // Obstacles, then interception, win exact ties over a supply reward.
+ const priority=(kind:BoltHit['kind'])=>kind==='pickup'?2:kind==='clash'?1:0;
+ events.sort((a,b)=>a.time-b.time||priority(a.kind)-priority(b.kind)||a.bolt.id-b.bolt.id||(a.other?.id??0)-(b.other?.id??0));
  for(const event of events){
   if(classicGameOver(s))break;
   const {bolt:b,kind,target,other,time}=event;
   if(consumed.has(b))continue;
   const z=b.z+(ends.get(b)!-b.z)*time;
-  if(kind==='clash'){
+  if(kind==='pickup'){
+   const pickup=target as PowerPickup;if(!s.pickups.includes(pickup))continue;
+   collectPower(s,pickup.kind);s.pickups=s.pickups.filter(p=>p!==pickup);
+  }else if(kind==='clash'){
    if(!other||consumed.has(other))continue;
    const otherZ=other.z+(ends.get(other)!-other.z)*time;
    // Long visible beams must not cancel through a still-intact rock.

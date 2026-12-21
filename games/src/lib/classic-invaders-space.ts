@@ -4,7 +4,7 @@ import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {invaderRole,invaderModelIndex,invaderCharge} from './invaders-roles.ts';
 import {createInvaderModels} from './classic-invader-models.ts';
 import {PLAYER_Z,BONUS_Z,type ClassicRun} from './classic-invaders-engine.ts';
-import {orientClassicBattle,classicSpacePoint,classicRockPoint,classicFlightHeight,classicStackPoint,classicFormationProgress,CLASSIC_EYE_Y,CLASSIC_ROCK_BASE_HEIGHT,CLASSIC_ROCK_IMPACT_HEIGHT,CLASSIC_VIEW_CENTER_Z,CLASSIC_SPACE_LATERAL_SCALE} from './classic-invaders-view.ts';
+import {orientClassicBattle,classicSpacePoint,classicRockPoint,classicFlightHeight,classicStackPoint,classicFormationProgress,classicHostileMuzzle,classicHostileBoltPoint,CLASSIC_EYE_Y,CLASSIC_ROCK_BASE_HEIGHT,CLASSIC_ROCK_IMPACT_HEIGHT,CLASSIC_VIEW_CENTER_Z,CLASSIC_SPACE_LATERAL_SCALE} from './classic-invaders-view.ts';
 
 /** The main view is a genuine volume. The small tactical board is rendered separately. */
 export function createClassicSpace(models=createInvaderModels()){
@@ -57,13 +57,14 @@ export function createClassicSpace(models=createInvaderModels()){
  // A distant sphere, not a background image, reinforces the near/middle/far layers.
  const planet=add(new T.SphereGeometry(17,24,16),metal('#132942','#07162b'),scene);planet.position.set(48,65,-63);
  const supplies=createPowerVisuals(root);
+ const hostileOrigins=new Map<number,T.Vector3>();
  const dummy=new T.Object3D(),color=new T.Color(),ahead=new T.Vector3(),glowScale=new T.Vector3(1.012,1.012,1.012);let last:ClassicRun|undefined,coverKey:string|undefined;
  let coverPieces:{center:number;matrix:T.Matrix4}[]=[];
  const shelterCenter=(x:number)=>[-10.5,-3.5,3.5,10.5].reduce((best,center)=>Math.abs(center-x)<Math.abs(best-x)?center:best,-10.5);
  const hash=(id:number)=>{const n=Math.sin(id*127.1+311.7)*43758.5453;return n-Math.floor(n);};
  function finish(o:T.InstancedMesh){o.instanceMatrix.needsUpdate=true;if(o.instanceColor)o.instanceColor.needsUpdate=true;}
  function draw(s:ClassicRun,reduced=false){
-  if(last!==s){coverKey=undefined;for(const o of ships)o.id=-1;}last=s;
+  if(last!==s){hostileOrigins.clear();coverKey=undefined;for(const o of ships)o.id=-1;}last=s;
   const key=s.shields.map(c=>c.hp).join('');
   if(coverKey!==key){coverKey=key;coverPieces=[];let n=0,crystals=0,damaged=0;
    for(const c of s.shields)if(c.hp>0){
@@ -106,14 +107,24 @@ export function createClassicSpace(models=createInvaderModels()){
   supplies.draw(s,(p,target)=>classicStackPoint(p.x,p.z,s.x,progress,target),.85,reduced);
   for(const badge of supplies.root.children)badge.scale.multiplyScalar(Math.min(1,Math.max(.12,(-CLASSIC_EYE_Y-badge.position.y)/12)));
   bolts.count=halos.count=pulseRings.count=s.bolts.length;
-  for(let i=0;i<s.bolts.length;i++){const b=s.bolts[i];classicStackPoint(b.x,b.z,s.x,progress,dummy.position);classicStackPoint(b.x,b.z-.1,s.x,progress,ahead);
-   // Stack compensation aligns the player's outgoing beam with the sightline.
-   // Applying it to hostile shots makes their world X depend on the pilot and
-   // pulls them toward the cockpit as they approach: apparent homing. Enemy
-   // bolts stay on the simulation's fixed firing column, including their axis.
-   if(!b.friendly)dummy.position.x=ahead.x=b.x;
-   const frontDistance=-CLASSIC_EYE_Y-classicFlightHeight(Math.min(PLAYER_Z-.1,-8.7+progress));
-   for(const p of [dummy.position,ahead])p.z+=2*(1-T.MathUtils.clamp((-CLASSIC_EYE_Y-p.y-2)/Math.max(.1,frontDistance-2),0,1));dummy.lookAt(ahead);dummy.scale.set(b.friendly?1:b.heavy?1.9:1.6,b.friendly?1:b.heavy?1.9:1.6,1);dummy.updateMatrix();bolts.setMatrixAt(i,dummy.matrix);bolts.setColorAt(i,color.set(b.friendly?'#e7ffff':b.heavy?'#fff1c4':'#ffe0eb'));halos.setMatrixAt(i,dummy.matrix);halos.setColorAt(i,color.set(b.friendly?'#28c6ff':b.heavy?'#ffbf43':'#ff387c'));pulseRings.setMatrixAt(i,dummy.matrix);pulseRings.setColorAt(i,color.set(b.friendly?'#65ecff':b.heavy?'#ffe39a':'#ff86b3'));}finish(bolts);finish(halos);finish(pulseRings);
+  // Capture the actually drawn muzzle, including the formation's short movement
+  // interpolation. Once launched, a beam never follows a later ship/player pose.
+  for(const id of hostileOrigins.keys())if(!s.bolts.some(b=>!b.friendly&&b.id===id))hostileOrigins.delete(id);
+  for(let i=0;i<s.bolts.length;i++){const b=s.bolts[i];
+   if(b.friendly){
+    classicStackPoint(b.x,b.z,s.x,progress,dummy.position);classicStackPoint(b.x,b.z-.1,s.x,progress,ahead);
+    const frontDistance=-CLASSIC_EYE_Y-classicFlightHeight(Math.min(PLAYER_Z-.1,-8.7+progress));
+    for(const p of [dummy.position,ahead])p.z+=2*(1-T.MathUtils.clamp((-CLASSIC_EYE_Y-p.y-2)/Math.max(.1,frontDistance-2),0,1));
+   }else{
+    if(b.launch&&!hostileOrigins.has(b.id)){
+     const origin=classicHostileMuzzle(b.launch,!!b.heavy),source=ships.find(ship=>ship.group.visible&&ship.group.userData.alienId===b.launch!.alienId);
+     if(source)origin.set(b.launch.muzzleX,b.heavy?1.56:1.18,b.heavy?.68:.64).applyQuaternion(source.group.quaternion).add(source.group.position);
+     hostileOrigins.set(b.id,origin);
+    }
+    const origin=hostileOrigins.get(b.id);
+    classicHostileBoltPoint(b,s.x,progress,dummy.position,origin);classicHostileBoltPoint(b,s.x,progress,ahead,origin,b.z+.1);
+   }
+   dummy.lookAt(ahead);dummy.scale.set(b.friendly?1:b.heavy?1.9:1.6,b.friendly?1:b.heavy?1.9:1.6,1);dummy.updateMatrix();bolts.setMatrixAt(i,dummy.matrix);bolts.setColorAt(i,color.set(b.friendly?'#e7ffff':b.heavy?'#fff1c4':'#ffe0eb'));halos.setMatrixAt(i,dummy.matrix);halos.setColorAt(i,color.set(b.friendly?'#28c6ff':b.heavy?'#ffbf43':'#ff387c'));pulseRings.setMatrixAt(i,dummy.matrix);pulseRings.setColorAt(i,color.set(b.friendly?'#65ecff':b.heavy?'#ffe39a':'#ff86b3'));}finish(bolts);finish(halos);finish(pulseRings);
   coverPulses.count=Math.min(reduced?4:16,s.coverImpacts.length);
   for(let i=0;i<coverPulses.count;i++){
    const hit=s.coverImpacts[i],age=1-hit.life/.32;

@@ -1,5 +1,5 @@
 import {Group,PerspectiveCamera,Vector3} from 'three';
-import {PLAYER_Z} from './classic-invaders-engine.ts';
+import {PLAYER_Z,type Bolt,type EnemyLaunch} from './classic-invaders-engine.ts';
 
 // The whole battle hangs above a reclined gunner. No horizon, pitch or tilted board.
 export const CLASSIC_VIEW_CENTER_Z=-2.5-PLAYER_Z;
@@ -56,4 +56,26 @@ export function classicStackPoint(x:number,z:number,playerX:number,progress:numb
  const frontHeight=classicFlightHeight(Math.min(PLAYER_Z-.1,-8.7+progress)),height=classicStackHeight(z,progress),ratio=(-CLASSIC_EYE_Y-height)/(-CLASSIC_EYE_Y-frontHeight);
  const distance=-CLASSIC_EYE_Y-height,initialDistance=-CLASSIC_EYE_Y-classicFlightHeight(-8.7);
  return target.set(playerX+(x-playerX)*ratio,height,CLASSIC_VIEW_CENTER_Z+PLAYER_Z-8*distance/initialDistance);
+}
+
+
+/** Snapshot muzzle position for a projectile first seen after its shooter died. */
+export function classicHostileMuzzle(launch:EnemyLaunch,heavy:boolean,target=new Vector3()){
+ classicStackPoint(launch.alienX,launch.alienZ,launch.playerX,launch.progress,target);
+ target.x+=launch.muzzleX;target.y+=heavy?1.56:1.18;target.z+=heavy?.68:.64;return target;
+}
+/** Fixed launch-to-impact ray, never re-aimed at the live player or formation.
+ * The stacking perspective moves upper hulls away from their map X. Capturing
+ * their muzzle once reconciles that projection with the unchanged impact column. */
+export function classicHostileBoltPoint(b:Bolt,playerX:number,progress:number,target=new Vector3(),origin?:Vector3,z=b.z){
+ if(b.launch){
+  if(origin)target.copy(origin);else classicHostileMuzzle(b.launch,!!b.heavy,target);
+  const t=(z-b.launch.alienZ-1)/Math.max(.01,PLAYER_Z-b.launch.alienZ-1),sx=target.x,sy=target.y,sz=target.z;
+  const impactZ=CLASSIC_VIEW_CENTER_Z+PLAYER_Z-16/(-CLASSIC_EYE_Y-classicFlightHeight(-8.7))+2;
+  return target.set(sx+(b.x-sx)*t,sy+(33-sy)*t,sz+(impactZ-sz)*t);
+ }
+ // Synthetic/legacy bolts without a launch snapshot keep the fixed-column view.
+ classicStackPoint(b.x,z,playerX,progress,target);target.x=b.x;
+ const frontDistance=-CLASSIC_EYE_Y-classicFlightHeight(Math.min(PLAYER_Z-.1,-8.7+progress));
+ target.z+=2*(1-Math.max(0,Math.min(1,(-CLASSIC_EYE_Y-target.y-2)/Math.max(.1,frontDistance-2))));return target;
 }

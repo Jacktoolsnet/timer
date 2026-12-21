@@ -1,3 +1,4 @@
+import {createInvadersWeaponSelector} from './invaders-weapon-selector.ts';
 import * as T from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import type {ClassicRun} from './classic-invaders-engine.ts';
@@ -23,10 +24,10 @@ export function createClassicCockpit(canvas?:HTMLCanvasElement,lang:Language='en
   cyan:new T.MeshBasicMaterial({color:'#61eafa',toneMapped:false}),amber:new T.MeshBasicMaterial({color:'#edb965',toneMapped:false}),
   white:new T.MeshBasicMaterial({color:'#d2f9ff',toneMapped:false})};
  type Batch=keyof typeof materials;
- const body=new T.Group(),gun=new T.Group(),frame=new T.Group();body.name='armoured-turret-tub';gun.name='single-ion-cannon';frame.name='canopy-frame';scene.add(body,gun,frame);
- gun.position.set(0,-.84,-2.5);gun.scale.setScalar(.78);gun.rotation.x=.15;
+ const body=new T.Group(),gun=new T.Group(),twin=new T.Group(),cradle=new T.Group(),frame=new T.Group();body.name='armoured-turret-tub';gun.name='single-ion-cannon';twin.name='twin-ion-cannon';cradle.name='weapon-change-cradle';frame.name='canopy-frame';scene.add(body,gun,twin,cradle,frame);
+ for(const module of [gun,twin,cradle]){module.position.set(0,-.84,-2.5);module.scale.setScalar(.78);module.rotation.x=.15;}twin.visible=false;
  const pose=new T.Object3D(),batches=new Map<T.Group,Record<Batch,T.BufferGeometry[]>>();
- for(const parent of [body,gun,frame])batches.set(parent,{armor:[],titanium:[],dark:[],rim:[],cyan:[],amber:[],white:[]});
+ for(const parent of [body,gun,twin,cradle,frame])batches.set(parent,{armor:[],titanium:[],dark:[],rim:[],cyan:[],amber:[],white:[]});
  const add=(g:T.BufferGeometry,m:T.Material,parent:T.Object3D,x=0,y=0,z=0)=>{const mesh=new T.Mesh(g,m);mesh.position.set(x,y,z);parent.add(mesh);return mesh;};
  function piece(parent:T.Group,batch:Batch,g:T.BufferGeometry,p:[number,number,number],r:[number,number,number]=[0,0,0]){
   const geometry=g.index?g.toNonIndexed():g;if(geometry!==g)g.dispose();pose.position.set(...p);pose.rotation.set(...r);pose.scale.setScalar(1);pose.updateMatrix();geometry.applyMatrix4(pose.matrix);batches.get(parent)![batch].push(geometry);
@@ -58,9 +59,9 @@ export function createClassicCockpit(canvas?:HTMLCanvasElement,lang:Language='en
   piece(body,'dark',new T.CylinderGeometry(.075,.075,.19,10),[side*.45,-.76,-1.28],[0,0,side*.18]);
   box(body,'amber',.055,.025,.055,side*.46,-.655,-1.27);
  }
- // A gimballed cradle, one barrel, six magnetic coils and split cooling jackets.
- piece(gun,'titanium',new T.CylinderGeometry(.38,.47,.23,24),[0,-.19,.47]);
- piece(gun,'dark',new T.CylinderGeometry(.3,.34,.14,24),[0,-.055,.47]);
+ // A fixed armoured hinge supports interchangeable single and twin receivers.
+ piece(cradle,'titanium',new T.CylinderGeometry(.38,.47,.23,24),[0,-.19,.47]);
+ piece(cradle,'dark',new T.CylinderGeometry(.3,.34,.14,24),[0,-.055,.47]);
  piece(gun,'armor',panel(.62,.42,1.05),[0,.045,.24]);
  box(gun,'rim',.45,.055,.9,0,.29,.2);
  box(gun,'dark',.32,.018,.55,0,.33,.23);
@@ -78,15 +79,28 @@ export function createClassicCockpit(canvas?:HTMLCanvasElement,lang:Language='en
   for(let i=0;i<7;i++)box(gun,'titanium',.09,.025,.045,side*.26,.245,.55-i*.12);
   piece(gun,'rim',new T.CylinderGeometry(.05,.05,.57,10),[side*.35,-.1,.38],[Math.PI/2,0,0]);
  }
- piece(gun,'dark',new T.CylinderGeometry(.12,.17,1.6,16),[0,.04,-.85],[Math.PI/2,0,0]);
- for(let i=0;i<6;i++){
-  const z=-.43-i*.19;
-  ring(gun,'titanium',.185,.035,0,.04,z);ring(gun,'cyan',.143,.015,0,.04,z+.039);
+ // The wider twin receiver reuses the same cached detail, with gold channels.
+ for(const batch of Object.keys(materials) as Batch[])for(const geometry of batches.get(gun)![batch])batches.get(twin)![batch==='cyan'?'amber':batch].push(geometry.clone().scale(1.35,1,1));
+ box(cradle,'armor',.94,.18,.8,0,-.3,.25);
+ for(const side of [-1,1]){
+  piece(cradle,'rim',new T.CylinderGeometry(.15,.15,.13,12),[side*.49,-.13,.37],[0,0,Math.PI/2]);
+  box(cradle,'cyan',.035,.035,.28,side*.5,-.05,.34);
  }
- for(const side of [-1,1])box(gun,'armor',.07,.15,1.25,side*.195,.04,-.85);
- piece(gun,'titanium',new T.CylinderGeometry(.215,.19,.3,8),[0,.04,-1.59],[Math.PI/2,0,0]);
- piece(gun,'dark',new T.CylinderGeometry(.155,.155,.018,16),[0,.04,-1.75],[Math.PI/2,0,0]);
- ring(gun,'white',.137,.018,0,.04,-1.765);ring(gun,'cyan',.19,.012,0,.04,-1.758);
+ function barrel(parent:T.Group,x:number,size:number,energy:'cyan'|'amber'){
+  const part=(batch:Batch,g:T.BufferGeometry,p:[number,number,number],r:[number,number,number]=[0,0,0])=>{
+   g.rotateX(r[0]);g.rotateY(r[1]);g.rotateZ(r[2]);g.scale(size,size,1);piece(parent,batch,g,[x+p[0]*size,.04+(p[1]-.04)*size,p[2]]);
+  };
+  part('dark',new T.CylinderGeometry(.12,.17,1.6,16),[0,.04,-.85],[Math.PI/2,0,0]);
+  for(let i=0;i<6;i++){
+   const z=-.43-i*.19;
+   part('titanium',new T.TorusGeometry(.185,.035,6,24),[0,.04,z]);part(energy,new T.TorusGeometry(.143,.015,6,24),[0,.04,z+.039]);
+  }
+  for(const side of [-1,1])part('armor',new T.BoxGeometry(.07,.15,1.25),[side*.195,.04,-.85]);
+  part('titanium',new T.CylinderGeometry(.215,.19,.3,8),[0,.04,-1.59],[Math.PI/2,0,0]);
+  part('dark',new T.CylinderGeometry(.155,.155,.018,16),[0,.04,-1.75],[Math.PI/2,0,0]);
+  part('white',new T.TorusGeometry(.137,.018,6,24),[0,.04,-1.765]);part(energy,new T.TorusGeometry(.19,.012,6,24),[0,.04,-1.758]);
+ }
+ barrel(gun,0,1,'cyan');for(const x of [-.255,.255])barrel(twin,x,.82,'amber');
  // Right console: rotary selectors, guarded toggles and a segmented capacitor gauge.
  const selectors:T.Group[]=[];
  for(let i=0;i<3;i++){
@@ -114,25 +128,33 @@ export function createClassicCockpit(canvas?:HTMLCanvasElement,lang:Language='en
  const display=add(new T.PlaneGeometry(.69,.316),displayMaterial,body,-.97,-.65,-1.465);display.name='live-system-display';display.rotation.y=.13;display.rotation.z=.055;
  // A small local flash only; no bloom, post-processing or whole-screen light pulse.
  const flashMaterial=new T.MeshBasicMaterial({color:'#98faff',transparent:true,opacity:0,depthWrite:false,blending:T.AdditiveBlending,toneMapped:false});
- const flash=add(new T.SphereGeometry(.12,12,8),flashMaterial,gun,0,.04,-1.8);flash.name='local-muzzle-plasma';flash.scale.set(1,1,2.5);flash.visible=false;
- const pulseLight=new T.PointLight('#5ceaff',0,2.5,2);pulseLight.position.set(0,.1,-1.7);gun.add(pulseLight);
- // Hundreds of static detail pieces cost at most eighteen batched draw calls.
+ const flashes=[{parent:gun,x:0},...[-.255,.255].map(x=>({parent:twin,x}))].map(({parent,x})=>{
+  const flash=add(new T.SphereGeometry(.12,12,8),flashMaterial,parent,x,.04,-1.8);flash.name=parent===gun?'local-muzzle-plasma':'twin-muzzle-plasma';flash.scale.set(1,1,2.5);flash.visible=false;return flash;
+ });
+ const pulseLight=new T.PointLight('#5ceaff',0,2.5,2);pulseLight.position.set(0,.1,-1.7);cradle.add(pulseLight);
+ // The static hinge joins the console batches; switching adds no extra static draw calls.
+ cradle.updateMatrix();for(const batch of Object.keys(materials) as Batch[]){for(const geometry of batches.get(cradle)![batch])batches.get(body)![batch].push(geometry.applyMatrix4(cradle.matrix));batches.get(cradle)![batch]=[];}
+ // Both weapons are cached; only the currently raised module is drawn.
  for(const [parent,groups] of batches)for(const batch of Object.keys(groups) as Batch[]){const pieces=groups[batch];if(!pieces.length)continue;const g=mergeGeometries(pieces);if(!g)throw new Error('Cockpit geometry merge failed');const m=add(g,materials[batch],parent);m.name='cockpit-batch-'+batch;for(const p of pieces)p.dispose();}
+ const selectWeapon=createInvadersWeaponSelector();
  let last:ClassicRun|undefined,lastDisplay=-Infinity,lastKey='';const colour=new T.Color();
  function draw(s:ClassicRun,reduced=false){
   if(last!==s||s.time<lastDisplay){lastDisplay=-Infinity;lastKey='';}last=s;
   const charge=T.MathUtils.clamp(1-s.cooldown/.22,0,1),pulse=reduced?0:T.MathUtils.clamp((s.cooldown-.16)/.06,0,1);
-  gun.position.z=-2.5+pulse*.075;flash.visible=pulse>0;flashMaterial.opacity=pulse*.55;pulseLight.intensity=pulse*1.8;
+  const weapon=selectWeapon(s,reduced);gun.visible=weapon.singleVisible;twin.visible=weapon.twinVisible;gun.rotation.x=.15+weapon.singleAngle;twin.rotation.x=.15+weapon.twinAngle;
+  const firingPulse=weapon.changing?0:pulse;for(const module of [gun,twin])module.position.z=-2.5+firingPulse*.075;
+  for(const flash of flashes)flash.visible=firingPulse>0&&(flash.parent===gun?gun.visible:twin.visible);flashMaterial.opacity=firingPulse*.55;pulseLight.intensity=firingPulse*1.8;
+  scene.userData.weapon=weapon.mode;scene.userData.weaponChanging=weapon.changing;scene.userData.weaponProgress=weapon.progress;
   selectors[0].rotation.z=-.8+s.vx*.028;selectors[1].rotation.z=-.6+charge*1.2;selectors[2].rotation.z=-.7+s.lives*.38;
   const breath=reduced?1:.72+.18*Math.sin(s.time*2.2);
   for(let i=0;i<32;i++){
    const lit=i<12?i/12<charge:i<22?(i-12)<s.lives*3:reduced||Math.sin(s.time*2+(i%5)*.7)>.1;
    colour.set(i<12?'#67f3ff':i<22?'#71dcb4':'#eab15a').multiplyScalar(lit?breath:.12);indicators.setColorAt(i,colour);
   }if(indicators.instanceColor)indicators.instanceColor.needsUpdate=true;
-  const key=[s.wave,s.aliens.length,s.lives,Math.round(charge*12),s.phase].join(':');
+  const key=[s.wave,s.aliens.length,s.lives,Math.round(charge*12),s.phase,weapon.mode].join(':');
   if(ctx&&texture&&canvas&&(key!==lastKey||s.time-lastDisplay>=(reduced?.5:.1))){
    ctx.fillStyle='#061521';ctx.fillRect(0,0,768,352);ctx.strokeStyle='#285366';ctx.lineWidth=3;ctx.strokeRect(8,8,752,336);
-   ctx.fillStyle='#6eb3c5';ctx.font='20px monospace';ctx.fillText(labels.systems,28,43);ctx.textAlign='right';ctx.fillText('JT / ION-01',738,43);ctx.textAlign='left';
+   ctx.fillStyle='#6eb3c5';ctx.font='20px monospace';ctx.fillText(labels.systems,28,43);ctx.textAlign='right';ctx.fillText(weapon.mode==='double'?'JT / ION-02':'JT / ION-01',738,43);ctx.textAlign='left';
    ctx.strokeStyle='#244654';ctx.beginPath();ctx.moveTo(28,60);ctx.lineTo(740,60);ctx.stroke();
    ctx.font='19px monospace';ctx.fillStyle='#8db4c4';ctx.fillText(labels.wave,28,99);ctx.fillText(labels.enemies,294,99);
    ctx.font='bold 76px monospace';ctx.fillStyle='#b9f9ff';ctx.fillText(String(s.wave).padStart(2,'0'),28,177);ctx.fillText(String(s.aliens.length).padStart(2,'0'),294,177);
@@ -149,5 +171,5 @@ export function createClassicCockpit(canvas?:HTMLCanvasElement,lang:Language='en
   const fit=Math.min(1,aspect/CLASSIC_COCKPIT_ASPECT),verticalFit=T.MathUtils.lerp(fit,1,T.MathUtils.clamp((aspect-.75)/.5,0,1));
   scene.scale.set(.5*fit,.5*verticalFit,.5);scene.position.y=-.11*(1-verticalFit);frame.scale.y=1/verticalFit;
  }
- return {scene,gun,draw,texture,setAspect,dispose(){texture?.dispose();}};
+ return {scene,gun,twin,draw,texture,setAspect,dispose(){texture?.dispose();}};
 }

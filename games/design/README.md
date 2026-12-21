@@ -630,7 +630,7 @@ cover these effects and their reset, alongside game/ranking regressions.
 - At most one capsule per wave, after a seeded kill threshold from 12 to 24. A separate deterministic supply RNG preserves the existing formation / firing randomness. Only a destroyed ship releases it; armour hits do not.
 - Gold twin arrows: eight combat seconds of parallel double fire, three pairs maximum, 220 ms cooldown. Each beam is counted in shot statistics. Duration refreshes rather than stacks, freezes between waves and during pauses/countdowns, and restores the normal three-shot limit on expiry.
 - Blue shield: one absorbed impact, no hull damage or cracks, short 350 ms safety window against a paired volley. Never prevents invasion. Green plus: one missing life and one crack stage repaired, maximum three lives; cumulative hits are not erased. Drops prefer bonuses that can be used, avoiding repairs at full health.
-- Capsules descend at a fixed 7.5 units/s and must meet the turret's swept horizontal path. They phase through cover/projectiles and expire when missed. Existing score awards are unchanged. Movement and catching remain possible in the short wave transition; firing does not.
+- Capsules descend at a fixed 7.5 units/s and must meet the turret's swept horizontal path. They phase through cover and hostile projectiles, and expire when missed. Friendly beams now activate them immediately at any distance; intact cover still blocks those beams. Existing score awards are unchanged. Movement and catching remain possible in the short wave transition; firing does not.
 - Main volume and tactical map use opaque cached 3D supply capsules: thick rear caps, open curved metal cages, luminous reactors and bevelled raised symbols. Four mesh batches per kind and a shallow, bounded rocking pose preserve legibility on phones; reduced motion holds the pose static. No transparent shells or per-frame geometry allocations. Localized status badges, remaining seconds and a small confirmation melody identify collection; shield absorption has its own sound. No extra controls, homing, full-screen flashes or postprocessing. Four-language menu/info/usage guides explain the rules.
 - Leaderboards switch together in frontend/backend to `classic3d-v2`; previous rows stay stored under v1, not merged into the new rules. Result envelopes allow double-shot projectile counts and the bounded repaired-life total. No DB migration, new personal data or consent changes. Deploy both packages / restart the backend together.
 - Pure tests cover rare deterministic drops, useful selection, swept catches, missed capsules, cover passage, bounded firing/expiry, absorption, repairs, invasion, wave persistence and restart; desktop/mobile browser fixtures exercise each supply through collection, pause, countdown and reset without accessing a real backend.
@@ -644,3 +644,66 @@ the same slots; repairing while protected moves the contour to the current heart
 The SVGs are decorative within one localized accessible image label (four
 languages). DOM updates are keyed by life count and protected slot; no new
 animations, gameplay rules, result fields or backend changes are involved.
+
+### Enemy plasma launch alignment (2026-12-21)
+
+Hostile projectiles now retain their actual living shooter's ID, formation pose
+and launch viewpoint as transient simulation metadata. Exposed-candidate selection
+and final volley emission both reject dead ships. A charging gunner destroyed
+before completion cannot emit a later volley, including when another ship survives.
+
+The cockpit's stacked perspective previously displaced upper-row hulls but kept
+hostile plasma at the unprojected map X, visibly detaching shots from a lone upper
+invader. The volume renderer now captures the shooter's drawn muzzle (including
+its short march interpolation and the gunner's two visible barrel offsets) once
+per projectile. Each ray then follows a fixed straight launch-to-impact trajectory,
+ending on its unchanged simulation collision column. Player movement, later
+formation steps and shooter removal never re-aim or teleport an existing shot.
+A launch snapshot provides a fallback if a ship dies before the first render.
+Origins are bounded by the live bolt pool and clear on run reset / bolt removal.
+
+Already-fired shots can remain in flight after their shooter dies; no new shot
+is emitted by that destroyed ship. Tactical-map columns, collision/interception
+rules, firing frequency, speed, score and leaderboard version remain unchanged.
+Unit tests cover all rows, a single surviving upper enemy, dead/charging ships,
+fixed launch snapshots, interpolated normal/heavy muzzles and straight rays that
+remain independent of current player/formation poses. Desktop/mobile browser
+fixtures capture the previously problematic single-invader case.
+
+### Double-shot weapon selector (2026-12-21)
+
+The cockpit now has a cached cyan single-barrel receiver and a wider gold-channel
+twin receiver with two separate magnetic barrels and muzzle effects. A motorised
+hinge folds the current weapon below the cradle before raising the other, over
+0.55 simulation seconds; expiry reverses the sequence. The fixed hinge merges
+into the console batches, and only one weapon module is visible at a time.
+No geometry is constructed during play, and telemetry remains unobstructed in
+both desktop and portrait views. The instrument identifies ION-01 / ION-02.
+
+This is presentation only: double-shot collection/expiry and the eight combat
+seconds still take effect immediately, with unchanged collision, scoring and
+projectile limits. Switching never blocks input. Local recoil/muzzle flashes are
+suppressed while the weapon is folding; twin mode flashes at both actual barrels.
+Pauses/countdowns freeze the hinge with simulation time; run reset and clock rewind
+restore the correct pose without residual animations. Reduced motion swaps weapons
+instantly and retains the existing no-flash/no-recoil treatment. The four-language
+power-up guide mentions the automatic module change. Unit tests cover sequence,
+reverse/rewind/reset, caching, finite poses, display visibility and reduced motion;
+desktop/mobile browser tests cover pickup, both weapons, pause and real expiry.
+
+### Remote capsule collection by shooting (2026-12-21)
+
+Friendly beams can now activate a supply capsule anywhere along its approach,
+in addition to catching it on the player rail. The moving capsule and beam use
+relative swept collision in the existing chronological hit queue. A successful
+hit consumes that beam and the capsule, awards its existing effect immediately,
+and reuses the normal collection melody/status/module switch. It adds no score.
+Only one reward is possible for a twin volley or simultaneous contact/shot.
+Cover and opponents still intercept earlier hits; hostile-shot interceptions
+also take priority over a reward on exact ties. Hostile beams never collect or
+destroy supplies. Fatal earlier events cannot award a later repair. The spare
+beam of a twin volley may continue after another beam collected the capsule.
+All four menu/info/usage translations explain both collection methods and cover.
+Tests cover each bonus at range, moving crossings, real fired shots, blocking
+obstacles, interception, one-shot consumption, one-time collection and defeat;
+desktop/mobile browser tests fire the actual turret at distant capsules.
