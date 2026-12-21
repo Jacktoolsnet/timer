@@ -83,10 +83,7 @@ export function createCarWorkshop(){
    const face=new THREE.Mesh(cached(`sidewall-${r}`,()=>new THREE.CircleGeometry(r*.9,48)),sidewall);face.rotation.y=side*Math.PI/2;face.position.x=side*w*.49;rig.rolling.add(face);
    const ring=new THREE.Mesh(cached(`rim-${r}`,()=>new THREE.TorusGeometry(r*.73,r*.025,8,48)),accent);ring.rotation.y=Math.PI/2;ring.position.x=side*w*.505;rig.rolling.add(ring);
    const hub=new THREE.Mesh(cached(`hub-${r}`,()=>new THREE.CircleGeometry(r*.17,24)),alloy);hub.rotation.y=side*Math.PI/2;hub.position.x=side*w*.52;rig.rolling.add(hub);
-   for(let spoke=0;spoke<6;spoke++){
-    const a=spoke/6*Math.PI*2;
-    rod(rig.rolling,[side*w*.515,Math.cos(a)*r*.17,Math.sin(a)*r*.17],[side*w*.515,Math.cos(a+.13)*r*.68,Math.sin(a+.13)*r*.68],r*.035,alloy);
-   }
+   // Plain side faces: no radial spokes revealing the deliberately stationary slicks.
   }
   for(const side of [-1,1]){
    const groove=new THREE.Mesh(cached(`groove-${r}`,()=>new THREE.TorusGeometry(r*.998,.003,4,48)),sidewall);groove.rotation.y=Math.PI/2;groove.position.x=side*w*.22;rig.rolling.add(groove);

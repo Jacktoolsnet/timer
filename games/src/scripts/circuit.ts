@@ -83,8 +83,10 @@ function syncAudio(){for(const channel of ['sound','music'] as const)button(chan
 audio.onUnavailable=syncAudio;
 button('line').addEventListener('click',()=>{lineEnabled=!lineEnabled;button('line').setAttribute('aria-pressed',String(lineEnabled));scene?.draw(run,lineEnabled);});
 button('hold').addEventListener('click',()=>{hold=!hold;button('hold').setAttribute('aria-pressed',String(hold));});
-button('fullscreen').addEventListener('click',async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await shell.requestFullscreen();}catch{/* Browser may deny fullscreen; gameplay remains available. */}});
-document.addEventListener('fullscreenchange',()=>button('fullscreen').setAttribute('aria-pressed',String(document.fullscreenElement===shell)));
+async function toggleFullscreen(){try{if(document.fullscreenElement===shell)await document.exitFullscreen();else await shell.requestFullscreen();}catch{/* Browser may deny fullscreen; gameplay remains available. */}}
+for(const id of ['fullscreen','hud-fullscreen'])button(id).addEventListener('click',toggleFullscreen);
+function syncFullscreen(){const active=document.fullscreenElement===shell,label=active?common.exitFullscreen:common.fullscreen;for(const id of ['fullscreen','hud-fullscreen']){const control=button(id);control.setAttribute('aria-pressed',String(active));control.setAttribute('aria-label',label);control.title=label;const text=control.querySelector('[data-label]');if(text)text.textContent=label;}}
+document.addEventListener('fullscreenchange',syncFullscreen);syncFullscreen();
 function syncBindings(){document.querySelectorAll<HTMLButtonElement>('[data-circuit-bind]').forEach(b=>{const action=b.dataset.circuitBind as BindingAction;b.setAttribute('aria-pressed',String(action===binding));b.querySelector('kbd')!.textContent=action===binding?'…':keyLabel(bindings[action],common.spaceKey);});}
 document.querySelectorAll<HTMLButtonElement>('[data-circuit-bind]').forEach(b=>b.addEventListener('click',()=>{binding=b.dataset.circuitBind as BindingAction;clear();syncBindings();el('key-status').textContent=t.cancel;}));
 button('reset-keys').addEventListener('click',()=>{binding=null;Object.assign(bindings,DEFAULT_BINDINGS);clear();syncBindings();el('key-status').textContent='';});

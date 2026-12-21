@@ -357,3 +357,11 @@ test('front-wing pylon tops are enclosed by the nose rather than poking through 
   assert.ok(top&&bottom&&point.y<top.point.y-.005&&point.y>bottom.point.y,'upper pylon tip is embedded inside the raised nose underside');
  }
 });
+
+test('cockpit wheel faces retain plain hubs and light rings without stationary cylindrical spokes',()=>{
+ const driver=createCarWorkshop().cockpit();let wheels=0;
+ driver.group.traverse(object=>{if(object.name!=='steerable-slick')return;wheels++;let hubs=0,rings=0;
+  object.traverse(part=>{if(!(part instanceof Mesh))return;assert.notEqual(part.geometry.type,'CylinderGeometry','radial rods must not reveal that the slick does not spin');if(part.geometry.type==='CircleGeometry')hubs++;if(part.geometry.type==='TorusGeometry')rings++;});
+  assert.equal(hubs,4,'sidewalls and plain central hubs remain on both faces');assert.ok(rings>=2,'the luminous rim rings remain');
+ });assert.equal(wheels,2);
+});
