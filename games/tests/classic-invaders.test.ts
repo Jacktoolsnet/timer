@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {newClassic,startClassic,stepClassic,formationInterval,rectHit,PLAYER_LIMIT,PLAYER_Z,INVASION_Z,type ClassicRun,type ClassicInput} from '../src/lib/classic-invaders-engine.ts';
+import {newClassic,startClassic,stepClassic,formationInterval,MIN_FORMATION_INTERVAL,rectHit,PLAYER_LIMIT,PLAYER_Z,INVASION_Z,type ClassicRun,type ClassicInput} from '../src/lib/classic-invaders-engine.ts';
 const neutral={move:0,fire:false};
 function advance(s:ClassicRun,seconds:number,input:ClassicInput=neutral){for(let i=0;i<Math.ceil(seconds*60);i++)stepClassic(s,input,1/60);}
 function game(){const s=newClassic();startClassic(s);return s;}
@@ -18,3 +18,39 @@ test('clearing a wave grants a bonus and preserves cover damage, score and lives
 test('bonus cruiser can be hit and its score is bounded',()=>{const s=game();s.march=99;s.shields=[];s.ufo={x:0,direction:1};s.bolts=[{id:1,x:0,z:-21,friendly:true}];stepClassic(s,neutral,.05);assert.equal(s.ufoKills,1);assert.equal(s.ufo,null);assert.ok(s.score>=100&&s.score<=200);});
 test('unattended play loses and projectile/debris pools remain bounded',()=>{const s=game();advance(s,180);assert.equal(s.phase,'gameover');assert.ok(s.bolts.length<=20);assert.ok(s.fragments.length<=160);});
 test('ordinary horizontal pursuit and held fire can clear a wave without teleporting',()=>{const s=game();for(let i=0;i<60*150&&s.wave===1&&s.phase!=='gameover';i++){const a=[...s.aliens].sort((a,b)=>Math.abs(a.x-s.x)-Math.abs(b.x-s.x)||b.z-a.z)[0];stepClassic(s,{move:a?Math.max(-1,Math.min(1,(a.x-s.x)*.8)):0,fire:true},1/60);}assert.equal(s.wave,2);assert.ok(s.kills>=32);assert.ok(s.lives>0);});
+
+
+test('wave three and later retain a readable end-of-wave marching ceiling',()=>{
+ for(const wave of [1,2,3,5,10,100,4000]){
+  const s=game();s.wave=wave;
+  let previous=Infinity;
+  for(let count=32;count>=1;count--){
+   s.aliens=newClassic().aliens.slice(0,count);
+   const interval=formationInterval(s);
+   assert.ok(interval>=MIN_FORMATION_INTERVAL);
+   assert.ok(interval<=previous+1e-12);previous=interval;
+  }
+  s.aliens=newClassic().aliens;
+  assert.ok(Math.abs(formationInterval(s)-Math.max(MIN_FORMATION_INTERVAL,.575/(1+(wave-1)*.12)))<1e-12);
+ }
+ const s=game();s.wave=3;s.aliens=s.aliens.slice(0,1);
+ assert.equal(formationInterval(s),.18);
+});
+test('the last wave-three opponent no longer gains larger lateral jumps',()=>{
+ const s=game();s.wave=3;s.aliens=[{...s.aliens[0],x:0}];s.march=0;s.enemyFire=s.ufoDelay=99;s.shields=[];
+ let lastX=0;
+ for(let i=0;i<60;i++){
+  stepClassic(s,neutral,1/60);
+  assert.ok(Math.abs(s.aliens[0].x-lastX)<=.90000001);lastX=s.aliens[0].x;
+ }
+ assert.ok(s.beat<=6);assert.ok(Math.abs(lastX)<=5.4000001);
+});
+test('the armoured final opponents of wave three remain hittable by ordinary pursuit and held fire',()=>{
+ const s=game();s.wave=3;s.aliens=s.aliens.slice(0,3).map((a,i)=>({...a,x:(i-1)*3.4,hp:2}));
+ s.shields=[];s.march=0;s.enemyFire=s.ufoDelay=99;s.invulnerable=99;
+ for(let i=0;i<60*30&&s.phase==='playing';i++){
+  const a=[...s.aliens].sort((a,b)=>Math.abs(a.x-s.x)-Math.abs(b.x-s.x))[0];
+  stepClassic(s,{move:a?Math.max(-1,Math.min(1,(a.x-s.x)*.8)):0,fire:true},1/60);
+ }
+ assert.equal(s.kills,3);assert.equal(s.phase,'wave-clear');assert.ok(s.shots>=6);
+});

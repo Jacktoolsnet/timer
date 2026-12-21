@@ -8,7 +8,10 @@ export type ClassicRun={phase:'ready'|'playing'|'wave-clear'|'gameover';reason:'
 export type ClassicInput={move:number;fire:boolean};
 const clamp=(x:number,a:number,b:number)=>Math.max(a,Math.min(b,x));
 function random(s:ClassicRun){s.seed=(Math.imul(s.seed,1664525)+1013904223)>>>0;return s.seed/4294967296;}
-export function formationInterval(s:ClassicRun){return Math.max(.075,(.085+.49*(s.aliens.length/32)**.85)/(1+(s.wave-1)*.12));}
+// The full formation keeps its original pace. Thin formations accelerate more
+// gently, with a readable ceiling even in late waves (at most ~5.6 beats/s).
+export const MIN_FORMATION_INTERVAL=.18;
+export function formationInterval(s:ClassicRun){return Math.max(MIN_FORMATION_INTERVAL,(.145+.43*(s.aliens.length/32)**.85)/(1+(s.wave-1)*.12));}
 function formation(s:ClassicRun){
  s.aliens=[];for(let row=0;row<4;row++)for(let col=0;col<8;col++)s.aliens.push({id:s.id++,col,row,x:(col-3.5)*3.4,z:-18+row*3.1,hp:s.wave>=3&&row===0?2:1,value:row===0?30:row===1?20:10});
  s.direction=s.wave%2?1:-1;s.march=.7;s.enemyFire=1.1;s.ufo=null;s.ufoDelay=17+random(s)*9;
@@ -42,7 +45,7 @@ export function stepClassic(s:ClassicRun,input:ClassicInput,dt:number){
  if(input.fire&&s.cooldown===0&&s.respawn===0&&s.bolts.filter(b=>b.friendly).length<3){s.bolts.push({id:s.id++,x:s.x,z:PLAYER_Z-1.1,friendly:true});s.cooldown=.22;s.shots++;}
  s.march-=dt;
  if(s.march<=0&&s.aliens.length){
-  const stride=s.aliens.length<5?1.05:.9,touch=s.aliens.some(a=>Math.abs(a.x+s.direction*stride)>FIELD_HALF-1.1);
+  const stride=.9,touch=s.aliens.some(a=>Math.abs(a.x+s.direction*stride)>FIELD_HALF-1.1);
   if(touch){s.direction=s.direction===1?-1:1;s.drops++;for(const a of s.aliens)a.z+=1.35;}else for(const a of s.aliens)a.x+=s.direction*stride;
   s.beat++;s.march+=formationInterval(s);
   for(const a of s.aliens)for(const cell of s.shields)if(cell.hp>0&&Math.abs(a.x-cell.x)<1.2&&Math.abs(a.z-cell.z)<1.1)cell.hp=0;
@@ -56,24 +59,69 @@ export function stepClassic(s:ClassicRun,input:ClassicInput,dt:number){
  }
  s.ufoDelay-=dt;if(!s.ufo&&s.ufoDelay<=0){const direction=random(s)>.5?1:-1;s.ufo={x:-direction*18,direction};s.ufoDelay=20+random(s)*12;}
  if(s.ufo){s.ufo.x+=s.ufo.direction*6*dt;if(Math.abs(s.ufo.x)>19)s.ufo=null;}
- const remaining:Bolt[]=[];
- for(const b of [...s.bolts]){
+ advanceBolts(s,dt);
+ s.aliens=s.aliens.filter(a=>a.hp>0);
+ if(!classicGameOver(s)&&!s.aliens.length){s.phase='wave-clear';s.waveDelay=2.2;s.bolts=[];s.ufo=null;s.score+=s.wave*100;}
+}
+
+
+// Match the visible energy beams, with a small lateral tolerance for aiming.
+export const BOLT_CLASH_RADIUS=.4,BOLT_CLASH_LENGTH=1.35;
+type BoltHit={time:number;bolt:Bolt;kind:'shield'|'alien'|'player'|'ufo'|'clash';target?:ShieldCell|Alien;other?:Bolt};
+function clashBurst(s:ClassicRun,x:number,z:number){
+ for(let i=0;i<8;i++){
+  if(s.fragments.length>=160)s.fragments.shift();
+  const angle=i*Math.PI/4;
+  s.fragments.push({x,z,vx:Math.cos(angle)*4.5,vz:Math.sin(angle)*4.5,life:.16+random(s)*.12,color:i%2?'cyan':'pink'});
+ }
+}
+function advanceBolts(s:ClassicRun,dt:number){
+ const bolts=[...s.bolts],ends=new Map(bolts.map(b=>[b,b.z+dt*(b.friendly?-42:Math.min(13,8+s.wave*.6))]));
+ const events:BoltHit[]=[],consumed=new Set<Bolt>();
+ function candidate(time:number|null,bolt:Bolt,kind:BoltHit['kind'],target?:ShieldCell|Alien){if(time!==null)events.push({time,bolt,kind,target});}
+ for(const b of bolts){
+  const end=ends.get(b)!;
+  for(const cell of s.shields)if(cell.hp>0)candidate(rectHit(b.x,b.z,b.x,end,cell.x,cell.z,.24,.24),b,'shield',cell);
+  if(b.friendly){
+   for(const a of s.aliens)if(a.hp>0)candidate(rectHit(b.x,b.z,b.x,end,a.x,a.z,1.05,.82),b,'alien',a);
+   if(s.ufo)candidate(rectHit(b.x,b.z,b.x,end,s.ufo.x,BONUS_Z,1.5,.75),b,'ufo');
+   for(const other of bolts)if(!other.friendly){
+    // Relative swept motion catches fast beams even if their centres cross
+    // between frames. Same-side shots never cancel each other.
+    const time=rectHit(b.x-other.x,b.z-other.z,b.x-other.x,end-ends.get(other)!,0,0,BOLT_CLASH_RADIUS,BOLT_CLASH_LENGTH);
+    if(time!==null)events.push({time,bolt:b,kind:'clash',other});
+   }
+  }else if(s.invulnerable===0)candidate(rectHit(b.x,b.z,b.x,end,s.x,PLAYER_Z,.8,.8),b,'player');
+ }
+ // An obstacle wins an exact tie. IDs make simultaneous interceptions stable.
+ events.sort((a,b)=>a.time-b.time||Number(a.kind==='clash')-Number(b.kind==='clash')||a.bolt.id-b.bolt.id||(a.other?.id??0)-(b.other?.id??0));
+ for(const event of events){
   if(classicGameOver(s))break;
-  const end=b.z+dt*(b.friendly?-42:Math.min(13,8+s.wave*.6));let best=Infinity;const collision:{kind:'shield'|'alien'|'player'|'ufo'|'';target?:ShieldCell|Alien}={kind:''};
-  function candidate(t:number|null,k:typeof collision.kind,item?:ShieldCell|Alien){if(t!==null&&t<best){best=t;collision.kind=k;collision.target=item;}}
-  for(const cell of s.shields)if(cell.hp>0)candidate(rectHit(b.x,b.z,b.x,end,cell.x,cell.z,.24,.24),'shield',cell);
-  if(b.friendly){for(const a of s.aliens)if(a.hp>0)candidate(rectHit(b.x,b.z,b.x,end,a.x,a.z,1.05,.82),'alien',a);if(s.ufo)candidate(rectHit(b.x,b.z,b.x,end,s.ufo.x,BONUS_Z,1.5,.75),'ufo');}
-  else if(s.invulnerable===0)candidate(rectHit(b.x,b.z,b.x,end,s.x,PLAYER_Z,.8,.8),'player');
-  if(collision.kind==='shield'){
-   const cell=collision.target as ShieldCell;cell.hp-=b.friendly?1:2;s.shieldHits++;const z=b.z+(end-b.z)*best;
+  const {bolt:b,kind,target,other,time}=event;
+  if(consumed.has(b))continue;
+  const z=b.z+(ends.get(b)!-b.z)*time;
+  if(kind==='clash'){
+   if(!other||consumed.has(other))continue;
+   const otherZ=other.z+(ends.get(other)!-other.z)*time;
+   // Long visible beams must not cancel through a still-intact rock.
+   if(s.shields.some(cell=>cell.hp>0&&rectHit(b.x,z,other.x,otherZ,cell.x,cell.z,.24,.24)!==null))continue;
+   consumed.add(other);clashBurst(s,(b.x+other.x)/2,(z+otherZ)/2);
+  }else if(kind==='shield'){
+   const cell=target as ShieldCell;if(cell.hp<=0)continue;
+   cell.hp-=b.friendly?1:2;s.shieldHits++;
    if(!b.friendly)for(const neighbor of s.shields)if(neighbor!==cell&&neighbor.hp>0&&Math.hypot(neighbor.x-b.x,neighbor.z-z)<.64)neighbor.hp=Math.max(0,neighbor.hp-1);
    burst(s,b.x,z,'gold');
-  }else if(collision.kind==='alien'){
-   const a=collision.target as Alien;a.hp--;burst(s,a.x,a.z,'pink');if(a.hp<=0){s.kills++;s.score+=a.value;}
-  }else if(collision.kind==='ufo'&&s.ufo){burst(s,s.ufo.x,BONUS_Z,'gold');s.score+=100+50*Math.floor(random(s)*3);s.ufoKills++;s.ufo=null;}
-  else if(collision.kind==='player')hurt(s);
-  else if(end>-25&&end<22){b.z=end;remaining.push(b);}
+  }else if(kind==='alien'){
+   const a=target as Alien;if(a.hp<=0)continue;
+   a.hp--;burst(s,a.x,a.z,'pink');if(a.hp<=0){s.kills++;s.score+=a.value;}
+  }else if(kind==='ufo'){
+   if(!s.ufo)continue;
+   burst(s,s.ufo.x,BONUS_Z,'gold');s.score+=100+50*Math.floor(random(s)*3);s.ufoKills++;s.ufo=null;
+  }else if(kind==='player'){
+   if(s.invulnerable>0)continue;
+   hurt(s);
+  }
+  consumed.add(b);
  }
- s.bolts=remaining.filter(b=>s.respawn===0||b.friendly||b.z<PLAYER_Z-5).slice(-20);s.aliens=s.aliens.filter(a=>a.hp>0);
- if(!classicGameOver(s)&&!s.aliens.length){s.phase='wave-clear';s.waveDelay=2.2;s.bolts=[];s.ufo=null;s.score+=s.wave*100;}
+ s.bolts=bolts.filter(b=>!consumed.has(b)).map(b=>{b.z=ends.get(b)!;return b;}).filter(b=>b.z>-25&&b.z<22&&(s.respawn===0||b.friendly||b.z<PLAYER_Z-5)).slice(-20);
 }

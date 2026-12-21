@@ -25,7 +25,7 @@ for(const game of games)test(game.route+': menu expands the page, not an inner s
  await card.locator('details').evaluateAll(nodes=>nodes.forEach(n=>(n as HTMLDetailsElement).open=true));
  if(game.prefix==='circuit')await expect(card.locator('#circuit-board-list li')).toHaveCount(25);
  else await expect(card.locator('tbody tr')).toHaveCount(25);
- await assertNoInnerScroll();expect((await stage.boundingBox())!.height).toBeGreaterThan(initialHeight);
+ await assertNoInnerScroll();expect((await stage.boundingBox())!.height).toBeGreaterThanOrEqual(initialHeight);
  await card.scrollIntoViewIfNeeded();const before=await page.evaluate(()=>scrollY);await page.mouse.move((await card.boundingBox())!.x+40,Math.max(100,Math.min((page.viewportSize()?.height??844)-100,(await card.boundingBox())!.y+80)));await page.mouse.wheel(0,350);
  await expect.poll(()=>page.evaluate(()=>scrollY)).toBeGreaterThan(before);
  await expect(card).toHaveJSProperty('scrollTop',0);

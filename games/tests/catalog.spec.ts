@@ -20,10 +20,19 @@ test('catalogue shows read-only top ten, periods, errors, empty state and locali
  await expect(board.locator('tbody tr').nth(2).locator('td').first()).toHaveText('🥉 3');
  await expect(board.locator('tbody tr').nth(3).locator('td').first()).toHaveText('4');
  const tileBox=(await page.getByRole('article',{name:'JackTools Racer'}).boundingBox())!,boardBox=(await board.boundingBox())!;
- expect(Math.abs(tileBox.width-boardBox.width)).toBeLessThan(3);
+ const description=(await page.getByRole('article',{name:'JackTools Racer'}).locator('.game-tile-copy').boundingBox())!;
+ if(info.project.name==='desktop'){expect(boardBox.x).toBeGreaterThanOrEqual(description.x+description.width-1);expect(boardBox.width).toBeLessThan(tileBox.width*.55);}
+ else{expect(Math.abs(tileBox.width-boardBox.width)).toBeLessThan(3);expect(boardBox.y).toBeGreaterThanOrEqual(description.y+description.height-1);}
  expect(boardBox.y+boardBox.height).toBeLessThanOrEqual(tileBox.y+tileBox.height+1);
  expect(await board.locator('tbody td').first().evaluate(el=>parseFloat(getComputedStyle(el).paddingTop))).toBeGreaterThan(5);
  await expect(page.locator('.games-about')).toHaveCount(0);
+ for(const tile of await page.locator('.game-tile').all()){
+  await expect(tile.locator('.game-launch svg')).toHaveAttribute('aria-hidden','true');
+  await expect(tile.locator('.game-more-info svg')).toHaveAttribute('aria-hidden','true');
+  await expect(tile.locator('.game-launch')).toHaveCSS('justify-content',/^(flex-start|flow-start)$/);
+  await expect(tile.locator('.game-more-info')).toHaveCSS('justify-content',/^(flex-start|flow-start)$/);
+ }
+
  const more=page.getByRole('article',{name:'JackTools Racer'}).getByRole('link',{name:'Mehr Infos'});await expect(more).toHaveAttribute('href','/de/jacktools-racer-info/');
  await expect(board.locator('[data-catalog-period]')).toHaveCount(3);
  await board.getByRole('button',{name:'Diese Woche',exact:true}).click();
@@ -123,7 +132,10 @@ test('Invaders tile has its own localized read-only top ten and independent peri
   await expect(board.locator('tbody tr').first().locator('td').nth(3)).toHaveText('140');
   expect(await page.locator('[id]').evaluateAll(els=>new Set(els.map(el=>el.id)).size===els.length)).toBe(true);
   const box=(await tile.boundingBox())!,bb=(await board.boundingBox())!;
-  expect(Math.abs(box.width-bb.width)).toBeLessThan(3);
+  const image=(await tile.locator('figure').boundingBox())!,description=(await tile.locator('.game-tile-copy').boundingBox())!;
+  expect(description.y).toBeGreaterThanOrEqual(image.y+image.height-1);
+  if(info.project.name==='desktop'){expect(bb.x).toBeGreaterThanOrEqual(description.x+description.width-1);expect(Math.abs(bb.y-image.y)).toBeLessThan(2);}
+  else{expect(Math.abs(box.width-bb.width)).toBeLessThan(3);expect(bb.y).toBeGreaterThanOrEqual(description.y+description.height-1);}
   expect(bb.y+bb.height).toBeLessThanOrEqual(box.y+box.height+1);
   await board.locator('[data-catalog-period=all]').click();
   const empty=board.locator('[data-leaderboard-empty]');await expect(empty).toBeVisible();
