@@ -36,7 +36,7 @@ Games ist außerdem im gemeinsamen Build-/ZIP-Runner registriert.
 ## JackTools Robby Quest — erster Puzzle-Prototyp
 
 - Einstieg über die Games-Übersicht oder `/de/jacktools-robby-quest/`.
-- Sieben handgebaute 16 × 11-Level: Moos freiräumen, je acht Energieherzen sammeln,
+- Neun handgebaute 16 × 11-Level: Moos freiräumen, je acht Energieherzen sammeln,
   Kugeln horizontal schieben, fallenden/abrollenden Kugeln ausweichen und das Portal öffnen.
   Alle unbelegten begehbaren Felder starten mit Moos; es gibt keine vorab freigeräumten Gänge.
   Abrollen über eine Kante ist ein horizontaler Schritt, gefolgt von einem getrennten Fall-Schritt.
@@ -940,7 +940,7 @@ berücksichtigen auch Ultrawide-Formate bis 3440 Pixel Breite.
 
 ### Zweite Werkstatt und Energiebomben
 
-- Sieben direkt auswählbare Level mit je acht Herzen. Das Portal startet die nächste
+- Neun direkt auswählbare Level mit je acht Herzen. Das Portal startet die nächste
   Werkstatt ohne Zwischenmenü: Die alte 3D-Kammer blendet aus, die neue blendet
   während ihres eigenen 3-Sekunden-Countdowns ein. Erst nach dem letzten Level erscheint
   der Abschlussbildschirm; Neustart wiederholt das aktuell gewählte Level. Beim
@@ -990,7 +990,7 @@ Ein nur kurz hochgehobenes Gewicht zählt nicht als dauerhafte Versorgung eines
 entfernten Tores; ein direkt neben Robby liegendes Tor kann er dagegen im nächsten
 Schritt noch erreichen.
 Der gemeldete Fehler in Werkstatt 07 (Kiste fällt eine oder zwei Zeilen an Platte II
-vorbei) ist als vollständige Spielsequenz abgesichert; alle sieben regulären Lösungswege bleiben
+vorbei) ist als vollständige Spielsequenz abgesichert; alle neun regulären Lösungswege bleiben
 erlaubt. Der Browser prüft den Neustartdialog nach diesem Fehler ohne Robbys Tod.
 Robby allein kann eine Platte nur für einen unmittelbar benachbarten Torübertritt
 nutzen. Hinter dem eigenen geschlossenen Tor eingeschlossene Gewichte zählen
@@ -1079,7 +1079,7 @@ Werkstatt 06 **Die Förderhalle** führt Freigabe und Auffangschacht mit einem
 Stromkreis ein; Werkstatt 07 **Gegenläufige Ströme** kombiniert zwei Transportrichtungen
 und zwei Stromkreise. Jede hat acht Herzen. Kein Zeitlimit, kein erforderliches
 Hochschieben von Kisten. Erst Empfangsschacht vorbereiten, dann Gewicht freigeben;
-Moos unter den Platten als Unterstützung erhalten. Insgesamt sieben Werkstätten,
+Moos unter den Platten als Unterstützung erhalten. Mit den folgenden Erweiterungen insgesamt neun Werkstätten,
 mit Titel, Anleitung und Auswahl in DE/EN/ES/FR.
 
 `robby-conveyors.test.ts` prüft Physik, Kollisionen, Zünder, beide Richtungen,
@@ -1107,3 +1107,59 @@ ohne Verlustton. Während des Vorlaufs werden Steuerung und Physik nicht fortges
 Pause kann den Abschluss unmittelbar ins richtige Neustartmenü überführen.
 `robby-result.test.ts` prüft Tonfolge, Hüllkurve, Lebenszyklus und Zeitgrenzen;
 Browserprüfungen decken Einblenden, Stummschaltung, Audiokontext und Pause ab.
+
+
+### Brüchige Bodenplatten und Werkstätten 08–09
+
+`F` markiert eine begehbare, sandfarbene Bruchplatte mit Fugen, bernsteinfarbenen
+Markierungen und acht Lichtsegmenten. Für Objekte ist sie wie Moos zunächst ein
+Hindernis bzw. Untergrund unter ihnen. Nur Robby löst beim Betreten den Bruch aus,
+auch wenn ein Band ihn daraufträgt: drei Rissstufen, abnehmende Lichtsegmente und
+nach zwölf vollen Takten **2,16 Sekunden Spielzeit** Zerfall. Erneutes Betreten
+setzt keinen Timer zurück. Die Deadline gehört zur deterministischen Simulation,
+nicht zu Renderframes oder Wandzeit: Pause, Start-/Fortsetzungs-Countdown und
+Ergebnisübergänge verbrauchen keine verbleibende Zeit.
+
+Die zerstörte Zelle wird `empty` und bleibt für Robby begehbar: kein neues Loch-
+oder Absturzsystem. Darüber liegende Gewichte folgen den bestehenden Fall-,
+Roll-, Bomben- und Kollisionsregeln, inklusive normalem Flucht-Warntakt.
+Schwere Fracht aktiviert intakte Platten nicht und kann nicht auf sie geschoben
+oder transportiert werden. Explosionen zerstören sie sofort. Snapshot und
+Neustart kopieren bzw. initialisieren alle Deadlines und Bruchzustände sauber.
+
+`robby-floor.ts` berechnet nur Darstellungsstufen. Vier separate Keramiksegmente,
+sichtbare Risse und ein kurzer Zerfall in die Tiefe bilden die 3D-Ansicht.
+Bei reduzierter Bewegung verschwindet die Platte ohne Partikelflug; die Risse
+und Spielregeln bleiben eindeutig. Lokale Synthese vertont Anriss und Bruch.
+
+Werkstatt 08 **Die Risskammer** beginnt mit einer gefahrlosen Platte neben dem
+Start und lässt anschließend eine Kiste auf Platte I fallen. Werkstatt 09
+**Brüchige Übergabe** kombiniert zwei Auslösepunkte, gegenläufige Bänder,
+vorbereitete Empfangsschächte und zwei Stromkreise. Jede Werkstatt hat acht
+Herzen und einen vollständig getesteten Lösungsweg. Titel, Auswahl, Detailseite
+und Anleitung sind in DE/EN/ES/FR verfügbar. Kein erforderliches Hochschieben,
+kein Zeitlimit für das gesamte Rätsel, kein unnötig knappes Fluchtfenster.
+
+Die Sackgassenprüfung behandelt Bruchplatten nicht als dauerhafte Wände;
+Freigabewege bleiben möglich. Tests prüfen auch eine nach Plattenbruch
+unwiederbringlich verfehlte Druckplatte in Werkstatt 09. `robby-fragile.test.ts`
+sichert Deadlines, Wiedereintritt, Objektunterstützung, Bänder, Bomben, Tod,
+Darstellung und beide kompletten Lösungen ab. Browserchecks ergänzen Desktop/
+Smartphone-Auswahl, echten Frachttransport, Pause/Countdown und Neustart.
+
+### Kompaktes Robby-Menü auf Laptops
+
+Bei mindestens 900 px Breite und höchstens 900 px Höhe nutzt das Menü zwei
+Spalten: links Titel und Levelhinweis, rechts Start/Fortsetzen, Einstellungen und
+Levelwahl. Hilfe und Navigation folgen darunter, Rechtslinks bleiben vollständig
+sichtbar. Abstände und Schmuck werden bei höchstens 700 px Höhe zusätzlich
+reduziert; interaktive Hauptflächen bleiben mindestens 48 px hoch. Der globale
+klebrige Seitenkopf wird bei den Layouttests als benötigter Platz berücksichtigt.
+
+Es entsteht kein eigener Menü-Scroller und keine abgeschnittene Maximalhöhe.
+Die freiwillig aufgeklappte Anleitung kann weiterhin die Seite verlängern.
+Auf Smartphones bleibt das großzügige einspaltige Layout mit normalem Seiten-
+Scrollen erhalten. Die Umordnung gilt auch für Start-, Neustart- und Ergebnis-
+Menüs; Einblenden, Bestätigungen und Spiellogik bleiben unverändert.
+Browserregressionen prüfen 1366×768, 1280×720 und 1024×600 in DE/EN/ES/FR,
+Vollbild ohne innere Scrollleiste sowie das Smartphone-Layout.

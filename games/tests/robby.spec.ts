@@ -519,3 +519,95 @@ test('a dead end gets a gentle cue and frozen fade, mute works and manual pause 
  expect(await overlay.evaluate(el=>getComputedStyle(el).animationDuration)).toBe('0.12s');
  expect(await page.locator('.robby-menu').evaluate(el=>getComputedStyle(el).animationName)).toBe('none');expect(errors).toEqual([]);
 });
+
+test('fragile workshops render, cracking freezes in pause and countdown, then the floor clears safely',async({page},info)=>{
+ test.setTimeout(180000);const errors:string[]=[];page.on('pageerror',e=>errors.push(e.message));
+ await page.goto(route);await confirm(page);const select=page.locator('#robby-level-select'),shell=page.locator('#robby-shell');
+ await expect(select.locator('option')).toHaveCount(ROBBY_LEVEL_COUNT);await select.selectOption('7');
+ await expect(page.locator('#robby-body')).toHaveText(robbyCopy.de.level8Body);await expect(page.locator('#robby-view')).toHaveAttribute('data-fragile-floors','3');
+ await page.locator('#robby-sound').uncheck();await page.locator('#robby-music').uncheck();await start(page);
+ if(info.project.name==='mobile')await page.locator('[data-direction=right]').click();else await page.keyboard.press('ArrowRight');
+ await expect(shell).toHaveAttribute('data-x','3');await expect(shell).toHaveAttribute('data-cracking','1');
+ await page.locator('#robby-pause').click();await expect(shell).toHaveAttribute('data-state','paused');
+ const tick=await shell.getAttribute('data-tick');await page.waitForTimeout(800);
+ await expect(shell).toHaveAttribute('data-tick',tick!);await expect(shell).toHaveAttribute('data-fragile','3');
+ await page.locator('#robby-start').click();await expect(shell).toHaveAttribute('data-state','countdown');
+ await expect(shell).toHaveAttribute('data-tick',tick!);await expect(shell).toHaveAttribute('data-fragile','3');
+ await expect(shell).toHaveAttribute('data-state','playing',{timeout:30000});
+ await expect(shell).toHaveAttribute('data-fragile','2',{timeout:45000});await expect(shell).toHaveAttribute('data-cracking','0');
+ await expect(shell).toHaveAttribute('data-x','3');await expect(shell).toHaveAttribute('data-phase','playing');
+ await page.locator('#robby-stage').screenshot({path:info.outputPath('fracture-chamber-playing.png')});
+ await page.locator('#robby-pause').click();await select.selectOption('8');
+ await expect(page.locator('#robby-body')).toHaveText(robbyCopy.de.level9Body);await expect(page.locator('#robby-view')).toHaveAttribute('data-fragile-floors','3');
+ await expect(page.locator('#robby-view')).toHaveAttribute('data-conveyors','4');
+ await start(page);await page.locator('#robby-stage').screenshot({path:info.outputPath('fragile-transfer-playing.png')});await page.locator('#robby-pause').click();
+ const size=await page.locator('.robby-menu').evaluate(el=>({scroll:el.scrollHeight,client:el.clientHeight}));expect(size.scroll).toBeLessThanOrEqual(size.client+2);
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);expect(errors).toEqual([]);
+});
+
+test('stepping onto a fragile support releases cargo to a pressure plate after the warning',async({page},info)=>{
+ test.skip(info.project.name!=='desktop','Delayed support/circuit integration');test.setTimeout(150000);
+ const errors:string[]=[];page.on('pageerror',e=>errors.push(e.message));
+ await page.emulateMedia({reducedMotion:'no-preference'});
+ const fixture=['#########','#..C....#','#RmFmm.E#','#mm.mmmm#','#mm1I...#','#########'];
+ await page.route('**/src/lib/robby-engine.ts*',async request=>{
+  const response=await request.fetch(),source=await response.text();
+  const renamed=source.replace(/export function newRobby\(/,'function fixtureOriginalNewRobby(');expect(renamed).not.toBe(source);
+  await request.fulfill({response,body:renamed+`\nexport function newRobby(){return fixtureOriginalNewRobby(${JSON.stringify(fixture)});}\n`});
+ });
+ await page.goto(route);await confirm(page);await page.locator('#robby-sound').uncheck();await page.locator('#robby-music').uncheck();await start(page);
+ const shell=page.locator('#robby-shell');await page.keyboard.press('ArrowRight');await expect(shell).toHaveAttribute('data-x','2');
+ await page.keyboard.press('ArrowRight');await expect(shell).toHaveAttribute('data-cracking','1');await page.keyboard.press('ArrowLeft');
+ await expect(shell).toHaveAttribute('data-x','2');
+ await page.locator('#robby-stage').screenshot({path:info.outputPath('fragile-warning-before-collapse.png')});
+ await expect(shell).toHaveAttribute('data-open-gates','1',{timeout:45000});
+ await expect(shell).toHaveAttribute('data-fragile','0');await expect(shell).toHaveAttribute('data-phase','playing');
+ await page.locator('#robby-stage').screenshot({path:info.outputPath('fractured-support-cargo-delivered.png')});
+ await page.locator('#robby-pause').click();await page.locator('#robby-restart').click();await start(page);
+ await expect(shell).toHaveAttribute('data-fragile','1');await expect(shell).toHaveAttribute('data-cracking','0');await expect(shell).toHaveAttribute('data-open-gates','0');
+ expect(errors).toEqual([]);
+});
+
+test('laptop pause menus use two columns and fit short viewports in all four languages',async({page},info)=>{
+ test.skip(info.project.name!=='desktop','Laptop layout regression');test.setTimeout(300000);
+ for(const lang of ['de','en','es','fr'] as const){
+  await page.setViewportSize({width:1280,height:720});await page.goto('/'+lang+'/jacktools-robby-quest/');
+  await expect(page.locator('#robby-shell')).toHaveAttribute('data-state','ready',{timeout:45000});
+  if(await page.locator('#robby-entry').isVisible()){
+   for(const input of await page.locator('#robby-entry input').all())await input.check();await page.locator('#robby-entry-confirm').click();
+  }
+  await page.locator('#robby-level-select').selectOption('8');
+  await page.locator('#robby-sound').uncheck();await page.locator('#robby-music').uncheck();await start(page);await page.locator('#robby-pause').click();
+  for(const viewport of [{width:1366,height:768},{width:1280,height:720},{width:1024,height:600}]){
+   await page.setViewportSize(viewport);await page.locator('#robby-shell').scrollIntoViewIfNeeded();
+   const layout=await page.locator('#robby-shell').evaluate(shell=>{
+    const menu=shell.querySelector('.robby-menu')!,intro=shell.querySelector('.robby-menu-intro')!,controls=shell.querySelector('.robby-menu-controls')!;
+    const a=intro.getBoundingClientRect(),b=controls.getBoundingClientRect();
+    const header=document.querySelector('.site-header')!.getBoundingClientRect().height;
+    return {height:shell.getBoundingClientRect().height,header,display:getComputedStyle(menu).display,sideBySide:a.right<=b.left+1,sameTop:Math.abs(a.top-b.top)<2,
+     overflow:[shell,menu,shell.querySelector('#robby-overlay')!].some(el=>el.scrollHeight>el.clientHeight+2||['auto','scroll'].includes(getComputedStyle(el).overflowY)),
+     horizontal:document.documentElement.scrollWidth>innerWidth};
+   });
+   expect(layout.display).toBe('grid');expect(layout.sideBySide).toBe(true);expect(layout.sameTop).toBe(true);
+   expect(layout.height,`${lang} ${viewport.width}×${viewport.height}`).toBeLessThanOrEqual(viewport.height-layout.header-16);
+   expect(layout.overflow).toBe(false);expect(layout.horizontal).toBe(false);
+   for(const selector of ['#robby-start','#robby-restart','#robby-review'])expect((await page.locator(selector).boundingBox())!.height).toBeGreaterThanOrEqual(44);
+  }
+  if(lang==='de'){
+   await page.setViewportSize({width:1366,height:768});await page.locator('#robby-shell').screenshot({path:info.outputPath('laptop-pause-two-columns.png')});
+   await page.locator('.robby-menu .robby-fullscreen').click();
+   await expect.poll(()=>page.evaluate(()=>document.fullscreenElement?.id)).toBe('robby-shell');
+   const fullscreen=await page.locator('#robby-shell').evaluate(el=>({scroll:el.scrollHeight,client:el.clientHeight}));expect(fullscreen.scroll).toBeLessThanOrEqual(fullscreen.client+2);
+   await page.locator('.robby-menu .robby-fullscreen').click();
+  }
+ }
+});
+
+test('phone menus retain the comfortable stacked layout without a nested scroll area',async({page},info)=>{
+ test.skip(info.project.name!=='mobile','Phone layout regression');test.setTimeout(90000);
+ await page.goto(route);await confirm(page);await page.locator('#robby-level-select').selectOption('8');
+ const size=await page.locator('.robby-menu').evaluate(el=>({display:getComputedStyle(el).display,scroll:el.scrollHeight,client:el.clientHeight}));
+ expect(size.display).toBe('block');expect(size.scroll).toBeLessThanOrEqual(size.client+2);
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+ for(const selector of ['#robby-start','#robby-restart','#robby-review'])expect((await page.locator(selector).boundingBox())!.height).toBeGreaterThanOrEqual(44);
+});

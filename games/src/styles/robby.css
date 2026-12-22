@@ -64,3 +64,37 @@
  #robby-overlay[data-reveal=result] .robby-menu{animation:none}
  #robby-stage:has(#robby-overlay[data-reveal=result]:not([hidden])) #robby-view{transition-duration:.12s}
 }
+
+
+/* Laptop-height menus: use available width instead of shrinking hit targets.
+   Instructions may still grow the page on demand; never create a nested scroller. */
+.robby-menu-intro,.robby-menu-controls{min-width:0}
+@media(min-width:900px) and (max-height:900px){
+ #robby-overlay{min-height:0;padding:16px 20px}
+ .robby-menu{display:grid;grid-template-columns:minmax(0,.95fr) minmax(0,1.05fr);gap:16px 24px;width:min(940px,100%);padding:20px 24px;border-radius:16px}
+ .robby-menu-brand{gap:11px}.robby-menu-brand>img{width:44px;height:44px}
+ .robby-menu-brand em{font-size:23px}.robby-menu-brand i{display:none}
+ .robby-menu .robby-level-tag{margin-top:16px!important;margin-bottom:8px}
+ .robby-menu h2{font-size:27px;margin:9px 0;line-height:1.2}
+ .robby-menu p{font-size:12px;line-height:1.65;margin:8px 0 12px}
+ .robby-actions{margin:0 0 10px;gap:8px}
+ .robby-settings{margin:0 0 10px;gap:8px}
+ .robby-menu :is(button,a):not(.robby-docs a),.robby-settings label{min-height:48px;padding:10px 12px;gap:8px}
+ .robby-level-picker{margin:0;gap:8px;padding:9px 12px}
+ .robby-level-picker select{padding:9px 6px;font-size:11px}
+ .robby-menu-help{grid-column:1;align-self:start;padding:13px 0!important}
+ .robby-menu-help[open]{grid-column:1/-1}
+ .robby-menu-footer{grid-column:2;gap:8px;margin:0;align-self:start}
+ .robby-menu:has(.robby-menu-help[open]) .robby-menu-footer{grid-column:1/-1}
+ .robby-docs{grid-column:1/-1;gap:10px 20px;margin:0}
+ #robby-result{padding:10px;gap:16px}#robby-result b{font-size:21px;margin-top:4px}
+}
+@media(min-width:900px) and (max-height:700px){
+ #robby-overlay{padding:8px 16px}
+ .robby-menu{gap:12px 20px;padding:16px 20px}
+ .robby-menu-brand>img{width:36px;height:36px}.robby-menu-brand em{font-size:21px}
+ .robby-menu .robby-level-tag{margin-top:10px!important;margin-bottom:6px}
+ .robby-menu h2{font-size:24px;margin:8px 0}
+ .robby-menu-intro>#robby-body{margin-bottom:0}
+ .robby-menu-help{padding:12px 0!important}
+}

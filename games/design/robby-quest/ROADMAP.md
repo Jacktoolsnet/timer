@@ -30,21 +30,27 @@ nicht, dass ein Element bereits im Spiel verfügbar ist.
   acht Herzen, vorbereiteten Auffangschächten und vollständigem Lösungsweg.
   Das zweite Rätsel kombiniert gegenläufige Bänder mit zwei Stromkreisen.
 
+- **Brüchige Bodenplatten:** begehbar für Robby, zunächst tragend/blockierend für
+  schwere Objekte. Nach Robbys erstem Betreten zwölf Takte / 2,16 Sekunden bis
+  zum Bruch, ohne Zurücksetzen durch Wiedereintritt. Risse und Lichtsegmente
+  kündigen ihn an; das freie Feld bleibt begehbar. Fracht fällt nach den bekannten
+  Regeln, Bomben können die Platte sofort sprengen. Pause/Countdown halten an.
+- Werkstätten **08 Die Risskammer** und **09 Brüchige Übergabe**, je acht Herzen:
+  sichere Einführung → Bruchstützen, Bänder und zwei Stromkreise kombinieren.
+  Beide haben vollständige getestete Lösungen und vier Sprachfassungen.
+
 ## Weitere ausdrücklich gewünschte Ideen
 
-1. **Brüchige Bodenplatten**
-   Verschwinden nach dem Betreten. Rückweg und Reihenfolge vorausplanen.
-   Im Raster klar definieren, was „verschwinden“ für fallende Objekte bedeutet.
-2. **Schalter**
+1. **Schalter**
    Schalten Tore um oder ändern die Richtung von Förderbändern.
    Auch gekoppelte Wirkungen mehrerer Geräte sind interessant.
-3. **Transportportale**
+2. **Transportportale**
    Verbinden entfernte Rasterfelder. Später auch für Kugeln und Bomben;
    Ein-/Ausgang, belegte Ziele und Endlosschleifen eindeutig behandeln.
-4. **Rhythmische Energiebarrieren**
+3. **Rhythmische Energiebarrieren**
    Kurze, gut erkennbare Timing-Passagen statt allgemeinem Zeitdruck.
    Zugänglichkeit, reduzierte Bewegung und faire Reaktionsfenster beachten.
-5. **Magnetfelder**
+4. **Magnetfelder**
    Ziehen Metallkugeln seitlich an; öffnen oder versperren neue Wege.
    Wirkungsrichtung, Reichweite und Priorität gegenüber Schwerkraft sichtbar machen.
 

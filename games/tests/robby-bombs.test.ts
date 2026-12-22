@@ -37,7 +37,7 @@ test('the last fuse tick still allows stepping out of the danger zone',()=>{
  const s=newRobby(['########','#......#','#.D.R.E#','########']);s.objects[0].fuse=1;s.player={x:3,y:2};stepRobby(s,'right');assert.equal(s.phase,'playing');
 });
 test('level two is sealed before the blast, stays overgrown, and can be completed with all eight hearts',()=>{
- assert.equal(ROBBY_LEVEL_COUNT,7);assert.throws(()=>robbyLevelRows(ROBBY_LEVEL_COUNT));const s=newRobby(robbyLevelRows(1));assert.equal(s.total,8);
+ assert.equal(ROBBY_LEVEL_COUNT,9);assert.throws(()=>robbyLevelRows(ROBBY_LEVEL_COUNT));const s=newRobby(robbyLevelRows(1));assert.equal(s.total,8);
  const connected=()=>{const open=[{...s.player}],seen=new Set<string>();while(open.length){const p=open.pop()!,key=p.x+','+p.y;if(seen.has(key))continue;seen.add(key);for(const [dx,dy] of [[0,1],[0,-1],[1,0],[-1,0]]){const x=p.x+dx,y=p.y+dy,t=robbyTile(s,x,y);if(t!=='wall'&&t!=='brick'&&!seen.has(x+','+y))open.push({x,y});}}return seen;};
  assert.equal(connected().has('14,1'),false);
  const go=(x:number,y:number,settle=true)=>{while(s.player.x!==x||s.player.y!==y){const d:Direction=s.player.x<x?'right':s.player.x>x?'left':s.player.y<y?'down':'up';const old=s.moves;stepRobby(s,d);assert.ok(s.moves>old,`blocked heading to ${x},${y}`);if(settle)wait(s,12);assert.notEqual(s.phase,'lost');assert.equal(robbyHasPossibleRoute(s),true,'solution must not trigger the blocked menu');}};

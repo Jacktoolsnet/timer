@@ -1,14 +1,17 @@
 /** Integer-grid simulation. Rendering never decides collisions or puzzle rules. */
 export type Direction='up'|'down'|'left'|'right';
-export type Tile='wall'|'brick'|'moss'|'empty'|'heart'|'exit'|'plate'|'gate'|'belt-left'|'belt-right';
+export type Tile='wall'|'brick'|'moss'|'empty'|'heart'|'exit'|'plate'|'gate'|'belt-left'|'belt-right'|'fragile';
 export type RobbyObject={id:number;kind:'rock'|'balloon'|'bomb'|'crate';x:number;y:number;moving:boolean;fuse?:number};
 export type RobbyCircuit={channel:number;plates:{x:number;y:number}[];gates:{x:number;y:number}[]};
-export type RobbySnapshot={width:number;height:number;tiles:Tile[];player:{x:number;y:number};objects:RobbyObject[];phase:'playing'|'lost'|'won';hearts:number;total:number;moves:number;tick:number;blasts?:{x:number;y:number;tick:number}[];death?:'crush'|'blast';circuits?:RobbyCircuit[]};
-export type RobbyGame=RobbySnapshot&{events:{kind:'dig'|'heart'|'push'|'fall'|'lose'|'win'|'arm'|'explode'|'gate'|'convey';x:number;y:number}[]};
+export type RobbyFloor={x:number;y:number;breakAt?:number;brokenAt?:number};
+export type RobbySnapshot={width:number;height:number;tiles:Tile[];player:{x:number;y:number};objects:RobbyObject[];phase:'playing'|'lost'|'won';hearts:number;total:number;moves:number;tick:number;blasts?:{x:number;y:number;tick:number}[];death?:'crush'|'blast';circuits?:RobbyCircuit[];floors?:RobbyFloor[]};
+export type RobbyGame=RobbySnapshot&{events:{kind:'dig'|'heart'|'push'|'fall'|'lose'|'win'|'arm'|'explode'|'gate'|'convey'|'crack'|'crumble';x:number;y:number}[]};
 export const ROBBY_TICK=.18;
 /** Slow enough to step off or countersteer; frozen whenever the simulation is paused. */
 export const ROBBY_BELT_TICKS=3;
-export const ROBBY_LEVEL_COUNT=7;
+/** Twelve full ticks to leave a cracked plate: 2.16 seconds, never reset by re-entry. */
+export const ROBBY_FRAGILE_TICKS=12;
+export const ROBBY_LEVEL_COUNT=9;
 export const ROBBY_BOMB_FUSE=Math.ceil(2.5/ROBBY_TICK);
 export const ROBBY_DELTAS:Record<Direction,readonly[number,number]>={up:[0,-1],down:[0,1],left:[-1,0],right:[1,0]};
 export const ROBBY_LEVEL_NAME='01 / REBOOT';
@@ -44,6 +47,17 @@ export function robbyLevelRows(level=0){
    put('#',[[1,4]]);
    put('h',[[1,2],[4,2],[2,8],[6,2],[8,8],[12,2],[13,6],[12,8]]);a[7][2]='R';
   }
+  if(level===7){
+   for(let y=1;y<10;y++)a[y][8]='#';
+   put('I',[[8,5]]);put('1',[[6,6]]);put('C',[[6,3]]);put('F',[[3,7],[6,4],[11,4]]);
+   put('h',[[2,2],[4,2],[2,8],[6,8],[10,2],[13,3],[10,7],[13,8]]);a[7][2]='R';
+  }else if(level===8){
+   for(let y=1;y<10;y++){a[y][5]='#';a[y][10]='#';}
+   put('I',[[5,5]]);put('J',[[10,7]]);put('1',[[4,6]]);put('2',[[7,7]]);
+   put('C',[[2,2],[9,3]]);put('F',[[2,3],[9,4],[6,8]]);
+   put('>',[[2,4],[3,4]]);put('<',[[9,5],[8,5]]);put('#',[[1,4]]);
+   put('h',[[1,2],[4,2],[2,8],[6,2],[8,8],[12,2],[13,6],[12,8]]);a[7][2]='R';
+  }
   a[1][14]='E';return a.map(row=>row.join(''));
  }
  if(level===1){
@@ -65,12 +79,12 @@ export function robbyLevelRows(level=0){
 }
 export function newRobby(rows=robbyLevelRows()):RobbyGame{
  if(rows.length<3||rows[0].length<3||rows.some(row=>row.length!==rows[0].length))throw new Error('Invalid rectangular level');
- const game:RobbyGame={width:rows[0].length,height:rows.length,tiles:[],player:{x:0,y:0},objects:[],phase:'playing',hearts:0,total:0,moves:0,tick:0,blasts:[],circuits:[],events:[]};let players=0,exits=0;
+ const game:RobbyGame={width:rows[0].length,height:rows.length,tiles:[],player:{x:0,y:0},objects:[],phase:'playing',hearts:0,total:0,moves:0,tick:0,blasts:[],circuits:[],floors:[],events:[]};let players=0,exits=0;
  rows.forEach((row,y)=>[...row].forEach((ch,x)=>{
   const channel='123'.includes(ch)?Number(ch):'IJK'.includes(ch)?'IJK'.indexOf(ch)+1:0;
-  const tile:Tile=ch==='<'?'belt-left':ch==='>'?'belt-right':'123'.includes(ch)?'plate':'IJK'.includes(ch)?'gate':ch==='#'?'wall':ch==='X'?'brick':ch==='m'?'moss':ch==='h'?'heart':ch==='E'?'exit':'empty';
-  if(!'#XmhE.ROBDC123IJK<>'.includes(ch))throw new Error('Unknown level symbol');
-  game.tiles.push(tile);if(tile==='heart')game.total++;if(tile==='exit')exits++;
+  const tile:Tile=ch==='F'?'fragile':ch==='<'?'belt-left':ch==='>'?'belt-right':'123'.includes(ch)?'plate':'IJK'.includes(ch)?'gate':ch==='#'?'wall':ch==='X'?'brick':ch==='m'?'moss':ch==='h'?'heart':ch==='E'?'exit':'empty';
+  if(!'#XmhE.ROBDC123IJK<>F'.includes(ch))throw new Error('Unknown level symbol');
+  game.tiles.push(tile);if(tile==='fragile')game.floors!.push({x,y});if(tile==='heart')game.total++;if(tile==='exit')exits++;
   if(channel){let circuit=game.circuits!.find(c=>c.channel===channel);if(!circuit){circuit={channel,plates:[],gates:[]};game.circuits!.push(circuit);}circuit[tile==='plate'?'plates':'gates'].push({x,y});}
   if(ch==='R'){game.player={x,y};players++;}
   if(ch==='O'||ch==='B'||ch==='D'||ch==='C')game.objects.push({id:game.objects.length,kind:ch==='C'?'crate':ch==='O'?'rock':ch==='D'?'bomb':'balloon',x,y,moving:false});
@@ -97,7 +111,7 @@ export function robbyObjectCell(game:RobbySnapshot,x:number,y:number):boolean{
  const tile=robbyTile(game,x,y);return tile==='empty'||tile==='plate'||tile==='belt-left'||tile==='belt-right'||tile==='gate'&&robbyGateOpen(game,x,y);
 }
 export function robbySnapshot(game:RobbySnapshot):RobbySnapshot{
- return {width:game.width,height:game.height,tiles:[...game.tiles],player:{...game.player},objects:game.objects.map(o=>({...o})),phase:game.phase,hearts:game.hearts,total:game.total,moves:game.moves,tick:game.tick,blasts:game.blasts?.map(b=>({...b}))??[],death:game.death,circuits:game.circuits?.map(c=>({...c,plates:c.plates.map(p=>({...p})),gates:c.gates.map(g=>({...g}))}))??[]};
+ return {width:game.width,height:game.height,tiles:[...game.tiles],player:{...game.player},objects:game.objects.map(o=>({...o})),phase:game.phase,hearts:game.hearts,total:game.total,moves:game.moves,tick:game.tick,blasts:game.blasts?.map(b=>({...b}))??[],death:game.death,floors:game.floors?.map(f=>({...f}))??[],circuits:game.circuits?.map(c=>({...c,plates:c.plates.map(p=>({...p})),gates:c.gates.map(g=>({...g}))}))??[]};
 }
 export function stepRobby(game:RobbyGame,direction?:Direction){
  game.events=[];if(game.phase!=='playing')return;game.tick++;game.blasts=(game.blasts??[]).filter(b=>game.tick-b.tick<6);
@@ -111,6 +125,10 @@ export function stepRobby(game:RobbyGame,direction?:Direction){
   const tile=robbyTile(game,x,y);game.player={x,y};game.moves++;playerMoved=true;
   if(tile==='heart'){game.hearts++;game.events.push({kind:'heart',x,y});}
   else if(tile==='moss')game.events.push({kind:'dig',x,y});
+  if(tile==='fragile'){
+   const floor=game.floors?.find(f=>f.x===x&&f.y===y);
+   if(floor&&floor.breakAt===undefined){floor.breakAt=game.tick+ROBBY_FRAGILE_TICKS;game.events.push({kind:'crack',x,y});}
+  }
   if(tile==='moss'||tile==='heart')game.tiles[y*game.width+x]='empty';
   if(tile==='exit'){game.phase='won';game.events.push({kind:'win',x,y});return true;}
   return false;
@@ -123,6 +141,14 @@ export function stepRobby(game:RobbyGame,direction?:Direction){
    if(enter(x,y))return;
   }
  }
+ const crumble=(x:number,y:number)=>{
+  const floor=game.floors?.find(f=>f.x===x&&f.y===y);
+  if(floor)floor.brokenAt=game.tick;
+  game.tiles[y*game.width+x]='empty';game.events.push({kind:'crumble',x,y});
+ };
+ // A started timer continues after stepping away and does not reset on re-entry.
+ // Only simulation ticks count, so pause/countdown never consume escape time.
+ for(const floor of game.floors??[])if(floor.breakAt!==undefined&&floor.breakAt<=game.tick&&robbyTile(game,floor.x,floor.y)==='fragile')crumble(floor.x,floor.y);
  // Timed and contact explosions share terrain protection and chain reactions.
  const detonate=(ready:number[])=>{
   const exploded=new Set<number>();
@@ -133,7 +159,7 @@ export function stepRobby(game:RobbyGame,direction?:Direction){
    for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){
     const x=bomb.x+dx,y=bomb.y+dy;
     if(x<=0||y<=0||x>=game.width-1||y>=game.height-1)continue;
-    const tile=robbyTile(game,x,y);if(tile==='brick'||tile==='moss')game.tiles[y*game.width+x]='empty';
+    const tile=robbyTile(game,x,y);if(tile==='fragile')crumble(x,y);else if(tile==='brick'||tile==='moss')game.tiles[y*game.width+x]='empty';
    }
    for(const o of game.objects)if(o.kind==='bomb'&&!exploded.has(o.id)&&Math.abs(o.x-bomb.x)<=1&&Math.abs(o.y-bomb.y)<=1)ready.push(o.id);
    if(Math.abs(game.player.x-bomb.x)<=1&&Math.abs(game.player.y-bomb.y)<=1){game.phase='lost';game.death='blast';game.events.push({kind:'lose',x:game.player.x,y:game.player.y});}
@@ -197,7 +223,7 @@ export function stepRobby(game:RobbyGame,direction?:Direction){
    if(free(object.x+dx,object.y)){object.x+=dx;object.moving=false;game.events.push({kind:'convey',x:object.x,y:object.y});}
   }
   const {x,y}=game.player,dx=robbyBeltDirection(game,x,y),tile=robbyTile(game,x+dx,y);
-  if(!playerMoved&&dx&&!objectAt(x+dx,y)&&(robbyObjectCell(game,x+dx,y)||tile==='moss'||tile==='heart'||tile==='exit'&&game.hearts===game.total)){
+  if(!playerMoved&&dx&&!objectAt(x+dx,y)&&(robbyObjectCell(game,x+dx,y)||tile==='moss'||tile==='fragile'||tile==='heart'||tile==='exit'&&game.hearts===game.total)){
    enter(x+dx,y);game.events.push({kind:'convey',x:x+dx,y});
   }
  }

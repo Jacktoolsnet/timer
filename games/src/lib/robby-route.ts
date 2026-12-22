@@ -36,6 +36,8 @@ export function robbyHasPossibleRoute(game:RobbySnapshot):boolean{
    }
   }
  }
+ // Fragile floor is walkable and can break after a visit (or a blast).
+ // Never treat it as a permanent wall while proving impossibility.
  const fixed=new Set<number>();
  for(let y=0;y<game.height;y++)for(let x=0;x<game.width;x++){
   const t=robbyTile(game,x,y);if(t==='wall'||(t==='brick'&&!blastable.has(key(x,y))))fixed.add(key(x,y));

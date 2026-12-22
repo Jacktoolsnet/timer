@@ -11,7 +11,7 @@ import {createRaceEntry} from '../lib/race-entry';
 import {ROBBY_ACK_KEY,robbyConfirmationStore} from '../lib/robby-storage';
 import type {Language} from '../lib/i18n';
 const c=robbyCopy[document.documentElement.lang as Language]??robbyCopy.en;
-const levelTitles=[c.level,c.level2,c.level3,c.level4,c.level5,c.level6,c.level7],levelBodies=[c.description,c.level2Body,c.level3Body,c.level4Body,c.level5Body,c.level6Body,c.level7Body];
+const levelTitles=[c.level,c.level2,c.level3,c.level4,c.level5,c.level6,c.level7,c.level8,c.level9],levelBodies=[c.description,c.level2Body,c.level3Body,c.level4Body,c.level5Body,c.level6Body,c.level7Body,c.level8Body,c.level9Body];
 const el=<E extends HTMLElement=HTMLElement>(id:string)=>document.querySelector<E>('#robby-'+id)!;
 const shell=el('shell'),stage=el('stage'),overlay=el('overlay'),canvas=el<HTMLCanvasElement>('canvas');
 let levelIndex=0,game=newRobby(),running=false,failed=false,previous=0,accumulator=0,countdown=0,lastCount=-1,disposed=false;
@@ -37,7 +37,7 @@ function hud(){
  el('level-number').textContent=String(levelIndex+1).padStart(2,'0');el('level-title').textContent=String(levelIndex+1).padStart(2,'0')+' / '+levelTitles[levelIndex];el<HTMLSelectElement>('level-select').value=String(levelIndex);
  el('hearts').textContent=game.hearts+' / '+game.total;el('moves').textContent=String(game.moves);
  el('status').textContent=game.phase==='won'?c.statusWon:game.phase==='lost'?c.statusLost:game.hearts===game.total?c.statusExit:c.statusReady;
- for(const [key,value] of Object.entries({x:game.player.x,y:game.player.y,hearts:game.hearts,moves:game.moves,tick:game.tick,phase:game.phase,level:levelIndex+1,bombs:game.objects.filter(o=>o.kind==='bomb').length,armed:game.objects.filter(o=>o.fuse!==undefined).length,bricks:game.tiles.filter(t=>t==='brick').length,crates:game.objects.filter(o=>o.kind==='crate').length,openGates:(game.circuits??[]).reduce((n,c)=>n+c.gates.filter(g=>robbyGateOpen(game,g.x,g.y)).length,0)}))shell.dataset[key]=String(value);
+ for(const [key,value] of Object.entries({x:game.player.x,y:game.player.y,hearts:game.hearts,moves:game.moves,tick:game.tick,phase:game.phase,level:levelIndex+1,bombs:game.objects.filter(o=>o.kind==='bomb').length,armed:game.objects.filter(o=>o.fuse!==undefined).length,bricks:game.tiles.filter(t=>t==='brick').length,crates:game.objects.filter(o=>o.kind==='crate').length,fragile:game.tiles.filter(t=>t==='fragile').length,cracking:game.floors?.filter(f=>f.breakAt!==undefined&&f.brokenAt===undefined).length??0,openGates:(game.circuits??[]).reduce((n,c)=>n+c.gates.filter(g=>robbyGateOpen(game,g.x,g.y)).length,0)}))shell.dataset[key]=String(value);
 }
 function completePortalSwap(){
  if(portalOut===null)return;portalOut=null;loadLevel(levelIndex+1);
@@ -149,7 +149,7 @@ function frame(now:number){
   while(accumulator>=ROBBY_TICK&&running){
    accumulator-=ROBBY_TICK;const direction=pending??touch?.direction??[...held.values()].at(-1);pending=undefined;
    stepRobby(game,direction);
-   for(const event of game.events){if(event.kind==='heart'){tone(660,.1);tone(990,.16,.08);}else if(event.kind==='dig')tone(155,.035,0,.015);else if(event.kind==='convey')tone(185,.04,0,.006);else if(event.kind==='push')tone(95,.09);else if(event.kind==='fall')tone(100,.035,0,.009);else if(event.kind==='arm')tone(480,.12);else if(event.kind==='gate'){tone(360,.12,0,.025);tone(720,.16,.07,.02);}}
+   for(const event of game.events){if(event.kind==='heart'){tone(660,.1);tone(990,.16,.08);}else if(event.kind==='dig')tone(155,.035,0,.015);else if(event.kind==='crack')tone(290,.1,0,.022);else if(event.kind==='crumble'){tone(130,.15,0,.025);tone(75,.2,.08,.012);}else if(event.kind==='convey')tone(185,.04,0,.006);else if(event.kind==='push')tone(95,.09);else if(event.kind==='fall')tone(100,.035,0,.009);else if(event.kind==='arm')tone(480,.12);else if(event.kind==='gate'){tone(360,.12,0,.025);tone(720,.16,.07,.02);}}
    // One combined energy blast per tick, including multi-bomb chain reactions.
    if(game.events.some(event=>event.kind==='explode')&&el<HTMLInputElement>('sound').checked)explosionAudio?.explode();
    for(const bomb of game.objects)if(bomb.fuse!==undefined&&bomb.fuse%6===0)tone(650,.055,0,.025);

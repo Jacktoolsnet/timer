@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
 import {robbyInterior,robbyBoardFrame} from './robby-board-view';
+import {robbyFloorPose} from './robby-floor';
 import {robbyImpactPose,ROBBY_IMPACT_SECONDS} from './robby-impact';
 import {ROBBY_TICK,ROBBY_BELT_TICKS,robbyGateOpen,robbyPlatePressed,type RobbySnapshot} from './robby-engine';
 /** A frontal cutaway: XY is the puzzle, Z is decorative depth only. */
@@ -68,6 +69,8 @@ export function createRobbyScene(canvas:HTMLCanvasElement,host:HTMLElement,initi
  const breakableWalls=new Map<number,THREE.Group>(),brickMaterial=mat('#a59b79',.15,.88);
  const belts:{direction:number;arrows:THREE.Group[];rollers:THREE.Mesh[]}[]=[];
  const beltRubber=mat('#254e59',.15,.8),beltLight=mat('#68e7de',.2,.35,'#30b9ad');beltLight.emissiveIntensity=.7;
+ const fragileFloors=new Map<number,{root:THREE.Group;pieces:THREE.Group[];cracks:THREE.Group[];leds:THREE.Mesh[];mark:THREE.Group;light:THREE.MeshStandardMaterial}>();
+ const floorPieceGeo=bevel(.345,.345,.11,.025),ceramic=mat('#b0a68d',.25,.78);
  const pressurePlates=new Map<number,{face:THREE.Group;light:THREE.MeshStandardMaterial}>();
  const energyGates=new Map<number,{doors:THREE.Mesh[];beams:THREE.Group;light:THREE.MeshStandardMaterial;open:number}>();
  const circuitColors=['#45e7f2','#f073b5','#ffc762'];
@@ -94,6 +97,29 @@ export function createRobbyScene(canvas:HTMLCanvasElement,host:HTMLElement,initi
     if((x+y)%3===0)box(wall,amber,0,-.20,.37,.31,.043,.04);
     for(const dx of [-.32,.32])box(wall,silver,dx,.31,.38,.045,.045,.04);
    }
+  }
+  if(tile==='fragile'){
+   const root=new THREE.Group();root.position.set(wx,wy,0);world.add(root);
+   const light=mat('#ffc480',.12,.4,'#e89c42');light.emissiveIntensity=.2;
+   const pieces=[[-1,-1],[1,-1],[-1,1],[1,1]].map(([sx,sy])=>{
+    const p=new THREE.Group();root.add(p);p.position.set(sx*.215,sy*.215,.04);
+    mesh(floorPieceGeo,ceramic,p);box(p,dark,0,0,.105,.30,.015,.018).rotation.z=sx*sy*.7;
+    box(p,silver,sx*.135,sy*.135,.115,.035,.035,.025);return p;
+   });
+   const cracks=[0,1,2].map(n=>{
+    const g=new THREE.Group();root.add(g);
+    for(const [i,[x,y,angle]] of [[-.20,.23,.55],[.13,.14,-.65],[-.12,-.17,.85],[.22,-.23,-.4]].entries()){
+     const stroke=box(g,light,x+(n-1)*.025,y-(n-1)*.055,.17,.025,.13+n*.035,.015);stroke.rotation.z=angle+n*.55+i*.1;
+    }
+    return g;
+   });
+   const mark=new THREE.Group();root.add(mark);
+   for(const side of [-1,1]){
+    box(mark,metal,side*.44,0,.045,.045,.82,.08);box(mark,metal,0,side*.44,.045,.82,.045,.08);
+    const slash=box(mark,light,side*.30,.37,.17,.08,.026,.02);slash.rotation.z=-.65;
+   }
+   const leds=Array.from({length:8},(_,i)=>box(root,light,-.30+i*.085,-.37,.17,.055,.028,.02));
+   fragileFloors.set(index,{root,pieces,cracks,leds,mark,light});
   }
   if(tile==='belt-left'||tile==='belt-right'){
    const direction=tile==='belt-left'?-1:1,g=new THREE.Group();g.position.set(wx,wy,0);world.add(g);
@@ -244,6 +270,22 @@ export function createRobbyScene(canvas:HTMLCanvasElement,host:HTMLElement,initi
   for(const belt of belts){
    belt.arrows.forEach((arrow,i)=>arrow.position.x=belt.direction*((i/3+beltPhase/3)%1-.5)*.72);
    belt.rollers.forEach((roller,i)=>roller.scale.x=.045+(reduced.matches?0:Math.sin((beltPhase+i/5)*Math.PI*2)*.008));
+  }
+  host.dataset.fragileFloors=String(fragileFloors.size);
+  for(const [index,floor] of fragileFloors){
+   const status=state.floors?.find(f=>f.y*state.width+f.x===index);
+   if(!status){floor.root.visible=false;continue;}
+   const pose=robbyFloorPose(status,state.tick,animate?subTick:0,reduced.matches);
+   floor.root.visible=pose.visible&&(state.tiles[index]==='fragile'||pose.broken);
+   floor.mark.visible=!pose.broken;
+   floor.light.emissiveIntensity=status.breakAt===undefined?.2:reduced.matches?.6:.3+pose.progress*.8;
+   floor.cracks.forEach((g,i)=>g.visible=!pose.broken&&i<pose.stage);
+   floor.leds.forEach((led,i)=>led.visible=!pose.broken&&i<Math.ceil((1-pose.progress)*8));
+   floor.pieces.forEach((p,i)=>{
+    const sx=i%2===0?-1:1,sy=i<2?-1:1,t=pose.broken?pose.collapse:0;
+    p.position.set(sx*(.215+t*.12),sy*.215-t*.18,.04-t*.65);
+    p.rotation.z=sx*t*.3;p.scale.setScalar(1-t);
+   });
   }
   for(const [index,plate] of pressurePlates){
    const pressed=robbyPlatePressed(state,index%state.width,Math.floor(index/state.width));

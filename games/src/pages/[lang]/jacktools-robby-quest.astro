@@ -25,12 +25,17 @@ const schema={'@context':'https://schema.org','@type':'VideoGame',name:'JackTool
    <div id="robby-countdown" hidden role="status" aria-live="polite" aria-atomic="true"><b>3</b></div>
    <div id="robby-overlay">
     <div class="robby-menu" role="dialog" aria-labelledby="robby-title" aria-describedby="robby-body">
+     <div class="robby-menu-intro">
      <div class="robby-menu-brand"><img src="/images/robby-quest.svg" width="54" height="54" alt=""/><span>JACKTOOLS<em>ROBBY QUEST</em></span><i aria-hidden="true">///</i></div>
      <p id="robby-level-title" class="robby-level-tag">01 / {c.level}</p><h2 id="robby-title" tabindex="-1">{c.ready}</h2><p id="robby-body">{c.description}</p>
      <div id="robby-result" hidden><span>♥ <b id="robby-final-hearts">0 / 8</b></span><span>{c.moves} <b id="robby-final-moves">0</b></span></div>
+     </div>
+     <div class="robby-menu-controls">
      <div class="robby-actions"><button id="robby-start" type="button" class="robby-primary" disabled><RaceIcon name="play"/><span>{c.loading}</span></button><button id="robby-cancel" type="button" hidden>{c.cancel}</button></div>
      <div class="robby-settings"><button id="robby-restart" type="button"><RaceIcon name="restart"/><span>{c.restart}</span></button><label><RaceIcon name="sound"/><span>{c.sound}</span><input id="robby-sound" type="checkbox" role="switch" checked/></label><label><RaceIcon name="music"/><span>{c.music}</span><input id="robby-music" type="checkbox" role="switch" checked/></label><button type="button" class="robby-fullscreen" aria-pressed="false"><RaceIcon name="fullscreen"/><span>{c.fullscreen}</span></button></div>
-     <label class="robby-level-picker"><RaceIcon name="map"/><span>{c.chooseLevel}</span><select id="robby-level-select">{[c.level,c.level2,c.level3,c.level4,c.level5,c.level6,c.level7].map((title,i)=><option value={i}>{String(i+1).padStart(2,'0')} / {title}</option>)}</select></label><details><summary>{c.help}</summary><p>{c.controls}</p><p>{c.rules}</p></details>
+     <label class="robby-level-picker"><RaceIcon name="map"/><span>{c.chooseLevel}</span><select id="robby-level-select">{[c.level,c.level2,c.level3,c.level4,c.level5,c.level6,c.level7,c.level8,c.level9].map((title,i)=><option value={i}>{String(i+1).padStart(2,'0')} / {title}</option>)}</select></label>
+     </div>
+     <details class="robby-menu-help"><summary>{c.help}</summary><p>{c.controls}</p><p>{c.rules}</p></details>
      <div class="robby-menu-footer"><button id="robby-review" type="button" aria-controls="robby-entry" aria-haspopup="dialog"><RaceIcon name="privacy"/><span>{c.manage}</span></button><a href={'/'+lang+'/'}><RaceIcon name="modes"/><span>{c.back}</span></a></div>
      <nav class="robby-docs" aria-label={c.docs}>{(['privacy','terms','usage'] as const).map(kind=><a href={'/'+lang+'/jacktools-robby-quest-'+kind+'/'} target="_blank" rel="noopener">{c[kind]}</a>)}</nav>
     </div>
