@@ -3,20 +3,24 @@ import assert from 'node:assert/strict';
 import {readFileSync,existsSync} from 'node:fs';
 const read=(file:string)=>readFileSync(new URL('../dist/'+file,import.meta.url),'utf8');
 test('all four languages have canonical, reciprocal alternates and real routes',()=>{
- for(const lang of ['en','de','es','fr'])for(const route of ['jackinvaders/','jackinvaders-info/','jackinvaders-usage/','','usage/','jacktools-racer-usage/','jacktools-racer/','jacktools-racer-info/','jacktools-racer-modes/','jacktools-racer-circuits/','jacktools-racer-circuit/','jacktools-racer-speedway/']){
+ for(const lang of ['en','de','es','fr'])for(const route of ['jacktools-robby-quest/','jacktools-robby-quest-info/','jacktools-robby-quest-usage/','jackinvaders/','jackinvaders-info/','jackinvaders-usage/','','usage/','jacktools-racer-usage/','jacktools-racer/','jacktools-racer-info/','jacktools-racer-modes/','jacktools-racer-circuits/','jacktools-racer-circuit/','jacktools-racer-speedway/']){
   const path=lang+'/'+route;const html=read(path+'index.html');
   assert.match(html,new RegExp('<html lang="'+lang+'"'));
   assert.ok(html.includes('rel="canonical" href="https://games.jacktools.net/'+path+'"'));
   assert.equal((html.match(/<h1(?:\s|>)/g)||[]).length,1);
   for(const alt of ['en','de','es','fr'])assert.ok(html.includes('hreflang="'+alt+'" href="https://games.jacktools.net/'+alt+'/'+route+'"'));
-  assert.equal(html.includes('googlesyndication.com/pagead/js'),!['jackinvaders-usage/','jacktools-racer-usage/'].includes(route),'public content pages use the standard Google tag; legal documents remain untagged');
-  if(!route.endsWith('usage/')&&!['jacktools-racer-info/','jackinvaders-info/'].includes(route))assert.match(html,/application\/ld\+json/);
+  assert.equal(html.includes('googlesyndication.com/pagead/js'),!['jackinvaders-usage/','jacktools-racer-usage/','jacktools-robby-quest-usage/'].includes(route),'public content pages use the standard Google tag; legal documents remain untagged');
+  if(!route.endsWith('usage/')&&!['jacktools-racer-info/','jackinvaders-info/','jacktools-robby-quest-info/'].includes(route))assert.match(html,/application\/ld\+json/);
  }
 });
 test('legal pages exist, are excluded from sitemap and do not load ads',()=>{
- const sitemap=read('sitemap.xml');assert.equal((sitemap.match(/<loc>/g)||[]).length,48);
+ const sitemap=read('sitemap.xml');assert.equal((sitemap.match(/<loc>/g)||[]).length,60);
  for(const lang of ['de','en'])for(const route of ['legal','privacy','terms','jacktools-racer-privacy','jacktools-racer-terms']){
   const html=read(lang+'/'+route+'/index.html');assert.match(html,/noindex, follow/);assert.ok(!sitemap.includes('/'+route+'/'));assert.ok(!html.includes('googlesyndication.com/pagead/js'));
+ }
+ for(const lang of ['de','en','es','fr'])for(const kind of ['privacy','terms']){
+  const route='jacktools-robby-quest-'+kind,html=read(lang+'/'+route+'/index.html');
+  assert.match(html,/noindex, follow/);assert.ok(!sitemap.includes('/'+route+'/'));assert.ok(!html.includes('googlesyndication.com/pagead/js'));
  }
  assert.match(read('robots.txt'),/Sitemap: https:\/\/games.jacktools.net\/sitemap.xml/);
  assert.match(read('ads.txt'),/pub-5182500947872057/);

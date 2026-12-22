@@ -1,0 +1,43 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import RaceIcon from '../../components/RaceIcon.astro';
+import RobbyEntry from '../../components/RobbyEntry.astro';
+import {languages,type Language} from '../../lib/i18n';
+import {robbyCopy} from '../../lib/robby-copy';
+import '../../styles/robby.css';
+export function getStaticPaths(){return languages.map(lang=>({params:{lang},props:{lang}}));}
+const {lang}=Astro.props as {lang:Language},c=robbyCopy[lang];
+const schema={'@context':'https://schema.org','@type':'VideoGame',name:'JackTools Robby Quest',description:c.description,inLanguage:lang,url:new URL('/'+lang+'/jacktools-robby-quest/',Astro.site).href,gamePlatform:'Web browser',playMode:'SinglePlayer',isAccessibleForFree:true,genre:'Puzzle',image:new URL('/images/robby-quest-concept.png',Astro.site).href};
+---
+<Layout lang={lang} title="JackTools Robby Quest" description={c.description} route="jacktools-robby-quest">
+ <script type="application/ld+json" set:html={JSON.stringify(schema).replaceAll('<','\u003c')}/>
+ <header class="robby-heading"><div><p class="eyebrow">{c.genre}</p><h1><img src="/images/robby-quest.svg" width="44" height="44" alt=""/>JackTools <em>Robby Quest</em></h1></div><a href={'/'+lang+'/'}>← {c.back}</a></header>
+ <noscript><p>{c.noJs} <a href={'/'+lang+'/jacktools-robby-quest-usage/'}>{c.usage}</a></p></noscript>
+ <section id="robby-shell" data-state="loading" aria-label="JackTools Robby Quest">
+  <div class="robby-hud">
+   <div class="robby-cores"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21S2 15 2 8a5 5 0 0 1 10-1A5 5 0 0 1 22 8c0 7-10 13-10 13Z"/></svg><span class="robby-sr">{c.hearts}</span><b id="robby-hearts">0 / 8</b></div>
+   <span class="robby-level">{c.levelLabel} <b>01</b></span>
+   <div class="robby-moves"><span>{c.moves}</span><b id="robby-moves">0</b></div>
+   <div class="robby-hud-actions"><button id="robby-undo" type="button" aria-label={c.undo} title={c.undo} disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 4-6 6 6 6M3 10h10a7 7 0 0 1 7 7v3"/></svg></button><button id="robby-pause" type="button" aria-label={c.pause} title={c.pause}><RaceIcon name="pause"/></button><button type="button" class="robby-fullscreen" aria-label={c.fullscreen} title={c.fullscreen} aria-pressed="false"><RaceIcon name="fullscreen"/></button></div>
+  </div>
+  <div id="robby-stage" tabindex="0" role="group" aria-label={c.description}>
+   <div id="robby-view"><canvas id="robby-canvas" aria-hidden="true"></canvas></div>
+   <div id="robby-countdown" hidden role="status" aria-live="polite" aria-atomic="true"><b>3</b></div>
+   <div id="robby-overlay">
+    <div class="robby-menu" role="dialog" aria-labelledby="robby-title" aria-describedby="robby-body">
+     <div class="robby-menu-brand"><img src="/images/robby-quest.svg" width="54" height="54" alt=""/><span>JACKTOOLS<em>ROBBY QUEST</em></span><i aria-hidden="true">///</i></div>
+     <p class="robby-level-tag">01 / {c.level}</p><h2 id="robby-title" tabindex="-1">{c.ready}</h2><p id="robby-body">{c.description}</p>
+     <div id="robby-result" hidden><span>♥ <b id="robby-final-hearts">0 / 8</b></span><span>{c.moves} <b id="robby-final-moves">0</b></span></div>
+     <div class="robby-actions"><button id="robby-start" type="button" class="robby-primary" disabled><RaceIcon name="play"/><span>{c.loading}</span></button><button id="robby-menu-undo" type="button" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 4-6 6 6 6M3 10h10a7 7 0 0 1 7 7v3"/></svg><span>{c.undo}</span></button><button id="robby-cancel" type="button" hidden>{c.cancel}</button></div>
+     <div class="robby-settings"><button id="robby-restart" type="button"><RaceIcon name="restart"/><span>{c.restart}</span></button><label><RaceIcon name="sound"/><span>{c.sound}</span><input id="robby-sound" type="checkbox" role="switch" checked/></label><button type="button" class="robby-fullscreen" aria-pressed="false"><RaceIcon name="fullscreen"/><span>{c.fullscreen}</span></button></div>
+     <details><summary>{c.help}</summary><p>{c.controls}</p><p>{c.rules}</p></details>
+     <div class="robby-menu-footer"><button id="robby-review" type="button" aria-controls="robby-entry" aria-haspopup="dialog"><RaceIcon name="privacy"/><span>{c.manage}</span></button><a href={'/'+lang+'/'}><RaceIcon name="modes"/><span>{c.back}</span></a></div>
+     <nav class="robby-docs" aria-label={c.docs}>{(['privacy','terms','usage'] as const).map(kind=><a href={'/'+lang+'/jacktools-robby-quest-'+kind+'/'} target="_blank" rel="noopener">{c[kind]}</a>)}</nav>
+    </div>
+   </div>
+  </div>
+  <div class="robby-bottom"><p id="robby-status" role="status" aria-live="polite" aria-atomic="true">{c.statusReady}</p><div class="robby-touch" role="group" aria-label={c.touch}>{(['up','left','down','right'] as const).map((direction,index)=><button type="button" data-direction={direction} aria-label={c[direction]} style={'--arrow:'+[-90,180,90,0][index]+'deg'}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7M4 12h12"/></svg></button>)}</div></div>
+  <RobbyEntry lang={lang}/>
+ </section>
+</Layout>
+<script>import '../../scripts/robby';</script>

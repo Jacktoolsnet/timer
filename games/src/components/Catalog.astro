@@ -1,4 +1,5 @@
 ---
+import {robbyCopy} from '../lib/robby-copy';
 import {classicCopy} from '../lib/classic-invaders-copy';
 import {invadersCopy} from '../lib/invaders-copy';
 import CatalogLeaderboard from './CatalogLeaderboard.astro';
@@ -9,8 +10,8 @@ import Layout from '../layouts/Layout.astro';
 import {copy} from '../lib/copy';
 import type {Language} from '../lib/i18n';
 const {lang}=Astro.props as {lang:Language};
-const t=copy(lang),inv=invadersCopy[lang],classic=classicCopy[lang];
-const schema={'@context':'https://schema.org','@type':'CollectionPage',name:t.title,description:t.description,inLanguage:lang,url:new URL('/'+lang+'/',Astro.site).href,mainEntity:{'@type':'ItemList',numberOfItems:2,itemListElement:[{'@type':'ListItem',position:1,name:'JackTools Racer',url:new URL('/'+lang+'/jacktools-racer/',Astro.site).href},{'@type':'ListItem',position:2,name:'JackInvaders',url:new URL('/'+lang+'/jackinvaders/',Astro.site).href}]}};
+const t=copy(lang),inv=invadersCopy[lang],classic=classicCopy[lang],robby=robbyCopy[lang];
+const schema={'@context':'https://schema.org','@type':'CollectionPage',name:t.title,description:t.description,inLanguage:lang,url:new URL('/'+lang+'/',Astro.site).href,mainEntity:{'@type':'ItemList',numberOfItems:3,itemListElement:[{'@type':'ListItem',position:1,name:'JackTools Racer',url:new URL('/'+lang+'/jacktools-racer/',Astro.site).href},{'@type':'ListItem',position:2,name:'JackInvaders',url:new URL('/'+lang+'/jackinvaders/',Astro.site).href},{'@type':'ListItem',position:3,name:'JackTools Robby Quest',url:new URL('/'+lang+'/jacktools-robby-quest/',Astro.site).href}]}};
 ---
 <Layout lang={lang} title={t.title} description={t.description} route="">
  <script type="application/ld+json" set:html={JSON.stringify(schema).replaceAll('<','\\u003c')}/>
@@ -26,6 +27,10 @@ const schema={'@context':'https://schema.org','@type':'CollectionPage',name:t.ti
    <div class="game-tile-copy"><p class="eyebrow">{classic.tag}</p><h3><span class="invaders-catalog-brand"><img src="/images/jackinvaders.svg" width="48" height="48" alt=""/>JackInvaders</span></h3><p class="game-pitch">{classic.pitch}</p><p>{classic.description}</p><ul class="game-tags"><li>{inv.prototype}</li><li>{classic.mode}</li><li>WebGL · Touch</li></ul><a class="primary game-launch" href={'/'+lang+'/jackinvaders/'}><RaceIcon name="play"/><span>{inv.play}</span></a><a class="game-more-info" href={'/'+lang+'/jackinvaders-info/'}><svg class="catalog-info-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M12 11v6"/><circle cx="12" cy="7.5" r=".8" fill="currentColor" stroke="none"/></svg><span>{catalogCopy[lang].more}</span></a></div>
    <CatalogLeaderboard lang={lang} game="invaders"/>
   </article>
+  <article class="game-tile robby-tile" aria-label="JackTools Robby Quest">
+   <figure><img src="/images/robby-quest-concept.png" width="1586" height="992" loading="lazy" alt={robby.art}/></figure>
+   <div class="game-tile-copy"><p class="eyebrow">{robby.genre}</p><h3><span class="invaders-catalog-brand"><img src="/images/robby-quest.svg" width="48" height="48" alt=""/>JackTools Robby Quest</span></h3><p class="game-pitch">{robby.pitch}</p><p>{robby.description}</p><ul class="game-tags"><li>{robby.prototype}</li><li>{robby.local}</li><li>WebGL · Touch</li></ul><a class="primary game-launch" href={'/'+lang+'/jacktools-robby-quest/'}><RaceIcon name="play"/><span>{robby.start}</span></a><a class="game-more-info" href={'/'+lang+'/jacktools-robby-quest-info/'}><svg class="catalog-info-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6m0-10v1"/></svg><span>{robby.more}</span></a></div>
+  </article>
  </section>
 
 </Layout>
@@ -36,6 +41,8 @@ const schema={'@context':'https://schema.org','@type':'CollectionPage',name:t.ti
  .game-tile>figure>img{display:block;width:100%;height:auto;min-height:0;aspect-ratio:16/9;object-fit:cover}
  .game-tile-copy{grid-area:description;min-width:0}
  @media(max-width:850px){.game-tile{grid-template-columns:minmax(0,1fr);grid-template-areas:"preview" "description" "stats";grid-template-rows:auto}}
+ .robby-tile{grid-template-areas:"preview description";grid-template-rows:auto}
+ @media(max-width:850px){.robby-tile{grid-template-areas:"preview" "description"}}
  .game-tile+.game-tile{margin-top:28px}
  .invaders-catalog-brand>img{width:48px;height:48px;min-height:0;flex:0 0 48px;object-fit:contain;aspect-ratio:1}
  .invaders-catalog-brand{display:flex;align-items:center;gap:12px;color:var(--text);font-family:var(--portal-heading)}

@@ -33,6 +33,25 @@ Build-Ausgabe: `dist/`; Upload-Archiv: `dist/games-deploy.zip` (ZIP-Inhalt in da
 Document Root der Subdomain entpacken, nicht als Unterordner `dist` hochladen).
 Games ist außerdem im gemeinsamen Build-/ZIP-Runner registriert.
 
+## JackTools Robby Quest — erster Puzzle-Prototyp
+
+- Einstieg über die Games-Übersicht oder `/de/jacktools-robby-quest/`.
+- Ein handgebautes 16 × 11-Level: Moos freiräumen, acht Energieherzen sammeln,
+  Kugeln horizontal schieben, fallenden/abrollenden Kugeln ausweichen und das Portal öffnen.
+  Cyanfarbene Kapseln steigen durch freie Zellen nach oben.
+- Frontaler 3D-Kammerschnitt mit lokal erzeugten Materialien und prozeduraler Moostextur.
+  Robbys gesamtes Modell einschließlich Antenne und Händen passt in eine Rasterzelle.
+- Deterministische Raster-Simulation (`robby-engine.ts`), Rendering separat (`robby-scene.ts`).
+  Fester 180-ms-Takt, maximal 250 Rückgängig-Schritte. Ein vollständiger Lösungsweg
+  einschließlich Wartepausen nach jedem Schritt ist als Regressionstest hinterlegt.
+- Pfeiltasten / WASD, Z zurück, R Neustart mit Bestätigung, Leertaste / P Pause;
+  große Touch-Richtungstasten, 3-Sekunden-Countdown bei Start und Fortsetzen, Vollbild,
+  Soundeffekte abschaltbar. Fokusverlust pausiert das Spiel.
+- Alle vier Sprachen, eigene Anleitung und Spielhinweise. Startbestätigungen werden
+  getrennt unter `jacktools.robby-quest.entry.v1` gemerkt und können im Menü widerrufen werden.
+- Fortschritt nur für den aktuellen Seitenaufruf. Noch keine Bestenliste, Spielstandspeicherung,
+  Musik oder zusätzlichen Level. Das Vorschaubild ist ausdrücklich ein Konzeptbild.
+
 ## JackTools Racer — Prototyp 01
 
 - Three.js / WebGL, lokal gebündelt; keine CDN-Laufzeitabhängigkeit.
