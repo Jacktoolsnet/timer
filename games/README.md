@@ -990,7 +990,7 @@ Ein nur kurz hochgehobenes Gewicht zählt nicht als dauerhafte Versorgung eines
 entfernten Tores; ein direkt neben Robby liegendes Tor kann er dagegen im nächsten
 Schritt noch erreichen.
 Der gemeldete Fehler in Werkstatt 07 (Kiste fällt eine oder zwei Zeilen an Platte II
-vorbei) ist als vollständige Spielsequenz abgesichert; alle neun regulären Lösungswege bleiben
+vorbei) ist als vollständige Spielsequenz abgesichert; alle elf regulären Lösungswege bleiben
 erlaubt. Der Browser prüft den Neustartdialog nach diesem Fehler ohne Robbys Tod.
 Robby allein kann eine Platte nur für einen unmittelbar benachbarten Torübertritt
 nutzen. Hinter dem eigenen geschlossenen Tor eingeschlossene Gewichte zählen
@@ -1079,7 +1079,7 @@ Werkstatt 06 **Die Förderhalle** führt Freigabe und Auffangschacht mit einem
 Stromkreis ein; Werkstatt 07 **Gegenläufige Ströme** kombiniert zwei Transportrichtungen
 und zwei Stromkreise. Jede hat acht Herzen. Kein Zeitlimit, kein erforderliches
 Hochschieben von Kisten. Erst Empfangsschacht vorbereiten, dann Gewicht freigeben;
-Moos unter den Platten als Unterstützung erhalten. Mit den folgenden Erweiterungen insgesamt neun Werkstätten,
+Moos unter den Platten als Unterstützung erhalten. Mit den folgenden Erweiterungen insgesamt elf Werkstätten,
 mit Titel, Anleitung und Auswahl in DE/EN/ES/FR.
 
 `robby-conveyors.test.ts` prüft Physik, Kollisionen, Zünder, beide Richtungen,
@@ -1163,3 +1163,37 @@ Scrollen erhalten. Die Umordnung gilt auch für Start-, Neustart- und Ergebnis-
 Menüs; Einblenden, Bestätigungen und Spiellogik bleiben unverändert.
 Browserregressionen prüfen 1366×768, 1280×720 und 1024×600 in DE/EN/ES/FR,
 Vollbild ohne innere Scrollleiste sowie das Smartphone-Layout.
+
+
+### Robby Quest: dauerhafte Schalter (Werkstätten 10–11)
+
+- `a/b/c` sind Schalter der Kanäle I/II/III. Robbys Eintritt (auch per Band)
+  kippt `circuit.latched` genau einmal. Warten, Weggehen oder Fracht ändern nichts.
+- `(`/`)`, `[`/`]`, `{`/`}` sind steuerbare Links-/Rechtsbänder der Kanäle
+  I/II/III. Bei eingeschaltetem Schalter wird ihre Basisrichtung umgekehrt.
+  Die bisherigen `<`/`>` bleiben unverändert. Physik und Pfeile verwenden dieselbe
+  `robbyBeltDirection`-Abfrage; kein eigenständiger Renderzustand entscheidet.
+- Ein Kanal darf nur Tore, nur markierte Bänder oder beides versorgen. Sind auch
+  Druckplatten vorhanden, öffnet Schalter ODER Plattengewicht seine Tore. Die
+  Bandumkehr hängt ausschließlich am Schalter. Belegte Tore schließen weiterhin
+  nie auf Robby oder Fracht. Explosionen zerstören keine Schalter.
+- Schalter als eingelassenes Schaltpult mit beweglichem Hebel, I/II/III-Symbol
+  und leerem Ring / gefüllter Lampe; passende Bänder tragen dasselbe Symbol.
+  Ruhiger Zweiklang, über den vorhandenen Ton-Schalter stumm schaltbar.
+- **10 Der Schaltraum:** Schalter I öffnet die Trennwand dauerhaft. Erneutes
+  Betreten schließt wieder; Rückweg und erneutes Öffnen bleiben möglich.
+- **11 Zwei Lieferungen, ein Band:** zuerst Auffangzellen (3,4) und (9,4)
+  freiräumen. Kiste (5,2) durch Entfernen von (5,3) freigeben, sofort seitlich
+  ausweichen und links auf Platte II (3,5) liefern. Schalter I (6,7) betreten,
+  danach Kiste (7,2) über (7,3) freigeben und rechts auf Platte III (9,5) liefern.
+  Moos unter (3,5) und (9,5) erhalten. Tore (10,7)/(12,7) führen zu den übrigen
+  Herzen und zum Portal. Keine Kiste muss angehoben werden.
+- Wegprüfung berücksichtigt erreichbare Schalter in ihrer monotonen Relaxation
+  und lässt bei erreichbarer Umkehr beide Bandrichtungen zu. Ein Stromkreis ohne
+  Druckplatten gilt nicht allein wegen einer leeren Plattenliste als eingeschaltet.
+  Sie bleibt bewusst eine konservative Sackgassenprüfung, kein vollständiger Solver.
+- Insgesamt elf Level und vier vollständige Sprachfassungen. Engine-Tests prüfen
+  beide kompletten Lösungen mit Wegprüfung nach jedem Takt, gemeinsame Schalter,
+  unabhängige Kanäle, Bandumkehr/Fracht, Explosionsfestigkeit und Snapshot-Isolation.
+  Browserregression prüft tatsächliche Level 10/11, Touch-Bedienung, Pause,
+  Countdown, Neustart und sichtbare Richtungszustände auf Desktop und Smartphone.

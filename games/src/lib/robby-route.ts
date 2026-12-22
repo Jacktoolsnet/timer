@@ -56,13 +56,20 @@ export function robbyHasPossibleRoute(game:RobbySnapshot):boolean{
    const roll=o.kind!=='balloon'&&o.kind!=='crate'&&[-1,1].some(dx=>!objectBlocked(x+dx,y)&&!objectBlocked(x+dx,y+1));
    const push=o.kind!=='balloon'&&(o.kind==='crate'?neighbors.some(([dx,dy])=>!objectBlocked(x+dx,y+dy)&&!hard(x-dx,y-dy)):[-1,1].some(dx=>!objectBlocked(x+dx,y)&&!hard(x-dx,y)));
    const belt=o.kind!=='balloon'&&robbyBeltDirection(game,x,y);
-   const carried=!!belt&&!objectBlocked(x+belt,y);
+   const reversible=game.circuits?.some(c=>c.switches?.length&&c.belts?.some(b=>b.x===x&&b.y===y));
+   const carried=!!belt&&(!objectBlocked(x+belt,y)||reversible&&!objectBlocked(x-belt,y));
    if(!vertical&&!roll&&!push&&!carried){fixed.add(key(x,y));changed=true;}
   }
  }
  // A reachable plate is not enough: Robby cannot stand on a remote plate
  // and walk through its gate simultaneously. Track where each actual weight
  // could get instead of treating weights as freely flying flood-fill seeds.
+ const switchable=new Set<number>((game.circuits??[]).filter(c=>c.latched).map(c=>c.channel));
+ const beltDirections=(x:number,y:number)=>{
+  const d=robbyBeltDirection(game,x,y);if(!d)return [];
+  const c=game.circuits?.find(c=>c.belts?.some(b=>b.x===x&&b.y===y));
+  return c&&switchable.has(c.channel)&&c.switches?.length?[d,-d]:[d];
+ };
  const occupiedGates=new Set<number>();
  const closed=new Set<number>();
  for(const c of game.circuits??[])for(const g of c.gates){
@@ -76,6 +83,7 @@ export function robbyHasPossibleRoute(game:RobbySnapshot):boolean{
  const stablePositions=weights.map(o=>new Set([key(o.x,o.y)]));
  // Bipartite matching: a weight cannot press two plates simultaneously.
  const canPower=(plates:{x:number;y:number}[],robotPlate:(x:number,y:number)=>boolean,excluded=-1,transientPlate:(x:number,y:number)=>boolean=()=>false,origin?:{x:number;y:number})=>{
+  if(!plates.length)return false;
   const candidates=plates.map(p=>{
    const result=positions.flatMap((cells,i)=>{
     const leavingOwnPlate=i===excluded&&origin?.x===p.x&&origin.y===p.y;
@@ -99,6 +107,7 @@ export function robbyHasPossibleRoute(game:RobbySnapshot):boolean{
  while(changed){
   changed=false;
   const accessible=flood(game.player.x,game.player.y,blocked);
+  for(const c of game.circuits??[])if(!switchable.has(c.channel)&&c.switches?.some(p=>accessible.has(key(p.x,p.y)))){switchable.add(c.channel);changed=true;}
   for(const [index,o] of weights.entries()){
    if(fixed.has(key(o.x,o.y)))continue;
    if(o.kind==='bomb'){
@@ -115,7 +124,7 @@ export function robbyHasPossibleRoute(game:RobbySnapshot):boolean{
     if(!inside(x,y)||hard(x,y)||robbyTile(game,x,y)==='exit')return false;
     if(robbyTile(game,x,y)!=='gate'||occupiedGates.has(key(x,y)))return true;
     const circuit=game.circuits?.find(c=>c.gates.some(g=>g.x===x&&g.y===y));
-    return !!circuit&&canPower(circuit.plates,(px,py)=>accessible.has(key(px,py))&&(!standing||standing.x===px&&standing.y===py),index,(px,py)=>!standing||standing.x===px&&standing.y===py+1,origin);
+    return !!circuit&&(switchable.has(circuit.channel)||canPower(circuit.plates,(px,py)=>accessible.has(key(px,py))&&(!standing||standing.x===px&&standing.y===py),index,(px,py)=>!standing||standing.x===px&&standing.y===py+1,origin));
    };
    // A crate pushed upwards rests on Robby for just the warning tick, then
    // falls back. It cannot climb a cleared shaft by chaining imaginary lifts.
@@ -130,14 +139,14 @@ export function robbyHasPossibleRoute(game:RobbySnapshot):boolean{
     // gravity acts (or a floating capsule, retained as an optimistic exception).
     const automaticSupport=positions.some((cells,j)=>j!==index&&[-1,1].some(dx=>{
      const sx=x-dx,sy=y+1;
-     return cells.has(key(sx,sy))&&(robbyBeltDirection(game,sx,sy)===dx||weights[j].kind!=='crate'&&!hard(x,y+2));
+     return cells.has(key(sx,sy))&&(beltDirections(sx,sy).includes(dx)||weights[j].kind!=='crate'&&!hard(x,y+2));
     }));
     const supported=!lifted||!!robbyBeltDirection(game,x,y)||automaticSupport||game.objects.some(o=>o.kind==='balloon');
     if(supported&&!stablePositions[index].has(id)){stablePositions[index].add(id);changed=true;}
     const add=(nx:number,ny:number,nextLifted=false,standing?:{x:number;y:number})=>{
      if(canEnter(nx,ny,standing,{x,y}))queue.push({x:nx,y:ny,lifted:nextLifted});
     };
-    const belt=robbyBeltDirection(game,x,y);if(belt)add(x+belt,y);
+    for(const belt of beltDirections(x,y))add(x+belt,y);
     add(x,y+1); // Gravity can never recover lost height.
     if(!supported)continue;
     for(const dx of [-1,1]){
@@ -148,7 +157,7 @@ export function robbyHasPossibleRoute(game:RobbySnapshot):boolean{
    }
   }
   for(const c of game.circuits??[]){
-   const powered=canPower(c.plates,(x,y)=>accessible.has(key(x,y))&&c.gates.some(g=>Math.abs(g.x-x)+Math.abs(g.y-y)===1),-1,(x,y)=>c.gates.some(g=>Math.abs(g.x-x)+Math.abs(g.y-(y+1))===1));
+   const powered=switchable.has(c.channel)||canPower(c.plates,(x,y)=>accessible.has(key(x,y))&&c.gates.some(g=>Math.abs(g.x-x)+Math.abs(g.y-y)===1),-1,(x,y)=>c.gates.some(g=>Math.abs(g.x-x)+Math.abs(g.y-(y+1))===1));
    for(const g of c.gates){
     // Automatic cargo can occupy a gate while Robby holds a remote plate.
     // An occupied gate then stays open for Robby to push that cargo onward.

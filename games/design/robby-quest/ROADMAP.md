@@ -39,18 +39,29 @@ nicht, dass ein Element bereits im Spiel verfügbar ist.
   sichere Einführung → Bruchstützen, Bänder und zwei Stromkreise kombinieren.
   Beide haben vollständige getestete Lösungen und vier Sprachfassungen.
 
+- **Dauerhafte Schalter:** Robby schaltet beim Betreten einmal um, auch per Band.
+  Weggehen erhält den Zustand; Stehenbleiben und Fracht schalten nicht um.
+  Zugehörige Tore öffnen dauerhaft, markierte Bänder kehren ihre Richtung um.
+  Mechanischer Hebel, Ring/Volllicht und I/II/III plus Farbe zeigen Zustand und
+  Zuordnung; mehrere Schalter eines Kanals teilen den Zustand. Ein Kanal kann
+  Tore und Bänder gemeinsam schalten. Bei zusätzlichen Druckplatten gilt für
+  Tore Schalter ODER alle Platten; Bänder folgen nur dem Schalter. Unmarkierte
+  Bänder bleiben unverändert. Schalter sind explosionsfest, Neustart setzt zurück.
+- Werkstätten **10 Der Schaltraum** und **11 Zwei Lieferungen, ein Band**:
+  erst ein dauerhaft geöffnetes Tor, dann zwei Kisten mit einem umkehrbaren Band
+  auf zwei Druckplatten liefern. Je acht Herzen, vier Sprachen und vollständig
+  getestete Lösungen; insgesamt elf Level. Konservative Wegprüfung berücksichtigt
+  erreichbare Schalter und mögliche Bandumkehr, ohne unerreichbare Tore zu öffnen.
+
 ## Weitere ausdrücklich gewünschte Ideen
 
-1. **Schalter**
-   Schalten Tore um oder ändern die Richtung von Förderbändern.
-   Auch gekoppelte Wirkungen mehrerer Geräte sind interessant.
-2. **Transportportale**
+1. **Transportportale**
    Verbinden entfernte Rasterfelder. Später auch für Kugeln und Bomben;
    Ein-/Ausgang, belegte Ziele und Endlosschleifen eindeutig behandeln.
-3. **Rhythmische Energiebarrieren**
+2. **Rhythmische Energiebarrieren**
    Kurze, gut erkennbare Timing-Passagen statt allgemeinem Zeitdruck.
    Zugänglichkeit, reduzierte Bewegung und faire Reaktionsfenster beachten.
-4. **Magnetfelder**
+3. **Magnetfelder**
    Ziehen Metallkugeln seitlich an; öffnen oder versperren neue Wege.
    Wirkungsrichtung, Reichweite und Priorität gegenüber Schwerkraft sichtbar machen.
 

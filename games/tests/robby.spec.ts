@@ -611,3 +611,32 @@ test('phone menus retain the comfortable stacked layout without a nested scroll 
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
  for(const selector of ['#robby-start','#robby-restart','#robby-review'])expect((await page.locator(selector).boundingBox())!.height).toBeGreaterThanOrEqual(44);
 });
+
+test('switch workshops latch gates, reverse marked belts, pause safely and reset on restart',async({page},info)=>{
+ test.setTimeout(240000);const errors:string[]=[];page.on('pageerror',e=>errors.push(e.message));
+ await page.goto(route);await confirm(page);await page.locator('#robby-sound').uncheck();await page.locator('#robby-music').uncheck();
+ const shell=page.locator('#robby-shell'),view=page.locator('#robby-view');
+ await expect(page.locator('#robby-level-select option')).toHaveCount(11);
+ await page.locator('#robby-level-select').selectOption('9');await expect(shell).toHaveAttribute('data-level','10');
+ await expect(view).toHaveAttribute('data-switches','1');await start(page);
+ // The same switch is reachable with ordinary touch buttons, no new action binding.
+ const move=async(direction:'up'|'down'|'left'|'right',x:number,y:number)=>{
+  await page.locator(`[data-direction=${direction}]`).click();await expect(shell).toHaveAttribute('data-x',String(x));await expect(shell).toHaveAttribute('data-y',String(y));
+ };
+ await move('up',2,6);await move('up',2,5);await move('right',3,5);await move('right',4,5);
+ await expect(shell).toHaveAttribute('data-latched','1');await expect(shell).toHaveAttribute('data-open-gates','1');
+ await page.locator('#robby-pause').click();const tick=await shell.getAttribute('data-tick');await page.waitForTimeout(500);
+ await expect(shell).toHaveAttribute('data-tick',tick!);await expect(shell).toHaveAttribute('data-latched','1');
+ await start(page);await page.waitForTimeout(500);await expect(shell).toHaveAttribute('data-latched','1');
+ await move('left',3,5);await move('right',4,5);await expect(shell).toHaveAttribute('data-latched','0');await expect(shell).toHaveAttribute('data-open-gates','0');
+ await move('left',3,5);await move('right',4,5);await page.locator('#robby-pause').click();
+ await page.locator('#robby-restart').click();await start(page);await expect(shell).toHaveAttribute('data-latched','0');await expect(shell).toHaveAttribute('data-open-gates','0');
+ await page.locator('#robby-pause').click();await page.locator('#robby-level-select').selectOption('10');
+ await expect(shell).toHaveAttribute('data-level','11');await expect(view).toHaveAttribute('data-conveyors','5');
+ await expect(shell).toHaveAttribute('data-belt-directions','-1,-1,-1,-1,-1');await start(page);
+ for(let x=3;x<=6;x++)await move('right',x,7);
+ await expect(shell).toHaveAttribute('data-belt-directions','1,1,1,1,1');await expect(shell).toHaveAttribute('data-latched','1');
+ await page.locator('#robby-stage').screenshot({path:info.outputPath('switch-delivery-workshop.png')});
+ await page.locator('#robby-pause').click();
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);expect(errors).toEqual([]);
+});

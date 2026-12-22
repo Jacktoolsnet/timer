@@ -3,7 +3,7 @@ import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
 import {robbyInterior,robbyBoardFrame} from './robby-board-view';
 import {robbyFloorPose} from './robby-floor';
 import {robbyImpactPose,ROBBY_IMPACT_SECONDS} from './robby-impact';
-import {ROBBY_TICK,ROBBY_BELT_TICKS,robbyGateOpen,robbyPlatePressed,type RobbySnapshot} from './robby-engine';
+import {ROBBY_TICK,ROBBY_BELT_TICKS,robbyGateOpen,robbyPlatePressed,robbyBeltDirection,type RobbySnapshot} from './robby-engine';
 /** A frontal cutaway: XY is the puzzle, Z is decorative depth only. */
 export function createRobbyScene(canvas:HTMLCanvasElement,host:HTMLElement,initial:RobbySnapshot){
  const renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:true,powerPreference:'low-power'});
@@ -67,7 +67,8 @@ export function createRobbyScene(canvas:HTMLCanvasElement,host:HTMLElement,initi
  },undefined,()=>{host.dataset.mossTexture='fallback';});mossArt.colorSpace=THREE.SRGBColorSpace;textures.add(mossArt);
  const moss=new THREE.InstancedMesh(mossGeo,mossMaterial,tileCount),tufts=18,lumps=new THREE.InstancedMesh(lumpGeo,lumpMaterial,tileCount*tufts);world.add(moss,lumps);
  const breakableWalls=new Map<number,THREE.Group>(),brickMaterial=mat('#a59b79',.15,.88);
- const belts:{direction:number;arrows:THREE.Group[];rollers:THREE.Mesh[]}[]=[];
+ const switches=new Map<number,{lever:THREE.Group;light:THREE.MeshStandardMaterial;indicator:THREE.Mesh;channel:number}>();
+ const belts:{index:number;arrows:THREE.Group[];rollers:THREE.Mesh[]}[]=[];
  const beltRubber=mat('#254e59',.15,.8),beltLight=mat('#68e7de',.2,.35,'#30b9ad');beltLight.emissiveIntensity=.7;
  const fragileFloors=new Map<number,{root:THREE.Group;pieces:THREE.Group[];cracks:THREE.Group[];leds:THREE.Mesh[];mark:THREE.Group;light:THREE.MeshStandardMaterial}>();
  const floorPieceGeo=bevel(.345,.345,.11,.025),ceramic=mat('#b0a68d',.25,.78);
@@ -134,7 +135,36 @@ export function createRobbyScene(canvas:HTMLCanvasElement,host:HTMLElement,initi
     const a=new THREE.Group();g.add(a);a.rotation.z=direction<0?Math.PI:0;
     for(const side of [-1,1]){const stroke=box(a,beltLight,-.02,side*.045,.12,.15,.035,.025);stroke.rotation.z=-side*.65;}
     return a;
-   });belts.push({direction,arrows,rollers});
+   });belts.push({index,arrows,rollers});
+   const circuit=initial.circuits?.find(c=>c.belts?.some(b=>b.x===x&&b.y===y));
+   if(circuit){
+    const light=mat(circuitColors[circuit.channel-1],.2,.3,circuitColors[circuit.channel-1]);light.emissiveIntensity=.7;
+    box(g,light,0,-.375,.14,.36,.065,.025);
+    mesh(geo(new THREE.PlaneGeometry(.18,.18)),circuitMarks[circuit.channel-1],g,0,.26,.14);
+   }
+  }
+  if(tile==='switch'){
+   const circuit=initial.circuits!.find(c=>c.switches?.some(p=>p.x===x&&p.y===y))!,color=circuitColors[circuit.channel-1];
+   const light=mat(color,.18,.28,color);light.emissiveIntensity=.45;
+   const g=new THREE.Group();g.position.set(wx,wy,0);world.add(g);
+   mesh(bevel(.78,.78,.13,.08),metal,g,0,0,.04);box(g,visor,0,0,.14,.67,.64,.06);
+   for(const side of [-1,1]){
+    box(g,light,side*.35,0,.17,.028,.48,.025);
+    for(const dy of [-.30,.30])mesh(sphere,silver,g,side*.30,dy,.17).scale.setScalar(.025);
+   }
+   // Recessed mechanical toggle, not another weight-sensitive pressure plate.
+   box(g,dark,0,.02,.19,.16,.38,.07);
+   const lever=new THREE.Group();g.add(lever);lever.position.set(0,.01,.23);
+   box(lever,silver,0,.105,0,.055,.26,.07);box(lever,light,0,.22,.025,.23,.10,.08);
+   mesh(sphere,metal,g,0,.01,.25).scale.set(.085,.085,.055);
+   mesh(geo(new THREE.PlaneGeometry(.21,.21)),circuitMarks[circuit.channel-1],g,-.21,-.19,.19);
+   // Empty ring / solid lamp distinguish off / on without relying on color.
+   mesh(geo(new THREE.TorusGeometry(.045,.012,6,16)),silver,g,.20,-.20,.20);
+   const indicator=mesh(sphere,light,g,.20,-.20,.20);indicator.scale.set(.034,.034,.018);
+   if(circuit.belts?.length){
+    for(const side of [-1,1]){const arrow=box(g,light,side*.21,.19,.20,.09,.025,.025);arrow.rotation.z=side*.65;}
+   }
+   switches.set(index,{lever,light,indicator,channel:circuit.channel});
   }
   if(tile==='plate'||tile==='gate'){
    const channel=initial.circuits!.find(c=>(tile==='plate'?c.plates:c.gates).some(p=>p.x===x&&p.y===y))!.channel;
@@ -268,8 +298,15 @@ export function createRobbyScene(canvas:HTMLCanvasElement,host:HTMLElement,initi
   const beltPhase=reduced.matches?0:((state.tick%ROBBY_BELT_TICKS)+subTick/ROBBY_TICK)/ROBBY_BELT_TICKS;
   host.dataset.conveyors=String(belts.length);
   for(const belt of belts){
-   belt.arrows.forEach((arrow,i)=>arrow.position.x=belt.direction*((i/3+beltPhase/3)%1-.5)*.72);
+   const direction=robbyBeltDirection(state,belt.index%state.width,Math.floor(belt.index/state.width));
+   belt.arrows.forEach((arrow,i)=>{arrow.rotation.z=direction<0?Math.PI:0;arrow.position.x=direction*((i/3+beltPhase/3)%1-.5)*.72;});
    belt.rollers.forEach((roller,i)=>roller.scale.x=.045+(reduced.matches?0:Math.sin((beltPhase+i/5)*Math.PI*2)*.008));
+  }
+  host.dataset.switches=String(switches.size);
+  for(const control of switches.values()){
+   const on=!!state.circuits?.find(c=>c.channel===control.channel)?.latched;
+   control.lever.rotation.z+=((on?-.6:.6)-control.lever.rotation.z)*speed;
+   control.light.emissiveIntensity=on?1.6:.3;control.indicator.visible=on;
   }
   host.dataset.fragileFloors=String(fragileFloors.size);
   for(const [index,floor] of fragileFloors){
