@@ -1241,7 +1241,7 @@ Vollbild ohne innere Scrollleiste sowie das Smartphone-Layout.
   Wiederholungs-/Rücksprungsperre, benachbarte Portale, Band-/Schub-Fracht,
   Schwerkraft/Fluchtchance, Bombenzünder/Explosionen, Kapseln und tiefe Kopien ab.
   Beide vollständigen Level-Lösungen prüfen nach jedem Simulationstakt den Weg.
-  Browserregression prüft Desktop und Smartphone mit echten Touchbuttons,
+  Browserregression prüft Desktop und Smartphone mit direktem Antippen des Bretts,
   Rückreise, Pause/Countdown, Neustart sowie die echte Kistenlieferung in Level 13.
 
 ### Robby Quest: schmales Pausenmenü

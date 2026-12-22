@@ -761,8 +761,37 @@ test('board hit testing stays registered in fullscreen and resize without a lowe
  await page.goto(route);await confirm(page);await page.locator('#robby-sound').uncheck();await page.locator('#robby-music').uncheck();await page.locator('#robby-level-select').selectOption('11');await start(page);
  await page.setViewportSize({width:844,height:600});await page.locator('.robby-hud .robby-fullscreen').click();await expect.poll(()=>page.evaluate(()=>document.fullscreenElement?.id)).toBe('robby-shell');
  await tapRobbyCell(page,6,7);await expect(page.locator('#robby-shell')).toHaveAttribute('data-x','6');
- await page.setViewportSize({width:390,height:844});await tapRobbyCell(page,6,3);await expect(page.locator('#robby-shell')).toHaveAttribute('data-y','3');
+ await page.evaluate(()=>document.exitFullscreen());await page.setViewportSize({width:390,height:844});
+ await page.locator('.robby-hud .robby-fullscreen').click();await expect.poll(()=>page.evaluate(()=>document.fullscreenElement?.id)).toBe('robby-shell');await tapRobbyCell(page,6,3);await expect(page.locator('#robby-shell')).toHaveAttribute('data-y','3');
  const bounds=await page.locator('#robby-view').evaluate(el=>({view:el.getBoundingClientRect().bottom,shell:document.querySelector('#robby-shell')!.getBoundingClientRect().bottom}));
  expect(Math.abs(bounds.view-bounds.shell)).toBeLessThanOrEqual(1);await expect(page.locator('.robby-touch,.robby-bottom')).toHaveCount(0);
  await page.evaluate(()=>document.exitFullscreen());await page.locator('#robby-pause').click();
+});
+
+test('straight board walking stops after a portal instead of chasing its old target',async({page})=>{
+ test.setTimeout(120000);await page.goto(route);await confirm(page);await page.locator('#robby-sound').uncheck();await page.locator('#robby-music').uncheck();await page.locator('#robby-level-select').selectOption('11');await start(page);
+ const shell=page.locator('#robby-shell');await tapRobbyCell(page,2,5);await expect(shell).toHaveAttribute('data-y','5');
+ await tapRobbyCell(page,6,5);await expect(shell).toHaveAttribute('data-x','11');await expect(shell).toHaveAttribute('data-walking','false');
+ await page.waitForTimeout(500);await expect(shell).toHaveAttribute('data-x','11');await expect(shell).toHaveAttribute('data-y','5');await expect(page.locator('#robby-tap-target')).toBeHidden();
+ await tapRobbyCell(page,14,5);await expect(shell).toHaveAttribute('data-x','14');await expect(shell).toHaveAttribute('data-walking','false');await page.locator('#robby-pause').click();
+});
+
+test('pause and both fullscreen icons stay centered in narrow HUD buttons',async({page},info)=>{
+ test.setTimeout(150000);await page.setViewportSize({width:390,height:844});await page.goto(route);await confirm(page);
+ const centered=async()=>{
+  const icons=await page.locator('.robby-hud-actions button').evaluateAll(buttons=>buttons.map(button=>{
+   const b=button.getBoundingClientRect(),s=button.querySelector('svg')!.getBoundingClientRect();
+   return {dx:Math.abs((b.left+b.right-s.left-s.right)/2),dy:Math.abs((b.top+b.bottom-s.top-s.bottom)/2),inside:s.left>=b.left&&s.right<=b.right&&s.top>=b.top&&s.bottom<=b.bottom};
+  }));
+  expect(icons).toHaveLength(2);for(const icon of icons){expect(icon.dx).toBeLessThanOrEqual(.5);expect(icon.dy).toBeLessThanOrEqual(.5);expect(icon.inside).toBe(true);}
+ };
+ for(const width of [320,360,380,390,480,600,768]){
+  await page.setViewportSize({width,height:844});await centered();
+  await expect(page.locator('.robby-hud .icon-enter')).toBeVisible();await expect(page.locator('.robby-hud .icon-exit')).toBeHidden();
+ }
+ if(info.project.name==='desktop'&&await page.evaluate(()=>document.fullscreenEnabled)){
+  await page.setViewportSize({width:320,height:844});await page.locator('.robby-hud .robby-fullscreen').click();await expect.poll(()=>page.evaluate(()=>document.fullscreenElement?.id)).toBe('robby-shell');
+  await centered();await expect(page.locator('.robby-hud .icon-exit')).toBeVisible();await expect(page.locator('.robby-hud .icon-enter')).toBeHidden();
+  await page.evaluate(()=>document.exitFullscreen());
+ }
 });
