@@ -990,7 +990,7 @@ Ein nur kurz hochgehobenes Gewicht zählt nicht als dauerhafte Versorgung eines
 entfernten Tores; ein direkt neben Robby liegendes Tor kann er dagegen im nächsten
 Schritt noch erreichen.
 Der gemeldete Fehler in Werkstatt 07 (Kiste fällt eine oder zwei Zeilen an Platte II
-vorbei) ist als vollständige Spielsequenz abgesichert; alle elf regulären Lösungswege bleiben
+vorbei) ist als vollständige Spielsequenz abgesichert; alle dreizehn regulären Lösungswege bleiben
 erlaubt. Der Browser prüft den Neustartdialog nach diesem Fehler ohne Robbys Tod.
 Robby allein kann eine Platte nur für einen unmittelbar benachbarten Torübertritt
 nutzen. Hinter dem eigenen geschlossenen Tor eingeschlossene Gewichte zählen
@@ -1079,7 +1079,7 @@ Werkstatt 06 **Die Förderhalle** führt Freigabe und Auffangschacht mit einem
 Stromkreis ein; Werkstatt 07 **Gegenläufige Ströme** kombiniert zwei Transportrichtungen
 und zwei Stromkreise. Jede hat acht Herzen. Kein Zeitlimit, kein erforderliches
 Hochschieben von Kisten. Erst Empfangsschacht vorbereiten, dann Gewicht freigeben;
-Moos unter den Platten als Unterstützung erhalten. Mit den folgenden Erweiterungen insgesamt elf Werkstätten,
+Moos unter den Platten als Unterstützung erhalten. Mit den folgenden Erweiterungen insgesamt dreizehn Werkstätten,
 mit Titel, Anleitung und Auswahl in DE/EN/ES/FR.
 
 `robby-conveyors.test.ts` prüft Physik, Kollisionen, Zünder, beide Richtungen,
@@ -1197,3 +1197,87 @@ Vollbild ohne innere Scrollleiste sowie das Smartphone-Layout.
   unabhängige Kanäle, Bandumkehr/Fracht, Explosionsfestigkeit und Snapshot-Isolation.
   Browserregression prüft tatsächliche Level 10/11, Touch-Bedienung, Pause,
   Countdown, Neustart und sichtbare Richtungszustände auf Desktop und Smartphone.
+
+
+### Robby Quest: Transportportale (Werkstätten 12–13)
+
+- `p/q/t` bilden Paare A/B/C mit exakt zwei Feldern je Symbol. Das Tile heißt
+  `transport`; es ist nicht der grüne Levelausgang. Paare liegen in `portals`,
+  die einzige gemeinsame Zielabfrage heißt `robbyTransportTarget`.
+- Robby und sämtliche Frachtarten (Kiste, Kugel, Bombe, Kapsel) reisen. Transport
+  wird nach normaler Bewegung einmal aufgelöst, Fracht nach stabiler Objekt-ID
+  vor Robby. Keine Rekursion, kein Tauschen, keine Doppelbewegung oder Fernschub.
+  Ein belegtes Ziel hält den Eingang und wird im nächsten Takt erneut geprüft.
+  Der Spieler kann das wartende Feld verlassen oder Fracht beiseiteschieben.
+- `portalLock` hält jedes angekommene Objekt auf seinem Zielfeld gegen erneutes
+  automatisches Springen gesperrt. Verlassen und Wiedereintritt erlauben Rückreise.
+  Keine Echtzeit-Timer; Pause und Countdown frieren auch diese Mechanik ein.
+- Wartende Eingänge halten Fracht; nach Ankunft folgt sie ab dem nächsten Takt
+  wieder ihrer Schwerkraft. Fallbewegung wird am Ziel zurückgesetzt, damit Robby
+  unter einer Ankunft die normale Warn-/Fluchtchance bekommt. Bombenzünder werden
+  weder verlängert noch zurückgesetzt. Fallende oder rollende Bomben zünden beim Landen normal;
+  auch auf blockierten Eingängen laufen ihre Zünder und Explosionen weiter.
+- Lokale 3D-Pads mit Metallrahmen, Buchstabe und blauem/violettem/amberfarbenem
+  Ring; dezente Rotation auf Simulationszeit, kurzer Lichtimpuls beim Versetzen.
+  Kleine orange Leuchte zeigt ein belegtes Ziel. Reduzierte Bewegung deaktiviert
+  Rotation und Puls. Ankunftspositionen werden ohne Interpolation durch Wände
+  gesetzt, Kugeln erhalten dabei keine irrsinnige Rollrotation. Gemeinsamer Ton-
+  Schalter steuert auch den leisen dreiteiligen Transportklang.
+- `robbySnapshot` kopiert Paare, Sperren und Transport-Endpunkte tief. Die
+  konservative Wegprüfung folgt Portalverbindungen auch für Fracht/Bomben und
+  friert ein gefangenes Objekt mit möglichem Portalausgang nicht fälschlich ein.
+  Sie bleibt bewusst eine Relaxation und kein vollständiger Unlösbarkeitsbeweis.
+- **12 Die verbundenen Kammern:** A verbindet (4,5) und (11,5) über die volle
+  Trennwand x=8. Links sammeln, bei (3,5) rechts einsteigen, rechts sammeln.
+  Beide Richtungen bleiben nutzbar; Ankunft blockiert automatisches Zurückspringen.
+- **13 Lieferung durch den Raum:** B (4,8)/(10,8) ist Robbys Hin-/Rückweg.
+  Rechts zuerst (9,4) unter A (9,3) freiräumen; Moos unter Platte I (9,5) bei
+  (9,6) erhalten. Über B zurück, Kiste (2,2) durch Freiräumen von (2,3) freigeben
+  und sofort zur Seite treten. Band (2,4) trägt sie auf A (3,4), das sie nach
+  (9,3) versetzt; sie fällt auf Platte I und öffnet das Tor (12,7). Über B zu den
+  übrigen Herzen und zum Ausgang. Kein Hochheben von Kisten erforderlich.
+- Insgesamt dreizehn Werkstätten, jeweils acht Herzen, alle vier Sprachen inkl.
+  Anleitung und Levelauswahl. Tests decken Pair-Validierung, belegte Ziele,
+  Wiederholungs-/Rücksprungsperre, benachbarte Portale, Band-/Schub-Fracht,
+  Schwerkraft/Fluchtchance, Bombenzünder/Explosionen, Kapseln und tiefe Kopien ab.
+  Beide vollständigen Level-Lösungen prüfen nach jedem Simulationstakt den Weg.
+  Browserregression prüft Desktop und Smartphone mit echten Touchbuttons,
+  Rückreise, Pause/Countdown, Neustart sowie die echte Kistenlieferung in Level 13.
+
+### Robby Quest: schmales Pausenmenü
+
+Overlay-Spalte, Menü und innere Grid-/Flex-Elemente dürfen unter ihre intrinsische
+Textbreite schrumpfen (`minmax(0,1fr)` / `min-width:0`). Die native Levelauswahl
+bleibt innerhalb ihrer Zeile, lange übersetzte Beschriftungen umbrechen. Icons,
+Toggle-Schalter und mindestens 48 px hohe Bedienflächen werden nicht verkleinert.
+Auf besonders schmalen Displays sind nur die seitlichen Abstände kompakter;
+vertikales Seiten-Scrollen bleibt erlaubt, nichts wird seitlich abgeschnitten.
+Browserregression: echtes Pausenmenü in DE/EN/ES/FR bei 320, 360, 390, 480, 600,
+768 und 899 px, inkl. langer Levelauswahl, Hilfetext und Bedienflächenmaßen.
+
+### Robby Quest: direktes Antippen statt unterem Steuerkreuz
+
+- Kein unterer Tastenblock mehr, auch nicht auf Desktop oder im Vollbild. Der
+  Status bleibt als Live-Region für Screenreader erhalten. Pfeiltasten/WASD,
+  Pause und Neustart funktionieren unverändert; Mausklicks aufs Feld ebenfalls.
+- `robby-tap.ts` rechnet CSS-Pixel mit exakt demselben `robbyBoardFrame` wie die
+  orthografische Szene ins Raster um. DPR spielt keine Rolle, Rand/Illustration
+  sind keine Ziele. Größenwechsel und Vollbild verwenden die aktuellen Maße.
+- Gleichzeilige/-spaltige Ziele erzeugen einen geraden Laufauftrag bis zum Feld.
+  Diagonale Ziele bedeuten genau EIN kardinales Nachbarfeld entlang der stärkeren
+  Achse; bei Gleichstand waagrecht. Keine diagonalen Schritte, keine automatischen
+  Kurven, kein Pathfinding um Hindernisse oder Gefahren herum.
+- Ein Schritt pro normalem Simulationstakt. Kollisionen, Schieben und Fallen
+  entscheidet weiterhin nur `stepRobby`. Bei blockiertem Schritt, Zielankunft
+  oder unerwartetem Positionssprung (z.B. Transportportal) endet der Auftrag.
+- Neuer Tipp ersetzt den Auftrag; Robby antippen stoppt. Tastatur übernimmt sofort.
+  Pause, Countdown, Neustart, Levelwechsel, Fokusverlust und Zustimmungsdialog
+  löschen alte Aufträge. Während dieser Zustände starten keine neuen Taps.
+- Nur primärer Pointer, normale linke Taste und eine kurze Tippgeste gelten.
+  Ziehen über zwölf CSS-Pixel, Pointer-Abbruch und zusätzliche Finger erzeugen
+  keine Laufaufträge. Ein nicht-interaktiver Feldrahmen markiert das tatsächliche
+  Ziel; keine blinkende Animation, kein zusätzlicher Platzbedarf außerhalb des Bretts.
+- Anleitung DE/EN/ES/FR angepasst. Pure Tests decken sämtliche Rasterzellen auf
+  Handy-/Desktop-/Vollbildmaßen, gerades Gehen, Diagonalen, Hindernisse, Schieben
+  und Transportabbrüche ab. Browserchecks verwenden echte Canvas-Klicks bzw.
+  Touch-Taps statt der entfernten Richtungstasten.

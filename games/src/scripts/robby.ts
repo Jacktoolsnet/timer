@@ -1,3 +1,4 @@
+import {robbyTapCell,robbyCellBox,robbyTapWalk,robbyContinueWalk,type RobbyWalk} from '../lib/robby-tap';
 import {newRobby,robbyLevelRows,ROBBY_LEVEL_COUNT,stepRobby,ROBBY_TICK,robbyGateOpen,robbyBeltDirection,type Direction} from '../lib/robby-engine';
 import {robbyHasPossibleRoute} from '../lib/robby-route';
 import {RobbyExplosionAudio} from '../lib/robby-explosion-audio';
@@ -11,7 +12,7 @@ import {createRaceEntry} from '../lib/race-entry';
 import {ROBBY_ACK_KEY,robbyConfirmationStore} from '../lib/robby-storage';
 import type {Language} from '../lib/i18n';
 const c=robbyCopy[document.documentElement.lang as Language]??robbyCopy.en;
-const levelTitles=[c.level,c.level2,c.level3,c.level4,c.level5,c.level6,c.level7,c.level8,c.level9,c.level10,c.level11],levelBodies=[c.description,c.level2Body,c.level3Body,c.level4Body,c.level5Body,c.level6Body,c.level7Body,c.level8Body,c.level9Body,c.level10Body,c.level11Body];
+const levelTitles=[c.level,c.level2,c.level3,c.level4,c.level5,c.level6,c.level7,c.level8,c.level9,c.level10,c.level11,c.level12,c.level13],levelBodies=[c.description,c.level2Body,c.level3Body,c.level4Body,c.level5Body,c.level6Body,c.level7Body,c.level8Body,c.level9Body,c.level10Body,c.level11Body,c.level12Body,c.level13Body];
 const el=<E extends HTMLElement=HTMLElement>(id:string)=>document.querySelector<E>('#robby-'+id)!;
 const shell=el('shell'),stage=el('stage'),overlay=el('overlay'),canvas=el<HTMLCanvasElement>('canvas');
 let levelIndex=0,game=newRobby(),running=false,failed=false,previous=0,accumulator=0,countdown=0,lastCount=-1,disposed=false;
@@ -21,9 +22,17 @@ type MenuKind='ready'|'paused'|'lost'|'won'|'restart'|'blocked'|'error';
 let resultElapsed:number|null=null,pendingResult:'lost'|'blocked'|null=null;
 let menuKind:MenuKind='ready',beforeRestart:MenuKind='ready';
 let view:ReturnType<typeof createRobbyScene>|undefined,audio:AudioContext|undefined,music:RobbyMusic|undefined,explosionAudio:RobbyExplosionAudio|undefined,resultAudio:RobbyResultAudio|undefined;
-const held=new Map<string,Direction>();let touch:{id:number;button:HTMLButtonElement;direction:Direction}|null=null,pending:Direction|undefined;
+const held=new Map<string,Direction>();let pending:Direction|undefined,walk:RobbyWalk|undefined;
+let tap:{id:number;x:number;y:number}|undefined;
+const targetMarker=el('tap-target');
+function showTarget(){
+ targetMarker.hidden=!walk;if(!walk)return;
+ const rect=canvas.getBoundingClientRect(),box=robbyCellBox(rect.width,rect.height,game,walk.target);
+ Object.assign(targetMarker.style,{left:box.left+'px',top:box.top+'px',width:box.width+'px',height:box.height+'px'});
+}
+const targetResize=new ResizeObserver(showTarget);targetResize.observe(canvas);
 const keyDirections:Record<string,Direction>={ArrowUp:'up',KeyW:'up',ArrowDown:'down',KeyS:'down',ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right'};
-function clear(){held.clear();pending=undefined;if(touch){touch.button.dataset.held='false';if(touch.button.hasPointerCapture(touch.id))touch.button.releasePointerCapture(touch.id);touch=null;}}
+function clear(){held.clear();pending=undefined;walk=undefined;showTarget();if(tap&&canvas.hasPointerCapture(tap.id))canvas.releasePointerCapture(tap.id);tap=undefined;}
 function suspendIfIdle(){if(!running&&!explosionAudio?.active&&!resultAudio?.active)void audio?.suspend().catch(()=>{});}
 function unlock(){
  if(!el<HTMLInputElement>('sound').checked&&!el<HTMLInputElement>('music').checked)return;
@@ -34,10 +43,11 @@ function tone(frequency:number,duration=.08,delay=0,volume=.035){
  const o=audio.createOscillator(),gain=audio.createGain(),at=audio.currentTime+delay;o.type='sine';o.frequency.setValueAtTime(frequency,at);o.frequency.exponentialRampToValueAtTime(frequency*.7,at+duration);gain.gain.setValueAtTime(.001,at);gain.gain.exponentialRampToValueAtTime(volume,at+.008);gain.gain.exponentialRampToValueAtTime(.001,at+duration);o.connect(gain);gain.connect(audio.destination);o.start(at);o.stop(at+duration+.01);o.onended=()=>{o.disconnect();gain.disconnect();};
 }
 function hud(){
+ showTarget();
  el('level-number').textContent=String(levelIndex+1).padStart(2,'0');el('level-title').textContent=String(levelIndex+1).padStart(2,'0')+' / '+levelTitles[levelIndex];el<HTMLSelectElement>('level-select').value=String(levelIndex);
  el('hearts').textContent=game.hearts+' / '+game.total;el('moves').textContent=String(game.moves);
  el('status').textContent=game.phase==='won'?c.statusWon:game.phase==='lost'?c.statusLost:game.hearts===game.total?c.statusExit:c.statusReady;
- for(const [key,value] of Object.entries({x:game.player.x,y:game.player.y,hearts:game.hearts,moves:game.moves,tick:game.tick,phase:game.phase,level:levelIndex+1,bombs:game.objects.filter(o=>o.kind==='bomb').length,armed:game.objects.filter(o=>o.fuse!==undefined).length,bricks:game.tiles.filter(t=>t==='brick').length,crates:game.objects.filter(o=>o.kind==='crate').length,fragile:game.tiles.filter(t=>t==='fragile').length,switches:(game.circuits??[]).reduce((n,c)=>n+(c.switches?.length??0),0),latched:(game.circuits??[]).filter(c=>c.latched).length,beltDirections:(game.circuits??[]).flatMap(c=>(c.belts??[]).map(b=>robbyBeltDirection(game,b.x,b.y))).join(','),cracking:game.floors?.filter(f=>f.breakAt!==undefined&&f.brokenAt===undefined).length??0,openGates:(game.circuits??[]).reduce((n,c)=>n+c.gates.filter(g=>robbyGateOpen(game,g.x,g.y)).length,0)}))shell.dataset[key]=String(value);
+ for(const [key,value] of Object.entries({boardWidth:game.width,boardHeight:game.height,walking:!!walk,x:game.player.x,y:game.player.y,hearts:game.hearts,moves:game.moves,tick:game.tick,phase:game.phase,level:levelIndex+1,bombs:game.objects.filter(o=>o.kind==='bomb').length,armed:game.objects.filter(o=>o.fuse!==undefined).length,bricks:game.tiles.filter(t=>t==='brick').length,crates:game.objects.filter(o=>o.kind==='crate').length,transportPads:game.tiles.filter(t=>t==='transport').length,transportLocked:!!game.portalLock&&game.portalLock.x===game.player.x&&game.portalLock.y===game.player.y,warps:game.warps?.length??0,fragile:game.tiles.filter(t=>t==='fragile').length,switches:(game.circuits??[]).reduce((n,c)=>n+(c.switches?.length??0),0),latched:(game.circuits??[]).filter(c=>c.latched).length,beltDirections:(game.circuits??[]).flatMap(c=>(c.belts??[]).map(b=>robbyBeltDirection(game,b.x,b.y))).join(','),cracking:game.floors?.filter(f=>f.breakAt!==undefined&&f.brokenAt===undefined).length??0,openGates:(game.circuits??[]).reduce((n,c)=>n+c.gates.filter(g=>robbyGateOpen(game,g.x,g.y)).length,0)}))shell.dataset[key]=String(value);
 }
 function completePortalSwap(){
  if(portalOut===null)return;portalOut=null;loadLevel(levelIndex+1);
@@ -69,6 +79,7 @@ function result(kind:'lost'|'blocked'){
 function pause(){if(running){if(pendingResult)menu(pendingResult,true,true);else menu(portalOut!==null||game.phase==='playing'?'paused':game.phase);}}
 const entry=createRaceEntry(el<HTMLDialogElement>('entry'),()=>{pause();el<HTMLButtonElement>('start').disabled=true;},{storageKey:ROBBY_ACK_KEY,store:robbyConfirmationStore,ids:{confirm:'robby-entry-confirm',revoke:'robby-entry-revoke',status:'robby-entry-status'}});
 function loadLevel(index:number){
+ clear();
  const changed=index!==levelIndex;game=newRobby(robbyLevelRows(index));levelIndex=index;
  if(changed&&view){const old=view;view=undefined;old.dispose();view=createRobbyScene(canvas,el('view'),game);view.renderer.setAnimationLoop(frame);}
  hud();
@@ -106,14 +117,25 @@ window.addEventListener('keydown',event=>{
   if(!running)return;event.preventDefault();if(!event.repeat)pause();return;
  }
  if(event.code==='KeyR'){if(!event.repeat){event.preventDefault();restart();}return;}
- const direction=keyDirections[event.code];if(!direction||!running)return;event.preventDefault();if(countdown||portalOut!==null||impactElapsed!==null||resultElapsed!==null)return;if(event.repeat&&!held.has(event.code))return;if(!held.has(event.code)){held.set(event.code,direction);pending=direction;}
+ const direction=keyDirections[event.code];if(!direction||!running)return;event.preventDefault();if(countdown||portalOut!==null||impactElapsed!==null||resultElapsed!==null)return;if(event.repeat&&!held.has(event.code))return;walk=undefined;showTarget();if(!held.has(event.code)){held.set(event.code,direction);pending=direction;}
 });
 window.addEventListener('keyup',event=>held.delete(event.code));
-shell.querySelectorAll<HTMLButtonElement>('[data-direction]').forEach(button=>{
-  button.addEventListener('pointerdown',event=>{if(!running||countdown||portalOut!==null||impactElapsed!==null||resultElapsed!==null||touch||entry.open)return;event.preventDefault();const direction=button.dataset.direction as Direction;touch={id:event.pointerId,button,direction};pending=direction;button.dataset.held='true';button.setPointerCapture(event.pointerId);stage.focus({preventScroll:true});});
- const release=(event:PointerEvent)=>{if(touch?.id===event.pointerId){const id=touch.id;touch.button.dataset.held='false';touch=null;if(event.type!=='pointerup')pending=undefined;if(button.hasPointerCapture(id))button.releasePointerCapture(id);}};
- button.addEventListener('pointerup',release);button.addEventListener('pointercancel',release);button.addEventListener('lostpointercapture',release);button.addEventListener('contextmenu',event=>event.preventDefault());
+function canTap(){return running&&!countdown&&portalOut===null&&impactElapsed===null&&resultElapsed===null&&!entry.open&&entry.accepted&&game.phase==='playing';}
+canvas.addEventListener('pointerdown',event=>{
+ if(!canTap()||!event.isPrimary||event.button!==0||tap)return;
+ tap={id:event.pointerId,x:event.clientX,y:event.clientY};canvas.setPointerCapture(event.pointerId);
 });
+canvas.addEventListener('pointerup',event=>{
+ if(!tap||tap.id!==event.pointerId)return;const gesture=tap;tap=undefined;
+ if(canvas.hasPointerCapture(event.pointerId))canvas.releasePointerCapture(event.pointerId);
+ if(!canTap()||Math.hypot(event.clientX-gesture.x,event.clientY-gesture.y)>12)return;
+ const rect=canvas.getBoundingClientRect(),target=robbyTapCell(rect.width,rect.height,game,event.clientX-rect.left,event.clientY-rect.top);
+ if(!target)return;
+ clear();walk=robbyTapWalk(game.player,target);showTarget();hud();stage.focus({preventScroll:true});
+});
+canvas.addEventListener('pointercancel',()=>{tap=undefined;});
+canvas.addEventListener('lostpointercapture',()=>{tap=undefined;});
+canvas.addEventListener('contextmenu',event=>event.preventDefault());
 window.addEventListener('blur',pause);document.addEventListener('visibilitychange',()=>{if(document.hidden)pause();});
 shell.addEventListener('focusout',event=>{if(running&&event.relatedTarget instanceof Node&&!shell.contains(event.relatedTarget))pause();});
 function fatal(){failed=true;menu('error');}
@@ -147,9 +169,9 @@ function frame(now:number){
   }
   accumulator+=dt;
   while(accumulator>=ROBBY_TICK&&running){
-   accumulator-=ROBBY_TICK;const direction=pending??touch?.direction??[...held.values()].at(-1);pending=undefined;
-   stepRobby(game,direction);
-   for(const event of game.events){if(event.kind==='heart'){tone(660,.1);tone(990,.16,.08);}else if(event.kind==='dig')tone(155,.035,0,.015);else if(event.kind==='crack')tone(290,.1,0,.022);else if(event.kind==='crumble'){tone(130,.15,0,.025);tone(75,.2,.08,.012);}else if(event.kind==='switch'){tone(420,.065,0,.025);tone(740,.12,.065,.02);}else if(event.kind==='convey')tone(185,.04,0,.006);else if(event.kind==='push')tone(95,.09);else if(event.kind==='fall')tone(100,.035,0,.009);else if(event.kind==='arm')tone(480,.12);else if(event.kind==='gate'){tone(360,.12,0,.025);tone(720,.16,.07,.02);}}
+   accumulator-=ROBBY_TICK;const direction=pending??[...held.values()].at(-1)??walk?.direction;pending=undefined;
+   const before={...game.player};stepRobby(game,direction);walk=game.phase==='playing'?robbyContinueWalk(walk,before,game.player):undefined;
+   for(const event of game.events){if(event.kind==='heart'){tone(660,.1);tone(990,.16,.08);}else if(event.kind==='dig')tone(155,.035,0,.015);else if(event.kind==='crack')tone(290,.1,0,.022);else if(event.kind==='crumble'){tone(130,.15,0,.025);tone(75,.2,.08,.012);}else if(event.kind==='warp'){tone(330,.12,0,.018);tone(660,.18,.08,.02);tone(990,.18,.15,.012);}else if(event.kind==='switch'){tone(420,.065,0,.025);tone(740,.12,.065,.02);}else if(event.kind==='convey')tone(185,.04,0,.006);else if(event.kind==='push')tone(95,.09);else if(event.kind==='fall')tone(100,.035,0,.009);else if(event.kind==='arm')tone(480,.12);else if(event.kind==='gate'){tone(360,.12,0,.025);tone(720,.16,.07,.02);}}
    // One combined energy blast per tick, including multi-bomb chain reactions.
    if(game.events.some(event=>event.kind==='explode')&&el<HTMLInputElement>('sound').checked)explosionAudio?.explode();
    for(const bomb of game.objects)if(bomb.fuse!==undefined&&bomb.fuse%6===0)tone(650,.055,0,.025);
@@ -175,4 +197,4 @@ try{
  view.renderer.setAnimationLoop(frame);
  entry.request(()=>el('start').focus({preventScroll:true}));
 }catch{fatal();}
-window.addEventListener('pagehide',event=>{pause();if(!event.persisted){disposed=true;music?.dispose();resultAudio?.dispose();explosionAudio?.dispose();view?.dispose();void audio?.close().catch(()=>{});}});
+window.addEventListener('pagehide',event=>{pause();if(!event.persisted){disposed=true;targetResize.disconnect();music?.dispose();resultAudio?.dispose();explosionAudio?.dispose();view?.dispose();void audio?.close().catch(()=>{});}});

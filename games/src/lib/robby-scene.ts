@@ -3,7 +3,7 @@ import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
 import {robbyInterior,robbyBoardFrame} from './robby-board-view';
 import {robbyFloorPose} from './robby-floor';
 import {robbyImpactPose,ROBBY_IMPACT_SECONDS} from './robby-impact';
-import {ROBBY_TICK,ROBBY_BELT_TICKS,robbyGateOpen,robbyPlatePressed,robbyBeltDirection,type RobbySnapshot} from './robby-engine';
+import {ROBBY_TICK,ROBBY_BELT_TICKS,robbyGateOpen,robbyPlatePressed,robbyBeltDirection,robbyTransportTarget,type RobbySnapshot} from './robby-engine';
 /** A frontal cutaway: XY is the puzzle, Z is decorative depth only. */
 export function createRobbyScene(canvas:HTMLCanvasElement,host:HTMLElement,initial:RobbySnapshot){
  const renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:true,powerPreference:'low-power'});
@@ -67,6 +67,12 @@ export function createRobbyScene(canvas:HTMLCanvasElement,host:HTMLElement,initi
  },undefined,()=>{host.dataset.mossTexture='fallback';});mossArt.colorSpace=THREE.SRGBColorSpace;textures.add(mossArt);
  const moss=new THREE.InstancedMesh(mossGeo,mossMaterial,tileCount),tufts=18,lumps=new THREE.InstancedMesh(lumpGeo,lumpMaterial,tileCount*tufts);world.add(moss,lumps);
  const breakableWalls=new Map<number,THREE.Group>(),brickMaterial=mat('#a59b79',.15,.88);
+ const transportPads=new Map<number,{spin:THREE.Group;light:THREE.MeshStandardMaterial;busy:THREE.Mesh}>();
+ const transportColors=['#5edaff','#b98aff','#ffca70'];
+ const transportMarks=transportColors.map((color,i)=>{
+  const texture=canvasTexture(128,ctx=>{ctx.clearRect(0,0,128,128);ctx.fillStyle=color;ctx.font='bold 86px monospace';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('ABC'[i],64,67);});
+  const material=new THREE.MeshBasicMaterial({map:texture,transparent:true,depthWrite:false,toneMapped:false});materials.add(material);return material;
+ });
  const switches=new Map<number,{lever:THREE.Group;light:THREE.MeshStandardMaterial;indicator:THREE.Mesh;channel:number}>();
  const belts:{index:number;arrows:THREE.Group[];rollers:THREE.Mesh[]}[]=[];
  const beltRubber=mat('#254e59',.15,.8),beltLight=mat('#68e7de',.2,.35,'#30b9ad');beltLight.emissiveIntensity=.7;
@@ -142,6 +148,23 @@ export function createRobbyScene(canvas:HTMLCanvasElement,host:HTMLElement,initi
     box(g,light,0,-.375,.14,.36,.065,.025);
     mesh(geo(new THREE.PlaneGeometry(.18,.18)),circuitMarks[circuit.channel-1],g,0,.26,.14);
    }
+  }
+  if(tile==='transport'){
+   const pair=initial.portals!.find(p=>p.ends.some(e=>e.x===x&&e.y===y))!,color=transportColors[pair.channel-1];
+   const light=mat(color,.35,.22,color);light.emissiveIntensity=.7;
+   const g=new THREE.Group();g.position.set(wx,wy,0);world.add(g);
+   mesh(bevel(.81,.81,.12,.12),metal,g,0,0,.01);
+   mesh(sphere,visor,g,0,0,.10).scale.set(.36,.36,.065);
+   mesh(geo(new THREE.TorusGeometry(.355,.028,8,40)),silver,g,0,0,.15);
+   mesh(geo(new THREE.TorusGeometry(.28,.016,8,40)),light,g,0,0,.16);
+   const spin=new THREE.Group();g.add(spin);
+   for(let i=0;i<4;i++){
+    const angle=i*Math.PI/2,mark=box(spin,light,Math.cos(angle)*.325,Math.sin(angle)*.325,.18,.11,.035,.035);mark.rotation.z=angle+Math.PI/2;
+   }
+   mesh(geo(new THREE.PlaneGeometry(.31,.31)),transportMarks[pair.channel-1],g,0,0,.185);
+   for(const side of [-1,1])box(g,light,side*.35,-.34,.14,.08,.026,.025);
+   const busy=mesh(sphere,amber,g,0,-.35,.17);busy.scale.set(.035,.035,.02);busy.visible=false;
+   transportPads.set(index,{spin,light,busy});
   }
   if(tile==='switch'){
    const circuit=initial.circuits!.find(c=>c.switches?.some(p=>p.x===x&&p.y===y))!,color=circuitColors[circuit.channel-1];
@@ -302,6 +325,15 @@ export function createRobbyScene(canvas:HTMLCanvasElement,host:HTMLElement,initi
    belt.arrows.forEach((arrow,i)=>{arrow.rotation.z=direction<0?Math.PI:0;arrow.position.x=direction*((i/3+beltPhase/3)%1-.5)*.72;});
    belt.rollers.forEach((roller,i)=>roller.scale.x=.045+(reduced.matches?0:Math.sin((beltPhase+i/5)*Math.PI*2)*.008));
   }
+  host.dataset.transportPads=String(transportPads.size);
+  for(const [index,pad] of transportPads){
+   const x=index%state.width,y=Math.floor(index/state.width),target=robbyTransportTarget(state,x,y);
+   pad.busy.visible=!!target&&(state.objects.some(o=>o.x===target.x&&o.y===target.y)||state.player.x===target.x&&state.player.y===target.y);
+   const used=state.warps?.findLast(w=>w.from.x===x&&w.from.y===y||w.to.x===x&&w.to.y===y);
+   const age=used?(state.tick-used.tick)*ROBBY_TICK+subTick:1;
+   pad.light.emissiveIntensity=.65+(reduced.matches?0:Math.max(0,1-age/.65)*.85);
+   pad.spin.rotation.z=reduced.matches?0:(state.tick*ROBBY_TICK+subTick)*.65;
+  }
   host.dataset.switches=String(switches.size);
   for(const control of switches.values()){
    const on=!!state.circuits?.find(c=>c.channel===control.channel)?.latched;
@@ -333,7 +365,7 @@ export function createRobbyScene(canvas:HTMLCanvasElement,host:HTMLElement,initi
    gate.doors.forEach((door,i)=>{door.position.x=(i===0?-1:1)*(.19+gate.open*.20);door.scale.x=.37*(1-gate.open*.85);});
    gate.beams.visible=!open;gate.light.emissiveIntensity=open?1.8:.6;
   }
-  const [rx,ry]=pos(state.player.x,state.player.y);robot.position.x+=(rx-robot.position.x)*speed;robot.position.y+=(ry-robot.position.y)*speed;
+  const [rx,ry]=pos(state.player.x,state.player.y);if(state.warps?.some(w=>w.entity==='robot'&&w.tick===state.tick))robot.position.set(rx,ry,0);robot.position.x+=(rx-robot.position.x)*speed;robot.position.y+=(ry-robot.position.y)*speed;
   const impact=state.phase==='lost'?robbyImpactPose(impactSeconds,reduced.matches):null;
   robot.visible=true;robot.rotation.z=impact?.tilt??0;robot.scale.set(impact?.scaleX??1,impact?.scaleY??1,1);
   if(impact){robot.position.set(rx,ry-.44*(1-impact.scaleY),0);}
@@ -344,7 +376,8 @@ export function createRobbyScene(canvas:HTMLCanvasElement,host:HTMLElement,initi
   for(const g of dynamic.values())g.visible=false;
   for(const ob of state.objects){
    const g=dynamic.get(ob.id)!;g.visible=true;const old=objectPose.get(ob.id),[x,y]=pos(ob.x,ob.y);
-   let angle=old?.angle??0;if(!animate||reduced.matches)angle=0;else if(ob.kind==='rock'&&old&&old.x!==ob.x)angle-=(ob.x-old.x)*Math.PI*.7;
+   const warped=state.warps?.some(w=>w.entity===ob.id&&w.tick===state.tick);if(warped)g.position.set(x,y,.39);
+   let angle=old?.angle??0;if(warped||!animate||reduced.matches)angle=0;else if(ob.kind==='rock'&&old&&old.x!==ob.x)angle-=(ob.x-old.x)*Math.PI*.7;
    objectPose.set(ob.id,{x:ob.x,angle});g.position.x+=(x-g.position.x)*speed;g.position.y+=(y-g.position.y)*speed;g.position.z=.39;g.rotation.z+=(angle-g.rotation.z)*speed;
    const bomb=bombs.get(ob.id);if(bomb){
     const armed=ob.fuse!==undefined,number=Math.ceil((ob.fuse??0)*ROBBY_TICK);bomb.warning.visible=armed;for(const cell of bomb.warning.children)cell.visible=robbyInterior(state,ob.x+cell.position.x,ob.y-cell.position.y);

@@ -1,4 +1,4 @@
-import {robbyBeltDirection,robbyTile,type RobbySnapshot} from './robby-engine.ts';
+import {robbyBeltDirection,robbyTile,robbyTransportTarget,type RobbySnapshot} from './robby-engine.ts';
 
 /** A conservative impossibility check, not an exhaustive puzzle solver.
  * Assume moss/hearts can be cleared, movable objects can leave, and bombs can
@@ -15,6 +15,7 @@ export function robbyHasPossibleRoute(game:RobbySnapshot):boolean{
   for(let i=0;i<queue.length;i++){
    const p=queue[i],id=key(p.x,p.y);if(!inside(p.x,p.y)||seen.has(id)||blocked(p.x,p.y))continue;
    seen.add(id);for(const [dx,dy] of neighbors)queue.push({x:p.x+dx,y:p.y+dy});
+   const target=robbyTransportTarget(game,p.x,p.y);if(target)queue.push(target);
   }
   return seen;
  };
@@ -58,7 +59,8 @@ export function robbyHasPossibleRoute(game:RobbySnapshot):boolean{
    const belt=o.kind!=='balloon'&&robbyBeltDirection(game,x,y);
    const reversible=game.circuits?.some(c=>c.switches?.length&&c.belts?.some(b=>b.x===x&&b.y===y));
    const carried=!!belt&&(!objectBlocked(x+belt,y)||reversible&&!objectBlocked(x-belt,y));
-   if(!vertical&&!roll&&!push&&!carried){fixed.add(key(x,y));changed=true;}
+   const target=robbyTransportTarget(game,x,y),transported=!!target&&!objectBlocked(target.x,target.y);
+   if(!vertical&&!roll&&!push&&!carried&&!transported){fixed.add(key(x,y));changed=true;}
   }
  }
  // A reachable plate is not enough: Robby cannot stand on a remote plate
@@ -146,6 +148,7 @@ export function robbyHasPossibleRoute(game:RobbySnapshot):boolean{
     const add=(nx:number,ny:number,nextLifted=false,standing?:{x:number;y:number})=>{
      if(canEnter(nx,ny,standing,{x,y}))queue.push({x:nx,y:ny,lifted:nextLifted});
     };
+    const target=robbyTransportTarget(game,x,y);if(target)add(target.x,target.y);
     for(const belt of beltDirections(x,y))add(x+belt,y);
     add(x,y+1); // Gravity can never recover lost height.
     if(!supported)continue;

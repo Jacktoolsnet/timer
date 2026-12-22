@@ -1,4 +1,5 @@
 import {test,expect} from '@playwright/test';
+import {robbyCellBox} from '../src/lib/robby-tap';
 import {ROBBY_LEVEL_COUNT} from '../src/lib/robby-engine';
 import {robbyCopy} from '../src/lib/robby-copy';
 const route='/de/jacktools-robby-quest/';
@@ -15,6 +16,18 @@ async function confirm(page:import('@playwright/test').Page){
 async function start(page:import('@playwright/test').Page){
  await page.locator('#robby-start').click();await expect(page.locator('#robby-shell')).toHaveAttribute('data-state','countdown');
  await expect(page.locator('#robby-shell')).toHaveAttribute('data-state','playing',{timeout:30000});
+}
+async function tapRobbyCell(page:import('@playwright/test').Page,x:number,y:number){
+ const canvas=page.locator('#robby-canvas');await canvas.scrollIntoViewIfNeeded();
+ const data=await page.locator('#robby-shell').evaluate(el=>({width:Number((el as HTMLElement).dataset.boardWidth),height:Number((el as HTMLElement).dataset.boardHeight)}));
+ const rect=(await canvas.boundingBox())!,box=robbyCellBox(rect.width,rect.height,data,{x,y});
+ const px=box.left+box.width/2,py=box.top+box.height/2;
+ if(await page.evaluate(()=>navigator.maxTouchPoints>0))await page.touchscreen.tap(rect.x+px,rect.y+py);
+ else await canvas.click({position:{x:px,y:py}});
+}
+async function tapRobbyDirection(page:import('@playwright/test').Page,direction:'up'|'down'|'left'|'right'){
+ const p=await page.locator('#robby-shell').evaluate(el=>({x:Number((el as HTMLElement).dataset.x),y:Number((el as HTMLElement).dataset.y)}));
+ const [dx,dy]=direction==='up'?[0,-1]:direction==='down'?[0,1]:direction==='left'?[-1,0]:[1,0];await tapRobbyCell(page,p.x+dx,p.y+dy);
 }
 test('robot puzzle: entry, movement, final moves, pause, countdown, restart and touch controls',async({page},info)=>{
  test.setTimeout(150000);const errors:string[]=[];page.on('pageerror',e=>errors.push(e.message));
@@ -46,7 +59,7 @@ test('robot puzzle: entry, movement, final moves, pause, countdown, restart and 
  await page.locator('#robby-restart').click();await start(page);await expect(shell).toHaveAttribute('data-moves','0');
  await page.keyboard.press('KeyR');await expect(shell).toHaveAttribute('data-state','restart');await page.locator('#robby-cancel').click();await start(page);
  // A real tap/click moves once, and releasing capture stops repeated moves.
- const down=page.locator('[data-direction=down]');await down.click();await expect(shell).toHaveAttribute('data-y','9');
+ await tapRobbyDirection(page,'down');await expect(shell).toHaveAttribute('data-y','9');
  await page.waitForTimeout(500);await expect(shell).toHaveAttribute('data-y','9');
  await page.locator('#robby-pause').click();
  if(info.project.name==='desktop'&&await page.evaluate(()=>document.fullscreenEnabled)){
@@ -112,7 +125,7 @@ test('workshop artwork frames the board without a second outer block wall',async
  await expect(page.locator('#robby-view')).toHaveAttribute('data-moss-texture','loaded');
  await expect(page.locator('#robby-view')).toHaveAttribute('data-portal-texture','loaded');
  await expect(page.locator('#robby-view')).toHaveAttribute('data-portal-state','locked');
- for(const selector of ['.robby-hud','.robby-bottom']){
+ for(const selector of ['.robby-hud']){
   await expect(page.locator(selector)).toBeVisible();
   expect(await page.locator(selector).evaluate(el=>getComputedStyle(el).backgroundImage)).toContain(selector==='.robby-hud'?'robby-workshop-background.webp':'robby-workshop-panels.svg');
  }
@@ -120,8 +133,7 @@ test('workshop artwork frames the board without a second outer block wall',async
  expect(fit.artHeight).toBeLessThanOrEqual(fit.height+1);
  await page.locator('#robby-view').screenshot({path:info.outputPath('workshop-frame.png')});
  await page.locator('.robby-hud').screenshot({path:info.outputPath('workshop-hud.png')});
- await page.locator('.robby-bottom').scrollIntoViewIfNeeded();
- await page.locator('.robby-bottom').screenshot({path:info.outputPath('workshop-footer.png')});
+ await expect(page.locator('.robby-bottom,.robby-touch,[data-direction]')).toHaveCount(0);
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
  await page.locator('#robby-pause').click();
 });
@@ -155,8 +167,8 @@ test('fullscreen workshop fills wide margins without cropping the puzzle',async(
   expect(await view.evaluate(el=>getComputedStyle(el).backgroundRepeat)).toBe('no-repeat, repeat');
   await expect(page.locator('#robby-shell')).toHaveAttribute('data-state','playing');
   await expect(page.locator('#robby-shell')).toHaveAttribute('data-x','2');
-  const bounds=await view.evaluate(el=>({view:el.getBoundingClientRect().height,art:parseFloat(getComputedStyle(el).backgroundSize.split(',')[0].split(' ')[1]),bottom:el.getBoundingClientRect().bottom,footer:document.querySelector('.robby-bottom')!.getBoundingClientRect().top}));
-  expect(bounds.art).toBeLessThanOrEqual(bounds.view+1);expect(bounds.bottom).toBeLessThanOrEqual(bounds.footer+1);
+  const bounds=await view.evaluate(el=>({view:el.getBoundingClientRect().height,art:parseFloat(getComputedStyle(el).backgroundSize.split(',')[0].split(' ')[1]),bottom:el.getBoundingClientRect().bottom,shell:document.querySelector('#robby-shell')!.getBoundingClientRect().bottom}));
+  expect(bounds.art).toBeLessThanOrEqual(bounds.view+1);expect(bounds.bottom).toBeLessThanOrEqual(bounds.shell+1);
   if(width===2560)await page.locator('#robby-stage').screenshot({path:info.outputPath('fullscreen-workshop.png')});
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
   await page.evaluate(()=>document.exitFullscreen());
@@ -526,7 +538,7 @@ test('fragile workshops render, cracking freezes in pause and countdown, then th
  await expect(select.locator('option')).toHaveCount(ROBBY_LEVEL_COUNT);await select.selectOption('7');
  await expect(page.locator('#robby-body')).toHaveText(robbyCopy.de.level8Body);await expect(page.locator('#robby-view')).toHaveAttribute('data-fragile-floors','3');
  await page.locator('#robby-sound').uncheck();await page.locator('#robby-music').uncheck();await start(page);
- if(info.project.name==='mobile')await page.locator('[data-direction=right]').click();else await page.keyboard.press('ArrowRight');
+ if(info.project.name==='mobile')await tapRobbyDirection(page,'right');else await page.keyboard.press('ArrowRight');
  await expect(shell).toHaveAttribute('data-x','3');await expect(shell).toHaveAttribute('data-cracking','1');
  await page.locator('#robby-pause').click();await expect(shell).toHaveAttribute('data-state','paused');
  const tick=await shell.getAttribute('data-tick');await page.waitForTimeout(800);
@@ -616,12 +628,12 @@ test('switch workshops latch gates, reverse marked belts, pause safely and reset
  test.setTimeout(240000);const errors:string[]=[];page.on('pageerror',e=>errors.push(e.message));
  await page.goto(route);await confirm(page);await page.locator('#robby-sound').uncheck();await page.locator('#robby-music').uncheck();
  const shell=page.locator('#robby-shell'),view=page.locator('#robby-view');
- await expect(page.locator('#robby-level-select option')).toHaveCount(11);
+ await expect(page.locator('#robby-level-select option')).toHaveCount(ROBBY_LEVEL_COUNT);
  await page.locator('#robby-level-select').selectOption('9');await expect(shell).toHaveAttribute('data-level','10');
  await expect(view).toHaveAttribute('data-switches','1');await start(page);
- // The same switch is reachable with ordinary touch buttons, no new action binding.
+ // The same switch is reachable with ordinary board taps, no new action binding.
  const move=async(direction:'up'|'down'|'left'|'right',x:number,y:number)=>{
-  await page.locator(`[data-direction=${direction}]`).click();await expect(shell).toHaveAttribute('data-x',String(x));await expect(shell).toHaveAttribute('data-y',String(y));
+  await tapRobbyDirection(page,direction);await expect(shell).toHaveAttribute('data-x',String(x));await expect(shell).toHaveAttribute('data-y',String(y));
  };
  await move('up',2,6);await move('up',2,5);await move('right',3,5);await move('right',4,5);
  await expect(shell).toHaveAttribute('data-latched','1');await expect(shell).toHaveAttribute('data-open-gates','1');
@@ -639,4 +651,118 @@ test('switch workshops latch gates, reverse marked belts, pause safely and reset
  await page.locator('#robby-stage').screenshot({path:info.outputPath('switch-delivery-workshop.png')});
  await page.locator('#robby-pause').click();
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);expect(errors).toEqual([]);
+});
+
+test('transport portals work by board taps, never bounce after arrival, and deliver real workshop cargo',async({page},info)=>{
+ test.setTimeout(300000);const errors:string[]=[];page.on('pageerror',e=>errors.push(e.message));
+ await page.goto(route);await confirm(page);await page.locator('#robby-sound').uncheck();await page.locator('#robby-music').uncheck();
+ const shell=page.locator('#robby-shell'),view=page.locator('#robby-view');
+ await expect(page.locator('#robby-level-select option')).toHaveCount(ROBBY_LEVEL_COUNT);
+ await page.locator('#robby-level-select').selectOption('11');await expect(shell).toHaveAttribute('data-level','12');await expect(view).toHaveAttribute('data-transport-pads','2');await start(page);
+ const move=async(direction:'up'|'down'|'left'|'right',x:number,y:number)=>{
+  await tapRobbyDirection(page,direction);await expect(shell).toHaveAttribute('data-x',String(x));await expect(shell).toHaveAttribute('data-y',String(y));
+ };
+ await move('up',2,6);await move('up',2,5);await move('right',3,5);await move('right',11,5);
+ await expect(shell).toHaveAttribute('data-transport-locked','true');await page.waitForTimeout(600);await expect(shell).toHaveAttribute('data-x','11');
+ await page.locator('#robby-pause').click();const tick=await shell.getAttribute('data-tick');await page.waitForTimeout(400);await expect(shell).toHaveAttribute('data-tick',tick!);
+ await start(page);await expect(shell).toHaveAttribute('data-x','11');await move('left',10,5);await move('right',4,5);await move('left',3,5);
+ await page.locator('#robby-stage').screenshot({path:info.outputPath('paired-transport-chambers.png')});
+ await page.locator('#robby-pause').click();await page.locator('#robby-restart').click();await start(page);
+ await expect(shell).toHaveAttribute('data-x','2');await expect(shell).toHaveAttribute('data-transport-locked','false');await expect(shell).toHaveAttribute('data-warps','0');
+ await page.locator('#robby-pause').click();await page.locator('#robby-level-select').selectOption('12');await expect(shell).toHaveAttribute('data-level','13');await expect(view).toHaveAttribute('data-transport-pads','4');await start(page);
+ await move('right',3,7);await move('right',4,7);await move('down',10,8);
+ for(let y=7;y>=4;y--)await move('up',10,y);await move('left',9,4);await move('right',10,4);
+ for(let y=5;y<=7;y++)await move('down',10,y);await move('down',4,8);
+ for(let y=7;y>=3;y--)await move('up',4,y);await move('left',3,3);
+ // Queue the escape in the same browser turn as the release, rather than
+ // spending Robby's warning tick on a slow test-driver round trip.
+ await page.evaluate(()=>{
+  const shell=document.querySelector('#robby-shell')!;
+  const observer=new MutationObserver(()=>{
+   if(shell.getAttribute('data-x')==='2'&&shell.getAttribute('data-y')==='3'){
+    observer.disconnect();window.dispatchEvent(new KeyboardEvent('keydown',{code:'ArrowRight'}));window.dispatchEvent(new KeyboardEvent('keyup',{code:'ArrowRight'}));
+   }
+  });observer.observe(shell,{attributes:true,attributeFilter:['data-x','data-y']});
+ });
+ await tapRobbyDirection(page,'left');await expect(shell).toHaveAttribute('data-x','3');await expect(shell).toHaveAttribute('data-y','3');
+ await expect(shell).toHaveAttribute('data-open-gates','1',{timeout:60000});await expect(shell).toHaveAttribute('data-state','playing');
+ await page.locator('#robby-pause').click();expect(errors).toEqual([]);
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+});
+
+test('narrow pause menus keep every control within the frame in all languages',async({page},info)=>{
+ test.skip(info.project.name!=='desktop','Responsive width matrix uses one browser');test.setTimeout(360000);
+ for(const lang of ['de','en','es','fr'] as const){
+  await page.setViewportSize({width:390,height:844});await page.goto(`/${lang}/jacktools-robby-quest/`);
+  await expect(page.locator('#robby-shell')).toHaveAttribute('data-state','ready',{timeout:45000});
+  if(await page.locator('#robby-entry').isVisible())await confirm(page);
+  await page.locator('#robby-sound').uncheck();await page.locator('#robby-music').uncheck();
+  await page.locator('#robby-level-select').selectOption('12');await start(page);await page.locator('#robby-pause').click();
+  for(const width of [320,360,390,480,600,768,899]){
+   await page.setViewportSize({width,height:844});
+   const geometry=await page.locator('.robby-menu').evaluate(menu=>{
+    const rect=menu.getBoundingClientRect(),shell=document.querySelector('#robby-shell')!.getBoundingClientRect();
+    const protruding=[...menu.querySelectorAll<HTMLElement>('button,label,select,a,summary,.robby-menu-brand')].filter(el=>{
+     if(!el.getClientRects().length)return false;const r=el.getBoundingClientRect();return r.left<rect.left-1||r.right>rect.right+1||el.scrollWidth>el.clientWidth+2;
+    }).map(el=>el.id||el.className||el.tagName);
+    return {menu:rect.width,shell:shell.width,left:rect.left-shell.left,right:rect.right-shell.right,overflow:document.documentElement.scrollWidth>innerWidth,protruding};
+   });
+   expect(geometry,`${lang}, ${width}px`).toMatchObject({overflow:false,protruding:[]});
+   expect(geometry.left).toBeGreaterThanOrEqual(0);expect(geometry.right).toBeLessThanOrEqual(0);
+   for(const selector of ['#robby-start','#robby-restart','#robby-review','.robby-settings label']){
+    const sizes=await page.locator(selector).evaluateAll(els=>els.map(el=>el.getBoundingClientRect().height));for(const height of sizes)expect(height).toBeGreaterThanOrEqual(44);
+   }
+  }
+  await page.setViewportSize({width:320,height:844});await page.locator('.robby-menu-help summary').click();
+  const help=await page.locator('.robby-menu').evaluate(el=>({scroll:el.scrollWidth,client:el.clientWidth}));expect(help.scroll).toBeLessThanOrEqual(help.client+2);
+  await page.locator('.robby-menu-help summary').click();
+  if(lang==='de')await page.locator('#robby-shell').screenshot({path:info.outputPath('narrow-pause-menu-320.png')});
+ }
+});
+
+test('direct board taps replace the D-pad: straight runs, one-step diagonals, obstacles and keyboard takeover',async({page},info)=>{
+ test.setTimeout(300000);const errors:string[]=[];page.on('pageerror',e=>errors.push(e.message));
+ await page.goto(route);await confirm(page);await page.locator('#robby-sound').uncheck();await page.locator('#robby-music').uncheck();
+ await page.locator('#robby-level-select').selectOption('11');await start(page);
+ const shell=page.locator('#robby-shell'),marker=page.locator('#robby-tap-target');
+ await expect(page.locator('.robby-touch,.robby-bottom,[data-direction]')).toHaveCount(0);
+ await page.keyboard.press('ArrowRight');await expect(shell).toHaveAttribute('data-x','3');
+ await tapRobbyCell(page,6,7);await expect(shell).toHaveAttribute('data-x','6');await expect(shell).toHaveAttribute('data-walking','false');
+ await page.waitForTimeout(500);await expect(shell).toHaveAttribute('data-x','6');await expect(shell).toHaveAttribute('data-y','7');
+ // More vertical than horizontal: just one cell up, no diagonal or automatic bend.
+ await tapRobbyCell(page,2,2);await expect(shell).toHaveAttribute('data-y','6');await page.waitForTimeout(500);
+ await expect(shell).toHaveAttribute('data-x','6');await expect(shell).toHaveAttribute('data-y','6');
+ await tapRobbyCell(page,6,2);await expect(shell).toHaveAttribute('data-y','2');
+ // The wall at x=8 stops the command; there is no pathfinding around it.
+ await tapRobbyCell(page,11,2);await expect(shell).toHaveAttribute('data-x','7');await expect(shell).toHaveAttribute('data-walking','false');await expect(marker).toBeHidden();
+ // A new aligned target replaces an in-progress run, rather than queueing it.
+ await tapRobbyCell(page,7,8);await expect.poll(async()=>Number(await shell.getAttribute('data-y'))).toBeGreaterThanOrEqual(3);
+ await tapRobbyCell(page,7,2);await expect(shell).toHaveAttribute('data-y','2');await expect(shell).toHaveAttribute('data-walking','false');
+ // Keyboard input cancels a tap command immediately and never resumes it later.
+ await tapRobbyCell(page,7,8);await page.keyboard.press('ArrowLeft');await expect(shell).toHaveAttribute('data-x','6');await expect(shell).toHaveAttribute('data-walking','false');
+ const y=await shell.getAttribute('data-y');await page.waitForTimeout(500);await expect(shell).toHaveAttribute('data-y',y!);
+ // Pause/countdown discard the old destination, and taps during countdown do nothing.
+ await tapRobbyCell(page,6,9);await page.locator('#robby-pause').click();await expect(marker).toBeHidden();
+ const paused={x:await shell.getAttribute('data-x'),y:await shell.getAttribute('data-y')};
+ await page.locator('#robby-start').click();await expect(shell).toHaveAttribute('data-state','countdown');await tapRobbyCell(page,1,1);
+ await expect(shell).toHaveAttribute('data-state','playing',{timeout:30000});await page.waitForTimeout(500);
+ await expect(shell).toHaveAttribute('data-x',paused.x!);await expect(shell).toHaveAttribute('data-y',paused.y!);
+ if(info.project.name==='desktop'){
+  const canvas=page.locator('#robby-canvas');await canvas.scrollIntoViewIfNeeded();const rect=(await canvas.boundingBox())!,moves=await shell.getAttribute('data-moves');
+  await page.mouse.move(rect.x+rect.width*.3,rect.y+rect.height*.5);await page.mouse.down();await page.mouse.move(rect.x+rect.width*.6,rect.y+rect.height*.5);await page.mouse.up();
+  await page.waitForTimeout(500);await expect(shell).toHaveAttribute('data-moves',moves!);
+ }
+ await page.locator('#robby-view').screenshot({path:info.outputPath('board-without-dpad.png')});
+ await page.locator('#robby-pause').click();expect(errors).toEqual([]);
+});
+
+test('board hit testing stays registered in fullscreen and resize without a lower control panel',async({page},info)=>{
+ test.skip(info.project.name!=='desktop','Fullscreen uses desktop browser support');test.setTimeout(150000);
+ await page.goto(route);await confirm(page);await page.locator('#robby-sound').uncheck();await page.locator('#robby-music').uncheck();await page.locator('#robby-level-select').selectOption('11');await start(page);
+ await page.setViewportSize({width:844,height:600});await page.locator('.robby-hud .robby-fullscreen').click();await expect.poll(()=>page.evaluate(()=>document.fullscreenElement?.id)).toBe('robby-shell');
+ await tapRobbyCell(page,6,7);await expect(page.locator('#robby-shell')).toHaveAttribute('data-x','6');
+ await page.setViewportSize({width:390,height:844});await tapRobbyCell(page,6,3);await expect(page.locator('#robby-shell')).toHaveAttribute('data-y','3');
+ const bounds=await page.locator('#robby-view').evaluate(el=>({view:el.getBoundingClientRect().bottom,shell:document.querySelector('#robby-shell')!.getBoundingClientRect().bottom}));
+ expect(Math.abs(bounds.view-bounds.shell)).toBeLessThanOrEqual(1);await expect(page.locator('.robby-touch,.robby-bottom')).toHaveCount(0);
+ await page.evaluate(()=>document.exitFullscreen());await page.locator('#robby-pause').click();
 });

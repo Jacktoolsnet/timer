@@ -53,15 +53,29 @@ nicht, dass ein Element bereits im Spiel verfügbar ist.
   getestete Lösungen; insgesamt elf Level. Konservative Wegprüfung berücksichtigt
   erreichbare Schalter und mögliche Bandumkehr, ohne unerreichbare Tore zu öffnen.
 
+- **Transportportale:** bidirektionale Paare A/B/C mit Buchstaben und eigener Farbe,
+  klar vom grünen Ausgang getrennt. Robby, Kisten, Kugeln, Bomben und Kapseln können
+  reisen. Pro Objekt höchstens ein Transport pro Takt; erst Verlassen und erneutes
+  Betreten des Ankunftsfelds erlaubt den Rückweg. Belegte Ziele blockieren ohne
+  Tauschen, Fernschieben oder Überlappung; wartende Eingänge versuchen erneut und
+  halten Fracht. Orange Leuchte zeigt ein belegtes Partnerfeld. Ab dem Folgetakt
+  gelten wieder normale Schwerkraft und Fluchtchance. Bombenzünder werden nie
+  zurückgesetzt, fallende/rollende Bomben starten beim Landen ihre normale Zündzeit.
+  Portalfelder sind explosionsfest, Fracht bleibt verletzlich. Pause/Countdown
+  frieren die Simulation ein. Sanfter Transportklang und dezente Ringimpulse;
+  reduzierte Bewegung ohne Rotation/Puls. Kein Flug quer durch die Mauer beim Rendern.
+- Werkstätten **12 Die verbundenen Kammern** und **13 Lieferung durch den Raum**:
+  erst Robby durch eine feste Trennwand bringen, dann Förderband, Frachtportal,
+  separaten Rückweg und Druckplatte kombinieren. Je acht Herzen, vier Sprachen,
+  vollständige Lösungswege mit Wegprüfung nach jedem Takt; insgesamt dreizehn Level.
+  Wegprüfung berücksichtigt Portalkanten auch bei möglicher Fracht- und Bombenbewegung.
+
 ## Weitere ausdrücklich gewünschte Ideen
 
-1. **Transportportale**
-   Verbinden entfernte Rasterfelder. Später auch für Kugeln und Bomben;
-   Ein-/Ausgang, belegte Ziele und Endlosschleifen eindeutig behandeln.
-2. **Rhythmische Energiebarrieren**
+1. **Rhythmische Energiebarrieren**
    Kurze, gut erkennbare Timing-Passagen statt allgemeinem Zeitdruck.
    Zugänglichkeit, reduzierte Bewegung und faire Reaktionsfenster beachten.
-3. **Magnetfelder**
+2. **Magnetfelder**
    Ziehen Metallkugeln seitlich an; öffnen oder versperren neue Wege.
    Wirkungsrichtung, Reichweite und Priorität gegenüber Schwerkraft sichtbar machen.
 

@@ -98,3 +98,32 @@
  .robby-menu-intro>#robby-body{margin-bottom:0}
  .robby-menu-help{padding:12px 0!important}
 }
+
+/* Grid/flex children must shrink below their intrinsic text/select width.
+   Clip nothing: localized labels wrap, while icons and switches keep their size. */
+#robby-overlay{grid-template-columns:minmax(0,1fr);min-width:0}
+.robby-menu{min-width:0;max-width:100%;overflow-wrap:anywhere}
+.robby-menu :is(button,a,label,details,nav),.robby-menu-brand,.robby-menu-brand>span{min-width:0;max-width:100%}
+.robby-menu :is(button,a,label)>span{min-width:0;overflow-wrap:anywhere}
+.robby-menu-brand>img{flex-shrink:0}
+.robby-settings{grid-template-columns:repeat(2,minmax(0,1fr))}
+.robby-menu-footer{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr)}
+.robby-level-picker>span{flex-shrink:1}
+.robby-level-picker select{width:100%;max-width:100%;flex:1 1 0}
+@media(max-width:600px){
+ #robby-overlay{padding-inline:10px}
+ .robby-menu{padding-inline:14px}
+ .robby-settings,.robby-menu-footer{grid-template-columns:minmax(0,1fr)}
+ .robby-level-picker select{flex:1 1 100%}
+}
+@media(max-width:360px){
+ #robby-overlay{padding-inline:8px}
+ .robby-menu{padding-inline:12px;border-radius:14px}
+ .robby-menu :is(button,a):not(.robby-docs a),.robby-settings label{padding-inline:10px;gap:8px}
+ .robby-level-picker{padding-inline:10px;gap:8px}
+}
+
+/* Direct board interaction replaces the space-hungry on-screen D-pad. */
+#robby-view{position:relative}
+#robby-tap-target{position:absolute;z-index:1;pointer-events:none;border:2px solid #d5f7bc;border-radius:20%;box-shadow:inset 0 0 0 2px #09292080,0 0 5px #caffb540;background:#caffb514}
+#robby-tap-target:after{content:'';position:absolute;inset:40%;border-radius:50%;background:#e2ffc5}
