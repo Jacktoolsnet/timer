@@ -36,17 +36,26 @@ Games ist außerdem im gemeinsamen Build-/ZIP-Runner registriert.
 ## JackTools Robby Quest — erster Puzzle-Prototyp
 
 - Einstieg über die Games-Übersicht oder `/de/jacktools-robby-quest/`.
-- Ein handgebautes 16 × 11-Level: Moos freiräumen, acht Energieherzen sammeln,
+- Sieben handgebaute 16 × 11-Level: Moos freiräumen, je acht Energieherzen sammeln,
   Kugeln horizontal schieben, fallenden/abrollenden Kugeln ausweichen und das Portal öffnen.
-  Cyanfarbene Kapseln steigen durch freie Zellen nach oben.
-- Frontaler 3D-Kammerschnitt mit lokal erzeugten Materialien und prozeduraler Moostextur.
+  Alle unbelegten begehbaren Felder starten mit Moos; es gibt keine vorab freigeräumten Gänge.
+  Abrollen über eine Kante ist ein horizontaler Schritt, gefolgt von einem getrennten Fall-Schritt.
+  Cyanfarbene Kapseln steigen durch freie Zellen nach oben. Energiebomben öffnen
+  rissige Wände in der zweiten Werkstatt. Beide Level sind im Menü auswählbar.
+- Frontaler 3D-Kammerschnitt mit lokal erzeugten Materialien, feiner Moos-Albedo/Bump-Textur,
+  Studio-Reflexionen, leuchtenden Energieherzen und dekorativem Werkstatt-Hintergrundbild.
+  Die Hintergrundillustration enthält keine Spielobjekte; die Spielfläche bleibt echtes 3D.
+  Sie bildet allein die äußere Umrandung. Der äußere Kollisionsring wird nicht gezeichnet;
+  innere Mauern bleiben sichtbar und behalten ihre Funktion.
   Robbys gesamtes Modell einschließlich Antenne und Händen passt in eine Rasterzelle.
 - Deterministische Raster-Simulation (`robby-engine.ts`), Rendering separat (`robby-scene.ts`).
-  Fester 180-ms-Takt, maximal 250 Rückgängig-Schritte. Ein vollständiger Lösungsweg
+  Fester 180-ms-Takt, keine Rückgängig-Funktion; Fehler erfordern einen Neustart. Ein vollständiger Lösungsweg
   einschließlich Wartepausen nach jedem Schritt ist als Regressionstest hinterlegt.
-- Pfeiltasten / WASD, Z zurück, R Neustart mit Bestätigung, Leertaste / P Pause;
+- Pfeiltasten / WASD, R Neustart mit Bestätigung, Leertaste / P Pause;
   große Touch-Richtungstasten, 3-Sekunden-Countdown bei Start und Fortsetzen, Vollbild,
-  Soundeffekte abschaltbar. Fokusverlust pausiert das Spiel.
+  Soundeffekte und ruhige, lokal synthetisierte Werkstattmusik getrennt abschaltbar.
+  Musik startet erst nach dem Countdown, pausiert mit dem Spiel und benötigt keine
+  externen Audiodateien. Fokusverlust pausiert das Spiel.
 - Alle vier Sprachen, eigene Anleitung und Spielhinweise. Startbestätigungen werden
   getrennt unter `jacktools.robby-quest.entry.v1` gemerkt und können im Menü widerrufen werden.
 - Fortschritt nur für den aktuellen Seitenaufruf. Noch keine Bestenliste, Spielstandspeicherung,
@@ -900,3 +909,201 @@ starten; Pfeiltasten und eigene Pausentasten lösen in der Garage keine Spielakt
 aus. Tastaturfokus bleibt im nativen Dialog und kehrt zum Öffnen-Button zurück.
 WebGL-Ausfall zeigt einen übersetzten Hinweis statt einer blockierten Auswahl.
 Keine neuen gespeicherten Browserdaten, Backendaufrufe oder externen Assets.
+
+Robby Quest: Kugeln rollen auch von Moos-/Herzunterlagen ab, wenn das seitliche
+und das schräg darunterliegende Feld freigeräumt sind. Rollen und Fallen erfolgen
+in getrennten Takten; Robby darf unter der gerollten Kugel noch ausweichen.
+Direktes Fallen hat Vorrang. Spiegelbildliche Regressionstests decken beide
+Freiräum-Reihenfolgen sowie Flucht und Stehenbleiben ab.
+
+Bei einem Kugeltreffer zeigt Robby Quest vor dem Ergebnisdialog eine kurze,
+rein visuelle 1,3-Sekunden-Aufprallsequenz: fallende Kugel, cartoonhaft gestauchter
+Roboter, kleine Funken und dezentes Rütteln. Der gestauchte Zustand bleibt bis
+zum Neustart sichtbar. Reduzierte Bewegung zeigt denselben Endzustand ohne
+Rütteln oder Partikel. Währenddessen läuft die Puzzle-Simulation nicht weiter;
+Pause, Fokusverlust und ausgeblendete Seiten wechseln sicher zum Ergebnis.
+
+Die Spiel-HUD und das untere Steuerpult von Robby Quest greifen das vorhandene
+Werkstattbild auf: dunkle eingelassene Instrumentendisplays, Messingfassungen,
+Metalltasten und eine kleine Statusleuchte verbinden sie optisch mit dem Rahmen.
+Dies gilt ausschließlich innerhalb der Spielfläche; das äußere Seitenlayout
+behält die gewählten Portal-Design- und Helligkeitseinstellungen bei.
+
+Für breite und hohe Vollbildformate bleibt der präzise eingepasste Werkstattrahmen
+vor einer flächendeckenden, gekachelten Ebene aus passenden Wartungspaneelen
+(`public/images/robby-workshop-panels.svg`) erhalten.
+So entstehen neben der quadratischen Spielfläche keine ungestalteten Farbbalken;
+Die vollständige Bildhöhe einschließlich der unteren Einfassung wird eingepasst,
+damit der Rahmen oberhalb des Bedienpults sichtbar bleibt. Raster und Spielobjekte
+werden weder verzerrt noch abgeschnitten. Layouttests
+berücksichtigen auch Ultrawide-Formate bis 3440 Pixel Breite.
+
+### Zweite Werkstatt und Energiebomben
+
+- Sieben direkt auswählbare Level mit je acht Herzen. Das Portal startet die nächste
+  Werkstatt ohne Zwischenmenü: Die alte 3D-Kammer blendet aus, die neue blendet
+  während ihres eigenen 3-Sekunden-Countdowns ein. Erst nach dem letzten Level erscheint
+  der Abschlussbildschirm; Neustart wiederholt das aktuell gewählte Level. Beim
+  Übergang werden gehaltene Tasten und ausstehende Bewegungen zurückgesetzt.
+- Level 02 „Die versiegelte Energiekammer“ hat eine zunächst vollständig geschlossene
+  Trennwand. Nur ihr rissiges Segment kann mit der benachbarten Bombe geöffnet werden.
+- Levelzeichen: `D` Energiebombe, `X` sprengbare Wand. Bomben fallen, rollen und sind
+  ungezündet seitlich schiebbar. Wie bei Steinen bleibt nach dem Freiräumen direkt
+  darunter ein Takt zum Ausweichen. Ein fallender Bombentreffer auf Robby explodiert
+  sofort mit dem Energieeffekt, ohne zusätzliche Sicherungszeit. Erst wenn nach dem Fallen weder ein weiterer Fall noch ein
+  seitliches Abrollen möglich ist, startet eine feste 14-Takt-Sicherung
+  (2,52 s). Gezündete Bomben sind nicht mehr schiebbar. Wird ein weiterer Weg
+  freigeräumt, fallen/rollen auch sie weiter, ohne ihre Sicherung zurückzusetzen.
+- 3×3-Explosionen beseitigen Moos, rissige Wände und normale Objekte; Herzen,
+  Ausgang, massive Mauern und Außenrand bleiben erhalten. Benachbarte Bomben
+  reagieren unmittelbar in Kette. Robby muss den Bereich rechtzeitig verlassen.
+- Anzeige mit orange-rotem Kern, Ziffern-Countdown, Flächenwarnung, lokalem
+  Energieeffekt und getrennt abschaltbarem Sound. Pause und Start-Countdown frieren
+  die Sicherungen ein. Reduzierte Bewegung unterdrückt Pulsieren und Trümmerflug.
+- `robby-bombs.test.ts` enthält Schutz-, Kettenreaktions- und Fluchttests sowie einen
+  vollständigen Lösungsweg durch Level 02, einschließlich aller Herzen. Das erste
+  Level und sein bestehender Lösungsweg bleiben unverändert.
+
+### Erkennbar versperrte Wege
+
+`robby-route.ts` prüft nach jedem Spieltakt, ob das Portal und alle verbleibenden
+Herzen zumindest noch potenziell erreichbar sind. Moos, verschiebbare/fallende
+Objekte und noch mögliche Bombenexplosionen gelten dabei nicht voreilig als
+Sackgasse. Eindeutig unverschiebbare Kugeln, festhängende Kapseln, massive Mauern
+und nicht mehr sprengbare Trennwände werden berücksichtigt. Bei einem sicher
+versperrten Weg stoppt das Spiel im gewohnten Menü mit Erklärung, Level-Neustart
+und Levelauswahl; es wird kein Treffer oder Tod animiert.
+
+Bei Energietoren genügt eine erreichbare Druckplatte nicht: Ein Gewicht muss sie
+auch erreichen können, und mehrere Platten benötigen unterschiedliche Gewichte.
+Die Prüfung verfolgt Fallrichtung und nötige Standpositionen zum Schieben; eine
+Kiste am Schachtboden kann nicht ohne Platz darunter wieder hochgehoben werden.
+Ein kurzes Hochschieben ist nur ein Warn-Takt auf Robbys Kopf, keine Treppe:
+Die Prüfung darf daraus keine Kette von Aufwärtsschritten durch einen leeren
+Schacht ableiten. Nur ein Förderband oder eine mögliche andere Stütze kann einen
+solchen Hub dauerhaft tragen. Gewichte dürfen außerdem nicht ihr eigenes fernes
+Tor offenhalten, während sie selbst hindurchgeschoben werden. Schiebeposition und
+Plattenbelegung werden getrennt geprüft; bei automatischem Bandtransport kann
+Robby dagegen tatsächlich eine entfernte Platte gedrückt halten. Mögliche
+Torbelegung durch Fracht berücksichtigt weiterhin den Einklemmschutz.
+Ein nur kurz hochgehobenes Gewicht zählt nicht als dauerhafte Versorgung eines
+entfernten Tores; ein direkt neben Robby liegendes Tor kann er dagegen im nächsten
+Schritt noch erreichen.
+Der gemeldete Fehler in Werkstatt 07 (Kiste fällt eine oder zwei Zeilen an Platte II
+vorbei) ist als vollständige Spielsequenz abgesichert; alle sieben regulären Lösungswege bleiben
+erlaubt. Der Browser prüft den Neustartdialog nach diesem Fehler ohne Robbys Tod.
+Robby allein kann eine Platte nur für einen unmittelbar benachbarten Torübertritt
+nutzen. Hinter dem eigenen geschlossenen Tor eingeschlossene Gewichte zählen
+nicht als frei verfügbare Helfer. Diese Analyse ändert keine Bewegungsregel.
+
+Die Prüfung ist bewusst konservativ und kein vollständiger Rätsel-Löser:
+Komplizierte, nur durch eine bestimmte Zugfolge unlösbare Stellungen werden
+möglicherweise nicht erkannt. Ein nur vorübergehend blockierter Weg soll das
+Spiel nicht zu Unrecht beenden. Tests prüfen unter anderem beide vollständigen
+Level-Lösungen und eine fehlgeschlagene Sprengung der Energiekammer.
+
+### Elektronische Energieexplosion
+
+`robby-explosion-audio.ts` synthetisiert den Bombenklang lokal: heller Energieknall,
+absteigender Plasma-Sweep, tiefer Impuls und gefiltertes Entladungsrauschen
+(ca. 0,8 s). Pro Kettenreaktions-Takt erklingt ein gemeinsamer Effekt; die Polyphonie
+ist begrenzt. Der Soundeffekt-Schalter steuert ihn unabhängig von der Musik.
+Pause, Stummschalten und Seitenende räumen aktive Audio-Knoten auf. Öffnet eine
+fehlgeschlagene Sprengung sofort das Sackgassen-Menü, darf die Entladung zunächst
+fertig klingen; erst danach wird der AudioContext angehalten.
+
+### Druckplatten, Energietore und Kisten
+
+Level 03–05 führen drei neue Rätsel ein: „Die Druckwerkstatt“, „Zwei Stromkreise“
+und „Gewichtstransfer“. Alle fünf Werkstätten haben je acht Herzen und sind direkt
+im Menü auswählbar; die Portale setzen das Abenteuer weiterhin ohne Zwischenmenü
+fort. Die neuen Titel, Einführungen und Regeln sind in DE/EN/ES/FR verfügbar.
+
+Levelzeichen: `C` Kiste, `1/2/3` Druckplatten, `I/J/K` zugehörige Energietore.
+Kisten lassen sich auf freie Felder schieben und fallen ohne Unterstützung senkrecht
+nach unten; anders als Kugeln rollen sie nicht seitlich. Auch unter einer Druckplatte
+muss der Untergrund erhalten bleiben: Fällt ihre Kiste herunter, schließt das Tor.
+Beim Freigraben direkt unter einer Kiste bleibt wie bei Kugeln ein Takt zum Ausweichen.
+Alle Platten eines Stromkreises benötigen gleichzeitig Gewicht. Robby, Kisten,
+Kugeln und Bomben zählen, Kapseln nicht. Tore schließen nicht auf belegte Felder;
+Platten und Tore überstehen Explosionen, Kisten nicht. Gleiche Farben und römische
+Ziffern verbinden die Geräte; die 3D-Tore fahren sichtbar auseinander und die
+Platten senken sich unter Last. Ein kurzer elektronischer Ton meldet Änderungen.
+
+`robby-circuits.test.ts` prüft die Regeln, die konservative Wegprüfung und die
+vollständigen Lösungswege aller drei neuen Werkstätten. Die weiterhin gewünschten
+Ideen (Förderbänder, brüchige Platten, Schalter, Transportportale, Energiebarrieren,
+Magnetfelder) stehen dauerhaft in `design/robby-quest/ROADMAP.md`.
+
+Die Werkstätten 04 und 05 nutzen nun die Kistenschwerkraft in ihren Lösungswegen:
+freigeräumte Schächte führen Kisten auf Druckplatten. Die Lösungsprüfungen vermeiden
+unbeabsichtigtes Freigraben unter bereits platzierten Gewichten. Zusätzliche Tests in
+`robby-crate-gravity.test.ts` prüfen Schächte, Stapel, fehlenden Platten-Untergrund,
+Torschluss, die Fluchtchance und Treffer durch fallende Kisten.
+
+
+### Animierter Portalübergang
+
+Die 3D-Elemente der alten Werkstatt werden ausgeblendet (0,32 s), danach wird die
+neue Werkstatt im 3-Sekunden-Countdown eingeblendet (0,8 s). Die Rahmenillustration
+und das Layout bleiben stehen. Reduzierte Bewegung verkürzt die weiche Überblendung
+auf je 0,16 s; es gibt keine Flugbewegungen, Drehungen oder Blitze. Spielphysik,
+Eingaben, Bombensicherungen und Musik warten bis zum Ende des Countdowns. Pause
+oder Neustart während des Ausblendens übernimmt bereits die nächste Werkstatt
+und setzt die Transparenz zurück; Fortsetzen startet erneut den Countdown.
+
+
+### Förderbänder und Werkstätten 06–07
+
+`<` / `>` sind dauerhafte Förderfelder, keine frei schwebenden Pfeile. Die
+3D-Darstellung nutzt Metallrahmen, Rollen, ein dunkles Band und leuchtende,
+richtungsweisende Chevrons. Bei reduzierter Bewegung bleiben die Details statisch;
+Richtung und alle Spielregeln bleiben erkennbar. Keine neuen externen Assets.
+
+Alle drei Simulationstakte (0,54 s) transportiert ein Band Robby sowie Kisten,
+Kugeln und Bomben ein Feld in seine feste Richtung. Es trägt schwere Fracht
+auch über einem freigeräumten Schacht; erst nach Verlassen greift die normale
+Schwerkraft. Kapseln steigen unabhängig vom Band nach oben. Moos und Herzen (nur für
+Fracht), belegte Felder, Mauern und geschlossene Tore stoppen den Transport.
+Robby kann Herzen aufnehmen und das freigeschaltete Portal betreten. Am Bandende
+wird er auch auf ein Moosfeld geschoben und räumt genau dieses Feld frei. Danach
+bleibt er stehen, sofern er nicht selbst weiterläuft. Ein eigener Schritt hat Vorrang: kein zusätzlicher
+automatischer Schritt im selben Takt. Kollisionen schieben niemanden weg, tauschen
+keine Plätze und erzeugen keine Überlappungen. Fracht wird vorn beginnend verarbeitet;
+neu geschobene oder gerade gelandete Objekte werden nicht im selben Takt weitergetragen.
+Bomben starten beim Landen ihren normalen Zünder; das Band setzt ihn nie zurück.
+Bandtechnik ist explosionsfest. Pause, Countdown und Levelwechsel führen keine
+Physikschritte aus und frieren damit auch Förderbänder ein.
+
+Werkstatt 06 **Die Förderhalle** führt Freigabe und Auffangschacht mit einem
+Stromkreis ein; Werkstatt 07 **Gegenläufige Ströme** kombiniert zwei Transportrichtungen
+und zwei Stromkreise. Jede hat acht Herzen. Kein Zeitlimit, kein erforderliches
+Hochschieben von Kisten. Erst Empfangsschacht vorbereiten, dann Gewicht freigeben;
+Moos unter den Platten als Unterstützung erhalten. Insgesamt sieben Werkstätten,
+mit Titel, Anleitung und Auswahl in DE/EN/ES/FR.
+
+`robby-conveyors.test.ts` prüft Physik, Kollisionen, Zünder, beide Richtungen,
+Robby-Steuerung, Belohnungen, Toraktivierung und beide vollständigen Lösungen.
+Jeder Zug und jeder Wartetakt wird auch gegen die Sackgassenerkennung geprüft.
+Die Weganalyse erlaubt Bandtransport ausdrücklich ohne Schiebeposition hinter
+Fracht, damit neue Technik keine lösbaren Stellungen voreilig beendet.
+Browserprüfungen decken Darstellung/Auswahl auf Desktop und Smartphone sowie
+Transport, Toraktivierung, Pause und Neustart im echten Controller ab.
+
+
+### Sanfter Abschluss einer verlorenen oder blockierten Runde
+
+Die Physik stoppt sofort bei einer Sackgasse. Eine kurze lokale, absteigende
+Dreitonfolge beginnt, nach 0,44 s blendet das Menü über 0,55 s weich über die
+stehengebliebene Werkstatt. Bei einem Treffer läuft zuerst die vorhandene
+Verlustanimation; danach folgt derselbe Abschluss. Musik stoppt dabei, der
+Soundeffekt-Schalter steuert auch die Dreitonfolge. Explosionsausklang und
+Abschlusston dürfen fertig spielen, bevor der Audiokontext pausiert wird.
+Stummschalten, Neustart, Fehler und Verlassen der Seite räumen geplante Töne auf.
+
+Bei reduzierter Bewegung: 0,12 s Vorlauf und 0,12 s reines Einblenden ohne
+Verschieben. Normales Pausieren und die anfängliche Menüanzeige bleiben sofortig,
+ohne Verlustton. Während des Vorlaufs werden Steuerung und Physik nicht fortgesetzt;
+Pause kann den Abschluss unmittelbar ins richtige Neustartmenü überführen.
+`robby-result.test.ts` prüft Tonfolge, Hüllkurve, Lebenszyklus und Zeitgrenzen;
+Browserprüfungen decken Einblenden, Stummschaltung, Audiokontext und Pause ab.

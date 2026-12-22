@@ -1,4 +1,5 @@
 import {test,expect} from '@playwright/test';
+import {ROBBY_LEVEL_COUNT} from '../src/lib/robby-engine';
 import {robbyCopy} from '../src/lib/robby-copy';
 const route='/de/jacktools-robby-quest/';
 test.beforeEach(async({page})=>{
@@ -15,9 +16,11 @@ async function start(page:import('@playwright/test').Page){
  await page.locator('#robby-start').click();await expect(page.locator('#robby-shell')).toHaveAttribute('data-state','countdown');
  await expect(page.locator('#robby-shell')).toHaveAttribute('data-state','playing',{timeout:30000});
 }
-test('robot puzzle: entry, movement, undo, pause, countdown, restart and touch controls',async({page},info)=>{
+test('robot puzzle: entry, movement, final moves, pause, countdown, restart and touch controls',async({page},info)=>{
  test.setTimeout(150000);const errors:string[]=[];page.on('pageerror',e=>errors.push(e.message));
  await page.goto(route);await confirm(page);
+ const background=await page.locator('#robby-view').evaluate(el=>getComputedStyle(el).backgroundImage);expect(background).toContain('/images/robby-workshop-background.webp');
+ expect((await page.request.get('/images/robby-workshop-background.webp')).ok()).toBe(true);
  await page.locator('#robby-sound').uncheck();
  const shell=page.locator('#robby-shell'),overlay=page.locator('#robby-overlay');
  await page.locator('.robby-menu summary').click();
@@ -29,7 +32,9 @@ test('robot puzzle: entry, movement, undo, pause, countdown, restart and touch c
  expect(Number(await shell.getAttribute('data-robot-width'))).toBeLessThanOrEqual(1);expect(Number(await shell.getAttribute('data-robot-height'))).toBeLessThanOrEqual(1);
  await expect(shell).toHaveAttribute('data-x','2');await expect(shell).toHaveAttribute('data-y','8');
  await page.keyboard.press('ArrowUp');await expect(shell).toHaveAttribute('data-moves','1');await expect(shell).toHaveAttribute('data-y','7');
- await page.locator('#robby-undo').click();await expect(shell).toHaveAttribute('data-moves','0');await expect(shell).toHaveAttribute('data-y','8');
+ await expect(page.locator('#robby-undo, #robby-menu-undo')).toHaveCount(0);
+ await page.keyboard.press('KeyZ');await expect(shell).toHaveAttribute('data-moves','1');await expect(shell).toHaveAttribute('data-y','7');
+ await expect(page.locator('#robby-view')).toHaveAttribute('data-moss-texture','loaded');
  // The screenshot captures the real rendered prototype, not the concept image.
  await page.locator('#robby-stage').screenshot({path:info.outputPath('robby-workshop.png')});
  await page.locator('#robby-stage').focus();
@@ -101,4 +106,416 @@ test('information and documents remain readable without JavaScript and in large 
   }
  }
  await page.goto(route);await expect(page.locator('noscript p')).toContainText(robbyCopy.de.noJs);await expect(page.locator('noscript a')).toHaveAttribute('href','/de/jacktools-robby-quest-usage/');await context.close();
+});
+test('workshop artwork frames the board without a second outer block wall',async({page},info)=>{
+ test.setTimeout(90000);await page.goto(route);await confirm(page);await page.locator('#robby-sound').uncheck();await start(page);
+ await expect(page.locator('#robby-view')).toHaveAttribute('data-moss-texture','loaded');
+ await expect(page.locator('#robby-view')).toHaveAttribute('data-portal-texture','loaded');
+ await expect(page.locator('#robby-view')).toHaveAttribute('data-portal-state','locked');
+ for(const selector of ['.robby-hud','.robby-bottom']){
+  await expect(page.locator(selector)).toBeVisible();
+  expect(await page.locator(selector).evaluate(el=>getComputedStyle(el).backgroundImage)).toContain(selector==='.robby-hud'?'robby-workshop-background.webp':'robby-workshop-panels.svg');
+ }
+ const fit=await page.locator('#robby-view').evaluate(el=>({height:el.getBoundingClientRect().height,artHeight:parseFloat(getComputedStyle(el).backgroundSize.split(',')[0].split(' ')[1])}));
+ expect(fit.artHeight).toBeLessThanOrEqual(fit.height+1);
+ await page.locator('#robby-view').screenshot({path:info.outputPath('workshop-frame.png')});
+ await page.locator('.robby-hud').screenshot({path:info.outputPath('workshop-hud.png')});
+ await page.locator('.robby-bottom').scrollIntoViewIfNeeded();
+ await page.locator('.robby-bottom').screenshot({path:info.outputPath('workshop-footer.png')});
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+ await page.locator('#robby-pause').click();
+});
+
+test('a falling stone visibly crushes Robby before showing the restart menu',async({page},info)=>{
+ test.setTimeout(120000);const errors:string[]=[];page.on('pageerror',e=>errors.push(e.message));
+ await page.goto(route);await confirm(page);await page.locator('#robby-sound').uncheck();await start(page);
+ const shell=page.locator('#robby-shell'),view=page.locator('#robby-view');
+ for(const x of [3,4,5]){await page.keyboard.press('ArrowRight');await expect(shell).toHaveAttribute('data-x',String(x));}
+ await expect(shell).toHaveAttribute('data-state','impact');
+ await expect(page.locator('#robby-overlay')).toBeHidden();await expect(view).toHaveAttribute('data-impact-pose','crushed');
+ await expect(shell).toHaveAttribute('data-state','lost',{timeout:30000});
+ await view.screenshot({path:info.outputPath('robby-crushed.png')});
+ await expect(view).toHaveAttribute('data-impact-pose','crushed');await expect(page.locator('#robby-overlay')).toBeVisible();
+ await page.locator('#robby-start').click();await expect(view).toHaveAttribute('data-impact-pose','normal');
+ await expect(shell).toHaveAttribute('data-x','2');await expect(shell).toHaveAttribute('data-moves','0');
+ expect(errors).toEqual([]);
+});
+
+test('fullscreen workshop fills wide margins without cropping the puzzle',async({page},info)=>{
+ test.skip(info.project.name!=='desktop','Desktop fullscreen regression');test.setTimeout(120000);
+ await page.goto(route);await confirm(page);await page.locator('#robby-sound').uncheck();await start(page);
+ const view=page.locator('#robby-view');
+ for(const width of [1920,2560]){
+  await page.setViewportSize({width,height:1080});
+  await page.locator('.robby-hud .robby-fullscreen').click();
+  await expect.poll(()=>page.evaluate(()=>document.fullscreenElement?.id)).toBe('robby-shell');
+  await expect.poll(()=>view.evaluate(el=>Math.round(el.getBoundingClientRect().width))).toBe(width);
+  expect(await view.evaluate(el=>getComputedStyle(el).backgroundSize)).toMatch(/, 240px 300px$/);
+  expect(await view.evaluate(el=>getComputedStyle(el).backgroundImage)).toContain('robby-workshop-panels.svg');
+  expect(await view.evaluate(el=>getComputedStyle(el).backgroundRepeat)).toBe('no-repeat, repeat');
+  await expect(page.locator('#robby-shell')).toHaveAttribute('data-state','playing');
+  await expect(page.locator('#robby-shell')).toHaveAttribute('data-x','2');
+  const bounds=await view.evaluate(el=>({view:el.getBoundingClientRect().height,art:parseFloat(getComputedStyle(el).backgroundSize.split(',')[0].split(' ')[1]),bottom:el.getBoundingClientRect().bottom,footer:document.querySelector('.robby-bottom')!.getBoundingClientRect().top}));
+  expect(bounds.art).toBeLessThanOrEqual(bounds.view+1);expect(bounds.bottom).toBeLessThanOrEqual(bounds.footer+1);
+  if(width===2560)await page.locator('#robby-stage').screenshot({path:info.outputPath('fullscreen-workshop.png')});
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+  await page.evaluate(()=>document.exitFullscreen());
+ }
+ await page.locator('#robby-pause').click();
+});
+
+test('workshop music has its own switch and stays silent while paused or disabled',async({page})=>{
+ test.setTimeout(180000);
+ await page.addInitScript(()=>{
+  const stats={created:0};Object.assign(window,{__robbyMusicAudio:stats});
+  const original=AudioContext.prototype.createOscillator;
+  AudioContext.prototype.createOscillator=function(){stats.created++;return original.call(this);};
+ });
+ const count=()=>page.evaluate(()=>(window as typeof window&{__robbyMusicAudio:{created:number}}).__robbyMusicAudio.created);
+ await page.goto(route);await confirm(page);await page.locator('#robby-sound').uncheck();
+ await expect(page.locator('#robby-music')).toBeChecked();expect(await count()).toBe(0);
+ await start(page);await expect.poll(count).toBeGreaterThan(0);
+ await page.locator('#robby-pause').click();await page.waitForTimeout(300);
+ const paused=await count();await page.waitForTimeout(500);expect(await count()).toBe(paused);
+ await page.locator('#robby-music').uncheck();await start(page);await page.waitForTimeout(500);expect(await count()).toBe(paused);
+ await page.locator('#robby-pause').click();await page.locator('#robby-music').check();
+ await expect(page.locator('#robby-sound')).not.toBeChecked();await start(page);
+ await expect.poll(count).toBeGreaterThan(paused);await page.locator('#robby-pause').click();
+});
+
+test('second workshop: a falling bomb explodes on Robby and resets cleanly',async({page},info)=>{
+ test.setTimeout(240000);const errors:string[]=[];page.on('pageerror',e=>errors.push(e.message));
+ await page.goto(route);await confirm(page);await page.locator('#robby-sound').uncheck();await page.locator('#robby-music').uncheck();
+ const shell=page.locator('#robby-shell'),select=page.locator('#robby-level-select');
+ await select.selectOption('1');await expect(shell).toHaveAttribute('data-level','2');await expect(shell).toHaveAttribute('data-bricks','1');
+ await start(page);await page.locator('#robby-view').screenshot({path:info.outputPath('energy-chamber.png')});
+ const move=async(key:string,axis:'x'|'y',value:number)=>{await page.keyboard.press(key);await expect(shell).toHaveAttribute('data-'+axis,String(value));};
+ for(const y of [7,6,5])await move('ArrowUp','y',y);
+ for(const x of [4,5])await move('ArrowRight','x',x);
+ await move('ArrowUp','y',4);await move('ArrowRight','x',6);
+ // Deliberately stay under the released bomb: no ground-impact countdown may save Robby.
+ await expect(shell).toHaveAttribute('data-phase','lost',{timeout:30000});
+ await expect(shell).toHaveAttribute('data-bombs','0');await expect(shell).toHaveAttribute('data-armed','0');
+ await expect(shell).toHaveAttribute('data-bricks','0');
+ await expect(shell).toHaveAttribute('data-state','lost',{timeout:30000});
+ await expect(page.locator('#robby-body')).toContainText('Energieexplosion');
+ await page.locator('#robby-view').screenshot({path:info.outputPath('energy-bomb-impact.png')});
+ await start(page);
+ await expect(shell).toHaveAttribute('data-bricks','1');await expect(shell).toHaveAttribute('data-bombs','1');await expect(shell).toHaveAttribute('data-moves','0');
+ await page.locator('#robby-pause').click();await select.selectOption('0');await expect(shell).toHaveAttribute('data-level','1');await expect(shell).toHaveAttribute('data-bombs','0');
+ await select.selectOption('1');await expect(shell).toHaveAttribute('data-level','2');await expect(page.locator('#robby-level-title')).toContainText('Energiekammer');
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);expect(errors).toEqual([]);
+});
+
+test('mobile level chooser remains readable and does not create an inner menu scrollbar',async({page},info)=>{
+ test.skip(info.project.name!=='mobile','Mobile menu regression');test.setTimeout(90000);
+ await page.goto(route);await confirm(page);await page.locator('#robby-level-select').selectOption('1');
+ await expect(page.locator('#robby-shell')).toHaveAttribute('data-level','2');
+ const size=await page.locator('.robby-menu').evaluate(el=>({scroll:el.scrollHeight,client:el.clientHeight}));expect(size.scroll).toBeLessThanOrEqual(size.client+2);
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+ await expect(page.locator('#robby-body')).toContainText('Energiebombe');
+});
+
+test('an irreversibly blocked portal opens the menu without a death animation and allows restarting',async({page},info)=>{
+ test.skip(info.project.name!=='desktop','Controller regression');test.setTimeout(150000);
+ const errors:string[]=[];page.on('pageerror',error=>errors.push(error.message));
+ // Replace only level data, not physics, route analysis or controller.
+ // Restart repeats the fixture; the selector loads the real second workshop.
+ const fixture=['#######','#R#O..#','#.#.E.#','#...#.#','#######'];
+ let installed=false;
+ await page.route('**/src/lib/robby-engine.ts*',async route=>{
+  const response=await route.fetch(),source=await response.text();
+  const renamed=source.replace(/export function robbyLevelRows\(/,'function fixtureOriginalLevelRows(');
+  expect(renamed).not.toBe(source);installed=true;
+  await route.fulfill({response,body:renamed+`\nexport function robbyLevelRows(level=0){return level===0?${JSON.stringify(fixture)}:fixtureOriginalLevelRows(level);}\n`});
+ });
+ await page.goto(route);await confirm(page);expect(installed).toBe(true);
+ await page.locator('#robby-sound').uncheck();await page.locator('#robby-music').uncheck();
+ const shell=page.locator('#robby-shell');
+ await page.locator('#robby-start').click();
+ await expect(shell).toHaveAttribute('data-state','blocked',{timeout:45000});
+ await expect(shell).toHaveAttribute('data-phase','playing');await expect(page.locator('#robby-overlay')).toBeVisible();
+ await expect(page.locator('#robby-title')).toHaveText(robbyCopy.de.blockedTitle);
+ await expect(page.locator('#robby-body')).toHaveText(robbyCopy.de.blockedBody);
+ await expect(page.locator('#robby-start')).toContainText(robbyCopy.de.restart);
+ const tick=await shell.getAttribute('data-tick');await page.waitForTimeout(600);await expect(shell).toHaveAttribute('data-tick',tick!);
+ await page.locator('#robby-start').click();await expect(shell).toHaveAttribute('data-state','countdown');
+ await expect(shell).toHaveAttribute('data-moves','0');
+ await expect(shell).toHaveAttribute('data-state','blocked',{timeout:45000});
+ await page.locator('#robby-level-select').selectOption('1');
+ await expect(shell).toHaveAttribute('data-level','2');await expect(shell).toHaveAttribute('data-state','ready');
+ await expect(page.locator('#robby-hearts')).toHaveText('0 / 8');expect(errors).toEqual([]);
+});
+
+test('energy bomb discharge remains audible when an explosion immediately opens the blocked menu, and respects mute',async({page},info)=>{
+ test.skip(info.project.name!=='desktop','Audio/controller regression');test.setTimeout(120000);
+ const errors:string[]=[];page.on('pageerror',error=>errors.push(error.message));
+ await page.addInitScript(()=>{
+  const stats={starts:0,end:0,suspensions:[] as number[]};Object.assign(window,{__robbyBlastAudio:stats});
+  const start=AudioBufferSourceNode.prototype.start,stop=AudioBufferSourceNode.prototype.stop,suspend=AudioContext.prototype.suspend;
+  AudioBufferSourceNode.prototype.start=function(...args:Parameters<typeof start>){stats.starts++;return start.apply(this,args);};
+  AudioBufferSourceNode.prototype.stop=function(at=0){stats.end=Math.max(stats.end,at);return stop.call(this,at);};
+  AudioContext.prototype.suspend=function(){stats.suspensions.push(this.currentTime);return suspend.call(this);};
+ });
+ const fixture=['#########','#R..X..E#','#########','#D......#','#########'];
+ await page.route('**/src/lib/robby-engine.ts*',async route=>{
+  const response=await route.fetch(),source=await response.text();
+  const renamed=source.replace(/export function newRobby\(/,'function fixtureOriginalNewRobby(');expect(renamed).not.toBe(source);
+  await route.fulfill({response,body:renamed+`\nexport function newRobby(){const s=fixtureOriginalNewRobby(${JSON.stringify(fixture)});s.objects[0].fuse=1;return s;}\n`});
+ });
+ const stats=()=>page.evaluate(()=>(window as typeof window&{__robbyBlastAudio:{starts:number;end:number;suspensions:number[]}}).__robbyBlastAudio);
+ await page.goto(route);await confirm(page);await page.locator('#robby-music').uncheck();
+ await expect(page.locator('#robby-sound')).toBeChecked();
+ await page.locator('#robby-start').click();
+ await expect(page.locator('#robby-shell')).toHaveAttribute('data-state','blocked',{timeout:45000});
+ await expect.poll(async()=>(await stats()).starts).toBe(1);
+ await expect.poll(async()=>{const s=await stats();return (s.suspensions.at(-1)??0)>=s.end-.025;}).toBe(true);
+ expect((await stats()).end).toBeGreaterThan(.7);
+ await page.locator('#robby-sound').uncheck();await page.locator('#robby-start').click();
+ await expect(page.locator('#robby-shell')).toHaveAttribute('data-state','countdown');
+ await expect(page.locator('#robby-shell')).toHaveAttribute('data-state','blocked',{timeout:45000});
+ expect((await stats()).starts).toBe(1);expect(errors).toEqual([]);
+});
+
+test('portal dissolves the old workshop, reveals the next during a frozen countdown, and clears held input',async({page},info)=>{
+ test.skip(info.project.name!=='desktop','Automatic level progression');test.setTimeout(240000);
+ const errors:string[]=[];page.on('pageerror',error=>errors.push(error.message));
+ // Tiny real-grid fixtures exercise the complete portal/controller/scene path.
+ // Different dimensions and object counts also verify recreation of the scene.
+ const fixtures=Array.from({length:ROBBY_LEVEL_COUNT},(_,i)=>i===0?['#####','#RhE#','#####']:['#######','#Rh.E.#','#..O..#','#######']);
+ await page.route('**/src/lib/robby-engine.ts*',async route=>{
+  const response=await route.fetch(),source=await response.text();
+  const renamed=source.replace(/export function robbyLevelRows\(/,'function fixtureOriginalLevelRows(');expect(renamed).not.toBe(source);
+  await route.fulfill({response,body:renamed+`\nexport function robbyLevelRows(level=0){return ${JSON.stringify(fixtures)}[level] ?? fixtureOriginalLevelRows(level);}\n`});
+ });
+ await page.goto(route);await confirm(page);await page.locator('#robby-sound').uncheck();await page.locator('#robby-music').uncheck();await start(page);
+ const shell=page.locator('#robby-shell'),overlay=page.locator('#robby-overlay');
+ await page.keyboard.press('ArrowRight');await expect(shell).toHaveAttribute('data-hearts','1');
+ await page.evaluate(()=>{
+  const overlay=document.querySelector<HTMLElement>('#robby-overlay')!,shell=document.querySelector('#robby-shell')!;
+  const stats={menuVisible:false,states:[] as (string|null)[],fades:[] as (string|null)[]};Object.assign(window,{__robbyPortalTransition:stats});
+  new MutationObserver(records=>{for(const r of records){
+   if(r.target===overlay&&(r.oldValue===null||!overlay.hidden))stats.menuVisible=true;
+   if(r.target===shell)stats.states.push(r.oldValue,shell.getAttribute('data-state'));
+  }}).observe(overlay,{attributes:true,attributeFilter:['hidden'],attributeOldValue:true});
+  new MutationObserver(records=>{for(const r of records)stats.states.push(r.oldValue,shell.getAttribute('data-state'));}).observe(shell,{attributes:true,attributeFilter:['data-state'],attributeOldValue:true});
+  const canvas=document.querySelector('#robby-canvas')!;
+  new MutationObserver(records=>{for(const r of records)stats.fades.push(r.oldValue,canvas.getAttribute('data-level-fade'));}).observe(canvas,{attributes:true,attributeFilter:['data-level-fade'],attributeOldValue:true});
+ });
+ await page.keyboard.down('ArrowRight');await expect(shell).toHaveAttribute('data-level','2',{timeout:30000});
+ await expect(shell).toHaveAttribute('data-state','countdown');await expect(shell).toHaveAttribute('data-phase','playing');await expect(overlay).toBeHidden();
+ await expect(shell).toHaveAttribute('data-tick','0');await expect(page.locator('#robby-countdown')).toBeVisible();
+ await expect(shell).toHaveAttribute('data-moves','0');await expect(shell).toHaveAttribute('data-hearts','0');
+ // Simulate the OS repeating a still-held key after the portal transition.
+ await page.keyboard.down('ArrowRight');await page.waitForTimeout(450);await expect(shell).toHaveAttribute('data-moves','0');await expect(shell).toHaveAttribute('data-tick','0');await page.keyboard.up('ArrowRight');
+ await expect(shell).toHaveAttribute('data-state','playing',{timeout:30000});
+ await expect(page.locator('#robby-canvas')).toHaveCSS('opacity','1');
+ const transition=await page.evaluate(()=>(window as typeof window&{__robbyPortalTransition:{menuVisible:boolean;states:(string|null)[];fades:(string|null)[]}}).__robbyPortalTransition);
+ expect(transition.menuVisible).toBe(false);expect(transition.states.every(state=>['playing','transition','countdown'].includes(state??''))).toBe(true);expect(transition.fades).toContain('out');expect(transition.fades).toContain('in');
+ for(let level=2;level<=ROBBY_LEVEL_COUNT;level++){
+  for(const x of [2,3]){await page.keyboard.press('ArrowRight');await expect(shell).toHaveAttribute('data-x',String(x));}
+  await page.keyboard.press('ArrowRight');
+  if(level<ROBBY_LEVEL_COUNT){await expect(shell).toHaveAttribute('data-level',String(level+1));await expect(overlay).toBeHidden();await expect(shell).toHaveAttribute('data-state','countdown');await expect(shell).toHaveAttribute('data-state','playing',{timeout:30000});}
+ }
+ await expect(shell).toHaveAttribute('data-state','won');await expect(overlay).toBeVisible();await expect(page.locator('#robby-body')).toHaveText(robbyCopy.de.completeBody);
+ expect(errors).toEqual([]);
+});
+
+test('new pressure workshop: crate powers its gate, restart resets the circuit, and all new workshops load',async({page},info)=>{
+ test.skip(info.project.name!=='desktop','Real workshop rendering regression');test.setTimeout(240000);
+ const errors:string[]=[];page.on('pageerror',error=>errors.push(error.message));
+ await page.goto(route);await confirm(page);await page.locator('#robby-sound').uncheck();await page.locator('#robby-music').uncheck();
+ const shell=page.locator('#robby-shell'),select=page.locator('#robby-level-select');
+ await expect(select.locator('option')).toHaveCount(ROBBY_LEVEL_COUNT);await select.selectOption('2');
+ await expect(page.locator('#robby-level-title')).toContainText(robbyCopy.de.level3);await expect(page.locator('#robby-body')).toHaveText(robbyCopy.de.level3Body);
+ await expect(shell).toHaveAttribute('data-crates','1');await expect(shell).toHaveAttribute('data-open-gates','0');await start(page);
+ const move=async(key:string,x:number,y:number)=>{await page.keyboard.press(key);await expect(shell).toHaveAttribute('data-x',String(x));await expect(shell).toHaveAttribute('data-y',String(y));};
+ for(const [key,x,y] of [
+  ['ArrowUp',2,6],['ArrowRight',3,6],['ArrowUp',3,5],['ArrowUp',3,4],['ArrowRight',4,4],['ArrowRight',5,4],
+  ['ArrowDown',5,5],['ArrowUp',5,4],['ArrowLeft',4,4],['ArrowLeft',3,4],['ArrowDown',3,5],['ArrowRight',4,5],['ArrowRight',5,5]
+ ] as const)await move(key,x,y);
+ await expect(shell).toHaveAttribute('data-open-gates','1');await expect(shell).toHaveAttribute('data-state','playing');
+ await page.locator('#robby-view').screenshot({path:info.outputPath('pressure-workshop-powered.png')});
+ await page.locator('#robby-pause').click();await page.locator('#robby-restart').click();await start(page);
+ await expect(shell).toHaveAttribute('data-open-gates','0');await expect(shell).toHaveAttribute('data-crates','1');await expect(shell).toHaveAttribute('data-moves','0');
+ await page.locator('#robby-pause').click();await select.selectOption('3');await expect(shell).toHaveAttribute('data-crates','2');await expect(page.locator('#robby-level-title')).toContainText(robbyCopy.de.level4);
+ await select.selectOption('4');await expect(shell).toHaveAttribute('data-level','5');await expect(page.locator('#robby-level-title')).toContainText(robbyCopy.de.level5);await expect(page.locator('#robby-body')).toHaveText(robbyCopy.de.level5Body);
+ await start(page);await page.locator('#robby-view').screenshot({path:info.outputPath('weight-transfer.png')});
+ await expect(shell).toHaveAttribute('data-state','playing');expect(errors).toEqual([]);
+});
+
+test('mobile chooser offers five translated workshops without an inner menu scrollbar',async({page},info)=>{
+ test.skip(info.project.name!=='mobile','Mobile circuit menu');test.setTimeout(90000);
+ await page.goto(route);await confirm(page);const select=page.locator('#robby-level-select');await expect(select.locator('option')).toHaveCount(ROBBY_LEVEL_COUNT);
+ await select.selectOption('4');await expect(page.locator('#robby-body')).toHaveText(robbyCopy.de.level5Body);
+ const size=await page.locator('.robby-menu').evaluate(el=>({scroll:el.scrollHeight,client:el.clientHeight}));expect(size.scroll).toBeLessThanOrEqual(size.client+2);
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+});
+
+test('removing moss below a weighted plate drops its crate and closes the gate; falling cargo can crush Robby',async({page},info)=>{
+ test.skip(info.project.name!=='desktop','Crate gravity and circuit controller');test.setTimeout(150000);
+ const errors:string[]=[];page.on('pageerror',error=>errors.push(error.message));
+ const fixture=['#########','#RC1.I.E#','#mmmm#mm#','#....#..#','#########'];
+ await page.route('**/src/lib/robby-engine.ts*',async route=>{
+  const response=await route.fetch(),source=await response.text();
+  const renamed=source.replace(/export function newRobby\(/,'function fixtureOriginalNewRobby(');expect(renamed).not.toBe(source);
+  await route.fulfill({response,body:renamed+`\nexport function newRobby(){return fixtureOriginalNewRobby(${JSON.stringify(fixture)});}\n`});
+ });
+ await page.goto(route);await confirm(page);await page.locator('#robby-sound').uncheck();await page.locator('#robby-music').uncheck();await start(page);
+ const shell=page.locator('#robby-shell');
+ await page.keyboard.press('ArrowRight');await expect(shell).toHaveAttribute('data-open-gates','1');
+ await page.keyboard.press('ArrowDown');await expect(shell).toHaveAttribute('data-y','2');
+ // Keep walking through the shaft so the escape does not depend on test-driver latency.
+ await page.keyboard.down('ArrowRight');await expect(shell).toHaveAttribute('data-x','4');await page.keyboard.up('ArrowRight');
+ await expect(shell).toHaveAttribute('data-open-gates','0');await expect(shell).toHaveAttribute('data-state','blocked',{timeout:45000});
+ await expect(page.locator('#robby-title')).toHaveText(robbyCopy.de.blockedTitle);
+ await expect(page.locator('#robby-view')).toHaveAttribute('data-impact-pose','normal');
+ await start(page); // The dead-end menu restarts the same puzzle directly.
+ await page.keyboard.press('ArrowRight');await expect(shell).toHaveAttribute('data-open-gates','1');
+ await page.keyboard.press('ArrowDown');await expect(shell).toHaveAttribute('data-y','2');
+ await page.keyboard.press('ArrowRight'); // Stay underneath this time.
+ await expect(shell).toHaveAttribute('data-state','lost',{timeout:45000});
+ await expect(page.locator('#robby-view')).toHaveAttribute('data-impact-pose','crushed');
+ await expect(page.locator('#robby-body')).toHaveText(robbyCopy.de.lostBody);expect(errors).toEqual([]);
+});
+
+test('pausing a portal fade or new-level countdown never leaves an invisible board or a won intermediate menu',async({page},info)=>{
+ test.skip(info.project.name!=='desktop','Interrupted portal animation');test.setTimeout(180000);
+ await page.emulateMedia({reducedMotion:'no-preference'});const errors:string[]=[];page.on('pageerror',error=>errors.push(error.message));
+ await page.route('**/src/lib/robby-engine.ts*',async route=>{
+  const response=await route.fetch(),source=await response.text();
+  const renamed=source.replace(/export function robbyLevelRows\(/,'function fixtureOriginalLevelRows(');expect(renamed).not.toBe(source);
+  await route.fulfill({response,body:renamed+'\nexport function robbyLevelRows(){return ["#####","#RhE#","#####"];}\n'});
+ });
+ await page.goto(route);await confirm(page);await page.locator('#robby-sound').uncheck();await page.locator('#robby-music').uncheck();await start(page);
+ const shell=page.locator('#robby-shell'),canvas=page.locator('#robby-canvas');
+ await page.keyboard.press('ArrowRight');await expect(shell).toHaveAttribute('data-hearts','1');await page.keyboard.press('ArrowRight');
+ await expect(shell).toHaveAttribute('data-state','transition');await expect(canvas).toHaveAttribute('data-level-fade','out');
+ await page.locator('#robby-pause').click();await expect(shell).toHaveAttribute('data-state','paused');await expect(shell).toHaveAttribute('data-level','2');
+ await expect(canvas).toHaveCSS('opacity','1');await expect(canvas).toHaveAttribute('data-level-fade','none');await start(page);
+ await expect(shell).toHaveAttribute('data-moves','0');
+ await page.keyboard.press('ArrowRight');await expect(shell).toHaveAttribute('data-hearts','1');await page.keyboard.press('ArrowRight');
+ await expect(shell).toHaveAttribute('data-level','3');await expect(shell).toHaveAttribute('data-state','countdown');
+ await page.locator('#robby-pause').click();await expect(shell).toHaveAttribute('data-state','paused');await expect(canvas).toHaveCSS('opacity','1');
+ const tick=await shell.getAttribute('data-tick');await page.waitForTimeout(500);await expect(shell).toHaveAttribute('data-tick',tick!);
+ await start(page);await expect(shell).toHaveAttribute('data-moves','0');await expect(canvas).toHaveCSS('opacity','1');expect(errors).toEqual([]);
+});
+
+test('seven-workshop chooser renders both new conveyor halls with localized guidance',async({page},info)=>{
+ test.setTimeout(150000);const errors:string[]=[];page.on('pageerror',e=>errors.push(e.message));
+ await page.goto(route);await confirm(page);const select=page.locator('#robby-level-select');
+ await expect(select.locator('option')).toHaveCount(ROBBY_LEVEL_COUNT);
+ await select.selectOption('5');await expect(page.locator('#robby-level-title')).toContainText(robbyCopy.de.level6);
+ await expect(page.locator('#robby-body')).toHaveText(robbyCopy.de.level6Body);
+ await expect(page.locator('#robby-view')).toHaveAttribute('data-conveyors','7');
+ await page.locator('#robby-stage').screenshot({path:info.outputPath('conveyor-hall.png')});
+ await select.selectOption('6');await expect(page.locator('#robby-level-title')).toContainText(robbyCopy.de.level7);
+ await expect(page.locator('#robby-body')).toHaveText(robbyCopy.de.level7Body);
+ await expect(page.locator('#robby-view')).toHaveAttribute('data-conveyors','4');
+ await page.locator('#robby-stage').screenshot({path:info.outputPath('opposing-currents.png')});
+ const size=await page.locator('.robby-menu').evaluate(el=>({scroll:el.scrollHeight,client:el.clientHeight}));expect(size.scroll).toBeLessThanOrEqual(size.client+2);
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+ await page.locator('#robby-sound').uncheck();await page.locator('#robby-music').uncheck();await start(page);
+ await page.locator('#robby-stage').screenshot({path:info.outputPath('opposing-currents-playing.png')});
+ await page.locator('#robby-pause').click();expect(errors).toEqual([]);
+});
+
+test('belts carry cargo onto a plate, carry Robby, freeze in pause and reset on restart',async({page},info)=>{
+ test.skip(info.project.name!=='desktop','Conveyor controller integration');test.setTimeout(180000);
+ const errors:string[]=[];page.on('pageerror',e=>errors.push(e.message));
+ const fixture=['###########','#R>C>>1I.E#','#mmmmmmmmm#','###########'];
+ await page.route('**/src/lib/robby-engine.ts*',async request=>{
+  const response=await request.fetch(),source=await response.text();
+  const renamed=source.replace(/export function newRobby\(/,'function fixtureOriginalNewRobby(');expect(renamed).not.toBe(source);
+  await request.fulfill({response,body:renamed+`\nexport function newRobby(){const s=fixtureOriginalNewRobby(${JSON.stringify(fixture)});s.tiles[s.width+3]='belt-right';return s;}\n`});
+ });
+ await page.goto(route);await confirm(page);await page.locator('#robby-sound').uncheck();await page.locator('#robby-music').uncheck();await start(page);
+ const shell=page.locator('#robby-shell');await page.keyboard.press('ArrowRight');
+ await expect(shell).toHaveAttribute('data-open-gates','1',{timeout:45000});
+ await expect(shell).toHaveAttribute('data-x','5',{timeout:45000}); // Cargo on plate 6 stops Robby safely.
+ await expect(shell).toHaveAttribute('data-state','playing');
+ await page.locator('#robby-stage').screenshot({path:info.outputPath('conveyor-cargo-playing.png')});
+ await page.locator('#robby-pause').click();await expect(shell).toHaveAttribute('data-state','paused');
+ const tick=await shell.getAttribute('data-tick');await page.waitForTimeout(1200);await expect(shell).toHaveAttribute('data-tick',tick!);
+ await page.locator('#robby-stage').screenshot({path:info.outputPath('conveyor-cargo-on-plate.png')});
+ await page.locator('#robby-restart').click();await start(page);await expect(shell).toHaveAttribute('data-x','1');
+ await expect(shell).toHaveAttribute('data-open-gates','1',{timeout:45000});expect(errors).toEqual([]);
+});
+
+test('conveyors deliver Robby into moss at both ends without continuing to auto-dig',async({page},info)=>{
+ test.skip(info.project.name!=='desktop','Conveyor end controller regression');test.setTimeout(150000);
+ const errors:string[]=[];page.on('pageerror',e=>errors.push(e.message));
+ const fixture=['#########','#m<R>m.E#','#########'];
+ await page.route('**/src/lib/robby-engine.ts*',async request=>{
+  const response=await request.fetch(),source=await response.text();
+  const renamed=source.replace(/export function newRobby\(/,'function fixtureOriginalNewRobby(');expect(renamed).not.toBe(source);
+  await request.fulfill({response,body:renamed+`\nexport function newRobby(){return fixtureOriginalNewRobby(${JSON.stringify(fixture)});}\n`});
+ });
+ await page.goto(route);await confirm(page);await page.locator('#robby-sound').uncheck();await page.locator('#robby-music').uncheck();await start(page);
+ const shell=page.locator('#robby-shell');await page.keyboard.press('ArrowRight');
+ await expect(shell).toHaveAttribute('data-x','5',{timeout:45000});await expect(shell).toHaveAttribute('data-moves','2');
+ await page.waitForTimeout(1000);await expect(shell).toHaveAttribute('data-x','5');
+ await page.locator('#robby-pause').click();await page.locator('#robby-restart').click();await start(page);
+ await page.keyboard.press('ArrowLeft');await expect(shell).toHaveAttribute('data-x','1',{timeout:45000});
+ await expect(shell).toHaveAttribute('data-moves','2');await page.waitForTimeout(1000);await expect(shell).toHaveAttribute('data-x','1');
+ expect(errors).toEqual([]);
+});
+
+test('last workshop offers restart after a crate misses plate II instead of requiring a crushing death',async({page},info)=>{
+ test.skip(info.project.name!=='desktop','Reported final-workshop dead end');test.setTimeout(150000);
+ const errors:string[]=[];page.on('pageerror',e=>errors.push(e.message));
+ // Actual final level geometry, just after both gates were powered. Robby has
+ // is about to remove the support under II, dropping the crate just one row.
+ await page.route('**/src/lib/robby-engine.ts*',async request=>{
+  const response=await request.fetch(),source=await response.text();
+  const renamed=source.replace(/export function newRobby\(/,'function fixtureOriginalNewRobby(');expect(renamed).not.toBe(source);
+  await request.fulfill({response,body:renamed+`\nexport function newRobby(rows){const s=fixtureOriginalNewRobby(rows);if(rows?.[7]?.[10]==='J'){
+   s.objects[0].x=4;s.objects[0].y=5;s.objects[1].x=7;s.objects[1].y=6;
+   s.player={x:6,y:7};s.tiles[7*s.width+6]='empty';
+  }return s;}\n`});
+ });
+ await page.goto(route);await confirm(page);await page.locator('#robby-level-select').selectOption('6');
+ await page.locator('#robby-sound').uncheck();await page.locator('#robby-music').uncheck();await start(page);
+ const shell=page.locator('#robby-shell');await expect(shell).toHaveAttribute('data-open-gates','2');
+ await page.keyboard.down('ArrowRight');await expect(shell).toHaveAttribute('data-state','blocked',{timeout:45000});await page.keyboard.up('ArrowRight');
+ await expect(shell).toHaveAttribute('data-phase','playing');await expect(page.locator('#robby-title')).toHaveText(robbyCopy.de.blockedTitle);
+ await expect(page.locator('#robby-view')).toHaveAttribute('data-impact-pose','normal');await expect(shell).toHaveAttribute('data-open-gates','1');
+ await page.locator('#robby-stage').screenshot({path:info.outputPath('missed-plate-restart-not-death.png')});
+ await start(page);await expect(shell).toHaveAttribute('data-open-gates','2');await expect(shell).toHaveAttribute('data-x','6');
+ await page.locator('#robby-pause').click();expect(errors).toEqual([]);
+});
+
+test('a dead end gets a gentle cue and frozen fade, mute works and manual pause remains immediate',async({page},info)=>{
+ test.skip(info.project.name!=='desktop','Result presentation and audio integration');test.setTimeout(180000);
+ await page.emulateMedia({reducedMotion:'no-preference'});const errors:string[]=[];page.on('pageerror',e=>errors.push(e.message));
+ await page.addInitScript(()=>{
+  const stats={notes:0,end:0,suspensions:[] as number[]};Object.assign(window,{__robbyResultAudio:stats});
+  const start=OscillatorNode.prototype.start,stop=OscillatorNode.prototype.stop,suspend=AudioContext.prototype.suspend;
+  OscillatorNode.prototype.start=function(...args:Parameters<typeof start>){if(this.type==='triangle')stats.notes++;return start.apply(this,args);};
+  OscillatorNode.prototype.stop=function(at=0){if(this.type==='triangle')stats.end=Math.max(stats.end,at);return stop.call(this,at);};
+  AudioContext.prototype.suspend=function(){stats.suspensions.push(this.currentTime);return suspend.call(this);};
+ });
+ const fixture=['#######','#R#O..#','#.#.E.#','#...#.#','#######'];
+ await page.route('**/src/lib/robby-engine.ts*',async request=>{
+  const response=await request.fetch(),source=await response.text();
+  const renamed=source.replace(/export function newRobby\(/,'function fixtureOriginalNewRobby(');expect(renamed).not.toBe(source);
+  await request.fulfill({response,body:renamed+`\nexport function newRobby(){return fixtureOriginalNewRobby(${JSON.stringify(fixture)});}\n`});
+ });
+ const stats=()=>page.evaluate(()=>(window as typeof window&{__robbyResultAudio:{notes:number;end:number;suspensions:number[]}}).__robbyResultAudio);
+ await page.goto(route);await confirm(page);await page.locator('#robby-music').uncheck();await start(page);
+ const shell=page.locator('#robby-shell'),overlay=page.locator('#robby-overlay');
+ await expect(shell).toHaveAttribute('data-state','result-transition',{timeout:45000});
+ const tick=await shell.getAttribute('data-tick');await expect(overlay).toBeHidden();await page.keyboard.press('ArrowDown');
+ await expect(shell).toHaveAttribute('data-state','blocked',{timeout:45000});await expect(shell).toHaveAttribute('data-tick',tick!);
+ await expect(overlay).toHaveAttribute('data-reveal','result');
+ const style=await overlay.evaluate(el=>({name:getComputedStyle(el).animationName,duration:getComputedStyle(el).animationDuration}));
+ expect(style).toEqual({name:'robby-result-fade',duration:'0.55s'});
+ await expect.poll(async()=>(await stats()).notes).toBe(3);
+ await expect.poll(async()=>{const s=await stats();return (s.suspensions.at(-1)??0)>=s.end-.025;}).toBe(true);
+ await page.locator('#robby-start').click();await expect(shell).toHaveAttribute('data-state','countdown');await page.keyboard.press('Space');
+ await expect(shell).toHaveAttribute('data-state','paused');await expect(overlay).toHaveAttribute('data-reveal','instant');expect((await stats()).notes).toBe(3);
+ await page.locator('#robby-sound').uncheck();await page.emulateMedia({reducedMotion:'reduce'});await start(page);
+ await expect(shell).toHaveAttribute('data-state','blocked',{timeout:45000});expect((await stats()).notes).toBe(3);
+ expect(await overlay.evaluate(el=>getComputedStyle(el).animationDuration)).toBe('0.12s');
+ expect(await page.locator('.robby-menu').evaluate(el=>getComputedStyle(el).animationName)).toBe('none');expect(errors).toEqual([]);
 });

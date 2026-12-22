@@ -1,0 +1,159 @@
+import {robbyBeltDirection,robbyTile,type RobbySnapshot} from './robby-engine.ts';
+
+/** A conservative impossibility check, not an exhaustive puzzle solver.
+ * Assume moss/hearts can be cleared, movable objects can leave, and bombs can
+ * reach even physically optimistic positions. Only stop a run when even this
+ * relaxed world has no route to the exit or a required heart. */
+export function robbyHasPossibleRoute(game:RobbySnapshot):boolean{
+ const key=(x:number,y:number)=>y*game.width+x;
+ const inside=(x:number,y:number)=>x>=0&&y>=0&&x<game.width&&y<game.height;
+ const neighbors=[[0,-1],[0,1],[-1,0],[1,0]] as const;
+ const bombs=game.objects.filter(o=>o.kind==='bomb');
+ const blastable=new Set<number>();
+ const flood=(x:number,y:number,blocked:(x:number,y:number)=>boolean)=>{
+  const seen=new Set<number>(),queue=[{x,y}];
+  for(let i=0;i<queue.length;i++){
+   const p=queue[i],id=key(p.x,p.y);if(!inside(p.x,p.y)||seen.has(id)||blocked(p.x,p.y))continue;
+   seen.add(id);for(const [dx,dy] of neighbors)queue.push({x:p.x+dx,y:p.y+dy});
+  }
+  return seen;
+ };
+ // A remaining bomb may still open a cracked gate. Propagate possible blast
+ // areas through such gates until stable; walls themselves remain impassable.
+ let changed=true;
+ while(changed){
+  changed=false;
+  for(const bomb of bombs){
+   const positions=flood(bomb.x,bomb.y,(x,y)=>{
+    const t=robbyTile(game,x,y);return t==='wall'||(t==='brick'&&!blastable.has(key(x,y)));
+   });
+   for(const id of positions){
+    const x=id%game.width,y=Math.floor(id/game.width);
+    for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){
+     if(!inside(x+dx,y+dy))continue;const target=key(x+dx,y+dy);
+     if(!blastable.has(target)){blastable.add(target);changed=true;}
+    }
+   }
+  }
+ }
+ const fixed=new Set<number>();
+ for(let y=0;y<game.height;y++)for(let x=0;x<game.width;x++){
+  const t=robbyTile(game,x,y);if(t==='wall'||(t==='brick'&&!blastable.has(key(x,y))))fixed.add(key(x,y));
+ }
+ const hard=(x:number,y:number)=>!inside(x,y)||fixed.has(key(x,y));
+ const objectBlocked=(x:number,y:number)=>hard(x,y)||robbyTile(game,x,y)==='exit';
+ // Freeze only objects whose EVERY possible move is blocked by permanent
+ // geometry. A possible future blast or currently moving object is not fixed.
+ changed=true;
+ while(changed){
+  changed=false;
+  for(const o of game.objects){
+   if(o.kind==='bomb'||o.moving||fixed.has(key(o.x,o.y))||blastable.has(key(o.x,o.y)))continue;
+   const {x,y}=o;
+   const vertical=!objectBlocked(x,y+(o.kind==='balloon'?-1:1));
+   const roll=o.kind!=='balloon'&&o.kind!=='crate'&&[-1,1].some(dx=>!objectBlocked(x+dx,y)&&!objectBlocked(x+dx,y+1));
+   const push=o.kind!=='balloon'&&(o.kind==='crate'?neighbors.some(([dx,dy])=>!objectBlocked(x+dx,y+dy)&&!hard(x-dx,y-dy)):[-1,1].some(dx=>!objectBlocked(x+dx,y)&&!hard(x-dx,y)));
+   const belt=o.kind!=='balloon'&&robbyBeltDirection(game,x,y);
+   const carried=!!belt&&!objectBlocked(x+belt,y);
+   if(!vertical&&!roll&&!push&&!carried){fixed.add(key(x,y));changed=true;}
+  }
+ }
+ // A reachable plate is not enough: Robby cannot stand on a remote plate
+ // and walk through its gate simultaneously. Track where each actual weight
+ // could get instead of treating weights as freely flying flood-fill seeds.
+ const occupiedGates=new Set<number>();
+ const closed=new Set<number>();
+ for(const c of game.circuits??[])for(const g of c.gates){
+  const id=key(g.x,g.y);
+  if(game.player.x===g.x&&game.player.y===g.y||game.objects.some(o=>o.x===g.x&&o.y===g.y))occupiedGates.add(id);
+  else closed.add(id);
+ }
+ const blocked=(x:number,y:number)=>hard(x,y)||closed.has(key(x,y));
+ const weights=game.objects.filter(o=>o.kind!=='balloon');
+ const positions=weights.map(o=>new Set([key(o.x,o.y)]));
+ const stablePositions=weights.map(o=>new Set([key(o.x,o.y)]));
+ // Bipartite matching: a weight cannot press two plates simultaneously.
+ const canPower=(plates:{x:number;y:number}[],robotPlate:(x:number,y:number)=>boolean,excluded=-1,transientPlate:(x:number,y:number)=>boolean=()=>false,origin?:{x:number;y:number})=>{
+  const candidates=plates.map(p=>{
+   const result=positions.flatMap((cells,i)=>{
+    const leavingOwnPlate=i===excluded&&origin?.x===p.x&&origin.y===p.y;
+    return (i!==excluded||leavingOwnPlate)&&cells.has(key(p.x,p.y))&&(leavingOwnPlate||stablePositions[i].has(key(p.x,p.y))||transientPlate(p.x,p.y))?[i]:[];
+   });
+   if(robotPlate(p.x,p.y))result.push(weights.length);
+   return result;
+  });
+  const assigned=new Map<number,number>();
+  const match=(plate:number,seen:Set<number>):boolean=>{
+   for(const weight of candidates[plate]){
+    if(seen.has(weight))continue;seen.add(weight);
+    const previous=assigned.get(weight);
+    if(previous===undefined||match(previous,seen)){assigned.set(weight,plate);return true;}
+   }
+   return false;
+  };
+  return candidates.every((_,i)=>match(i,new Set()));
+ };
+ changed=true;
+ while(changed){
+  changed=false;
+  const accessible=flood(game.player.x,game.player.y,blocked);
+  for(const [index,o] of weights.entries()){
+   if(fixed.has(key(o.x,o.y)))continue;
+   if(o.kind==='bomb'){
+    // Keep the existing deliberately optimistic bomb relaxation.
+    for(const id of flood(o.x,o.y,blocked))if(!positions[index].has(id)){positions[index].add(id);stablePositions[index].add(id);changed=true;}
+    continue;
+   }
+   // A gate cannot be held open by the same weight that we are transporting
+   // through it. For a push, Robby must actually stand behind the cargo, not
+   // simultaneously on a remote plate. Automatic motion may use Robby as weight.
+   // Moving directly from a plate into its adjacent gate is legal: the gate
+   // is powered before the move and remains open once occupied by the cargo.
+   const canEnter=(x:number,y:number,standing?:{x:number;y:number},origin?:{x:number;y:number})=>{
+    if(!inside(x,y)||hard(x,y)||robbyTile(game,x,y)==='exit')return false;
+    if(robbyTile(game,x,y)!=='gate'||occupiedGates.has(key(x,y)))return true;
+    const circuit=game.circuits?.find(c=>c.gates.some(g=>g.x===x&&g.y===y));
+    return !!circuit&&canPower(circuit.plates,(px,py)=>accessible.has(key(px,py))&&(!standing||standing.x===px&&standing.y===py),index,(px,py)=>!standing||standing.x===px&&standing.y===py+1,origin);
+   };
+   // A crate pushed upwards rests on Robby for just the warning tick, then
+   // falls back. It cannot climb a cleared shaft by chaining imaginary lifts.
+   // A belt or another potential supporting weight can make the lift stable.
+   const seen=new Set<string>(),queue=[{x:o.x,y:o.y,lifted:false}];
+   for(let i=0;i<queue.length;i++){
+    const {x,y,lifted}=queue[i],stateKey=key(x,y)+':'+Number(lifted);
+    if(seen.has(stateKey))continue;seen.add(stateKey);
+    const id=key(x,y);if(!positions[index].has(id)){positions[index].add(id);changed=true;}
+    // Another crate cannot be teleported underneath: Robby is standing there
+    // during the lift. Only automatic lateral delivery can replace him before
+    // gravity acts (or a floating capsule, retained as an optimistic exception).
+    const automaticSupport=positions.some((cells,j)=>j!==index&&[-1,1].some(dx=>{
+     const sx=x-dx,sy=y+1;
+     return cells.has(key(sx,sy))&&(robbyBeltDirection(game,sx,sy)===dx||weights[j].kind!=='crate'&&!hard(x,y+2));
+    }));
+    const supported=!lifted||!!robbyBeltDirection(game,x,y)||automaticSupport||game.objects.some(o=>o.kind==='balloon');
+    if(supported&&!stablePositions[index].has(id)){stablePositions[index].add(id);changed=true;}
+    const add=(nx:number,ny:number,nextLifted=false,standing?:{x:number;y:number})=>{
+     if(canEnter(nx,ny,standing,{x,y}))queue.push({x:nx,y:ny,lifted:nextLifted});
+    };
+    const belt=robbyBeltDirection(game,x,y);if(belt)add(x+belt,y);
+    add(x,y+1); // Gravity can never recover lost height.
+    if(!supported)continue;
+    for(const dx of [-1,1]){
+     if(accessible.has(key(x-dx,y)))add(x+dx,y,false,{x:x-dx,y});
+     if(o.kind!=='crate'&&canEnter(x+dx,y,undefined,{x,y}))add(x+dx,y+1);
+    }
+    if(o.kind==='crate'&&accessible.has(key(x,y+1)))add(x,y-1,true,{x,y:y+1});
+   }
+  }
+  for(const c of game.circuits??[]){
+   const powered=canPower(c.plates,(x,y)=>accessible.has(key(x,y))&&c.gates.some(g=>Math.abs(g.x-x)+Math.abs(g.y-y)===1),-1,(x,y)=>c.gates.some(g=>Math.abs(g.x-x)+Math.abs(g.y-(y+1))===1));
+   for(const g of c.gates){
+    // Automatic cargo can occupy a gate while Robby holds a remote plate.
+    // An occupied gate then stays open for Robby to push that cargo onward.
+    if((powered||positions.some(cells=>cells.has(key(g.x,g.y))))&&closed.delete(key(g.x,g.y)))changed=true;
+   }
+  }
+ }
+ const reachable=flood(game.player.x,game.player.y,blocked);
+ return game.tiles.every((tile,id)=>(tile!=='exit'&&tile!=='heart')||reachable.has(id));
+}
