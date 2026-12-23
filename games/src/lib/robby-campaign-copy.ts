@@ -16,6 +16,12 @@ const expansion:Record<Language,{chapters:string[];levels:[string,string][]}>={
    ['Die Raumspedition','Erkunde zuerst den Empfangsraum über das Serviceportal. Räume den Fallschacht frei, bevor du die Kiste ins Frachtportal schickst.'],
    ['Die magnetische Schleuse','Bereite den Auffangschacht vor und lege dann den Zugweg zur Kugel frei. Der Schalter II unterbricht das Magnetfeld bei Bedarf.'],
    ['Die Fabrikprüfung','Öffne mit der Bombe die erste Kammer. Bereite danach die Lieferung per Förderband und Fallschacht vor, um das letzte Tor zu öffnen.'],
+   ["Der Zwischenparkplatz", "Parke die Kiste zuerst auf dem festen Absatz. Durch den freigewordenen Gang erreichst du den Auffangschacht. Bereite ihn vor, bevor du die Kiste weiter nach rechts schiebst."],
+   ["Getrennte Leitungen", "Schalter I kehrt nur das Förderband um. Erst die Kiste auf Druckplatte II öffnet das Tor. Räume den Empfangsschacht frei und stelle das Band vor der Lieferung richtig ein."],
+   ["Der Rücktransport", "Erkunde den Empfangsraum über das Serviceportal B. Sammle die Herzen oberhalb des Fallschachts und öffne den Rückweg, bevor du die Kiste durch Frachtportal A schickst."],
+   ["Die Blumenpause", "Schiebe die Kiste auf festem Untergrund zur Druckplatte. Die beiden Blütengruppen sind freiwillige Umwege für zusätzliche Punkte."],
+   ["Drei Arbeitsplätze", "Liefere zuerst die Kiste zur ersten Druckplatte. Bereite dann im nächsten Raum den Auffangschacht vor und schicke die Kugel durch das Frachtportal zur zweiten Platte."],
+   ["Die große Lieferung", "Öffne mit der Bombe den Zugang zur Fabrik. Bereite beide Auffangplätze vor und schalte das Förderband um. Erst Kugel und Kiste gemeinsam öffnen das letzte Tor."],
   ],
  },
  en:{
@@ -31,6 +37,12 @@ const expansion:Record<Language,{chapters:string[];levels:[string,string][]}>={
    ['The space freight depot','Explore the receiving room through the service portal first. Clear the drop shaft before sending the crate into the freight portal.'],
    ['The magnetic lock','Prepare the receiving shaft, then clear the attraction path to the sphere. Switch II can interrupt the magnetic field when needed.'],
    ['The factory trial','Use the bomb to open the first chamber. Then prepare the belt and drop-shaft delivery to open the final gate.'],
+   ["The temporary parking bay", "Park the crate on the solid ledge first. The cleared passage leads to the receiving shaft. Prepare it before pushing the crate farther right."],
+   ["Separate circuits", "Switch I only reverses the conveyor. The gate opens only when the crate reaches pressure plate II. Clear the receiving shaft and set the belt correctly before delivery."],
+   ["The return journey", "Explore the receiving room through service portal B. Collect the hearts above the drop shaft and open the return route before sending the crate through freight portal A."],
+   ["The flower break", "Push the crate along solid ground to the pressure plate. The two flower groups are optional detours for extra points."],
+   ["Three workstations", "Deliver the crate to the first pressure plate. Then prepare the receiving shaft in the next room and send the sphere through the freight portal to the second plate."],
+   ["The great delivery", "Use the bomb to open the factory entrance. Prepare both landing spots and reverse the conveyor. Only the sphere and crate together open the final gate."],
   ],
  },
  es:{
@@ -46,6 +58,12 @@ const expansion:Record<Language,{chapters:string[];levels:[string,string][]}>={
    ['La agencia espacial','Explora primero la sala receptora por el portal de servicio. Despeja el pozo antes de enviar la caja por el portal de carga.'],
    ['La esclusa magnética','Prepara el pozo receptor y después despeja el camino de atracción de la esfera. El interruptor II permite desactivar el campo magnético.'],
    ['La prueba de la fábrica','Abre la primera cámara con la bomba. Después prepara la entrega mediante cinta y pozo para abrir la última puerta.'],
+   ["El aparcamiento provisional", "Aparca primero la caja sobre la repisa sólida. El paso despejado lleva al pozo receptor. Prepáralo antes de empujar la caja más a la derecha."],
+   ["Circuitos separados", "El interruptor I solo invierte la cinta. La puerta se abre cuando la caja llega a la placa II. Despeja el pozo receptor y ajusta la cinta antes de la entrega."],
+   ["El viaje de vuelta", "Explora la sala receptora por el portal de servicio B. Recoge los corazones sobre el pozo y abre el regreso antes de enviar la caja por el portal de carga A."],
+   ["La pausa floral", "Empuja la caja por suelo firme hasta la placa de presión. Los dos grupos de flores son desvíos opcionales para conseguir puntos extra."],
+   ["Tres puestos de trabajo", "Entrega primero la caja en la primera placa. Prepara después el pozo receptor de la siguiente sala y envía la esfera por el portal de carga a la segunda placa."],
+   ["La gran entrega", "Abre la entrada de la fábrica con la bomba. Prepara ambas zonas de llegada e invierte la cinta. Solo la esfera y la caja juntas abren la última puerta."],
   ],
  },
  fr:{
@@ -61,6 +79,12 @@ const expansion:Record<Language,{chapters:string[];levels:[string,string][]}>={
    ['Le dépôt spatial','Explorez d’abord la salle de réception par le portail de service. Dégagez le puits avant d’envoyer la caisse dans le portail de fret.'],
    ['L’écluse magnétique','Préparez le puits de réception, puis dégagez le trajet d’attraction de la sphère. L’interrupteur II permet de couper le champ magnétique.'],
    ['L’épreuve de la fabrique','Ouvrez la première chambre avec la bombe. Préparez ensuite la livraison par tapis et puits pour ouvrir la dernière porte.'],
+   ["Le stationnement provisoire", "Garez d’abord la caisse sur la corniche solide. Le passage dégagé mène au puits de réception. Préparez-le avant de pousser la caisse plus loin à droite."],
+   ["Circuits séparés", "L’interrupteur I inverse uniquement le tapis. La porte s’ouvre quand la caisse arrive sur la plaque II. Dégagez le puits de réception et réglez le tapis avant la livraison."],
+   ["Le voyage de retour", "Explorez la salle de réception par le portail de service B. Récupérez les cœurs au-dessus du puits et ouvrez le retour avant d’envoyer la caisse par le portail de fret A."],
+   ["La pause fleurie", "Poussez la caisse sur le sol ferme jusqu’à la plaque de pression. Les deux groupes de fleurs sont des détours facultatifs pour gagner des points."],
+   ["Trois postes de travail", "Livrez d’abord la caisse sur la première plaque. Préparez ensuite le puits de la salle suivante et envoyez la sphère par le portail de fret vers la seconde plaque."],
+   ["La grande livraison", "Ouvrez l’entrée de la fabrique avec la bombe. Préparez les deux réceptions et inversez le tapis. Seules la sphère et la caisse réunies ouvrent la dernière porte."],
   ],
  },
 };
@@ -78,5 +102,5 @@ export function robbyCampaignCopy(lang:Language){
 }
 /** Reuse the established concept vignettes for new combinations; never request missing assets. */
 export function robbyPreviewIndex(index:number){
- return index<24?index:[4,3,1,11,7,14,10,12,16,8][index-24]??0;
+ return index<24?index:[4,3,1,11,7,14,10,12,16,8,2,10,12,22,4,8][index-24]??0;
 }

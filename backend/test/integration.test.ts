@@ -434,11 +434,11 @@ test('Robby level boards: voluntary publication, ranking ties, top100, period bo
  const call=(path:string,method='GET',body?:unknown)=>request('games/robby/'+path,method,body,undefined,{Origin:origin});
  const query=new URLSearchParams({...selected,period:'all'});
  assert.equal((await request('games/robby/leaderboard?'+query)).status,403);
- assert.equal((await call('tickets/','POST',{board:{...selected,track:'level-35'}})).status,400);
+ assert.equal((await call('tickets/','POST',{board:{...selected,track:'level-41'}})).status,400);
  const result={points:1000,steps:80,elapsedMs:18000};
  const previewBody={board:selected,period:'all',...result};
  const overviewQuery=new URLSearchParams({game:selected.game,mode:selected.mode,ruleset:selected.ruleset,period:'all'});
- const initial=await (await call('overview/?'+overviewQuery)).json();assert.equal(initial.levels.length,34);assert.ok(initial.levels.every((l:{level:number;entries:unknown[]},i:number)=>l.level===i&&l.entries.length===0));
+ const initial=await (await call('overview/?'+overviewQuery)).json();assert.equal(initial.levels.length,40);assert.ok(initial.levels.every((l:{level:number;entries:unknown[]},i:number)=>l.level===i&&l.entries.length===0));
  assert.equal((await call('overview/?'+overviewQuery+'&track=level-20')).status,400);
  const preview=await (await call('preview/','POST',previewBody)).json();assert.equal(preview.rank,1);assert.equal(preview.entries[0].isOwn,true);
  assert.equal((await db.query('SELECT count(*)::int AS n FROM jt_robby_runs')).rows[0].n,0);
@@ -484,21 +484,21 @@ test('Robby level boards: voluntary publication, ranking ties, top100, period bo
  await db.query('UPDATE jt_rate_limits SET hits=600 WHERE key_hash=$1',[digest(config.secret,'robby:rate:requests:127.0.0.1')]);const limited=await call('leaderboard/?'+query);assert.equal(limited.status,429);assert.equal(limited.headers.get('retry-after'),'900');
 });
 
-test('Robby expansion accepts level 34, keeps original boards and rejects unpublished levels',async()=>{
+test('Robby expansion accepts level 40, keeps original boards and rejects unpublished levels',async()=>{
  await db.query('DELETE FROM jt_rate_limits');
- const origin='https://games.jacktools.net',selected={game:'robby-quest',mode:'level',track:'level-34',ruleset:'workshop-v1'};
+ const origin='https://games.jacktools.net',selected={game:'robby-quest',mode:'level',track:'level-40',ruleset:'workshop-v1'};
  const call=(path:string,method='GET',body?:unknown)=>request('games/robby/'+path,method,body,undefined,{Origin:origin});
  const original=await db.query("SELECT count(*)::int AS n FROM jt_robby_runs WHERE track='level-20'");
- for(const track of ['level-35','level-100','level-034'])assert.equal((await call('tickets/','POST',{board:{...selected,track}})).status,400);
+ for(const track of ['level-41','level-100','level-040'])assert.equal((await call('tickets/','POST',{board:{...selected,track}})).status,400);
  const started=await call('tickets/','POST',{board:selected});assert.equal(started.status,201);const {ticket}=await started.json();
- await db.query("UPDATE jt_robby_tickets SET started_at=now()-interval '1 hour' WHERE track='level-34'");
- const result={points:1600,steps:100,elapsedMs:36000};
- assert.equal((await call('preview/','POST',{board:selected,period:'all',...result,points:1625})).status,400);
+ await db.query("UPDATE jt_robby_tickets SET started_at=now()-interval '1 hour' WHERE track='level-40'");
+ const result={points:1350,steps:100,elapsedMs:36000};
+ assert.equal((await call('preview/','POST',{board:selected,period:'all',...result,points:1375})).status,400);
  const published=await call('runs/','POST',{ticket,result});assert.equal(published.status,201);
  const {runId}=await published.json();
  try{
   const overview=await (await call('overview/?'+new URLSearchParams({game:selected.game,mode:selected.mode,ruleset:selected.ruleset,period:'all'}))).json();
-  assert.equal(overview.levels.length,34);assert.equal(overview.levels[33].level,33);assert.equal(overview.levels[33].entries[0].points,1600);
+  assert.equal(overview.levels.length,40);assert.equal(overview.levels[39].level,39);assert.equal(overview.levels[39].entries[0].points,1350);
   assert.equal((await db.query("SELECT count(*)::int AS n FROM jt_robby_runs WHERE track='level-20'")).rows[0].n,original.rows[0].n);
  }finally{await db.query('DELETE FROM jt_robby_tickets WHERE submitted_run_id=$1',[runId]);await db.query('DELETE FROM jt_robby_runs WHERE id=$1',[runId]);}
 });

@@ -1,5 +1,5 @@
 /** Authored workshop puzzles, not random variations. Existing levels 01–24 stay frozen. */
-export const ROBBY_LEVEL_COUNT=34;
+export const ROBBY_LEVEL_COUNT=40;
 export const ROBBY_CAMPAIGN_TARGET=100;
 export const ROBBY_CHAPTER_SIZE=10;
 export function robbyExpansionRows(level:number):string[]{
@@ -53,6 +53,48 @@ export function robbyExpansionRows(level:number):string[]{
   put('C',[[8,3]]);put('>',[[8,5]]);put('1',[[9,7]]);put('I',[[11,6]]);
   hearts([[1,2],[3,7],[2,9],[7,2],[10,2],[7,8],[13,2],[13,8]]);
   put('e',[[2,3],[6,7],[12,6]]);put('G',[[14,7]]);break;
+
+ case 34: // Park on the shelf first; the freed passage leads to the receiving shaft.
+  divide(7);put('I',[[7,5]]);a[9][1]='m';a[3][1]='R';
+  for(let y=1;y<=2;y++)for(let x=1;x<=6;x++)a[y][x]='#';
+  put('#',[[1,4],[2,4],[3,4],[5,4],[6,7]]);
+  put('C',[[4,3]]);put('.',[[5,3]]);put('1',[[6,6]]);
+  hearts([[2,3],[2,6],[3,8],[5,8],[10,2],[13,3],[10,7],[13,8]]);
+  put('f',[[3,6],[12,6]]);break;
+ case 35: // Circuit I reverses the belt; circuit II requires a real freight delivery.
+  divide(12);put('J',[[12,5]]);put('C',[[6,2]]);put('2',[[9,6]]);
+  put('(',[[4,4],[5,4],[6,4],[7,4],[8,4]]);put('a',[[3,7]]);
+  put('#',[[4,5],[5,5],[6,5],[7,5],[8,5],[9,7]]);
+  hearts([[2,2],[9,2],[2,8],[10,8],[13,2],[14,4],[13,7],[14,9]]);
+  put('i',[[2,6],[11,7]]);break;
+ case 36: // Explore via the service portal before freight closes the central passage.
+  divide(6);divide(11);put('I',[[6,7]]);put('J',[[11,7]]);
+  put('p',[[3,3],[8,3]]);put('q',[[4,8],[9,8]]);put('C',[[3,1]]);
+  put('a',[[9,2]]);put('2',[[8,5]]);
+  put('#',[[7,4],[9,4],[10,4],[7,5],[10,5],[8,6]]);
+  hearts([[1,2],[4,2],[2,8],[5,8],[8,2],[10,2],[13,2],[13,8]]);
+  put('s',[[2,6],[13,6]]);break;
+ case 37: // Deliberate respite: one supported lateral delivery, two optional flower groups.
+  divide(8);put('I',[[8,5]]);put('C',[[4,6]]);put('1',[[6,6]]);
+  put('#',[[3,7],[4,7],[5,7],[6,7],[10,4],[11,4],[12,4],[12,6]]);
+  hearts([[2,2],[6,2],[2,8],[5,8],[10,2],[13,3],[10,7],[13,8]]);
+  put('e',[[3,3],[5,2],[6,8]]);put('j',[[10,3],[12,5],[13,7]]);break;
+ case 38: // The crate opens the service room; the sphere then travels to a second circuit.
+  divide(7);divide(11);divide(13);put('I',[[7,8],[13,5]]);put('J',[[11,5]]);
+  put('C',[[2,2]]);put('>',[[2,4]]);put('1',[[3,6]]);
+  put('O',[[5,2]]);put('p',[[5,4],[9,3]]);put('2',[[9,6]]);
+  put('#',[[3,7],[4,2],[6,2],[9,7],[8,6],[10,6]]);
+  hearts([[1,2],[2,8],[4,8],[6,8],[8,2],[10,8],[12,2],[14,8]]);
+  put('G',[[6,5]]);put('i',[[8,8]]);break;
+ case 39: // Chapter finale: blast, belt switch and two independently loaded plates.
+  divide(6);divide(12);put('X',[[6,4]]);put('D',[[5,3]]);put('#',[[5,5]]);
+  put('I',[[12,5]]);put('1',[[8,6],[11,6]]);
+  put('O',[[8,2]]);put('C',[[10,2]]);put('[',[[10,4]]);put('b',[[9,8]]);
+  put('#',[[7,2],[9,2],[8,7],[11,7],[7,6],[9,6]]);
+  hearts([[1,2],[3,7],[4,8],[7,8],[10,1],[10,8],[13,3],[13,8]]);
+  put('G',[[14,7]]);put('f',[[3,6]]);put('i',[[7,5]]);break;
+ default:throw new Error('Unpublished level');
+
  }
  return a.map(row=>row.join(''));
 }

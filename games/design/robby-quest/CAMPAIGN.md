@@ -2,14 +2,14 @@
 
 Stand: 23. Dezember 2026.
 
-**Ziel: 100 handgebaute Level. Spielbar: 01–34.**
-35–100 sind Entwürfe, keine fertigen oder bereits anwählbaren Level.
+**Ziel: 100 handgebaute Level. Spielbar: 01–40.**
+41–100 sind Entwürfe, keine fertigen oder bereits anwählbaren Level.
 Die Umsetzung erfolgt in getesteten Paketen, nicht als zufällige Fülllevel.
 
 ## Dramaturgie
 
 Zehn Kapitel mit je zehn Werkstätten. Reise und Levelbestenliste zeigen nur
-veröffentlichte Werkstätten; das vierte Kapitel ist zunächst teilweise gefüllt.
+veröffentlichte Werkstätten; die ersten vier Kapitel sind vollständig.
 Alle veröffentlichten Level bleiben frei anwählbar.
 
 | Kapitel | Level | Leitidee / Stand |
@@ -17,7 +17,7 @@ Alle veröffentlichten Level bleiben frei anwählbar.
 | 1 – Die ersten Funken | 01–10 | Bestehende Einführung: Moos, Schwerkraft, Bomben, Kisten, Bänder, Rissplatten, Schalter. Fertig. |
 | 2 – Das Werkstattnetz | 11–20 | Bestehende Vernetzung: Portale, Taktbarrieren, Magnete, Mäher, erste Blumen. Fertig. |
 | 3 – Gärten und Lieferungen | 21–30 | Entdeckungsboni und vorbereitete Lieferungen; Gartenprüfung als Abschluss. Fertig. |
-| 4 – Die vernetzte Fabrik | 31–40 | Mehrstufige Transporte, Rückwege und Reihenfolge. 31–34 fertig, 35–40 geplant. |
+| 4 – Die vernetzte Fabrik | 31–40 | Mehrstufige Transporte, Rückwege und Reihenfolge. Fertig. |
 | 5 – Zerbrechliches Gleichgewicht | 41–50 | Tragende Böden, veränderliche Wege und irreversible Entscheidungen. Geplant. |
 | 6 – Wege durch den Raum | 51–60 | Portalpaare, getrennte Arbeitsräume und räumliche Abhängigkeiten. Geplant. |
 | 7 – Energie im Takt | 61–70 | Timing beim Transport statt hektischer Reaktionen. Geplant. |
@@ -74,16 +74,29 @@ sie sind keine exakten Levelkarten.
 - Levelauswahl, Vorschaubilder, vier Sprachen und Backend-Wertungsgrenzen werden
   zusätzlich geprüft. Optimale Lösungen werden nicht behauptet.
 
+## Paket 2 – Kapitel 4 vervollständigen (35–40, umgesetzt)
+
+Alle sechs Werkstätten besitzen acht Pflicht-Herzen, vollständige Lösungen mit
+echten Eingaben, Bonus-unabhängige Pflichtziele und vier Sprachfassungen.
+Die Reise und Bestenliste enthalten nun vier vollständige Zehnerkapitel.
+
+| Nr. | Titel | Rätselkern / Spannungsrolle |
+| --- | --- | --- |
+| 35 | Der Zwischenparkplatz | Die Kiste zunächst seitlich auf einer festen Ablage parken. Erst der frei gewordene Gang erlaubt die Vorbereitung des tieferen Auffangschachts. |
+| 36 | Getrennte Leitungen | Schalter I steuert nur die Bandrichtung; Druckplatte II benötigt tatsächlich gelieferte Fracht. Ein Schalter öffnet das Zieltor nicht von selbst. |
+| 37 | Der Rücktransport | Service- und Frachtportal, Vorerkundung, Schalter-Rückweg und vorbereitete Empfangsplatte. Herzen oberhalb der späteren Fracht zuerst bergen. |
+| 38 | Die Blumenpause | Bewusst leichtes Zwischenlevel: gestützte Kiste seitlich liefern. Zwei vollständig sammelbare Blütengruppen als freiwillige Zusatzroute. |
+| 39 | Drei Arbeitsplätze | Kistenlieferung öffnet den ersten Arbeitsraum, danach Vorbereitung eines entfernten Auffangschachts und Kugeltransport zum zweiten Stromkreis. |
+| 40 | Die große Lieferung | Kapitelprüfung: Bombendurchbruch, Bandumkehr und zwei getrennte Lieferungen. Eine einzelne belastete Platte reicht nicht für das letzte Tor. |
+
+Zusätzlich sichern Fingerabdrücke die veröffentlichten Layouts 25–34 unverändert.
+In Level 39 liegt eine zweite Sperre desselben Kisten-Stromkreises vor dem Ziel,
+damit Robby die Kistenaufgabe nicht über das Frachtportal umgehen kann.
+Ein eigener Negativtest sichert diese notwendige Lieferung.
+Die freiwillige volle Blütengruppen-Route in Level 38 hat einen eigenen Replay-Test.
+Der nächste reguläre Ausbau umfasst Kapitel 5, **Level 41–50**.
+
 ## Nächste Pakete – konkrete Entwürfe
-
-### Kapitel 4 vervollständigen (35–40)
-
-35. **Der Zwischenparkplatz** – Kiste abstellen, zweiten Weg räumen, erst dann weiterliefern.
-36. **Getrennte Leitungen** – Schalter für Band und Druckplatte für Tor sinnvoll voneinander trennen.
-37. **Der Rücktransport** – Leerweg zum Portal vorbereiten, bevor Fracht den direkten Weg belegt.
-38. **Die Blumenpause** – übersichtliche Transportaufgabe, freiwillige Umwege für Blütengruppen.
-39. **Drei Arbeitsplätze** – Kugel und Kiste auf getrennte Ziele; Verbindung erst nach beiden Vorarbeiten.
-40. **Die große Lieferung** – Kapitelprüfung mit Vorerkundung, Zwischenlager und zwei Stromkreisen.
 
 ### Kapitel 5 (41–50)
 

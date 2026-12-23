@@ -1669,3 +1669,23 @@ Rissböden, Bandumkehr, Portallieferungen, Taktbarrieren und Magnete.
   Ergebnisse bleiben erhalten. Übersicht enthält 34 Level in einer Abfrage.
   **Games und Company-Backend gemeinsam aktualisieren bzw. das laufende Backend
   neu starten.** Keine neue Umgebungsvariable oder Datenbankmigration nötig.
+
+### Robby Quest: Kapitel 4 abgeschlossen – Werkstätten 35–40
+
+Aktueller Umfang: **40 spielbare Level**, vier vollständige Zehnerkapitel.
+Neu: Der Zwischenparkplatz, Getrennte Leitungen, Der Rücktransport,
+Die Blumenpause, Drei Arbeitsplätze und Die große Lieferung.
+
+- Schwierigkeit durch Zwischenlagern, getrennte Stromkreise und vorbereitete
+  Transportwege. Die Blumenpause ist ein bewusst ruhigeres Zwischenlevel mit
+  zwei optionalen Blütengruppen, beide nachweislich in voller Blüte sammelbar.
+- Level 40 verbindet Bombendurchbruch, Bandumkehr und zwei notwendige Gewichte.
+  Band-Schalter und Plattentor liegen auf getrennten Stromkreisen.
+- Alle sechs Layouts haben acht Herzen, vier Sprachfassungen, vollständige
+  Eingabe-Replays mit Wegprüfung nach jedem Takt und einen Durchlauf nach
+  Bonusverfall. Bestehende Regeln und Level 01–34 bleiben unverändert.
+- Eine zusätzliche Fixture sichert die veröffentlichten Layouts 25–34.
+- Bestenlisten und Backend-Caps reichen bis level-40, ohne Änderungen an den
+  vorhandenen Board-IDs, der Regelversion oder dem Datenbankschema.
+  Games und Backend zusammen aktualisieren bzw. Backend neu starten.
+- Nächster geplanter Abschnitt: Level 41–50, Zerbrechliches Gleichgewicht.

@@ -141,7 +141,7 @@ function solveConveyorWorkshop(level:number,missPlate:0|1|2=0){
 }
 for(const level of [5,6])test(`conveyor workshop ${level+1} has a complete solution with no false dead end`,()=>solveConveyorWorkshop(level));
 test('all seven workshops and conveyor instructions are localized without English fallbacks',()=>{
- assert.equal(ROBBY_LEVEL_COUNT,34);
+ assert.equal(ROBBY_LEVEL_COUNT,40);
  for(const field of ['level6','level7','level6Body','level7Body'] as const)assert.equal(new Set(Object.values(robbyCopy).map(c=>c[field])).size,4);
  for(const c of Object.values(robbyCopy)){assert.ok(c.rules.includes('0.54')||c.rules.includes('0,54'));assert.ok(c.level7Body.includes('II'));}
 });

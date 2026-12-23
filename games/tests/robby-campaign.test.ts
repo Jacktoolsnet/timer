@@ -4,7 +4,7 @@ import {newRobby,robbyLevelRows,stepRobby,robbyTile,robbyGateOpen,robbyBarrierOp
 import {robbyHasPossibleRoute} from '../src/lib/robby-route.ts';
 
 /** Replay only real inputs and idle ticks. Never edit the simulation to "solve" a room. */
-function solution(level:number,waitForBonuses=false){
+function solution(level:number,waitForBonuses=false,collectBonus=false){
  const game=newRobby(robbyLevelRows(level)),inputs:(Direction|undefined)[]=[];
  const tick=(direction?:Direction)=>{
   inputs.push(direction);stepRobby(game,direction);
@@ -76,6 +76,40 @@ function solution(level:number,waitForBonuses=false){
   assert.equal(robbyTile(game,5,4),'empty');
   go(9,7);go(9,6);go(9,5);go(9,4);go(8,4);tick('left');wait(20);
   assert.equal(robbyGateOpen(game,11,6),true);break;
+
+ case 34:
+  tick('right');tick('right');tick('right');
+  assert.ok(game.objects.some(o=>o.x===5&&o.y===3),'crate parked on the shelf');
+  go(4,4);go(6,6);go(6,5);go(6,4);go(6,3);go(4,3);tick('right');tick('left');wait(8);
+  assert.equal(robbyGateOpen(game,7,5),true);break;
+ case 35:
+  go(9,6);go(9,5);go(9,4);go(3,7);go(3,6);
+  assert.equal(robbyGateOpen(game,12,5),false,'belt switch must not power the plate circuit');
+  go(6,3);tick('left');wait(30);
+  assert.equal(robbyGateOpen(game,12,5),true);break;
+ case 36:
+  go(9,8);go(8,5);go(8,4);go(9,2);go(8,2);go(10,2);go(4,8);
+  assert.equal(robbyGateOpen(game,6,7),true);
+  go(3,2);tick('right');wait(25);
+  assert.equal(robbyGateOpen(game,11,7),true);break;
+ case 37:
+  go(5,6);go(3,6);tick('right');tick('right');go(5,5);
+  assert.equal(robbyGateOpen(game,8,5),true);
+  if(collectBonus){wait(28);for(const [x,y] of [[3,3],[5,2],[6,8],[10,3],[12,5],[13,7]])go(x,y);}
+  break;
+ case 38:
+  go(3,6);go(3,5);go(3,4);go(2,3);tick('left');wait(20);
+  assert.equal(robbyGateOpen(game,7,8),true);
+  go(9,6);go(9,5);go(9,4);go(6,3);go(5,3);tick('right');wait(20);
+  assert.equal(robbyGateOpen(game,11,5),true);break;
+ case 39:
+  go(5,4);tick('left');go(3,4);wait(20);
+  assert.equal(robbyTile(game,6,4),'empty');go(9,8);go(9,9);
+  go(11,6);go(11,5);go(11,4);go(8,6);go(8,5);go(8,4);go(8,3);tick('right');wait(12);
+  assert.equal(robbyGateOpen(game,12,5),false,'chapter gate needs both loaded plates');
+  go(10,3);tick('left');wait(20);
+  assert.equal(robbyGateOpen(game,12,5),true);break;
+
  }
  // Mandatory goals only: no bonus is required to unlock the exit.
  for(let i=0;i<game.tiles.length;i++)if(game.tiles[i]==='heart')go(i%game.width,Math.floor(i/game.width));
@@ -108,4 +142,26 @@ test('campaign chapters, localized copy and preview assets cover exactly the pla
  }
  for(let i=24;i<ROBBY_LEVEL_COUNT;i++)assert.equal(new Set((['de','en','es','fr'] as const).map(lang=>robbyCampaignCopy(lang).titles[i])).size,4);
  assert.throws(()=>robbyLevelRows(ROBBY_LEVEL_COUNT));assert.throws(()=>robbyLevelRows(24.5));assert.throws(()=>robbyLevelRows(-1));
+});
+
+test('workshops 25–34 keep their exact published layouts and board identities',async()=>{
+ const {readFileSync}=await import('node:fs'),{createHash}=await import('node:crypto');
+ const hashes=JSON.parse(readFileSync(new URL('./fixtures/robby-expansion-25-34.json',import.meta.url),'utf8'));
+ assert.equal(hashes.length,10);
+ for(let i=0;i<10;i++)assert.equal(createHash('sha256').update(robbyLevelRows(i+24).join('\n')).digest('hex'),hashes[i]);
+});
+
+test('flower break offers a fully collectible optional two-group route without changing the goal',()=>{
+ const {game}=solution(37,false,true);
+ assert.deepEqual([...game.bonusGroups!].sort(),[1,2]);assert.equal(game.score,1800);assert.equal(game.hearts,8);
+});
+
+test('the freight portal in workshop 39 cannot bypass the crate-powered final lock',async()=>{
+ const {robbySnapshot}=await import('../src/lib/robby-engine.ts');
+ const {game}=solution(38),snapshot=robbySnapshot(game);
+ snapshot.player={x:1,y:9};snapshot.phase='playing';
+ assert.equal(robbyHasPossibleRoute(snapshot),true);
+ snapshot.objects=snapshot.objects.filter(o=>o.kind!=='crate');
+ assert.equal(robbyGateOpen(snapshot,13,5),false);
+ assert.equal(robbyHasPossibleRoute(snapshot),false);
 });
