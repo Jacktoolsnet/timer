@@ -800,3 +800,19 @@ Keine Namen, Konten, IPs oder Gerätekennungen in Missionstabellen. Prüftickets
 und Request-Limits sind vom Racer getrennt. Browser nutzt keine API-Cookies und
 speichert keine Ticket-/Lauf-Identität dauerhaft. Offline bleibt das Spiel spielbar.
 Datenschutz- und Spielanleitungsseiten in allen vier Sprachen beschreiben den Ablauf.
+
+### Robby Quest Level-Bestenlisten
+
+`/api/v1/games/robby/{tickets,runs,preview,leaderboard}` nutzt dieselbe
+Games-Freigabe/Origins wie Racer und Invaders. Keine weiteren Umgebungsvariablen.
+Migration `006_robby_leaderboard.sql` wird beim Start automatisch installiert.
+Jedes Level hat sein eigenes Board (`robby-quest/level/level-01…24/workshop-v1`).
+Punkte absteigend, eigene Schritte und aktive Simulationszeit aufsteigend;
+anschließend früherer Veröffentlichungszeitpunkt/ID. Ergebnisse werden erst bei
+expliziter Veröffentlichung gespeichert, Tickets gelten 24 Stunden, Wiederholungen
+mit demselben Ticket sind transaktional idempotent. Nur abgeschlossene Level,
+Score-Obergrenzen je Level und Ticks zu 180 ms, kein autoritativer Replay-Schutz.
+Alle Einträge bleiben gespeichert; Top 100 plus optional eigener Lauf werden
+angezeigt. Zeiträume folgen wie bisher Europe/Berlin mit Wochenstart Montag.
+Keine Namen, Konten oder IP-Verknüpfungen in den Ergebnistabellen. Geänderte
+Level-/Bonus-/Wertungsregeln benötigen eine neue Ruleset-Version mit passenden Caps.

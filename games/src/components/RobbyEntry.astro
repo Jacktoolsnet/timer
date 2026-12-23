@@ -6,8 +6,10 @@ const {lang}=Astro.props as {lang:Language};const c=robbyCopy[lang],t=entryCopy[
 ---
 <dialog id="robby-entry" closedby="none" data-save-unavailable={t.saveUnavailable} class="race-entry-dialog" aria-labelledby="robby-entry-title" aria-describedby="robby-entry-intro">
  <form>
+  <div class="entry-intro">
   <p class="eyebrow">JACKTOOLS / ROBBY QUEST</p><h2 id="robby-entry-title" tabindex="-1" autofocus>{c.entryTitle}</h2><p id="robby-entry-intro">{c.description}</p>
   <section class="entry-safety"><p>{c.safety}</p></section>
+  </div>
   <div class="entry-checks">
    <label><input type="checkbox" role="switch" name="age" required/><span>{t.age}</span></label>
    <label><input type="checkbox" role="switch" name="terms" required/><span>{c.accept}</span></label>
@@ -45,4 +47,25 @@ const {lang}=Astro.props as {lang:Language};const c=robbyCopy[lang],t=entryCopy[
  button:disabled{opacity:.45;cursor:not-allowed}
  button[type=submit]{background:#76eff0;color:#081826;border-color:#76eff0}
  @media(max-width:500px){.race-entry-dialog{padding:20px}.entry-actions{grid-template-columns:1fr}h2{font-size:22px}}
+ /* Wide screens use the available width instead of a tall stack. Keep scrolling
+    available as a fallback for zoom, small heights and longer browser text. */
+ #robby-entry-status:empty{display:none}
+ @media(min-width:900px){
+  .race-entry-dialog{width:min(94vw,940px);max-width:940px;max-height:calc(100dvh - 32px);padding:22px 26px}
+  form{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:14px 28px;align-items:start}
+  .entry-intro,.entry-checks{min-width:0}
+  .eyebrow{margin:0 0 8px}
+  h2{margin:8px 0 12px;font-size:26px}
+  .entry-intro>p:not(.eyebrow){margin:10px 0;line-height:1.65}
+  .entry-safety{margin:16px 0 0;padding:12px 14px}
+  .entry-safety p{margin:0;line-height:1.65;font-size:12px}
+  .entry-checks{padding-left:22px;border-left:1px solid #3b5872}
+  .entry-checks label{padding:9px 0;min-height:44px;font-size:13px;line-height:1.5}
+  .entry-links{gap:7px 14px;line-height:1.6}
+  .entry-note{grid-column:1;margin:0;line-height:1.65;align-self:center}
+  #robby-entry-status{grid-column:1;grid-row:3}
+  .entry-revoke{grid-column:2;grid-row:3;margin:0}
+  .entry-actions{grid-column:2;grid-row:2;margin:0;align-self:center;min-width:0}
+  .entry-actions>*{min-width:0}
+ }
 </style>

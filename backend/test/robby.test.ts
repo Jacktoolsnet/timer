@@ -1,0 +1,15 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {robbyBoard,robbyResult,ROBBY_MAX_POINTS} from '../src/robby-validation.js';
+const board={game:'robby-quest',mode:'level',track:'level-01',ruleset:'workshop-v1'};
+const result={points:800,steps:80,elapsedMs:18000};
+test('Robby boards explicitly isolate every level and immutable ruleset',()=>{
+ for(let level=1;level<=24;level++)assert.equal(robbyBoard({...board,track:'level-'+String(level).padStart(2,'0')}).track,'level-'+String(level).padStart(2,'0'));
+ for(const change of [{track:'level-00'},{track:'level-25'},{track:'level-1'},{game:'jackinvaders'},{ruleset:'old'},{mode:'adventure'},{name:'Alice'}])assert.throws(()=>robbyBoard({...board,...change}));
+});
+test('Robby only accepts bounded completed-level score and active-tick metrics',()=>{
+ assert.deepEqual(robbyResult(result,board.track),result);
+ for(const change of [{points:700},{points:1125},{steps:0},{steps:101},{steps:1.5},{elapsedMs:18001},{elapsedMs:0},{elapsedMs:Infinity},{ticket:'secret'},{name:'Alice'}])assert.throws(()=>robbyResult({...result,...change},board.track));
+ for(let i=0;i<24;i++)assert.equal(robbyResult({...result,points:ROBBY_MAX_POINTS[i]},'level-'+String(i+1).padStart(2,'0')).points,ROBBY_MAX_POINTS[i]);
+ assert.throws(()=>robbyResult({...result,points:1425},'level-20'));
+});

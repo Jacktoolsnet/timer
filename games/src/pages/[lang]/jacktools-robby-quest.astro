@@ -2,12 +2,14 @@
 import Layout from '../../layouts/Layout.astro';
 import RaceIcon from '../../components/RaceIcon.astro';
 import RobbyLevelPreview from '../../components/RobbyLevelPreview.astro';
+import RobbyLeaderboard from '../../components/RobbyLeaderboard.astro';
+import {robbyBoardCopy} from '../../lib/robby-board-copy';
 import RobbyEntry from '../../components/RobbyEntry.astro';
 import {languages,type Language} from '../../lib/i18n';
 import {robbyCopy} from '../../lib/robby-copy';
 import '../../styles/robby.css';
 export function getStaticPaths(){return languages.map(lang=>({params:{lang},props:{lang}}));}
-const {lang}=Astro.props as {lang:Language},c=robbyCopy[lang];
+const {lang}=Astro.props as {lang:Language},c=robbyCopy[lang],b=robbyBoardCopy(lang);
 const levelTitles=[c.level,c.level2,c.level3,c.level4,c.level5,c.level6,c.level7,c.level8,c.level9,c.level10,c.level11,c.level12,c.level13,c.level14,c.level15,c.level16,c.level17,c.level18,c.level19,c.level20,c.level21,c.level22,c.level23,c.level24];
 const chapters=[c.chapter1,c.chapter2,c.chapter3,c.chapter4];
 const schema={'@context':'https://schema.org','@type':'VideoGame',name:'JackTools Robby Quest',description:c.description,inLanguage:lang,url:new URL('/'+lang+'/jacktools-robby-quest/',Astro.site).href,gamePlatform:'Web browser',playMode:'SinglePlayer',isAccessibleForFree:true,genre:'Puzzle',image:new URL('/images/robby-quest-concept.png',Astro.site).href};
@@ -16,7 +18,7 @@ const schema={'@context':'https://schema.org','@type':'VideoGame',name:'JackTool
  <script type="application/ld+json" set:html={JSON.stringify(schema).replaceAll('<','\u003c')}/>
  <header class="robby-heading"><div><p class="eyebrow">{c.genre}</p><h1><img src="/images/robby-quest.svg" width="44" height="44" alt=""/>JackTools <em>Robby Quest</em></h1></div><a href={'/'+lang+'/'}>← {c.back}</a></header>
  <noscript><p>{c.noJs} <a href={'/'+lang+'/jacktools-robby-quest-usage/'}>{c.usage}</a></p></noscript>
- <section id="robby-shell" data-state="loading" aria-label="JackTools Robby Quest">
+ <section id="robby-shell" data-state="loading" data-api-base={import.meta.env.DEV?'':(import.meta.env.PUBLIC_BACKEND_URL||'https://backend.jacktools.net')} aria-label="JackTools Robby Quest">
   <div class="robby-hud">
    <div class="robby-cores"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21S2 15 2 8a5 5 0 0 1 10-1A5 5 0 0 1 22 8c0 7-10 13-10 13Z"/></svg><span class="robby-sr">{c.hearts}</span><b id="robby-hearts">0 / 8</b></div>
    <span class="robby-level">{c.levelLabel} <b id="robby-level-number">01</b></span>
@@ -34,16 +36,21 @@ const schema={'@context':'https://schema.org','@type':'VideoGame',name:'JackTool
      <div id="robby-result" hidden><span>♥ <b id="robby-final-hearts">0 / 8</b></span><span>{c.moves} <b id="robby-final-moves">0</b></span><span>{c.points}<b id="robby-final-points">0</b></span><span>{c.flowers}<b id="robby-final-flowers">0</b></span></div>
      </div>
      <div class="robby-menu-controls">
-     <div class="robby-actions"><button id="robby-start" type="button" class="robby-primary" disabled><RaceIcon name="play"/><span>{c.loading}</span></button><button id="robby-cancel" type="button" hidden>{c.cancel}</button></div>
-     <div class="robby-settings"><button id="robby-restart" type="button"><RaceIcon name="restart"/><span>{c.restart}</span></button><label><RaceIcon name="sound"/><span>{c.sound}</span><input id="robby-sound" type="checkbox" role="switch" checked/></label><label><RaceIcon name="music"/><span>{c.music}</span><input id="robby-music" type="checkbox" role="switch" checked/></label><button type="button" class="robby-fullscreen race-menu-toggle" aria-pressed="false"><RaceIcon name="fullscreen"/><span>{c.fullscreen}</span><i aria-hidden="true"></i></button></div>
-     <button id="robby-level-open" type="button" class="robby-level-picker" aria-controls="robby-journey" aria-expanded="false"><RaceIcon name="map"/><span>{c.chooseLevel}</span><b aria-hidden="true">→</b></button>
+      <fieldset class="robby-menu-group robby-play-group"><legend>{c.menuAdventure}</legend>
+       <div class="robby-actions"><button id="robby-start" type="button" class="robby-primary" disabled><RaceIcon name="play"/><span>{c.loading}</span></button><button id="robby-cancel" type="button" hidden>{c.cancel}</button></div>
+       <div class="robby-level-actions"><button id="robby-level-open" type="button" class="robby-level-picker" aria-controls="robby-journey" aria-expanded="false"><RaceIcon name="map"/><span>{c.chooseLevel}</span></button><button id="robby-restart" type="button"><RaceIcon name="restart"/><span>{c.restart}</span></button></div>
+      </fieldset>
+      <fieldset class="robby-menu-group robby-options-group"><legend>{c.menuSettings}</legend>
+       <div class="robby-settings"><label><RaceIcon name="sound"/><span>{c.sound}</span><input id="robby-sound" type="checkbox" role="switch" checked/></label><label><RaceIcon name="music"/><span>{c.music}</span><input id="robby-music" type="checkbox" role="switch" checked/></label><button type="button" class="robby-fullscreen race-menu-toggle" aria-pressed="false"><RaceIcon name="fullscreen"/><span>{c.fullscreen}</span><i aria-hidden="true"></i></button></div>
+      </fieldset>
      </div>
-     <details class="robby-menu-help"><summary>{c.help}</summary><p>{c.controls}</p><p>{c.rules}</p><p>{c.bonusRules}</p></details>
+     <div class="robby-menu-help"><details><summary>{c.help}</summary><p>{c.controls}</p><p>{c.rules}</p><p>{c.bonusRules}</p></details><button type="button" class="robby-board-open" data-robby-board-open><RaceIcon name="trophy"/><span>{b.title}</span><b data-robby-pending hidden></b></button></div>
      <div class="robby-menu-footer"><button id="robby-review" type="button" aria-controls="robby-entry" aria-haspopup="dialog"><RaceIcon name="privacy"/><span>{c.manage}</span></button><a href={'/'+lang+'/'}><RaceIcon name="modes"/><span>{c.back}</span></a></div>
      <nav class="robby-docs" aria-label={c.docs}>{(['privacy','terms','usage'] as const).map(kind=><a href={'/'+lang+'/jacktools-robby-quest-'+kind+'/'} target="_blank" rel="noopener">{c[kind]}</a>)}</nav>
     </div>
     <section id="robby-journey" class="robby-journey" role="dialog" aria-labelledby="robby-journey-title" aria-describedby="robby-journey-body" hidden>
-     <header class="robby-journey-heading"><div><p class="robby-journey-eyebrow">JACKTOOLS / ROBBY QUEST</p><h2 id="robby-journey-title" tabindex="-1">{c.journeyTitle}</h2><p id="robby-journey-body">{c.journeyBody}</p></div><button id="robby-level-back" type="button"><span aria-hidden="true">←</span> {c.journeyBack}</button></header>
+     <header class="robby-journey-heading"><button id="robby-level-back" type="button" aria-label={c.journeyBack} title={c.journeyBack}><span class="robby-back-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M19 12H5m6-6-6 6 6 6"/></svg></span><span class="robby-back-label">{c.journeyBack}</span></button><div><p class="robby-journey-eyebrow">JACKTOOLS / ROBBY QUEST</p><h2 id="robby-journey-title" tabindex="-1">{c.journeyTitle}</h2></div><button type="button" class="robby-journey-board" data-robby-board-open aria-label={b.title} title={b.title}><RaceIcon name="trophy"/></button></header>
+     <p id="robby-journey-body">{c.journeyBody}</p>
      {chapters.map((chapter,chapterIndex)=><section class="robby-journey-chapter" aria-labelledby={'robby-chapter-'+chapterIndex}>
       <h3 id={'robby-chapter-'+chapterIndex}><span aria-hidden="true">{String(chapterIndex+1).padStart(2,'0')}</span>{chapter}</h3>
       <ol class="robby-level-trail" start={chapterIndex*6+1}>
@@ -55,6 +62,7 @@ const schema={'@context':'https://schema.org','@type':'VideoGame',name:'JackTool
       </ol>
      </section>)}
     </section>
+    <RobbyLeaderboard lang={lang} levelTitles={levelTitles}/>
    </div>
   </div>
   <p id="robby-status" class="robby-sr" role="status" aria-live="polite" aria-atomic="true">{c.statusReady}</p>

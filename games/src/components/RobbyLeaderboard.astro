@@ -1,0 +1,21 @@
+---
+import {robbyBoardCopy} from '../lib/robby-board-copy';
+import {LEADERBOARD_PERIODS} from '../lib/robby-leaderboard';
+import RaceIcon from './RaceIcon.astro';
+import type {Language} from '../lib/i18n';
+const {lang,levelTitles}=Astro.props as {lang:Language;levelTitles:string[]},t=robbyBoardCopy(lang);
+---
+<section id="robby-board" class="robby-journey robby-board" role="dialog" aria-labelledby="robby-board-title" hidden>
+ <header class="robby-journey-heading"><button id="robby-board-back" type="button" aria-label={t.back} title={t.back}><span class="robby-back-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M19 12H5m6-6-6 6 6 6"/></svg></span><span class="robby-back-label">{t.back}</span></button><div><p class="robby-journey-eyebrow">JACKTOOLS / ROBBY QUEST</p><h2 id="robby-board-title" tabindex="-1">{t.title}</h2></div></header>
+ <p class="robby-board-rule">{t.ranking}</p>
+ <label class="robby-board-level">{t.title}<select id="robby-board-level">{levelTitles.map((title,i)=><option value={i}>{String(i+1).padStart(2,'0')} · {title}</option>)}</select></label>
+ <div class="robby-board-periods" role="group" aria-label={t.title}>{LEADERBOARD_PERIODS.map((period,i)=><button type="button" data-robby-period={period} aria-pressed={i===0?'true':'false'}>{t.leaderboardPeriods[i]}</button>)}</div>
+ <section id="robby-board-result" class="robby-board-result" aria-labelledby="robby-board-result-title" hidden>
+  <h3 id="robby-board-result-title">{t.result}</h3><p id="robby-board-metrics"></p><p id="robby-board-preview" role="status" aria-live="polite"></p>
+  <div class="robby-board-table-wrap" id="robby-board-neighbors" hidden><table><caption class="robby-sr">{t.result}</caption><thead><tr><th scope="col">{t.leaderboardRank}</th><th scope="col">{t.points}</th><th scope="col">{t.steps}</th><th scope="col">{t.time}</th></tr></thead><tbody id="robby-board-preview-rows"></tbody></table></div>
+  <button id="robby-board-publish" type="button"><RaceIcon name="trophy"/><span>{t.publish}</span></button><p id="robby-board-publish-status" role="status" aria-live="polite"></p>
+ </section>
+ <div id="robby-board-results" class="robby-board-results"><p id="robby-board-status" role="status" aria-live="polite"></p><div id="robby-board-empty" hidden><img src="/images/robby-quest.svg" width="72" height="72" alt=""/><h3>{t.empty}</h3><p>{t.emptyBody}</p></div><button id="robby-board-retry" type="button" hidden>{t.leaderboardRetry}</button>
+ <div class="robby-board-table-wrap" id="robby-board-table" hidden><table><caption class="robby-sr">{t.title}</caption><thead><tr><th scope="col">{t.leaderboardRank}</th><th scope="col">{t.points}</th><th scope="col">{t.steps}</th><th scope="col">{t.time}</th></tr></thead><tbody id="robby-board-rows"></tbody></table></div><p id="robby-board-own" hidden></p></div>
+ <details class="robby-board-help"><summary>{t.title} · ?</summary><p>{t.help}</p></details>
+</section>

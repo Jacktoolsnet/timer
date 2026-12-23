@@ -1,5 +1,5 @@
 export const ROBBY_ACK_KEY='jacktools.robby-quest.entry.v1';
-export const ROBBY_ACK_REVISION='2026-12-21';
+export const ROBBY_ACK_REVISION='2026-12-23';
 type Store=Pick<Storage,'getItem'|'setItem'|'removeItem'>;
 export function robbyConfirmationStore(storage:Store|null){return {
  read(){try{return storage?.getItem(ROBBY_ACK_KEY)===ROBBY_ACK_REVISION;}catch{return false;}},

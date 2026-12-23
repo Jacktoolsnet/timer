@@ -1521,3 +1521,71 @@ verlust, runde Bilder neben Text, aktuelle Markierung und das Layout bei 320–1
 in allen Sprachen. Eine zusätzliche Prüfung deckt Auswahl im Vollbild und den
 Neustart bei Level 1 ab. Bestehende Leveltests wählen jetzt über die Zeilen und
 pausieren für ihre Spielbrett-Prüfungen den ersten Countdown-Frame über den echten HUD.
+
+### Robby Quest: gruppiertes Start-/Pausenmenü
+
+Die Spielaktionen stehen als eigene Gruppe **Abenteuer** zusammen: Start bzw.
+Fortsetzen als Hauptaktion, darunter Levelwahl und Neustart nebeneinander.
+**Einstellungen** bündelt ausschließlich Sound, Musik und den Vollbildschalter;
+Vollbild belegt eine volle Zeile unter den beiden Audio-Schaltern. Auf kleinen
+Geräten stehen die Einstellungen untereinander. Hilfe, Datenschutz/Bestätigungen
+und Rückkehr zur Games-Seite bleiben davon getrennt. Native Fieldsets/Legenden
+machen die Gruppierung auch für assistive Technik nachvollziehbar. Überschriften
+sind in DE/EN/ES/FR übersetzt; IDs und bestehende Spiel-/Schalterfunktionen bleiben.
+
+### Robby Quest: Kopfzeile der Levelreise
+
+Zurück liegt neben dem Titel in einer kompakten Kopfzeile. Im Vollbild bleibt
+sie beim Scrollen der gesamten Levelreise oben sichtbar; es gibt weiterhin
+keinen zusätzlichen inneren Scrollbereich. Auf schmalen Geräten wird Zurück
+als beschriftetes Pfeil-Icon mit zugänglichem Namen angezeigt. Der erklärende
+Text scrollt mit den Leveln, damit die feste Kopfzeile wenig Platz benötigt.
+Responsive Sprachtests und ein Vollbildtest prüfen Anordnung, Mindestgröße,
+sichtbare/klickbare Navigation nach längerem Scrollen und die direkte Levelwahl.
+
+### Robby Quest: freiwillige Level-Bestenlisten (Company-Backend)
+
+- Eigene Boards für alle 24 Level, `game=robby-quest`, `mode=level`,
+  `track=level-01` … `level-24`, `ruleset=workshop-v1`.
+- Reihenfolge: Punkte absteigend, eigene Schritte aufsteigend, aktive
+  Simulationszeit aufsteigend, danach früherer Eintrag/ID. Keine versteckte Formel.
+- Schritte zählen echte eigene Rasterbewegungen; blockierte Eingaben, Förderband-
+  und Transportbewegungen erzeugen keine zusätzlichen eigenen Schritte. Das
+  bestehende Engine-Feld `moves` bleibt für Spiel-/Animationsregressionen unverändert.
+  HUD, Bilanz und Bestenliste zeigen dagegen einheitlich die eigenen Schritte.
+  Zeit = Simulationsticks × 180 ms; Pause, Countdown, Menüs und Übergänge zählen nicht.
+- Beim ersten Countdown eines neuen Versuchs wird ein 24-Stunden-Ticket beantragt.
+  Fortsetzen nutzt dasselbe Ticket; Neustart/Levelwahl/neues Level ein neues.
+  Offline bleibt das Puzzle spielbar. Keine automatische Veröffentlichung.
+- Erfolge werden vor dem Portalübergang eingefroren. Der letzte abgeschlossene
+  Versuch pro Level bleibt in dieser geöffneten Seite vorgemerkt, auch bei Neustart
+  oder Levelwechsel. Kein LocalStorage für Laufdaten. Nach Schließen/Neuladen weg.
+- Bestenliste im Pausenmenü sowie über das Pokal-Icon der Levelreise. Levelauswahl,
+  Heute/Woche/Monat/Gesamt, Top 100, Medaillen und eigener veröffentlichter Lauf auch
+  außerhalb der Top 100. Vorschau mit zwei Nachbarn davor/danach, Veröffentlichung
+  nur per Button. Fehlversuche werden nicht gewertet. Freie Levelwahl ist erlaubt.
+- Gemeinsamer stabiler Spinner/Überblendung; weiterhin nur ein Scrollbereich.
+  UI, Spielanleitung und Datenschutz in DE/EN/ES/FR. Bestätigungsrevision 2026-12-23.
+- `backend/migrations/006_robby_leaderboard.sql` wird beim Backendstart automatisch
+  angewendet. Bestehende `GAMES_ENABLED`, `GAMES_ALLOWED_ORIGINS` und
+  `PUBLIC_BACKEND_URL` gelten unverändert, keine neuen .env-Schlüssel. Lokal läuft
+  `/api/v1/games/robby/` über denselben Astro-Proxy wie Racer/Invaders.
+- Backend: strikte Felder, Level-/Versionsbindung des Tickets, score-/zeitbezogene
+  Plausibilitätsgrenzen, idempotente transaktionale Speicherung und getrennte
+  Rate-Limits. Keine Namen/Konten/öffentliche Spielerkennung, keine IP an Läufen.
+  Wie bei den anderen Prototypen kein autoritativer Replay-/Manipulationsschutz.
+- Gespeichert werden alle bestätigten Veröffentlichungen; nur die ersten 100
+  werden regulär angezeigt. Jede Änderung an Layout, Boni oder Wertungsregeln
+  benötigt eine neue Boardversion und aktualisierte Score-Caps. Clienttests
+  vergleichen die Caps gegen die tatsächlichen 24 Leveldefinitionen.
+- Noch offen: getrennte Abenteuerwertung für einen zusammenhängenden Durchlauf.
+
+### Robby Quest: kompakter Bestätigungsdialog
+
+Ab 900 px Bildschirmbreite stehen Einführung/Sicherheit links und die drei
+Bestätigungen samt Dokumentlinks rechts. Hinweis und Aktionen nutzen die zweite
+Zeile, Widerruf bzw. Statusmeldungen eine zusätzliche kompakte Zeile. Damit passt
+der Dialog auch auf 900/1024 × 600 px ohne inneres Scrollen, in allen vier Sprachen
+und beim erneuten Öffnen/Widerrufen. Auf schmalen Geräten bleibt die einspaltige
+Ansicht mit Scrollmöglichkeit erhalten; auch bei starkem Zoom oder sehr geringer
+Höhe werden keine Inhalte abgeschnitten. Die Bestätigungslogik bleibt unverändert.

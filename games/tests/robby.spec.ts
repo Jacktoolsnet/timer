@@ -84,7 +84,7 @@ test('robot puzzle: entry, movement, final moves, pause, countdown, restart and 
 test('confirmations persist, are separate from other games, and cannot be bypassed after withdrawal',async({page})=>{
  test.setTimeout(120000);await page.goto(route);await confirm(page);await page.reload();
  await expect(page.locator('#robby-shell')).toHaveAttribute('data-state','ready',{timeout:45000});await expect(page.locator('#robby-entry')).not.toBeVisible();
- expect(await page.evaluate(()=>localStorage.getItem('jacktools.robby-quest.entry.v1'))).toBe('2026-12-21');
+ expect(await page.evaluate(()=>localStorage.getItem('jacktools.robby-quest.entry.v1'))).toBe('2026-12-23');
  expect(await page.evaluate(()=>localStorage.getItem('jacktools-invaders-entry-v1'))).toBeNull();
  await page.locator('#robby-review').click();await page.locator('#robby-entry-revoke').click();
  await page.keyboard.press('Escape');await expect(page.locator('#robby-entry')).toBeVisible();await expect(page.locator('#robby-entry-confirm')).toBeDisabled();
@@ -477,11 +477,11 @@ test('conveyors deliver Robby into moss at both ends without continuing to auto-
  });
  await page.goto(route);await confirm(page);await page.locator('#robby-sound').uncheck();await page.locator('#robby-music').uncheck();await start(page);
  const shell=page.locator('#robby-shell');await page.keyboard.press('ArrowRight');
- await expect(shell).toHaveAttribute('data-x','5',{timeout:45000});await expect(shell).toHaveAttribute('data-moves','2');
+ await expect(shell).toHaveAttribute('data-x','5',{timeout:45000});await expect(shell).toHaveAttribute('data-moves','2');await expect(page.locator('#robby-moves')).toHaveText('1');
  await page.waitForTimeout(1000);await expect(shell).toHaveAttribute('data-x','5');
  await page.locator('#robby-pause').click();await page.locator('#robby-restart').click();await start(page);
  await page.keyboard.press('ArrowLeft');await expect(shell).toHaveAttribute('data-x','1',{timeout:45000});
- await expect(shell).toHaveAttribute('data-moves','2');await page.waitForTimeout(1000);await expect(shell).toHaveAttribute('data-x','1');
+ await expect(shell).toHaveAttribute('data-moves','2');await expect(page.locator('#robby-moves')).toHaveText('1');await page.waitForTimeout(1000);await expect(shell).toHaveAttribute('data-x','1');
  expect(errors).toEqual([]);
 });
 
@@ -1104,10 +1104,15 @@ test('workshop journey remains within narrow screens in all four languages',asyn
   await page.locator('#robby-level-open').click();await expect(page.locator('#robby-journey-title')).toHaveText(robbyCopy[lang as keyof typeof robbyCopy].journeyTitle);
   for(const width of [320,390,700,1100]){
    await page.setViewportSize({width,height:844});
+   const navigation=await page.locator('#robby-level-back').evaluate(button=>{
+    const b=button.getBoundingClientRect(),heading=button.closest('header')!,brand=heading.querySelector('.robby-journey-eyebrow')!.getBoundingClientRect(),icon=button.querySelector('svg')!.getBoundingClientRect(),h=heading.getBoundingClientRect();
+    return {beside:b.right<=brand.left&&b.top>=h.top&&b.bottom<=h.bottom,left:Math.abs(b.left-h.left)<2,height:b.height,centered:Math.abs(icon.top+icon.height/2-(b.top+b.height/2))<2};
+   });expect(navigation.beside).toBe(true);expect(navigation.left).toBe(true);expect(navigation.height).toBeGreaterThanOrEqual(44);expect(navigation.centered).toBe(true);
    const overflow=await page.locator('#robby-journey').evaluate(el=>{
     const rect=el.getBoundingClientRect();return el.scrollWidth>el.clientWidth+1||[...el.querySelectorAll('button')].some(b=>{const r=b.getBoundingClientRect();return r.width<44||r.left<rect.left-1||r.right>rect.right+1;});
    });expect(overflow,`${lang} ${width}px`).toBe(false);
   }
+  if(lang==='de')await page.locator('#robby-journey .robby-journey-heading').screenshot({path:info.outputPath('timeline-back-navigation.png')});
   await page.locator('#robby-level-back').click();await expect(page.locator('.robby-menu')).toBeVisible();
  }
 });
@@ -1121,9 +1126,50 @@ test('timeline fits fullscreen, starts the selected workshop, and a fresh advent
  await page.locator('#robby-level-open').click();await expect(page.locator('#robby-journey')).toBeVisible();
  expect(await page.locator('#robby-view').evaluate(el=>el.getBoundingClientRect().height)).toBeLessThanOrEqual(640);
  const scrollContainers=await page.locator('#robby-journey').evaluate(el=>[el,...el.querySelectorAll('*')].filter(e=>['auto','scroll'].includes(getComputedStyle(e).overflowY)&&e.scrollHeight>e.clientHeight+1).length);expect(scrollContainers).toBe(0);
+ for(const scrollTop of [300,1200,2200]){
+  await shell.evaluate((el,y)=>{el.scrollTop=y;},scrollTop);
+  await expect.poll(()=>page.locator('#robby-journey .robby-journey-heading').evaluate(el=>Math.abs(el.getBoundingClientRect().top))).toBeLessThanOrEqual(1);
+  expect(await page.locator('#robby-level-back').evaluate(el=>{const r=el.getBoundingClientRect();return el.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2));})).toBe(true);
+ }
+ await page.screenshot({path:info.outputPath('timeline-sticky-header.png')});
+ await page.locator('#robby-level-back').click();await expect(page.locator('.robby-menu')).toBeVisible();await expect(shell).toHaveAttribute('data-state','ready');
+ await page.locator('#robby-level-open').click();
  await page.locator('[data-robby-level="23"]').click();await expect(shell).toHaveAttribute('data-level','24');await expect(shell).toHaveAttribute('data-state','countdown');
  expect(await shell.evaluate(el=>el.scrollTop)).toBeLessThanOrEqual(1);
- await page.locator('#robby-pause').click();await page.evaluate(()=>document.exitFullscreen());await page.reload();
+ await page.locator('#robby-pause').click();await page.evaluate(()=>document.exitFullscreen());await page.reload({waitUntil:'domcontentloaded',timeout:45000});
  await expect(shell).toHaveAttribute('data-state','ready',{timeout:45000});await expect(page.locator('#robby-entry')).not.toBeVisible();
  await start(page);await expect(shell).toHaveAttribute('data-level','1');await expect(shell).toHaveAttribute('data-total-points','0');
+});
+
+test('pause menu groups adventure actions separately from sound, music and fullscreen',async({page},info)=>{
+ test.setTimeout(240000);page.setDefaultTimeout(25000);
+ const langs=info.project.name==='desktop'?['de','en','es','fr'] as const:['de'] as const;
+ for(const lang of langs){
+  await page.setViewportSize({width:info.project.name==='mobile'?390:1024,height:info.project.name==='mobile'?844:600});
+  await page.goto(`/${lang}/jacktools-robby-quest/`,{waitUntil:'domcontentloaded'});await expect(page.locator('#robby-shell')).toHaveAttribute('data-state','ready',{timeout:45000});
+  if(await page.locator('#robby-entry').isVisible())await confirm(page);
+  const c=robbyCopy[lang],adventure=page.getByRole('group',{name:c.menuAdventure,exact:true}),settings=page.getByRole('group',{name:c.menuSettings,exact:true});
+  await expect(adventure).toBeVisible();await expect(settings).toBeVisible();
+  for(const id of ['start','level-open','restart'])await expect(adventure.locator('#robby-'+id)).toBeVisible();
+  await expect(adventure.locator('input')).toHaveCount(0);
+  await expect(settings.locator('#robby-sound')).toBeVisible();await expect(settings.locator('#robby-music')).toBeVisible();await expect(settings.locator('.robby-fullscreen')).toBeVisible();
+  const layout=await page.locator('.robby-menu-controls').evaluate(controls=>{
+   const play=controls.querySelector('.robby-play-group')!.getBoundingClientRect(),options=controls.querySelector('.robby-options-group')!.getBoundingClientRect(),start=controls.querySelector('#robby-start')!.getBoundingClientRect(),levels=controls.querySelector('.robby-level-actions')!.getBoundingClientRect();
+   return {ordered:play.bottom<=options.top&&start.bottom<=levels.top,overflow:controls.scrollWidth>controls.clientWidth+1,targets:[...controls.querySelectorAll('button,label')].filter(el=>el.getClientRects().length).every(el=>el.getBoundingClientRect().height>=44)};
+  });expect(layout).toEqual({ordered:true,overflow:false,targets:true});
+  if(info.project.name==='desktop'){
+   await page.locator('.robby-menu').screenshot({path:info.outputPath(`grouped-menu-${lang}.png`)});
+   if(await page.evaluate(()=>document.fullscreenEnabled)){
+    await settings.locator('.robby-fullscreen').click();await expect.poll(()=>page.evaluate(()=>document.fullscreenElement?.id)).toBe('robby-shell');
+    const overflow=await page.locator('#robby-shell').evaluate(el=>el.scrollHeight>el.clientHeight+2||el.scrollWidth>el.clientWidth+2);expect(overflow,lang+' fullscreen').toBe(false);
+    await settings.locator('.robby-fullscreen').click();await expect.poll(()=>page.evaluate(()=>document.fullscreenElement)).toBeNull();
+   }
+  }else await page.locator('.robby-menu').screenshot({path:info.outputPath('grouped-menu-mobile.png')});
+  if(lang==='de'){
+   await settings.locator('label').filter({has:page.locator('#robby-sound')}).click();await expect(page.locator('#robby-sound')).not.toBeChecked();
+   await settings.locator('label').filter({has:page.locator('#robby-music')}).click();await expect(page.locator('#robby-music')).not.toBeChecked();
+   await start(page);await page.locator('#robby-pause').click();await expect(adventure.locator('#robby-start')).toContainText(c.resume);
+   await adventure.locator('#robby-level-open').click();await expect(page.locator('#robby-journey')).toBeVisible();await page.locator('#robby-level-back').click();await expect(adventure).toBeVisible();
+  }
+ }
 });

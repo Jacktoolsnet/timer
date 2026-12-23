@@ -427,3 +427,51 @@ test('Invaders leaderboard: separate anonymous boards, preview, idempotent publi
  const original=config.games.enabled;config.games.enabled=false;try{assert.equal((await call('leaderboard/?'+query)).status,503);}finally{config.games.enabled=original;}
  await db.query('UPDATE jt_rate_limits SET hits=600 WHERE key_hash=$1',[digest(config.secret,'invaders:rate:requests:127.0.0.1')]);const limited=await call('leaderboard/?'+query);assert.equal(limited.status,429);assert.equal(limited.headers.get('retry-after'),'900');
 });
+
+test('Robby level boards: voluntary publication, ranking ties, top100, period boundaries and ticket isolation',async()=>{
+ await db.query('DELETE FROM jt_rate_limits');
+ const selected={game:'robby-quest',mode:'level',track:'level-20',ruleset:'workshop-v1'},origin='https://games.jacktools.net';
+ const call=(path:string,method='GET',body?:unknown)=>request('games/robby/'+path,method,body,undefined,{Origin:origin});
+ const query=new URLSearchParams({...selected,period:'all'});
+ assert.equal((await request('games/robby/leaderboard?'+query)).status,403);
+ assert.equal((await call('tickets/','POST',{board:{...selected,track:'level-25'}})).status,400);
+ const result={points:1000,steps:80,elapsedMs:18000};
+ const previewBody={board:selected,period:'all',...result};
+ const preview=await (await call('preview/','POST',previewBody)).json();assert.equal(preview.rank,1);assert.equal(preview.entries[0].isOwn,true);
+ assert.equal((await db.query('SELECT count(*)::int AS n FROM jt_robby_runs')).rows[0].n,0);
+ const started=await call('tickets/','POST',{board:selected});assert.equal(started.status,201);const {ticket}=await started.json();assert.equal(started.headers.get('set-cookie'),null);
+ assert.equal((await call('runs/','POST',{ticket,result})).status,400);
+ await db.query("UPDATE jt_robby_tickets SET started_at=now()-interval '30 seconds'");
+ assert.equal((await call('runs/','POST',{ticket,result:{...result,points:1425}})).status,400);
+ const published=await Promise.all([call('runs/','POST',{ticket,result}),call('runs/','POST',{ticket,result})]);for(const r of published)assert.equal(r.status,201);
+ const ids=await Promise.all(published.map(r=>r.json()));assert.equal(ids[0].runId,ids[1].runId);const ownId=ids[0].runId;
+ assert.equal((await db.query('SELECT count(*)::int AS n FROM jt_robby_runs')).rows[0].n,1);
+ assert.equal((await request('games/invaders/runs/','POST',{ticket,result},undefined,{Origin:origin})).status,409);
+ assert.equal((await call('preview/','POST',{...previewBody,name:'Alice'})).status,400);
+ assert.equal((await call('leaderboard/?'+query+'&name=Alice')).status,400);
+ assert.equal((await call('leaderboard/?'+query.toString().replace('period=all','period=rolling'))).status,400);
+ await db.query(`INSERT INTO jt_robby_runs(id,game,mode,track,ruleset,points,steps,elapsed_ms,completed_at)
+ SELECT md5('robby-fixture-'||n)::uuid,'robby-quest','level','level-20','workshop-v1',1100,10+n,18000,now()-interval '1 minute' FROM generate_series(1,105) n`);
+ const top=await (await call('leaderboard/?'+query+'&ownRun='+ownId)).json();assert.equal(top.entries.length,100);assert.equal(top.ownRun.rank,106);
+ assert.deepEqual(Object.keys(top.entries[0]).sort(),['rank','points','steps','elapsedMs','isOwn'].sort());
+ const middle=await (await call('preview/','POST',{...previewBody,points:1100,steps:63,elapsedMs:18000})).json();assert.equal(middle.rank,54);assert.deepEqual(middle.entries.map((r:{rank:number})=>r.rank),[52,53,54,55,56]);
+ assert.equal((await db.query('SELECT count(*)::int AS n FROM jt_robby_runs')).rows[0].n,106);
+ // Equal points: fewer own steps, shorter active simulation, earlier publication.
+ await db.query(`INSERT INTO jt_robby_runs(id,game,mode,track,ruleset,points,steps,elapsed_ms,completed_at)
+ VALUES ('cccccccc-0000-0000-0000-000000000001','robby-quest','level','level-20','workshop-v1',1400,50,18000,now()-interval '10 seconds'),
+ ('cccccccc-0000-0000-0000-000000000002','robby-quest','level','level-20','workshop-v1',1400,49,18180,now()-interval '9 seconds'),
+ ('cccccccc-0000-0000-0000-000000000003','robby-quest','level','level-20','workshop-v1',1400,49,18000,now()-interval '8 seconds')`);
+ const ties=await (await call('leaderboard/?'+query)).json();assert.deepEqual(ties.entries.slice(0,3).map((r:{steps:number;elapsedMs:number})=>[r.steps,r.elapsedMs]),[[49,18000],[49,18180],[50,18000]]);
+ await db.query("UPDATE jt_robby_runs SET ruleset='old' WHERE id='cccccccc-0000-0000-0000-000000000003'");assert.equal((await (await call('leaderboard/?'+query)).json()).entries[0].elapsedMs,18180);
+ assert.equal((await (await call('leaderboard/?'+query.toString().replace('level-20','level-01'))).json()).entries.length,0);
+ for(const [period,unit] of [['today','day'],['week','week'],['month','month']]){
+  await db.query(`UPDATE jt_robby_runs SET completed_at=(date_trunc($1,now() AT TIME ZONE 'Europe/Berlin') AT TIME ZONE 'Europe/Berlin')-interval '1 millisecond' WHERE id=$2`,[unit,ownId]);
+  assert.equal((await (await call('leaderboard/?'+new URLSearchParams({...selected,period,ownRun:ownId}))).json()).ownRun,null);
+  await db.query(`UPDATE jt_robby_runs SET completed_at=(date_trunc($1,now() AT TIME ZONE 'Europe/Berlin') AT TIME ZONE 'Europe/Berlin') WHERE id=$2`,[unit,ownId]);
+  assert.ok((await (await call('leaderboard/?'+new URLSearchParams({...selected,period,ownRun:ownId}))).json()).ownRun);
+ }
+ const exp=await (await call('tickets/','POST',{board:selected})).json();await db.query("UPDATE jt_robby_tickets SET expires_at=now()-interval '1 second'");assert.equal((await call('runs/','POST',{ticket:exp.ticket,result})).status,409);
+ const columns=await db.query("SELECT column_name FROM information_schema.columns WHERE table_name='jt_robby_runs'");assert.equal(columns.rows.some(r=>/name|user|ip|device/.test(r.column_name)),false);
+ const original=config.games.enabled;config.games.enabled=false;try{assert.equal((await call('leaderboard/?'+query)).status,503);}finally{config.games.enabled=original;}
+ await db.query('UPDATE jt_rate_limits SET hits=600 WHERE key_hash=$1',[digest(config.secret,'robby:rate:requests:127.0.0.1')]);const limited=await call('leaderboard/?'+query);assert.equal(limited.status,429);assert.equal(limited.headers.get('retry-after'),'900');
+});

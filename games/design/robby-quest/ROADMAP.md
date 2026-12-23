@@ -210,3 +210,15 @@ Levelnamen, Erklärungen und ausführliche Bonusregeln. HUD/Bilanz nennen nun
   keine unbegründeten Sperren oder nur vorgetäuschten abgeschlossenen Level.
 - Responsive Reise, vier Sprachen und tastaturbedienbare Zeilen. Kein zusätzlicher
   innerer Scrollbereich; der Hintergrundrenderer wächst nicht mit der langen Liste.
+
+### Globale Level-Bestenlisten (umgesetzt)
+
+Company-Backend wie Racer/Invaders, getrennt nach Level und Regelversion.
+Punkte → weniger eigene Schritte → kürzere aktive Simulationszeit. Freiwillige,
+namenlose Veröffentlichung, Platzierungsvorschau, Heute/Woche/Monat/Gesamt.
+Portalübergänge bleiben automatisch; abgeschlossene Ergebnisse sind später im
+Pausenmenü abrufbar. Offline ist das Spiel weiterhin nutzbar. Keine Rangliste für
+abgebrochene/fehlgeschlagene Versuche und keine Vermischung von Leveln.
+
+**Später:** eigene Abenteuerwertung ab Level 1, mit klaren Regeln für Neustarts
+und Serienabschluss; nicht mit den bestehenden Level-Boards zusammenlegen.
