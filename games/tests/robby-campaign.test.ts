@@ -6,7 +6,7 @@ import {robbyHasPossibleRoute} from '../src/lib/robby-route.ts';
 /** Replay only real inputs and idle ticks. Never edit the simulation to "solve" a room. */
 function solution(level:number,waitForBonuses=false,collectBonus=false){
  const game=newRobby(robbyLevelRows(level)),inputs:(Direction|undefined)[]=[];
- const protectedCells=new Set(({40:['5,7','5,8'],43:['4,6','4,7'],44:['6,3'],45:['5,3'],46:['9,6','9,7'],49:['8,7','8,8']} as Record<number,string[]>)[level]??[]);
+ const protectedCells=new Set(({40:['5,7','5,8'],43:['4,6','4,7'],44:['6,3'],45:['5,3'],46:['9,6','9,7'],49:['8,7','8,8'],51:['9,5'],53:['10,4']} as Record<number,string[]>)[level]??[]);
  const tick=(direction?:Direction)=>{
   inputs.push(direction);stepRobby(game,direction);
   assert.notEqual(game.phase,'lost',`level ${level+1} tick ${game.tick}: ${game.death}`);
@@ -169,6 +169,50 @@ function solution(level:number,waitForBonuses=false,collectBonus=false){
   go(10,3);tick('right');wait(20);
   assert.equal(robbyGateOpen(game,12,5),true);break;
 
+ case 50:
+  go(8,2);go(8,1);go(13,2);go(13,3);
+  assert.equal(robbyGateOpen(game,6,7),true);assert.equal(robbyGateOpen(game,11,7),true);break;
+ case 51:
+  go(10,8);go(10,4);go(8,4);tick('right');
+  assert.ok(game.objects.some(o=>o.kind==='crate'&&o.x===10&&o.y===4),'park the obstruction before clearing the shaft');go(8,3);
+  go(9,7);go(9,6);go(9,5);go(9,4);go(8,4);go(4,8);
+  go(3,3);tick('left');wait(25);
+  assert.equal(robbyGateOpen(game,12,5),true);break;
+ case 52:
+  go(8,8);go(10,8);go(11,8);go(9,1);go(9,5);go(9,4);go(9,3);go(10,3);
+  go(4,8);go(3,4);tick('left');wait(25);
+  assert.equal(robbyGateOpen(game,6,7),true);assert.equal(robbyGateOpen(game,12,5),true);break;
+ case 53:
+  go(9,8);go(10,4);tick('up');tick('left');wait(10);
+  assert.ok(game.objects.some(o=>o.kind==='balloon'&&o.x===3&&o.y===3),'capsule occupies the freight return');
+  go(11,7);go(11,8);assert.equal(robbyGateOpen(game,12,5),true);break;
+ case 54:
+  go(8,6);go(8,7);go(13,2);go(13,3);
+  if(collectBonus){go(9,4);go(3,6);}
+  break;
+ case 55:
+  go(12,7);go(11,7);go(4,8);go(8,6);go(8,5);go(8,4);
+  go(3,3);tick('left');wait(30);
+  assert.equal(robbyGateOpen(game,13,5),true);break;
+ case 56:
+  go(10,6);go(10,5);go(10,4);go(11,4);go(2,8);go(2,9);
+  go(6,3);tick('left');wait(35);
+  assert.equal(robbyGateOpen(game,12,5),true);break;
+ case 57:
+  go(3,3);tick('left');wait(25);
+  assert.equal(robbyTile(game,9,4),'empty');go(10,7);go(11,7);
+  assert.equal(robbyGateOpen(game,12,5),true);break;
+ case 58:
+  go(7,7);go(8,7);go(12,3);go(12,4);go(11,5);go(11,4);go(11,3);tick('right');wait(18);
+  assert.equal(robbyGateOpen(game,13,5),true);break;
+ case 59:
+  go(10,7);go(10,8);go(9,6);go(9,5);go(8,4);go(7,4);
+  go(11,6);go(11,5);go(11,4);go(12,4);go(4,8);
+  go(3,3);tick('left');wait(30);
+  assert.equal(robbyGateOpen(game,13,5),false,'both weights are required despite the service portal');
+  go(11,3);tick('right');wait(18);
+  assert.equal(robbyGateOpen(game,13,5),true);break;
+
  }
  // Mandatory goals only: no bonus is required to unlock the exit.
  for(let i=0;i<game.tiles.length;i++)if(game.tiles[i]==='heart')go(i%game.width,Math.floor(i/game.width));
@@ -192,7 +236,7 @@ test('campaign chapters, localized copy and preview assets cover exactly the pla
  const {robbyCampaignCopy,robbyPreviewIndex}=await import('../src/lib/robby-campaign-copy.ts');
  const {existsSync}=await import('node:fs');
  for(const lang of ['de','en','es','fr'] as const){
-  const copy=robbyCampaignCopy(lang);assert.equal(copy.titles.length,ROBBY_LEVEL_COUNT);assert.equal(copy.bodies.length,ROBBY_LEVEL_COUNT);assert.equal(copy.chapters.length,5);
+  const copy=robbyCampaignCopy(lang);assert.equal(copy.titles.length,ROBBY_LEVEL_COUNT);assert.equal(copy.bodies.length,ROBBY_LEVEL_COUNT);assert.equal(copy.chapters.length,6);
   assert.equal(new Set(copy.titles).size,ROBBY_LEVEL_COUNT);
   for(let i=0;i<ROBBY_LEVEL_COUNT;i++){
    assert.ok(copy.titles[i]?.length>3);assert.ok(copy.bodies[i]?.length>20);
@@ -246,4 +290,25 @@ test('digging the receiving foundation in workshop 41 is correctly recognized as
  for(let i=0;i<24;i++)stepRobby(game);
  assert.equal(game.phase,'playing');assert.ok(game.objects.some(o=>o.x===5&&o.y===7));
  assert.equal(robbyHasPossibleRoute(game),false);
+});
+
+test('workshops 41–50 preserve their exact published layouts and board identities',async()=>{
+ const {readFileSync}=await import('node:fs'),{createHash}=await import('node:crypto');
+ const hashes=JSON.parse(readFileSync(new URL('./fixtures/robby-expansion-41-50.json',import.meta.url),'utf8'));
+ assert.equal(hashes.length,10);
+ for(let i=0;i<10;i++)assert.equal(createHash('sha256').update(robbyLevelRows(i+40).join('\n')).digest('hex'),hashes[i]);
+});
+test('the portal garden has a collectible optional golden route',()=>{
+ const {game}=solution(54,false,true);assert.equal(game.score,1200);assert.equal(game.hearts,8);
+});
+
+test('the final portal network cannot bypass either delivery at the final lock',async()=>{
+ const {robbySnapshot}=await import('../src/lib/robby-engine.ts');
+ const {game}=solution(59);
+ for(const x of [9,11]){
+  const snapshot=robbySnapshot(game);snapshot.player={x:1,y:9};snapshot.phase='playing';
+  snapshot.objects=snapshot.objects.filter(o=>o.x!==x);
+  assert.equal(robbyGateOpen(snapshot,13,5),false);
+  assert.equal(robbyHasPossibleRoute(snapshot),false);
+ }
 });

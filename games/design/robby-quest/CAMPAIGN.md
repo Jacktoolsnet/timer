@@ -2,14 +2,14 @@
 
 Stand: 23. Dezember 2026.
 
-**Ziel: 100 handgebaute Level. Spielbar: 01–50.**
-51–100 sind Entwürfe, keine fertigen oder bereits anwählbaren Level.
+**Ziel: 100 handgebaute Level. Spielbar: 01–60.**
+61–100 sind Entwürfe, keine fertigen oder bereits anwählbaren Level.
 Die Umsetzung erfolgt in getesteten Paketen, nicht als zufällige Fülllevel.
 
 ## Dramaturgie
 
 Zehn Kapitel mit je zehn Werkstätten. Reise und Levelbestenliste zeigen nur
-veröffentlichte Werkstätten; die ersten fünf Kapitel sind vollständig.
+veröffentlichte Werkstätten; die ersten sechs Kapitel sind vollständig.
 Alle veröffentlichten Level bleiben frei anwählbar.
 
 | Kapitel | Level | Leitidee / Stand |
@@ -19,7 +19,7 @@ Alle veröffentlichten Level bleiben frei anwählbar.
 | 3 – Gärten und Lieferungen | 21–30 | Entdeckungsboni und vorbereitete Lieferungen; Gartenprüfung als Abschluss. Fertig. |
 | 4 – Die vernetzte Fabrik | 31–40 | Mehrstufige Transporte, Rückwege und Reihenfolge. Fertig. |
 | 5 – Zerbrechliches Gleichgewicht | 41–50 | Tragende Böden, veränderliche Wege und irreversible Entscheidungen. Fertig. |
-| 6 – Wege durch den Raum | 51–60 | Portalpaare, getrennte Arbeitsräume und räumliche Abhängigkeiten. Geplant. |
+| 6 – Wege durch den Raum | 51–60 | Portalpaare, getrennte Arbeitsräume und räumliche Abhängigkeiten. Fertig. |
 | 7 – Energie im Takt | 61–70 | Timing beim Transport statt hektischer Reaktionen. Geplant. |
 | 8 – Die autonomen Gärten | 71–80 | Mäher als berechenbarer Mitspieler und Störfaktor; optionale Sammelwege. Geplant. |
 | 9 – Kettenreaktionen | 81–90 | Kontrollierte Wirkungsfolgen mit Zwischenstopps und Sicherungen. Geplant. |
@@ -119,22 +119,40 @@ werden Planung und Reihenfolge, nicht die Spielgeschwindigkeit.
 Die veröffentlichten Layouts 35–40 erhalten eine weitere Unverändert-Fixture.
 Neue Kapitel erfordern keine Änderung an bestehenden Board-IDs, der Regelversion,
 den Spielregeln oder dem Datenbankschema.
-Nächste Etappe: **Kapitel 6, Level 51–60 – Wege durch den Raum.**
+## Paket 4 – Wege durch den Raum (51–60, umgesetzt)
+
+Sechs vollständige Zehnerkapitel, **60 spielbare Level**. Portalwege verbinden
+Arbeitsräume, ersetzen aber nicht die notwendige Vorbereitung der Empfangsschächte.
+Bekannte Physik, Portalpaare und Wertungsregeln bleiben unverändert.
+
+| Nr. | Titel | Rätselkern / Spannungsrolle |
+| --- | --- | --- |
+| 51 | Die zweite Adresse | Zwei Portalpaare verbinden drei Räume; zwei Schalter öffnen die kurzen Rückwege. |
+| 52 | Das belegte Ziel | Empfangskiste seitlich parken, Schacht räumen, nächste Kiste durch das Frachtportal liefern. |
+| 53 | Hinweg und Rückweg | Serviceweg zum Rückwegschalter; eigener Frachtweg zur zwingenden zweiten Druckplatte. Herz über dem Empfang zuerst holen. |
+| 54 | Die obere Kammer | Aufsteigende Kapsel reist durch das obere Portal und kann dessen Rückweg blockieren; zweiter Serviceweg bleibt verfügbar. |
+| 55 | Der kurze Umweg | Ruhige Erkundung dreier Räume mit optionalem goldenem Seitengarten. |
+| 56 | Fernbediente Weiche | Schalter hinter einem Portal kehrt das Band um; Plattentor liegt auf getrenntem Stromkreis und hinter allen Portalzielen. |
+| 57 | Zwei Empfangshallen | Bandrichtung bestimmt die Portaladresse der Fracht; rechte Empfangshalle vor der Lieferung vorbereiten. |
+| 58 | Die Sprenglieferung | Bombe durch das Frachtportal zur Bruchwand liefern, Abstand zum Empfang halten, danach zum Torschalter. |
+| 59 | Die Rundreise | Drei Portalpaare, Rückwegschalter und eine lokale Rissstützen-Lieferung vor dem Ausgang. |
+| 60 | Der Raumknoten | Kapitelprüfung aus Portal-zu-Band-Lieferung, eigener Rissstützen-Kiste und Service-Rückweg; beide Gewichte sind nötig. |
+
+- Alle zehn Werkstätten haben acht Pflicht-Herzen, vollständige Eingabe-Replays,
+  identische unabhängige Wiederholung und positive Wegprüfung nach jedem Takt.
+- Zweite Lösung nach 1000 Warte-Takten: Pflichtziele bleiben ohne zeitabhängige Boni
+  erreichbar. Die goldene Bonusroute in Level 55 ist separat vollständig getestet.
+- Tests prüfen das seitliche Parken der Empfangskiste, den Portaltransport der
+  Kapsel und den Bombendurchbruch. In Level 60 kann keines der beiden Gewichte
+  durch die Serviceportale übersprungen werden.
+- Layout-Fixtures schützen jetzt alle bisherigen Level 01–50. Vier Sprachfassungen,
+  sechs Kapitel in Reise und Rangliste sowie passende vorhandene Konzeptvignetten.
+- Neue Boards level-51 bis level-60, unverändertes workshop-v1, keine Migration
+  und keine neuen Umgebungsvariablen. Games und Backend zusammen aktualisieren.
+
+Nächste Etappe: **Kapitel 7, Level 61–70 – Energie im Takt.**
 
 ## Nächste Pakete – konkrete Entwürfe
-
-### Kapitel 6 (51–60)
-
-51. **Die zweite Adresse** – zwei klar unterscheidbare Portalpaare.
-52. **Das belegte Ziel** – Empfangsfeld freiräumen statt Fracht blind abzusenden.
-53. **Hinweg und Rückweg** – getrennte Portalwege für Robby und Ladung.
-54. **Die obere Kammer** – schwebende Kapsel als räumliches Hindernis einplanen.
-55. **Der kurze Umweg** – kompakte Erkundungswerkstatt mit optionaler goldener Blüte.
-56. **Fernbediente Weiche** – Band umschalten, das erst hinter einem Portal erreichbar ist.
-57. **Zwei Empfangshallen** – erst Ziel bestimmen, dann Gewicht liefern.
-58. **Die Sprenglieferung** – Bombenportal und gut sichtbarer sicherer Rückzugsraum.
-59. **Die Rundreise** – mehrere Räume in sinnvoller Besuchsreihenfolge.
-60. **Der Raumknoten** – Kapitelprüfung mit Frachtweg, Serviceweg und geöffnetem Rückweg.
 
 ### Kapitel 7 (61–70)
 

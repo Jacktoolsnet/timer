@@ -1,5 +1,5 @@
 /** Authored workshop puzzles, not random variations. Existing levels 01–24 stay frozen. */
-export const ROBBY_LEVEL_COUNT=50;
+export const ROBBY_LEVEL_COUNT=60;
 export const ROBBY_CAMPAIGN_TARGET=100;
 export const ROBBY_CHAPTER_SIZE=10;
 export function robbyExpansionRows(level:number):string[]{
@@ -151,6 +151,66 @@ export function robbyExpansionRows(level:number):string[]{
   put('#',[[3,5],[4,5],[5,5],[6,5],[7,5],[7,6],[9,6],[7,7],[9,7],[7,8],[9,8],[8,9],[9,2],[11,2],[11,7],[10,8]]);
   hearts([[1,2],[6,2],[3,8],[6,8],[10,1],[11,6],[13,3],[13,8]]);
   put('G',[[13,6]]);put('i',[[4,7]]);put('e',[[2,6],[6,3],[11,4]]);break;
+
+ case 50: // Two addresses and two return switches: learn the network without a falling load.
+  divide(6);divide(11);put('I',[[6,7]]);put('J',[[11,7]]);
+  put('p',[[3,3],[8,3]]);put('q',[[9,8],[13,7]]);put('a',[[8,2]]);put('b',[[13,2]]);
+  hearts([[2,2],[4,2],[2,8],[5,8],[8,1],[9,6],[12,3],[14,8]]);
+  put('f',[[4,6],[12,6]]);break;
+ case 51: // Park the receiving crate sideways before excavating the freight shaft.
+  divide(7);divide(12);put('I',[[12,5]]);
+  put('p',[[3,4],[9,3]]);put('q',[[4,8],[10,8]]);put('C',[[3,2],[9,4]]);put('1',[[9,7]]);
+  put('#',[[9,8],[8,7],[10,7]]);
+  hearts([[1,2],[5,2],[2,8],[6,8],[8,2],[11,2],[13,3],[14,8]]);
+  put('i',[[5,6],[13,6]]);break;
+ case 52: // The service route opens a return; only the separate freight route opens the last gate.
+  divide(6);divide(12);put('I',[[6,7]]);put('J',[[12,5]]);
+  put('p',[[3,5],[9,2]]);put('q',[[4,8],[8,8]]);put('C',[[3,3]]);put('a',[[10,8]]);put('2',[[9,5]]);
+  put('#',[[9,6],[8,5],[10,5]]);
+  hearts([[1,2],[4,2],[2,7],[5,8],[9,1],[11,7],[13,3],[14,8]]);
+  put('s',[[2,6],[13,6]]);break;
+ case 53: // A rising capsule can occupy the freight return. Keep the second portal available.
+  divide(7);divide(12);put('I',[[7,6],[12,5]]);
+  put('p',[[3,3],[10,3]]);put('q',[[4,8],[9,8]]);put('B',[[10,5]]);put('a',[[11,7]]);
+  put('#',[[10,1],[9,4],[11,4]]);
+  hearts([[2,2],[5,2],[2,8],[6,8],[9,2],[11,2],[13,3],[14,8]]);
+  put('i',[[5,6],[13,6]]);break;
+ case 54: // Respite: explore three rooms, with a small optional golden garden off the main route.
+  divide(6);divide(11);put('I',[[6,7]]);put('J',[[11,7]]);
+  put('p',[[3,3],[8,2]]);put('q',[[9,8],[13,7]]);put('a',[[8,6]]);put('b',[[13,2]]);
+  put('#',[[8,4],[10,4],[10,5]]);
+  hearts([[2,2],[4,7],[2,8],[5,3],[7,2],[10,8],[12,3],[14,8]]);
+  put('G',[[9,4]]);put('f',[[3,6]]);break;
+ case 55: // The reversing switch is across the wall, but the final lock cannot be bypassed by its portal.
+  divide(10);divide(13);put('I',[[13,5]]);put('q',[[4,8],[12,8]]);put('b',[[12,7]]);
+  put('C',[[3,2]]);put('[',[[3,4],[4,4],[5,4],[6,4],[7,4]]);put('1',[[8,6]]);
+  put('#',[[3,5],[4,5],[5,5],[6,5],[7,5],[8,7]]);
+  hearts([[1,2],[6,2],[2,7],[9,8],[11,2],[12,3],[14,3],[14,8]]);
+  put('i',[[2,6],[11,6]]);break;
+ case 56: // Choose a receiver before dispatch: the left pad is a recoverable parking bay.
+  divide(12);put('I',[[12,5]]);put('p',[[4,4],[3,7]]);put('q',[[8,4],[10,3]]);
+  put('C',[[6,2]]);put('[',[[5,4],[6,4],[7,4]]);put('b',[[2,8]]);put('1',[[10,6]]);
+  put('#',[[5,5],[6,5],[7,5],[3,8],[10,7],[9,6],[11,6]]);
+  hearts([[1,2],[4,2],[8,2],[2,7],[6,8],[11,8],[13,3],[14,8]]);
+  put('G',[[4,6]]);put('i',[[13,6]]);break;
+ case 57: // The bomb is delivered remotely; the service bay provides a safe place to prepare the blast.
+  divide(9);divide(12);put('X',[[9,4]]);put('I',[[12,5]]);
+  put('p',[[3,4],[8,4]]);put('q',[[4,8],[7,8]]);put('D',[[3,2]]);put('a',[[10,7]]);put('#',[[8,5]]);
+  hearts([[1,2],[5,2],[2,7],[6,8],[10,2],[11,8],[13,3],[14,8]]);
+  put('i',[[5,6],[13,6]]);break;
+ case 58: // Three paired addresses connect the rooms; a local delivery still guards the final exit.
+  divide(5);divide(10);divide(13);put('I',[[5,6]]);put('J',[[10,6]]);put('K',[[13,5]]);
+  put('p',[[3,3],[7,2]]);put('q',[[8,8],[12,7]]);put('t',[[3,8],[12,2]]);
+  put('a',[[7,7]]);put('b',[[12,3]]);put('C',[[11,2]]);put('F',[[11,3]]);put('3',[[11,5]]);put('#',[[11,6]]);
+  hearts([[1,2],[4,2],[2,7],[6,2],[9,8],[12,8],[14,3],[14,8]]);
+  put('e',[[2,5],[8,5],[14,6]]);break;
+ case 59: // Finale: prepare a portal-to-belt delivery, a cracked shaft and the separate service return.
+  divide(6);divide(13);put('J',[[6,7]]);put('I',[[13,5]]);
+  put('p',[[3,4],[8,3]]);put('q',[[4,8],[10,8]]);put('b',[[10,7]]);
+  put('C',[[3,2],[11,2]]);put('F',[[11,3]]);put('>',[[8,5]]);put('1',[[9,6],[11,6]]);
+  put('#',[[8,6],[10,6],[12,6],[9,7],[11,7]]);
+  hearts([[1,2],[5,2],[2,8],[5,8],[8,2],[12,8],[14,3],[14,8]]);
+  put('G',[[12,5]]);put('i',[[2,6]]);put('e',[[2,2],[5,6],[12,2]]);break;
  default:throw new Error('Unpublished level');
 
  }

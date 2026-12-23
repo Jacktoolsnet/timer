@@ -1711,3 +1711,25 @@ Die Übergabe und Das Gleichgewicht erweitern die Kampagne.
   Migration oder neue Umgebungsvariablen. Games und Backend zusammen aktualisieren
   bzw. Backend neu starten.
 - Nächste geplante Etappe: Kapitel 6 / Level 51–60, Wege durch den Raum.
+
+
+### Robby Quest: Kapitel 6 – Wege durch den Raum (51–60)
+
+Aktueller Umfang: **60 spielbare Level**, sechs vollständige Zehnerkapitel.
+Zwei bis drei Portalpaare verbinden getrennte Werkstatträume. Empfangsschächte,
+Rückwege und die richtige Bandrichtung werden vor dem Versand vorbereitet.
+
+- Zehn handgebaute Werkstätten, alle mit acht Pflicht-Herzen. Neue Kombinationen
+  aus Service-/Frachtwegen, schwebender Kapsel, Bombenportal und Rissstützen.
+- Level 55 ist eine ruhige Erkundung mit optionaler goldener Blüte; Level 60
+  verlangt zwei unabhängige Lieferungen trotz vorhandener Serviceportale.
+- Vollständige reproduzierbare Eingabe-Lösungen und ein Durchlauf nach Bonusverfall
+  für jedes Level, mit Wegprüfung nach jedem Takt. Separat getestete Goldroute,
+  Empfangskiste, Kapseltransport und Anti-Portalabkürzung am letzten Tor.
+- Alle bisherigen Layouts 01–50 unverändert, zusätzliche Hash-Fixture für 41–50.
+  Titel/Hinweise, Levelauswahl und Ranglisten in DE/EN/ES/FR; vorhandene lokale
+  Konzeptvignetten dienen als Illustrationen, nicht als exakte Karten.
+- Bestenlisten bis level-60 und passende Backend-Punktegrenzen. Bestehende Boards,
+  workshop-v1 und Datenbankschema unverändert. **Games und Backend gemeinsam
+  aktualisieren bzw. Backend neu starten**; keine neue .env-Konfiguration.
+- Nächste geplante Etappe: Kapitel 7 / Level 61–70, Energie im Takt.

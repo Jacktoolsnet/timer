@@ -32,6 +32,16 @@ const expansion:Record<Language,{chapters:string[];levels:[string,string][]}>={
    ["Der verborgene Garten", "Der sichere Pflichtweg führt über den Schalter zum Tor. Die Pilzkammer ist ein freiwilliger Umweg. Achte dort auf die Kugel und halte den zweiten Ausgang frei."],
    ["Die Übergabe", "Halte mit Robby die Druckplatte, damit die Kiste ins kleine Tor fährt. Sobald sie dort wartet, geh außen herum und schiebe sie von rechts auf Robbys bisherige Platte."],
    ["Das Gleichgewicht", "Bereite beide Landungen vor. Übergib die erste Kiste von der Ablage an das umgekehrte Band, erhalte das Moos unter ihrer Platte und löse erst danach die Kugel aus ihrer Rissstütze."],
+   ["Die zweite Adresse", "Zwei Portalpaare verbinden drei Räume. Finde in den Empfangsräumen die beiden Schalter und öffne damit die kurzen Rückwege."],
+   ["Das belegte Ziel", "Im Empfangsschacht steht noch eine Kiste. Parke sie seitlich, räume die Landung frei und schicke erst dann die nächste Kiste durch das Frachtportal."],
+   ["Hinweg und Rückweg", "Das Serviceportal führt zum Rückwegschalter. Sammle das Herz über dem Empfang und bereite den Schacht vor, bevor du die Fracht losschickst."],
+   ["Die obere Kammer", "Die schwebende Kapsel kann durch das obere Portal steigen und dessen Rückweg blockieren. Halte das zweite Portal als Serviceweg frei und finde den Torschalter."],
+   ["Der kurze Umweg", "Erkunde die drei verbundenen Räume in Ruhe. Die goldene Blüte im kleinen Seitengarten ist ein freiwilliger Umweg für zusätzliche Punkte."],
+   ["Fernbediente Weiche", "Der Schalter hinter dem Portal kehrt das Förderband um. Räume zuerst den Auffangschacht frei und schicke die Kiste erst bei richtiger Bandrichtung los."],
+   ["Zwei Empfangshallen", "Am Bandende warten zwei verschiedene Portaladressen. Wähle mit dem Schalter die richtige Richtung und bereite die Landung in der rechten Empfangshalle vor."],
+   ["Die Sprenglieferung", "Schicke die Bombe durch das Frachtportal zur Bruchwand. Halte Abstand zur Empfangsstelle und öffne nach der Explosion den letzten Durchgang."],
+   ["Die Rundreise", "Drei Portalpaare verbinden die Werkstatträume. Öffne ihre Rückwege und bereite im letzten Raum die Kistenlandung vor, bevor du die Rissstütze auslöst."],
+   ["Der Raumknoten", "Bereite die Lieferung vom Frachtportal über das kurze Band vor. Öffne den Service-Rückweg und löse die zweite Kiste aus ihrer Rissstütze: Beide Gewichte öffnen das letzte Tor."],
   ],
  },
  en:{
@@ -63,6 +73,16 @@ const expansion:Record<Language,{chapters:string[];levels:[string,string][]}>={
    ["The hidden garden", "The safe main route leads through the switch to the gate. The mushroom chamber is an optional detour. Watch its sphere and keep the second exit clear."],
    ["The handover", "Keep Robby on the pressure plate so the crate enters the small gate. Once it waits there, walk around and push it from the right onto Robby’s former plate."],
    ["The balance", "Prepare both landings. Push the first crate from its shelf onto the reversed belt, preserve the moss beneath its plate, then release the sphere from its cracked support."],
+   ["The second address", "Two portal pairs connect three rooms. Find the two switches in the receiving rooms to open the short return routes."],
+   ["The occupied destination", "A crate is still standing in the receiving shaft. Park it to one side, clear the landing and only then send the next crate through the freight portal."],
+   ["Outward and homeward", "The service portal leads to the return switch. Collect the heart above the receiver and prepare the shaft before dispatching the freight."],
+   ["The upper chamber", "The floating capsule can rise through the upper portal and block its return route. Keep the second portal available as a service route and find the gate switch."],
+   ["The short detour", "Explore the three connected rooms at your own pace. The golden flower in the small side garden is an optional detour for extra points."],
+   ["The remote junction", "The switch beyond the portal reverses the conveyor. Clear the receiving shaft first and release the crate only when the belt is heading the right way."],
+   ["Two receiving halls", "Two different portal addresses await at the ends of the belt. Choose the correct direction with the switch and prepare the landing in the right-hand receiving hall."],
+   ["The explosive delivery", "Send the bomb through the freight portal to the cracked wall. Stay clear of the receiver and open the final passage after the explosion."],
+   ["The round trip", "Three portal pairs connect the workshop rooms. Open their return routes and prepare the crate landing in the last room before triggering its cracked support."],
+   ["The spatial hub", "Prepare the delivery from the freight portal across the short belt. Open the service return and release the second crate from its cracked support: both weights open the final gate."],
   ],
  },
  es:{
@@ -94,6 +114,16 @@ const expansion:Record<Language,{chapters:string[];levels:[string,string][]}>={
    ["El jardín oculto", "El camino principal seguro pasa por el interruptor hasta la puerta. La cámara de setas es opcional. Vigila su esfera y conserva libre la segunda salida."],
    ["El relevo", "Mantén a Robby en la placa para que la caja entre en la puerta pequeña. Cuando espere allí, da la vuelta y empújala desde la derecha hasta la placa que ocupaba Robby."],
    ["El equilibrio", "Prepara ambas recepciones. Empuja la primera caja desde su repisa a la cinta invertida, conserva el musgo bajo su placa y libera después la esfera de su apoyo agrietado."],
+   ["La segunda dirección", "Dos pares de portales conectan tres salas. Encuentra los dos interruptores en las salas receptoras para abrir los caminos cortos de regreso."],
+   ["El destino ocupado", "Todavía hay una caja en el pozo receptor. Apárcala a un lado, despeja el aterrizaje y solo entonces envía la siguiente caja por el portal de carga."],
+   ["Ida y vuelta", "El portal de servicio lleva al interruptor de regreso. Recoge el corazón sobre la recepción y prepara el pozo antes de enviar la carga."],
+   ["La cámara superior", "La cápsula flotante puede subir por el portal superior y bloquear su regreso. Conserva el segundo portal como ruta de servicio y encuentra el interruptor de la puerta."],
+   ["El pequeño desvío", "Explora las tres salas conectadas con calma. La flor dorada del pequeño jardín lateral es un desvío opcional para conseguir puntos adicionales."],
+   ["El desvío remoto", "El interruptor al otro lado del portal invierte la cinta. Despeja primero el pozo receptor y suelta la caja solo cuando la cinta vaya en la dirección correcta."],
+   ["Dos salas receptoras", "En los extremos de la cinta esperan dos direcciones de portal distintas. Elige la dirección correcta con el interruptor y prepara el aterrizaje en la sala derecha."],
+   ["La entrega explosiva", "Envía la bomba por el portal de carga hasta la pared agrietada. Aléjate de la recepción y abre el último paso después de la explosión."],
+   ["La vuelta por los talleres", "Tres pares de portales conectan las salas del taller. Abre sus rutas de regreso y prepara el aterrizaje de la caja en la última sala antes de activar su soporte agrietado."],
+   ["El nudo espacial", "Prepara la entrega desde el portal de carga por la cinta corta. Abre el regreso de servicio y libera la segunda caja de su soporte agrietado: ambos pesos abren la última puerta."],
   ],
  },
  fr:{
@@ -125,6 +155,16 @@ const expansion:Record<Language,{chapters:string[];levels:[string,string][]}>={
    ["Le jardin caché", "Le chemin principal sûr passe par l’interrupteur jusqu’à la porte. La chambre des champignons est facultative. Surveillez sa sphère et gardez la seconde sortie libre."],
    ["Le relais", "Gardez Robby sur la plaque pour laisser entrer la caisse dans la petite porte. Quand elle y attend, faites le tour et poussez-la depuis la droite sur l’ancienne plaque de Robby."],
    ["L’équilibre", "Préparez les deux réceptions. Poussez la première caisse de son rebord sur le tapis inversé, conservez la mousse sous sa plaque, puis libérez la sphère de son support fissuré."],
+   ["La deuxième adresse", "Deux paires de portails relient trois salles. Trouvez les deux interrupteurs dans les salles de réception pour ouvrir les chemins courts du retour."],
+   ["La destination occupée", "Une caisse se trouve encore dans le puits de réception. Garez-la sur le côté, dégagez la réception, puis envoyez la caisse suivante par le portail de fret."],
+   ["Aller et retour", "Le portail de service mène à l’interrupteur du retour. Ramassez le cœur au-dessus de la réception et préparez le puits avant d’envoyer le fret."],
+   ["La chambre supérieure", "La capsule flottante peut monter par le portail supérieur et bloquer son retour. Gardez le second portail comme chemin de service et trouvez l’interrupteur de la porte."],
+   ["Le petit détour", "Explorez tranquillement les trois salles reliées. La fleur dorée du petit jardin latéral est un détour facultatif pour gagner des points supplémentaires."],
+   ["L’aiguillage à distance", "L’interrupteur derrière le portail inverse le tapis. Dégagez d’abord le puits de réception et libérez la caisse seulement lorsque le tapis va dans le bon sens."],
+   ["Deux salles de réception", "Deux adresses de portail différentes attendent aux extrémités du tapis. Choisissez le bon sens avec l’interrupteur et préparez la réception dans la salle de droite."],
+   ["La livraison explosive", "Envoyez la bombe par le portail de fret vers le mur fissuré. Éloignez-vous de la réception et ouvrez le dernier passage après l’explosion."],
+   ["Le voyage circulaire", "Trois paires de portails relient les salles de l’atelier. Ouvrez leurs retours et préparez la réception de la caisse dans la dernière salle avant de déclencher son support fissuré."],
+   ["Le nœud spatial", "Préparez la livraison depuis le portail de fret par le petit tapis. Ouvrez le retour de service et libérez la seconde caisse de son support fissuré : les deux poids ouvrent la dernière porte."],
   ],
  },
 };
@@ -142,5 +182,5 @@ export function robbyCampaignCopy(lang:Language){
 }
 /** Reuse the established concept vignettes for new combinations; never request missing assets. */
 export function robbyPreviewIndex(index:number){
- return index<24?index:[4,3,1,11,7,14,10,12,16,8,2,10,12,22,4,8,7,8,4,3,0,4,16,20,2,8][index-24]??0;
+ return index<24?index:[4,3,1,11,7,14,10,12,16,8,2,10,12,22,4,8,7,8,4,3,0,4,16,20,2,8,11,12,12,12,22,10,12,1,12,12][index-24]??0;
 }
