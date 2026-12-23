@@ -36,7 +36,7 @@
 @media(prefers-reduced-motion:reduce){.robby-hud-actions button{transition:none}}
 
 .robby-settings label:has(input:checked) .icon-off{display:none}
-.robby-level-picker{display:flex;align-items:center;gap:12px;padding:12px 14px;margin:12px 0 20px;border:1px solid #41616c;border-radius:11px;background:#19323e;font-size:12px;color:#c8dfb4}.robby-level-picker svg{flex:0 0 23px}.robby-level-picker select{min-width:0;flex:1;padding:10px;border:1px solid #738b76;border-radius:6px;color:#e5f5d6;background:#102d27;font:inherit}.robby-level-picker span{flex-shrink:0}@media(max-width:600px){.robby-level-picker{flex-wrap:wrap}.robby-level-picker select{flex-basis:100%}}
+.robby-level-picker{display:flex;align-items:center;gap:12px;padding:12px 14px;margin:12px 0 20px;border:1px solid #41616c;border-radius:11px;background:#19323e;font-size:12px;color:#c8dfb4}.robby-level-picker svg{flex:0 0 23px}.robby-level-picker span{flex-shrink:0}@media(max-width:600px){.robby-level-picker{flex-wrap:wrap}}
 
 /* Frozen workshop -> gentle result menu, without delaying a manual pause. */
 #robby-overlay[data-reveal=result]{animation:robby-result-fade .55s ease-out both}
@@ -66,7 +66,7 @@
  .robby-settings{margin:0 0 10px;gap:8px}
  .robby-menu :is(button,a):not(.robby-docs a),.robby-settings label{min-height:48px;padding:10px 12px;gap:8px}
  .robby-level-picker{margin:0;gap:8px;padding:9px 12px}
- .robby-level-picker select{padding:9px 6px;font-size:11px}
+ 
  .robby-menu-help{grid-column:1;align-self:start;padding:13px 0!important}
  .robby-menu-help[open]{grid-column:1/-1}
  .robby-menu-footer{grid-column:2;gap:8px;margin:0;align-self:start}
@@ -94,12 +94,12 @@
 .robby-settings{grid-template-columns:repeat(2,minmax(0,1fr))}
 .robby-menu-footer{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr)}
 .robby-level-picker>span{flex-shrink:1}
-.robby-level-picker select{width:100%;max-width:100%;flex:1 1 0}
+
 @media(max-width:600px){
  #robby-overlay{padding-inline:10px}
  .robby-menu{padding-inline:14px}
  .robby-settings,.robby-menu-footer{grid-template-columns:minmax(0,1fr)}
- .robby-level-picker select{flex:1 1 100%}
+ 
 }
 @media(max-width:360px){
  #robby-overlay{padding-inline:8px}
@@ -132,4 +132,75 @@
 @media(max-width:600px){
  .robby-tallies{flex-shrink:0}
  .robby-tallies span{max-width:7ch;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+}
+
+/* Same slide toggle as Racer/Invaders, with the workshop's green palette. */
+.robby-settings .race-menu-toggle[aria-pressed=true]{border-color:#87e8b6;color:#e1f4ef;background:#193b35}
+.robby-settings .race-menu-toggle[aria-pressed=true] i{background:#87e8b6;border-color:#87e8b6}
+
+
+/* Illustrated workshop timeline. One document/fullscreen scroll surface only. */
+.robby-menu .robby-level-picker{width:100%;margin:0;justify-content:flex-start}
+.robby-level-picker>b{margin-left:auto;color:#a8e8be;font-size:20px}
+#robby-overlay[data-screen=levels]{align-items:start;isolation:isolate;background:#071e1b}
+#robby-overlay[data-screen=levels]:before{content:'';position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,#051e18b3,#071e1bf0 19%,#071e1bf5 81%,#051e18b3),url('/images/robby-workshop-background.webp') center top / max(100%,1000px) auto repeat-y;filter:blur(2px);opacity:.85}
+#robby-stage:has(#robby-journey:not([hidden])) #robby-view{height:min(80dvh,640px);min-height:0;visibility:hidden}
+.robby-journey{position:relative;z-index:1;width:min(760px,100%);min-width:0;margin:auto;padding:8px 12px 32px;color:#efe9d4;font-family:"Trebuchet MS",system-ui,sans-serif}
+.robby-journey-heading{position:relative;padding:0 0 28px;border-bottom:1px solid #ba9c525c;text-align:center}
+.robby-journey-heading:after{content:'';position:absolute;bottom:-4px;left:calc(50% - 4px);width:8px;height:8px;background:#d3b86f;transform:rotate(45deg);box-shadow:0 0 0 7px #0a211c}
+.robby-journey-eyebrow{font-size:10px;font-weight:700;letter-spacing:2.5px;color:#d7c899;margin:0 0 18px;padding:12px 115px 0}
+.robby-journey h2{font-size:clamp(25px,3.8vw,38px);font-weight:650;letter-spacing:-.6px;line-height:1.2;margin:0 0 12px;color:#eee6cc;text-wrap:balance}
+.robby-journey-heading p:last-child{font-size:15px;line-height:1.6;color:#c9c5a6;margin:0;text-wrap:balance}
+.robby-journey-heading button{position:absolute;top:0;right:0;display:flex;align-items:center;justify-content:center;gap:7px;min-height:44px;padding:9px 14px;border:1px solid #bd9e58;border-radius:99px;color:#eadbb5;background:#0a241ecc;font:500 12px/1.4 "Trebuchet MS",system-ui,sans-serif}
+.robby-journey-chapter{padding:30px 0 0;min-width:0}
+.robby-journey h3{display:flex;align-items:baseline;gap:17px;font-size:clamp(19px,2.4vw,25px);font-weight:600;letter-spacing:.2px;color:#ece3c8;margin:0 0 16px}
+.robby-journey h3>span{font-size:.9em;letter-spacing:1px;color:#dfbd69;font-variant-numeric:tabular-nums;flex-shrink:0}
+.robby-level-trail{--robby-node:88px;position:relative;display:flex;flex-direction:column;gap:3px;list-style:none;padding:0;margin:0}
+.robby-level-trail:before{content:'';position:absolute;left:calc(var(--robby-node)/2 + 3px);top:calc(var(--robby-node)/2);bottom:calc(var(--robby-node)/2);width:18px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='180' viewBox='0 0 18 180'%3E%3Cpath d='M9 0C0 30 18 60 9 90S0 150 9 180' fill='none' stroke='%237c9a46' stroke-width='2'/%3E%3C/svg%3E") center top / 18px 180px repeat-y;opacity:.8;pointer-events:none}
+.robby-level-trail>li{position:relative;min-width:0}
+.robby-level-card{position:relative;display:flex;align-items:center;gap:24px;width:100%;min-width:0;min-height:108px;padding:10px 12px;border:0;border-radius:10px;background:transparent;color:#efe8d4;text-align:left;font:inherit;box-shadow:none}
+.robby-level-art{position:relative;display:block;width:var(--robby-node);height:var(--robby-node);flex:0 0 var(--robby-node);border:1.5px solid #c4a259;border-radius:50%;background:#09291f;box-shadow:0 2px 8px #0005}
+.robby-level-preview{display:block;width:100%;height:100%;object-fit:cover;border-radius:50%}
+.robby-level-badge{position:absolute;right:-2px;bottom:-1px;display:grid;place-items:center;min-width:26px;height:26px;padding:3px;border:1px solid #c4a259;border-radius:50%;background:#0b271e;color:#ecd68c;font-size:12px;font-variant-numeric:tabular-nums}
+.robby-level-copy{display:flex;flex-direction:column;align-items:flex-start;gap:4px;min-width:0;flex:1}
+.robby-level-kicker{font-size:12px;line-height:1.4;color:#d1c28e;letter-spacing:.3px}
+.robby-level-card-title{font-size:clamp(16px,2.3vw,22px);font-weight:600;line-height:1.3;letter-spacing:.1px;overflow-wrap:anywhere}
+.robby-level-current{font-size:12px;line-height:1.4;font-weight:600;letter-spacing:.2px;color:#c2df75}
+.robby-level-arrow{display:block;flex:0 0 19px;width:19px;height:25px;fill:none;stroke:#e6c36c;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.robby-level-card[aria-current=true]{background:linear-gradient(90deg,#6e903c1a,#78953938 28%,#78953912 86%,transparent)}
+.robby-level-card[aria-current=true] .robby-level-art{border:2px solid #c0dc6b;box-shadow:0 0 0 3px #a0c65918,0 0 18px #98bf4526}
+@media(hover:hover){.robby-level-card:hover{background-color:#b9c4880c;filter:none}.robby-level-card:hover .robby-level-art{border-color:#f0d996}.robby-journey-heading button:hover{background:#30452b}}
+@media(prefers-reduced-motion:no-preference){
+ .robby-journey{animation:robby-journey-in .24s ease-out both}
+ .robby-level-card,.robby-level-art{transition:background .18s,border-color .18s,box-shadow .18s}
+ @keyframes robby-journey-in{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:none}}
+}
+@media(max-width:600px){
+ .robby-journey{padding:4px 2px 22px}
+ .robby-journey-heading{padding-top:55px;padding-bottom:24px}
+ .robby-journey-eyebrow{padding:0;margin-bottom:15px;font-size:9px;letter-spacing:1.8px}
+ .robby-journey h2{font-size:27px}
+ .robby-journey-heading p:last-child{font-size:14px}
+ .robby-journey-heading button{font-size:11px;padding:9px 12px}
+ .robby-journey-chapter{padding-top:26px}
+ .robby-journey h3{font-size:20px;gap:12px;margin-bottom:12px}
+ .robby-level-trail{--robby-node:66px;gap:4px}
+ .robby-level-card{gap:15px;min-height:90px;padding:10px 7px 10px 12px}
+ .robby-level-kicker{font-size:10px}
+ .robby-level-card-title{font-size:16px;line-height:1.35}
+ .robby-level-current{font-size:10px}
+ .robby-level-badge{min-width:22px;height:22px;font-size:10px;right:-3px;bottom:-1px}
+ .robby-level-arrow{flex-basis:15px;width:15px;height:21px}
+}
+@media(max-width:360px){
+ .robby-level-trail{--robby-node:58px}
+ .robby-level-card{gap:11px;padding-right:4px}
+ .robby-level-card-title{font-size:15px}
+ .robby-journey h3{font-size:18px}
+ .robby-journey h2{font-size:25px}
+}
+@media(forced-colors:active){
+ .robby-level-art,.robby-level-badge{border-color:ButtonText}
+ .robby-level-card[aria-current=true]{outline:2px solid Highlight;outline-offset:-2px}
+ .robby-level-card[aria-current=true] .robby-level-art{border-color:Highlight}
 }

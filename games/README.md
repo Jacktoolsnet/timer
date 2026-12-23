@@ -1486,3 +1486,38 @@ Mehrfachauszahlung, Snapshot-Isolation, Mäher-/Explosions-/Frachtwechselwirkung
 und vollständige Lösungen jedes neuen Levels mit allen sowie ohne jegliche Boni.
 `tests/robby.spec.ts` prüft die vier neuen Auswahloptionen und 3D-Darstellung auf
 Desktop und Smartphone; bestehende Punkte-/Bilanz-/HUD-Regressionsprüfungen bleiben.
+
+### Robby Quest: elegante Werkstatt-Timeline statt Dropdown
+
+„Level wählen“ öffnet eine eigene Reiseansicht mit 24 direkt anwählbaren
+Werkstätten in vier Kapiteln. Statt einer Kachelmatrix: kleine runde Illustrationen
+am dezenten grünen Reisepfad, rechts daneben Levelnummer und Titel. Die gesamte
+Zeile ist anklickbar. Warmes Messing, ruhige Waldgrüntöne und der zurückhaltende
+Werkstatt-Hintergrund folgen dem bestätigten Timeline-Entwurf.
+
+Die 24 lokalen WebP-Vignetten unter `public/images/robby-levels/` illustrieren die
+zentrale Mechanik des jeweiligen Levels. Es sind **Konzeptillustrationen, keine
+Screenshots oder maßstabsgetreuen Karten**. Die Quelldatei und Zuordnung liegen in
+`design/robby-quest/assets/`. Keine zusätzlichen WebGL-Szenen, externen Bilddienste,
+Sterne oder erfundenen Fortschritts-Sperren. Das aktuelle Level ist mit grünem
+Bildrand, dezentem Hintergrund und Text markiert, nicht allein durch Farbe.
+
+- Hauptbutton „Abenteuer starten“ beginnt immer eine neue Serie bei Level 1.
+- Auswahl einer Zeile startet dieses Level direkt mit drei Sekunden Countdown;
+  kein zusätzliches Startmenü. Die freie Levelwahl beginnt eine neue Punkteserie.
+- „Fortsetzen“ führt dagegen die pausierte Partie unverändert weiter.
+- Zurück/Escape aus der Reise verändert weder Level noch Punktestand/Spielzeit.
+- Auf allen Bildschirmgrößen eine elegante vertikale Timeline; Bilder und
+  Abstände werden auf kleinen Geräten kompakter, lange Titel dürfen umbrechen.
+  Scrollen erfolgt über die Seite bzw. die Vollbildfläche, ohne inneren Scroller.
+- Vier Sprachen, sichtbarer Tastaturfokus, native Buttons und reduzierte Bewegung.
+  Der pausierte 3D-Hintergrund bleibt während der Reise verborgen und in seiner
+  Rendergröße begrenzt, auch wenn die Levelübersicht weit über den Bildschirm reicht.
+- Beim Start eines weit unten ausgewählten Levels wird die Spielfläche wieder
+  sichtbar in den Bildschirm geholt; im Vollbild wird die Scrollposition zurückgesetzt.
+
+Browserregressionen prüfen direkte Auswahl/Countdown, Rückkehr ohne Fortschritts-
+verlust, runde Bilder neben Text, aktuelle Markierung und das Layout bei 320–1100 px
+in allen Sprachen. Eine zusätzliche Prüfung deckt Auswahl im Vollbild und den
+Neustart bei Level 1 ab. Bestehende Leveltests wählen jetzt über die Zeilen und
+pausieren für ihre Spielbrett-Prüfungen den ersten Countdown-Frame über den echten HUD.

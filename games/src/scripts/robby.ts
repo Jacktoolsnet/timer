@@ -16,7 +16,7 @@ const levelTitles=[c.level,c.level2,c.level3,c.level4,c.level5,c.level6,c.level7
 const el=<E extends HTMLElement=HTMLElement>(id:string)=>document.querySelector<E>('#robby-'+id)!;
 const shell=el('shell'),stage=el('stage'),overlay=el('overlay'),canvas=el<HTMLCanvasElement>('canvas');
 let levelIndex=0,game=newRobby(),running=false,failed=false,previous=0,accumulator=0,countdown=0,lastCount=-1,disposed=false;
-let completedPoints=0,levelSummary='';
+let completedPoints=0,levelSummary='',levelMapOpen=false;
 let impactElapsed:number|null=null,portalOut:number|null=null,revealElapsed:number|null=null;
 const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)');
 type MenuKind='ready'|'paused'|'lost'|'won'|'restart'|'blocked'|'error';
@@ -45,7 +45,7 @@ function tone(frequency:number,duration=.08,delay=0,volume=.035){
 }
 function hud(){
  showTarget();
- el('level-number').textContent=String(levelIndex+1).padStart(2,'0');el('level-title').textContent=String(levelIndex+1).padStart(2,'0')+' / '+levelTitles[levelIndex];el<HTMLSelectElement>('level-select').value=String(levelIndex);
+ el('level-number').textContent=String(levelIndex+1).padStart(2,'0');el('level-title').textContent=String(levelIndex+1).padStart(2,'0')+' / '+levelTitles[levelIndex];shell.querySelectorAll<HTMLButtonElement>('[data-robby-level]').forEach(button=>{const current=Number(button.dataset.robbyLevel)===levelIndex;if(current)button.setAttribute('aria-current','true');else button.removeAttribute('aria-current');button.querySelector<HTMLElement>('.robby-level-current')!.hidden=!current;});
  el('hearts').textContent=game.hearts+' / '+game.total;el('moves').textContent=String(game.moves);el('points').textContent=String(completedPoints+(game.score??0));
  el('status').textContent=game.phase==='won'?c.statusWon:game.phase==='lost'?c.statusLost:game.hearts===game.total?c.statusExit:c.statusReady;
  const barrierStates=(game.barriers??[]).map(b=>robbyBarrierState(game,b.x,b.y)!);
@@ -60,6 +60,7 @@ function menu(kind:typeof menuKind,focus=true,reveal=false){
  if(portalOut!==null&&kind!=='error')try{completePortalSwap();}catch{failed=true;kind='error';}
  portalOut=null;revealElapsed=null;canvas.style.opacity='1';canvas.dataset.levelFade='none';
  resultElapsed=null;pendingResult=null;overlay.dataset.reveal=reveal?'result':'instant';
+ setLevelMap(false,false);
  running=false;impactElapsed=null;countdown=0;accumulator=0;previous=0;clear();menuKind=kind;shell.dataset.state=kind;overlay.hidden=false;el('countdown').hidden=true;
  const title=kind==='ready'?c.ready:kind==='won'?c.won:kind==='lost'?c.lost:kind==='restart'?c.restartTitle:kind==='error'?c.error:kind==='blocked'?c.blockedTitle:c.paused;
  el('title').textContent=title;el('body').textContent=kind==='won'?(levelIndex<ROBBY_LEVEL_COUNT-1?c.wonBody:c.completeBody):kind==='lost'?(game.death==='blast'?c.blastLost:c.lostBody):kind==='restart'?c.restartBody:kind==='blocked'?c.blockedBody:kind==='error'?c.error:levelBodies[levelIndex];
@@ -90,10 +91,17 @@ function loadLevel(index:number,carry=false){
  if(changed&&view){const old=view;view=undefined;old.dispose();view=createRobbyScene(canvas,el('view'),game);view.renderer.setAnimationLoop(frame);}
  hud();
 }
-el('level-select').addEventListener('change',()=>{
- if(failed||entry.open||!entry.accepted){el<HTMLSelectElement>('level-select').value=String(levelIndex);return;}
- try{loadLevel(Number(el<HTMLSelectElement>('level-select').value));menu('ready');}catch{fatal();}
-});
+function setLevelMap(open:boolean,focus=true){
+ levelMapOpen=open;el('journey').hidden=!open;shell.querySelector<HTMLElement>('.robby-menu')!.hidden=open;
+ overlay.dataset.screen=open?'levels':'menu';el('level-open').setAttribute('aria-expanded',String(open));
+ if(focus)(open?el('journey-title'):el('level-open')).focus();
+}
+el('level-open').addEventListener('click',()=>{if(!failed&&!entry.open&&entry.accepted&&!running){clear();setLevelMap(true);}});
+el('level-back').addEventListener('click',()=>setLevelMap(false));
+shell.querySelectorAll<HTMLButtonElement>('[data-robby-level]').forEach(button=>button.addEventListener('click',()=>{
+ if(failed||entry.open||!entry.accepted||running||!levelMapOpen)return;
+ try{completedPoints=0;loadLevel(Number(button.dataset.robbyLevel));setLevelMap(false,false);startCountdown();shell.scrollTop=0;stage.scrollIntoView({block:'nearest',behavior:'instant'});}catch{fatal();}
+}));
 function startCountdown(reveal=false){
  menuKind='paused';clear();resultElapsed=null;pendingResult=null;resultAudio?.stop();explosionAudio?.stop();unlock();running=true;previous=0;accumulator=0;
  portalOut=null;revealElapsed=reveal?0:null;canvas.style.opacity=reveal?'0':'1';canvas.dataset.levelFade=reveal?'in':'none';
@@ -103,7 +111,7 @@ function startCountdown(reveal=false){
 }
 function begin(){
  if(failed||disposed)return;entry.request(()=>{
-  try{if(menuKind==='won'&&levelIndex<ROBBY_LEVEL_COUNT-1)loadLevel(levelIndex+1,true);else if(menuKind==='won'||menuKind==='lost'||menuKind==='restart'||menuKind==='blocked')loadLevel(levelIndex);}catch{fatal();return;}
+  try{if(menuKind==='ready'){completedPoints=0;loadLevel(0);}else if(menuKind==='won'&&levelIndex<ROBBY_LEVEL_COUNT-1)loadLevel(levelIndex+1,true);else if(menuKind==='won'||menuKind==='lost'||menuKind==='restart'||menuKind==='blocked')loadLevel(levelIndex);}catch{fatal();return;}
   startCountdown();
  });
 }
@@ -120,6 +128,7 @@ document.addEventListener('fullscreenchange',()=>{const active=document.fullscre
 window.addEventListener('keydown',event=>{
  if(entry.open||!entry.accepted||failed||disposed||event.altKey||event.metaKey||event.ctrlKey)return;
  if(event.target instanceof HTMLElement&&(event.target.closest('dialog')||event.target.matches('input,textarea,select')||(!running&&!stage.contains(event.target))))return;
+ if(levelMapOpen){if(event.code==='Escape'){event.preventDefault();setLevelMap(false);}return;}
  if(event.code==='Space'||event.code==='KeyP'||event.code==='Escape'){
   if(!running)return;event.preventDefault();if(!event.repeat)pause();return;
  }

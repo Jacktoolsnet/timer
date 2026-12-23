@@ -1,0 +1,6 @@
+---
+const {index}=Astro.props as {index:number};
+// Decorative concept vignette of this level's central mechanic, not a map.
+const number=String(index+1).padStart(2,'0');
+---
+<img class="robby-level-preview" src={'/images/robby-levels/level-'+number+'.webp'} width="256" height="256" alt="" decoding="async"/>

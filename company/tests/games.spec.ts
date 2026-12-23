@@ -18,6 +18,7 @@ test('Games navigation, local catalogue and Racer details work in four languages
   await expect(page.locator('link[rel=canonical]')).toHaveAttribute('href',`https://jacktools.net/${lang}/`);
   await expect(page.locator('link[rel=alternate][hreflang]')).toHaveCount(5);
   await expect(page.locator('[data-game-card=jacktools-racer] h3')).toHaveText('JackTools Racer');
+  await expect(page.locator('[data-game-card=jacktools-racer] h3').locator('img,svg')).toHaveCount(0);
   await expect(page.locator('[data-game-card=jacktools-racer] .games-primary')).toHaveAttribute('href',`https://games.jacktools.net/${lang}/jacktools-racer-modes/`);
   await expect(page.locator('.games-external-note')).toContainText('games.jacktools.net');
   await page.locator('[data-game-card=jacktools-racer] .games-secondary').click();
@@ -80,7 +81,7 @@ test('Games header and pages fit tablet, mobile and dark appearance',async({page
 test('Company Racer marks match the Games SVG and follow all palettes in light and dark',async({page},info)=>{
  const raw=readFileSync(new URL('../../games/public/images/jacktools-racer-mark.svg',import.meta.url),'utf8');
  const paths=[...raw.matchAll(/\bd="([^"]*)"/g)].map(match=>match[1]);
- for(const route of ['/de/#games','/de/games/jacktools-racer/']){
+ for(const route of ['/de/games/jacktools-racer/']){
   await page.goto(route);const logo=page.locator('.company-racer-logo'),svg=logo.locator('svg');await expect(svg).toBeVisible();
   await expect(svg).toHaveAttribute('viewBox','0 0 96 76');await expect(logo).toHaveAttribute('aria-hidden','true');
   expect(await svg.locator('path').evaluateAll(nodes=>nodes.map(node=>node.getAttribute('d')))).toEqual(paths);

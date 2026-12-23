@@ -2,7 +2,6 @@
 import {gameCatalogue,catalogueCopy} from '../lib/game-catalogue';
 import AboutJackTools from './AboutJackTools.astro';
 import LatestBlogPost from './LatestBlogPost.astro';
-import CompanyRacerMark from './CompanyRacerMark.astro';
 import {gameCopy,gamePath} from '../lib/games-copy';
 import MetronomePreview from './MetronomePreview.astro';
 import RelaxPreview from './RelaxPreview.astro';
@@ -136,7 +135,7 @@ const spotlights = rawSpotlights.map(tool => ({...tool,name:t(tool.name),title:t
     <div class="section-heading"><div><p class="eyebrow">JACKTOOLS / GAMES</p><h2 id="games-heading">{games.collection}</h2></div></div>
     <div class="product-grid time-tools-grid">
       {gameCards.map(game=><article class="product-card compact-tool-card company-game-card" data-game-card={game.id} aria-labelledby={game.id+'-card-title'}>
-        <div class="compact-tool-title product-copy"><h3 id={game.id+'-card-title'}>{game.id==='jacktools-racer' && <CompanyRacerMark width={36}/>} {game.name}</h3></div>
+        <div class="compact-tool-title product-copy"><h3 id={game.id+'-card-title'}>{game.name}</h3></div>
         <div class="timer-preview game-preview"><img src={game.image} alt={game.content?.[4] ?? games.concept} width={game.width} height={game.height} loading="lazy" /></div>
         <div class="timer-card-actions"><a class="secondary games-secondary" href={gamePath(lang,game.id)}>{gc.details}</a><a class="primary games-primary" href={game.play}>{gc.play}</a></div>
       </article>)}

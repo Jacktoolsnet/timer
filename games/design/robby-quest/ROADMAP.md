@@ -196,3 +196,17 @@ Levelnamen, Erklärungen und ausführliche Bonusregeln. HUD/Bilanz nennen nun
 - Offen grün blinkend, vor dem Schließen orange, geschlossen rot. Ruhiger
   Ein-Sekunden-Puls aus Spielzeit; in Pause/Countdown eingefroren und bei
   reduzierter Bewegung dauerhaft leuchtend. Belegtschutz und Takt unverändert.
+
+### Werkstatt-Reise (umgesetzt)
+
+- Dropdown ersetzt durch „Level wählen“ und eine eigene Reiseansicht mit vier
+  Kapiteln, 24 Timeline-Zeilen und Markierung des aktuellen Levels.
+- Bestätigter Timeline-Entwurf: kleine runde Levelillustrationen, Titel daneben,
+  dezent verbundener Reisepfad. Lokale optimierte WebP-Konzeptvignetten statt
+  großer Kachelmatrix oder weiterer 3D-Renderer; keine maßstabsgetreuen Levelkarten.
+- „Abenteuer starten“ startet immer Level 1. Zeilenwahl startet das gewählte Level
+  unmittelbar mit Countdown. „Fortsetzen“ bleibt Fortsetzen.
+- Zurück/Escape verändert die pausierte Partie nicht. Alle Level frei zugänglich;
+  keine unbegründeten Sperren oder nur vorgetäuschten abgeschlossenen Level.
+- Responsive Reise, vier Sprachen und tastaturbedienbare Zeilen. Kein zusätzlicher
+  innerer Scrollbereich; der Hintergrundrenderer wächst nicht mit der langen Liste.
