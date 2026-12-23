@@ -1,5 +1,5 @@
 import type {Language} from './i18n';
-export const gamePath=(lang:Language,page:'index'|'jacktools-racer'='index')=>page==='index'?`/${lang}/#games`:`/${lang}/games/${page}/`;
+export const gamePath=(lang:Language,page:'index'|'jacktools-racer'|'jackinvaders'|'jacktools-robby-quest'='index')=>page==='index'?`/${lang}/#games`:`/${lang}/games/${page}/`;
 export const gameCopy={
  de:{
   nav:"Games",

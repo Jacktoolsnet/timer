@@ -1,4 +1,5 @@
 ---
+import {gameCatalogue,catalogueCopy} from '../lib/game-catalogue';
 import AboutJackTools from './AboutJackTools.astro';
 import LatestBlogPost from './LatestBlogPost.astro';
 import CompanyRacerMark from './CompanyRacerMark.astro';
@@ -14,6 +15,7 @@ const { lang } = Astro.props;
 const t = companyTranslator(lang);
 const gt = guideTranslator(lang);
 const games = gameCopy[lang];
+const gameCards=gameCatalogue(lang),gc=catalogueCopy(lang);
 const rawSpotlights = [
  {id:'timer',name:'Timer',title:'Zeit für das Wesentliche.',lead:'Countdown, Pomodoro oder automatische Intervalle: Plane konzentrierte Arbeit, Pausen und eigene Routinen mit einem anpassbaren Timer.',url:'https://timer.jacktools.net/de/',action:'Direkt zum Timer',caption:'Fokus und Pausen',value:'25:00',note:'Eine Sache nach der anderen.'},
  {id:'clock',name:'Uhr',title:'Deine Zeit. Auf einen Blick.',lead:'Analog, digital, binär, mit Klappzahlen, als Orbit-Uhr oder Sonnenuhr: Gestalte deine Zeit mit Datum, Zeitzonen und persönlichem Design.',url:'https://clock.jacktools.net/de/',action:'Direkt zur Uhr',caption:'Uhrzeit und Datum',value:'10:24',note:'Deine Uhr. Dein Stil.'},
@@ -35,7 +37,8 @@ const spotlights = rawSpotlights.map(tool => ({...tool,name:t(tool.name),title:t
      [t("Timer"),localizedToolUrl('https://timer.jacktools.net/de/',lang)],[t("Uhr mit Datum"),localizedToolUrl('https://clock.jacktools.net/de/',lang)],
      [t("Stoppuhr mit Rundenzeiten"),localizedToolUrl('https://stopwatch.jacktools.net/de/',lang)],[t("Taschenrechner mit Rechenstreifen"),localizedToolUrl('https://calculator.jacktools.net/de/',lang)],[t("Breathe – Atemübungen"),localizedToolUrl('https://breathe.jacktools.net/de/',lang)],
      [t("Relax – Naturgeräusche und Klänge"),localizedToolUrl('https://relax.jacktools.net/de/',lang)],[t("Metronom mit Tap Tempo"),localizedToolUrl('https://metronome.jacktools.net/de/',lang)],[t("MessageDrop – Nachrichten auf der Karte"),'https://app.messagedrop.de']
-    ].map(([name,url],i)=>({'@type':'ListItem',position:i+1,name,url}))}
+    ].map(([name,url],i)=>({'@type':'ListItem',position:i+1,name,url}))},
+    {'@type':'ItemList','@id':'https://jacktools.net/'+lang+'/#games',name:games.collection,itemListElement:gameCards.map((game,i)=>({'@type':'ListItem',position:i+1,name:game.name,url:new URL(gamePath(lang,game.id),Astro.site).href}))}
    ]
   })} />
   <section class="company-hero" id="company-spotlight" data-tool="timer">
@@ -51,19 +54,26 @@ const spotlights = rawSpotlights.map(tool => ({...tool,name:t(tool.name),title:t
       <p class="art-footnote">{tool.note}</p>
     </div>
   </template>)}
+  {gameCards.map(game=><template data-game-spotlight={game.id}>
+    <div class="hero-copy"><p class="eyebrow">JACKTOOLS / GAMES · {game.name}</p><h1>{game.name}</h1><p class="hero-intro">{game.content?.[1] ?? games.summary}</p><p class="hero-slogan">{game.content?.[0] ?? games.pitch}</p><div class="hero-actions"><a class="primary" href="#games">{gc.discover} ↓</a><a class="text-link" href={game.play}>{gc.play} ↗</a></div></div>
+    <div class="hero-art game-spotlight-art"><img src={game.image} width={game.width} height={game.height} alt={game.content?.[4] ?? games.concept} /><p class="art-footnote">{game.content?.[4] ?? games.concept}</p></div>
+  </template>)}
   <script is:inline>
     (() => {
       const hero = document.getElementById('company-spotlight');
-      const variants = Array.from(document.querySelectorAll('template[data-spotlight]'));
-      function selectSpotlight() {
-        if (!hero || !variants.length) return;
+      function selectSpotlight(mode, force=false) {
+        if (!hero || (!force && hero.dataset.catalogue===mode)) return;
+        const variants = Array.from(document.querySelectorAll(mode==='games'?'template[data-game-spotlight]':'template[data-spotlight]'));
+        if (!variants.length) return;
         const choice = variants[Math.floor(Math.random() * variants.length)];
         hero.replaceChildren(choice.content.cloneNode(true));
-        hero.dataset.tool = choice.dataset.spotlight;
+        hero.dataset.catalogue=mode;
+        if(mode==='games'){hero.dataset.game=choice.dataset.gameSpotlight;delete hero.dataset.tool;}
+        else{hero.dataset.tool=choice.dataset.spotlight;delete hero.dataset.game;}
       }
-      // Choose while parsing, before the hero is first painted. No persistent storage.
-      selectSpotlight();
-      window.addEventListener('pageshow', event => { if (event.persisted) selectSpotlight(); });
+      selectSpotlight(location.hash==='#games'?'games':'tools');
+      document.addEventListener('catalogue-change',event=>selectSpotlight(event.detail?.id ?? (location.hash==='#games'?'games':'tools')));
+      window.addEventListener('pageshow', event => { if (event.persisted) selectSpotlight(location.hash==='#games'?'games':'tools',true); });
     })();
   </script>
   <AboutJackTools lang={lang} />
@@ -128,13 +138,13 @@ const spotlights = rawSpotlights.map(tool => ({...tool,name:t(tool.name),title:t
   <section class="tools-section games-section" id="games" aria-labelledby="games-heading">
     <div class="section-heading"><div><p class="eyebrow">JACKTOOLS / GAMES</p><h2 id="games-heading">{games.collection}</h2></div></div>
     <div class="product-grid time-tools-grid">
-      <article class="product-card compact-tool-card company-game-card" aria-labelledby="racer-card-title">
-        <div class="compact-tool-title product-copy"><h3 id="racer-card-title"><CompanyRacerMark width={36}/>JackTools Racer</h3></div>
-        <div class="timer-preview game-preview"><img src="/images/games/jacktools-racer-concept.png" alt={games.concept} width="1672" height="941" loading="lazy" /></div>
-        <div class="timer-card-actions"><a class="secondary games-secondary" href={gamePath(lang,'jacktools-racer')}>{games.details}</a><a class="primary games-primary" href={`https://games.jacktools.net/${lang}/jacktools-racer-modes/`}>{games.play}</a></div>
-      </article>
+      {gameCards.map(game=><article class="product-card compact-tool-card company-game-card" data-game-card={game.id} aria-labelledby={game.id+'-card-title'}>
+        <div class="compact-tool-title product-copy"><h3 id={game.id+'-card-title'}>{game.id==='jacktools-racer' && <CompanyRacerMark width={36}/>} {game.name}</h3></div>
+        <div class="timer-preview game-preview"><img src={game.image} alt={game.content?.[4] ?? games.concept} width={game.width} height={game.height} loading="lazy" /></div>
+        <div class="timer-card-actions"><a class="secondary games-secondary" href={gamePath(lang,game.id)}>{gc.details}</a><a class="primary games-primary" href={game.play}>{gc.play}</a></div>
+      </article>)}
     </div>
-    <p class="games-external-note">{games.external}</p>
+    <p class="games-external-note">{gc.noticeText}</p>
   </section>
   </section>
   <LatestBlogPost lang={lang} />
@@ -183,4 +193,9 @@ const spotlights = rawSpotlights.map(tool => ({...tool,name:t(tool.name),title:t
 
 .hero-intro{font-size:calc(1rem * var(--font-scale,1));line-height:1.8;max-width:36rem;color:var(--text);margin:0 0 1.5rem}
 
+</style>
+
+<style>
+.game-spotlight-art img{display:block;width:100%;height:auto;max-height:420px;object-fit:contain;border-radius:20px;box-shadow:var(--shadow)}
+.game-spotlight-art .art-footnote{text-align:center;line-height:1.6;font-size:12px}
 </style>

@@ -895,7 +895,7 @@ test('wide fullscreen pause menus use two columns even above 900px height withou
 });
 
 test('autonomous mowers mow, freeze in pause, operate switches and can be crushed in the delivery workshop',async({page},info)=>{
- test.setTimeout(360000);const errors:string[]=[];page.on('pageerror',e=>errors.push(e.message));
+ test.setTimeout(480000);const errors:string[]=[];page.on('pageerror',e=>errors.push(e.message));
  await page.goto(route);await confirm(page);await page.locator('#robby-sound').uncheck();await page.locator('#robby-music').uncheck();
  const shell=page.locator('#robby-shell'),view=page.locator('#robby-view');await expect(page.locator('#robby-level-select option')).toHaveCount(ROBBY_LEVEL_COUNT);
  await page.locator('#robby-level-select').selectOption('17');await expect(view).toHaveAttribute('data-mowers','1');
@@ -911,7 +911,7 @@ test('autonomous mowers mow, freeze in pause, operate switches and can be crushe
   await view.screenshot({path:info.outputPath(name)});
   await page.locator('#robby-overlay').evaluate(el=>{el.style.visibility='';});await view.evaluate(el=>{el.style.opacity='';});
  };
- await capture('autonomous-garden-helper.png');await start(page);await expect(shell).toHaveAttribute('data-open-gates','1',{timeout:90000});await page.locator('#robby-pause').click();
+ await capture('autonomous-garden-helper.png');await start(page);await expect(shell).toHaveAttribute('data-open-gates','1',{timeout:240000});await page.locator('#robby-pause').click();
  await page.locator('#robby-level-select').selectOption('18');
  // Queue a deterministic test route in the browser so driver latency never
  // consumes the stone's warning tick. It uses the real keyboard input handlers.
@@ -931,4 +931,31 @@ test('autonomous mowers mow, freeze in pause, operate switches and can be crushe
  });
  await page.locator('#robby-start').click();await expect(shell).toHaveAttribute('data-mowers','0',{timeout:120000});await expect(shell).toHaveAttribute('data-state','paused');await expect(shell).toHaveAttribute('data-open-gates','1');
  await capture('mower-stopped-by-sphere.png');expect(errors).toEqual([]);
+});
+
+test('mower wandering changes visible headings on the first workshop and freezes on pause',async({page},info)=>{
+ test.setTimeout(360000);await page.setViewportSize({width:640,height:480});const errors:string[]=[];page.on('pageerror',e=>errors.push(e.message));
+ await page.goto(route);await confirm(page);await page.locator('#robby-sound').uncheck();await page.locator('#robby-music').uncheck();await page.locator('#robby-level-select').selectOption('17');
+ await page.evaluate(()=>{
+  const shell=document.querySelector<HTMLElement>('#robby-shell')!,visits=new Set<string>(),headings=new Set<string>();
+  const observer=new MutationObserver(()=>{
+   if(shell.dataset.state!=='playing')return;
+   visits.add(`${shell.dataset.mowerX},${shell.dataset.mowerY}`);headings.add(shell.dataset.mowerDirection!);
+   if(Number(shell.dataset.tick)>=42){observer.disconnect();shell.dataset.observedVisits=String(visits.size);shell.dataset.observedHeadings=String(headings.size);document.querySelector<HTMLButtonElement>('#robby-pause')!.click();}
+  });observer.observe(shell,{attributes:true});
+ });
+ await page.locator('#robby-start').click();await page.locator('#robby-stage').scrollIntoViewIfNeeded();const shell=page.locator('#robby-shell');await expect(shell).toHaveAttribute('data-state','paused',{timeout:240000});
+ expect(Number(await shell.getAttribute('data-observed-visits'))).toBeGreaterThanOrEqual(5);expect(Number(await shell.getAttribute('data-observed-headings'))).toBeGreaterThanOrEqual(3);
+ const frozen=await shell.getAttribute('data-mower-direction'),tick=await shell.getAttribute('data-tick');await page.waitForTimeout(500);await expect(shell).toHaveAttribute('data-mower-direction',frozen!);await expect(shell).toHaveAttribute('data-tick',tick!);
+ expect(errors).toEqual([]);
+});
+
+test('angular mower chassis renders in the garden workshop on desktop and phone',async({page},info)=>{
+ test.setTimeout(120000);const errors:string[]=[];page.on('pageerror',e=>errors.push(e.message));
+ await page.goto(route);await confirm(page);await page.locator('#robby-level-select').selectOption('17');
+ const view=page.locator('#robby-view');await expect(view).toHaveAttribute('data-mowers','1');
+ await page.locator('#robby-overlay').evaluate(el=>{el.style.visibility='hidden';});await view.evaluate(el=>{el.style.opacity='1';});
+ await view.screenshot({path:info.outputPath('angular-garden-helper.png')});
+ await page.locator('#robby-overlay').evaluate(el=>{el.style.visibility='';});await view.evaluate(el=>{el.style.opacity='';});
+ await expect(page.locator('#robby-shell')).toHaveAttribute('data-state','ready');expect(errors).toEqual([]);
 });

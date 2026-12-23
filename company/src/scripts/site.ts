@@ -158,6 +158,9 @@ function syncSectionNavigation() {
     && last.section!.getBoundingClientRect().bottom > boundary) {
     current = last;
   }
+  // The hero now reflects the active catalogue even above its card list.
+  const activeCatalogue=document.getElementById('company-spotlight')?.dataset.catalogue;
+  current ??= availableSections.find(item=>item.section?.id===activeCatalogue);
   sections.filter(item=>item.section).forEach(({link}) => {
     if (current?.link === link) link.setAttribute('aria-current','location');
     else link.removeAttribute('aria-current');

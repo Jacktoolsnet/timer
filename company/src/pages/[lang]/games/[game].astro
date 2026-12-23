@@ -1,0 +1,7 @@
+---
+import CompanyGamePage from '../../../components/CompanyGamePage.astro';
+import {languages,type Language} from '../../../lib/i18n';
+export function getStaticPaths(){return languages.flatMap(lang=>(['jackinvaders','jacktools-robby-quest'] as const).map(game=>({params:{lang,game},props:{lang,game}})));}
+const {lang,game}=Astro.props as {lang:Language;game:'jackinvaders'|'jacktools-robby-quest'};
+---
+<CompanyGamePage lang={lang} gameId={game}/>

@@ -19,10 +19,10 @@ for(const lang of ['de','en','es','fr']){
   await expect(games).toHaveAttribute('aria-selected','true');
   await expect(page.locator('#tools')).toBeHidden();
   await expect(page.locator('#games')).toBeVisible();
-  await expect(page.locator('#games .product-card')).toHaveCount(1);
-  await expect(page.locator('#games .product-card a')).toHaveCount(2);
-  await expect(page.locator('#games .games-secondary')).toHaveAttribute('href',`/${lang}/games/jacktools-racer/`);
-  await expect(page.locator('#games .games-primary')).toHaveAttribute('href',`https://games.jacktools.net/${lang}/jacktools-racer-modes/`);
+  await expect(page.locator('#games .product-card')).toHaveCount(3);
+  await expect(page.locator('#games .product-card a')).toHaveCount(6);
+  await expect(page.locator('#games .games-secondary').first()).toHaveAttribute('href',`/${lang}/games/jacktools-racer/`);
+  await expect(page.locator('#games .games-primary').first()).toHaveAttribute('href',`https://games.jacktools.net/${lang}/jacktools-racer-modes/`);
   await page.locator('#palette-dropdown > summary').click();
   for(const other of ['de','en','es','fr'])await expect(page.locator(`.language-menu a[lang=${other}]`)).toHaveAttribute('href',new RegExp(`/${other}/#games$`));
   await page.locator('#preferences-close').click();
@@ -44,12 +44,12 @@ for(const lang of ['de','en','es','fr']){
   await expect(tools).toHaveAttribute('aria-selected','true');
   await page.locator(`.header-nav a[href="/${lang}/#games"]`).click();
   await expect(games).toHaveAttribute('aria-selected','true');
-  await expect(games).toBeInViewport();
+  await expect(page.locator('#company-spotlight')).toBeInViewport();
   if(lang==='de')await page.locator('[data-home-catalogue]').screenshot({path:info.outputPath('games-tab.png')});
   for(const width of [320,820,1440]){
    await page.setViewportSize({width,height:900});
    await page.evaluate(()=>{document.documentElement.dataset.fontSize='3';document.documentElement.dataset.theme='dark';});
-   await expect(page.locator('#games .games-primary')).toBeVisible();
+   await expect(page.locator('#games .games-primary').first()).toBeVisible();
    expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
   }
   expect(errors).toEqual([]);
@@ -68,7 +68,7 @@ test('server-rendered catalogues stay usable without JavaScript',async({browser,
  await page.goto(baseURL+'/de/#games');
  await expect(page.locator('#tools')).toBeVisible();
  await expect(page.locator('#games')).toBeVisible();
- await expect(page.locator('#games .games-secondary')).toHaveAttribute('href','/de/games/jacktools-racer/');
+ await expect(page.locator('#games .games-secondary').first()).toHaveAttribute('href','/de/games/jacktools-racer/');
  await page.goto(baseURL+'/de/games/');
  await expect(page).toHaveURL(/\/de\/#games$/);
  await expect(page.locator('#games')).toBeVisible();

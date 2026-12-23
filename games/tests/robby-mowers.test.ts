@@ -15,16 +15,15 @@ test('a mower waits seven ticks, clears one moss cell and does not change player
  const s=lane();assert.equal(ROBBY_MOWER_TICKS,7);advance(s,6);assert.equal(s.mowers![0].x,2);stepRobby(s);
  assert.equal(s.mowers![0].x,3);assert.equal(robbyTile(s,3,2),'empty');assert.equal(s.moves,0);assert.equal(s.hearts,0);assert.ok(s.events.some(e=>e.kind==='mow'));
 });
-test('blocked forward steps rotate clockwise in place, never randomly or diagonally',()=>{
- const s=lane();s.mowers![0].x=8;advance(s,7);assert.equal(s.mowers![0].direction,'down');assert.equal(s.mowers![0].x,8);
- advance(s,7);assert.equal(s.mowers![0].direction,'left');advance(s,7);assert.equal(s.mowers![0].x,7);
+test('blocked forward steps choose a new heading in place without moving diagonally',()=>{
+ const s=lane();s.mowers![0].x=8;advance(s,7);assert.notEqual(s.mowers![0].direction,'right');assert.equal(s.mowers![0].x,8);assert.equal(s.mowers![0].y,2);
 });
 test('hearts, exits and transport portals block mowers without being consumed',()=>{
  for(const tile of ['heart','exit','transport'] as const){const s=lane();s.tiles[2*s.width+3]=tile;advance(s,7);assert.equal(s.mowers![0].x,2);assert.equal(robbyTile(s,3,2),tile);}
 });
 test('Robby and mowers block one another without pushing or damage',()=>{
  const s=lane();s.player={x:3,y:2};stepRobby(s,'left');assert.equal(s.player.x,3);assert.equal(s.mowers![0].x,2);
- advance(s,6);assert.equal(s.mowers![0].x,2);assert.equal(s.mowers![0].direction,'down');assert.equal(s.phase,'playing');
+ advance(s,6);assert.equal(s.mowers![0].x,2);assert.notEqual(s.mowers![0].direction,'right');assert.equal(s.phase,'playing');
 });
 test('two mowers cannot overlap or swap even on the same tick',()=>{
  const s=newRobby(['##########','#R.....hE#','#.rl.....#','##########']);advance(s,7);assert.deepEqual(s.mowers?.map(m=>m.x),[2,3]);assert.equal(new Set(s.mowers?.map(m=>`${m.x},${m.y}`)).size,2);
@@ -35,7 +34,7 @@ test('mowers toggle a switch once on entry, never while idling',()=>{
 test('mowers press plates and hold occupied gates/laser barriers open safely',()=>{
  const s=newRobby(['##########','#R.....hE#','#.r1.I...#','##########']);advance(s,7);assert.equal(robbyPlatePressed(s,3,2),true);assert.equal(robbyGateOpen(s,5,2),true);
  s.mowers![0].x=5;assert.equal(robbyGateOpen(s,5,2),true);
- const q=lane();q.tiles[2*q.width+3]='barrier';advance(q,7);assert.equal(q.mowers![0].x,2);assert.equal(q.mowers![0].direction,'down');
+ const q=lane();q.tiles[2*q.width+3]='barrier';advance(q,7);assert.equal(q.mowers![0].x,2);assert.notEqual(q.mowers![0].direction,'right');
 });
 test('belts carry mowers and switches activate on carried entry, without double movement',()=>{
  const s=newRobby(['##########','#R.....hE#','#.>a.I...#','##########']);s.mowers=[{id:0,x:2,y:2,direction:'right'}];advance(s,3);assert.equal(s.mowers[0].x,3);assert.equal(s.circuits![0].latched,true);
@@ -99,7 +98,7 @@ test('uninvited help can be stopped by a timed sphere drop, preserving the plate
  for(let i=0;i<s.tiles.length;i++)if(s.tiles[i]==='heart')go(i%s.width,Math.floor(i/s.width));go(14,1);assert.equal(s.phase,'won');
 });
 test('an unopposed mower can undermine a weighted plate and close its gate',()=>{
- const s=newRobby(robbyLevelRows(18));advance(s,36);assert.equal(robbyTile(s,7,6),'empty');assert.equal(robbyPlatePressed(s,7,5),false);assert.equal(robbyGateOpen(s,9,5),false);
+ const s=newRobby(robbyLevelRows(18));for(let n=0;n<1500&&robbyTile(s,7,6)!=='empty';n++)stepRobby(s);advance(s,2);assert.equal(robbyTile(s,7,6),'empty');assert.equal(robbyPlatePressed(s,7,5),false);assert.equal(robbyGateOpen(s,9,5),false);
 });
 test('nineteen workshops and both mower descriptions are complete in four languages',()=>{
  assert.equal(ROBBY_LEVEL_COUNT,19);
@@ -110,4 +109,19 @@ test('nineteen workshops and both mower descriptions are complete in four langua
 test('a bomb impact removes nearby cargo before later gravity processing, without ghost fall events',()=>{
  const s=newRobby(['##########','#R.....hE#','#..DO....#','#..r.....#','##########']);s.objects.find(o=>o.kind==='bomb')!.moving=true;
  stepRobby(s);assert.equal(s.objects.length,0);assert.equal(s.mowers!.length,0);assert.equal(s.events.some(e=>e.kind==='fall'),false);
+});
+
+test('the garden helper leaves wall-following and changes direction even on open moss',()=>{
+ const s=newRobby(robbyLevelRows(17)),visited=new Set<string>();let openTurns=0;
+ for(let tick=0;tick<700;tick++){
+  const m=s.mowers![0],direction=m.direction,[dx,dy]=ROBBY_DELTAS[direction],open=robbyTile(s,m.x+dx,m.y+dy)==='moss';
+  stepRobby(s);if(direction!==m.direction&&open)openTurns++;visited.add(`${m.x},${m.y}`);
+ }
+ assert.ok(openTurns>=8);assert.ok(visited.size>=30);assert.ok(visited.has('6,7'));
+});
+test('identical inputs and a snapshot replay preserve the mower random stream',()=>{
+ const a=newRobby(robbyLevelRows(17)),b=newRobby(robbyLevelRows(17));
+ for(let i=0;i<123;i++){stepRobby(a);stepRobby(b);}assert.deepEqual(robbySnapshot(a),robbySnapshot(b));
+ const c={...robbySnapshot(a),events:[]};for(let i=0;i<120;i++){stepRobby(a);stepRobby(c);}assert.deepEqual(robbySnapshot(a),robbySnapshot(c));
+ assert.ok((a.mowers![0].actions??0)>0);assert.ok(a.mowers![0].rng!==undefined);
 });

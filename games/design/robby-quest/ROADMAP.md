@@ -109,9 +109,12 @@ nicht, dass ein Element bereits im Spiel verfügbar ist.
   Die konservative Wegprüfung berücksichtigt möglichen Magnetzug ohne
   unerreichbare Schiebepositionen zu verlangen. Emitter bleiben feste Hindernisse.
 
-- **Autonomer Mähroboter:** runder langsamer Werkstatthelfer, ein Schritt alle
-  sieben Takte / 1,26 Sekunden Spielzeit. Blockiert bedeutet auf der Stelle im
-  Uhrzeigersinn drehen. Ein großer Pfeil/Frontlicht zeigt seine Richtung.
+- **Autonomer Mähroboter:** kantiger langsamer Werkstatthelfer, ein Schritt alle
+  sieben Takte / 1,26 Sekunden Spielzeit. Nach kurzem geradem Anlauf wechselt er
+  gelegentlich die Richtung, bevorzugt zu frischem Moos; auch Hindernisse lösen
+  eine neue freie Richtung aus. Jede Drehung erfolgt langsam auf der Stelle;
+  ein großer Pfeil/Frontlicht kündigt die Fahrt an. Gespeicherter Zufallszustand
+  macht Neustarts unter gleichen Bedingungen reproduzierbar.
   Er mäht Moos, schaltet beim Betreten, beschwert Platten und aktiviert brüchige
   Böden. Herzen, Ausgang und Transportportale bleiben geschützt. Kein Schieben,
   kein Überlagern und kein Angriff auf Robby; keine Gravitation oder Magnetwirkung.

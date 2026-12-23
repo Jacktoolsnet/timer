@@ -1384,8 +1384,12 @@ Browserregression: echtes Vollbild in vier Sprachen bei 1920×1080, 1440×1000,
 
 - `r/v/l/u` markieren einen Mäher mit Richtung rechts/unten/links/oben.
   `RobbySnapshot.mowers` und `wrecks` werden tief kopiert. `ROBBY_MOWER_TICKS=7`
-  ergibt 1,26 Sekunden Spielzeit je Vorwärtsschritt oder blockierter Rechtsdrehung.
-  Keine Zufallsentscheidungen, keine versteckte Verfolgung; ID-Reihenfolge ist stabil.
+  ergibt 1,26 Sekunden Spielzeit je Fahrt oder Drehung auf der Stelle.
+  Nach vier Anlaufaktionen kann der Mäher mit 34 % Wahrscheinlichkeit
+  eine neue freie Richtung wählen. Frisches Moos wird bevorzugt; Hindernisse
+  lösen sofort eine neue freie Richtungswahl aus. Eigener gespeicherter Xorshift-
+  Zustand und Aktionszähler pro Mäher: reproduzierbar bei gleichen Eingaben und
+  nach Snapshot/Neustart, ohne Echtzeit oder Math.random. Keine Verfolgung.
 - Mäher räumen Moos, aktivieren Schalter beim Eintritt und brüchige Böden wie Robby,
   zählen als Gewicht für Platten und halten belegte Tore/Laser offen. Herzen,
   Ausgang und Transportportale blockieren. Sie sind weder schiebbar noch magnetisch,
@@ -1413,3 +1417,10 @@ Browserregression: echtes Vollbild in vier Sprachen bei 1920×1080, 1440×1000,
   Drehung, Schalter, Platten, Bänder, fragile Böden, Magnetblockierung, Stein- und
   Bombentreffer, Neustart und Sackgassen ab. Browsertests prüfen reales Rendering,
   eingefrorene Pause, automatisches Schalten und einen gezielten Kugeltreffer.
+
+### Mähroboter: kantigeres Gehäuse
+
+Flaches rechteckiges Chassis mit kleinen abgeschrägten Kanten, seitlichen
+Profilrädern, schrägen Frontstoßfängern und hinteren Lüftungsschlitzen ersetzt
+die runde Form. Segmentiertes Schneidlicht und großer Richtungspfeil bleiben
+klar sichtbar. Nur die Darstellung ändert sich, nicht Fahrverhalten oder Kollision.

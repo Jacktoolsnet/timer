@@ -337,26 +337,33 @@ export function createRobbyScene(canvas:HTMLCanvasElement,host:HTMLElement,initi
    const shine=mesh(sphere,cyan,g,-.12,.15,.21);shine.scale.set(.055,.1,.025);
   }
  }
- // Autonomous garden helper: low round chassis, protected wheels, cutting
+ // Autonomous garden helper: low angular chassis, protected wheels, cutting
  // light and a large directional arrow, distinct from Robby's upright body.
  const mowerModels=new Map<number,{root:THREE.Group;sparks:THREE.Mesh[]}>();
  const mowerPaint=mat('#80b87f',.35,.48),mowerLight=mat('#83ffd1',.1,.3,'#25bd89');
  mowerLight.emissiveIntensity=.65;
  for(const mower of initial.mowers??[]){
   const root=new THREE.Group();world.add(root);
-  mesh(sphere,dark,root,0,0,.13).scale.set(.39,.34,.14);
-  mesh(geo(new THREE.TorusGeometry(.31,.022,8,32)),mowerLight,root,0,0,.13);
-  mesh(sphere,mowerPaint,root,0,0,.24).scale.set(.34,.30,.15);
+  mesh(bevel(.73,.65,.18,.035),dark,root,0,0,.13);
+  // Segmented cutting light follows the rectangular skirt rather than a ring.
   for(const side of [-1,1]){
-   box(root,dark,side*.33,0,.17,.13,.35,.17);
-   for(const dy of [-.11,0,.11])box(root,metal,side*.33,dy,.27,.12,.028,.025);
+   box(root,mowerLight,side*.33,0,.22,.025,.46,.025);
+   box(root,mowerLight,0,side*.29,.22,.52,.025,.025);
   }
-  mesh(sphere,visor,root,0,.035,.37).scale.set(.20,.17,.04);
+  mesh(bevel(.62,.54,.19,.025),mowerPaint,root,0,0,.265);
+  for(const side of [-1,1]){
+   box(root,dark,side*.335,0,.17,.15,.39,.19);
+   for(const dy of [-.14,-.07,0,.07,.14])box(root,metal,side*.335,dy,.285,.145,.024,.035);
+   // Sloped bumper cheeks give the nose a purposeful utility-robot silhouette.
+   const cheek=box(root,metal,side*.27,.245,.31,.16,.07,.10);cheek.rotation.z=-side*.55;
+  }
+  mesh(bevel(.39,.27,.045,.02),visor,root,0,.035,.395);
   // Arrow points along local +Y. The whole chassis follows its grid heading.
-  box(root,mowerLight,0,.04,.43,.032,.17,.02);
-  for(const side of [-1,1]){const arrow=box(root,mowerLight,side*.045,.10,.43,.12,.028,.025);arrow.rotation.z=-side*.7;}
-  box(root,mowerLight,0,.27,.33,.23,.045,.04);
-  for(const dx of [-.14,.14])mesh(sphere,silver,root,dx,-.19,.36).scale.setScalar(.025);
+  box(root,mowerLight,0,.04,.45,.032,.17,.02);
+  for(const side of [-1,1]){const arrow=box(root,mowerLight,side*.045,.10,.45,.12,.028,.025);arrow.rotation.z=-side*.7;}
+  box(root,mowerLight,0,.27,.395,.23,.045,.04);
+  for(const dy of [-.16,-.205,-.25])box(root,dark,0,dy,.385,.22,.018,.02);
+  for(const dx of [-.24,.24])mesh(sphere,silver,root,dx,-.22,.39).scale.setScalar(.022);
   const sparks=Array.from({length:8},()=>{const p=mesh(unitBox,amber,root);p.visible=false;return p;});
   mowerModels.set(mower.id,{root,sparks});
  }

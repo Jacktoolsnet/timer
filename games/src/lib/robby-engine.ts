@@ -1,3 +1,4 @@
+import {robbyMowerNavigation} from './robby-mower-navigation.ts';
 /** Integer-grid simulation. Rendering never decides collisions or puzzle rules. */
 export type Direction='up'|'down'|'left'|'right';
 export type Tile='wall'|'brick'|'moss'|'empty'|'heart'|'exit'|'plate'|'gate'|'belt-left'|'belt-right'|'fragile'|'switch'|'transport'|'barrier'|'magnet';
@@ -6,7 +7,7 @@ export type RobbyCircuit={channel:number;plates:{x:number;y:number}[];gates:{x:n
 export type RobbyFloor={x:number;y:number;breakAt?:number;brokenAt?:number};
 export type RobbyTransport={channel:number;ends:{x:number;y:number}[]};
 export type RobbyWarp={entity:number|'robot';from:{x:number;y:number};to:{x:number;y:number};tick:number};
-export type RobbyMower={id:number;x:number;y:number;direction:Direction};
+export type RobbyMower={id:number;x:number;y:number;direction:Direction;rng?:number;actions?:number};
 export type RobbyMowerWreck={id:number;x:number;y:number;tick:number};
 export type RobbyMagnet={x:number;y:number;channel:number};
 export type RobbyBarrier={x:number;y:number;offset:number};
@@ -277,14 +278,18 @@ export function stepRobby(game:RobbyGame,direction?:Direction){
   const tile=robbyTile(game,x,y);
   return (tile==='moss'||tile==='fragile'||tile!=='transport'&&robbyObjectCell(game,x,y))&&!objectAt(x,y)&&!mowerAt(x,y)&&!robotAt(x,y);
  };
- // A blocked forward step turns clockwise in place; no random rerouting.
- // Process stable IDs, never swap/overlap, and never drive into Robby.
+ // Saved pseudo-random wandering, with a slow turn-in-place action so the
+ // arrow previews movement. Prefer fresh moss; no rerolls within a paused frame.
  const mowerStart=new Map((game.mowers??[]).map(m=>[m.id,{x:m.x,y:m.y}]));
  if(game.tick%ROBBY_MOWER_TICKS===0)for(const m of [...game.mowers??[]].sort((a,b)=>a.id-b.id)){
-  const [dx,dy]=ROBBY_DELTAS[m.direction];
-  if(mowerCanEnter(m.x+dx,m.y+dy))enterMower(m,m.x+dx,m.y+dy);
-  else {m.direction=({up:'right',right:'down',down:'left',left:'up'} as const)[m.direction];game.events.push({kind:'mower-turn',x:m.x,y:m.y});}
+  const exits=(Object.entries(ROBBY_DELTAS) as [Direction,readonly[number,number]][]).flatMap(([direction,[dx,dy]])=>
+   mowerCanEnter(m.x+dx,m.y+dy)?[{direction,moss:robbyTile(game,m.x+dx,m.y+dy)==='moss'}]:[]);
+  const choice=robbyMowerNavigation(m.direction,exits,m.rng??((m.id+1)*0x9e3779b9^m.x*73856093^m.y*19349663^game.width*83492791),m.actions??0);
+  m.rng=choice.rng;m.actions=(m.actions??0)+1;
+  if(choice.direction!==m.direction){m.direction=choice.direction;game.events.push({kind:'mower-turn',x:m.x,y:m.y});}
+  else {const [dx,dy]=ROBBY_DELTAS[m.direction];if(mowerCanEnter(m.x+dx,m.y+dy))enterMower(m,m.x+dx,m.y+dy);}
  }
+
  const crumble=(x:number,y:number)=>{
   const floor=game.floors?.find(f=>f.x===x&&f.y===y);
   if(floor)floor.brokenAt=game.tick;

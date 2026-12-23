@@ -19,17 +19,19 @@ if (catalogue) {
    tab.tabIndex = selected ? 0 : -1;
    panels[index].hidden = !selected;
   });
-  document.dispatchEvent(new Event('catalogue-change'));
+  document.dispatchEvent(new CustomEvent('catalogue-change',{detail:{id}}));
  }
  function fromHash(scroll=false) {
   const id = location.hash.slice(1);
   if (id!=='tools' && id!=='games') return;
   activate(id);
-  if (scroll) catalogue!.scrollIntoView({block:'start'});
+  if (scroll) window.scrollTo({top:0,behavior:'instant'});
  }
  activate(location.hash==='#games'?'games':'tools');
  if (location.hash==='#games' || location.hash==='#tools') {
-  requestAnimationFrame(()=>catalogue.scrollIntoView({block:'start'}));
+  const showTop=()=>window.scrollTo({top:0,behavior:'instant'});
+  requestAnimationFrame(showTop);
+  window.addEventListener('load',showTop,{once:true});
  }
  document.addEventListener('click',event=>{
   if (event.defaultPrevented || event.button!==0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
@@ -40,7 +42,8 @@ if (catalogue) {
   event.preventDefault();
   if (location.hash!==url.hash) history.pushState(null,'',url);
   activate(url.hash.slice(1));
-  if (!tablist.contains(link)) catalogue.scrollIntoView({block:'start'});
+  if (!tablist.contains(link) && !link.closest('#company-spotlight')) window.scrollTo({top:0,behavior:'instant'});
+  else if(link.closest('#company-spotlight')) catalogue.scrollIntoView({block:'start'});
  });
  tablist.addEventListener('keydown',event=>{
   const index=tabs.indexOf(event.target as HTMLAnchorElement);

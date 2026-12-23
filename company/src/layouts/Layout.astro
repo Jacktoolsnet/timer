@@ -1,4 +1,5 @@
 ---
+import {gameCatalogue} from '../lib/game-catalogue';
 import OpenSourceLink from '../../../shared/OpenSourceLink.astro';
 import { backgroundCopy } from '../lib/background-copy';
 import ThemeInit from '../../../shared/ThemeInit.astro';
@@ -19,10 +20,11 @@ import {gameCopy,gamePath} from '../lib/games-copy';
 import {invadersBlogCopy} from '../lib/invaders-blog';
 import {adminText} from '../lib/admin-text';
 import '../../../shared/content-links.css';
-interface Props { gamePage?:'index'|'jacktools-racer'; adminView?:'overview'|'profile'|'users'|'certificates'; blogKey?:BlogKey|'index'; lang: Language; title: string; description: string; route: string; noindex?: boolean; legal?: boolean; homeAlternates?: boolean; canonicalPath?:string; socialImageProject?:SocialProject; guideSlug?:string; quietBackground?:boolean; ogType?:'website'|'article' }
+interface Props { gamePage?:'index'|'jacktools-racer'|'jackinvaders'|'jacktools-robby-quest'; adminView?:'overview'|'profile'|'users'|'certificates'; blogKey?:BlogKey|'index'; lang: Language; title: string; description: string; route: string; noindex?: boolean; legal?: boolean; homeAlternates?: boolean; canonicalPath?:string; socialImageProject?:SocialProject; guideSlug?:string; quietBackground?:boolean; ogType?:'website'|'article' }
 const { lang, title, description, noindex = false, legal = false, homeAlternates = true } = Astro.props;
 const t = getCompanyDictionary(lang);
 const motion = backgroundCopy[lang];
+const socialGame=gameCatalogue(lang).find(game=>game.id===Astro.props.gamePage);
 const home = '/' + lang + '/';
 const isAdmin = Astro.props.route === 'admin';
 const canonical = new URL(Astro.props.canonicalPath ?? (Astro.url.pathname === '/' ? '/en/' : Astro.url.pathname), Astro.site);
@@ -71,7 +73,7 @@ const canonical = new URL(Astro.props.canonicalPath ?? (Astro.url.pathname === '
     <meta property="og:title" content={title + ' · JackTools.Net'} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
-    <SocialMeta project="company" customImage={Astro.props.blogKey==='invaders'?{path:'/images/games/jackinvaders-preview.png',alt:invadersBlogCopy[lang].coverCaption,width:1150,height:780}:Astro.props.gamePage||Astro.props.blogKey==='racer'||Astro.props.blogKey==='racer-update'?{path:'/images/games/jacktools-racer-concept.png',alt:gameCopy[lang].concept,width:1672,height:941}:undefined} imageProject={Astro.props.socialImageProject} title={title + ' · JackTools.Net'} description={description} lang={lang} />
+    <SocialMeta project="company" customImage={socialGame?{path:socialGame.image,alt:socialGame.content?.[4] ?? gameCopy[lang].concept,width:socialGame.width,height:socialGame.height}:Astro.props.blogKey==='invaders'?{path:'/images/games/jackinvaders-preview.png',alt:invadersBlogCopy[lang].coverCaption,width:1150,height:780}:Astro.props.gamePage==='jacktools-racer'||Astro.props.blogKey==='racer'||Astro.props.blogKey==='racer-update'?{path:'/images/games/jacktools-racer-concept.png',alt:gameCopy[lang].concept,width:1672,height:941}:undefined} imageProject={Astro.props.socialImageProject} title={title + ' · JackTools.Net'} description={description} lang={lang} />
     <script is:inline>
       try {
         const saved = JSON.parse(localStorage.getItem('jacktools.company.storage-consent.v1') === 'yes' ? localStorage.getItem('jacktools.company.appearance.v1') || 'null' : 'null');
