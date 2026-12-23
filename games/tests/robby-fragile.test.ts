@@ -101,8 +101,8 @@ function solve(level:number){
  const exit=s.tiles.indexOf('exit');go(exit%s.width,Math.floor(exit/s.width));assert.equal(s.hearts,8);assert.equal(s.phase,'won');assert.ok(cracks>=2);assert.ok(crumbles>=2);
 }
 for(const level of [7,8])test(`fragile workshop ${level+1} has a complete solution with no false dead end`,()=>solve(level));
-test('all sixty workshops and fragile instructions have four complete translations',()=>{
- assert.equal(ROBBY_LEVEL_COUNT,60);
+test('all seventy workshops and fragile instructions have four complete translations',()=>{
+ assert.equal(ROBBY_LEVEL_COUNT,70);
  for(const field of ['level8','level9','level8Body','level9Body'] as const)assert.equal(new Set(Object.values(robbyCopy).map(c=>c[field])).size,4);
  for(const c of Object.values(robbyCopy))assert.ok(c.rules.includes('2.16')||c.rules.includes('2,16'));
 });

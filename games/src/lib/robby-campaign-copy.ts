@@ -42,6 +42,16 @@ const expansion:Record<Language,{chapters:string[];levels:[string,string][]}>={
    ["Die Sprenglieferung", "Schicke die Bombe durch das Frachtportal zur Bruchwand. Halte Abstand zur Empfangsstelle und öffne nach der Explosion den letzten Durchgang."],
    ["Die Rundreise", "Drei Portalpaare verbinden die Werkstatträume. Öffne ihre Rückwege und bereite im letzten Raum die Kistenlandung vor, bevor du die Rissstütze auslöst."],
    ["Der Raumknoten", "Bereite die Lieferung vom Frachtportal über das kurze Band vor. Öffne den Service-Rückweg und löse die zweite Kiste aus ihrer Rissstütze: Beide Gewichte öffnen das letzte Tor."],
+   ["Im richtigen Fenster", "Warte vor dem Laserfeld auf grünes Licht. In der sicheren Kammer dahinter findest du den Schalter für den letzten Durchgang."],
+   ["Die verzögerte Lieferung", "Räume den Auffangschacht unter dem Laserfeld frei. Entferne erst danach die Moosstütze der Kiste und weiche seitlich aus. Die Kiste wartet bei Bedarf auf das nächste offene Fenster."],
+   ["Gegentakt", "Die beiden Laserfelder öffnen versetzt. Nutze den großen sicheren Raum dazwischen als Warteplatz und erreiche den Schalter hinter dem zweiten Feld."],
+   ["Der Puffer", "Bereite die Landung vor und löse die Kiste aus ihrer Rissstütze. Sie wartet auf dem Laserfeld. Geh hinter sie und schiebe sie bewusst auf das ausgehende Band."],
+   ["Ruhiger Strom", "Ein sicherer Durchgang führt zum Torschalter. Erkunde die Werkstatt ohne Eile; die goldene Blüte im Seitengarten ist ein freiwilliges Punkte-Ziel."],
+   ["Das Zeitfenster", "Räume die Landung und einen seitlichen Ausweg frei, bevor du die Rissstütze betrittst. Kiste und Robby nutzen unterschiedliche Laserfenster; es ist keine Eile nötig."],
+   ["Die wartende Kiste", "Parke die Empfangskiste auf ihrer seitlichen Platte. Räume dann den Schacht und seine Rissstütze frei. Erst danach schickst du die zweite Kiste durch das Portal und das Laserfeld."],
+   ["Der Taktgarten", "Zwischen den Laserfeldern liegen sichere Gärten. Die beiden Blütengruppen und die goldene Blüte bringen freiwillige Zusatzpunkte; für das Portal zählen nur die Herzen."],
+   ["Zwei Lieferfenster", "Bereite zuerst den linken Schacht vor und liefere die erste Kiste durch ihr Laserfenster. Dahinter wartet die zweite unabhängige Lieferung zum letzten Tor."],
+   ["Der Energietakt", "Bereite den Portalempfang und beide Landungen vor. Übergib die gepufferte Kiste an das Frachtportal und löse danach die zweite Rissstütze. Beide Gewichte sind für das Ziel nötig."],
   ],
  },
  en:{
@@ -83,6 +93,16 @@ const expansion:Record<Language,{chapters:string[];levels:[string,string][]}>={
    ["The explosive delivery", "Send the bomb through the freight portal to the cracked wall. Stay clear of the receiver and open the final passage after the explosion."],
    ["The round trip", "Three portal pairs connect the workshop rooms. Open their return routes and prepare the crate landing in the last room before triggering its cracked support."],
    ["The spatial hub", "Prepare the delivery from the freight portal across the short belt. Open the service return and release the second crate from its cracked support: both weights open the final gate."],
+   ["The right window", "Wait for the laser field to turn green. In the safe room beyond it, find the switch for the final passage."],
+   ["The delayed delivery", "Clear the receiving shaft below the laser field. Only then remove the crate’s moss support and step aside. The crate can wait for the next open window."],
+   ["Out of phase", "The two laser fields open at different times. Use the large safe room between them as a waiting area and reach the switch beyond the second field."],
+   ["The buffer", "Prepare the landing and release the crate from its cracked support. It waits on the laser field. Walk behind it and deliberately push it onto the outgoing belt."],
+   ["A gentle current", "A safe passage leads to the gate switch. Explore the workshop without rushing; the golden flower in the side garden is an optional scoring goal."],
+   ["The time window", "Clear the landing and a sideways escape route before stepping on the cracked support. The crate and Robby use different laser windows; there is no need to rush."],
+   ["The waiting crate", "Park the receiving crate on its side plate. Then clear the shaft and its cracked support. Only afterwards send the second crate through the portal and laser field."],
+   ["The rhythm garden", "Safe gardens lie between the laser fields. Both flower groups and the golden flower offer optional points; only the hearts are required for the exit."],
+   ["Two delivery windows", "Prepare the left shaft first and deliver the first crate through its laser window. Beyond it, a second independent delivery opens the final gate."],
+   ["The energy rhythm", "Prepare the portal receiver and both landings. Hand the buffered crate over to the freight portal, then trigger the second cracked support. Both weights are required to reach the exit."],
   ],
  },
  es:{
@@ -124,6 +144,16 @@ const expansion:Record<Language,{chapters:string[];levels:[string,string][]}>={
    ["La entrega explosiva", "Envía la bomba por el portal de carga hasta la pared agrietada. Aléjate de la recepción y abre el último paso después de la explosión."],
    ["La vuelta por los talleres", "Tres pares de portales conectan las salas del taller. Abre sus rutas de regreso y prepara el aterrizaje de la caja en la última sala antes de activar su soporte agrietado."],
    ["El nudo espacial", "Prepara la entrega desde el portal de carga por la cinta corta. Abre el regreso de servicio y libera la segunda caja de su soporte agrietado: ambos pesos abren la última puerta."],
+   ["En el momento oportuno", "Espera a que el campo láser se ponga verde. En la sala segura del otro lado encontrarás el interruptor del último paso."],
+   ["La entrega aplazada", "Despeja el pozo receptor bajo el campo láser. Solo entonces quita el soporte de musgo de la caja y apártate. La caja puede esperar a la siguiente apertura."],
+   ["A destiempo", "Los dos campos láser se abren en momentos distintos. Usa la amplia sala segura entre ambos para esperar y alcanza el interruptor detrás del segundo campo."],
+   ["El punto de espera", "Prepara el aterrizaje y libera la caja de su soporte agrietado. Esperará sobre el campo láser. Colócate detrás y empújala hacia la cinta de salida."],
+   ["Una corriente tranquila", "Un paso seguro lleva al interruptor de la puerta. Explora el taller sin prisas; la flor dorada del jardín lateral es un objetivo de puntos opcional."],
+   ["La ventana de tiempo", "Despeja el aterrizaje y una salida lateral antes de pisar el soporte agrietado. La caja y Robby usan aperturas distintas; no hace falta correr."],
+   ["La caja en espera", "Aparca la caja receptora sobre su placa lateral. Después despeja el pozo y su soporte agrietado. Solo entonces envía la segunda caja por el portal y el campo láser."],
+   ["El jardín del ritmo", "Hay jardines seguros entre los campos láser. Los dos grupos de flores y la flor dorada dan puntos opcionales; para la salida solo hacen falta los corazones."],
+   ["Dos ventanas de entrega", "Prepara primero el pozo izquierdo y entrega la primera caja por su apertura láser. Detrás espera una segunda entrega independiente para abrir la última puerta."],
+   ["El ritmo de la energía", "Prepara la recepción del portal y ambos aterrizajes. Pasa la caja en espera al portal de carga y activa después el segundo soporte agrietado. Ambos pesos son necesarios para llegar a la salida."],
   ],
  },
  fr:{
@@ -165,6 +195,16 @@ const expansion:Record<Language,{chapters:string[];levels:[string,string][]}>={
    ["La livraison explosive", "Envoyez la bombe par le portail de fret vers le mur fissuré. Éloignez-vous de la réception et ouvrez le dernier passage après l’explosion."],
    ["Le voyage circulaire", "Trois paires de portails relient les salles de l’atelier. Ouvrez leurs retours et préparez la réception de la caisse dans la dernière salle avant de déclencher son support fissuré."],
    ["Le nœud spatial", "Préparez la livraison depuis le portail de fret par le petit tapis. Ouvrez le retour de service et libérez la seconde caisse de son support fissuré : les deux poids ouvrent la dernière porte."],
+   ["Au bon moment", "Attendez que le champ laser passe au vert. Dans la salle sûre située derrière, trouvez l’interrupteur du dernier passage."],
+   ["La livraison différée", "Dégagez le puits de réception sous le champ laser. Retirez ensuite le support de mousse de la caisse et écartez-vous. La caisse peut attendre la prochaine ouverture."],
+   ["À contretemps", "Les deux champs laser s’ouvrent à des moments différents. Utilisez la grande salle sûre entre eux pour attendre et rejoignez l’interrupteur derrière le second champ."],
+   ["Le sas d’attente", "Préparez la réception et libérez la caisse de son support fissuré. Elle attend sur le champ laser. Placez-vous derrière elle et poussez-la sur le tapis de sortie."],
+   ["Un courant paisible", "Un passage sûr mène à l’interrupteur de la porte. Explorez l’atelier sans vous presser ; la fleur dorée du jardin latéral est un objectif facultatif."],
+   ["La fenêtre temporelle", "Dégagez la réception et une sortie latérale avant de marcher sur le support fissuré. La caisse et Robby utilisent des ouvertures différentes ; inutile de se presser."],
+   ["La caisse en attente", "Garez la caisse de réception sur sa plaque latérale. Dégagez ensuite le puits et son support fissuré. Envoyez seulement après la seconde caisse par le portail et le champ laser."],
+   ["Le jardin du rythme", "Des jardins sûrs séparent les champs laser. Les deux groupes de fleurs et la fleur dorée offrent des points facultatifs ; seuls les cœurs sont nécessaires pour sortir."],
+   ["Deux fenêtres de livraison", "Préparez d’abord le puits gauche et livrez la première caisse par son ouverture laser. Derrière, une seconde livraison indépendante ouvre la dernière porte."],
+   ["Le rythme de l’énergie", "Préparez la réception du portail et les deux atterrissages. Confiez la caisse en attente au portail de fret, puis déclenchez le second support fissuré. Les deux poids sont nécessaires pour atteindre la sortie."],
   ],
  },
 };
@@ -182,5 +222,5 @@ export function robbyCampaignCopy(lang:Language){
 }
 /** Reuse the established concept vignettes for new combinations; never request missing assets. */
 export function robbyPreviewIndex(index:number){
- return index<24?index:[4,3,1,11,7,14,10,12,16,8,2,10,12,22,4,8,7,8,4,3,0,4,16,20,2,8,11,12,12,12,22,10,12,1,12,12][index-24]??0;
+ return index<24?index:[4,3,1,11,7,14,10,12,16,8,2,10,12,22,4,8,7,8,4,3,0,4,16,20,2,8,11,12,12,12,22,10,12,1,12,12,14,14,14,10,22,14,12,22,14,14][index-24]??0;
 }

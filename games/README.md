@@ -1733,3 +1733,26 @@ Rückwege und die richtige Bandrichtung werden vor dem Versand vorbereitet.
   workshop-v1 und Datenbankschema unverändert. **Games und Backend gemeinsam
   aktualisieren bzw. Backend neu starten**; keine neue .env-Konfiguration.
 - Nächste geplante Etappe: Kapitel 7 / Level 61–70, Energie im Takt.
+
+
+### Robby Quest: Kapitel 7 – Energie im Takt (61–70)
+
+Aktueller Umfang: **70 spielbare Level**, sieben vollständige Zehnerkapitel.
+Zehn handgebaute Werkstätten kombinieren die bestehenden großzügigen Laserfenster
+mit sicheren Warteplätzen, Rissstützen und vorbereiteten Lieferungen.
+
+- Der Puffer hält Fracht vor der bewussten Übergabe an ein zweites Band zurück.
+  Versetzte Laserfelder haben sichere Zwischenräume statt Reaktionsfallen.
+- Empfangskiste und Portalfracht belasten in Level 67 zwei getrennte Platten;
+  die Prüfung in Level 70 verbindet Puffer, Portal und zweite Rissstützen-Lieferung.
+- Alle neuen Level haben acht Pflicht-Herzen, echte reproduzierbare Eingabe-
+  Lösungen und Durchläufe nach Bonusverfall, mit Wegprüfung nach jedem Takt.
+  Sechs Lieferlevel werden auch bei acht verschiedenen Startphasen gelöst.
+- Der Taktgarten bietet zwei komplett sammelbare Blütengruppen und Gold;
+  Bonusroute und zwingende zwei Gewichte im Finale sind separat getestet.
+- Layouts 01–60 unverändert, zusätzliche Hash-Fixture für 51–60. Vier Sprachen,
+  lokale Konzeptvignetten, Levelauswahl und Ranglisten bis level-70.
+- **Games und Backend gemeinsam aktualisieren bzw. Backend neu starten**.
+  Passende neue Punkte-Caps, unveränderte alte Boards und workshop-v1;
+  keine Migration und keine neuen Umgebungsvariablen.
+- Nächste geplante Etappe: Kapitel 8 / Level 71–80, Die autonomen Gärten.

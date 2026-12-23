@@ -9,7 +9,7 @@ test('Robby API reuses Company routes, anonymous credentials and isolated level/
  const calls:{url:string;init:RequestInit}[]=[];
  const api=createRobbyLeaderboardApi('https://backend.example/',(async(url,init={})=>{calls.push({url:String(url),init});return new Response(JSON.stringify({ticket:'a'.repeat(64)}));}) as typeof fetch);
  assert.equal(await api.start(23),'a'.repeat(64));assert.equal(calls[0].url,'https://backend.example/api/v1/games/robby/tickets/');assert.equal(calls[0].init.credentials,'omit');assert.equal(calls[0].init.referrerPolicy,'no-referrer');assert.deepEqual(JSON.parse(String(calls[0].init.body)),{board:robbyBoard(23)});
- for(const level of [-1,60,.5,NaN])assert.throws(()=>robbyBoard(level));
+ for(const level of [-1,70,.5,NaN])assert.throws(()=>robbyBoard(level));
  assert.equal(ROBBY_RULESET,'workshop-v1');
 });
 test('list/preview never publish, explicit publication sends only frozen level metrics',async()=>{
@@ -36,17 +36,17 @@ test('backend score caps match all current level bonuses; rule changes must vers
   const game=newRobby(robbyLevelRows(i)),flowers=game.flowers??[],groups=new Set(flowers.map(f=>f.group).filter(g=>g!==undefined));
   caps.push(game.total*100+flowers.reduce((n,f)=>n+(f.kind==='gold'?300:f.kind==='mushroom'?150:100),0)+groups.size*200);
  }
- assert.deepEqual(caps,[1100,...Array(18).fill(800),1400,1250,1200,1800,1850,1000,800,1100,1100,1000,1300,800,1000,1100,1600,1000,1100,1000,1800,1250,1350,1000,1000,1100,1100,1200,1300,1250,1550,1300,1750,1000,1100,1000,1100,1200,1100,1250,1100,1300,1750]);
- const backend=readFileSync(new URL('../../backend/src/robby-validation.ts',import.meta.url),'utf8');assert.ok(backend.includes("ROBBY_RULESET='"+ROBBY_RULESET+"'"));assert.ok(backend.includes('1100,...Array<number>(18).fill(800),1400,1250,1200,1800,1850,1000,800,1100,1100,1000,1300,800,1000,1100,1600,1000,1100,1000,1800,1250,1350,1000,1000,1100,1100,1200,1300,1250,1550,1300,1750,1000,1100,1000,1100,1200,1100,1250,1100,1300,1750'));
+ assert.deepEqual(caps,[1100,...Array(18).fill(800),1400,1250,1200,1800,1850,1000,800,1100,1100,1000,1300,800,1000,1100,1600,1000,1100,1000,1800,1250,1350,1000,1000,1100,1100,1200,1300,1250,1550,1300,1750,1000,1100,1000,1100,1200,1100,1250,1100,1300,1750,1000,1100,1000,1100,1200,1000,1250,2100,1050,1750]);
+ const backend=readFileSync(new URL('../../backend/src/robby-validation.ts',import.meta.url),'utf8');assert.ok(backend.includes("ROBBY_RULESET='"+ROBBY_RULESET+"'"));assert.ok(backend.includes('1100,...Array<number>(18).fill(800),1400,1250,1200,1800,1850,1000,800,1100,1100,1000,1300,800,1000,1100,1600,1000,1100,1000,1800,1250,1350,1000,1000,1100,1100,1200,1300,1250,1550,1300,1750,1000,1100,1000,1100,1200,1100,1250,1100,1300,1750,1000,1100,1000,1100,1200,1000,1250,2100,1050,1750'));
  assert.equal(ROBBY_TICK,.18);
  for(const lang of ['de','en','es','fr'] as const){const copy=robbyBoardCopy(lang);assert.ok(copy.help&&copy.time&&copy.steps&&copy.publish);assert.equal(copy.leaderboardPeriods.length,4);}
 });
 
-test('one bounded overview fetch validates all 60 level podiums and rejects malformed or cross-ranked responses',async()=>{
- let url='';const levels=Array.from({length:60},(_,level)=>({level,entries:level===0?[entry]:[]}));
+test('one bounded overview fetch validates all 70 level podiums and rejects malformed or cross-ranked responses',async()=>{
+ let url='';const levels=Array.from({length:70},(_,level)=>({level,entries:level===0?[entry]:[]}));
  const api=createRobbyLeaderboardApi('',(async u=>{url=String(u);return new Response(JSON.stringify({levels}));}) as typeof fetch);
  assert.deepEqual(await api.overview('month'),levels);assert.ok(url.includes('/overview/?'));assert.ok(url.includes('period=month'));assert.ok(!url.includes('track='));
- for(const invalid of [levels.slice(1),[...levels.slice(0,59),{level:0,entries:[]}],[{level:0,entries:[{...entry,rank:2}]},...levels.slice(1)],[{level:0,entries:[{...entry,isOwn:true}]},...levels.slice(1)]]){
+ for(const invalid of [levels.slice(1),[...levels.slice(0,69),{level:0,entries:[]}],[{level:0,entries:[{...entry,rank:2}]},...levels.slice(1)],[{level:0,entries:[{...entry,isOwn:true}]},...levels.slice(1)]]){
   const bad=createRobbyLeaderboardApi('',(async()=>new Response(JSON.stringify({levels:invalid}))) as typeof fetch);await assert.rejects(()=>bad.overview('all'));
  }
 });

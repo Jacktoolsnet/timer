@@ -4,7 +4,7 @@ import {newRobby,robbyLevelRows,stepRobby,robbyTile,robbyGateOpen,robbyBarrierOp
 import {robbyHasPossibleRoute} from '../src/lib/robby-route.ts';
 
 /** Replay only real inputs and idle ticks. Never edit the simulation to "solve" a room. */
-function solution(level:number,waitForBonuses=false,collectBonus=false){
+function solution(level:number,waitForBonuses=false,collectBonus=false,initialDelay=0){
  const game=newRobby(robbyLevelRows(level)),inputs:(Direction|undefined)[]=[];
  const protectedCells=new Set(({40:['5,7','5,8'],43:['4,6','4,7'],44:['6,3'],45:['5,3'],46:['9,6','9,7'],49:['8,7','8,8'],51:['9,5'],53:['10,4']} as Record<number,string[]>)[level]??[]);
  const tick=(direction?:Direction)=>{
@@ -36,6 +36,7 @@ function solution(level:number,waitForBonuses=false,collectBonus=false){
   }
   assert.fail('navigation did not converge');
  };
+ if(initialDelay)wait(initialDelay);
  if(waitForBonuses)wait(1000);
  switch(level){
  case 24:
@@ -213,6 +214,51 @@ function solution(level:number,waitForBonuses=false,collectBonus=false){
   go(11,3);tick('right');wait(18);
   assert.equal(robbyGateOpen(game,13,5),true);break;
 
+ case 60:
+  go(7,6);go(9,2);go(9,3);assert.equal(robbyGateOpen(game,11,4),true);break;
+ case 61:
+  go(4,6);go(4,5);go(3,5);go(4,3);tick('left');wait(65);
+  assert.ok(game.objects.some(o=>o.kind==='crate'&&o.x===4&&o.y===6));
+  assert.equal(robbyGateOpen(game,9,5),true);break;
+ case 62:
+  go(6,7);go(9,3);go(11,3);go(12,7);go(12,8);
+  assert.equal(robbyGateOpen(game,13,5),true);break;
+ case 63:
+  go(7,6);go(7,5);go(6,5);go(3,4);go(3,3);tick('left');wait(70);
+  assert.ok(game.objects.some(o=>o.kind==='crate'&&o.x===5&&o.y===5),'cargo waits in the buffer, without a timed push');
+  assert.equal(robbyGateOpen(game,10,5),false);
+  go(4,5);tick('right');tick('left');wait(65);
+  assert.equal(robbyGateOpen(game,10,5),true);break;
+ case 64:
+  go(10,3);go(11,3);
+  if(collectBonus){go(9,7);go(3,6);}
+  assert.equal(robbyGateOpen(game,12,5),true);break;
+ case 65:
+  go(5,6);go(5,5);go(4,5);go(5,3);tick('left');wait(65);
+  assert.equal(robbyGateOpen(game,12,5),true);break;
+ case 66:
+  go(10,8);go(10,5);go(8,5);tick('right');
+  assert.ok(game.objects.some(o=>o.kind==='crate'&&o.x===10&&o.y===5),JSON.stringify({p:game.player,o:game.objects}));
+  assert.equal(robbyGateOpen(game,12,5),false,'parked crate alone is insufficient');
+  go(9,7);go(9,6);go(8,6);wait(18);go(9,5);go(8,5);go(4,8);go(3,3);tick('left');wait(65);
+  assert.equal(robbyGateOpen(game,12,5),true);break;
+ case 67:
+  if(collectBonus){wait(28);for(const [x,y] of [[2,2],[4,7],[7,3],[8,7],[12,3],[13,8],[13,5]])go(x,y);}
+  break;
+ case 68:
+  go(3,6);go(3,5);go(2,5);go(3,3);tick('left');wait(65);
+  assert.equal(robbyGateOpen(game,6,5),true);
+  go(8,6);go(8,5);go(7,5);go(8,3);tick('left');wait(65);
+  assert.equal(robbyGateOpen(game,11,5),true);break;
+ case 69:
+  go(9,6);go(9,5);go(8,5);go(10,6);go(10,5);go(10,4);go(11,4);
+  go(3,4);go(3,3);tick('left');wait(70);
+  assert.ok(game.objects.some(o=>o.x===5&&o.y===5),'first load remains safely buffered');
+  go(4,5);tick('right');tick('left');wait(65);
+  assert.equal(robbyGateOpen(game,12,5),false,'the remote delivery cannot replace the second weight');
+  go(10,3);tick('right');wait(65);
+  assert.equal(robbyGateOpen(game,12,5),true);break;
+
  }
  // Mandatory goals only: no bonus is required to unlock the exit.
  for(let i=0;i<game.tiles.length;i++)if(game.tiles[i]==='heart')go(i%game.width,Math.floor(i/game.width));
@@ -236,7 +282,7 @@ test('campaign chapters, localized copy and preview assets cover exactly the pla
  const {robbyCampaignCopy,robbyPreviewIndex}=await import('../src/lib/robby-campaign-copy.ts');
  const {existsSync}=await import('node:fs');
  for(const lang of ['de','en','es','fr'] as const){
-  const copy=robbyCampaignCopy(lang);assert.equal(copy.titles.length,ROBBY_LEVEL_COUNT);assert.equal(copy.bodies.length,ROBBY_LEVEL_COUNT);assert.equal(copy.chapters.length,6);
+  const copy=robbyCampaignCopy(lang);assert.equal(copy.titles.length,ROBBY_LEVEL_COUNT);assert.equal(copy.bodies.length,ROBBY_LEVEL_COUNT);assert.equal(copy.chapters.length,7);
   assert.equal(new Set(copy.titles).size,ROBBY_LEVEL_COUNT);
   for(let i=0;i<ROBBY_LEVEL_COUNT;i++){
    assert.ok(copy.titles[i]?.length>3);assert.ok(copy.bodies[i]?.length>20);
@@ -310,5 +356,30 @@ test('the final portal network cannot bypass either delivery at the final lock',
   snapshot.objects=snapshot.objects.filter(o=>o.x!==x);
   assert.equal(robbyGateOpen(snapshot,13,5),false);
   assert.equal(robbyHasPossibleRoute(snapshot),false);
+ }
+});
+
+test('workshops 51–60 retain their published layouts and existing board identities',async()=>{
+ const {readFileSync}=await import('node:fs'),{createHash}=await import('node:crypto');
+ const hashes=JSON.parse(readFileSync(new URL('./fixtures/robby-expansion-51-60.json',import.meta.url),'utf8'));
+ assert.equal(hashes.length,10);
+ for(let i=0;i<10;i++)assert.equal(createHash('sha256').update(robbyLevelRows(i+50).join('\n')).digest('hex'),hashes[i]);
+});
+test('the rhythm garden offers both complete flower groups and its golden detour',()=>{
+ const {game}=solution(67,false,true);assert.deepEqual([...game.bonusGroups!].sort(),[1,2]);assert.equal(game.score,2100);
+});
+
+for(const level of [61,63,65,66,68,69]){
+ test(`timed workshop ${level+1} is solvable across different starting clock phases`,()=>{
+  for(const phase of [0,7,17,18,23,24,39,47])solution(level,false,false,phase);
+ });
+}
+
+test('the rhythm finale requires both weights even with its freight portal available',async()=>{
+ const {robbySnapshot}=await import('../src/lib/robby-engine.ts'),{game}=solution(69);
+ for(const x of [9,10]){
+  const snapshot=robbySnapshot(game);snapshot.player={x:1,y:9};snapshot.phase='playing';
+  snapshot.objects=snapshot.objects.filter(o=>o.x!==x);
+  assert.equal(robbyGateOpen(snapshot,12,5),false);assert.equal(robbyHasPossibleRoute(snapshot),false);
  }
 });

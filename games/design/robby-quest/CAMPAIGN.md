@@ -2,14 +2,14 @@
 
 Stand: 23. Dezember 2026.
 
-**Ziel: 100 handgebaute Level. Spielbar: 01–60.**
-61–100 sind Entwürfe, keine fertigen oder bereits anwählbaren Level.
+**Ziel: 100 handgebaute Level. Spielbar: 01–70.**
+71–100 sind Entwürfe, keine fertigen oder bereits anwählbaren Level.
 Die Umsetzung erfolgt in getesteten Paketen, nicht als zufällige Fülllevel.
 
 ## Dramaturgie
 
 Zehn Kapitel mit je zehn Werkstätten. Reise und Levelbestenliste zeigen nur
-veröffentlichte Werkstätten; die ersten sechs Kapitel sind vollständig.
+veröffentlichte Werkstätten; die ersten sieben Kapitel sind vollständig.
 Alle veröffentlichten Level bleiben frei anwählbar.
 
 | Kapitel | Level | Leitidee / Stand |
@@ -20,7 +20,7 @@ Alle veröffentlichten Level bleiben frei anwählbar.
 | 4 – Die vernetzte Fabrik | 31–40 | Mehrstufige Transporte, Rückwege und Reihenfolge. Fertig. |
 | 5 – Zerbrechliches Gleichgewicht | 41–50 | Tragende Böden, veränderliche Wege und irreversible Entscheidungen. Fertig. |
 | 6 – Wege durch den Raum | 51–60 | Portalpaare, getrennte Arbeitsräume und räumliche Abhängigkeiten. Fertig. |
-| 7 – Energie im Takt | 61–70 | Timing beim Transport statt hektischer Reaktionen. Geplant. |
+| 7 – Energie im Takt | 61–70 | Timing beim Transport statt hektischer Reaktionen. Fertig. |
 | 8 – Die autonomen Gärten | 71–80 | Mäher als berechenbarer Mitspieler und Störfaktor; optionale Sammelwege. Geplant. |
 | 9 – Kettenreaktionen | 81–90 | Kontrollierte Wirkungsfolgen mit Zwischenstopps und Sicherungen. Geplant. |
 | 10 – Das Herz der Werkstatt | 91–100 | Meisterprüfungen aus bekannten Regeln; großes, lesbares Finale. Geplant. |
@@ -150,22 +150,40 @@ Bekannte Physik, Portalpaare und Wertungsregeln bleiben unverändert.
 - Neue Boards level-51 bis level-60, unverändertes workshop-v1, keine Migration
   und keine neuen Umgebungsvariablen. Games und Backend zusammen aktualisieren.
 
-Nächste Etappe: **Kapitel 7, Level 61–70 – Energie im Takt.**
+## Paket 5 – Energie im Takt (61–70, umgesetzt)
+
+Sieben vollständige Zehnerkapitel, **70 spielbare Level**. Laserfelder verwenden
+weiterhin ihre bekannten großzügigen Öffnungszeiten; weder Physik noch Takt
+werden beschleunigt. Sichere Zwischenräume und vorbereitete Landungen zählen.
+
+| Nr. | Titel | Rätselkern / Spannungsrolle |
+| --- | --- | --- |
+| 61 | Im richtigen Fenster | Takt-Durchgang mit Wartebucht, dahinter ein dauerhaft schaltbares Ausgangstor. |
+| 62 | Die verzögerte Lieferung | Empfangsschacht vor Freigabe der Kiste räumen; geschlossener Laser hält Fracht bis zur Öffnung sicher zurück. |
+| 63 | Gegentakt | Zwei versetzte Laserfelder mit großem sicheren Zwischenraum; dahinter der Schalter zur Zielkammer. |
+| 64 | Der Puffer | Rissstütze und Band liefern eine Kiste auf ein Laserfeld. Dort parkt sie, bis Robby sie auf das ausgehende Band schiebt. |
+| 65 | Ruhiger Strom | Erholungswerkstatt mit kurzem Schalterweg und freiwilligem goldenem Seitengarten. |
+| 66 | Das Zeitfenster | Rissstützen-Lieferung durch ein Laserfeld, separater getakteter Serviceweg und vorbereiteter Seitenausgang. |
+| 67 | Die wartende Kiste | Empfangskiste auf seitlicher Platte parken, Rissboden im Fallschacht öffnen, zweite Kiste durch Portal und Laser liefern. Beide Gewichte bleiben nötig. |
+| 68 | Der Taktgarten | Sichere Gärten zwischen zwei Feldern, zwei optionale Blütengruppen und ein goldener Umweg. |
+| 69 | Zwei Lieferfenster | Zwei unabhängige Empfangsschächte und versetzte Lieferfenster öffnen nacheinander zwei Räume. |
+| 70 | Der Energietakt | Kapitelprüfung aus Puffer, Frachtportal, versetztem Empfang und zweiter Rissstützen-Lieferung; beide Gewichte sind zwingend. |
+
+- Vollständige Eingabe-Lösungen und unabhängige deterministische Wiederholung
+  für jedes Level, mit positiver Wegprüfung nach jedem Takt.
+- Alle zehn bleiben nach Bonusverfall lösbar. Sechs Lieferwerkstätten werden
+  zusätzlich mit acht verschiedenen Startphasen des Lasertakts gelöst.
+- Vollständige freiwillige Bonusroute in Level 68: beide Gruppen und Gold.
+  Puffer-Test prüft, dass Fracht ohne Robbys Übergabe nicht selbst weiterfährt;
+  das Portal in Level 70 umgeht keines der beiden Pflichtgewichte.
+- Zusätzliche Hash-Fixture schützt Layouts 51–60; alle bisherigen 60 Level,
+  Boards und workshop-v1 bleiben unverändert. Vier Sprachfassungen und lokale
+  Konzeptvignetten ergänzen Reise und Bestenliste bis level-70.
+- Games und Backend zusammen aktualisieren. Keine neue Migration oder .env-Werte.
+
+Nächste Etappe: **Kapitel 8, Level 71–80 – Die autonomen Gärten.**
 
 ## Nächste Pakete – konkrete Entwürfe
-
-### Kapitel 7 (61–70)
-
-61. **Im richtigen Fenster** – großzügiger Takt-Durchgang mit Wartebucht.
-62. **Die verzögerte Lieferung** – Fracht vor der Barriere bereitstellen.
-63. **Gegentakt** – zwei versetzte Barrieren mit sicherem Zwischenraum.
-64. **Der Puffer** – Bandtransport anhalten und erst nach Vorbereitung freigeben.
-65. **Ruhiger Strom** – kurzer Schalterweg ohne Zeitdruck als Erholung.
-66. **Das Zeitfenster** – Rissboden und Barriere kombinieren, sicheren Ausweg vorher öffnen.
-67. **Die wartende Kiste** – belegtes Portalziel und rhythmischer Empfang.
-68. **Der Taktgarten** – optionale Blumenroute zwischen großzügigen Durchgängen.
-69. **Zwei Lieferfenster** – unabhängige Frachtströme in sinnvoller Reihenfolge starten.
-70. **Der Energietakt** – Kapitelprüfung mit Zwischenstopps statt framegenauer Aktionen.
 
 ### Kapitel 8 (71–80)
 
