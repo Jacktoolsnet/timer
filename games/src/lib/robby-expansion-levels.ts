@@ -1,5 +1,5 @@
 /** Authored workshop puzzles, not random variations. Existing levels 01–24 stay frozen. */
-export const ROBBY_LEVEL_COUNT=80;
+export const ROBBY_LEVEL_COUNT=90;
 export const ROBBY_CAMPAIGN_TARGET=100;
 export const ROBBY_CHAPTER_SIZE=10;
 export function robbyExpansionRows(level:number):string[]{
@@ -331,6 +331,68 @@ export function robbyExpansionRows(level:number):string[]{
   put('#',[[3,2],[5,2],[3,3],[5,3],[3,4],[5,4],[7,6],[9,6],[11,6],[8,7],[10,7]]);
   hearts([[1,2],[6,2],[3,8],[5,8],[9,2],[11,8],[13,3],[14,8]]);
   put('e',[[2,2],[6,8],[13,6]]);put('G',[[14,6]]);put('i',[[7,3]]);break;
+
+ case 80: // Prepare the remote receiver before the first plate automatically dispatches the next crate.
+  divide(6);divide(12);put('I',[[6,7],[9,3]]);put('J',[[12,5]]);
+  put('O',[[3,2]]);put('F',[[3,3]]);put('1',[[3,6]]);put('C',[[9,2]]);put('2',[[10,6]]);
+  put('p',[[9,5],[10,3]]);put('q',[[4,8],[8,8]]);
+  put('#',[[2,2],[4,2],[2,6],[4,6],[3,7],[10,7],[9,6],[11,6],[8,2],[10,2]]);
+  hearts([[1,2],[5,2],[2,8],[5,8],[10,1],[11,8],[13,3],[14,8]]);
+  put('f',[[2,5]]);put('i',[[13,6]]);break;
+ case 81: // A remote explosion clears the belt outlet; the crate stays on its cracked support until dispatch.
+  divide(12);put('I',[[12,5]]);put('D',[[4,2]]);put('p',[[4,4],[9,4]]);
+  put('C',[[8,2]]);put('F',[[8,3]]);put('>',[[8,5],[9,5]]);put('X',[[10,5]]);put('1',[[10,7]]);
+  put('#',[[8,6],[9,6],[10,8]]);
+  hearts([[1,2],[6,2],[2,8],[6,8],[10,2],[11,8],[13,3],[14,8]]);
+  put('G',[[7,7]]);put('i',[[13,6]]);break;
+ case 82: // Isolate magnet circuit I from the final plate circuit III; the sphere releases a second load.
+  divide(12);put('K',[[12,5]]);put('M',[[10,3]]);put('a',[[2,8]]);
+  put('O',[[6,3]]);put('F',[[9,4]]);put('2',[[9,6]]);put('C',[[3,2]]);put('J',[[3,3]]);put('3',[[3,6]]);
+  put('#',[[5,3],[6,4],[7,4],[8,4],[8,6],[10,6],[9,7],[3,7],[2,2],[4,2]]);
+  hearts([[1,2],[5,2],[2,7],[6,8],[9,2],[11,8],[13,3],[14,8]]);
+  put('f',[[4,7],[13,6]]);break;
+ case 83: // Reuse a single crate: Robby briefly takes over its first plate while the crate occupies the small gate.
+  divide(12);put('J',[[12,5]]);put('I',[[7,6]]);put('C',[[3,6]]);put('1',[[5,6]]);put('2',[[9,6]]);
+  put('#',[[3,7],[4,7],[5,7],[6,7],[7,7],[8,7],[9,7],[7,5]]);
+  hearts([[1,2],[5,2],[2,8],[6,8],[10,2],[11,8],[13,3],[14,8]]);
+  put('e',[[2,4],[10,4],[13,6]]);break;
+ case 84: // Respite: land on a solid shelf, then make one clear handover to the outgoing belt.
+  divide(10);put('I',[[10,5]]);put('C',[[4,2]]);put('F',[[4,3]]);put('>',[[5,5],[6,5]]);put('1',[[7,5]]);
+  put('#',[[4,6],[5,6],[6,6],[7,6]]);
+  hearts([[2,2],[6,2],[2,8],[8,8],[12,2],[13,3],[12,7],[14,8]]);
+  put('f',[[3,6]]);put('G',[[13,6]]);break;
+ case 85: // One shared reversible belt has a portal receiver on the left and a direct shaft on the right.
+  divide(12);put('I',[[12,5]]);put('C',[[5,2],[7,2]]);put('{',[[4,4],[5,4],[6,4],[7,4]]);put('c',[[2,8]]);
+  put('p',[[3,4],[9,3]]);put('1',[[9,6],[8,6]]);
+  put('#',[[4,5],[5,5],[6,5],[7,5],[9,7],[8,7],[7,6],[10,6]]);
+  hearts([[1,2],[3,2],[2,7],[6,8],[9,2],[11,8],[13,3],[14,8]]);
+  put('i',[[2,6],[13,6]]);break;
+ case 86: // The last switch dispatches into a stable buffer; Robby then hands the load to the freight portal.
+  divide(12);put('I',[[12,5]]);put('C',[[4,2]]);put('K',[[4,3]]);put('c',[[2,8]]);
+  put('>',[[4,5],[5,5]]);put('Y',[[6,5]]);put('p',[[7,5],[9,3]]);put('1',[[9,6]]);
+  put('#',[[4,6],[5,6],[6,6],[7,6],[8,6],[10,6],[9,7],[3,2],[5,2]]);
+  hearts([[1,2],[7,2],[2,7],[6,8],[10,2],[11,8],[13,3],[14,8]]);
+  put('G',[[8,8]]);put('s',[[13,6]]);break;
+ case 87: // Optional complete constellation of two flower groups, seeds, mushrooms and a golden bloom.
+  divide(8);put('I',[[8,5]]);put('a',[[2,7]]);
+  put('#',[[3,5],[5,5],[6,6],[11,4]]);
+  hearts([[2,2],[6,2],[2,8],[6,8],[10,2],[13,3],[10,8],[14,8]]);
+  put('e',[[3,3],[5,6],[7,2]]);put('j',[[10,3],[12,5],[13,7]]);
+  put('s',[[4,4],[10,7]]);put('i',[[6,4],[12,2]]);put('G',[[13,5]]);break;
+ case 88: // Three prepared receptions: sphere releases belt crate, which releases the last straight-falling crate.
+  divide(12);put('K',[[12,5]]);put('O',[[3,2]]);put('F',[[3,3]]);put('1',[[3,6]]);
+  put('C',[[7,2],[10,2]]);put('I',[[7,3]]);put('J',[[10,3]]);put('>',[[7,5],[8,5]]);
+  put('2',[[9,6]]);put('3',[[10,6]]);
+  put('#',[[2,2],[4,2],[2,6],[4,6],[3,7],[6,2],[8,2],[9,2],[11,2],[7,6],[8,6],[11,6],[9,7],[10,7]]);
+  hearts([[1,2],[5,2],[2,8],[6,8],[8,1],[11,8],[13,3],[14,8]]);
+  put('f',[[4,7]]);put('G',[[13,6]]);put('i',[[11,5]]);break;
+ case 89: // Finale: blast the belt outlet first, then a portal sphere starts the crate chain.
+  divide(12);put('J',[[12,5]]);put('D',[[6,2]]);put('C',[[4,2]]);put('I',[[4,4]]);put('F',[[4,3]]);
+  put('>',[[4,5],[5,5],[6,5]]);put('X',[[7,5]]);put('2',[[7,7]]);
+  put('O',[[9,2]]);put('F',[[9,3]]);put('p',[[9,5],[3,5]]);put('1',[[3,7]]);
+  put('#',[[3,2],[5,2],[8,2],[10,2],[4,6],[5,6],[6,6],[3,8],[7,8]]);
+  hearts([[1,2],[7,2],[2,8],[6,8],[10,1],[11,8],[13,3],[14,8]]);
+  put('G',[[13,6]]);put('i',[[2,6]]);put('e',[[1,5],[8,8],[11,3]]);break;
  default:throw new Error('Unpublished level');
 
  }

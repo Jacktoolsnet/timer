@@ -15,7 +15,7 @@ test('Robby completed levels remain publishable after automatic transition; publ
  let published=false,submits=0;
  await page.route('**/api/v1/games/robby/**',async r=>{
   const path=new URL(r.request().url()).pathname,body=r.request().postDataJSON();calls.push({path,body});
-  if(path.includes('/overview/'))return r.fulfill({json:{levels:Array.from({length:80},(_,level)=>({level,entries:published&&level===0?[{points:800,steps:8,elapsedMs:1620,rank:1,isOwn:false}]:[]}))}});
+  if(path.includes('/overview/'))return r.fulfill({json:{levels:Array.from({length:90},(_,level)=>({level,entries:published&&level===0?[{points:800,steps:8,elapsedMs:1620,rank:1,isOwn:false}]:[]}))}});
   if(path.includes('/tickets/'))return r.fulfill({json:{ticket:'a'.repeat(64)}});
   if(path.includes('/preview/'))return r.fulfill({json:{rank:2,entries:[{points:800,steps:8,elapsedMs:1620,rank:1,isOwn:false},{points:body.points,steps:body.steps,elapsedMs:body.elapsedMs,rank:2,isOwn:true}]}});
   if(path.includes('/runs/')){submits++;if(submits===1)return r.fulfill({status:503,json:{error:'unavailable'}});published=true;return r.fulfill({json:{runId:'aaaaaaaa-0000-0000-0000-000000000001'}});}
@@ -47,7 +47,7 @@ test('Robby leaderboard supports four localized periods, narrow layouts, fullscr
  let offline=false,longList=false;const periods:string[]=[];
  await page.route('**/api/v1/games/robby/**',r=>{
   const url=new URL(r.request().url());periods.push(url.searchParams.get('period')!);
-  if(url.pathname.includes('/overview/'))return offline?r.fulfill({status:503,json:{error:'unavailable'}}):r.fulfill({json:{levels:Array.from({length:80},(_,level)=>({level,entries:longList?[{rank:1,points:800,steps:80,elapsedMs:36000,isOwn:false}]:[]}))}});
+  if(url.pathname.includes('/overview/'))return offline?r.fulfill({status:503,json:{error:'unavailable'}}):r.fulfill({json:{levels:Array.from({length:90},(_,level)=>({level,entries:longList?[{rank:1,points:800,steps:80,elapsedMs:36000,isOwn:false}]:[]}))}});
   return offline?r.fulfill({status:503,json:{error:'unavailable'}}):r.fulfill({json:{entries:longList?Array.from({length:100},(_,i)=>({rank:i+1,points:800,steps:80+i,elapsedMs:36000,isOwn:false})):[],ownRun:null}});
  });
  for(const lang of ['de','en','es','fr'] as const){
@@ -68,11 +68,11 @@ test('ranked workshop journey shows three runs per level and opens Top100 withou
  test.setTimeout(150000);let overviewRequests=0,listRequests=0;
  await page.route('**/api/v1/games/robby/**',r=>{
   const url=new URL(r.request().url()),entries=Array.from({length:100},(_,i)=>({rank:i+1,points:800,steps:40+i,elapsedMs:18000+i*180,isOwn:false}));
-  if(url.pathname.includes('/overview/')){overviewRequests++;return r.fulfill({json:{levels:Array.from({length:80},(_,level)=>({level,entries:level===4?[]:entries.slice(0,3)}))}});}
+  if(url.pathname.includes('/overview/')){overviewRequests++;return r.fulfill({json:{levels:Array.from({length:90},(_,level)=>({level,entries:level===4?[]:entries.slice(0,3)}))}});}
   listRequests++;return r.fulfill({json:{entries,ownRun:null}});
  });
  await page.goto(route);await confirm(page);await page.locator('.robby-menu [data-robby-board-open]').click();await expect(page.locator('#robby-board-trail')).toBeVisible();
- await expect(page.locator('[data-robby-board-level]')).toHaveCount(80);await expect(page.locator('#robby-board select')).toHaveCount(0);
+ await expect(page.locator('[data-robby-board-level]')).toHaveCount(90);await expect(page.locator('#robby-board select')).toHaveCount(0);
  await expect(page.locator('[data-robby-podium="0"] .robby-podium-run')).toHaveCount(3);await expect(page.locator('[data-robby-podium="4"]')).toContainText('Noch keine');
  expect(overviewRequests).toBe(1);expect(listRequests).toBe(0);
  await page.locator('[data-robby-board-level="23"]').click();await expect(page.locator('#robby-board-detail-title')).toContainText('goldene');await expect(page.locator('#robby-board-rows tr')).toHaveCount(100);
@@ -85,7 +85,7 @@ test('ranked workshop journey shows three runs per level and opens Top100 withou
 
 test('journey and leaderboard back buttons share the centered refresh icon style',async({page},info)=>{
  test.setTimeout(120000);
- await page.route('**/api/v1/games/robby/**',r=>r.fulfill({json:{levels:Array.from({length:80},(_,level)=>({level,entries:[]}))}}));
+ await page.route('**/api/v1/games/robby/**',r=>r.fulfill({json:{levels:Array.from({length:90},(_,level)=>({level,entries:[]}))}}));
  await page.goto(route,{waitUntil:'domcontentloaded'});await confirm(page);
  const measure=async(selector:string)=>page.locator(selector).evaluate(button=>{
   const r=button.getBoundingClientRect(),svg=button.querySelector('svg')!.getBoundingClientRect(),style=getComputedStyle(button);
@@ -110,16 +110,16 @@ test('expanded campaign offers ten-level chapters and starts the new workshops i
   const copy=robbyCampaignCopy(lang);await page.goto('/'+lang+'/jacktools-robby-quest/',{waitUntil:'domcontentloaded'});await confirm(page);
   await page.locator('#robby-level-open').click();
   const chapters=page.locator('#robby-journey .robby-journey-chapter');
-  await expect(chapters).toHaveCount(8);
-  for(const [chapter,count] of [[0,10],[1,10],[2,10],[3,10],[4,10],[5,10],[6,10],[7,10]])await expect(chapters.nth(chapter).locator('[data-robby-level]')).toHaveCount(count);
-  await expect(page.locator('[data-robby-level]')).toHaveCount(80);
-  await expect(page.locator('[data-robby-level="70"]')).toContainText(copy.titles[70]);
-  await expect(page.locator('[data-robby-level="79"]')).toContainText(copy.titles[79]);
+  await expect(chapters).toHaveCount(9);
+  for(const [chapter,count] of [[0,10],[1,10],[2,10],[3,10],[4,10],[5,10],[6,10],[7,10],[8,10]])await expect(chapters.nth(chapter).locator('[data-robby-level]')).toHaveCount(count);
+  await expect(page.locator('[data-robby-level]')).toHaveCount(90);
+  await expect(page.locator('[data-robby-level="80"]')).toContainText(copy.titles[80]);
+  await expect(page.locator('[data-robby-level="89"]')).toContainText(copy.titles[89]);
   expect(await page.locator('#robby-journey img').evaluateAll(imgs=>imgs.every(img=>(img as HTMLImageElement).complete&&(img as HTMLImageElement).naturalWidth>0))).toBe(true);
-  await page.locator('[data-robby-level="79"]').click();await expect(page.locator('#robby-shell')).toHaveAttribute('data-level','80');await expect(page.locator('#robby-shell')).toHaveAttribute('data-state','countdown');
-  await expect(page.locator('#robby-level-title')).toContainText(copy.titles[79]);
-  await page.locator('#robby-pause').click();await page.locator('#robby-level-open').click();await expect(page.locator('[data-robby-level="79"]')).toHaveAttribute('aria-current','true');
-  await page.locator('[data-robby-level="70"]').click();await expect(page.locator('#robby-shell')).toHaveAttribute('data-level','71');await expect(page.locator('#robby-level-title')).toContainText(copy.titles[70]);
+  await page.locator('[data-robby-level="89"]').click();await expect(page.locator('#robby-shell')).toHaveAttribute('data-level','90');await expect(page.locator('#robby-shell')).toHaveAttribute('data-state','countdown');
+  await expect(page.locator('#robby-level-title')).toContainText(copy.titles[89]);
+  await page.locator('#robby-pause').click();await page.locator('#robby-level-open').click();await expect(page.locator('[data-robby-level="89"]')).toHaveAttribute('aria-current','true');
+  await page.locator('[data-robby-level="80"]').click();await expect(page.locator('#robby-shell')).toHaveAttribute('data-level','81');await expect(page.locator('#robby-level-title')).toContainText(copy.titles[80]);
  }
 });
 
@@ -195,7 +195,24 @@ test('garden workshops start correctly on desktop and touch with complete chapte
  const levels=info.project.name==='desktop'?Array.from({length:10},(_,i)=>70+i):[70,71,72,78,79];
  for(const level of levels){
   await page.locator('#robby-level-open').click();
-  if(level===70&&info.project.name==='desktop')await page.locator('#robby-journey .robby-journey-chapter').last().screenshot({path:info.outputPath('chapter-eight.png')});
+  if(level===70&&info.project.name==='desktop')await page.locator('#robby-journey .robby-journey-chapter').nth(7).screenshot({path:info.outputPath('chapter-eight.png')});
+  await page.locator('[data-robby-level="'+level+'"]').click();
+  await expect(page.locator('#robby-shell')).toHaveAttribute('data-level',String(level+1));
+  await expect(page.locator('#robby-level-title')).toContainText(copy.titles[level]);
+  await expect(page.locator('#robby-hearts')).toHaveText('0 / 8');
+  await page.locator('#robby-pause').click();await expect(page.locator('.robby-menu')).toBeVisible();
+ }
+ expect(errors).toEqual([]);
+});
+
+test('chain workshops start correctly on desktop and touch with complete chapter nine previews',async({page},info)=>{
+ test.setTimeout(240000);const errors:string[]=[];page.on('pageerror',error=>errors.push(error.message));
+ const {robbyCampaignCopy}=await import('../src/lib/robby-campaign-copy'),copy=robbyCampaignCopy('de');
+ await page.goto(route,{waitUntil:'domcontentloaded'});await confirm(page);
+ const levels=info.project.name==='desktop'?Array.from({length:10},(_,i)=>80+i):[80,81,83,88,89];
+ for(const level of levels){
+  await page.locator('#robby-level-open').click();
+  if(level===80&&info.project.name==='desktop')await page.locator('#robby-journey .robby-journey-chapter').last().screenshot({path:info.outputPath('chapter-nine.png')});
   await page.locator('[data-robby-level="'+level+'"]').click();
   await expect(page.locator('#robby-shell')).toHaveAttribute('data-level',String(level+1));
   await expect(page.locator('#robby-level-title')).toContainText(copy.titles[level]);

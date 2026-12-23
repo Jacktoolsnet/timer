@@ -1037,7 +1037,7 @@ test('new discovery workshops render distinct mushrooms, seeds, groups and golde
  });
  await page.goto(route);await confirm(page);
  const select=page.locator('#robby-journey'),shell=page.locator('#robby-shell'),view=page.locator('#robby-view');
- await expect(select.locator('[data-robby-level]')).toHaveCount(80);
+ await expect(select.locator('[data-robby-level]')).toHaveCount(90);
  for(const [index,count] of [['20','3'],['21','4'],['22','6'],['23','6']]){
   await chooseLevel(page,index);await expect(view).toHaveAttribute('data-flowers',count);await expect(shell).toHaveAttribute('data-state','paused');
  }
@@ -1074,8 +1074,8 @@ test('workshop journey replaces the dropdown, starts a chosen level directly, an
  const shell=page.locator('#robby-shell'),journey=page.locator('#robby-journey'),open=page.locator('#robby-level-open');
  await expect(page.locator('#robby-level-select')).toHaveCount(0);await expect(journey).toBeHidden();
  await open.click();await expect(journey).toBeVisible();await expect(open).toHaveAttribute('aria-expanded','true');
- await expect(page.locator('.robby-menu')).toBeHidden();await expect(journey.locator('.robby-level-card')).toHaveCount(80);
- await expect(journey.locator('.robby-level-preview')).toHaveCount(80);await expect(journey.locator('[aria-current=true]')).toHaveAttribute('data-robby-level','0');
+ await expect(page.locator('.robby-menu')).toBeHidden();await expect(journey.locator('.robby-level-card')).toHaveCount(90);
+ await expect(journey.locator('.robby-level-preview')).toHaveCount(90);await expect(journey.locator('[aria-current=true]')).toHaveAttribute('data-robby-level','0');
  const tick=await shell.getAttribute('data-tick');await page.waitForTimeout(500);await expect(shell).toHaveAttribute('data-tick',tick!);
  const timeline=await journey.locator('.robby-level-card').first().evaluate(button=>{
   const art=button.querySelector<HTMLElement>('.robby-level-art')!,text=button.querySelector<HTMLElement>('.robby-level-copy')!,a=art.getBoundingClientRect(),t=text.getBoundingClientRect();

@@ -244,14 +244,14 @@ Level; bestehende Wertung, Versionen und Datenschutz-Datenfelder bleiben erhalte
 ## Ausbau auf 100 Level – begonnen
 
 Siehe **[CAMPAIGN.md](CAMPAIGN.md)** für Kapitelbogen, Entwürfe bis Level 100 und
-Freigabekriterien. Aktuell **80 spielbare Werkstätten**, nicht bereits 100.
+Freigabekriterien. Aktuell **90 spielbare Werkstätten**, nicht bereits 100.
 
 - Erstes Erweiterungspaket **25–34**: zehn handgebaute Kombinationsrätsel mit acht
   Herzen, vier Sprachen, echten Lösungsreplays und Bonus-unabhängigen Pflichtzielen.
-- Reise und Bestenliste gruppieren jetzt in acht vollständige Zehnerkapitel (10/10/10/10/10/10/10/10).
+- Reise und Bestenliste gruppieren jetzt in neun vollständige Zehnerkapitel (10/10/10/10/10/10/10/10/10).
   Unfertige Werkstätten werden nicht als scheinbar spielbare Einträge angezeigt.
 - Ursprüngliche 24 Layouts und workshop-v1-Boards bleiben unverändert;
-  zusätzliche Boards bis level-80, keine Datenbankmigration.
+  zusätzliche Boards bis level-90, keine Datenbankmigration.
 - Neue Werkstätten verwenden passende vorhandene Konzeptvignetten.
 - Zweites Paket **35–40** schließt Kapitel 4 ab: Zwischenparken, getrennte
   Stromkreise, Rücktransport, Blumenpause, drei Arbeitsplätze und große Lieferung.
@@ -281,4 +281,13 @@ Freigabekriterien. Aktuell **80 spielbare Werkstätten**, nicht bereits 100.
   Lösungen nach verschiedenen Wartezeiten und langer Untätigkeit, sichere
   Trennung der Pflichtfracht sowie Portal-Abkürzungsprüfung sind getestet.
   Die bisherigen Layouts 61–70 bleiben unverändert.
-- Nächste Etappe: Kapitel 9 mit **81–90**; danach **91–100**.
+- Siebtes Paket **81–90**, Kettenreaktionen, ist umgesetzt:
+  vorbereitete automatische Folgelieferungen, Bombenweiche, Magnetsicherung,
+  wiederverwendete Kiste, geteiltes Band und stabiler Puffer vor dem Frachtportal.
+  Eine dreistufige Folge und die Kombination aus Sprengen, Kugelfreigabe und
+  bewusster Kistenübergabe schließen das Kapitel ab. Die Bonuskonstellation
+  bietet eine vollständig getestete optionale Wertungsroute.
+  Lösungen nach verschiedenen Wartezeiten und nach Bonusverfall prüfen auch,
+  dass keine Folgelieferung während der Vorbereitung ungewollt startet.
+  Die bisherigen Layouts 71–80 bleiben unverändert.
+- Letzte Etappe: Kapitel 10 mit **91–100**, Das Herz der Werkstatt.

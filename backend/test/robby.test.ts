@@ -5,7 +5,7 @@ const board={game:'robby-quest',mode:'level',track:'level-01',ruleset:'workshop-
 const result={points:800,steps:80,elapsedMs:18000};
 test('Robby boards explicitly isolate every level and immutable ruleset',()=>{
  for(let level=1;level<=ROBBY_LEVEL_COUNT;level++)assert.equal(robbyBoard({...board,track:'level-'+String(level).padStart(2,'0')}).track,'level-'+String(level).padStart(2,'0'));
- for(const change of [{track:'level-00'},{track:'level-81'},{track:'level-1'},{game:'jackinvaders'},{ruleset:'old'},{mode:'adventure'},{name:'Alice'}])assert.throws(()=>robbyBoard({...board,...change}));
+ for(const change of [{track:'level-00'},{track:'level-91'},{track:'level-1'},{game:'jackinvaders'},{ruleset:'old'},{mode:'adventure'},{name:'Alice'}])assert.throws(()=>robbyBoard({...board,...change}));
 });
 test('Robby only accepts bounded completed-level score and active-tick metrics',()=>{
  assert.deepEqual(robbyResult(result,board.track),result);

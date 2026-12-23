@@ -9,7 +9,7 @@ function solution(level:number,waitForBonuses=false,collectBonus=false,initialDe
  const protectedCells=new Set(({40:['5,7','5,8'],43:['4,6','4,7'],44:['6,3'],45:['5,3'],46:['9,6','9,7'],49:['8,7','8,8'],51:['9,5'],53:['10,4']} as Record<number,string[]>)[level]??[]);
  const tick=(direction?:Direction)=>{
   inputs.push(direction);stepRobby(game,direction);
-  assert.notEqual(game.phase,'lost',`level ${level+1} tick ${game.tick}: ${game.death}`);
+  assert.notEqual(game.phase,'lost',`level ${level+1} tick ${game.tick}: ${game.death} ${JSON.stringify({p:game.player,b:game.blasts,o:game.objects})}`);
   assert.equal(robbyHasPossibleRoute(game),true,`false dead end in ${level+1} at ${game.player.x},${game.player.y}, tick ${game.tick}`);
  };
  const wait=(n:number)=>{for(let i=0;i<n;i++)tick();};
@@ -308,6 +308,62 @@ function solution(level:number,waitForBonuses=false,collectBonus=false,initialDe
   assert.equal(robbyGateOpen(game,12,5),false,'the second delivery remains mandatory');
   go(10,3);tick('right');wait(20);assert.equal(robbyGateOpen(game,12,5),true);break;
 
+ case 80:
+  go(8,8);go(10,1);go(10,6);go(10,5);go(10,4);go(11,4);go(9,4);go(8,4);go(4,8);
+  go(3,5);go(3,4);
+  assert.ok(game.objects.some(o=>o.kind==='crate'&&o.x===9&&o.y===2),'first plate has not dispatched the crate during preparation');
+  assert.equal(robbyGateOpen(game,12,5),false);go(3,3);tick('left');wait(45);
+  assert.equal(robbyGateOpen(game,6,7),true);assert.equal(robbyGateOpen(game,12,5),true);break;
+ case 81:
+  go(10,7);go(10,6);go(11,6);go(4,3);tick('left');wait(25);
+  assert.equal(robbyTile(game,10,5),'empty');assert.ok(game.objects.some(o=>o.kind==='crate'&&o.x===8&&o.y===2),'blast leaves the held crate intact');
+  go(8,4);go(8,3);tick('left');wait(30);assert.equal(robbyGateOpen(game,12,5),true);break;
+ case 82:
+  go(2,8);go(1,8);go(3,5);go(3,4);go(4,4);
+  go(9,5);go(9,4);tick('right');wait(18);
+  go(7,3);go(8,3);go(9,3);go(8,3);
+  assert.ok(game.objects.some(o=>o.kind==='crate'&&o.x===3&&o.y===2),'second delivery remains held until the sphere arrives');
+  assert.equal(robbyGateOpen(game,12,5),false);go(2,8);tick('left');wait(55);
+  assert.equal(robbyGateOpen(game,12,5),true);break;
+ case 83:
+  go(9,6);go(8,6);go(6,6);go(5,6);go(4,6);go(2,6);
+  tick('right');tick('right');assert.equal(robbyGateOpen(game,7,6),true);
+  tick('right');tick('right');assert.ok(game.objects.some(o=>o.x===7&&o.y===6),'same crate holds the first gate');
+  tick('right');tick('right');go(8,5);assert.equal(robbyGateOpen(game,12,5),true);break;
+ case 84:
+  go(4,5);go(4,4);go(4,3);tick('left');wait(20);go(3,5);tick('right');tick('left');wait(15);
+  assert.equal(robbyGateOpen(game,10,5),true);break;
+ case 85:
+  go(9,2);go(9,6);go(9,5);go(9,4);go(10,4);go(8,6);go(8,5);go(8,4);go(8,3);
+  go(5,3);tick('left');wait(35);assert.equal(robbyGateOpen(game,12,5),false,'first receiver alone is insufficient');
+  go(2,8);tick('left');go(7,3);tick('right');wait(35);assert.equal(robbyGateOpen(game,12,5),true);break;
+ case 86:
+  go(9,6);go(9,5);go(9,4);go(10,4);go(4,4);go(3,4);
+  assert.ok(game.objects.some(o=>o.x===4&&o.y===2),'release only after receiver preparation');
+  go(2,8);tick('left');wait(65);assert.ok(game.objects.some(o=>o.x===6&&o.y===5),'cargo waits in a stable buffer');
+  go(5,5);tick('right');tick('left');wait(30);assert.equal(robbyGateOpen(game,12,5),true);break;
+ case 87:
+  go(2,7);go(3,7);
+  if(collectBonus){
+   wait(28);for(const [x,y] of [[3,3],[5,6],[7,2],[10,3],[12,5],[13,7],[13,5],[4,4],[5,4],[6,4],[10,7],[11,7],[12,2]])go(x,y);
+   wait(56);go(4,4);go(10,7);
+  }
+  break;
+ case 88:
+  go(3,5);go(3,4);go(4,4);
+  go(9,5);go(10,5);go(10,4);go(11,4);go(7,4);go(8,4);
+  for(const x of [7,10])assert.ok(game.objects.some(o=>o.kind==='crate'&&o.x===x&&o.y===2),'both automatic loads stay held until the first sphere');
+  assert.equal(robbyGateOpen(game,12,5),false);go(3,3);tick('left');wait(55);
+  for(const [x,y] of [[3,6],[9,6],[10,6]])assert.ok(game.objects.some(o=>o.x===x&&o.y===y),'all three receptions are loaded');
+  assert.equal(robbyGateOpen(game,12,5),true);break;
+ case 89:
+  go(3,7);go(3,6);go(2,6);go(7,7);go(7,6);go(8,6);go(3,4);go(9,4);go(10,4);
+  go(6,4);go(6,3);tick('left');wait(25);assert.equal(robbyTile(game,7,5),'empty');
+  assert.equal(robbyGateOpen(game,4,4),false,'sphere chain has not started before the blast');
+  go(9,3);tick('right');wait(30);assert.equal(robbyGateOpen(game,4,4),true);
+  assert.equal(robbyGateOpen(game,12,5),false,'last handover is still required');
+  go(4,3);tick('left');wait(30);assert.equal(robbyGateOpen(game,12,5),true);break;
+
  }
  // Mandatory goals only: no bonus is required to unlock the exit.
  for(let i=0;i<game.tiles.length;i++)if(game.tiles[i]==='heart')go(i%game.width,Math.floor(i/game.width));
@@ -331,7 +387,7 @@ test('campaign chapters, localized copy and preview assets cover exactly the pla
  const {robbyCampaignCopy,robbyPreviewIndex}=await import('../src/lib/robby-campaign-copy.ts');
  const {existsSync}=await import('node:fs');
  for(const lang of ['de','en','es','fr'] as const){
-  const copy=robbyCampaignCopy(lang);assert.equal(copy.titles.length,ROBBY_LEVEL_COUNT);assert.equal(copy.bodies.length,ROBBY_LEVEL_COUNT);assert.equal(copy.chapters.length,8);
+  const copy=robbyCampaignCopy(lang);assert.equal(copy.titles.length,ROBBY_LEVEL_COUNT);assert.equal(copy.bodies.length,ROBBY_LEVEL_COUNT);assert.equal(copy.chapters.length,9);
   assert.equal(new Set(copy.titles).size,ROBBY_LEVEL_COUNT);
   for(let i=0;i<ROBBY_LEVEL_COUNT;i++){
    assert.ok(copy.titles[i]?.length>3);assert.ok(copy.bodies[i]?.length>20);
@@ -463,3 +519,19 @@ test('the garden finale portal cannot bypass either of its two mandatory weights
   assert.equal(robbyGateOpen(snapshot,12,5),false);assert.equal(robbyHasPossibleRoute(snapshot),false);
  }
 });
+
+test('workshops 71–80 retain their exact published layouts and board identities',async()=>{
+ const {readFileSync}=await import('node:fs'),{createHash}=await import('node:crypto');
+ const hashes=JSON.parse(readFileSync(new URL('./fixtures/robby-expansion-71-80.json',import.meta.url),'utf8'));
+ assert.equal(hashes.length,10);
+ for(let i=0;i<10;i++)assert.equal(createHash('sha256').update(robbyLevelRows(i+70).join('\n')).digest('hex'),hashes[i]);
+});
+test('the bonus constellation offers both groups, two mature seeds, mushrooms and gold',()=>{
+ const {game}=solution(87,false,true);assert.equal(game.score,2600);assert.deepEqual([...game.bonusGroups!].sort(),[1,2]);
+});
+
+for(const level of [80,81,82,83,85,86,88,89]){
+ test(`chain workshop ${level+1} remains solvable after different preparation delays`,()=>{
+  for(const delay of [0,7,23,48,143])solution(level,false,false,delay);
+ });
+}

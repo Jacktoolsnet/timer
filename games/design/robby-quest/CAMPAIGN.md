@@ -2,14 +2,14 @@
 
 Stand: 23. Dezember 2026.
 
-**Ziel: 100 handgebaute Level. Spielbar: 01–80.**
-81–100 sind Entwürfe, keine fertigen oder bereits anwählbaren Level.
+**Ziel: 100 handgebaute Level. Spielbar: 01–90.**
+91–100 sind Entwürfe, keine fertigen oder bereits anwählbaren Level.
 Die Umsetzung erfolgt in getesteten Paketen, nicht als zufällige Fülllevel.
 
 ## Dramaturgie
 
 Zehn Kapitel mit je zehn Werkstätten. Reise und Levelbestenliste zeigen nur
-veröffentlichte Werkstätten; die ersten acht Kapitel sind vollständig.
+veröffentlichte Werkstätten; die ersten neun Kapitel sind vollständig.
 Alle veröffentlichten Level bleiben frei anwählbar.
 
 | Kapitel | Level | Leitidee / Stand |
@@ -22,7 +22,7 @@ Alle veröffentlichten Level bleiben frei anwählbar.
 | 6 – Wege durch den Raum | 51–60 | Portalpaare, getrennte Arbeitsräume und räumliche Abhängigkeiten. Fertig. |
 | 7 – Energie im Takt | 61–70 | Timing beim Transport statt hektischer Reaktionen. Fertig. |
 | 8 – Die autonomen Gärten | 71–80 | Mäher als berechenbarer Mitspieler und Störfaktor; optionale Sammelwege. Fertig. |
-| 9 – Kettenreaktionen | 81–90 | Kontrollierte Wirkungsfolgen mit Zwischenstopps und Sicherungen. Geplant. |
+| 9 – Kettenreaktionen | 81–90 | Kontrollierte Wirkungsfolgen mit Zwischenstopps und Sicherungen. Fertig. |
 | 10 – Das Herz der Werkstatt | 91–100 | Meisterprüfungen aus bekannten Regeln; großes, lesbares Finale. Geplant. |
 
 Die vorhandenen 24 Layouts, Reihenfolge, Level-IDs und Wertungsversion
@@ -216,22 +216,44 @@ verlangt, einen gefährdeten Boden innerhalb einer versteckten Frist zu retten.
   lokale Konzeptvignetten und passende Punkte-Caps bis level-80.
 - Games und Backend zusammen aktualisieren. Keine neue Migration oder .env-Werte.
 
-Nächste Etappe: **Kapitel 9, Level 81–90 – Kettenreaktionen.**
+## Paket 7 – Kettenreaktionen (81–90, umgesetzt)
 
-## Nächste Pakete – konkrete Entwürfe
+Neun vollständige Zehnerkapitel, **90 spielbare Level**. Bekannte Mechaniken
+bilden vorbereitbare Wirkungsketten. Automatische Folgelieferungen bleiben bis
+zur richtigen Auslösung gehalten; Auslöseplatten werden nicht bei der Vorbereitung
+betreten. Spielregeln, Navigation, Schwerkraft und Zünder bleiben unverändert.
 
-### Kapitel 9 (81–90)
+| Nr. | Titel | Rätselkern / Spannungsrolle |
+| --- | --- | --- |
+| 81 | Die erste Folge | Serviceportal für die Vorbereitung; Kugelplatte gibt die nächste Kiste frei, deren Portal-Landung das letzte Tor öffnet. |
+| 82 | Die Sprengweiche | Remote-Bombe räumt den blockierten Bandausgang; Kiste bleibt auf ihrer Rissstütze sicher und wird erst danach übergeben. |
+| 83 | Die Sicherung | Magnet für Vorbereitung abschalten, Empfang freiräumen, danach Kugel zuführen. Deren Platte startet die zweite Lieferung auf separatem Zielstromkreis. |
+| 84 | Das Zwischengewicht | Dieselbe Kiste wird zweimal eingesetzt: Robby übernimmt kurz ihre erste Platte, Kiste besetzt das kleine Tor und erreicht danach die zweite Platte. |
+| 85 | Die klare Linie | Ruhige Zwischenablage mit einem einzigen Schub auf das kurze Zielband; Gold bleibt freiwillig. |
+| 86 | Die Doppellieferung | Gemeinsames umkehrbares Band, links ein Portalempfang, rechts ein direkter Schacht. Beide Platten werden unabhängig versorgt. |
+| 87 | Die spätere Öffnung | Erst Empfang und Zuführung herrichten, dann Quelltor öffnen. Stabiler Puffer vor der bewussten Übergabe an das Frachtportal. |
+| 88 | Die Bonuskonstellation | Sicherer Schalterweg; optionale komplette Route mit zwei Blütengruppen, zwei Samen, zwei Pilzen und Gold. |
+| 89 | Die vorbereitete Folge | Drei Landungen vorbereiten: Kugel startet erste Kiste, deren Platte wiederum die letzte Kiste freigibt. |
+| 90 | Die Kettenprüfung | Bandausgang sprengen, Kugel per Portal zur Freigabeplatte liefern, erst dann die weiterhin sicher gehaltene Kiste von ihrer Rissstütze übergeben. |
 
-81. **Die erste Folge** – Kugel aktiviert den Weg zur nächsten Lieferung.
-82. **Die Sprengweiche** – Bombe verändert die Transportgeometrie statt nur eine Tür zu öffnen.
-83. **Die Sicherung** – Magnet abschalten, bevor ein anderer Transport ausgelöst wird.
-84. **Das Zwischengewicht** – eine Kiste mehrfach verwenden, aber nie ziehen müssen.
-85. **Die klare Linie** – kurzes, gut lesbares Einzelrätsel als Erholung.
-86. **Die Doppellieferung** – gemeinsamer Transportweg mit unterschiedlichem Empfangsziel.
-87. **Die spätere Öffnung** – Schalter zuletzt betätigen, nicht sofort beim ersten Besuch.
-88. **Die Bonuskonstellation** – zusätzliche Punkte durch Umweg, Pflichtlösung bleibt unabhängig.
-89. **Die vorbereitete Folge** – mehrere Empfangsstellen herrichten, bevor der erste Stein fällt.
-90. **Die Kettenprüfung** – Kapitelprüfung mit zwei kontrollierten Wirkungsketten.
+- Alle zehn haben echte vollständige Eingabe-Lösungen, deterministische Wiederholung
+  und positive Sackgassenprüfung nach jedem Takt, auch nach Bonusverfall.
+- Acht Transportwerkstätten werden zusätzlich nach fünf verschiedenen Wartezeiten
+  gelöst. Vor der Kettenauslösung wird ausdrücklich geprüft, dass die automatischen
+  Folgelieferungen noch an ihren Startpositionen stehen.
+- Tests prüfen die weiterhin sichere Kiste nach dem Bombendurchbruch, die
+  wiederverwendete Kiste im Tor, den stabilen Puffer und alle drei beladenen
+  Empfangsstellen nach der vorbereiteten Folge.
+- Vollständige Bonusroute in Level 88: beide Gruppen, zwei reife Samen, Pilze und
+  Gold mit 2600 Punkten. Pflichtziele bleiben von sämtlichen Boni unabhängig.
+- Layout-Fixture schützt zusätzlich Level 71–80. Alle bisherigen 80 Level,
+  Boards und workshop-v1 bleiben unverändert. Vier Sprachen, neun Kapitel,
+  lokale Konzeptvignetten und passende Punkte-Caps bis level-90.
+- Games und Backend zusammen aktualisieren. Keine neue Migration oder .env-Werte.
+
+Nächste Etappe: **Kapitel 10, Level 91–100 – Das Herz der Werkstatt.**
+
+## Letztes Paket – konkrete Entwürfe
 
 ### Kapitel 10 (91–100)
 

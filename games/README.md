@@ -1781,3 +1781,28 @@ bestehenden Mäher mit kontrollierter Fracht und freiwilligen Wertungswegen.
   Passende neue Punkte-Caps, unveränderte alte Boards und workshop-v1;
   keine Migration und keine neuen Umgebungsvariablen.
 - Nächste geplante Etappe: Kapitel 9 / Level 81–90, Kettenreaktionen.
+
+
+### Robby Quest: Kapitel 9 – Kettenreaktionen (81–90)
+
+Aktueller Umfang: **90 spielbare Level**, neun vollständige Zehnerkapitel.
+Zehn neue Werkstätten verbinden bestehende Regeln zu vorbereitbaren Wirkungsketten.
+
+- Kugeln starten weitere Lieferungen, eine Bombe räumt den Bandausgang,
+  die Magnetsicherung trennt Feldsteuerung und Zieltor. Eine Kiste kann durch
+  Robbys kurzzeitige Plattenübernahme für zwei aufeinanderfolgende Ziele dienen.
+- Geteiltes Band mit zwei Empfängern, sicherer Puffer und drei vorbereitete
+  Empfangsstellen. Im Finale bleiben Bombenphase, Kugelfreigabe und Kistenübergabe
+  kontrollierte Etappen statt eines hektischen Reaktionstests.
+- Alle zehn haben acht Pflicht-Herzen, echte reproduzierbare Eingabe-Lösungen
+  und Durchläufe nach Bonusverfall mit Wegprüfung nach jedem Takt.
+  Acht Transportlevel werden zusätzlich nach fünf verschiedenen Wartezeiten gelöst.
+- Ausdrückliche Zustandsprüfungen verhindern versehentlich während der Test-
+  Vorbereitung ausgelöste Lieferungen. Komplette Bonusroute für Level 88 mit
+  zwei Gruppen, zwei reifen Samen, zwei Pilzen und Gold ist getestet (2600 Punkte).
+- Layouts 01–80 unverändert, zusätzliche Hash-Fixture für 71–80. Vier Sprachen,
+  bestehende lokale Konzeptvignetten, Levelauswahl und Ranglisten bis level-90.
+- **Games und Backend gemeinsam aktualisieren bzw. Backend neu starten**.
+  Neue Punkte-Caps, unveränderte alte Boards und workshop-v1;
+  keine Migration und keine neuen Umgebungsvariablen.
+- Letzte geplante Etappe: Kapitel 10 / Level 91–100, Das Herz der Werkstatt.

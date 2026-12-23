@@ -62,6 +62,16 @@ const expansion:Record<Language,{chapters:string[];levels:[string,string][]}>={
    ["Die goldene Route", "Der Schalter öffnet den sicheren Pflichtweg. Die Blütengruppe, der Pilz, der Samen und die goldene Blüte bilden eine freiwillige Wertungsroute ohne Mäher. Lass den Samen erst ausreifen."],
    ["Zwei Helfer", "Zwei getrennte Helfer bedienen ihre eigenen Druckplatten. Warte auf beide Arbeitspositionen und gib mit Schalter III die beiden Kisten frei, damit die Durchgänge dauerhaft gesichert bleiben."],
    ["Die Gartenmeisterei", "Bereite beide Landungen vor. Der Helfer räumt den Kugelschacht frei; Schalter III gibt die Kugel frei und stoppt ihn sicher. Liefere danach die Kiste über ihre Rissstütze. Beide Gewichte sind nötig."],
+   ["Die erste Folge", "Erkunde den Empfangsraum über das Serviceportal und räume beide Fallschächte frei. Betrete die Auslöseplatte während der Vorbereitung nicht. Erst danach löst du die Kugel aus ihrer Rissstütze: Ihre Platte gibt automatisch die nächste Kiste frei."],
+   ["Die Sprengweiche", "Bereite die untere Landung vor und schicke die Bombe zum blockierten Bandausgang. Erst nach der Explosion löst du die sicher gehaltene Kiste aus ihrer Rissstütze und lieferst sie über das freie Band."],
+   ["Die Sicherung", "Schalte das Magnetfeld während der Vorbereitung aus. Räume beide Landungen und die Rissstütze von oben frei, ohne die Auslöseplatte zu betreten. Aktiviere danach das Feld: Die Kugel gibt die zweite Lieferung frei. Der Magnet-Schalter öffnet das Zieltor nicht."],
+   ["Das Zwischengewicht", "Bereite den ganzen Schiebeweg vor. Die Kiste öffnet zuerst das kleine Tor. Beim Weiterschieben übernimmt Robby kurz ihre erste Platte, danach hält die Kiste selbst den Durchgang offen und erreicht die zweite Platte."],
+   ["Die klare Linie", "Lass die Kiste auf der festen Ablage landen. Ein einziger Schub übergibt sie dann an das kurze Band zur Druckplatte. Die goldene Blüte ist ein freiwilliger Umweg."],
+   ["Die Doppellieferung", "Ein gemeinsames Band hat links einen Portalempfang und rechts einen direkten Fallschacht. Bereite beide vor, liefere zuerst nach links und kehre das Band erst für die zweite Kiste um."],
+   ["Die spätere Öffnung", "Räume den Portalempfang und die Zuführung frei, bevor du Schalter III betätigst. Die Kiste fährt in einen sicheren Puffer. Schiebe sie von dort bewusst durch das Frachtportal zur Platte."],
+   ["Die Bonuskonstellation", "Der Schalter öffnet den ruhigen Pflichtweg. Zwei Blütengruppen, zwei Samen, Pilze und Gold bilden eine freiwillige Wertungsroute. Lass die Samen nach dem Aufdecken ausreifen."],
+   ["Die vorbereitete Folge", "Bereite alle drei Landungen und die Bandzuführung von oben vor, ohne die Auslöseplatten zu betreten. Löse erst dann die erste Kugel aus: Sie startet die erste Kiste, deren Platte wiederum die letzte Lieferung freigibt."],
+   ["Die Kettenprüfung", "Sprenge zuerst den blockierten Bandausgang frei. Lass danach die Kugel durch das Portal auf ihre Platte fallen. Erst dann übergibst du die sicher gehaltene Kiste aus ihrer Rissstütze an den offenen Transportweg."],
   ],
  },
  en:{
@@ -123,6 +133,16 @@ const expansion:Record<Language,{chapters:string[];levels:[string,string][]}>={
    ["The golden route", "The switch opens the safe mandatory route. The flower group, mushroom, seed and golden flower form an optional scoring route without mowers. Let the seed mature first."],
    ["Two garden helpers", "Two separated helpers operate their own pressure plates. Wait for both working positions and release the two crates with switch III to keep the passages permanently secured."],
    ["The master gardener", "Prepare both landings. The helper clears the sphere shaft; switch III releases the sphere and safely stops it. Then deliver the crate through its cracked support. Both weights are required."],
+   ["The first sequence", "Explore the receiver room through the service portal and clear both shafts. Do not step on the trigger plate during preparation. Only then release the sphere from its cracked support: its plate automatically dispatches the next crate."],
+   ["The explosive junction", "Prepare the lower landing and send the bomb to the blocked belt outlet. After the explosion, release the safely supported crate and deliver it along the clear belt."],
+   ["The safety interlock", "Switch off the magnetic field during preparation. Clear both landings and the cracked support from above without stepping on the trigger plate. Then reactivate the field: the sphere releases the second delivery. The magnet switch does not open the exit gate."],
+   ["The intermediate weight", "Prepare the entire pushing route. The crate opens the small gate first. As you push on, Robby briefly takes over its first plate, then the crate holds the passage open itself and reaches the second plate."],
+   ["The clear line", "Let the crate land on the solid shelf. A single push then hands it to the short belt leading to the pressure plate. The golden flower is an optional detour."],
+   ["The double delivery", "A shared belt has a portal receiver on the left and a direct shaft on the right. Prepare both, deliver to the left first and reverse the belt only for the second crate."],
+   ["The later opening", "Clear the portal receiver and feed route before operating switch III. The crate enters a safe buffer. Deliberately push it from there through the freight portal to the plate."],
+   ["The bonus constellation", "The switch opens the peaceful mandatory route. Two flower groups, two seeds, mushrooms and gold form an optional scoring route. Let the seeds mature after uncovering them."],
+   ["The prepared sequence", "Prepare all three landings and the belt feed from above without stepping on the trigger plates. Only then release the first sphere: it dispatches the first crate, whose plate releases the final delivery in turn."],
+   ["The chain challenge", "Blast the blocked belt outlet clear first. Then drop the sphere through the portal onto its plate. Only afterwards hand the safely supported crate from its cracked support to the open transport route."],
   ],
  },
  es:{
@@ -184,6 +204,16 @@ const expansion:Record<Language,{chapters:string[];levels:[string,string][]}>={
    ["La ruta dorada", "El interruptor abre el camino obligatorio seguro. El grupo de flores, la seta, la semilla y la flor dorada forman una ruta de puntos opcional sin cortacéspedes. Deja madurar la semilla."],
    ["Dos ayudantes de jardín", "Dos ayudantes separados activan sus propias placas. Espera a que ambos lleguen a sus puestos y libera las dos cajas con el interruptor III para mantener los pasos asegurados."],
    ["La maestría del jardín", "Prepara ambos aterrizajes. El ayudante despeja el pozo; el interruptor III libera la esfera y lo detiene con seguridad. Entrega después la caja por su soporte agrietado. Ambos pesos son necesarios."],
+   ["La primera secuencia", "Explora la recepción por el portal de servicio y despeja ambos pozos. No pises la placa de activación durante la preparación. Solo entonces libera la esfera de su soporte agrietado: su placa envía automáticamente la siguiente caja."],
+   ["El desvío explosivo", "Prepara el aterrizaje inferior y envía la bomba a la salida bloqueada de la cinta. Tras la explosión, libera la caja de su soporte seguro y entrégala por la cinta despejada."],
+   ["El seguro magnético", "Apaga el campo magnético durante la preparación. Despeja ambos aterrizajes y el soporte agrietado desde arriba sin pisar la placa de activación. Reactiva después el campo: la esfera libera la segunda entrega. El interruptor del imán no abre la salida."],
+   ["El peso intermedio", "Prepara todo el recorrido de empuje. La caja abre primero la puerta pequeña. Robby ocupa brevemente su primera placa al seguir empujando; después la caja mantiene abierto el paso y llega a la segunda placa."],
+   ["La línea clara", "Deja que la caja aterrice en el saliente firme. Un solo empujón la entrega a la cinta corta que lleva a la placa. La flor dorada es un desvío opcional."],
+   ["La entrega doble", "Una cinta compartida tiene una recepción por portal a la izquierda y un pozo directo a la derecha. Prepara ambos, entrega primero a la izquierda e invierte la cinta solo para la segunda caja."],
+   ["La apertura posterior", "Despeja la recepción del portal y la alimentación antes de activar el interruptor III. La caja entra en una zona de espera segura. Empújala desde allí por el portal de carga hasta la placa."],
+   ["La constelación de bonos", "El interruptor abre el tranquilo camino obligatorio. Dos grupos de flores, dos semillas, setas y oro forman una ruta de puntos opcional. Deja madurar las semillas después de descubrirlas."],
+   ["La secuencia preparada", "Prepara los tres aterrizajes y la alimentación de la cinta desde arriba sin pisar las placas de activación. Solo entonces libera la primera esfera: envía la primera caja, cuya placa libera a su vez la última entrega."],
+   ["La prueba en cadena", "Despeja primero la salida bloqueada de la cinta con la bomba. Después deja caer la esfera por el portal hasta su placa. Solo entonces libera la caja de su soporte agrietado hacia la ruta abierta."],
   ],
  },
  fr:{
@@ -245,6 +275,16 @@ const expansion:Record<Language,{chapters:string[];levels:[string,string][]}>={
    ["Le parcours doré", "L’interrupteur ouvre le chemin principal sûr. Le groupe de fleurs, le champignon, la graine et la fleur dorée forment un parcours de points facultatif sans tondeuse. Laissez mûrir la graine."],
    ["Deux assistants du jardin", "Deux assistants séparés activent chacun leur plaque. Attendez leurs deux positions de travail, puis libérez les deux caisses avec l’interrupteur III pour sécuriser durablement les passages."],
    ["La maîtrise du jardin", "Préparez les deux réceptions. L’assistant dégage le puits ; l’interrupteur III libère la sphère et l’arrête en sécurité. Livrez ensuite la caisse par son support fissuré. Les deux poids sont nécessaires."],
+   ["La première séquence", "Explorez la réception par le portail de service et dégagez les deux puits. Ne marchez pas sur la plaque de déclenchement pendant la préparation. Libérez ensuite la sphère de son support fissuré : sa plaque lance automatiquement la caisse suivante."],
+   ["L’aiguillage explosif", "Préparez la réception inférieure et envoyez la bombe vers la sortie bloquée du tapis. Après l’explosion, libérez la caisse de son support sûr et livrez-la par le tapis dégagé."],
+   ["La sécurité magnétique", "Coupez le champ magnétique pendant la préparation des deux réceptions et du support fissuré. Travaillez par le haut sans marcher sur la plaque de déclenchement. Réactivez ensuite le champ : la sphère libère la seconde livraison. L’interrupteur de l’aimant n’ouvre pas la sortie."],
+   ["Le poids intermédiaire", "Préparez tout le trajet de poussée. La caisse ouvre d’abord la petite porte. Robby reprend brièvement sa première plaque, puis la caisse maintient elle-même le passage ouvert et atteint la seconde plaque."],
+   ["La ligne claire", "Laissez la caisse arriver sur le rebord solide. Une seule poussée la confie ensuite au petit tapis menant à la plaque. La fleur dorée est un détour facultatif."],
+   ["La double livraison", "Un tapis commun dessert un portail à gauche et un puits direct à droite. Préparez les deux, livrez d’abord à gauche et inversez le tapis seulement pour la seconde caisse."],
+   ["L’ouverture différée", "Dégagez la réception du portail et son alimentation avant d’actionner l’interrupteur III. La caisse entre dans une zone d’attente sûre. Poussez-la ensuite par le portail de fret jusqu’à la plaque."],
+   ["La constellation bonus", "L’interrupteur ouvre le chemin principal paisible. Deux groupes de fleurs, deux graines, des champignons et de l’or forment un parcours facultatif. Laissez mûrir les graines après leur découverte."],
+   ["La séquence préparée", "Préparez les trois réceptions et l’alimentation du tapis par le haut, sans marcher sur les plaques de déclenchement. Libérez ensuite la première sphère : elle lance la première caisse, dont la plaque libère à son tour la dernière livraison."],
+   ["L’épreuve en chaîne", "Dégagez d’abord la sortie bloquée du tapis avec la bombe. Faites ensuite tomber la sphère par le portail sur sa plaque. Confiez seulement après la caisse de son support fissuré au trajet ouvert."],
   ],
  },
 };
@@ -262,5 +302,5 @@ export function robbyCampaignCopy(lang:Language){
 }
 /** Reuse the established concept vignettes for new combinations; never request missing assets. */
 export function robbyPreviewIndex(index:number){
- return index<24?index:[4,3,1,11,7,14,10,12,16,8,2,10,12,22,4,8,7,8,4,3,0,4,16,20,2,8,11,12,12,12,22,10,12,1,12,12,14,14,14,10,22,14,12,22,14,14,17,18,17,21,22,17,18,23,17,18][index-24]??0;
+ return index<24?index:[4,3,1,11,7,14,10,12,16,8,2,10,12,22,4,8,7,8,4,3,0,4,16,20,2,8,11,12,12,12,22,10,12,1,12,12,14,14,14,10,22,14,12,22,14,14,17,18,17,21,22,17,18,23,17,18,12,1,16,2,10,10,12,23,8,1][index-24]??0;
 }
