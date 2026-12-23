@@ -1,3 +1,4 @@
+import robbyCopy from './robby-blog.json' with { type: 'json' };
 import {invadersBlogCopy} from './invaders-blog';
 import {racerUpdateBlogCopy} from './racer-update-blog';
 import {racerBlogCopy} from './racer-blog';
@@ -6,12 +7,12 @@ import binaryCopy from './binary-blog.json' with { type: 'json' };
 import clockCopy from './clock-blog.json' with { type: 'json' };
 import localized from './blog-localized.json' with { type: 'json' };
 import {languages,type Language} from './i18n';
-export type BlogKey='invaders'|'racer-update'|'racer'|'stream'|'nulltopic'|'surface'|'clock'|'binary';
-export const blogSlugs:Record<Language,Record<BlogKey,string>>={de:{invaders:'jackinvaders-3d-arcade-aus-neuer-perspektive','racer-update':'jacktools-racer-rundkurse-motorrad-flackern',racer:'jacktools-racer-vom-retro-rennen-zum-browser-spiel',stream:'uhr-auf-andere-bildschirme-streamen',binary:'binaeruhr-zeit-in-punkten',clock:'uhr-orbit-sonnenuhr',nulltopic:'nulltopic-ki-agenten',surface:'surface-book-arch-linux-open-webui'},en:{invaders:'jackinvaders-3d-arcade-from-a-new-perspective','racer-update':'jacktools-racer-circuits-motorcycle-flicker',racer:'jacktools-racer-from-retro-racing-to-browser-game',stream:'stream-clock-to-other-screens',binary:'binary-clock-time-in-dots',clock:'clock-orbit-sundial',nulltopic:'nulltopic-ai-agents',surface:'surface-book-arch-linux-open-webui'},es:{invaders:'jackinvaders-arcade-3d-desde-otra-perspectiva','racer-update':'jacktools-racer-circuitos-moto-parpadeo',racer:'jacktools-racer-de-las-carreras-retro-al-navegador',stream:'transmitir-reloj-a-otras-pantallas',binary:'reloj-binario-hora-en-puntos',clock:'reloj-orbital-solar',nulltopic:'nulltopic-agentes-ia',surface:'surface-book-arch-linux-open-webui'},fr:{invaders:'jackinvaders-arcade-3d-sous-un-autre-angle','racer-update':'jacktools-racer-circuits-moto-scintillement',racer:'jacktools-racer-des-courses-retro-au-navigateur',stream:'diffuser-horloge-vers-autres-ecrans',binary:'horloge-binaire-heure-en-points',clock:'horloge-orbitale-solaire',nulltopic:'nulltopic-agents-ia',surface:'surface-book-arch-linux-open-webui'}};
+export type BlogKey='robby'|'invaders'|'racer-update'|'racer'|'stream'|'nulltopic'|'surface'|'clock'|'binary';
+export const blogSlugs:Record<Language,Record<BlogKey,string>>={de:{robby:'robby-quest-kleine-schritte-grosse-kettenreaktionen',invaders:'jackinvaders-3d-arcade-aus-neuer-perspektive','racer-update':'jacktools-racer-rundkurse-motorrad-flackern',racer:'jacktools-racer-vom-retro-rennen-zum-browser-spiel',stream:'uhr-auf-andere-bildschirme-streamen',binary:'binaeruhr-zeit-in-punkten',clock:'uhr-orbit-sonnenuhr',nulltopic:'nulltopic-ki-agenten',surface:'surface-book-arch-linux-open-webui'},en:{robby:'robby-quest-small-steps-big-chain-reactions',invaders:'jackinvaders-3d-arcade-from-a-new-perspective','racer-update':'jacktools-racer-circuits-motorcycle-flicker',racer:'jacktools-racer-from-retro-racing-to-browser-game',stream:'stream-clock-to-other-screens',binary:'binary-clock-time-in-dots',clock:'clock-orbit-sundial',nulltopic:'nulltopic-ai-agents',surface:'surface-book-arch-linux-open-webui'},es:{robby:'robby-quest-pequenos-pasos-grandes-reacciones',invaders:'jackinvaders-arcade-3d-desde-otra-perspectiva','racer-update':'jacktools-racer-circuitos-moto-parpadeo',racer:'jacktools-racer-de-las-carreras-retro-al-navegador',stream:'transmitir-reloj-a-otras-pantallas',binary:'reloj-binario-hora-en-puntos',clock:'reloj-orbital-solar',nulltopic:'nulltopic-agentes-ia',surface:'surface-book-arch-linux-open-webui'},fr:{robby:'robby-quest-petits-pas-grandes-reactions',invaders:'jackinvaders-arcade-3d-sous-un-autre-angle','racer-update':'jacktools-racer-circuits-moto-scintillement',racer:'jacktools-racer-des-courses-retro-au-navigateur',stream:'diffuser-horloge-vers-autres-ecrans',binary:'horloge-binaire-heure-en-points',clock:'horloge-orbitale-solaire',nulltopic:'nulltopic-agents-ia',surface:'surface-book-arch-linux-open-webui'}};
 export function getBlogPath(lang:Language,key:BlogKey|'index'='index'){return `/${lang}/blog/${key==='index'?'':blogSlugs[lang][key]+'/'}`;}
 export interface BlogPost {
  lang:Language; key:BlogKey; path:string; title:string; description:string; excerpt:string; category:string; image:string;
- published?:string; art:'invaders'|'racer'|'conversation'|'roles'|'surface'|'clock'|'binary'|'stream'; lead:string; coverCaption:string; byline:string;
+ published?:string; art:'robby'|'invaders'|'racer'|'conversation'|'roles'|'surface'|'clock'|'binary'|'stream'; lead:string; coverCaption:string; byline:string;
 }
 export const nullTopicPost:BlogPost = {
  lang:'de', key:'nulltopic', path:'/de/blog/nulltopic-ki-agenten/',
@@ -61,8 +62,13 @@ export function invadersPost(lang:Language):BlogPost{
  const c=invadersBlogCopy[lang];
  return {lang,key:'invaders',path:getBlogPath(lang,'invaders'),title:c.title,description:c.description,excerpt:c.lead,category:c.category,image:'/images/games/jackinvaders-preview.png',art:'invaders',lead:c.lead,coverCaption:c.coverCaption,byline:c.byline,published:'2026-12-21'};
 }
-export const blogPosts=[invadersPost('de'),racerUpdatePost('de'),racerPost('de'),streamPost('de'),binaryPost('de'),clockPost('de'),surfaceBookPost,nullTopicPost];
+export function robbyPost(lang:Language):BlogPost{
+ const c=robbyCopy[lang];
+ return {lang,key:'robby',path:getBlogPath(lang,'robby'),title:c.title,description:c.description,excerpt:c.lead,category:c.category,image:'/images/games/robby-quest-concept.png',art:'robby',lead:c.lead,coverCaption:c.coverCaption,byline:c.byline,published:'2026-12-23'};
+}
+export const blogPosts=[robbyPost('de'),invadersPost('de'),racerUpdatePost('de'),racerPost('de'),streamPost('de'),binaryPost('de'),clockPost('de'),surfaceBookPost,nullTopicPost];
 export function getBlogPost(lang:Language,key:BlogKey):BlogPost{
+ if(key==='robby')return robbyPost(lang);
  if(key==='invaders')return invadersPost(lang);
  if(key==='racer-update')return racerUpdatePost(lang);
  if(key==='racer')return racerPost(lang);
@@ -72,13 +78,13 @@ export function getBlogPost(lang:Language,key:BlogKey):BlogPost{
  const base=key==='surface'?surfaceBookPost:nullTopicPost;
  return lang==='de'?base:{...base,...localized[lang][key],lang,image:base.image.replace('.svg',`-${lang}.svg`),path:getBlogPath(lang,key)};
 }
-export const getBlogPosts=(lang:Language)=>[getBlogPost(lang,'invaders'),getBlogPost(lang,'racer-update'),getBlogPost(lang,'racer'),getBlogPost(lang,'stream'),getBlogPost(lang,'binary'),getBlogPost(lang,'clock'),getBlogPost(lang,'surface'),getBlogPost(lang,'nulltopic')];
+export const getBlogPosts=(lang:Language)=>[getBlogPost(lang,'robby'),getBlogPost(lang,'invaders'),getBlogPost(lang,'racer-update'),getBlogPost(lang,'racer'),getBlogPost(lang,'stream'),getBlogPost(lang,'binary'),getBlogPost(lang,'clock'),getBlogPost(lang,'surface'),getBlogPost(lang,'nulltopic')];
 export const blogPaths=languages.flatMap(lang=>[getBlogPath(lang),...getBlogPosts(lang).map(post=>post.path)]);
 
 export type BlogFeatureTopic='tools'|'games';
 /** Explicit topics are independent of translated category labels. */
 export const blogTopics:Record<BlogKey,BlogFeatureTopic|'other'>={
- invaders:'games','racer-update':'games',racer:'games',
+ robby:'games',invaders:'games','racer-update':'games',racer:'games',
  stream:'tools',binary:'tools',clock:'tools',surface:'other',nulltopic:'other',
 };
 /** Use the same newest-first editorial order as the blog index. */

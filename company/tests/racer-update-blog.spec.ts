@@ -11,8 +11,8 @@ test('second Racer diary remains available, fully localized, dated, indexed and 
  const errors:string[]=[];page.on('pageerror',error=>errors.push(error.message));
  for(const lang of languages){
   const post=getBlogPost(lang,'racer-update'),copy=racerUpdateBlogCopy[lang];
-  expect(getBlogPosts(lang)[0].key).toBe('invaders');
-  await page.goto('/'+lang+'/#games');await expect(page.locator('.blog-home .blog-post-card:visible')).toHaveAttribute('href',getBlogPath(lang,'invaders'));
+  expect(getBlogPosts(lang)[0].key).toBe('robby');
+  await page.goto('/'+lang+'/#games');await expect(page.locator('.blog-home .blog-post-card:visible')).toHaveAttribute('href',getBlogPath(lang,'robby'));
   await page.goto(post.path);
   await expect(page.locator('h1')).toHaveText(post.title);await expect(page.locator('html')).toHaveAttribute('lang',lang);
   await expect(page.locator('meta[name=description]')).toHaveAttribute('content',post.description);
@@ -40,7 +40,7 @@ test('second Racer diary remains available, fully localized, dated, indexed and 
   if(lang==='de')await page.screenshot({path:info.outputPath('racer-update.png'),fullPage:true});
   await page.locator('.article-series a').click();await expect(page).toHaveURL(getBlogPath(lang,'racer'));
   await expect(page.locator('.article-series a')).toHaveAttribute('href',post.path);
-  await page.goto(getBlogPath(lang));await expect(page.locator('.blog-post-card').nth(1)).toHaveAttribute('href',post.path);
+  await page.goto(getBlogPath(lang));await expect(page.locator(`.blog-post-card[href="${post.path}"]`)).toHaveAttribute('href',post.path);
   expect((await (await page.request.get('/sitemap.xml')).text())).toContain('https://jacktools.net'+post.path);
  }
  expect(errors).toEqual([]);

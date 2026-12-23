@@ -1,0 +1,198 @@
+{
+  "de": {
+    "title": "Robby Quest: Kleine Schritte, große Kettenreaktionen",
+    "description": "Robby Quest verbindet Moos, Energieherzen und fallende Metallkugeln zu Werkstatträtseln. Ein Blick auf Spielidee, Mechaniken und hilfreiche erste Schritte.",
+    "lead": "Ein Roboter, eine überwucherte Werkstatt und acht Energieherzen: Robby Quest beginnt mit einem überschaubaren Auftrag. Doch wer Moos entfernt, verändert nicht nur den Weg, sondern manchmal die Statik des ganzen Raums. Genau daraus entsteht der Reiz unseres neuen Browser-Puzzles.",
+    "category": "Games & Entwicklung",
+    "byline": "Einblicke ins Spiel · JackTools Robby Quest",
+    "coverCaption": "KI-Konzeptillustration zu Robby Quest: eine überwucherte Energiewerkstatt als visuelle Zielrichtung, kein Screenshot des Spiels.",
+    "action": "Robby Quest spielen",
+    "guide": "Zur Spielbeschreibung",
+    "portal": "Weitere Spiele",
+    "sections": [
+      [
+        "idee",
+        "Eine Werkstatt als Rätselraum",
+        "In Robby Quest führst du einen kleinen Roboter durch eine von Moos überwachsene Energiewerkstatt. Du räumst Wege frei, sammelst die benötigten Energieherzen und öffnest damit den Ausgang. Die Aufgabe ist leicht zu verstehen; der Weg dorthin verlangt aber Aufmerksamkeit. Metallkugeln über dir sind nicht bloß Dekoration, sondern Teil eines Raums, der auf deine Eingriffe reagiert.",
+        "Das Spiel verbindet Erkundung mit räumlichem Denken. Es geht nicht darum, möglichst schnell jede freie Fläche zu erreichen. Interessanter ist die Frage, welche Veränderung als Nächstes sicher ist. Ein kurzer Umweg kann eine bessere Lösung sein als der direkte Weg zum nächsten Herz."
+      ],
+      [
+        "moos",
+        "Moos ist mehr als ein Hindernis",
+        "Ein Moosfeld versperrt zunächst einen Weg. Wenn Robby es freiräumt, wird es begehbar – zugleich kann dadurch eine Stütze für schwere Fracht verschwinden. Kisten und Metallkugeln folgen ihren Bewegungs- und Fallregeln. Eine scheinbar kleine Entscheidung kann daher weit über das gerade betretene Feld hinauswirken.",
+        "Vor dem Freiräumen lohnt ein Blick nach oben und auf die angrenzenden Felder: Was liegt auf dem Moos? Wo könnte eine Kugel landen? Bleibt ein Rückweg offen? Wer solche Fragen mitdenkt, liest die Werkstatt zunehmend als zusammenhängendes System statt als Sammlung einzelner Hindernisse."
+      ],
+      [
+        "strom",
+        "Gewicht wird zum Werkzeug",
+        "Druckplatten und Energietore geben schweren Objekten eine zweite Rolle. Eine Kiste kann den Weg versperren, aber auch einen Stromkreis aktiv halten. Mehrere Platten desselben Kreises müssen gemeinsam belastet sein. Die Zuordnung wird nicht nur durch Farbe, sondern auch durch Symbole wie I, II und III sichtbar.",
+        "Kisten lassen sich schieben, nicht ziehen. Plane deshalb nicht nur ihren Zielort, sondern auch, wo Robby stehen muss, um sie dorthin zu bewegen. Dauerhafte Schalter ergänzen dieses Prinzip: Anders als eine Druckplatte behalten sie ihren Zustand nach dem Weggehen bei. Damit werden aus einfachen Wegen kleine Transport- und Schaltaufgaben."
+      ],
+      [
+        "transport",
+        "Wenn der Raum mitarbeitet",
+        "Weitere Werkstätten kombinieren die Grundlagen mit Förderbändern, brüchigen Bodenplatten und Transportportalen. Ein Band bewegt Robby oder Fracht weiter, ein Portal verbindet getrennte Bereiche. Bei einer brüchigen Platte zählt dagegen, was nach dem Betreten passiert: Ihr Bruch kann den Untergrund für eine spätere Lieferung verändern.",
+        "Rhythmische Energiebarrieren und schaltbare Magnetfelder bringen zusätzliche Möglichkeiten hinzu. Nicht jedes Objekt reagiert gleich: Ein Magnet zieht Metallkugeln an, aber keine Kisten. Beobachte deshalb zunächst einen Mechanismus für sich, bevor du mehrere davon kombinierst. Das macht eine Werkstatt verständlicher, ohne ihre Lösung vorwegzunehmen."
+      ],
+      [
+        "start",
+        "So gelingt der Einstieg",
+        "Am Rechner steuerst du Robby mit den Pfeiltasten oder WASD. Mit Leertaste oder P pausierst du, mit R startest du neu. Auf Touch-Geräten kannst du auf das Spielfeld tippen; auch ein Mausklick ist möglich. Für die ersten Versuche empfiehlt es sich, kurze Strecken bewusst zu wählen und erst danach größere Wege freizuräumen.",
+        "Sammle nicht automatisch das nächstgelegene Herz, sondern prüfe zuerst die Umgebung. Nutze die Pause, wenn du eine Situation in Ruhe durchdenken möchtest. Ein Neustart ist kein Umweg um das Rätsel, sondern eine Gelegenheit, eine beobachtete Reaktion in einen besseren Plan zu verwandeln. Die Spielbeschreibung ist direkt unter diesem Beitrag verlinkt."
+      ],
+      [
+        "ausblick",
+        "Ein Spiel über nachvollziehbare Folgen",
+        "Robby Quest wächst über Werkstätten, die unterschiedliche Mechaniken miteinander verbinden. Entscheidend ist dabei nicht allein die Menge an Elementen, sondern dass ihre Wirkung erkennbar bleibt. Markierungen, sichtbare Zustände und Warnzeichen helfen, Ursache und Wirkung zu verstehen. Eine überraschende Reaktion soll sich im Nachhinein erklären lassen.",
+        "Dieser Beitrag beschreibt den Entwicklungsstand vom 23. Dezember 2026; das Konzeptbild zeigt nicht die tatsächliche Spielansicht. Die aktuelle Oberfläche und die verfügbaren Werkstätten findest du im verlinkten Spiel. Wenn eine Situation unklar bleibt, freuen wir uns über konkretes Feedback: Welche Werkstatt war es, was hast du getan und welche Reaktion hattest du erwartet?"
+      ]
+    ]
+  },
+  "en": {
+    "title": "Robby Quest: Small Steps, Big Chain Reactions",
+    "description": "Moss, energy hearts and falling steel spheres turn Robby Quest into a workshop puzzle. Discover the idea, its mechanics and useful first steps.",
+    "lead": "A robot, an overgrown workshop and eight energy hearts: Robby Quest starts with a simple task. But clearing moss can change more than a path — it can remove the support beneath something heavy. That connection between movement and consequence is at the heart of our new browser puzzle.",
+    "category": "Games & Development",
+    "byline": "Inside the game · JackTools Robby Quest",
+    "coverCaption": "AI concept illustration for Robby Quest: an overgrown energy workshop as a visual direction, not a screenshot of the game.",
+    "action": "Play Robby Quest",
+    "guide": "About the game",
+    "portal": "More games",
+    "sections": [
+      [
+        "idee",
+        "A workshop built for puzzles",
+        "Guide a small robot through an energy workshop overgrown with moss. Clear paths, collect the required energy hearts and open the exit. The goal is easy to understand, but reaching it takes observation. Steel spheres above you are not scenery: they belong to a room that responds to your actions.",
+        "Exploration meets spatial reasoning here. Reaching every empty space as quickly as possible is not the point. The useful question is which change is safe to make next. A short detour may be better than the direct route to another heart."
+      ],
+      [
+        "moos",
+        "Moss is more than an obstacle",
+        "Clearing a moss tile opens a path, but may also remove support beneath heavy cargo. Crates and steel spheres follow their movement and gravity rules. A small decision can therefore affect much more than the square Robby is entering.",
+        "Before clearing a tile, look above and around it. What rests on that moss? Where could a sphere land? Will a way back remain? These questions help you read the workshop as a connected system rather than a collection of separate obstacles."
+      ],
+      [
+        "strom",
+        "Putting weight to work",
+        "Pressure plates and energy gates give heavy objects another purpose. A crate can block a route or keep a circuit active. Multiple plates on the same circuit must all carry weight. Colour and symbols such as I, II and III identify which elements belong together.",
+        "You can push crates, but not pull them. Plan where Robby must stand as well as where the crate should end up. Persistent switches add a different option: unlike a pressure plate, they retain their state after Robby leaves. Simple paths become small transport and switching puzzles."
+      ],
+      [
+        "transport",
+        "A room that helps and complicates",
+        "Later workshops combine the basics with conveyor belts, brittle floor tiles and transport portals. A belt carries Robby or cargo onward; a portal connects separate areas. A brittle tile matters because of what happens after stepping on it: its collapse can change the support for a later delivery.",
+        "Rhythmic energy barriers and switchable magnetic fields add further possibilities. Objects do not all react alike: magnets attract steel spheres, not crates. Watch one mechanism on its own before combining several. That makes a workshop easier to understand without giving away its solution."
+      ],
+      [
+        "start",
+        "Your first steps",
+        "On a computer, use the arrow keys or WASD. Space or P pauses the game; R restarts it. Touch devices support tapping the board, and mouse clicks work too. Start by choosing short routes deliberately before clearing larger areas.",
+        "Do not automatically chase the nearest heart: check its surroundings first. Pause when you want time to think. Restarting lets you turn an observed reaction into a better plan, rather than bypassing the puzzle. A link to the game description is provided below this article."
+      ],
+      [
+        "ausblick",
+        "Consequences you can understand",
+        "Robby Quest grows through workshops that combine different mechanics. What matters is not simply adding more elements, but keeping their effects readable. Markings, visible states and warning cues help explain cause and effect. A surprising reaction should make sense when you look back.",
+        "This article describes development as of 23 December 2026; the concept artwork is not the actual game view. Open the linked game for its current interface and available workshops. If something is unclear, specific feedback helps: which workshop, what did you do, and what response did you expect?"
+      ]
+    ]
+  },
+  "es": {
+    "title": "Robby Quest: pequeños pasos, grandes reacciones en cadena",
+    "description": "Musgo, corazones de energía y esferas metálicas convierten Robby Quest en un puzle de taller. Descubre sus mecánicas y cómo empezar.",
+    "lead": "Un robot, un taller cubierto de musgo y ocho corazones de energía: Robby Quest comienza con una tarea sencilla. Pero despejar un camino también puede retirar el apoyo de un objeto pesado. Esa relación entre movimiento y consecuencias da forma a nuestro nuevo puzle para el navegador.",
+    "category": "Juegos y desarrollo",
+    "byline": "Dentro del juego · JackTools Robby Quest",
+    "coverCaption": "Ilustración conceptual con IA de Robby Quest: un taller energético cubierto de vegetación como orientación visual, no una captura del juego.",
+    "action": "Jugar a Robby Quest",
+    "guide": "Descripción del juego",
+    "portal": "Más juegos",
+    "sections": [
+      [
+        "idee",
+        "Un taller para resolver",
+        "Guía a un pequeño robot por un taller energético invadido por el musgo. Abre caminos, recoge los corazones de energía necesarios y desbloquea la salida. El objetivo es claro, pero llegar exige observar. Las esferas metálicas sobre Robby no son decoración: forman parte de un espacio que reacciona a tus acciones.",
+        "Aquí la exploración se une al razonamiento espacial. No se trata de recorrer todos los huecos lo antes posible, sino de decidir qué cambio es seguro hacer a continuación. Un pequeño rodeo puede ser mejor que el camino directo al siguiente corazón."
+      ],
+      [
+        "moos",
+        "El musgo también sostiene",
+        "Al retirar musgo abres un camino, pero también puedes eliminar el apoyo de una carga pesada. Las cajas y las esferas metálicas siguen sus reglas de movimiento y caída. Una decisión pequeña puede afectar a mucho más que la casilla que pisa Robby.",
+        "Antes de despejar, mira arriba y alrededor: ¿qué descansa sobre el musgo?, ¿dónde podría caer una esfera?, ¿seguirá abierto el regreso? Estas preguntas ayudan a entender el taller como un sistema conectado y no como obstáculos aislados."
+      ],
+      [
+        "strom",
+        "El peso como herramienta",
+        "Las placas de presión y las puertas de energía dan otra función a los objetos pesados. Una caja puede bloquear el paso o mantener un circuito activo. Las placas de un mismo circuito deben estar cargadas a la vez. Colores y símbolos I, II y III indican las relaciones.",
+        "Las cajas se empujan, no se arrastran. Planifica tanto su destino como la posición desde la que Robby debe empujarlas. Los interruptores persistentes ofrecen otra posibilidad: conservan su estado cuando Robby se aleja. Los caminos se convierten así en pequeños retos de transporte y conexiones."
+      ],
+      [
+        "transport",
+        "Un espacio que también se mueve",
+        "Otros talleres combinan las bases con cintas transportadoras, suelo frágil y portales. Una cinta desplaza a Robby o a la carga; un portal conecta zonas separadas. En una baldosa frágil importa lo que sucede después de pisarla: su rotura puede cambiar el apoyo de una entrega posterior.",
+        "Las barreras de energía rítmicas y los campos magnéticos conmutables añaden posibilidades. No todos los objetos reaccionan igual: un imán atrae esferas metálicas, no cajas. Observa primero cada mecanismo por separado antes de combinarlos. Entenderás mejor el taller sin que se revele su solución."
+      ],
+      [
+        "start",
+        "Los primeros pasos",
+        "En ordenador, usa las flechas o WASD. Espacio o P pausa la partida y R la reinicia. En dispositivos táctiles puedes tocar el tablero; también funciona el ratón. Empieza por elegir trayectos cortos conscientemente antes de despejar áreas mayores.",
+        "No vayas automáticamente al corazón más cercano: examina su entorno. Usa la pausa para pensar con calma. Reiniciar permite convertir una reacción observada en un plan mejor, no saltarse el puzle. Debajo del artículo encontrarás el enlace a la descripción del juego."
+      ],
+      [
+        "ausblick",
+        "Consecuencias que se pueden comprender",
+        "Robby Quest crece con talleres que combinan distintas mecánicas. No importa solo añadir elementos, sino que sus efectos sigan siendo comprensibles. Las marcas, los estados visibles y las señales de aviso ayudan a relacionar causa y efecto. Una reacción sorprendente debería entenderse al revisarla.",
+        "Este artículo describe el desarrollo a 23 de diciembre de 2026; la ilustración conceptual no muestra la vista real del juego. Consulta el juego enlazado para ver la interfaz y los talleres actuales. Si algo no se entiende, nos ayuda saber en qué taller ocurrió, qué hiciste y qué respuesta esperabas."
+      ]
+    ]
+  },
+  "fr": {
+    "title": "Robby Quest : petits pas, grandes réactions en chaîne",
+    "description": "Mousse, cœurs d’énergie et sphères métalliques font de Robby Quest un jeu de réflexion en atelier. Découvrez ses mécanismes et comment débuter.",
+    "lead": "Un robot, un atelier envahi de mousse et huit cœurs d’énergie : Robby Quest commence par une mission simple. Mais dégager un passage peut aussi supprimer le support d’un objet lourd. Ce lien entre déplacement et conséquences anime notre nouveau jeu de réflexion pour navigateur.",
+    "category": "Jeux et développement",
+    "byline": "Au cœur du jeu · JackTools Robby Quest",
+    "coverCaption": "Illustration conceptuelle par IA de Robby Quest : un atelier énergétique envahi de végétation comme direction visuelle, pas une capture du jeu.",
+    "action": "Jouer à Robby Quest",
+    "guide": "Présentation du jeu",
+    "portal": "Autres jeux",
+    "sections": [
+      [
+        "idee",
+        "Un atelier à déchiffrer",
+        "Guidez un petit robot dans un atelier énergétique envahi de mousse. Dégagez des chemins, récoltez les cœurs d’énergie nécessaires et ouvrez la sortie. Le but est clair, mais l’atteindre demande de l’attention. Les sphères métalliques au-dessus de Robby ne sont pas un décor : elles appartiennent à une pièce qui réagit à vos actions.",
+        "L’exploration rencontre ici le raisonnement spatial. Il ne s’agit pas de parcourir chaque case libre au plus vite, mais de choisir la prochaine modification sans danger. Un petit détour peut être préférable au trajet direct vers un cœur."
+      ],
+      [
+        "moos",
+        "La mousse sert aussi de support",
+        "Retirer une case de mousse ouvre un passage, mais peut également supprimer le support d’une charge lourde. Caisses et sphères métalliques suivent leurs règles de déplacement et de chute. Une petite décision peut donc avoir des effets bien au-delà de la case où entre Robby.",
+        "Avant de dégager un passage, regardez au-dessus et autour : qu’est-ce qui repose sur cette mousse ? Où une sphère pourrait-elle tomber ? Le retour restera-t-il possible ? Ces questions permettent de lire l’atelier comme un système relié, plutôt qu’une série d’obstacles indépendants."
+      ],
+      [
+        "strom",
+        "Le poids devient un outil",
+        "Plaques de pression et portes énergétiques donnent un autre rôle aux objets lourds. Une caisse peut bloquer le chemin ou maintenir un circuit actif. Toutes les plaques d’un même circuit doivent porter du poids simultanément. Couleurs et symboles I, II et III montrent les correspondances.",
+        "Les caisses se poussent, mais ne se tirent pas. Prévoyez leur destination et la position depuis laquelle Robby devra les pousser. Les interrupteurs persistants offrent une autre possibilité : leur état reste inchangé après le départ de Robby. Les chemins deviennent ainsi de petits problèmes de transport et de commutation."
+      ],
+      [
+        "transport",
+        "Quand la pièce participe",
+        "D’autres ateliers associent les bases à des tapis roulants, des dalles fragiles et des portails. Un tapis transporte Robby ou une charge ; un portail relie des espaces séparés. Une dalle fragile compte pour ce qui suit le premier passage : sa rupture peut modifier le support d’une livraison ultérieure.",
+        "Des barrières énergétiques rythmiques et des champs magnétiques commutables ajoutent des possibilités. Les objets ne réagissent pas tous pareil : un aimant attire les sphères métalliques, pas les caisses. Observez chaque mécanisme séparément avant de les combiner pour comprendre sans dévoiler la solution."
+      ],
+      [
+        "start",
+        "Bien commencer",
+        "Sur ordinateur, utilisez les flèches ou WASD. Espace ou P met en pause ; R recommence la partie. Sur écran tactile, touchez le plateau ; un clic de souris fonctionne aussi. Commencez par choisir de courts trajets avant de dégager de grandes zones.",
+        "Ne visez pas systématiquement le cœur le plus proche : vérifiez d’abord son environnement. Profitez de la pause pour réfléchir. Recommencer permet de transformer une réaction observée en meilleur plan, pas de contourner l’énigme. La présentation du jeu est accessible sous cet article."
+      ],
+      [
+        "ausblick",
+        "Des conséquences compréhensibles",
+        "Robby Quest grandit grâce à des ateliers combinant différents mécanismes. L’essentiel n’est pas seulement d’ajouter des éléments, mais de garder leurs effets lisibles. Repères, états visibles et avertissements aident à comprendre les causes et les conséquences. Une réaction surprenante doit pouvoir s’expliquer après coup.",
+        "Cet article décrit le développement au 23 décembre 2026 ; l’illustration conceptuelle ne montre pas la vue réelle du jeu. Retrouvez l’interface et les ateliers actuels dans le jeu lié ci-dessous. Si une situation reste confuse, précisez l’atelier, votre action et la réaction que vous attendiez : ces retours nous sont utiles."
+      ]
+    ]
+  }
+}

@@ -1,4 +1,4 @@
-import {robbyFlowerState,ROBBY_FLOWER_BUD_TICKS,type RobbyFlower} from './robby-flowers.ts';
+import {robbyFlowerState,ROBBY_FLOWER_BUD_TICKS,ROBBY_SEED_GROW_TICKS,ROBBY_FLOWER_GROUP_POINTS,type RobbyFlower} from './robby-flowers.ts';
 import {robbyMowerNavigation} from './robby-mower-navigation.ts';
 /** Integer-grid simulation. Rendering never decides collisions or puzzle rules. */
 export type Direction='up'|'down'|'left'|'right';
@@ -12,8 +12,8 @@ export type RobbyMower={id:number;x:number;y:number;direction:Direction;rng?:num
 export type RobbyMowerWreck={id:number;x:number;y:number;tick:number};
 export type RobbyMagnet={x:number;y:number;channel:number};
 export type RobbyBarrier={x:number;y:number;offset:number};
-export type RobbySnapshot={width:number;height:number;tiles:Tile[];player:{x:number;y:number};objects:RobbyObject[];phase:'playing'|'lost'|'won';hearts:number;total:number;moves:number;tick:number;score?:number;flowers?:RobbyFlower[];blasts?:{x:number;y:number;tick:number}[];death?:'crush'|'blast';circuits?:RobbyCircuit[];floors?:RobbyFloor[];portals?:RobbyTransport[];portalLock?:{x:number;y:number};warps?:RobbyWarp[];mowers?:RobbyMower[];wrecks?:RobbyMowerWreck[];magnets?:RobbyMagnet[];barriers?:RobbyBarrier[]};
-export type RobbyGame=RobbySnapshot&{events:{kind:'dig'|'heart'|'push'|'fall'|'lose'|'win'|'arm'|'explode'|'gate'|'convey'|'crack'|'crumble'|'switch'|'warp'|'barrier-open'|'barrier-close'|'barrier-warn'|'magnet'|'mow'|'mower-turn'|'mower-break'|'flower';x:number;y:number}[]};
+export type RobbySnapshot={width:number;height:number;tiles:Tile[];player:{x:number;y:number};objects:RobbyObject[];phase:'playing'|'lost'|'won';hearts:number;total:number;moves:number;tick:number;score?:number;bonusGroups?:number[];flowers?:RobbyFlower[];blasts?:{x:number;y:number;tick:number}[];death?:'crush'|'blast';circuits?:RobbyCircuit[];floors?:RobbyFloor[];portals?:RobbyTransport[];portalLock?:{x:number;y:number};warps?:RobbyWarp[];mowers?:RobbyMower[];wrecks?:RobbyMowerWreck[];magnets?:RobbyMagnet[];barriers?:RobbyBarrier[]};
+export type RobbyGame=RobbySnapshot&{events:{kind:'dig'|'heart'|'push'|'fall'|'lose'|'win'|'arm'|'explode'|'gate'|'convey'|'crack'|'crumble'|'switch'|'warp'|'barrier-open'|'barrier-close'|'barrier-warn'|'magnet'|'mow'|'mower-turn'|'mower-break'|'flower'|'flower-group';x:number;y:number}[]};
 export const ROBBY_TICK=.18;
 /** Slow enough to step off or countersteer; frozen whenever the simulation is paused. */
 export const ROBBY_BELT_TICKS=3;
@@ -26,7 +26,7 @@ export const ROBBY_BARRIER_WARN_TICKS=8;
 export const ROBBY_MAGNET_RANGE=4;
 export const ROBBY_MAGNET_TICKS=3;
 export const ROBBY_MOWER_TICKS=7;
-export const ROBBY_LEVEL_COUNT=20;
+export const ROBBY_LEVEL_COUNT=24;
 export const ROBBY_BOMB_FUSE=Math.ceil(2.5/ROBBY_TICK);
 export const ROBBY_DELTAS:Record<Direction,readonly[number,number]>={up:[0,-1],down:[0,1],left:[-1,0],right:[1,0]};
 export const ROBBY_LEVEL_NAME='01 / REBOOT';
@@ -124,6 +124,13 @@ export function robbyLevelRows(level=0){
    put('O',[[6,3],[11,4]]);put('f',[[2,6],[4,5],[10,2]]);put('g',[[7,7],[13,6],[12,8]]);
    put('h',[[2,2],[5,2],[2,8],[6,8],[10,1],[13,3],[10,7],[13,8]]);a[7][2]='R';
   }
+  if(level>=20){
+   put('h',[[2,2],[5,2],[2,8],[6,8],[10,1],[13,3],[10,7],[13,8]]);a[7][2]='R';
+   if(level===20){put('i',[[3,6],[7,4],[12,6]]);put('#',[[6,3],[6,4],[6,5]]);}
+   if(level===21){put('s',[[3,7],[5,3],[8,6],[12,4]]);put('r',[[3,3]]);}
+   if(level===22){put('e',[[3,6],[5,5],[7,6]]);put('j',[[10,3],[12,5],[11,8]]);}
+   if(level===23){put('#',[[10,3],[11,3],[12,3],[10,4],[10,5],[12,5]]);put('G',[[11,4]]);put('s',[[4,6]]);put('i',[[7,7]]);put('e',[[3,3],[5,4],[8,3]]);}
+  }
   a[1][14]='E';return a.map(row=>row.join(''));
  }
  if(level===1){
@@ -149,9 +156,9 @@ export function newRobby(rows=robbyLevelRows()):RobbyGame{
  rows.forEach((row,y)=>[...row].forEach((ch,x)=>{
   const controlled='()[]{}'.includes(ch),switchChannel='abc'.includes(ch)?'abc'.indexOf(ch)+1:controlled?Math.floor('()[]{}'.indexOf(ch)/2)+1:0;
   const channel=switchChannel||(ch==='W'?1:'123'.includes(ch)?Number(ch):'IJK'.includes(ch)?'IJK'.indexOf(ch)+1:0);
-  const tile:Tile=ch==='W'?'plate':'MNU'.includes(ch)?'magnet':'ZY'.includes(ch)?'barrier':'pqt'.includes(ch)?'transport':'abc'.includes(ch)?'switch':controlled?('([{'.includes(ch)?'belt-left':'belt-right'):ch==='F'?'fragile':ch==='<'?'belt-left':ch==='>'?'belt-right':'123'.includes(ch)?'plate':'IJK'.includes(ch)?'gate':ch==='#'?'wall':ch==='X'?'brick':'mfg'.includes(ch)?'moss':ch==='h'?'heart':ch==='E'?'exit':'empty';
-  if(!'#XmhE.ROBDC123IJK<>Fabc()[]{}pqtZYMNUWrvlufg'.includes(ch))throw new Error('Unknown level symbol');
-  if(ch==='f'||ch==='g')game.flowers!.push({id:game.flowers!.length,x,y,opensAt:ROBBY_FLOWER_BUD_TICKS*(ch==='g'?3:1)});
+  const tile:Tile=ch==='W'?'plate':'MNU'.includes(ch)?'magnet':'ZY'.includes(ch)?'barrier':'pqt'.includes(ch)?'transport':'abc'.includes(ch)?'switch':controlled?('([{'.includes(ch)?'belt-left':'belt-right'):ch==='F'?'fragile':ch==='<'?'belt-left':ch==='>'?'belt-right':'123'.includes(ch)?'plate':'IJK'.includes(ch)?'gate':ch==='#'?'wall':ch==='X'?'brick':'mfgisejG'.includes(ch)?'moss':ch==='h'?'heart':ch==='E'?'exit':'empty';
+  if(!'#XmhE.ROBDC123IJK<>Fabc()[]{}pqtZYMNUWrvlufgisejG'.includes(ch))throw new Error('Unknown level symbol');
+  if('fgisejG'.includes(ch))game.flowers!.push({id:game.flowers!.length,x,y,opensAt:ROBBY_FLOWER_BUD_TICKS*(ch==='g'?3:1),...('isG'.includes(ch)?{kind:ch==='i'?'mushroom':ch==='s'?'seed':'gold'} as const:{}),...('ej'.includes(ch)?{group:ch==='e'?1:2}:{})});
   game.tiles.push(tile);if(tile==='fragile')game.floors!.push({x,y});if(tile==='heart')game.total++;if(tile==='exit')exits++;
   if('rvlu'.includes(ch))game.mowers!.push({id:game.mowers!.length,x,y,direction:({r:'right',v:'down',l:'left',u:'up'} as const)[ch as 'r'|'v'|'l'|'u']});
   if(tile==='magnet')game.magnets!.push({x,y,channel:'MNU'.indexOf(ch)+1});
@@ -222,7 +229,7 @@ export function robbyObjectCell(game:RobbySnapshot,x:number,y:number):boolean{
  const tile=robbyTile(game,x,y);return tile==='empty'||tile==='plate'||tile==='switch'||tile==='transport'||tile==='belt-left'||tile==='belt-right'||tile==='gate'&&robbyGateOpen(game,x,y)||tile==='barrier'&&robbyBarrierOpen(game,x,y);
 }
 export function robbySnapshot(game:RobbySnapshot):RobbySnapshot{
- return {width:game.width,height:game.height,tiles:[...game.tiles],player:{...game.player},objects:game.objects.map(o=>({...o,...(o.portalLock?{portalLock:{...o.portalLock}}:{})})),phase:game.phase,hearts:game.hearts,total:game.total,moves:game.moves,tick:game.tick,score:game.score??0,flowers:game.flowers?.map(f=>({...f}))??[],blasts:game.blasts?.map(b=>({...b}))??[],death:game.death,mowers:game.mowers?.map(m=>({...m}))??[],wrecks:game.wrecks?.map(w=>({...w}))??[],magnets:game.magnets?.map(m=>({...m}))??[],barriers:game.barriers?.map(b=>({...b}))??[],portalLock:game.portalLock?{...game.portalLock}:undefined,portals:game.portals?.map(p=>({...p,ends:p.ends.map(e=>({...e}))}))??[],warps:game.warps?.map(w=>({...w,from:{...w.from},to:{...w.to}}))??[],floors:game.floors?.map(f=>({...f}))??[],circuits:game.circuits?.map(c=>({...c,plates:c.plates.map(p=>({...p})),gates:c.gates.map(g=>({...g})),switches:c.switches?.map(p=>({...p})),belts:c.belts?.map(p=>({...p}))}))??[]};
+ return {width:game.width,height:game.height,tiles:[...game.tiles],player:{...game.player},objects:game.objects.map(o=>({...o,...(o.portalLock?{portalLock:{...o.portalLock}}:{})})),phase:game.phase,hearts:game.hearts,total:game.total,moves:game.moves,tick:game.tick,score:game.score??0,bonusGroups:[...(game.bonusGroups??[])],flowers:game.flowers?.map(f=>({...f}))??[],blasts:game.blasts?.map(b=>({...b}))??[],death:game.death,mowers:game.mowers?.map(m=>({...m}))??[],wrecks:game.wrecks?.map(w=>({...w}))??[],magnets:game.magnets?.map(m=>({...m}))??[],barriers:game.barriers?.map(b=>({...b}))??[],portalLock:game.portalLock?{...game.portalLock}:undefined,portals:game.portals?.map(p=>({...p,ends:p.ends.map(e=>({...e}))}))??[],warps:game.warps?.map(w=>({...w,from:{...w.from},to:{...w.to}}))??[],floors:game.floors?.map(f=>({...f}))??[],circuits:game.circuits?.map(c=>({...c,plates:c.plates.map(p=>({...p})),gates:c.gates.map(g=>({...g})),switches:c.switches?.map(p=>({...p})),belts:c.belts?.map(p=>({...p}))}))??[]};
 }
 export function stepRobby(game:RobbyGame,direction?:Direction){
  game.events=[];if(game.phase!=='playing')return;
@@ -243,10 +250,22 @@ export function stepRobby(game:RobbyGame,direction?:Direction){
   const flower=game.flowers?.find(f=>f.x===game.player.x&&f.y===game.player.y);if(!flower)return;
   const value=robbyFlowerState(flower,game.tick).points;if(!value)return;
   flower.collectedAt=game.tick;flower.points=value;game.score=(game.score??0)+value;
+  if(flower.group&&!game.bonusGroups?.includes(flower.group)&&game.flowers!.filter(f=>f.group===flower.group).every(f=>f.collectedAt!==undefined)){
+   (game.bonusGroups??=[]).push(flower.group);game.score+=ROBBY_FLOWER_GROUP_POINTS;
+   game.events.push({kind:'flower-group',x:flower.x,y:flower.y});
+  }
   game.events.push({kind:'flower',x:flower.x,y:flower.y});
  };
  const removeFlower=(x:number,y:number)=>{
-  for(const f of game.flowers??[])if(f.x===x&&f.y===y&&robbyFlowerState(f,game.tick).points)f.removedAt=game.tick;
+  for(const f of game.flowers??[])if(f.x===x&&f.y===y&&f.collectedAt===undefined&&f.removedAt===undefined)f.removedAt=game.tick;
+ };
+ // Actual moss removal reveals discoveries; reading a snapshot never advances them.
+ const reveal=(x:number,y:number)=>{
+  for(const f of game.flowers??[]){
+   if(f.revealedAt!==undefined||f.removedAt!==undefined)continue;
+   if(f.kind==='seed'&&f.x===x&&f.y===y){f.revealedAt=game.tick;f.opensAt=game.tick+ROBBY_SEED_GROW_TICKS;}
+   if(f.kind==='mushroom'&&Math.abs(f.x-x)+Math.abs(f.y-y)===1){f.revealedAt=game.tick;f.opensAt=game.tick;}
+  }
  };
  let playerMoved=false;
  const enter=(x:number,y:number)=>{
@@ -261,6 +280,7 @@ export function stepRobby(game:RobbyGame,direction?:Direction){
    const floor=game.floors?.find(f=>f.x===x&&f.y===y);
    if(floor&&floor.breakAt===undefined){floor.breakAt=game.tick+ROBBY_FRAGILE_TICKS;game.events.push({kind:'crack',x,y});}
   }
+  if(tile==='moss')reveal(x,y);
   if(tile==='moss'||tile==='heart')game.tiles[y*game.width+x]='empty';
   collectFlower();
   if(tile==='exit'){game.phase='won';game.events.push({kind:'win',x,y});return true;}
@@ -280,7 +300,10 @@ export function stepRobby(game:RobbyGame,direction?:Direction){
   game.events.push({kind:'mower-break',x:mower.x,y:mower.y});
  };
  const enterMower=(m:RobbyMower,x:number,y:number)=>{
-  m.x=x;m.y=y;removeFlower(x,y);const tile=robbyTile(game,x,y);
+  m.x=x;m.y=y;const tile=robbyTile(game,x,y);
+  // First pass exposes a seed. Later passes can mow its sprout or grown bloom.
+  const seed=game.flowers?.find(f=>f.x===x&&f.y===y&&f.kind==='seed'&&f.revealedAt===undefined);
+  if(!seed)removeFlower(x,y);if(tile==='moss')reveal(x,y);
   if(tile==='moss'){game.tiles[y*game.width+x]='empty';game.events.push({kind:'mow',x,y});}
   if(tile==='switch'){
    const c=game.circuits?.find(c=>c.switches?.some(p=>p.x===x&&p.y===y));
@@ -324,7 +347,7 @@ export function stepRobby(game:RobbyGame,direction?:Direction){
    for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){
     const x=bomb.x+dx,y=bomb.y+dy;
     if(x<=0||y<=0||x>=game.width-1||y>=game.height-1)continue;
-    removeFlower(x,y);const tile=robbyTile(game,x,y);if(tile==='fragile')crumble(x,y);else if(tile==='brick'||tile==='moss')game.tiles[y*game.width+x]='empty';
+    removeFlower(x,y);const tile=robbyTile(game,x,y);if(tile==='moss')reveal(x,y);if(tile==='fragile')crumble(x,y);else if(tile==='brick'||tile==='moss')game.tiles[y*game.width+x]='empty';
    }
    for(const m of [...game.mowers??[]])if(Math.abs(m.x-bomb.x)<=1&&Math.abs(m.y-bomb.y)<=1)destroyMower(m.id);
    for(const o of game.objects)if(o.kind==='bomb'&&!exploded.has(o.id)&&Math.abs(o.x-bomb.x)<=1&&Math.abs(o.y-bomb.y)<=1)ready.push(o.id);

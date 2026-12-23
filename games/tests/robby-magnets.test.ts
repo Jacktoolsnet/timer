@@ -86,8 +86,8 @@ function solution(level:number){
 }
 test('workshop sixteen has a complete magnetic delivery and eight-heart solution',()=>{solution(15);});
 test('workshop seventeen combines magnetic delivery, gravity, plate II and gate II without false deadends',()=>{solution(16);});
-test('all twenty levels and magnet instructions are available in four languages',()=>{
- assert.equal(ROBBY_LEVEL_COUNT,20);
+test('all twenty-four levels and magnet instructions are available in four languages',()=>{
+ assert.equal(ROBBY_LEVEL_COUNT,24);
  for(const key of ['level16','level17','level16Body','level17Body'] as const)assert.equal(new Set(Object.values(robbyCopy).map(c=>c[key])).size,4);
  for(const c of Object.values(robbyCopy)){assert.ok(c.rules.length>1000);assert.ok(c.level16.length>0);}
 });

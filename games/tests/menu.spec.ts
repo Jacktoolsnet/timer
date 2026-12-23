@@ -12,8 +12,7 @@ test('neon overlay owns all settings and pauses safely before changing them',asy
  await expect(page.locator('#race-pause')).toBeHidden();
  await expect(page.locator('h1 .racer-brand')).toHaveAttribute('aria-label','JackTools Racer');
  await expect(overlay.locator('.racer-brand-maker')).toHaveText('JackTools');
- await expect(overlay.locator('.racer-brand-mark')).toBeVisible();
- expect(await overlay.locator('.racer-brand-mark').evaluate(el=>(el as HTMLImageElement).naturalWidth)).toBeGreaterThan(0);
+ await expect(page.locator('.racer-brand :is(img,svg)')).toHaveCount(0);
  await expect(overlay.locator('.racer-brand-name')).toHaveText('Racer');
  const toggle=page.locator('#race-sound i');
  expect(await toggle.evaluate(el=>parseFloat(getComputedStyle(el).width))).toBe(34);

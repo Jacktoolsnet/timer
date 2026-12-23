@@ -9,7 +9,7 @@ test('Racer origin story remains translated, illustrated and linked to the new d
  const errors:string[]=[];page.on('pageerror',e=>errors.push(e.message));
  for(const lang of ['de','en','es','fr'] as const){
   const post=getBlogPost(lang,'racer'),copy=racerBlogCopy[lang];
-  await page.goto('/'+lang+'/#games');await expect(page.locator('.blog-home .blog-post-card:visible')).toHaveAttribute('href',getBlogPath(lang,'invaders'));
+  await page.goto('/'+lang+'/#games');await expect(page.locator('.blog-home .blog-post-card:visible')).toHaveAttribute('href',getBlogPath(lang,'robby'));
   await page.goto(post.path);await expect(page.locator('h1')).toHaveText(post.title);
   await expect(page.locator('meta[name=description]')).toHaveAttribute('content',post.description);
   await expect(page.locator('meta[property="og:type"]')).toHaveAttribute('content','article');
@@ -34,7 +34,7 @@ test('Racer origin story remains translated, illustrated and linked to the new d
   await expect(page.locator('.article-series')).not.toHaveAttribute('aria-label',/NullTopic/);
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
   if(lang==='de')await page.screenshot({path:info.outputPath('racer-blog.png'),fullPage:true});
-  await page.goto(getBlogPath(lang));await expect(page.locator('.blog-post-card').nth(2)).toHaveAttribute('href',post.path);
+  await page.goto(getBlogPath(lang));await expect(page.locator(`.blog-post-card[href="${post.path}"]`)).toHaveAttribute('href',post.path);
   await expect(page.locator('.article-series')).toHaveCount(0);
  }
  const xml=await(await page.request.get('/sitemap.xml')).text();

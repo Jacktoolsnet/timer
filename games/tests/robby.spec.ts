@@ -961,12 +961,16 @@ test('angular mower chassis renders in the garden workshop on desktop and phone'
 });
 
 test('bonus flowers update points, carry a level summary into countdown, and reset without score farming',async({page},info)=>{
- test.setTimeout(300000);await page.setViewportSize({width:640,height:560});const errors:string[]=[];page.on('pageerror',e=>errors.push(e.message));
+ test.setTimeout(180000);page.setDefaultTimeout(20000);await page.setViewportSize({width:640,height:560});const errors:string[]=[];page.on('pageerror',e=>errors.push(e.message));
  await page.route('**/src/lib/robby-engine.ts*',async request=>{
   const response=await request.fetch(),source=await response.text(),renamed=source.replace(/export function robbyLevelRows\(/,'function fixtureOriginalLevelRows(');
   await request.fulfill({response,body:renamed+'\nexport function robbyLevelRows(level=0){return level<2?["########","#Rg.h.E#","#mmmmmm#","#mmmmmm#","#mmmmmm#","########"]:fixtureOriginalLevelRows(level);}\n'});
  });
- await page.goto(route);await confirm(page);await page.locator('#robby-sound').uncheck();await page.locator('#robby-music').uncheck();await start(page);
+ await page.goto(route);await confirm(page);
+ await test.step('Mute using the full touch-friendly switch labels',async()=>{
+  await page.locator('label').filter({has:page.locator('#robby-sound')}).click();await expect(page.locator('#robby-sound')).not.toBeChecked();
+  await page.locator('label').filter({has:page.locator('#robby-music')}).click();await expect(page.locator('#robby-music')).not.toBeChecked();
+ });await start(page);
  const shell=page.locator('#robby-shell'),view=page.locator('#robby-view');
  await tapRobbyCell(page,2,1);await expect(shell).toHaveAttribute('data-points','25');await expect(shell).toHaveAttribute('data-collected-flowers','1');
  await tapRobbyCell(page,4,1);await expect(shell).toHaveAttribute('data-points','125');
@@ -978,7 +982,7 @@ test('bonus flowers update points, carry a level summary into countdown, and res
   });observer.observe(shell,{attributes:true});
  });
  await tapRobbyCell(page,6,1);await expect(shell).toHaveAttribute('data-level','2');await expect(shell).toHaveAttribute('data-total-points','125');await expect(shell).toHaveAttribute('data-points','0');
- await expect(page.locator('#robby-level-summary')).toHaveText('Level 1 · Blumen: 1 · +125 Punkte');await expect(page.locator('#robby-overlay')).toBeVisible();
+ await expect(page.locator('#robby-level-summary')).toHaveText('Level 1 · Boni: 1 · +125 Punkte');await expect(page.locator('#robby-overlay')).toBeVisible();
  await start(page);await tapRobbyCell(page,2,1);await expect(shell).toHaveAttribute('data-total-points','150');await page.locator('#robby-pause').click();
  await page.locator('#robby-restart').click();await start(page);await expect(shell).toHaveAttribute('data-points','0');await expect(shell).toHaveAttribute('data-total-points','125');await tapRobbyCell(page,2,1);await expect(shell).toHaveAttribute('data-total-points','150');
  await page.locator('#robby-pause').click();await page.locator('#robby-level-select').selectOption('19');await expect(shell).toHaveAttribute('data-total-points','0');await expect(view).toHaveAttribute('data-flowers','6');
@@ -1009,4 +1013,26 @@ test('flower buds, full petals and fading petals are rendered as distinct 3D pha
  await page.goto(route);await confirm(page);await page.locator('#robby-level-select').selectOption('19');await expect(page.locator('#robby-shell')).toHaveAttribute('data-tick','170');
  const view=page.locator('#robby-view');await expect(view).toHaveAttribute('data-flowers','6');
  await page.locator('#robby-overlay').evaluate(el=>{el.style.visibility='hidden';});await view.evaluate(el=>{el.style.opacity='1';});await view.screenshot({path:info.outputPath('flower-lifecycle-phases.png')});
+});
+
+
+test('new discovery workshops render distinct mushrooms, seeds, groups and golden stars',async({page},info)=>{
+ test.setTimeout(180000);await page.setViewportSize({width:info.project.name==='mobile'?390:900,height:844});
+ const errors:string[]=[];page.on('pageerror',e=>errors.push(e.message));
+ await page.route('**/src/lib/robby-engine.ts*',async request=>{
+  const response=await request.fetch(),source=await response.text(),renamed=source.replace(/export function newRobby\(/,'function fixtureOriginalNewRobby(');
+  await request.fulfill({response,body:renamed+'\nexport function newRobby(rows){const game=fixtureOriginalNewRobby(rows);if(game.flowers.some(f=>f.kind==="gold")){game.tick=30;for(const f of game.flowers){if(f.kind==="mushroom"){f.revealedAt=0;f.opensAt=0;}if(f.kind==="seed"){f.revealedAt=0;f.opensAt=56;}}}return game;}\n'});
+ });
+ await page.goto(route);await confirm(page);
+ const select=page.locator('#robby-level-select'),shell=page.locator('#robby-shell'),view=page.locator('#robby-view');
+ await expect(select.locator('option')).toHaveCount(24);
+ for(const [index,count] of [['20','3'],['21','4'],['22','6'],['23','6']]){
+  await select.selectOption(index);await expect(view).toHaveAttribute('data-flowers',count);await expect(shell).toHaveAttribute('data-state','ready');
+ }
+ await expect(select.locator('option:checked')).toContainText('Der goldene Umweg');
+ await page.locator('#robby-overlay').evaluate(el=>{el.style.visibility='hidden';});await view.evaluate(el=>{el.style.opacity='1';});
+ await view.screenshot({path:info.outputPath('discovery-workshop.png')});
+ await page.locator('#robby-overlay').evaluate(el=>{el.style.visibility='';});await view.evaluate(el=>{el.style.opacity='';});
+ await page.locator('.robby-menu-help summary').click();await expect(page.locator('.robby-menu-help')).toContainText('Leuchtpilze');await expect(page.locator('.robby-menu-help')).toContainText('200');
+ expect(errors).toEqual([]);
 });

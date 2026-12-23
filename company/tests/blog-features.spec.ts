@@ -8,7 +8,7 @@ test.beforeEach(async({page})=>{
 for(const lang of ['de','en','es','fr'] as const){
  test(lang+': newest relevant post follows header selection, reload and history',async({page})=>{
   const tools=getLatestBlogPost(lang,'tools')!,games=getLatestBlogPost(lang,'games')!;
-  expect(tools.key).toBe('stream');expect(games.key).toBe('invaders');
+  expect(tools.key).toBe('stream');expect(games.key).toBe('robby');
   expect(tools).toEqual(getBlogPosts(lang).find(post=>blogTopics[post.key]==='tools'));
   const card=page.locator('.blog-home .blog-post-card:visible');
   await page.goto('/'+lang+'/');
@@ -19,7 +19,7 @@ for(const lang of ['de','en','es','fr'] as const){
   await page.reload();await expect(card).toHaveAttribute('href',games.path);
   await page.locator('.header-nav a[href$="#tools"]').click();await expect(card).toHaveAttribute('href',tools.path);
   await page.goBack();await expect(card).toHaveAttribute('href',games.path);
-  await card.click();await expect(page).toHaveURL(new RegExp(getBlogPath(lang,'invaders')+'$'));
+  await card.click();await expect(page).toHaveURL(new RegExp(getBlogPath(lang,'robby')+'$'));
  });
 }
 test.describe('no JavaScript',()=>{

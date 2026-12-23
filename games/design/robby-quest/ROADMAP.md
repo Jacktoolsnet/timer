@@ -145,22 +145,37 @@ nicht, dass ein Element bereits im Spiel verfügbar ist.
   komplettem Verwelken ohne Besuch einer Blumenposition. Erste Werkstatt erhält
   ebenfalls drei optionale Blumen, ohne ihre bisherigen Moos-/Fallregeln zu ändern.
 
-## Weitere ausdrücklich gewünschte Sammelideen (noch nicht umgesetzt)
+## Weitere Sammelideen – umgesetzt
 
-Der Nutzer hat allen folgenden Vorschlägen zugestimmt. Nacheinander umsetzen;
-aktuell ist nur der Einstieg mit normalen Bonusblumen und Punkten fertig.
+Alle fünf ausdrücklich gewünschten Erweiterungen sind jetzt spielbar:
 
-1. **Leuchtpilze:** erscheinen nach dem Freiräumen benachbarten Mooses;
-   freiwillige, gut sichtbare Entdeckungsboni, keine versteckten Pflichtziele.
-2. **Energiesamen:** beim Moosräumen freilegen; nach einer gut erkennbaren
-   Wachstumsphase entsteht an dieser Stelle eine Bonusblume.
-3. **Blütengruppen:** zusammengehörige optionale Blumen klar markieren;
-   beim vollständigen Einsammeln einmaligen Zusatzbonus geben.
-4. **Seltene goldene Blüte:** längere Lebensdauer und höherer Wert, an einem
-   kniffligen, aber stets optionalen Umweg; nicht nur an Farbe erkennbar.
-5. **Mäher-Zusammenspiel ausbauen:** Mäher können künftig Samen freilegen,
-   aber ausgewachsene Blumen abmähen. Das Abmähen normaler Blumen ist bereits
-   umgesetzt; Samen/Wachstum folgen erst mit dem Samen-Feature.
+1. **Leuchtpilze (`i`):** versteckt, bis tatsächlich benachbartes Moos entfernt
+   wird (auch durch den Mäher oder eine Explosion). Eigene Kachel freilegen allein
+   reicht nicht. Leuchtender türkisfarbener Hut mit Punkten statt Blumenblättern;
+   150 Punkte, 50,4 Sekunden volle Reife, anschließend 10,08 Sekunden Verwelken.
+2. **Energiesamen (`s`):** zunächst im Moos verborgen. Freilegen startet 56 Ticks
+   (10,08 Sekunden) Wachstum; Keimlinge geben noch keine Punkte. Danach normale
+   Bonusblume (100 Punkte in voller Blüte). Wer auf dem Feld wartet, sammelt sie
+   bei Reife. Zeit läuft ausschließlich mit der Simulation.
+3. **Blütengruppen (`e`/`j`):** Ringmarkierungen I/II und unterschiedliche
+   Blütenfarben. Alle Mitglieder sammeln gibt einmalig 200 Zusatzpunkte samt
+   eigener Klangfolge. Eine verlorene oder verwelkte Blume verhindert nur diesen
+   Bonus, niemals das Levelziel. Gruppenstatus wird im Snapshot tief kopiert.
+4. **Goldene Blüte (`G`):** achtzackige Sternform, 75/300/75 Punkte als
+   Knospe/volle Blüte/verwelkend. Volle Blüte 420 Ticks (75,6 Sekunden), dreimal
+   so lange wie normale Blumen. Freiwilliger Umweg statt Pflichtziel.
+5. **Mäher-Zusammenspiel:** erster Durchgang legt einen Samen frei, statt ihn
+   abzumähen. Bei späterer Rückkehr kann der Mäher die Pflanze entfernen.
+   Fracht und Explosionen zerstören auch verborgene Samen ohne Punkte; entfernte
+   Pflanzen können nicht wiederbelebt werden.
+
+Neue Werkstätten **21 Die leuchtende Entdeckung**, **22 Der Samengarten**,
+**23 Die Blütenkonstellationen**, **24 Der goldene Umweg** führen die Elemente
+nacheinander ein. Alle besitzen acht Pflicht-Herzen. Vollständige Lösungswege mit
+allen Boni und getrennte Lösungen ohne Betreten einer einzigen Bonuskachel nach
+langem Warten sind durch Engine-Tests abgesichert. Alle vier Sprachen enthalten
+Levelnamen, Erklärungen und ausführliche Bonusregeln. HUD/Bilanz nennen nun
+„Boni“, da auch Pilze mitgezählt werden. Bestehende Level bleiben unverändert.
 
 ## Gestaltungsprinzipien
 

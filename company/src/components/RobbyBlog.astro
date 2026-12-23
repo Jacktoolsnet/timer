@@ -1,0 +1,23 @@
+---
+import BlogArticle from './BlogArticle.astro';
+import {getBlogPost} from '../lib/blog';
+import robbyCopy from '../lib/robby-blog.json';
+import type {Language} from '../lib/i18n';
+const {lang}=Astro.props as {lang:Language};
+const c=robbyCopy[lang];
+---
+<BlogArticle post={getBlogPost(lang,'robby')} chapters={c.sections.map(([id,title])=>[id,title])}>
+ {c.sections.map(([id,title,...paragraphs])=><section id={id}><h2>{title}</h2>{paragraphs.map(text=><p>{text}</p>)}</section>)}
+ <nav class="robby-blog-actions" aria-label="JackTools Robby Quest">
+  <a href={`https://games.jacktools.net/${lang}/jacktools-robby-quest/`}>{c.action} ↗</a>
+  <a href={`/${lang}/games/jacktools-robby-quest/`}>{c.guide} →</a>
+  <a href={`/${lang}/#games`}>{c.portal} →</a>
+ </nav>
+</BlogArticle>
+<style>
+.robby-blog-actions{display:flex;gap:12px;flex-wrap:wrap;margin:2rem 0}
+.robby-blog-actions a{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:12px 18px;border:1px solid var(--line);border-radius:9px;text-decoration:none;font-weight:600;font-size:.9em}
+.robby-blog-actions a:first-child{background:var(--accent);color:var(--bg);border-color:var(--accent)}
+@media(max-width:600px){.robby-blog-actions a{width:100%}}
+@media print{.robby-blog-actions{display:none}}
+</style>

@@ -7,13 +7,11 @@ test.beforeEach(async({page})=>{
  await page.emulateMedia({reducedMotion:'reduce'});
  await page.route('**/*',r=>['127.0.0.1','localhost'].includes(new URL(r.request().url()).hostname)?r.continue():r.abort());
 });
-test('JackInvaders diary is featured, localized and indexed with working game links',async({page},info)=>{
+test('JackInvaders diary is localized and indexed with working game links',async({page},info)=>{
  const errors:string[]=[];page.on('pageerror',error=>errors.push(error.message));
  for(const lang of languages){
   const post=getBlogPost(lang,'invaders'),copy=invadersBlogCopy[lang];
-  await page.goto(`/${lang}/#games`);
-  await expect(page.locator('.blog-home .blog-post-card:visible')).toHaveAttribute('href',post.path);
-  await page.locator('.blog-home .blog-post-card:visible').click();
+  await page.goto(post.path);
   await expect(page.locator('h1')).toHaveText(post.title);
   await expect(page.locator('html')).toHaveAttribute('lang',lang);
   await expect(page.locator('meta[name=description]')).toHaveAttribute('content',post.description);
@@ -42,7 +40,7 @@ test('JackInvaders diary is featured, localized and indexed with working game li
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
   if(lang==='de')await page.screenshot({path:info.outputPath('jackinvaders-blog.png'),fullPage:true});
   await page.goto(getBlogPath(lang));
-  await expect(page.locator('.blog-post-card').first()).toHaveAttribute('href',post.path);
+  await expect(page.locator(`.blog-post-card[href="${post.path}"]`)).toHaveAttribute('href',post.path);
   await expect(page.locator(`.blog-post-card[href="${getBlogPath(lang,'racer-update')}"]`)).toHaveCount(1);
   expect(await(await page.request.get('/sitemap.xml')).text()).toContain('https://jacktools.net'+post.path);
  }

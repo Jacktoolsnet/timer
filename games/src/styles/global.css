@@ -735,20 +735,7 @@ body { isolation:isolate; }
 .race-title .racer-brand-maker{color:var(--muted)}
 .race-title .racer-brand-name em{color:var(--accent)}
 
-/* Original open-wheel neon car mark; the SVG stays crisp down to favicon size. */
-.racer-brand{display:inline-flex;align-items:center;gap:12px}
-.racer-brand .racer-brand-mark{display:block;flex:0 0 auto;width:74px;height:auto;min-height:0;object-fit:contain;filter:drop-shadow(0 0 5px #22cfe327)}
 .racer-brand-type{display:block}
-.race-title .racer-brand-mark{width:68px}
-.race-menu-brand .racer-brand{gap:10px}
-.race-menu-brand .racer-brand-mark{width:56px}
-@media(max-width:850px){
- .racer-brand{gap:9px}
- .racer-brand .racer-brand-mark{width:56px}
- .race-title .racer-brand-mark{width:60px}
- .race-menu-brand .racer-brand{gap:8px}
- .race-menu-brand .racer-brand-mark{width:44px}
-}
 
 /* The embedded title must not inherit the dark cockpit's colours or sit on
    moving scenery. Use opaque, high-contrast surfaces in both site themes. */

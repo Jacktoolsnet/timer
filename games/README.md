@@ -1451,7 +1451,38 @@ klar sichtbar. Nur die Darstellung ändert sich, nicht Fahrverhalten oder Kollis
 - Erste Werkstatt: drei optionale Blumen auf bisherigem Moos. **20 Die
   Blütenwerkstatt:** sechs Blumen (früh/spät) und acht Herzen; beide vollständigen
   Lösungen mit/ohne sämtliche Boni sind simuliert, mit Wegprüfung nach jedem Schritt.
-  Insgesamt 20 Werkstätten in vier Sprachen. Smartphone-HUD bündelt Punkte/Schritte.
+  Mit diesem ersten Blumen-Ausbauschritt 20 Werkstätten in vier Sprachen
+  (aktuell 24, siehe nachfolgenden Abschnitt). Smartphone-HUD bündelt Punkte/Schritte.
 - Weitere vom Nutzer gewünschte Sammelmechaniken bleiben ausdrücklich geplant:
   Leuchtpilze, Energiesamen, Gruppenbonus, seltene goldene Blüte und Samenfreilegung
   durch den Mäher; Details stehen in `design/robby-quest/ROADMAP.md`.
+
+
+### Robby Quest: Entdeckungsboni und Werkstätten 21–24
+
+Zusätzlich zu den normalen Bonusblumen gibt es jetzt Leuchtpilze, Energiesamen,
+Blütengruppen und eine seltene goldene Sternblüte. Alles bleibt freiwillig:
+Acht Herzen öffnen weiterhin das Portal; Boni ändern keine Kollisionen, Stützen
+oder Lösbarkeitsregeln. Die bestehenden 20 Werkstätten bleiben erhalten.
+
+- `i`: Leuchtpilz; tatsächliches Entfernen benachbarten Mooses enthüllt ihn.
+  150 Punkte bei voller Reife, gepunkteter leuchtender Hut.
+- `s`: Samen auf Moos; Freilegen durch Robby oder Mäher startet 10,08 Sekunden
+  Wachstum. Keimling noch nicht sammelbar, danach normale Bonusblume. Ein erster
+  Mäherdurchgang enthüllt, ein späterer kann die Pflanze abmähen.
+- `e` / `j`: Blütengruppe I / II, als Ringmarkierung sichtbar. Pro vollständiger
+  Gruppe einmalig 200 Punkte zusätzlich zu den einzelnen Blumen, eigener Klang.
+- `G`: achtzackige goldene Blüte; 75/300/75 Punkte, volle Blüte 75,6 Sekunden.
+  Ihre Sternform unterscheidet sie unabhängig von der Farbe.
+
+Werkstätten 21–24 führen Entdeckungen, Samen/Mäher, Gruppen und den goldenen Umweg
+nacheinander ein. Die vier Übersetzungen sind vollständig. Score/Bilanz zählen
+Pilze und Blumen gemeinsam als Boni. Kein Bonus wird gespeichert oder publiziert.
+Pausen und Countdowns halten sämtliche Wachstums-/Verwelkzeiten an. Explosionen
+und Fracht können auch verborgene Samen entfernen; Entfernen gibt keine Punkte.
+
+Tests: `tests/robby-discoveries.test.ts` prüft Lebenszyklen, Gruppenbonus ohne
+Mehrfachauszahlung, Snapshot-Isolation, Mäher-/Explosions-/Frachtwechselwirkungen
+und vollständige Lösungen jedes neuen Levels mit allen sowie ohne jegliche Boni.
+`tests/robby.spec.ts` prüft die vier neuen Auswahloptionen und 3D-Darstellung auf
+Desktop und Smartphone; bestehende Punkte-/Bilanz-/HUD-Regressionsprüfungen bleiben.
