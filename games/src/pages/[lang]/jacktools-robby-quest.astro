@@ -8,12 +8,13 @@ import RobbyLeaderboard from '../../components/RobbyLeaderboard.astro';
 import {robbyBoardCopy} from '../../lib/robby-board-copy';
 import RobbyEntry from '../../components/RobbyEntry.astro';
 import {languages,type Language} from '../../lib/i18n';
+import {robbyCampaignCopy} from '../../lib/robby-campaign-copy';
+import {ROBBY_CHAPTER_SIZE} from '../../lib/robby-expansion-levels';
 import {robbyCopy} from '../../lib/robby-copy';
 import '../../styles/robby.css';
 export function getStaticPaths(){return languages.map(lang=>({params:{lang},props:{lang}}));}
 const {lang}=Astro.props as {lang:Language},c=robbyCopy[lang],b=robbyBoardCopy(lang);
-const levelTitles=[c.level,c.level2,c.level3,c.level4,c.level5,c.level6,c.level7,c.level8,c.level9,c.level10,c.level11,c.level12,c.level13,c.level14,c.level15,c.level16,c.level17,c.level18,c.level19,c.level20,c.level21,c.level22,c.level23,c.level24];
-const chapters=[c.chapter1,c.chapter2,c.chapter3,c.chapter4];
+const {titles:levelTitles,chapters}=robbyCampaignCopy(lang);
 const schema={'@context':'https://schema.org','@type':'VideoGame',name:'JackTools Robby Quest',description:c.description,inLanguage:lang,url:new URL('/'+lang+'/jacktools-robby-quest/',Astro.site).href,gamePlatform:'Web browser',playMode:'SinglePlayer',isAccessibleForFree:true,genre:'Puzzle',image:new URL('/images/robby-quest-concept.png',Astro.site).href};
 ---
 <Layout lang={lang} title="JackTools Robby Quest" description={c.description} route="jacktools-robby-quest">
@@ -55,8 +56,8 @@ const schema={'@context':'https://schema.org','@type':'VideoGame',name:'JackTool
      <p id="robby-journey-body">{c.journeyBody}</p>
      {chapters.map((chapter,chapterIndex)=><section class="robby-journey-chapter" aria-labelledby={'robby-chapter-'+chapterIndex}>
       <h3 id={'robby-chapter-'+chapterIndex}><span aria-hidden="true">{String(chapterIndex+1).padStart(2,'0')}</span>{chapter}</h3>
-      <ol class="robby-level-trail" start={chapterIndex*6+1}>
-       {levelTitles.slice(chapterIndex*6,chapterIndex*6+6).map((title,i)=>{const index=chapterIndex*6+i;return <li><button type="button" class="robby-level-card" data-robby-level={index} aria-current={index===0?'true':undefined}>
+      <ol class="robby-level-trail" start={chapterIndex*ROBBY_CHAPTER_SIZE+1}>
+       {levelTitles.slice(chapterIndex*ROBBY_CHAPTER_SIZE,chapterIndex*ROBBY_CHAPTER_SIZE+ROBBY_CHAPTER_SIZE).map((title,i)=>{const index=chapterIndex*ROBBY_CHAPTER_SIZE+i;return <li><button type="button" class="robby-level-card" data-robby-level={index} aria-current={index===0?'true':undefined}>
         <span class="robby-level-art"><RobbyLevelPreview index={index}/><span class="robby-level-badge" aria-hidden="true">{String(index+1).padStart(2,'0')}</span></span>
         <span class="robby-level-copy"><span class="robby-level-kicker">{c.levelLabel} {String(index+1).padStart(2,'0')}</span><span class="robby-level-card-title">{title}</span><span class="robby-level-current" hidden={index!==0}>{c.currentLevel}</span></span>
         <svg class="robby-level-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>

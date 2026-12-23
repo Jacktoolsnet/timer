@@ -1,3 +1,5 @@
+import {ROBBY_LEVEL_COUNT,robbyExpansionRows} from './robby-expansion-levels.ts';
+export {ROBBY_LEVEL_COUNT} from './robby-expansion-levels.ts';
 import {robbyFlowerState,ROBBY_FLOWER_BUD_TICKS,ROBBY_SEED_GROW_TICKS,ROBBY_FLOWER_GROUP_POINTS,type RobbyFlower} from './robby-flowers.ts';
 import {robbyMowerNavigation} from './robby-mower-navigation.ts';
 /** Integer-grid simulation. Rendering never decides collisions or puzzle rules. */
@@ -26,12 +28,14 @@ export const ROBBY_BARRIER_WARN_TICKS=8;
 export const ROBBY_MAGNET_RANGE=4;
 export const ROBBY_MAGNET_TICKS=3;
 export const ROBBY_MOWER_TICKS=7;
-export const ROBBY_LEVEL_COUNT=24;
+
 export const ROBBY_BOMB_FUSE=Math.ceil(2.5/ROBBY_TICK);
 export const ROBBY_DELTAS:Record<Direction,readonly[number,number]>={up:[0,-1],down:[0,1],left:[-1,0],right:[1,0]};
 export const ROBBY_LEVEL_NAME='01 / REBOOT';
 /** All dynamic objects begin supported. Eight cores and no timer: learn by exploring. */
 export function robbyLevelRows(level=0){
+ if(!Number.isInteger(level)||level<0||level>=ROBBY_LEVEL_COUNT)throw new Error('Unknown level');
+ if(level>=24)return robbyExpansionRows(level);
  if(level>=2&&level<ROBBY_LEVEL_COUNT){
   const a:string[][]=Array.from({length:11},(_,y)=>Array.from({length:16},(_,x)=>x===0||x===15||y===0||y===10?'#':'m'));
   const put=(symbol:string,cells:number[][])=>{for(const [x,y] of cells)a[y][x]=symbol;};

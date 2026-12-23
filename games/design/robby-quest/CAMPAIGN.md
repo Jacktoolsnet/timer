@@ -1,0 +1,180 @@
+# Robby Quest – Reise zu 100 Werkstätten
+
+Stand: 23. Dezember 2026.
+
+**Ziel: 100 handgebaute Level. Spielbar: 01–34.**
+35–100 sind Entwürfe, keine fertigen oder bereits anwählbaren Level.
+Die Umsetzung erfolgt in getesteten Paketen, nicht als zufällige Fülllevel.
+
+## Dramaturgie
+
+Zehn Kapitel mit je zehn Werkstätten. Reise und Levelbestenliste zeigen nur
+veröffentlichte Werkstätten; das vierte Kapitel ist zunächst teilweise gefüllt.
+Alle veröffentlichten Level bleiben frei anwählbar.
+
+| Kapitel | Level | Leitidee / Stand |
+| --- | --- | --- |
+| 1 – Die ersten Funken | 01–10 | Bestehende Einführung: Moos, Schwerkraft, Bomben, Kisten, Bänder, Rissplatten, Schalter. Fertig. |
+| 2 – Das Werkstattnetz | 11–20 | Bestehende Vernetzung: Portale, Taktbarrieren, Magnete, Mäher, erste Blumen. Fertig. |
+| 3 – Gärten und Lieferungen | 21–30 | Entdeckungsboni und vorbereitete Lieferungen; Gartenprüfung als Abschluss. Fertig. |
+| 4 – Die vernetzte Fabrik | 31–40 | Mehrstufige Transporte, Rückwege und Reihenfolge. 31–34 fertig, 35–40 geplant. |
+| 5 – Zerbrechliches Gleichgewicht | 41–50 | Tragende Böden, veränderliche Wege und irreversible Entscheidungen. Geplant. |
+| 6 – Wege durch den Raum | 51–60 | Portalpaare, getrennte Arbeitsräume und räumliche Abhängigkeiten. Geplant. |
+| 7 – Energie im Takt | 61–70 | Timing beim Transport statt hektischer Reaktionen. Geplant. |
+| 8 – Die autonomen Gärten | 71–80 | Mäher als berechenbarer Mitspieler und Störfaktor; optionale Sammelwege. Geplant. |
+| 9 – Kettenreaktionen | 81–90 | Kontrollierte Wirkungsfolgen mit Zwischenstopps und Sicherungen. Geplant. |
+| 10 – Das Herz der Werkstatt | 91–100 | Meisterprüfungen aus bekannten Regeln; großes, lesbares Finale. Geplant. |
+
+Die vorhandenen 24 Layouts, Reihenfolge, Level-IDs und Wertungsversion
+bleiben unverändert. Kapitelüberschriften sind nur Navigation, keine neue Regelversion.
+Die ersten zwei Kapitel enthalten deshalb bereits mehrere Mechaniken; wir bauen
+auf dem existierenden Lernpfad auf, statt ihn nachträglich umzuschreiben.
+
+### Schwierigkeitskurve
+
+- Einstieg: bekannte Idee in neuem Kontext, wenige Abhängigkeiten.
+- Mitte: zwei bis drei zusammenhängende Aufgaben, dazwischen ein Erholungslevel.
+- Schluss: Kapitelprüfung mit klar erkennbaren Teilzielen.
+- Schwierigkeit durch Planung, Unterstützungen, Wege und Reihenfolge, nicht immer
+  schnellere Mäher, knappe Zünder, größere Spielfelder oder unsichtbare Fallen.
+- Blumen, Pilze, Samen und Sammelgruppen bleiben freiwillige Punkteziele.
+- Kein Pflicht-Perfektlauf; kein allgemeines Zeitlimit. Fehler sollen verständlich sein.
+- Kombinationen sind Entwürfe und dürfen nach Spieltests geändert werden.
+
+## Paket 1 – neue Werkstätten 25–34 (umgesetzt)
+
+Alle zehn haben acht Pflicht-Herzen, das bekannte 16×11-Raster und Namen sowie
+Hinweise in DE/EN/ES/FR. Vorhandene Konzeptvignetten illustrieren die Hauptmechanik;
+sie sind keine exakten Levelkarten.
+
+| Nr. | Titel | Rätselkern / Spannungsrolle |
+| --- | --- | --- |
+| 25 | Die vorbereitete Landung | Auffangschacht vor Freigabe der Kugel räumen; Druckplatte öffnet die zweite Hälfte. Wiederankommen. |
+| 26 | Zwei Etappen | Zwei Kisten mit verschiedenen Fallhöhen öffnen nacheinander zwei Räume. Reihenfolge. |
+| 27 | Hinter der Bruchwand | Bombe öffnet Schalterkammer, Schalter öffnet die Zielkammer. Kurze Wirkungskette. |
+| 28 | Der Fernschalter | Portalreise zum Schalter, dauerhafter kurzer Rückweg. Räumliches Erholungsrätsel. |
+| 29 | Zeit zum Ausweichen | Rissstütze gezielt betreten, vorbereiteter Fallschacht, sicherer Seitenausgang. |
+| 30 | Die Gartenprüfung | Kugellieferung, zwingender Takt-Durchgang und zweiter Stromkreis. Kapitelabschluss. |
+| 31 | Die Wendelinie | Erst links liefern, Band umkehren, rechts liefern; beide Platten bleiben belastet. |
+| 32 | Die Raumspedition | Serviceportal zuerst, Empfangsschacht vorbereiten, danach Frachtportal beliefern. |
+| 33 | Die magnetische Schleuse | Auffangschacht und Magnetkorridor vorbereiten; Abschaltmöglichkeit am Schalter. |
+| 34 | Die Fabrikprüfung | Bombendurchbruch, Förderband, Fallschacht und abschließendes Plattentor. Zwischenprüfung. |
+
+### Nachweise
+
+- games/tests/robby-campaign.test.ts: vollständige Lösungen ausschließlich aus
+  Bewegungseingaben und Warte-Takten; keine versetzten Objekte, geschenkten Herzen
+  oder manipulierten Schalterzustände.
+- Nach jedem Takt bleibt die konservative Sackgassenerkennung positiv.
+  Unabhängige Wiederholung desselben Eingabestroms liefert denselben Endzustand.
+- Zweiter Durchlauf nach langer Wartezeit: das Pflichtziel bleibt ohne
+  rechtzeitiges Einsammeln der Boni lösbar.
+- games/tests/fixtures/robby-legacy-levels.json sichert die unveränderten
+  ursprünglichen 24 Layouts.
+- Levelauswahl, Vorschaubilder, vier Sprachen und Backend-Wertungsgrenzen werden
+  zusätzlich geprüft. Optimale Lösungen werden nicht behauptet.
+
+## Nächste Pakete – konkrete Entwürfe
+
+### Kapitel 4 vervollständigen (35–40)
+
+35. **Der Zwischenparkplatz** – Kiste abstellen, zweiten Weg räumen, erst dann weiterliefern.
+36. **Getrennte Leitungen** – Schalter für Band und Druckplatte für Tor sinnvoll voneinander trennen.
+37. **Der Rücktransport** – Leerweg zum Portal vorbereiten, bevor Fracht den direkten Weg belegt.
+38. **Die Blumenpause** – übersichtliche Transportaufgabe, freiwillige Umwege für Blütengruppen.
+39. **Drei Arbeitsplätze** – Kugel und Kiste auf getrennte Ziele; Verbindung erst nach beiden Vorarbeiten.
+40. **Die große Lieferung** – Kapitelprüfung mit Vorerkundung, Zwischenlager und zwei Stromkreisen.
+
+### Kapitel 5 (41–50)
+
+41. **Die sichere Stütze** – tragende und bewusst opferbare Felder unterscheiden.
+42. **Der letzte Steg** – Rissplatten für einen einmaligen Arbeitsweg nutzen.
+43. **Abgestufte Landung** – Kiste über zwei vorbereitete Zwischenebenen absenken.
+44. **Die geschützte Leitung** – Torunterstützung erhalten, benachbarten Schacht öffnen.
+45. **Der leichte Rückweg** – kurze, ruhige Kugelaufgabe nach längerer Planungsphase.
+46. **Zwei Gewichte** – unterschiedliche Fallpfade für Kiste und rollende Kugel.
+47. **Unter Spannung** – Magnetzug stoppen, bevor die falsche Stütze geräumt wird.
+48. **Der verborgene Garten** – ungefährliches Pflichtziel, anspruchsvoller optionaler Pilzweg.
+49. **Die Übergabe** – erst mit Robby beschweren, später dauerhaft durch Fracht ersetzen.
+50. **Das Gleichgewicht** – Kapitelprüfung: mehrere Stützen, sichere Reihenfolge, kein Reaktionszwang.
+
+### Kapitel 6 (51–60)
+
+51. **Die zweite Adresse** – zwei klar unterscheidbare Portalpaare.
+52. **Das belegte Ziel** – Empfangsfeld freiräumen statt Fracht blind abzusenden.
+53. **Hinweg und Rückweg** – getrennte Portalwege für Robby und Ladung.
+54. **Die obere Kammer** – schwebende Kapsel als räumliches Hindernis einplanen.
+55. **Der kurze Umweg** – kompakte Erkundungswerkstatt mit optionaler goldener Blüte.
+56. **Fernbediente Weiche** – Band umschalten, das erst hinter einem Portal erreichbar ist.
+57. **Zwei Empfangshallen** – erst Ziel bestimmen, dann Gewicht liefern.
+58. **Die Sprenglieferung** – Bombenportal und gut sichtbarer sicherer Rückzugsraum.
+59. **Die Rundreise** – mehrere Räume in sinnvoller Besuchsreihenfolge.
+60. **Der Raumknoten** – Kapitelprüfung mit Frachtweg, Serviceweg und geöffnetem Rückweg.
+
+### Kapitel 7 (61–70)
+
+61. **Im richtigen Fenster** – großzügiger Takt-Durchgang mit Wartebucht.
+62. **Die verzögerte Lieferung** – Fracht vor der Barriere bereitstellen.
+63. **Gegentakt** – zwei versetzte Barrieren mit sicherem Zwischenraum.
+64. **Der Puffer** – Bandtransport anhalten und erst nach Vorbereitung freigeben.
+65. **Ruhiger Strom** – kurzer Schalterweg ohne Zeitdruck als Erholung.
+66. **Das Zeitfenster** – Rissboden und Barriere kombinieren, sicheren Ausweg vorher öffnen.
+67. **Die wartende Kiste** – belegtes Portalziel und rhythmischer Empfang.
+68. **Der Taktgarten** – optionale Blumenroute zwischen großzügigen Durchgängen.
+69. **Zwei Lieferfenster** – unabhängige Frachtströme in sinnvoller Reihenfolge starten.
+70. **Der Energietakt** – Kapitelprüfung mit Zwischenstopps statt framegenauer Aktionen.
+
+### Kapitel 8 (71–80)
+
+71. **Der Gartenauftrag** – Mäher räumt einen nützlichen Arbeitsweg.
+72. **Der falsche Rasen** – gefährdete Stütze erkennen und den Helfer rechtzeitig stoppen.
+73. **Die automatische Platte** – Mäherbetätigung nutzen, Robby bereitet die Lieferung vor.
+74. **Der Samenumweg** – Mäher legt optionale Samen frei; Pflichtweg bleibt stabil.
+75. **Der stille Garten** – ruhiges Sammelrätsel ohne bewegliche Helfer.
+76. **Die sichere Trennung** – Mäherbereich vom empfindlichen Frachtweg fernhalten.
+77. **Der Abfangstein** – vorbereitete Kugel gezielt zur Helferabschaltung nutzen.
+78. **Die goldene Route** – optionale Wertungsroute mit mehreren Sammelarten.
+79. **Zwei Helfer** – räumlich getrennte, reproduzierbare Mäheraufgaben.
+80. **Die Gartenmeisterei** – Kapitelprüfung mit kontrollierter Autonomie und sicherem Pflichtweg.
+
+### Kapitel 9 (81–90)
+
+81. **Die erste Folge** – Kugel aktiviert den Weg zur nächsten Lieferung.
+82. **Die Sprengweiche** – Bombe verändert die Transportgeometrie statt nur eine Tür zu öffnen.
+83. **Die Sicherung** – Magnet abschalten, bevor ein anderer Transport ausgelöst wird.
+84. **Das Zwischengewicht** – eine Kiste mehrfach verwenden, aber nie ziehen müssen.
+85. **Die klare Linie** – kurzes, gut lesbares Einzelrätsel als Erholung.
+86. **Die Doppellieferung** – gemeinsamer Transportweg mit unterschiedlichem Empfangsziel.
+87. **Die spätere Öffnung** – Schalter zuletzt betätigen, nicht sofort beim ersten Besuch.
+88. **Die Bonuskonstellation** – zusätzliche Punkte durch Umweg, Pflichtlösung bleibt unabhängig.
+89. **Die vorbereitete Folge** – mehrere Empfangsstellen herrichten, bevor der erste Stein fällt.
+90. **Die Kettenprüfung** – Kapitelprüfung mit zwei kontrollierten Wirkungsketten.
+
+### Kapitel 10 (91–100)
+
+91. **Die Rückkehr** – vertraute Anfangsidee mit einer zusätzlichen räumlichen Abhängigkeit.
+92. **Die Werkstattbrücke** – Portaltransport und stabile Plattenversorgung kombinieren.
+93. **Der letzte Magnet** – Fangschacht, Magnetabschaltung und sichere Weitergabe.
+94. **Die Energiereserve** – Bandumkehr und Zwischenlager für zwei aufeinanderfolgende Ziele.
+95. **Der lichte Garten** – entspannter Pflichtweg, anspruchsvolle freiwillige Bonusroute.
+96. **Die versiegelte Kammer** – vorbereitete Bombenlieferung ohne Pflichtziele im Explosionsradius.
+97. **Die große Weiche** – drei Stromkreise mit gut sichtbaren Teilzielen.
+98. **Das Werkstattnetz** – Serviceportale und Frachtwege in einem zusammenhängenden Rätsel.
+99. **Vor dem Neustart** – Generalprobe mit sicherer Vorbereitung mehrerer Lieferungen.
+100. **Das Herz der Werkstatt** – Finale in lesbaren Etappen; alle Regeln bekannt, keine neue Überraschungsmechanik.
+
+## Freigabe jedes weiteren Pakets
+
+1. Handentwurf und konkrete Rätselidee, keine bloß gespiegelte Vorgängerkarte.
+2. Pflichtlösung mit echten Eingaben, kontrollierte Unterstützungen und sichere Rückzüge.
+3. Wiederholung nach Neustart; kein falsch positiver Sackgassenabbruch.
+4. Pflichtziele bleiben unabhängig von optionalen zeitabhängigen Boni.
+5. Titel/Hinweis in vier Sprachen und gültige lokale Vorschau.
+6. Backend-Level-ID, maximale Bonuspunkte, Ranglistenübersicht und Client synchron
+   erweitern. Bestehende Boards nicht umnummerieren oder still verändern.
+7. Browserprüfung auf Smartphone und Desktop, Countdown, Pause und direkte Levelwahl.
+8. Spieltest: nachvollziehbarer Fehler, lesbare Teilziele, angemessene Schwierigkeit.
+   Automatische Lösungsnachweise ersetzen keine menschliche Bewertung der Rätselqualität.
+
+Neue Mechaniken sind für 100 Level nicht zwingend nötig. Falls sie hinzukommen,
+benötigen sie eigene Einführung, Regeln, Tests und gegebenenfalls eine neue Wertungsversion.

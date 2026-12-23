@@ -823,3 +823,13 @@ Gleiche Sortierung und Berliner Kalendergrenzen wie bei `/leaderboard`, getrennt
 Partition pro Level, maximal 72 öffentliche Laufzeilen; auch leere Level werden
 als leere Liste geliefert. Keine Namen oder neuen Datenfelder. Bestehende Games-
 Freigabe/Rate-Limits gelten. Backend-Update/Neustart genügt, keine neue Migration.
+
+### Robby Quest – Kampagnenpaket 25–34
+
+Level-Boards reichen jetzt bis level-34; bestehende IDs und workshop-v1
+bleiben unverändert. Neue Punktegrenzen entsprechen den enthaltenen Bonusobjekten.
+ROBBY_LEVEL_COUNT folgt der Cap-Liste; die gemeinsame Top-3-Übersicht liefert
+34 Werkstätten weiterhin mit einer Datenbankabfrage.
+Noch nicht veröffentlichte Level (35–100) bleiben abgewiesen.
+Backend mit dem Games-Frontend gemeinsam aktualisieren/neustarten;
+keine zusätzlichen .env-Einträge und keine Migration.

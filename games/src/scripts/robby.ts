@@ -1,3 +1,4 @@
+import {robbyCampaignCopy} from '../lib/robby-campaign-copy';
 import {createRobbyLeaderboardMenu} from './robby-leaderboard-menu';
 import {robbyBoardCopy} from '../lib/robby-board-copy';
 import {robbyFinalResult,robbyOwnStep} from '../lib/robby-leaderboard';
@@ -15,7 +16,7 @@ import {createRaceEntry} from '../lib/race-entry';
 import {ROBBY_ACK_KEY,robbyConfirmationStore} from '../lib/robby-storage';
 import type {Language} from '../lib/i18n';
 const c=robbyCopy[document.documentElement.lang as Language]??robbyCopy.en;
-const levelTitles=[c.level,c.level2,c.level3,c.level4,c.level5,c.level6,c.level7,c.level8,c.level9,c.level10,c.level11,c.level12,c.level13,c.level14,c.level15,c.level16,c.level17,c.level18,c.level19,c.level20,c.level21,c.level22,c.level23,c.level24],levelBodies=[c.description,c.level2Body,c.level3Body,c.level4Body,c.level5Body,c.level6Body,c.level7Body,c.level8Body,c.level9Body,c.level10Body,c.level11Body,c.level12Body,c.level13Body,c.level14Body,c.level15Body,c.level16Body,c.level17Body,c.level18Body,c.level19Body,c.level20Body,c.level21Body,c.level22Body,c.level23Body,c.level24Body];
+const {titles:levelTitles,bodies:levelBodies}=robbyCampaignCopy(document.documentElement.lang as Language in robbyCopy?document.documentElement.lang as Language:'en');
 const el=<E extends HTMLElement=HTMLElement>(id:string)=>document.querySelector<E>('#robby-'+id)!;
 const shell=el('shell'),stage=el('stage'),overlay=el('overlay'),canvas=el<HTMLCanvasElement>('canvas');
 let levelIndex=0,game=newRobby(),running=false,failed=false,previous=0,accumulator=0,countdown=0,lastCount=-1,disposed=false;

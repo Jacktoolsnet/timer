@@ -4,9 +4,11 @@ import {LEADERBOARD_PERIODS} from '../lib/robby-leaderboard';
 import RobbyPublishPreference from './RobbyPublishPreference.astro';
 import RaceIcon from './RaceIcon.astro';
 import RobbyLevelPreview from './RobbyLevelPreview.astro';
+import {robbyCampaignCopy} from '../lib/robby-campaign-copy';
+import {ROBBY_CHAPTER_SIZE} from '../lib/robby-expansion-levels';
 import {robbyCopy} from '../lib/robby-copy';
 import type {Language} from '../lib/i18n';
-const {lang,levelTitles}=Astro.props as {lang:Language;levelTitles:string[]},t=robbyBoardCopy(lang),c=robbyCopy[lang],chapters=[c.chapter1,c.chapter2,c.chapter3,c.chapter4];
+const {lang,levelTitles}=Astro.props as {lang:Language;levelTitles:string[]},t=robbyBoardCopy(lang),c=robbyCopy[lang],{chapters}=robbyCampaignCopy(lang);
 ---
 <section id="robby-board" class="robby-journey robby-board" role="dialog" aria-labelledby="robby-board-title" hidden>
  <header class="robby-journey-heading"><button id="robby-board-back" type="button" aria-label={t.back} title={t.back}><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M19 12H5m6-6-6 6 6 6"/></svg></button><div><p class="robby-journey-eyebrow">JACKTOOLS / ROBBY QUEST</p><h2 id="robby-board-title" tabindex="-1">{t.title}</h2></div><button id="robby-board-refresh" type="button" aria-label={t.leaderboardRetry} title={t.leaderboardRetry}><RaceIcon name="restart"/></button></header>
@@ -16,8 +18,8 @@ const {lang,levelTitles}=Astro.props as {lang:Language;levelTitles:string[]},t=r
  <div id="robby-board-overview">
   <div id="robby-board-overview-loader" class="robby-overview-loader"><span class="results-spinner" aria-hidden="true"></span><p id="robby-board-overview-status" role="status" aria-live="polite"></p><button id="robby-board-overview-retry" type="button" hidden>{t.leaderboardRetry}</button></div>
   <div id="robby-board-trail" hidden>{chapters.map((chapter,chapterIndex)=><section class="robby-journey-chapter">
-   <h3><span aria-hidden="true">{String(chapterIndex+1).padStart(2,'0')}</span>{chapter}</h3><ol class="robby-level-trail" start={chapterIndex*6+1}>
-   {levelTitles.slice(chapterIndex*6,chapterIndex*6+6).map((title,i)=>{const index=chapterIndex*6+i;return <li><button type="button" class="robby-level-card robby-ranking-card" data-robby-board-level={index} aria-describedby={'robby-board-podium-'+index} aria-label={String(index+1).padStart(2,'0')+' · '+title}>
+   <h3><span aria-hidden="true">{String(chapterIndex+1).padStart(2,'0')}</span>{chapter}</h3><ol class="robby-level-trail" start={chapterIndex*ROBBY_CHAPTER_SIZE+1}>
+   {levelTitles.slice(chapterIndex*ROBBY_CHAPTER_SIZE,chapterIndex*ROBBY_CHAPTER_SIZE+ROBBY_CHAPTER_SIZE).map((title,i)=>{const index=chapterIndex*ROBBY_CHAPTER_SIZE+i;return <li><button type="button" class="robby-level-card robby-ranking-card" data-robby-board-level={index} aria-describedby={'robby-board-podium-'+index} aria-label={String(index+1).padStart(2,'0')+' · '+title}>
     <span class="robby-level-art"><RobbyLevelPreview index={index}/><span class="robby-level-badge" aria-hidden="true">{String(index+1).padStart(2,'0')}</span></span>
     <span class="robby-level-copy"><span class="robby-level-kicker">{c.levelLabel} {String(index+1).padStart(2,'0')}</span><span class="robby-level-card-title">{title}</span><span class="robby-board-podium" id={'robby-board-podium-'+index} data-robby-podium={index}></span></span><svg class="robby-level-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>
    </button></li>;})}

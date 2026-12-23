@@ -1644,3 +1644,28 @@ nur eine Scrollfläche, kein mit der langen Liste wachsender Hintergrundrenderer
   Schutz vor verspäteten Antworten beim Wechsel von Zeitraum oder Ansicht.
 - Backend und Games müssen gemeinsam aktualisiert werden; keine .env-/Schemaänderung.
   Alle vier Sprachen verwenden vorhandene Levelnamen und übersetzte Statistiktexte.
+
+### Robby Quest: Kampagnenausbau auf 100 Level (erste Etappe)
+
+Aktuell **34 spielbare Level**. design/robby-quest/CAMPAIGN.md enthält den
+Zehn-Kapitel-Plan, konkrete Entwürfe für 35–100 und Freigabekriterien.
+Die zehn neuen Werkstätten 25–34 kombinieren Kugeln, Kisten, Bomben,
+Rissböden, Bandumkehr, Portallieferungen, Taktbarrieren und Magnete.
+
+- robby-expansion-levels.ts: handgebaute Zusatzlayouts, aktueller Umfang und
+  Zehnerkapitel-Konstante. robby-campaign-copy.ts: vier Sprachfassungen sowie
+  gemeinsame Titel/Hinweise und Kapitel für Servermarkup und Spielcontroller.
+- Reise und Ranglisten-Reise zeigen **10/10/10/4** Level. Geplante Level werden
+  nicht angezeigt; alle veröffentlichten bleiben direkt anwählbar.
+- Passende bestehende Konzeptvignetten werden wiederverwendet; keine fehlenden
+  Bild-URLs oder automatisch erzeugten Fülllevel.
+- tests/robby-campaign.test.ts spielt für jedes neue Level einen vollständigen
+  Lösungsweg mit echten Eingaben ab, prüft nach jedem Takt die Wegerkennung und
+  wiederholt deterministisch. Ein zweiter Lauf nach langer Wartezeit prüft,
+  dass Bonusverfall das Pflichtziel nicht verhindert.
+- Fixture-Fingerabdrücke sichern unveränderte Layouts 01–24. Backend-Caps werden
+  gegen alle tatsächlichen Levelboni geprüft.
+- Backend akzeptiert jetzt level-01 bis level-34; Regelversion und bestehende
+  Ergebnisse bleiben erhalten. Übersicht enthält 34 Level in einer Abfrage.
+  **Games und Company-Backend gemeinsam aktualisieren bzw. das laufende Backend
+  neu starten.** Keine neue Umgebungsvariable oder Datenbankmigration nötig.

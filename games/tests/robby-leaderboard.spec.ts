@@ -15,7 +15,7 @@ test('Robby completed levels remain publishable after automatic transition; publ
  let published=false,submits=0;
  await page.route('**/api/v1/games/robby/**',async r=>{
   const path=new URL(r.request().url()).pathname,body=r.request().postDataJSON();calls.push({path,body});
-  if(path.includes('/overview/'))return r.fulfill({json:{levels:Array.from({length:24},(_,level)=>({level,entries:published&&level===0?[{points:800,steps:8,elapsedMs:1620,rank:1,isOwn:false}]:[]}))}});
+  if(path.includes('/overview/'))return r.fulfill({json:{levels:Array.from({length:34},(_,level)=>({level,entries:published&&level===0?[{points:800,steps:8,elapsedMs:1620,rank:1,isOwn:false}]:[]}))}});
   if(path.includes('/tickets/'))return r.fulfill({json:{ticket:'a'.repeat(64)}});
   if(path.includes('/preview/'))return r.fulfill({json:{rank:2,entries:[{points:800,steps:8,elapsedMs:1620,rank:1,isOwn:false},{points:body.points,steps:body.steps,elapsedMs:body.elapsedMs,rank:2,isOwn:true}]}});
   if(path.includes('/runs/')){submits++;if(submits===1)return r.fulfill({status:503,json:{error:'unavailable'}});published=true;return r.fulfill({json:{runId:'aaaaaaaa-0000-0000-0000-000000000001'}});}
@@ -47,7 +47,7 @@ test('Robby leaderboard supports four localized periods, narrow layouts, fullscr
  let offline=false,longList=false;const periods:string[]=[];
  await page.route('**/api/v1/games/robby/**',r=>{
   const url=new URL(r.request().url());periods.push(url.searchParams.get('period')!);
-  if(url.pathname.includes('/overview/'))return offline?r.fulfill({status:503,json:{error:'unavailable'}}):r.fulfill({json:{levels:Array.from({length:24},(_,level)=>({level,entries:longList?[{rank:1,points:800,steps:80,elapsedMs:36000,isOwn:false}]:[]}))}});
+  if(url.pathname.includes('/overview/'))return offline?r.fulfill({status:503,json:{error:'unavailable'}}):r.fulfill({json:{levels:Array.from({length:34},(_,level)=>({level,entries:longList?[{rank:1,points:800,steps:80,elapsedMs:36000,isOwn:false}]:[]}))}});
   return offline?r.fulfill({status:503,json:{error:'unavailable'}}):r.fulfill({json:{entries:longList?Array.from({length:100},(_,i)=>({rank:i+1,points:800,steps:80+i,elapsedMs:36000,isOwn:false})):[],ownRun:null}});
  });
  for(const lang of ['de','en','es','fr'] as const){
@@ -68,11 +68,11 @@ test('ranked workshop journey shows three runs per level and opens Top100 withou
  test.setTimeout(150000);let overviewRequests=0,listRequests=0;
  await page.route('**/api/v1/games/robby/**',r=>{
   const url=new URL(r.request().url()),entries=Array.from({length:100},(_,i)=>({rank:i+1,points:800,steps:40+i,elapsedMs:18000+i*180,isOwn:false}));
-  if(url.pathname.includes('/overview/')){overviewRequests++;return r.fulfill({json:{levels:Array.from({length:24},(_,level)=>({level,entries:level===4?[]:entries.slice(0,3)}))}});}
+  if(url.pathname.includes('/overview/')){overviewRequests++;return r.fulfill({json:{levels:Array.from({length:34},(_,level)=>({level,entries:level===4?[]:entries.slice(0,3)}))}});}
   listRequests++;return r.fulfill({json:{entries,ownRun:null}});
  });
  await page.goto(route);await confirm(page);await page.locator('.robby-menu [data-robby-board-open]').click();await expect(page.locator('#robby-board-trail')).toBeVisible();
- await expect(page.locator('[data-robby-board-level]')).toHaveCount(24);await expect(page.locator('#robby-board select')).toHaveCount(0);
+ await expect(page.locator('[data-robby-board-level]')).toHaveCount(34);await expect(page.locator('#robby-board select')).toHaveCount(0);
  await expect(page.locator('[data-robby-podium="0"] .robby-podium-run')).toHaveCount(3);await expect(page.locator('[data-robby-podium="4"]')).toContainText('Noch keine');
  expect(overviewRequests).toBe(1);expect(listRequests).toBe(0);
  await page.locator('[data-robby-board-level="23"]').click();await expect(page.locator('#robby-board-detail-title')).toContainText('goldene');await expect(page.locator('#robby-board-rows tr')).toHaveCount(100);
@@ -85,7 +85,7 @@ test('ranked workshop journey shows three runs per level and opens Top100 withou
 
 test('journey and leaderboard back buttons share the centered refresh icon style',async({page},info)=>{
  test.setTimeout(120000);
- await page.route('**/api/v1/games/robby/**',r=>r.fulfill({json:{levels:Array.from({length:24},(_,level)=>({level,entries:[]}))}}));
+ await page.route('**/api/v1/games/robby/**',r=>r.fulfill({json:{levels:Array.from({length:34},(_,level)=>({level,entries:[]}))}}));
  await page.goto(route,{waitUntil:'domcontentloaded'});await confirm(page);
  const measure=async(selector:string)=>page.locator(selector).evaluate(button=>{
   const r=button.getBoundingClientRect(),svg=button.querySelector('svg')!.getBoundingClientRect(),style=getComputedStyle(button);
@@ -100,5 +100,25 @@ test('journey and leaderboard back buttons share the centered refresh icon style
   expect(back).toEqual({...refresh,label:back.label});expect(back.label).toBeTruthy();
   for(const key of ['width','height','background','border','radius','centered'] as const)expect(back[key]).toBe(journey[key]);
   await page.locator('#robby-board-back').click();await expect(page.locator('#robby-journey')).toBeVisible();await page.locator('#robby-level-back').click();await expect(page.locator('.robby-menu')).toBeVisible();
+ }
+});
+
+test('expanded campaign offers ten-level chapters and starts the new workshops in four languages',async({page},info)=>{
+ test.setTimeout(180000);
+ const {robbyCampaignCopy}=await import('../src/lib/robby-campaign-copy');
+ for(const lang of info.project.name==='desktop'?['de','en','es','fr'] as const:['de'] as const){
+  const copy=robbyCampaignCopy(lang);await page.goto('/'+lang+'/jacktools-robby-quest/',{waitUntil:'domcontentloaded'});await confirm(page);
+  await page.locator('#robby-level-open').click();
+  const chapters=page.locator('#robby-journey .robby-journey-chapter');
+  await expect(chapters).toHaveCount(4);
+  for(const [chapter,count] of [[0,10],[1,10],[2,10],[3,4]])await expect(chapters.nth(chapter).locator('[data-robby-level]')).toHaveCount(count);
+  await expect(page.locator('[data-robby-level]')).toHaveCount(34);
+  await expect(page.locator('[data-robby-level="24"]')).toContainText(copy.titles[24]);
+  await expect(page.locator('[data-robby-level="33"]')).toContainText(copy.titles[33]);
+  expect(await page.locator('#robby-journey img').evaluateAll(imgs=>imgs.every(img=>(img as HTMLImageElement).complete&&(img as HTMLImageElement).naturalWidth>0))).toBe(true);
+  await page.locator('[data-robby-level="33"]').click();await expect(page.locator('#robby-shell')).toHaveAttribute('data-level','34');await expect(page.locator('#robby-shell')).toHaveAttribute('data-state','countdown');
+  await expect(page.locator('#robby-level-title')).toContainText(copy.titles[33]);
+  await page.locator('#robby-pause').click();await page.locator('#robby-level-open').click();await expect(page.locator('[data-robby-level="33"]')).toHaveAttribute('aria-current','true');
+  await page.locator('[data-robby-level="24"]').click();await expect(page.locator('#robby-shell')).toHaveAttribute('data-level','25');await expect(page.locator('#robby-level-title')).toContainText(copy.titles[24]);
  }
 });

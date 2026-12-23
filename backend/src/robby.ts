@@ -5,7 +5,7 @@ import type {Database} from './database.js';
 import {token,digest} from './security.js';
 import {ApiError,object} from './http.js';
 import {RACER_PERIODS,RACER_TIMEZONE,type RacerPeriod} from './racer-validation.js';
-import {robbyBoard as board,robbyResult} from './robby-validation.js';
+import {robbyBoard as board,robbyResult,ROBBY_LEVEL_COUNT} from './robby-validation.js';
 type Ticket={game:string;mode:string;track:string;ruleset:string;started_at:Date;submitted_run_id:string|null};
 export function robbyRouter(config:Config,db:Database){
  const router=Router(),hash=(raw:string)=>digest(config.secret,'robby:'+raw);
@@ -68,7 +68,7 @@ export function robbyRouter(config:Config,db:Database){
   res.json({period,timezone:RACER_TIMEZONE,rank:Number(rows.rows.find(r=>r.is_own)!.rank),
    entries:rows.rows.map(r=>({rank:Number(r.rank),points:r.points,steps:r.steps,elapsedMs:r.elapsed_ms,isOwn:r.is_own}))});
  });
- // One bounded query for the complete workshop journey, never 24 individual lists.
+ // One bounded query for the complete workshop journey, never one request per level.
  router.get('/overview',async(req,res)=>{
   const b=object(req.query,['game','mode','ruleset','period']);
   const selected=board({game:b.game,mode:b.mode,track:'level-01',ruleset:b.ruleset});
@@ -79,7 +79,7 @@ export function robbyRouter(config:Config,db:Database){
    FROM jt_robby_runs WHERE game=$1 AND mode=$2 AND ruleset=$3 AND completed_at<=now()
     ${period==='all'?'':"AND completed_at>=(date_trunc($4,now() AT TIME ZONE 'Europe/Berlin') AT TIME ZONE 'Europe/Berlin')"}
   ) SELECT * FROM ranked WHERE rank<=3 ORDER BY track,rank`,[selected.game,selected.mode,selected.ruleset,...(period==='all'?[]:[unit])]);
-  res.json({period,timezone:RACER_TIMEZONE,levels:Array.from({length:24},(_,level)=>({level,entries:rows.rows.filter(r=>r.track==='level-'+String(level+1).padStart(2,'0')).map(r=>({rank:Number(r.rank),points:r.points,steps:r.steps,elapsedMs:r.elapsed_ms,isOwn:false}))}))});
+  res.json({period,timezone:RACER_TIMEZONE,levels:Array.from({length:ROBBY_LEVEL_COUNT},(_,level)=>({level,entries:rows.rows.filter(r=>r.track==='level-'+String(level+1).padStart(2,'0')).map(r=>({rank:Number(r.rank),points:r.points,steps:r.steps,elapsedMs:r.elapsed_ms,isOwn:false}))}))});
  });
  router.get('/leaderboard',async(req,res)=>{
   const b=object(req.query,['game','mode','track','ruleset','period','ownRun']);

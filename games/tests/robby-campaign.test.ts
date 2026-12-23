@@ -1,0 +1,111 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {newRobby,robbyLevelRows,stepRobby,robbyTile,robbyGateOpen,robbyBarrierOpen,robbyTransportTarget,ROBBY_DELTAS,ROBBY_LEVEL_COUNT,type Direction} from '../src/lib/robby-engine.ts';
+import {robbyHasPossibleRoute} from '../src/lib/robby-route.ts';
+
+/** Replay only real inputs and idle ticks. Never edit the simulation to "solve" a room. */
+function solution(level:number,waitForBonuses=false){
+ const game=newRobby(robbyLevelRows(level)),inputs:(Direction|undefined)[]=[];
+ const tick=(direction?:Direction)=>{
+  inputs.push(direction);stepRobby(game,direction);
+  assert.notEqual(game.phase,'lost',`level ${level+1} tick ${game.tick}: ${game.death}`);
+  assert.equal(robbyHasPossibleRoute(game),true,`false dead end in ${level+1} at ${game.player.x},${game.player.y}, tick ${game.tick}`);
+ };
+ const wait=(n:number)=>{for(let i=0;i<n;i++)tick();};
+ const go=(tx:number,ty:number)=>{
+  for(let tries=0;tries<300;tries++){
+   if(game.player.x===tx&&game.player.y===ty)return;
+   const queue=[{...game.player,path:[] as Direction[]}],seen=new Set<string>();let path:Direction[]|undefined;
+   for(let i=0;i<queue.length;i++){
+    const p=queue[i],key=p.x+','+p.y;if(seen.has(key))continue;seen.add(key);
+    if(p.x===tx&&p.y===ty){path=p.path;break;}
+    for(const [d,[dx,dy]] of Object.entries(ROBBY_DELTAS) as [Direction,readonly[number,number]][]){
+     const x=p.x+dx,y=p.y+dy,t=robbyTile(game,x,y),isTarget=x===tx&&y===ty;
+     if(['wall','brick','magnet'].includes(t)||t==='switch'&&!isTarget||t==='gate'&&!robbyGateOpen(game,x,y)||t==='exit'&&game.hearts!==game.total||game.objects.some(o=>o.x===x&&o.y===y)||!isTarget&&game.objects.some(o=>o.x===x&&o.y===y-1))continue;
+     const warp=robbyTransportTarget(game,x,y),dest=warp??{x,y};
+     if(warp&&game.objects.some(o=>o.x===warp.x&&o.y===warp.y))continue;
+     queue.push({...dest,path:[...p.path,d]});
+    }
+   }
+   assert.ok(path?.length,`no route in ${level+1} to ${tx},${ty} from ${game.player.x},${game.player.y}`);
+   const [dx,dy]=ROBBY_DELTAS[path![0]],x=game.player.x+dx,y=game.player.y+dy;
+   if(robbyTile(game,x,y)==='barrier'&&!robbyBarrierOpen(game,x,y)){tick();continue;}
+   tick(path![0]);
+  }
+  assert.fail('navigation did not converge');
+ };
+ if(waitForBonuses)wait(1000);
+ switch(level){
+ case 24:
+  go(5,6);go(5,5);go(4,5);go(4,4);go(5,4);tick('left');wait(8);
+  assert.equal(robbyGateOpen(game,8,5),true);break;
+ case 25:
+  go(3,6);go(3,5);go(3,4);tick('left');wait(8);
+  assert.equal(robbyGateOpen(game,5,6),true);
+  go(8,5);go(8,4);go(8,3);tick('left');wait(8);
+  assert.equal(robbyGateOpen(game,10,4),true);break;
+ case 26:
+  go(5,4);tick('left');go(3,4);wait(20);
+  assert.equal(robbyTile(game,6,4),'empty');go(9,7);go(9,6);
+  assert.equal(robbyGateOpen(game,11,5),true);break;
+ case 27:
+  go(11,7);go(12,3);go(13,3);
+  assert.equal(robbyGateOpen(game,8,5),true);break;
+ case 28:
+  go(5,6);go(5,5);go(4,5);go(4,4);go(5,4);tick('left');wait(20);
+  assert.equal(robbyGateOpen(game,8,6),true);break;
+ case 29:
+  go(4,6);go(4,5);go(3,5);go(3,4);go(4,4);tick('left');wait(8);
+  assert.equal(robbyGateOpen(game,7,6),true);go(10,3);go(10,2);
+  assert.equal(robbyGateOpen(game,12,5),true);break;
+ case 30:
+  go(3,5);go(3,6);go(3,4);go(9,5);go(9,6);go(9,4);
+  go(4,3);tick('right');tick('left');wait(30);
+  assert.ok(game.objects.some(o=>o.x===3&&o.y===6));
+  go(6,8);go(6,7);go(8,3);tick('left');tick('right');wait(30);
+  assert.equal(robbyGateOpen(game,11,6),true);break;
+ case 31:
+  go(9,8);go(10,6);go(10,5);go(10,4);go(11,4);go(4,8);
+  go(3,3);tick('right');wait(25);
+  assert.equal(robbyGateOpen(game,12,5),true);break;
+ case 32:
+  go(9,5);go(9,4);go(9,3);go(8,3);if(robbyTile(game,7,3)==='moss')go(7,3);tick('up');wait(18);
+  assert.equal(robbyGateOpen(game,11,6),true);break;
+ case 33:
+  go(4,4);tick('left');go(2,4);wait(20);
+  assert.equal(robbyTile(game,5,4),'empty');
+  go(9,7);go(9,6);go(9,5);go(9,4);go(8,4);tick('left');wait(20);
+  assert.equal(robbyGateOpen(game,11,6),true);break;
+ }
+ // Mandatory goals only: no bonus is required to unlock the exit.
+ for(let i=0;i<game.tiles.length;i++)if(game.tiles[i]==='heart')go(i%game.width,Math.floor(i/game.width));
+ go(14,1);assert.equal(game.hearts,8);assert.equal(game.phase,'won');
+ // Deterministic independent replay, including the conservative runtime dead-end guard.
+ const replay=newRobby(robbyLevelRows(level));for(const input of inputs)stepRobby(replay,input);
+ assert.deepEqual(replay,game);return {game,inputs};
+}
+for(let level=24;level<ROBBY_LEVEL_COUNT;level++){
+ test(`workshop ${level+1}: complete reproducible solution with no false dead ends`,()=>{solution(level);});
+ test(`workshop ${level+1}: mandatory goals remain solvable after bonus expiry`,()=>{solution(level,true);});
+}
+
+test('the original 24 layouts remain byte-for-byte unchanged for existing boards',async()=>{
+ const {readFileSync}=await import('node:fs'),{createHash}=await import('node:crypto');
+ const hashes=JSON.parse(readFileSync(new URL('./fixtures/robby-legacy-levels.json',import.meta.url),'utf8'));
+ assert.equal(hashes.length,24);
+ for(let i=0;i<24;i++)assert.equal(createHash('sha256').update(robbyLevelRows(i).join('\n')).digest('hex'),hashes[i]);
+});
+test('campaign chapters, localized copy and preview assets cover exactly the playable levels',async()=>{
+ const {robbyCampaignCopy,robbyPreviewIndex}=await import('../src/lib/robby-campaign-copy.ts');
+ const {existsSync}=await import('node:fs');
+ for(const lang of ['de','en','es','fr'] as const){
+  const copy=robbyCampaignCopy(lang);assert.equal(copy.titles.length,ROBBY_LEVEL_COUNT);assert.equal(copy.bodies.length,ROBBY_LEVEL_COUNT);assert.equal(copy.chapters.length,4);
+  assert.equal(new Set(copy.titles).size,ROBBY_LEVEL_COUNT);
+  for(let i=0;i<ROBBY_LEVEL_COUNT;i++){
+   assert.ok(copy.titles[i]?.length>3);assert.ok(copy.bodies[i]?.length>20);
+   assert.ok(existsSync(new URL('../public/images/robby-levels/level-'+String(robbyPreviewIndex(i)+1).padStart(2,'0')+'.webp',import.meta.url)));
+  }
+ }
+ for(let i=24;i<ROBBY_LEVEL_COUNT;i++)assert.equal(new Set((['de','en','es','fr'] as const).map(lang=>robbyCampaignCopy(lang).titles[i])).size,4);
+ assert.throws(()=>robbyLevelRows(ROBBY_LEVEL_COUNT));assert.throws(()=>robbyLevelRows(24.5));assert.throws(()=>robbyLevelRows(-1));
+});
