@@ -1589,3 +1589,33 @@ der Dialog auch auf 900/1024 × 600 px ohne inneres Scrollen, in allen vier Spra
 und beim erneuten Öffnen/Widerrufen. Auf schmalen Geräten bleibt die einspaltige
 Ansicht mit Scrollmöglichkeit erhalten; auch bei starkem Zoom oder sehr geringer
 Höhe werden keine Inhalte abgeschnitten. Die Bestätigungslogik bleibt unverändert.
+
+### Robby Quest: Veröffentlichung direkt nach Levelabschluss
+
+Der bisherige alleinige Weg über das Pausenmenü wird durch einen kompakten nativen
+Dialog nach jedem erfolgreichen Level ergänzt. Er zeigt Level, Punkte, eigene
+Schritte, aktive Spielzeit und die vorläufige Platzierung. „Ergebnis
+veröffentlichen“ speichert, „Ohne Veröffentlichung weiter“ lässt den Lauf nur
+vorgemerkt. Währenddessen stehen Simulation und Wertungszeit still. Danach folgt
+wie bisher der Portalübergang mit neuem Drei-Sekunden-Countdown; beim letzten
+Level die Abschlussansicht. Fehlgeschlagene Level lösen die Abfrage nicht aus.
+
+- „Für weitere Level merken“ ist standardmäßig aus. Nur die ausdrücklich gewählte
+  Antwort wird übernommen: Ja = weitere Erfolge automatisch veröffentlichen,
+  Nein = ohne Abfrage weiterspielen. Ohne Merken wird beim nächsten Erfolg erneut
+  gefragt. Escape überspringt nur diesen Lauf und merkt keine Antwort.
+- Auswahl gilt ausschließlich in dieser geöffneten Spielsitzung, nicht im
+  LocalStorage; Neuladen beginnt wieder mit Nachfragen. Sie ist unabhängig von
+  Alter-/Datenschutzbestätigungen und Werbeeinwilligungen.
+- Beide Auswahlfelder im Pausenmenü unter „So wird gespielt“ sowie oben in der
+  Bestenliste sind synchron: Nachfragen / automatisch / nicht veröffentlichen.
+- Automatische Veröffentlichung läuft im Hintergrund, ohne den nächsten Level
+  auf ein Netzwerk warten zu lassen. Bei Fehler bleibt das Ergebnis vorgemerkt,
+  die Auswahl fällt auf Nachfragen zurück (sofern inzwischen nicht geändert),
+  und ein Hinweis steht im Pausenmenü. Bei einer einzelnen Veröffentlichung kann
+  man nach Netzwerkfehler erneut versuchen oder ohne Veröffentlichung fortfahren.
+- Bestehende Tickets/Backend-Endpunkte und idempotente Speicherung bleiben gleich.
+  Es gibt keine Server-/Datenbankänderung und keine neue Umgebungsvariable.
+- Dialog, Einstellungen und Datenschutzhinweise in allen vier Sprachen. Browser-
+  Tests prüfen Ja/Nein mit Merken, spätere Änderung, Zurücksetzen nach Neuladen,
+  eingefrorene Zeit, Fehler/Retry, automatische Fehlerbehandlung und Touch-Ansicht.

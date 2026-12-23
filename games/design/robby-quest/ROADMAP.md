@@ -222,3 +222,13 @@ abgebrochene/fehlgeschlagene Versuche und keine Vermischung von Leveln.
 
 **Später:** eigene Abenteuerwertung ab Level 1, mit klaren Regeln für Neustarts
 und Serienabschluss; nicht mit den bestehenden Level-Boards zusammenlegen.
+
+### Veröffentlichung nach Levelabschluss (umgesetzt)
+
+Nach jedem gelösten Level ein kurzer Veröffentlichungsdialog mit Wertungsdaten
+und vorläufigem Platz. Optional die Ja-/Nein-Antwort für weitere Level dieser
+geöffneten Sitzung merken. Im Pausenmenü/der Bestenliste wieder änderbar;
+Neuladen stellt Nachfragen wieder her. Simulation pausiert während der Abfrage,
+danach Portalübergang und Countdown. Automatische Veröffentlichungen blockieren
+nicht die nächste Werkstatt; Fehler behalten das Ergebnis und aktivieren wieder
+Nachfragen. Vier Sprachen, native Tastatur-/Touch-Bedienung, unveränderte Backend-Datenfelder.

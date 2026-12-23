@@ -279,3 +279,24 @@
 .robby-menu-help:has(details[open]) details{grid-column:1;grid-row:2}
 .robby-menu-help:has(details[open]) .robby-board-open{width:auto;justify-self:start;grid-row:1}
 @media(max-width:600px){.robby-menu-help{grid-template-columns:minmax(0,1fr)}.robby-menu-help .robby-board-open{grid-row:1}}
+
+.robby-publication-preference{display:grid;gap:8px;margin:14px 0;color:#d4dfca;font-size:12px;line-height:1.6}
+.robby-publication-preference select{width:100%;min-width:0;min-height:44px;padding:8px 10px;border:1px solid #6c805f;border-radius:9px;background:#19382b;color:#edf2dc;font:inherit}
+#robby-publish-dialog{width:min(92vw,580px);max-width:580px;max-height:calc(100dvh - 32px);overflow:auto;overscroll-behavior:contain;padding:26px;border:1px solid #b9a966;border-radius:18px;background:linear-gradient(145deg,#173b30,#0b201b);color:#ede8d5;box-shadow:0 12px 80px #0009;font:14px/1.6 "Trebuchet MS",system-ui,sans-serif}
+#robby-publish-dialog::backdrop{background:#03120dd9;backdrop-filter:blur(5px)}
+#robby-publish-dialog h2{margin:8px 0;font-size:28px;line-height:1.3}
+#robby-publish-dialog p{margin:12px 0;color:#c5d3bd}
+#robby-publish-dialog .robby-publish-brand{font-size:10px;letter-spacing:2px;color:#dac786;margin:0}
+#robby-publish-metrics{padding:14px;background:#aecb7812;border:1px solid #acc97640;border-radius:10px;font-variant-numeric:tabular-nums}
+#robby-publish-dialog #robby-publish-rank{color:#e8d18c;font-weight:600}
+.robby-publish-remember{display:flex;align-items:center;gap:12px;min-height:44px;cursor:pointer}
+.robby-publish-remember input{appearance:none;position:relative;flex:0 0 44px;width:44px;height:26px;margin:0;border:1px solid #7c9079;border-radius:99px;background:#344d3d;cursor:pointer}
+.robby-publish-remember input:before{content:'';position:absolute;left:3px;top:3px;width:18px;height:18px;border-radius:50%;background:#c9d6c1}
+.robby-publish-remember input:checked{background:#c2d38a}.robby-publish-remember input:checked:before{transform:translateX(18px);background:#193323}
+#robby-publish-dialog .robby-publish-note{font-size:11px}
+#robby-publish-status:empty{display:none}
+.robby-publish-actions{display:grid;grid-template-columns:1fr 1.2fr;gap:10px;margin-top:18px}
+.robby-publish-actions button{display:flex;align-items:center;justify-content:center;gap:8px;min-width:0;min-height:46px;padding:10px 12px;border:1px solid #829267;border-radius:10px;background:#234435;color:#e5e9d8;font:600 13px/1.5 "Trebuchet MS",system-ui,sans-serif;overflow-wrap:anywhere}
+#robby-publish-yes{background:#c2d38a;color:#102d22}
+@media(max-width:500px){#robby-publish-dialog{padding:20px}.robby-publish-actions{grid-template-columns:1fr}}
+@media(forced-colors:active){.robby-publish-remember input:before{background:ButtonText}.robby-publish-remember input:checked{background:Highlight}.robby-publish-remember input:checked:before{background:HighlightText}}

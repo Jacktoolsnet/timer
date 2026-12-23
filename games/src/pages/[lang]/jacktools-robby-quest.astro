@@ -2,6 +2,8 @@
 import Layout from '../../layouts/Layout.astro';
 import RaceIcon from '../../components/RaceIcon.astro';
 import RobbyLevelPreview from '../../components/RobbyLevelPreview.astro';
+import RobbyPublishDialog from '../../components/RobbyPublishDialog.astro';
+import RobbyPublishPreference from '../../components/RobbyPublishPreference.astro';
 import RobbyLeaderboard from '../../components/RobbyLeaderboard.astro';
 import {robbyBoardCopy} from '../../lib/robby-board-copy';
 import RobbyEntry from '../../components/RobbyEntry.astro';
@@ -44,7 +46,7 @@ const schema={'@context':'https://schema.org','@type':'VideoGame',name:'JackTool
        <div class="robby-settings"><label><RaceIcon name="sound"/><span>{c.sound}</span><input id="robby-sound" type="checkbox" role="switch" checked/></label><label><RaceIcon name="music"/><span>{c.music}</span><input id="robby-music" type="checkbox" role="switch" checked/></label><button type="button" class="robby-fullscreen race-menu-toggle" aria-pressed="false"><RaceIcon name="fullscreen"/><span>{c.fullscreen}</span><i aria-hidden="true"></i></button></div>
       </fieldset>
      </div>
-     <div class="robby-menu-help"><details><summary>{c.help}</summary><p>{c.controls}</p><p>{c.rules}</p><p>{c.bonusRules}</p></details><button type="button" class="robby-board-open" data-robby-board-open><RaceIcon name="trophy"/><span>{b.title}</span><b data-robby-pending hidden></b></button></div>
+     <div class="robby-menu-help"><details><summary>{c.help}</summary><RobbyPublishPreference lang={lang}/><p id="robby-auto-publish-status" role="status" aria-live="polite" hidden></p><p>{c.controls}</p><p>{c.rules}</p><p>{c.bonusRules}</p></details><button type="button" class="robby-board-open" data-robby-board-open><RaceIcon name="trophy"/><span>{b.title}</span><b data-robby-pending hidden></b></button></div>
      <div class="robby-menu-footer"><button id="robby-review" type="button" aria-controls="robby-entry" aria-haspopup="dialog"><RaceIcon name="privacy"/><span>{c.manage}</span></button><a href={'/'+lang+'/'}><RaceIcon name="modes"/><span>{c.back}</span></a></div>
      <nav class="robby-docs" aria-label={c.docs}>{(['privacy','terms','usage'] as const).map(kind=><a href={'/'+lang+'/jacktools-robby-quest-'+kind+'/'} target="_blank" rel="noopener">{c[kind]}</a>)}</nav>
     </div>
@@ -67,6 +69,7 @@ const schema={'@context':'https://schema.org','@type':'VideoGame',name:'JackTool
   </div>
   <p id="robby-status" class="robby-sr" role="status" aria-live="polite" aria-atomic="true">{c.statusReady}</p>
   <RobbyEntry lang={lang}/>
+  <RobbyPublishDialog lang={lang}/>
  </section>
 </Layout>
 <script>import '../../scripts/robby';</script>

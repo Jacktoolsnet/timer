@@ -166,7 +166,7 @@ canvas.addEventListener('lostpointercapture',()=>{tap=undefined;});
 canvas.addEventListener('contextmenu',event=>event.preventDefault());
 window.addEventListener('blur',pause);document.addEventListener('visibilitychange',()=>{if(document.hidden)pause();});
 shell.addEventListener('focusout',event=>{if(running&&event.relatedTarget instanceof Node&&!shell.contains(event.relatedTarget))pause();});
-function fatal(){failed=true;menu('error');}
+function fatal(){failed=true;boardMenu.cancelOffer();menu('error');}
 canvas.addEventListener('webglcontextlost',event=>{event.preventDefault();fatal();});
 function frame(now:number){
   if(!running||failed||disposed){previous=0;return;}
@@ -209,12 +209,15 @@ function frame(now:number){
    }
    if(game.phase==='won'){
     const finished=robbyFinalResult(game,ownSteps);if(finished)boardMenu.finish(finished);
-    if(levelIndex<ROBBY_LEVEL_COUNT-1){
-     // Freeze the completed board, dissolve it, then reveal the new workshop
-     // during its own 3-second countdown. No intermediate menu or simulation.
-     clear();accumulator=0;previous=0;menuKind='paused';music?.setPlaying(false);
-     portalOut=0;revealElapsed=null;canvas.dataset.levelFade='out';shell.dataset.state='transition';
-    }else{menu('won');unlock();}
+    clear();accumulator=0;previous=0;running=false;music?.setPlaying(false);view!.draw(game,now,true);shell.dataset.state='level-complete';
+    void boardMenu.offer(levelIndex,String(levelIndex+1).padStart(2,'0')+' / '+levelTitles[levelIndex]).then(()=>{
+     if(disposed||failed)return;
+     if(document.hidden){menu('won',false);return;}
+     if(levelIndex<ROBBY_LEVEL_COUNT-1){
+      running=true;previous=0;menuKind='paused';portalOut=0;revealElapsed=null;
+      canvas.dataset.levelFade='out';shell.dataset.state='transition';stage.focus({preventScroll:true});
+     }else{menu('won');unlock();}
+    });
     tone(523,.16);tone(659,.18,.12);tone(784,.3,.26);break;
    }
    if(!robbyHasPossibleRoute(game)){result('blocked');return;}
