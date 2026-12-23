@@ -2,14 +2,14 @@
 
 Stand: 23. Dezember 2026.
 
-**Ziel: 100 handgebaute Level. Spielbar: 01–40.**
-41–100 sind Entwürfe, keine fertigen oder bereits anwählbaren Level.
+**Ziel: 100 handgebaute Level. Spielbar: 01–50.**
+51–100 sind Entwürfe, keine fertigen oder bereits anwählbaren Level.
 Die Umsetzung erfolgt in getesteten Paketen, nicht als zufällige Fülllevel.
 
 ## Dramaturgie
 
 Zehn Kapitel mit je zehn Werkstätten. Reise und Levelbestenliste zeigen nur
-veröffentlichte Werkstätten; die ersten vier Kapitel sind vollständig.
+veröffentlichte Werkstätten; die ersten fünf Kapitel sind vollständig.
 Alle veröffentlichten Level bleiben frei anwählbar.
 
 | Kapitel | Level | Leitidee / Stand |
@@ -18,7 +18,7 @@ Alle veröffentlichten Level bleiben frei anwählbar.
 | 2 – Das Werkstattnetz | 11–20 | Bestehende Vernetzung: Portale, Taktbarrieren, Magnete, Mäher, erste Blumen. Fertig. |
 | 3 – Gärten und Lieferungen | 21–30 | Entdeckungsboni und vorbereitete Lieferungen; Gartenprüfung als Abschluss. Fertig. |
 | 4 – Die vernetzte Fabrik | 31–40 | Mehrstufige Transporte, Rückwege und Reihenfolge. Fertig. |
-| 5 – Zerbrechliches Gleichgewicht | 41–50 | Tragende Böden, veränderliche Wege und irreversible Entscheidungen. Geplant. |
+| 5 – Zerbrechliches Gleichgewicht | 41–50 | Tragende Böden, veränderliche Wege und irreversible Entscheidungen. Fertig. |
 | 6 – Wege durch den Raum | 51–60 | Portalpaare, getrennte Arbeitsräume und räumliche Abhängigkeiten. Geplant. |
 | 7 – Energie im Takt | 61–70 | Timing beim Transport statt hektischer Reaktionen. Geplant. |
 | 8 – Die autonomen Gärten | 71–80 | Mäher als berechenbarer Mitspieler und Störfaktor; optionale Sammelwege. Geplant. |
@@ -94,22 +94,34 @@ In Level 39 liegt eine zweite Sperre desselben Kisten-Stromkreises vor dem Ziel,
 damit Robby die Kistenaufgabe nicht über das Frachtportal umgehen kann.
 Ein eigener Negativtest sichert diese notwendige Lieferung.
 Die freiwillige volle Blütengruppen-Route in Level 38 hat einen eigenen Replay-Test.
-Der nächste reguläre Ausbau umfasst Kapitel 5, **Level 41–50**.
+Kapitel 4 ist damit vollständig.
+
+## Paket 3 – Zerbrechliches Gleichgewicht (41–50, umgesetzt)
+
+Zehn neue Werkstätten, fünf vollständige Zehnerkapitel. Alle besitzen acht
+Pflicht-Herzen, vier Sprachfassungen und geprüfte Eingabe-Replays einschließlich
+eines Durchlaufs nach langem Warten. Kein allgemeines Zeitlimit; schwieriger
+werden Planung und Reihenfolge, nicht die Spielgeschwindigkeit.
+
+| Nr. | Titel | Rätselkern / Spannungsrolle |
+| --- | --- | --- |
+| 41 | Die sichere Stütze | Rissstütze gezielt opfern, Moos unter der Empfangsplatte erhalten. Ein Fehlversuchs-Replay prüft den irreversiblen Verlust der Stütze. |
+| 42 | Der letzte Steg | Obere Rissplatte brechen; untere Rissablage als Zwischenparkplatz erhalten, Kiste seitlich weiterliefern. |
+| 43 | Abgestufte Landung | Erst auf fester Höhe landen, seitlich verschieben, dann erst die zweite Rissstütze für den tieferen Schacht auslösen. |
+| 44 | Die geschützte Leitung | Tragendes Moos der ersten Platte erhalten, während der nächste Stromkreis per eigener Lieferung geöffnet wird. |
+| 45 | Der leichte Rückweg | Kurzes Erholungsrätsel: Auffangschacht vorbereiten und eine Kugel über eine seitliche Kante rollen lassen. |
+| 46 | Zwei Gewichte | Kugel mit seitlichem Rollweg und Kiste mit senkrechtem Fallweg; beide Platten werden gleichzeitig gebraucht. |
+| 47 | Unter Spannung | Feld für die Vorbereitung abschalten, Rissboden im Empfangsschacht brechen, tragenden Plattenboden erhalten, Magnet wieder einschalten. |
+| 48 | Der verborgene Garten | Sicheres Schalter-Pflichtziel, freiwillige Pilzkammer mit Kugel und zwei Öffnungen. Separat geprüfte vollständige Bonusroute. |
+| 49 | Die Übergabe | Robby öffnet per Platte zunächst ein kleines Frachttor. Kiste im Tor abstellen, außen herumgehen und auf Robbys bisherige Platte schieben. |
+| 50 | Das Gleichgewicht | Kapitelprüfung aus Zwischenablage, Bandumkehr, empfindlicher Stütze und eigener Kugellieferung. Beide Gewichte sind nötig. |
+
+Die veröffentlichten Layouts 35–40 erhalten eine weitere Unverändert-Fixture.
+Neue Kapitel erfordern keine Änderung an bestehenden Board-IDs, der Regelversion,
+den Spielregeln oder dem Datenbankschema.
+Nächste Etappe: **Kapitel 6, Level 51–60 – Wege durch den Raum.**
 
 ## Nächste Pakete – konkrete Entwürfe
-
-### Kapitel 5 (41–50)
-
-41. **Die sichere Stütze** – tragende und bewusst opferbare Felder unterscheiden.
-42. **Der letzte Steg** – Rissplatten für einen einmaligen Arbeitsweg nutzen.
-43. **Abgestufte Landung** – Kiste über zwei vorbereitete Zwischenebenen absenken.
-44. **Die geschützte Leitung** – Torunterstützung erhalten, benachbarten Schacht öffnen.
-45. **Der leichte Rückweg** – kurze, ruhige Kugelaufgabe nach längerer Planungsphase.
-46. **Zwei Gewichte** – unterschiedliche Fallpfade für Kiste und rollende Kugel.
-47. **Unter Spannung** – Magnetzug stoppen, bevor die falsche Stütze geräumt wird.
-48. **Der verborgene Garten** – ungefährliches Pflichtziel, anspruchsvoller optionaler Pilzweg.
-49. **Die Übergabe** – erst mit Robby beschweren, später dauerhaft durch Fracht ersetzen.
-50. **Das Gleichgewicht** – Kapitelprüfung: mehrere Stützen, sichere Reihenfolge, kein Reaktionszwang.
 
 ### Kapitel 6 (51–60)
 

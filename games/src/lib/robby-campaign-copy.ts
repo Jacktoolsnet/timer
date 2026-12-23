@@ -22,6 +22,16 @@ const expansion:Record<Language,{chapters:string[];levels:[string,string][]}>={
    ["Die Blumenpause", "Schiebe die Kiste auf festem Untergrund zur Druckplatte. Die beiden Blütengruppen sind freiwillige Umwege für zusätzliche Punkte."],
    ["Drei Arbeitsplätze", "Liefere zuerst die Kiste zur ersten Druckplatte. Bereite dann im nächsten Raum den Auffangschacht vor und schicke die Kugel durch das Frachtportal zur zweiten Platte."],
    ["Die große Lieferung", "Öffne mit der Bombe den Zugang zur Fabrik. Bereite beide Auffangplätze vor und schalte das Förderband um. Erst Kugel und Kiste gemeinsam öffnen das letzte Tor."],
+   ["Die sichere Stütze", "Räume den Auffangschacht frei und löse die Rissplatte unter der Kiste aus. Das Moos unter der Druckplatte muss als tragende Stütze stehen bleiben."],
+   ["Der letzte Steg", "Die obere Rissplatte gibt die Kiste frei. Lass den unteren Steg unberührt, damit du die Kiste seitlich über die feste Ablage zum vorbereiteten Schacht schieben kannst."],
+   ["Abgestufte Landung", "Lass die Kiste zuerst auf der festen Ablage landen. Schiebe sie zur zweiten Stütze und löse deren Rissplatte erst aus, wenn der untere Auffangschacht vorbereitet ist."],
+   ["Die geschützte Leitung", "Belaste zuerst Druckplatte I, ohne das Moos darunter zu entfernen. Bereite danach die zweite Lieferung vor. Beide Stromkreise benötigen ihre eigene stabile Landung."],
+   ["Der leichte Rückweg", "Öffne rechts neben der Kugel einen freien Rand und räume den Schacht darunter. Die Kugel rollt seitlich über die Kante und fällt auf die Druckplatte."],
+   ["Zwei Gewichte", "Die Kugel rollt über eine Kante, die Kiste fällt durch eine Rissstütze. Bereite beide Wege vor: Erst beide belasteten Platten öffnen das Tor."],
+   ["Unter Spannung", "Schalte das Magnetfeld für die Vorbereitung aus. Räume die Rissplatte und den Auffangschacht frei, erhalte die Stütze unter Druckplatte II und aktiviere danach den Magneten wieder."],
+   ["Der verborgene Garten", "Der sichere Pflichtweg führt über den Schalter zum Tor. Die Pilzkammer ist ein freiwilliger Umweg. Achte dort auf die Kugel und halte den zweiten Ausgang frei."],
+   ["Die Übergabe", "Halte mit Robby die Druckplatte, damit die Kiste ins kleine Tor fährt. Sobald sie dort wartet, geh außen herum und schiebe sie von rechts auf Robbys bisherige Platte."],
+   ["Das Gleichgewicht", "Bereite beide Landungen vor. Übergib die erste Kiste von der Ablage an das umgekehrte Band, erhalte das Moos unter ihrer Platte und löse erst danach die Kugel aus ihrer Rissstütze."],
   ],
  },
  en:{
@@ -43,6 +53,16 @@ const expansion:Record<Language,{chapters:string[];levels:[string,string][]}>={
    ["The flower break", "Push the crate along solid ground to the pressure plate. The two flower groups are optional detours for extra points."],
    ["Three workstations", "Deliver the crate to the first pressure plate. Then prepare the receiving shaft in the next room and send the sphere through the freight portal to the second plate."],
    ["The great delivery", "Use the bomb to open the factory entrance. Prepare both landing spots and reverse the conveyor. Only the sphere and crate together open the final gate."],
+   ["The safe support", "Clear the receiving shaft and trigger the cracked tile under the crate. The moss beneath the pressure plate must remain as a load-bearing support."],
+   ["The last ledge", "The upper cracked tile releases the crate. Leave the lower ledge intact so you can push the crate sideways over the solid shelf to the prepared shaft."],
+   ["A stepped landing", "Let the crate land on the solid shelf first. Push it to the second support and trigger that cracked tile only after preparing the lower receiving shaft."],
+   ["The protected circuit", "Load pressure plate I without removing the moss below it. Then prepare the second delivery. Each circuit needs its own stable landing."],
+   ["The easy return", "Open an edge to the right of the sphere and clear the shaft below it. The sphere rolls sideways over the edge and drops onto the pressure plate."],
+   ["Two weights", "The sphere rolls over an edge while the crate falls through a cracked support. Prepare both routes: only two loaded plates open the gate."],
+   ["Under tension", "Switch the magnetic field off while preparing the cracked tile and receiving shaft. Keep the support beneath pressure plate II, then reactivate the magnet."],
+   ["The hidden garden", "The safe main route leads through the switch to the gate. The mushroom chamber is an optional detour. Watch its sphere and keep the second exit clear."],
+   ["The handover", "Keep Robby on the pressure plate so the crate enters the small gate. Once it waits there, walk around and push it from the right onto Robby’s former plate."],
+   ["The balance", "Prepare both landings. Push the first crate from its shelf onto the reversed belt, preserve the moss beneath its plate, then release the sphere from its cracked support."],
   ],
  },
  es:{
@@ -64,6 +84,16 @@ const expansion:Record<Language,{chapters:string[];levels:[string,string][]}>={
    ["La pausa floral", "Empuja la caja por suelo firme hasta la placa de presión. Los dos grupos de flores son desvíos opcionales para conseguir puntos extra."],
    ["Tres puestos de trabajo", "Entrega primero la caja en la primera placa. Prepara después el pozo receptor de la siguiente sala y envía la esfera por el portal de carga a la segunda placa."],
    ["La gran entrega", "Abre la entrada de la fábrica con la bomba. Prepara ambas zonas de llegada e invierte la cinta. Solo la esfera y la caja juntas abren la última puerta."],
+   ["El apoyo seguro", "Despeja el pozo receptor y activa la baldosa agrietada bajo la caja. El musgo bajo la placa de presión debe conservarse como apoyo."],
+   ["La última repisa", "La baldosa agrietada superior libera la caja. Conserva la repisa inferior para empujar la caja lateralmente por el apoyo firme hasta el pozo preparado."],
+   ["Un aterrizaje escalonado", "Deja que la caja llegue primero a la repisa firme. Empújala al segundo apoyo y activa su baldosa agrietada solo después de preparar el pozo inferior."],
+   ["El circuito protegido", "Carga la placa I sin retirar el musgo de debajo. Prepara después la segunda entrega. Cada circuito necesita su propio apoyo estable."],
+   ["El regreso fácil", "Abre un borde a la derecha de la esfera y despeja el pozo inferior. La esfera rueda de lado por el borde y cae sobre la placa."],
+   ["Dos pesos", "La esfera rueda por un borde y la caja cae al romperse un apoyo. Prepara ambos caminos: solo las dos placas cargadas abren la puerta."],
+   ["Bajo tensión", "Desactiva el campo magnético mientras preparas la baldosa agrietada y el pozo. Conserva el apoyo bajo la placa II y reactiva después el imán."],
+   ["El jardín oculto", "El camino principal seguro pasa por el interruptor hasta la puerta. La cámara de setas es opcional. Vigila su esfera y conserva libre la segunda salida."],
+   ["El relevo", "Mantén a Robby en la placa para que la caja entre en la puerta pequeña. Cuando espere allí, da la vuelta y empújala desde la derecha hasta la placa que ocupaba Robby."],
+   ["El equilibrio", "Prepara ambas recepciones. Empuja la primera caja desde su repisa a la cinta invertida, conserva el musgo bajo su placa y libera después la esfera de su apoyo agrietado."],
   ],
  },
  fr:{
@@ -85,6 +115,16 @@ const expansion:Record<Language,{chapters:string[];levels:[string,string][]}>={
    ["La pause fleurie", "Poussez la caisse sur le sol ferme jusqu’à la plaque de pression. Les deux groupes de fleurs sont des détours facultatifs pour gagner des points."],
    ["Trois postes de travail", "Livrez d’abord la caisse sur la première plaque. Préparez ensuite le puits de la salle suivante et envoyez la sphère par le portail de fret vers la seconde plaque."],
    ["La grande livraison", "Ouvrez l’entrée de la fabrique avec la bombe. Préparez les deux réceptions et inversez le tapis. Seules la sphère et la caisse réunies ouvrent la dernière porte."],
+   ["Le support sûr", "Dégagez le puits de réception et déclenchez la dalle fissurée sous la caisse. La mousse sous la plaque de pression doit rester comme support porteur."],
+   ["La dernière corniche", "La dalle fissurée supérieure libère la caisse. Conservez la corniche inférieure pour pousser la caisse sur le rebord solide jusqu’au puits préparé."],
+   ["Un atterrissage par étapes", "Laissez d’abord la caisse arriver sur le rebord solide. Poussez-la vers le second support et déclenchez sa dalle fissurée après avoir préparé le puits inférieur."],
+   ["Le circuit protégé", "Chargez la plaque I sans enlever la mousse située dessous. Préparez ensuite la seconde livraison. Chaque circuit a besoin de son propre support stable."],
+   ["Le retour facile", "Ouvrez un bord à droite de la sphère et dégagez le puits dessous. La sphère roule sur le côté puis tombe sur la plaque."],
+   ["Deux poids", "La sphère roule par-dessus un bord, tandis que la caisse tombe après la rupture de son support. Préparez les deux chemins : les deux plaques doivent être chargées."],
+   ["Sous tension", "Coupez le champ magnétique pendant la préparation de la dalle fissurée et du puits. Conservez le support sous la plaque II, puis réactivez l’aimant."],
+   ["Le jardin caché", "Le chemin principal sûr passe par l’interrupteur jusqu’à la porte. La chambre des champignons est facultative. Surveillez sa sphère et gardez la seconde sortie libre."],
+   ["Le relais", "Gardez Robby sur la plaque pour laisser entrer la caisse dans la petite porte. Quand elle y attend, faites le tour et poussez-la depuis la droite sur l’ancienne plaque de Robby."],
+   ["L’équilibre", "Préparez les deux réceptions. Poussez la première caisse de son rebord sur le tapis inversé, conservez la mousse sous sa plaque, puis libérez la sphère de son support fissuré."],
   ],
  },
 };
@@ -102,5 +142,5 @@ export function robbyCampaignCopy(lang:Language){
 }
 /** Reuse the established concept vignettes for new combinations; never request missing assets. */
 export function robbyPreviewIndex(index:number){
- return index<24?index:[4,3,1,11,7,14,10,12,16,8,2,10,12,22,4,8][index-24]??0;
+ return index<24?index:[4,3,1,11,7,14,10,12,16,8,2,10,12,22,4,8,7,8,4,3,0,4,16,20,2,8][index-24]??0;
 }

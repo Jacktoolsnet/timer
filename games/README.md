@@ -1689,3 +1689,25 @@ Die Blumenpause, Drei Arbeitsplätze und Die große Lieferung.
   vorhandenen Board-IDs, der Regelversion oder dem Datenbankschema.
   Games und Backend zusammen aktualisieren bzw. Backend neu starten.
 - Nächster geplanter Abschnitt: Level 41–50, Zerbrechliches Gleichgewicht.
+
+### Robby Quest: Kapitel 5 – Zerbrechliches Gleichgewicht (41–50)
+
+Aktueller Umfang: **50 spielbare Level**, fünf vollständige Zehnerkapitel.
+Die sichere Stütze, Der letzte Steg, Abgestufte Landung, Die geschützte Leitung,
+Der leichte Rückweg, Zwei Gewichte, Unter Spannung, Der verborgene Garten,
+Die Übergabe und Das Gleichgewicht erweitern die Kampagne.
+
+- Schwierigkeit durch Stützen und Reihenfolge, nicht durch schnellere Physik.
+  Acht Pflicht-Herzen bleiben unabhängig von optionalen zeitabhängigen Boni.
+- Alle neuen Level besitzen vollständige reproduzierbare Eingabe-Lösungen und
+  einen Durchlauf nach langer Wartezeit, jeweils mit Wegprüfung nach jedem Takt.
+- Vollständige Bonusroute für die freiwillige Pilzkammer; ein echter Fehlversuchs-
+  Ablauf prüft, dass verlorene tragende Stütze korrekt als Sackgasse erkannt wird.
+- In der Übergabe hält Robby zunächst eine Platte, lässt Fracht ein Tor belegen,
+  geht außen herum und schiebt die wartende Kiste als dauerhaften Ersatz auf die Platte.
+- Bestehende Layouts 01–40 bleiben unverändert; weitere Fixture für 35–40.
+  Neue Titel/Hinweise, Levelauswahl und Ranglisten sind in vier Sprachen verfügbar.
+- Backend akzeptiert level-01 bis level-50 mit angepassten Punktegrenzen, ohne
+  Migration oder neue Umgebungsvariablen. Games und Backend zusammen aktualisieren
+  bzw. Backend neu starten.
+- Nächste geplante Etappe: Kapitel 6 / Level 51–60, Wege durch den Raum.

@@ -244,17 +244,22 @@ Level; bestehende Wertung, Versionen und Datenschutz-Datenfelder bleiben erhalte
 ## Ausbau auf 100 Level – begonnen
 
 Siehe **[CAMPAIGN.md](CAMPAIGN.md)** für Kapitelbogen, Entwürfe bis Level 100 und
-Freigabekriterien. Aktuell **40 spielbare Werkstätten**, nicht bereits 100.
+Freigabekriterien. Aktuell **50 spielbare Werkstätten**, nicht bereits 100.
 
 - Erstes Erweiterungspaket **25–34**: zehn handgebaute Kombinationsrätsel mit acht
   Herzen, vier Sprachen, echten Lösungsreplays und Bonus-unabhängigen Pflichtzielen.
-- Reise und Bestenliste gruppieren jetzt in vier vollständige Zehnerkapitel (10/10/10/10).
+- Reise und Bestenliste gruppieren jetzt in fünf vollständige Zehnerkapitel (10/10/10/10/10).
   Unfertige Werkstätten werden nicht als scheinbar spielbare Einträge angezeigt.
 - Ursprüngliche 24 Layouts und workshop-v1-Boards bleiben unverändert;
-  zusätzliche Boards bis level-40, keine Datenbankmigration.
+  zusätzliche Boards bis level-50, keine Datenbankmigration.
 - Neue Werkstätten verwenden passende vorhandene Konzeptvignetten.
 - Zweites Paket **35–40** schließt Kapitel 4 ab: Zwischenparken, getrennte
   Stromkreise, Rücktransport, Blumenpause, drei Arbeitsplätze und große Lieferung.
   Auch die veröffentlichten Layouts 25–34 bleiben unverändert.
-- Nächste Etappe: Kapitel 5 mit **41–50**; anschließend Pakete
-  **51–60**, **61–70**, **71–80**, **81–90**, **91–100**.
+- Drittes Paket **41–50**, Zerbrechliches Gleichgewicht, ist umgesetzt:
+  Stützen erhalten, Rissböden gezielt opfern, gestufte Lieferungen,
+  freiwilliger Pilzgarten und die Übergabe von Robbys Platte an eine Kiste.
+  Vollständige Lösungen, Bonusroute und ein erkannter Fehlversuch sind getestet.
+  Auch die veröffentlichten Layouts 35–40 bleiben unverändert.
+- Nächste Etappe: Kapitel 6 mit **51–60**; anschließend Pakete
+  **61–70**, **71–80**, **81–90**, **91–100**.

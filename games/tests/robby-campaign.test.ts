@@ -6,6 +6,7 @@ import {robbyHasPossibleRoute} from '../src/lib/robby-route.ts';
 /** Replay only real inputs and idle ticks. Never edit the simulation to "solve" a room. */
 function solution(level:number,waitForBonuses=false,collectBonus=false){
  const game=newRobby(robbyLevelRows(level)),inputs:(Direction|undefined)[]=[];
+ const protectedCells=new Set(({40:['5,7','5,8'],43:['4,6','4,7'],44:['6,3'],45:['5,3'],46:['9,6','9,7'],49:['8,7','8,8']} as Record<number,string[]>)[level]??[]);
  const tick=(direction?:Direction)=>{
   inputs.push(direction);stepRobby(game,direction);
   assert.notEqual(game.phase,'lost',`level ${level+1} tick ${game.tick}: ${game.death}`);
@@ -21,13 +22,14 @@ function solution(level:number,waitForBonuses=false,collectBonus=false){
     if(p.x===tx&&p.y===ty){path=p.path;break;}
     for(const [d,[dx,dy]] of Object.entries(ROBBY_DELTAS) as [Direction,readonly[number,number]][]){
      const x=p.x+dx,y=p.y+dy,t=robbyTile(game,x,y),isTarget=x===tx&&y===ty;
+     if(!isTarget&&(protectedCells.has(x+','+y)||level>=40&&t==='fragile'))continue;
      if(['wall','brick','magnet'].includes(t)||t==='switch'&&!isTarget||t==='gate'&&!robbyGateOpen(game,x,y)||t==='exit'&&game.hearts!==game.total||game.objects.some(o=>o.x===x&&o.y===y)||!isTarget&&game.objects.some(o=>o.x===x&&o.y===y-1))continue;
      const warp=robbyTransportTarget(game,x,y),dest=warp??{x,y};
      if(warp&&game.objects.some(o=>o.x===warp.x&&o.y===warp.y))continue;
      queue.push({...dest,path:[...p.path,d]});
     }
    }
-   assert.ok(path?.length,`no route in ${level+1} to ${tx},${ty} from ${game.player.x},${game.player.y}`);
+   assert.ok(path?.length,`no route in ${level+1} to ${tx},${ty} from ${game.player.x},${game.player.y}: ${JSON.stringify(game.objects)}`);
    const [dx,dy]=ROBBY_DELTAS[path![0]],x=game.player.x+dx,y=game.player.y+dy;
    if(robbyTile(game,x,y)==='barrier'&&!robbyBarrierOpen(game,x,y)){tick();continue;}
    tick(path![0]);
@@ -110,6 +112,63 @@ function solution(level:number,waitForBonuses=false,collectBonus=false){
   go(10,3);tick('left');wait(20);
   assert.equal(robbyGateOpen(game,12,5),true);break;
 
+
+ case 40:
+  go(5,6);go(5,5);go(5,4);go(5,3);tick('left');wait(20);
+  assert.equal(robbyGateOpen(game,8,5),true);break;
+ case 41:
+  go(7,7);go(7,6);go(7,5);go(7,4);go(6,4);go(5,4);go(4,4);go(5,4);
+  go(4,3);tick('left');wait(20);
+  assert.ok(game.objects.some(o=>o.x===4&&o.y===4),'lower cracked ledge remains intact');
+  go(3,4);tick('right');tick('right');tick('right');tick('left');wait(10);
+  assert.equal(robbyGateOpen(game,9,6),true);break;
+ case 42:
+  go(6,7);go(6,6);go(6,4);go(5,4);go(4,4);go(3,4);
+  go(3,3);tick('left');wait(8);go(2,4);tick('right');tick('right');tick('right');
+  assert.ok(game.objects.some(o=>o.x===6&&o.y===4),'second landing retains height');
+  go(6,5);tick('right');wait(20);
+  assert.equal(robbyGateOpen(game,8,5),true);break;
+ case 43:
+  go(4,5);go(4,4);go(4,3);tick('left');wait(20);
+  assert.equal(robbyGateOpen(game,6,4),true);
+  go(8,6);go(8,5);go(8,4);go(8,3);tick('right');wait(20);
+  assert.equal(robbyGateOpen(game,11,5),true);break;
+ case 44:
+  go(6,5);go(6,4);go(6,3);tick('up');wait(10);
+  assert.equal(robbyGateOpen(game,8,4),true);break;
+ case 45:
+  go(5,7);go(5,6);go(5,5);go(5,4);go(5,3);tick('up');wait(12);
+  assert.equal(robbyGateOpen(game,12,5),false,'one weight is not enough');
+  go(9,6);go(9,5);go(9,4);go(9,3);tick('right');wait(20);
+  assert.equal(robbyGateOpen(game,12,5),true);break;
+ case 46:
+  go(3,7);go(3,8);
+  go(9,4);go(9,5);go(9,4);go(9,3);wait(16);
+  go(7,3);go(8,3);go(8,2);go(3,7);go(3,8);wait(24);
+  assert.equal(robbyGateOpen(game,11,4),true);break;
+ case 47:
+  go(2,7);go(2,8);
+  if(collectBonus){
+   for(let i=0;i<game.tiles.length;i++)if(game.tiles[i]==='heart')go(i%game.width,Math.floor(i/game.width));
+   wait(28);go(4,6);go(4,5);go(3,5);go(4,5);go(4,4);tick('left');wait(20);
+   go(4,3);go(4,2);go(3,2);go(5,2);go(3,4);go(5,4);
+  }
+  assert.equal(robbyGateOpen(game,8,5),true);break;
+ case 48:
+  go(6,5);go(6,4);go(6,3);tick('right');go(4,6);wait(25);
+  assert.ok(game.objects.some(o=>o.x===5&&o.y===6),'cargo occupies the temporarily opened gate');
+  go(3,6);assert.equal(robbyGateOpen(game,10,5),false);
+  go(6,6);tick('left');go(5,5);
+  assert.ok(game.objects.some(o=>o.x===4&&o.y===6),'crate replaces Robby on his plate');
+  assert.equal(robbyGateOpen(game,10,5),true);break;
+ case 49:
+  go(8,6);go(8,5);go(8,4);go(10,7);go(10,6);go(10,5);go(10,4);
+  go(2,8);go(2,9);go(4,4);go(3,4);go(3,3);tick('left');wait(20);
+  go(2,4);tick('right');tick('right');wait(30);
+  assert.equal(robbyGateOpen(game,12,5),false,'finale requires the second delivery too');
+  go(10,3);tick('right');wait(20);
+  assert.equal(robbyGateOpen(game,12,5),true);break;
+
  }
  // Mandatory goals only: no bonus is required to unlock the exit.
  for(let i=0;i<game.tiles.length;i++)if(game.tiles[i]==='heart')go(i%game.width,Math.floor(i/game.width));
@@ -133,7 +192,7 @@ test('campaign chapters, localized copy and preview assets cover exactly the pla
  const {robbyCampaignCopy,robbyPreviewIndex}=await import('../src/lib/robby-campaign-copy.ts');
  const {existsSync}=await import('node:fs');
  for(const lang of ['de','en','es','fr'] as const){
-  const copy=robbyCampaignCopy(lang);assert.equal(copy.titles.length,ROBBY_LEVEL_COUNT);assert.equal(copy.bodies.length,ROBBY_LEVEL_COUNT);assert.equal(copy.chapters.length,4);
+  const copy=robbyCampaignCopy(lang);assert.equal(copy.titles.length,ROBBY_LEVEL_COUNT);assert.equal(copy.bodies.length,ROBBY_LEVEL_COUNT);assert.equal(copy.chapters.length,5);
   assert.equal(new Set(copy.titles).size,ROBBY_LEVEL_COUNT);
   for(let i=0;i<ROBBY_LEVEL_COUNT;i++){
    assert.ok(copy.titles[i]?.length>3);assert.ok(copy.bodies[i]?.length>20);
@@ -164,4 +223,27 @@ test('the freight portal in workshop 39 cannot bypass the crate-powered final lo
  snapshot.objects=snapshot.objects.filter(o=>o.kind!=='crate');
  assert.equal(robbyGateOpen(snapshot,13,5),false);
  assert.equal(robbyHasPossibleRoute(snapshot),false);
+});
+
+test('workshops 35–40 keep their published layouts and existing board identities',async()=>{
+ const {readFileSync}=await import('node:fs'),{createHash}=await import('node:crypto');
+ const hashes=JSON.parse(readFileSync(new URL('./fixtures/robby-expansion-35-40.json',import.meta.url),'utf8'));
+ assert.equal(hashes.length,6);
+ for(let i=0;i<6;i++)assert.equal(createHash('sha256').update(robbyLevelRows(i+34).join('\n')).digest('hex'),hashes[i]);
+});
+test('the hidden garden has a safe complete optional mushroom and gold route',()=>{
+ const {game}=solution(47,false,true);
+ assert.equal(game.score,1550);assert.equal(game.hearts,8);
+});
+test('digging the receiving foundation in workshop 41 is correctly recognized as irrecoverable',()=>{
+ const {inputs}=solution(40),game=newRobby(robbyLevelRows(40));
+ for(const direction of inputs){
+  stepRobby(game,direction);
+  if(game.player.x===5&&game.player.y===6&&game.objects.some(o=>o.x===5&&o.y===2))break;
+ }
+ assert.deepEqual(game.player,{x:5,y:6});
+ for(const direction of ['down','up','up','up','up','left'] as const)stepRobby(game,direction);
+ for(let i=0;i<24;i++)stepRobby(game);
+ assert.equal(game.phase,'playing');assert.ok(game.objects.some(o=>o.x===5&&o.y===7));
+ assert.equal(robbyHasPossibleRoute(game),false);
 });
