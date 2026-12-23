@@ -1350,7 +1350,8 @@ Puls ein; reduzierte Bewegung hält Lampen konstant. Keine Änderung der Physik.
   Förderband und wartendes Transportportal behalten Vorrang. Kein seitlicher
   Treffer, keine Überlagerung, kein Schieben weiterer Objekte. Anschließendes
   Fallen erhält die vorhandene Warnchance. Bomben/Kisten/Kapseln bleiben unmagnetisch.
-- Hufeisen-Metallkörper mit Kupferwicklungen, hellen Polen, Kanalmarkierung und
+- Runder Induktionsgenerator mit konzentrischen Leuchtringen, radialen Kühlrippen,
+  vertieftem Energiekern, Kanalmarkierung und
   nach innen zeigenden Bodenpfeilen über höchstens vier Felder pro Seite.
   Ausgeschaltete Emitter werden dunkel und blenden die Feldpfeile aus; keine
   Daueranimation oder neuen Netzwerkressourcen. Magnetbewegung hat einen leisen,
@@ -1378,3 +1379,37 @@ Schmale Geräte bleiben gestapelt. Keine abgeschnittenen Inhalte und kein neuer
 innerer Scrollbereich; ausgeklappte Anleitungen dürfen weiterhin Platz beanspruchen.
 Browserregression: echtes Vollbild in vier Sprachen bei 1920×1080, 1440×1000,
 1280×720 und 1024×600 sowie unveränderte Smartphone-Menüs.
+
+### Robby Quest: autonome Mähroboter und Werkstätten 18–19
+
+- `r/v/l/u` markieren einen Mäher mit Richtung rechts/unten/links/oben.
+  `RobbySnapshot.mowers` und `wrecks` werden tief kopiert. `ROBBY_MOWER_TICKS=7`
+  ergibt 1,26 Sekunden Spielzeit je Vorwärtsschritt oder blockierter Rechtsdrehung.
+  Keine Zufallsentscheidungen, keine versteckte Verfolgung; ID-Reihenfolge ist stabil.
+- Mäher räumen Moos, aktivieren Schalter beim Eintritt und brüchige Böden wie Robby,
+  zählen als Gewicht für Platten und halten belegte Tore/Laser offen. Herzen,
+  Ausgang und Transportportale blockieren. Sie sind weder schiebbar noch magnetisch,
+  fallen nicht und greifen Robby nicht an. Förderbänder tragen sie nur, wenn sie
+  in diesem Takt nicht bereits selbst gefahren sind. Kein Überlagern oder Tauschen.
+- Fallende Kugeln/Kisten zerstören nach dem normalen ersten Warnschritt; fallende
+  Bomben detonieren beim Kontakt. Explosionen zerstören alle Mäher im 3×3-Feld.
+  Ein kurzzeitig flach dargestelltes Wrack mit Funken macht den Treffer sichtbar;
+  reduzierte Bewegung unterdrückt die Funken. Mäh-/Zerstörungstöne nutzen den
+  vorhandenen Ton-Schalter. Keine zusätzlichen Assets oder Netzwerkressourcen.
+- Die Wegprüfung ergänzt lebende Mäher als mögliche Schalterbetätiger und
+  Plattengewichte. Ihre Richtungen werden bewusst optimistisch entspannt, damit
+  eine noch mögliche Helferlösung nicht vorschnell endet. Nach Zerstörung gibt es
+  dieses Gewicht nicht mehr; feste Sackgassen bleiben erkannt. Kein voller Solver.
+- **18 Der Gartenhelfer:** Mäher (5,3) nach rechts, Schalter I (7,4), Tor I (8,5).
+  Erste langsame Fahrt räumt Moos; der Helfer erreicht selbst den Schalter. Robby
+  kann ebenfalls schalten. Kein zusätzlicher Zeitdruck oder verlorene Herzen.
+- **19 Ungebetene Hilfe:** Mäher (2,6) nach rechts, Kugel (6,4), belastete Platte I
+  (7,5) mit Kiste (`W`), Tor I (9,5). Moos (7,6) erhalten. Über (5,8) nach (5,5),
+  warten bis der Helfer (6,6) erreicht, dann (6,5) freiräumen und sofort nach (5,5)
+  ausweichen. Die fallende Kugel stoppt den Helfer vor der tragenden Moosstütze.
+  Ohne Eingriff mäht er die Stütze, die Kiste fällt und das Tor schließt.
+- 19 Werkstätten mit acht Herzen in vier Sprachen. Beide Lösungen werden komplett
+  simuliert und nach jedem Takt auf mögliche Wege geprüft. Tests decken Takt,
+  Drehung, Schalter, Platten, Bänder, fragile Böden, Magnetblockierung, Stein- und
+  Bombentreffer, Neustart und Sackgassen ab. Browsertests prüfen reales Rendering,
+  eingefrorene Pause, automatisches Schalten und einen gezielten Kugeltreffer.

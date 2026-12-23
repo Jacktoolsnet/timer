@@ -83,11 +83,11 @@ export function robbyHasPossibleRoute(game:RobbySnapshot):boolean{
  const closed=new Set<number>();
  for(const c of game.circuits??[])for(const g of c.gates){
   const id=key(g.x,g.y);
-  if(game.player.x===g.x&&game.player.y===g.y||game.objects.some(o=>o.x===g.x&&o.y===g.y))occupiedGates.add(id);
+  if(game.mowers?.some(m=>m.x===g.x&&m.y===g.y)||game.player.x===g.x&&game.player.y===g.y||game.objects.some(o=>o.x===g.x&&o.y===g.y))occupiedGates.add(id);
   else closed.add(id);
  }
  const blocked=(x:number,y:number)=>hard(x,y)||closed.has(key(x,y));
- const weights=game.objects.filter(o=>o.kind!=='balloon');
+ const weights=[...game.objects.filter(o=>o.kind!=='balloon'),...(game.mowers??[]).map(m=>({...m,kind:'mower' as const}))];
  const positions=weights.map(o=>new Set([key(o.x,o.y)]));
  const stablePositions=weights.map(o=>new Set([key(o.x,o.y)]));
  // Bipartite matching: a weight cannot press two plates simultaneously.
@@ -116,9 +116,17 @@ export function robbyHasPossibleRoute(game:RobbySnapshot):boolean{
  while(changed){
   changed=false;
   const accessible=flood(game.player.x,game.player.y,blocked);
-  for(const c of game.circuits??[])if(!switchable.has(c.channel)&&c.switches?.some(p=>accessible.has(key(p.x,p.y)))){switchable.add(c.channel);changed=true;}
+  // Mowers can still reach switches/plates when Robby is cut off. Deliberately
+  // relax their deterministic headings (never assume a potential helper dead).
+  const mowerReach=(game.mowers??[]).map(m=>flood(m.x,m.y,(x,y)=>blocked(x,y)||['heart','exit','transport'].includes(robbyTile(game,x,y))));
+  for(const c of game.circuits??[])if(!switchable.has(c.channel)&&c.switches?.some(p=>accessible.has(key(p.x,p.y))||mowerReach.some(cells=>cells.has(key(p.x,p.y))))){switchable.add(c.channel);changed=true;}
   for(const [index,o] of weights.entries()){
-   if(fixed.has(key(o.x,o.y)))continue;
+   if(o.kind!=='mower'&&fixed.has(key(o.x,o.y)))continue;
+   if(o.kind==='mower'){
+    const cells=mowerReach[(game.mowers??[]).findIndex(m=>m.id===o.id)];
+    for(const id of cells??[])if(!positions[index].has(id)){positions[index].add(id);stablePositions[index].add(id);changed=true;}
+    continue;
+   }
    if(o.kind==='bomb'){
     // Keep the existing deliberately optimistic bomb relaxation.
     for(const id of flood(o.x,o.y,blocked))if(!positions[index].has(id)){positions[index].add(id);stablePositions[index].add(id);changed=true;}

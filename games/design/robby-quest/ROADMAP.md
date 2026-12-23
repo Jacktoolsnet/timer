@@ -90,7 +90,7 @@ nicht, dass ein Element bereits im Spiel verfügbar ist.
   getestete Lösungen mit Wegprüfung nach jedem Takt; insgesamt fünfzehn Level.
   Die konservative Wegprüfung behandelt zeitweises Schließen nicht als Sackgasse.
 
-- **Schaltbare Magnetfelder:** feste, explosionsfeste Hufeisen-Emitter I/II/III.
+- **Schaltbare Magnetfelder:** feste, explosionsfeste, kreisrunde Induktionsgeneratoren I/II/III.
   Nur Metallkugeln werden waagerecht bis zu vier Felder weit angezogen, ein Feld
   pro drei Takte / 0,54 Sekunden. Schwerkraft geht vor, dann Magnetzug, dann
   normales Rollen; Förderbänder und wartende Transportportale haben Vorrang.
@@ -108,6 +108,23 @@ nicht, dass ein Element bereits im Spiel verfügbar ist.
   vollständige Lösungswege mit Wegprüfung nach jedem Takt; insgesamt siebzehn Level.
   Die konservative Wegprüfung berücksichtigt möglichen Magnetzug ohne
   unerreichbare Schiebepositionen zu verlangen. Emitter bleiben feste Hindernisse.
+
+- **Autonomer Mähroboter:** runder langsamer Werkstatthelfer, ein Schritt alle
+  sieben Takte / 1,26 Sekunden Spielzeit. Blockiert bedeutet auf der Stelle im
+  Uhrzeigersinn drehen. Ein großer Pfeil/Frontlicht zeigt seine Richtung.
+  Er mäht Moos, schaltet beim Betreten, beschwert Platten und aktiviert brüchige
+  Böden. Herzen, Ausgang und Transportportale bleiben geschützt. Kein Schieben,
+  kein Überlagern und kein Angriff auf Robby; keine Gravitation oder Magnetwirkung.
+  Förderbänder dürfen ihn tragen, aber nicht zusätzlich im eigenen Fahrtakt.
+  Fallende Kugeln/Kisten zerquetschen ihn nach Warnung, fallende Bomben detonieren
+  auf ihm; Explosionen zerstören ihn. Kurzes plattes Wrack und Funken, sanfte
+  Mäh-/Zerstörungstöne; reduzierte Bewegung ohne Funken. Pause/Countdown halten an.
+  Die konservative Wegprüfung berücksichtigt lebende Helfer an Schaltern/Platten.
+- Werkstätten **18 Der Gartenhelfer** und **19 Ungebetene Hilfe**:
+  Schalter und autonomes Mähen kennenlernen → Helfer gezielt unter einer Kugel
+  stoppen, bevor er das tragende Moos einer belasteten Platte entfernt.
+  Je acht Herzen, vier Sprachen und vollständig getestete Lösungen mit Wegprüfung
+  nach jedem Takt; insgesamt neunzehn Level.
 
 ## Noch offen aus der ursprünglichen Liste
 

@@ -159,17 +159,28 @@ export function createRobbyScene(canvas:HTMLCanvasElement,host:HTMLElement,initi
    const magnet=initial.magnets!.find(m=>m.x===x&&m.y===y)!;
    const g=new THREE.Group();g.position.set(wx,wy,0);world.add(g);
    const light=mat('#cb91ff',.2,.35,'#9b4cff');light.emissiveIntensity=.65;
-   mesh(bevel(.86,.86,.20,.10),dark,g,0,0,.10);
-   // A machined horseshoe electromagnet with copper windings and bright poles.
-   box(g,metal,0,-.22,.28,.66,.20,.20);
-   for(const side of [-1,1]){
-    box(g,metal,side*.25,.06,.28,.18,.52,.20);
-    for(let i=0;i<5;i++)box(g,amber,side*.25,-.08+i*.055,.39,.21,.022,.035);
-    box(g,light,side*.25,.31,.40,.22,.11,.08);
-    box(g,silver,side*.25,.38,.28,.24,.055,.20);
+   // Circular induction generator: concentric machined rims, a recessed lens,
+   // radial cooling ribs and an energized core instead of a horseshoe magnet.
+   mesh(sphere,dark,g,0,0,.10).scale.set(.46,.46,.15);
+   mesh(geo(new THREE.TorusGeometry(.395,.045,10,48)),metal,g,0,0,.22);
+   mesh(geo(new THREE.TorusGeometry(.345,.018,8,48)),silver,g,0,0,.29);
+   mesh(sphere,visor,g,0,0,.26).scale.set(.325,.325,.075);
+   mesh(geo(new THREE.TorusGeometry(.282,.024,8,48)),light,g,0,0,.335);
+   mesh(geo(new THREE.TorusGeometry(.18,.014,8,40)),light,g,0,0,.36);
+   for(let i=0;i<12;i++){
+    const angle=i*Math.PI/6,x=Math.cos(angle),y=Math.sin(angle);
+    const rib=box(g,silver,x*.398,y*.398,.275,.065,.028,.045);rib.rotation.z=angle;
+    const segment=box(g,light,x*.357,y*.357,.315,.040,.024,.022);segment.rotation.z=angle;
    }
-   const status=mesh(sphere,light,g,0,-.24,.42);status.scale.set(.07,.07,.03);
-   mesh(geo(new THREE.PlaneGeometry(.19,.19)),circuitMarks[magnet.channel-1],g,0,.11,.40);
+   for(const side of [-1,1]){
+    box(g,metal,side*.425,0,.15,.10,.18,.12);
+    box(g,light,side*.455,0,.23,.025,.11,.025);
+   }
+   mesh(sphere,dark,g,0,0,.36).scale.set(.135,.135,.055);
+   const status=mesh(sphere,light,g,0,0,.40);status.scale.set(.10,.10,.055);
+   // Keep the channel badge clear of the core and raised above the lens.
+   box(g,dark,0,-.225,.38,.16,.17,.035);
+   mesh(geo(new THREE.PlaneGeometry(.14,.14)),circuitMarks[magnet.channel-1],g,0,-.225,.41);
    const field=new THREE.Group();g.add(field);
    // Four discrete chevrons per side mark the maximum reach and pull direction.
    // Guides stay below characters/cargo and disappear when switched off.
@@ -326,6 +337,29 @@ export function createRobbyScene(canvas:HTMLCanvasElement,host:HTMLElement,initi
    const shine=mesh(sphere,cyan,g,-.12,.15,.21);shine.scale.set(.055,.1,.025);
   }
  }
+ // Autonomous garden helper: low round chassis, protected wheels, cutting
+ // light and a large directional arrow, distinct from Robby's upright body.
+ const mowerModels=new Map<number,{root:THREE.Group;sparks:THREE.Mesh[]}>();
+ const mowerPaint=mat('#80b87f',.35,.48),mowerLight=mat('#83ffd1',.1,.3,'#25bd89');
+ mowerLight.emissiveIntensity=.65;
+ for(const mower of initial.mowers??[]){
+  const root=new THREE.Group();world.add(root);
+  mesh(sphere,dark,root,0,0,.13).scale.set(.39,.34,.14);
+  mesh(geo(new THREE.TorusGeometry(.31,.022,8,32)),mowerLight,root,0,0,.13);
+  mesh(sphere,mowerPaint,root,0,0,.24).scale.set(.34,.30,.15);
+  for(const side of [-1,1]){
+   box(root,dark,side*.33,0,.17,.13,.35,.17);
+   for(const dy of [-.11,0,.11])box(root,metal,side*.33,dy,.27,.12,.028,.025);
+  }
+  mesh(sphere,visor,root,0,.035,.37).scale.set(.20,.17,.04);
+  // Arrow points along local +Y. The whole chassis follows its grid heading.
+  box(root,mowerLight,0,.04,.43,.032,.17,.02);
+  for(const side of [-1,1]){const arrow=box(root,mowerLight,side*.045,.10,.43,.12,.028,.025);arrow.rotation.z=-side*.7;}
+  box(root,mowerLight,0,.27,.33,.23,.045,.04);
+  for(const dx of [-.14,.14])mesh(sphere,silver,root,dx,-.19,.36).scale.setScalar(.025);
+  const sparks=Array.from({length:8},()=>{const p=mesh(unitBox,amber,root);p.visible=false;return p;});
+  mowerModels.set(mower.id,{root,sparks});
+ }
  // Entire robot including hands, feet and antenna fits in < .9 x .94 cells.
  const robot=new THREE.Group();world.add(robot);
  const headGeo=bevel(.51,.32,.28,.08),bodyGeo=bevel(.34,.30,.23,.06),visorGeo=bevel(.40,.21,.045,.065);
@@ -457,6 +491,20 @@ export function createRobbyScene(canvas:HTMLCanvasElement,host:HTMLElement,initi
     bomb.material.emissiveIntensity=armed&&!reduced.matches?1.4+Math.sin(now*.008)*.5:.9;
    }
    if(impact&&ob.id===hitter?.id){g.position.set(rx,y+(ry+.12-y)*impact.drop,.39+impact.drop*.3);}
+  }
+  host.dataset.mowers=String(state.mowers?.length??0);
+  for(const [id,{root,sparks}] of mowerModels){
+   const mower=state.mowers?.find(m=>m.id===id),wreck=state.wrecks?.find(w=>w.id===id);
+   const age=wreck?(state.tick-wreck.tick)*ROBBY_TICK+subTick:0;
+   root.visible=!!mower||!!wreck&&age<1.25;if(!mower&&!wreck)continue;
+   const source=mower??wreck!,[x,y]=pos(source.x,source.y);
+   root.position.x+=(x-root.position.x)*speed;root.position.y+=(y-root.position.y)*speed;
+   root.scale.set(1,wreck ? .28 : 1,1);root.rotation.z=mower?({up:0,right:-Math.PI/2,down:Math.PI,left:Math.PI/2}[mower.direction]):.45;
+   for(const [i,p] of sparks.entries()){
+    p.visible=!!wreck&&age<.8&&!reduced.matches;const angle=i*Math.PI/4;
+    p.position.set(Math.cos(angle)*(.2+age*.6),Math.sin(angle)*(.2+age*.6),.5);
+    p.scale.set(.07,.035,.025);p.rotation.z=angle;
+   }
   }
   bursts.forEach(({group,bits,material},i)=>{
    const blast=state.blasts?.slice(-8)[i];

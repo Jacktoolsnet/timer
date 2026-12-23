@@ -857,7 +857,7 @@ test('laser barrier pillars render without countdown panels on desktop and touch
 test('magnetic workshops toggle their emitters, freeze on pause and deliver the sphere to plate II',async({page},info)=>{
  test.setTimeout(300000);const errors:string[]=[];page.on('pageerror',e=>errors.push(e.message));
  await page.goto(route);await confirm(page);await page.locator('#robby-sound').uncheck();await page.locator('#robby-music').uncheck();
- const shell=page.locator('#robby-shell'),view=page.locator('#robby-view');await expect(page.locator('#robby-level-select option')).toHaveCount(17);
+ const shell=page.locator('#robby-shell'),view=page.locator('#robby-view');await expect(page.locator('#robby-level-select option')).toHaveCount(ROBBY_LEVEL_COUNT);
  await page.locator('#robby-level-select').selectOption('15');await expect(view).toHaveAttribute('data-magnets','1');await expect(view).toHaveAttribute('data-active-magnets','1');await start(page);
  const go=async(x:number,y:number)=>{await tapRobbyCell(page,x,y);await expect(shell).toHaveAttribute('data-x',String(x),{timeout:45000});await expect(shell).toHaveAttribute('data-y',String(y),{timeout:45000});};
  await go(4,7);await go(4,6);await expect(view).toHaveAttribute('data-active-magnets','0');
@@ -880,8 +880,9 @@ test('wide fullscreen pause menus use two columns even above 900px height withou
   await expect(page.locator('#robby-shell')).toHaveAttribute('data-state','ready',{timeout:45000});
   if(await page.locator('#robby-entry').isVisible())await confirm(page);
   await page.locator('#robby-level-select').selectOption('16');
-  await page.locator('#robby-sound').uncheck();await page.locator('#robby-music').uncheck();await start(page);await page.locator('#robby-pause').click();
+  await page.locator('#robby-sound').uncheck();await page.locator('#robby-music').uncheck();
   await page.locator('.robby-menu .robby-fullscreen').click();await expect.poll(()=>page.evaluate(()=>document.fullscreenElement?.id)).toBe('robby-shell');
+  await start(page);await page.locator('#robby-pause').click();
   const layout=await page.locator('#robby-shell').evaluate(shell=>{
    const menu=shell.querySelector('.robby-menu')!,intro=shell.querySelector('.robby-menu-intro')!.getBoundingClientRect(),controls=shell.querySelector('.robby-menu-controls')!.getBoundingClientRect();
    return {display:getComputedStyle(menu).display,sideBySide:intro.right<=controls.left+1,sameTop:Math.abs(intro.top-controls.top)<2,
@@ -891,4 +892,43 @@ test('wide fullscreen pause menus use two columns even above 900px height withou
   if(lang==='de')await page.locator('#robby-shell').screenshot({path:info.outputPath('fullscreen-two-column-pause.png')});
   await page.evaluate(()=>document.exitFullscreen());
  }
+});
+
+test('autonomous mowers mow, freeze in pause, operate switches and can be crushed in the delivery workshop',async({page},info)=>{
+ test.setTimeout(360000);const errors:string[]=[];page.on('pageerror',e=>errors.push(e.message));
+ await page.goto(route);await confirm(page);await page.locator('#robby-sound').uncheck();await page.locator('#robby-music').uncheck();
+ const shell=page.locator('#robby-shell'),view=page.locator('#robby-view');await expect(page.locator('#robby-level-select option')).toHaveCount(ROBBY_LEVEL_COUNT);
+ await page.locator('#robby-level-select').selectOption('17');await expect(view).toHaveAttribute('data-mowers','1');
+ await page.evaluate(()=>{
+  const shell=document.querySelector<HTMLElement>('#robby-shell')!,observer=new MutationObserver(()=>{
+   if(shell.dataset.state==='playing'&&shell.dataset.mowerX==='6'){observer.disconnect();document.querySelector<HTMLButtonElement>('#robby-pause')!.click();}
+  });observer.observe(shell,{attributes:true});
+ });
+ await page.locator('#robby-start').click();await expect(shell).toHaveAttribute('data-state','paused',{timeout:90000});await expect(shell).toHaveAttribute('data-mower-x','6');
+ const tick=await shell.getAttribute('data-tick');await page.waitForTimeout(400);await expect(shell).toHaveAttribute('data-tick',tick!);
+ const capture=async(name:string)=>{
+  await page.locator('#robby-overlay').evaluate(el=>{el.style.visibility='hidden';});await view.evaluate(el=>{el.style.opacity='1';});
+  await view.screenshot({path:info.outputPath(name)});
+  await page.locator('#robby-overlay').evaluate(el=>{el.style.visibility='';});await view.evaluate(el=>{el.style.opacity='';});
+ };
+ await capture('autonomous-garden-helper.png');await start(page);await expect(shell).toHaveAttribute('data-open-gates','1',{timeout:90000});await page.locator('#robby-pause').click();
+ await page.locator('#robby-level-select').selectOption('18');
+ // Queue a deterministic test route in the browser so driver latency never
+ // consumes the stone's warning tick. It uses the real keyboard input handlers.
+ await page.evaluate(()=>{
+  const shell=document.querySelector<HTMLElement>('#robby-shell')!;let phase=0;
+  const key=(type:'keydown'|'keyup',code:string)=>window.dispatchEvent(new KeyboardEvent(type,{code}));
+  const observer=new MutationObserver(()=>{
+   if(shell.dataset.state!=='playing')return;
+   const x=Number(shell.dataset.x),y=Number(shell.dataset.y);
+   if(phase===0){phase=1;key('keydown','ArrowRight');}
+   else if(phase===1&&x===5&&y===8){phase=2;key('keyup','ArrowRight');key('keydown','ArrowUp');}
+   else if(phase===2&&x===5&&y===5){phase=3;key('keyup','ArrowUp');}
+   else if(phase===3&&shell.dataset.mowerX==='6'&&shell.dataset.mowerY==='6'){phase=4;key('keydown','ArrowRight');key('keyup','ArrowRight');}
+   else if(phase===4&&x===6&&y===5){phase=5;key('keydown','ArrowLeft');key('keyup','ArrowLeft');}
+   else if(phase===5&&shell.dataset.mowers==='0'){observer.disconnect();document.querySelector<HTMLButtonElement>('#robby-pause')!.click();}
+  });observer.observe(shell,{attributes:true});
+ });
+ await page.locator('#robby-start').click();await expect(shell).toHaveAttribute('data-mowers','0',{timeout:120000});await expect(shell).toHaveAttribute('data-state','paused');await expect(shell).toHaveAttribute('data-open-gates','1');
+ await capture('mower-stopped-by-sphere.png');expect(errors).toEqual([]);
 });
