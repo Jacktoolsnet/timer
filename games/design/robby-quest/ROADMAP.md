@@ -1,6 +1,6 @@
 # JackTools Robby Quest – Gameplay-Roadmap
 
-Stand: 22. Dezember 2026. Die folgenden Ideen wurden vom Nutzer ausdrücklich
+Stand: 23. Dezember 2026. Die folgenden Ideen wurden vom Nutzer ausdrücklich
 begrüßt und sollen bei der Weiterentwicklung erhalten bleiben. Geplant bedeutet
 nicht, dass ein Element bereits im Spiel verfügbar ist.
 
@@ -70,14 +70,48 @@ nicht, dass ein Element bereits im Spiel verfügbar ist.
   vollständige Lösungswege mit Wegprüfung nach jedem Takt; insgesamt dreizehn Level.
   Wegprüfung berücksichtigt Portalkanten auch bei möglicher Fracht- und Bombenbewegung.
 
-## Weitere ausdrücklich gewünschte Ideen
+- **Rhythmische Energiebarrieren:** zwei Emittersäulen mit Signalleuchten,
+  geraden Laserstrahlen und ohne Zahlenanzeige. Ein Zyklus
+  umfasst 18 geschlossene und 30 offene Takte (3,24 / 5,4 Sekunden Spielzeit),
+  davon acht Takte / 1,44 Sekunden klare Schließwarnung. Keine Kontaktstrafe und
+  kein allgemeines Zeitlimit. Belegte Felder schließen nie auf Robby oder Fracht;
+  der Rhythmus zählt weiter, nach Freigabe darf das Feld wieder schließen.
+  Gehen, Schieben, Bänder, fallende und steigende Fracht nutzen dieselbe Prüfung.
+  Barrieren bleiben explosionsfest; Bombenzünder laufen unverändert weiter.
+  Getrennte Barrieren dürfen um einen halben Zyklus versetzt sein. Langsames
+  Signalblinken; bei reduzierter Bewegung bleiben die Leuchten konstant.
+  Sanfte, einzeln ausgelöste Öffnungs-/Schließ-/Warntöne beachten den Ton-Schalter.
+- Gerade Tipp-Laufaufträge warten an einer geschlossenen Taktbarriere und setzen
+  sich beim Öffnen fort. Gewöhnliche Hindernisse stoppen weiter; Tastatur, neuer
+  Tipp und Pause löschen den Auftrag wie bisher. Pause/Countdown frieren den Takt ein.
+- Werkstätten **14 Die Taktkammer** und **15 Fracht im Takt**:
+  sicherer Laser-Durchgang → Förderband, getakteter Fallschacht, Druckplatte und
+  ein weiterer zeitversetzter Durchgang. Je acht Herzen, vier Sprachen und vollständig
+  getestete Lösungen mit Wegprüfung nach jedem Takt; insgesamt fünfzehn Level.
+  Die konservative Wegprüfung behandelt zeitweises Schließen nicht als Sackgasse.
 
-1. **Rhythmische Energiebarrieren**
-   Kurze, gut erkennbare Timing-Passagen statt allgemeinem Zeitdruck.
-   Zugänglichkeit, reduzierte Bewegung und faire Reaktionsfenster beachten.
-2. **Magnetfelder**
-   Ziehen Metallkugeln seitlich an; öffnen oder versperren neue Wege.
-   Wirkungsrichtung, Reichweite und Priorität gegenüber Schwerkraft sichtbar machen.
+- **Schaltbare Magnetfelder:** feste, explosionsfeste Hufeisen-Emitter I/II/III.
+  Nur Metallkugeln werden waagerecht bis zu vier Felder weit angezogen, ein Feld
+  pro drei Takte / 0,54 Sekunden. Schwerkraft geht vor, dann Magnetzug, dann
+  normales Rollen; Förderbänder und wartende Transportportale haben Vorrang.
+  Moos, Herzen, feste Hindernisse, geschlossene Tore/Laser, Robby und andere
+  Fracht unterbrechen das Feld. Nächster sichtbarer aktiver Magnet gewinnt;
+  gleich weit entfernte gegenläufige Magnete heben sich auf. Kein seitliches
+  Zerquetschen oder Überlagern; anschließendes Fallen behält die normale Warnung.
+  Kisten, Bomben und Kapseln sind nicht magnetisch. Schalter I/II/III schaltet
+  beim Einrasten den passenden Magneten aus und beim nächsten Betreten wieder ein;
+  Druckplatten steuern ihn nicht. Leuchtende Pole, Kanalmarkierung und nach innen
+  gerichtete Bodenpfeile zeigen Aktivität, Richtung und maximale Reichweite.
+- Werkstätten **16 Die Magnetwerkstatt** und **17 Magnetische Lieferung**:
+  freizuräumende Zugstrecke und Schalter → seitliche Lieferung in einen
+  Auffangschacht mit Druckplatte II und Tor II. Je acht Herzen, vier Sprachen,
+  vollständige Lösungswege mit Wegprüfung nach jedem Takt; insgesamt siebzehn Level.
+  Die konservative Wegprüfung berücksichtigt möglichen Magnetzug ohne
+  unerreichbare Schiebepositionen zu verlangen. Emitter bleiben feste Hindernisse.
+
+## Noch offen aus der ursprünglichen Liste
+
+Alle bisher vorgemerkten Mechaniken sind umgesetzt. Neue Ideen können ergänzt werden.
 
 ## Gestaltungsprinzipien
 
@@ -90,3 +124,11 @@ nicht, dass ein Element bereits im Spiel verfügbar ist.
 - Für jedes veröffentlichte Level einen vollständigen getesteten Lösungsweg pflegen.
 - Bestehende Regeln, Musik/Sound-Schalter, Touch-Steuerung, direkte Portalübergänge
   sowie alle vier Sprachen bei jeder Erweiterung berücksichtigen.
+
+### Überarbeitete Laserbarrieren
+
+- Zwei seitliche Metallsäulen mit je drei Signalleuchten, vier gerade Laserstrahlen
+  mit hellem Kern und rotem Lichtsaum; keine Zahlenanzeige mehr.
+- Offen grün blinkend, vor dem Schließen orange, geschlossen rot. Ruhiger
+  Ein-Sekunden-Puls aus Spielzeit; in Pause/Countdown eingefroren und bei
+  reduzierter Bewegung dauerhaft leuchtend. Belegtschutz und Takt unverändert.

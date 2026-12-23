@@ -51,10 +51,10 @@
 }
 
 
-/* Laptop-height menus: use available width instead of shrinking hit targets.
+/* Wide menus (including tall/fullscreen displays): use available width instead of shrinking hit targets.
    Instructions may still grow the page on demand; never create a nested scroller. */
 .robby-menu-intro,.robby-menu-controls{min-width:0}
-@media(min-width:900px) and (max-height:900px){
+@media(min-width:900px){
  #robby-overlay{min-height:0;padding:16px 20px}
  .robby-menu{display:grid;grid-template-columns:minmax(0,.95fr) minmax(0,1.05fr);gap:16px 24px;width:min(940px,100%);padding:20px 24px;border-radius:16px}
  .robby-menu-brand{gap:11px}.robby-menu-brand>img{width:44px;height:44px}

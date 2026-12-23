@@ -990,7 +990,7 @@ Ein nur kurz hochgehobenes Gewicht zählt nicht als dauerhafte Versorgung eines
 entfernten Tores; ein direkt neben Robby liegendes Tor kann er dagegen im nächsten
 Schritt noch erreichen.
 Der gemeldete Fehler in Werkstatt 07 (Kiste fällt eine oder zwei Zeilen an Platte II
-vorbei) ist als vollständige Spielsequenz abgesichert; alle dreizehn regulären Lösungswege bleiben
+vorbei) ist als vollständige Spielsequenz abgesichert; alle fünfzehn regulären Lösungswege bleiben
 erlaubt. Der Browser prüft den Neustartdialog nach diesem Fehler ohne Robbys Tod.
 Robby allein kann eine Platte nur für einen unmittelbar benachbarten Torübertritt
 nutzen. Hinter dem eigenen geschlossenen Tor eingeschlossene Gewichte zählen
@@ -1079,7 +1079,7 @@ Werkstatt 06 **Die Förderhalle** führt Freigabe und Auffangschacht mit einem
 Stromkreis ein; Werkstatt 07 **Gegenläufige Ströme** kombiniert zwei Transportrichtungen
 und zwei Stromkreise. Jede hat acht Herzen. Kein Zeitlimit, kein erforderliches
 Hochschieben von Kisten. Erst Empfangsschacht vorbereiten, dann Gewicht freigeben;
-Moos unter den Platten als Unterstützung erhalten. Mit den folgenden Erweiterungen insgesamt dreizehn Werkstätten,
+Moos unter den Platten als Unterstützung erhalten. Mit den folgenden Erweiterungen insgesamt fünfzehn Werkstätten,
 mit Titel, Anleitung und Auswahl in DE/EN/ES/FR.
 
 `robby-conveyors.test.ts` prüft Physik, Kollisionen, Zünder, beide Richtungen,
@@ -1281,3 +1281,100 @@ Browserregression: echtes Pausenmenü in DE/EN/ES/FR bei 320, 360, 390, 480, 600
   Handy-/Desktop-/Vollbildmaßen, gerades Gehen, Diagonalen, Hindernisse, Schieben
   und Transportabbrüche ab. Browserchecks verwenden echte Canvas-Klicks bzw.
   Touch-Taps statt der entfernten Richtungstasten.
+
+
+### Robby Quest: rhythmische Energiebarrieren (Werkstätten 14–15)
+
+- `Z` und `Y` sind `barrier`-Felder mit Taktversatz 0 bzw. 24. `barriers`
+  speichert ausschließlich Koordinaten und Offset; `robbyBarrierCycle` berechnet
+  die Phase aus `game.tick`, niemals aus Echtzeit, Renderframes oder Timern.
+  48 Takte / 8,64 Sekunden Zyklus: 18 geschlossen, 30 offen; die letzten acht
+  offenen Takte warnen (3,24 / 5,4 / 1,44 Sekunden Spielzeit).
+- `robbyBarrierState` / `robbyBarrierOpen` sind die gemeinsame Quelle für
+  Kollisionen, Darstellung und Diagnose-HUD. Ein belegtes Feld bleibt sicher offen,
+  auch während der rechnerisch geschlossenen Phase (`held`). Der Takt wird nicht
+  zurückgesetzt; das Feld darf nach dem Verlassen sofort wieder schließen.
+  Kein Kontaktschaden, kein allgemeines Level-Zeitlimit.
+- Geschlossen blockiert es Spieler, Schieben, Förderbänder, fallende und steigende
+  Fracht. Offen gelten normale Bewegung und Schwerkraft. Schließende Felder
+  zerquetschen keine Figuren. Normaler Fallschaden anderer Objekte bleibt erhalten.
+  Explosionsfeste Felder, unveränderte Bombenzünder – auch über geschlossenen Feldern.
+- Drei einmalige Ereignisse (`barrier-open`, `barrier-close`, `barrier-warn`)
+  steuern leise lokale Synth-Töne über den vorhandenen Ton-Schalter. Keine
+  wiederholte Alarmfolge und keine zusätzlichen Audio- oder Netzwerkressourcen.
+- Zwei 3D-Emittersäulen mit je drei Signalleuchten und vier geraden Laserstrahlen.
+  Rot geschlossen, Grün offen, Orange bei Schließwarnung oder freigehaltenem Feld.
+  Keine Zahlenanzeige. Ruhiger Ein-Sekunden-Puls aus Spielzeit; bei reduzierter
+  Bewegung konstant. Sichtbare Laser bedeuten gesperrt, fehlende Laser offen.
+- `robbyContinueWalk` darf mit aktuellem Board an einer geschlossenen Taktbarriere
+  den geraden Tippauftrag behalten. Nur dieses vorhersehbare Hindernis wartet;
+  normale Wände/Fracht stoppen den Auftrag weiterhin. Keine Umwege oder Kurven.
+  Tastatur, neuer Tipp, Pause und Levelwechsel können wie bisher sofort abbrechen.
+- **14 Die Taktkammer:** feste Trennwand x=8 mit Laserbarriere (8,5). Beide
+  Kammern in Ruhe erkunden, das Öffnungsfenster nutzen; kein Wettlauf gegen die Uhr.
+- **15 Fracht im Takt:** (6,4) und (6,6) vorbereiten, Moos (6,8) unter Platte I
+  (6,7) erhalten. Kiste (3,2) über (3,3) freigeben, sofort nach (4,3) ausweichen.
+  Band (3..5,4) liefert nach (6,4); Barriere (6,5) lässt die Kiste bei Öffnung
+  auf Platte I fallen. Das öffnet (8,5). Eine zweite, versetzte Barriere (11,5)
+  führt zu den letzten Herzen. Keine Kiste muss angehoben werden.
+- Fünfzehn Werkstätten mit acht Herzen und vier vollständigen Sprachfassungen.
+  Wegprüfung lässt garantiert spätere Öffnungen zu, prüft aber weiter permanente
+  Hindernisse und irreversibel verpasste Empfangsplatten. Vollständige Lösungswege
+  beider Level kontrollieren die Wegprüfung nach jedem Simulationstakt.
+- Regressionen decken Phasengrenzen, Vorwarnung, Signalereignisse, sichere Belegung,
+  Fracht-/Band-/Fall-/Kapsel-/Bombenregeln, Snapshot-Isolation, Tipp-Warten sowie
+  Pause-/Countdown-/Neustart-Takt ab. Browserchecks prüfen die echten Werkstätten
+  auf Desktop und Smartphone; der Laptop-Menütest verwendet jetzt Level 15.
+
+### Laserbarrieren: überarbeitete Optik
+
+Zwei seitliche Emittersäulen mit je drei Leuchten ersetzen Uhr, Zahlenanzeige und
+Lichtsegmente. Vier gerade Laser mit weißem Kern und rotem Lichtsaum erscheinen
+nur im geschlossenen Zustand. Die Lampen blinken langsam grün (offen), orange
+(Vorwarnung/Belegtschutz) oder rot (geschlossen). `robby-barrier-view.ts` leitet
+die Darstellung aus der bestehenden Phase und Spielzeit ab. Pause friert den
+Puls ein; reduzierte Bewegung hält Lampen konstant. Keine Änderung der Physik.
+
+### Robby Quest: schaltbare Magnetfelder und Werkstätten 16–17
+
+- `M`/`N`/`U` sind feste, explosionsfeste Emitter auf Kanal I/II/III.
+  `RobbySnapshot.magnets` wird tief kopiert. Ein passender eingerasteter Schalter
+  deaktiviert den standardmäßig aktiven Magneten (`robbyMagnetActive`);
+  Druckplatten ändern ihn nicht. Die Parserprüfung akzeptiert Magneten als
+  Schalterverbraucher, normale unvollständige Stromkreise bleiben ungültig.
+- `robbyMagnetPull` prüft bis vier Felder freie horizontale Sicht. Moos, Herzen,
+  feste Hindernisse, geschlossene Tore/Laser, Robby und Fracht unterbrechen sie.
+  Nächster aktiver Emitter gewinnt, gleiche Gegenkräfte ergeben null.
+- Nur abgestützte Metallkugeln bewegen sich alle drei Simulationstakte / 0,54 s
+  seitlich. Gravitation hat Vorrang; danach Magnetzug und normales Kantenrollen.
+  Förderband und wartendes Transportportal behalten Vorrang. Kein seitlicher
+  Treffer, keine Überlagerung, kein Schieben weiterer Objekte. Anschließendes
+  Fallen erhält die vorhandene Warnchance. Bomben/Kisten/Kapseln bleiben unmagnetisch.
+- Hufeisen-Metallkörper mit Kupferwicklungen, hellen Polen, Kanalmarkierung und
+  nach innen zeigenden Bodenpfeilen über höchstens vier Felder pro Seite.
+  Ausgeschaltete Emitter werden dunkel und blenden die Feldpfeile aus; keine
+  Daueranimation oder neuen Netzwerkressourcen. Magnetbewegung hat einen leisen,
+  vom bestehenden Ton-Schalter abhängigen Synth-Ton.
+- **16 Die Magnetwerkstatt:** Kugel (6,4), Magnet I (10,4), Schalter I (4,6).
+  Moos (7..9,4) von rechts nach links freiräumen, dann die Zuglinie verlassen.
+  Die Kugel gleitet nach (9,4). Untergrund (6..9,5) zunächst erhalten.
+- **17 Magnetische Lieferung:** Magnet (10,4), Kugel (6,4), Schalter I (4,7),
+  Platte II (9,5), Tor II (11,7). Über die obere Reihe (2,3) → (9,3) den
+  Fallschacht (9,4)/(9,5) freilegen, (9,6) als Moosstütze erhalten, dann (8,4)
+  und (7,4) freiräumen und nach (7,3) ausweichen. Die Kugel wird angeliefert und
+  fällt auf die Platte. Seitliche Wände verhindern versehentliches Herunterrollen.
+- 17 Werkstätten in vier Sprachen. Beide vollständigen Acht-Herzen-Lösungswege
+  werden simuliert und nach jedem Takt auf mögliche Wege geprüft. Die konservative
+  Wegprüfung ergänzt magnetische Seitenkanten und behandelt Emitter als fest.
+  Browsertests prüfen Schalter, eingefrorene Pause, echte Maus-/Touch-Tipps,
+  Lieferung zur Platte und die Darstellung auf Desktop und Smartphone.
+
+### Robby Quest: zweispaltiges Vollbild-Pausenmenü
+
+Die bisherige 900-px-Höhenobergrenze der Desktop-Menüregel ist entfernt. Ab 900 px
+Breite stehen Einführung und Bedienung jetzt auch auf hohen Desktop-Displays und
+im Vollbild nebeneinander; kurze Displays behalten ihre kompakteren Abstände.
+Schmale Geräte bleiben gestapelt. Keine abgeschnittenen Inhalte und kein neuer
+innerer Scrollbereich; ausgeklappte Anleitungen dürfen weiterhin Platz beanspruchen.
+Browserregression: echtes Vollbild in vier Sprachen bei 1920×1080, 1440×1000,
+1280×720 und 1024×600 sowie unveränderte Smartphone-Menüs.

@@ -1,4 +1,4 @@
-import {robbyBeltDirection,robbyTile,robbyTransportTarget,type RobbySnapshot} from './robby-engine.ts';
+import {ROBBY_MAGNET_RANGE,robbyBeltDirection,robbyTile,robbyTransportTarget,type RobbySnapshot} from './robby-engine.ts';
 
 /** A conservative impossibility check, not an exhaustive puzzle solver.
  * Assume moss/hearts can be cleared, movable objects can leave, and bombs can
@@ -26,7 +26,7 @@ export function robbyHasPossibleRoute(game:RobbySnapshot):boolean{
   changed=false;
   for(const bomb of bombs){
    const positions=flood(bomb.x,bomb.y,(x,y)=>{
-    const t=robbyTile(game,x,y);return t==='wall'||(t==='brick'&&!blastable.has(key(x,y)));
+    const t=robbyTile(game,x,y);return t==='wall'||t==='magnet'||(t==='brick'&&!blastable.has(key(x,y)));
    });
    for(const id of positions){
     const x=id%game.width,y=Math.floor(id/game.width);
@@ -39,11 +39,18 @@ export function robbyHasPossibleRoute(game:RobbySnapshot):boolean{
  }
  // Fragile floor is walkable and can break after a visit (or a blast).
  // Never treat it as a permanent wall while proving impossibility.
+ // Rhythmic barriers also have a guaranteed future opening: retain that edge
+ // for Robby and cargo instead of falsely ending a level during a closed phase.
  const fixed=new Set<number>();
  for(let y=0;y<game.height;y++)for(let x=0;x<game.width;x++){
-  const t=robbyTile(game,x,y);if(t==='wall'||(t==='brick'&&!blastable.has(key(x,y))))fixed.add(key(x,y));
+  const t=robbyTile(game,x,y);if(t==='wall'||t==='magnet'||(t==='brick'&&!blastable.has(key(x,y))))fixed.add(key(x,y));
  }
  const hard=(x:number,y:number)=>!inside(x,y)||fixed.has(key(x,y));
+ // Optimistic future magnetic motion: switches and cleared moss can expose a
+ // field later. Retain possible lateral edges even without push access behind.
+ const magnetic=(x:number,y:number)=>[-1,1].filter(dx=>(game.magnets??[]).some(m=>
+  m.y===y&&Math.sign(m.x-x)===dx&&Math.abs(m.x-x)<=ROBBY_MAGNET_RANGE&&
+  Array.from({length:Math.abs(m.x-x)-1},(_,i)=>x+dx*(i+1)).every(nx=>!hard(nx,y))));
  const objectBlocked=(x:number,y:number)=>hard(x,y)||robbyTile(game,x,y)==='exit';
  // Freeze only objects whose EVERY possible move is blocked by permanent
  // geometry. A possible future blast or currently moving object is not fixed.
@@ -60,7 +67,7 @@ export function robbyHasPossibleRoute(game:RobbySnapshot):boolean{
    const reversible=game.circuits?.some(c=>c.switches?.length&&c.belts?.some(b=>b.x===x&&b.y===y));
    const carried=!!belt&&(!objectBlocked(x+belt,y)||reversible&&!objectBlocked(x-belt,y));
    const target=robbyTransportTarget(game,x,y),transported=!!target&&!objectBlocked(target.x,target.y);
-   if(!vertical&&!roll&&!push&&!carried&&!transported){fixed.add(key(x,y));changed=true;}
+   if(!vertical&&!roll&&!push&&!carried&&!transported&&!(o.kind==='rock'&&magnetic(x,y).some(dx=>!objectBlocked(x+dx,y)))){fixed.add(key(x,y));changed=true;}
   }
  }
  // A reachable plate is not enough: Robby cannot stand on a remote plate
@@ -150,6 +157,7 @@ export function robbyHasPossibleRoute(game:RobbySnapshot):boolean{
     };
     const target=robbyTransportTarget(game,x,y);if(target)add(target.x,target.y);
     for(const belt of beltDirections(x,y))add(x+belt,y);
+    if(o.kind==='rock')for(const dx of magnetic(x,y))add(x+dx,y);
     add(x,y+1); // Gravity can never recover lost height.
     if(!supported)continue;
     for(const dx of [-1,1]){

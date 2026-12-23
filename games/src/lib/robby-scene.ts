@@ -1,9 +1,10 @@
 import * as THREE from 'three';
+import {robbyBarrierAppearance} from './robby-barrier-view';
 import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
 import {robbyInterior,robbyBoardFrame} from './robby-board-view';
 import {robbyFloorPose} from './robby-floor';
 import {robbyImpactPose,ROBBY_IMPACT_SECONDS} from './robby-impact';
-import {ROBBY_TICK,ROBBY_BELT_TICKS,robbyGateOpen,robbyPlatePressed,robbyBeltDirection,robbyTransportTarget,type RobbySnapshot} from './robby-engine';
+import {ROBBY_TICK,ROBBY_BELT_TICKS,robbyGateOpen,robbyPlatePressed,robbyBeltDirection,robbyTransportTarget,robbyBarrierState,robbyMagnetActive,ROBBY_MAGNET_RANGE,type RobbySnapshot} from './robby-engine';
 /** A frontal cutaway: XY is the puzzle, Z is decorative depth only. */
 export function createRobbyScene(canvas:HTMLCanvasElement,host:HTMLElement,initial:RobbySnapshot){
  const renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:true,powerPreference:'low-power'});
@@ -67,6 +68,11 @@ export function createRobbyScene(canvas:HTMLCanvasElement,host:HTMLElement,initi
  },undefined,()=>{host.dataset.mossTexture='fallback';});mossArt.colorSpace=THREE.SRGBColorSpace;textures.add(mossArt);
  const moss=new THREE.InstancedMesh(mossGeo,mossMaterial,tileCount),tufts=18,lumps=new THREE.InstancedMesh(lumpGeo,lumpMaterial,tileCount*tufts);world.add(moss,lumps);
  const breakableWalls=new Map<number,THREE.Group>(),brickMaterial=mat('#a59b79',.15,.88);
+ const timedBarriers=new Map<number,{field:THREE.Group;lamps:THREE.MeshBasicMaterial;halos:THREE.MeshBasicMaterial}>();
+ const laserCore=new THREE.MeshBasicMaterial({color:'#fff4ee',toneMapped:false});materials.add(laserCore);
+ const laserLight=new THREE.MeshBasicMaterial({color:'#ff2646',toneMapped:false});materials.add(laserLight);
+ const laserGlow=new THREE.MeshBasicMaterial({color:'#ff1838',transparent:true,opacity:.18,depthWrite:false,blending:THREE.AdditiveBlending,toneMapped:false});materials.add(laserGlow);
+ const magneticEmitters=new Map<number,{light:THREE.MeshStandardMaterial;field:THREE.Group;status:THREE.Mesh}>();
  const transportPads=new Map<number,{spin:THREE.Group;light:THREE.MeshStandardMaterial;busy:THREE.Mesh}>();
  const transportColors=['#5edaff','#b98aff','#ffca70'];
  const transportMarks=transportColors.map((color,i)=>{
@@ -148,6 +154,57 @@ export function createRobbyScene(canvas:HTMLCanvasElement,host:HTMLElement,initi
     box(g,light,0,-.375,.14,.36,.065,.025);
     mesh(geo(new THREE.PlaneGeometry(.18,.18)),circuitMarks[circuit.channel-1],g,0,.26,.14);
    }
+  }
+  if(tile==='magnet'){
+   const magnet=initial.magnets!.find(m=>m.x===x&&m.y===y)!;
+   const g=new THREE.Group();g.position.set(wx,wy,0);world.add(g);
+   const light=mat('#cb91ff',.2,.35,'#9b4cff');light.emissiveIntensity=.65;
+   mesh(bevel(.86,.86,.20,.10),dark,g,0,0,.10);
+   // A machined horseshoe electromagnet with copper windings and bright poles.
+   box(g,metal,0,-.22,.28,.66,.20,.20);
+   for(const side of [-1,1]){
+    box(g,metal,side*.25,.06,.28,.18,.52,.20);
+    for(let i=0;i<5;i++)box(g,amber,side*.25,-.08+i*.055,.39,.21,.022,.035);
+    box(g,light,side*.25,.31,.40,.22,.11,.08);
+    box(g,silver,side*.25,.38,.28,.24,.055,.20);
+   }
+   const status=mesh(sphere,light,g,0,-.24,.42);status.scale.set(.07,.07,.03);
+   mesh(geo(new THREE.PlaneGeometry(.19,.19)),circuitMarks[magnet.channel-1],g,0,.11,.40);
+   const field=new THREE.Group();g.add(field);
+   // Four discrete chevrons per side mark the maximum reach and pull direction.
+   // Guides stay below characters/cargo and disappear when switched off.
+   for(const side of [-1,1])for(let n=1;n<=ROBBY_MAGNET_RANGE;n++){
+    if(x+side*n<=0||x+side*n>=initial.width-1)continue;
+    for(const dy of [-1,1]){
+     const arrow=box(field,light,side*n,dy*.06,.035,.16,.025,.018);arrow.rotation.z=side*dy*.72;
+    }
+   }
+   magneticEmitters.set(index,{light,field,status});
+  }
+  if(tile==='barrier'){
+   const g=new THREE.Group();g.position.set(wx,wy,0);world.add(g);
+   const lamps=new THREE.MeshBasicMaterial({color:'#ff3049',toneMapped:false});materials.add(lamps);
+   const halos=new THREE.MeshBasicMaterial({color:'#ff3049',transparent:true,opacity:.18,depthWrite:false,blending:THREE.AdditiveBlending,toneMapped:false});materials.add(halos);
+   // Two independent emitter pillars, with no central panel obscuring the gap.
+   for(const side of [-1,1]){
+    box(g,dark,side*.405,0,.10,.17,.88,.25);
+    box(g,metal,side*.405,0,.24,.13,.73,.10);
+    for(const dy of [-.40,.40])box(g,silver,side*.405,dy,.25,.19,.09,.13);
+    for(const dy of [-.29,0,.29]){
+     mesh(sphere,visor,g,side*.405,dy,.31).scale.set(.073,.073,.035);
+     mesh(sphere,lamps,g,side*.405,dy,.35).scale.set(.052,.052,.025);
+     mesh(sphere,halos,g,side*.405,dy,.34).scale.set(.10,.10,.025);
+    }
+    for(const dy of [-.30,-.10,.10,.30])box(g,silver,side*.32,dy,.23,.055,.07,.07);
+   }
+   const field=new THREE.Group();g.add(field);
+   // Straight bright cores with wider red light envelopes, rather than shutters.
+   for(const dy of [-.30,-.10,.10,.30]){
+    box(field,laserGlow,0,dy,.22,.66,.085,.025);
+    box(field,laserLight,0,dy,.25,.66,.032,.025);
+    box(field,laserCore,0,dy,.27,.66,.010,.018);
+   }
+   timedBarriers.set(index,{field,lamps,halos});
   }
   if(tile==='transport'){
    const pair=initial.portals!.find(p=>p.ends.some(e=>e.x===x&&e.y===y))!,color=transportColors[pair.channel-1];
@@ -319,6 +376,21 @@ export function createRobbyScene(canvas:HTMLCanvasElement,host:HTMLElement,initi
   for(const [index,wall] of breakableWalls)wall.visible=state.tiles[index]==='brick';
   const speed=!initialized||!animate||reduced.matches?1:1-Math.exp(-dt*30);
   const beltPhase=reduced.matches?0:((state.tick%ROBBY_BELT_TICKS)+subTick/ROBBY_TICK)/ROBBY_BELT_TICKS;
+  host.dataset.magnets=String(magneticEmitters.size);let activeMagnets=0;
+  for(const [index,m] of magneticEmitters){
+   const source=state.magnets?.find(m=>m.x===index%state.width&&m.y===Math.floor(index/state.width));
+   const active=!!source&&robbyMagnetActive(state,source);if(active)activeMagnets++;
+   m.field.visible=active;m.status.visible=active;m.light.emissiveIntensity=active?.8:0;
+   m.light.color.set(active?'#cb91ff':'#665477');
+  }
+  host.dataset.activeMagnets=String(activeMagnets);
+  host.dataset.timedBarriers=String(timedBarriers.size);
+  for(const [index,b] of timedBarriers){
+   const stateOfBarrier=robbyBarrierState(state,index%state.width,Math.floor(index/state.width));if(!stateOfBarrier)continue;
+   const appearance=robbyBarrierAppearance(stateOfBarrier.phase,state.tick*ROBBY_TICK+subTick,reduced.matches);
+   b.field.visible=appearance.lasers;b.lamps.color.set(appearance.color).multiplyScalar(appearance.brightness);
+   b.halos.color.set(appearance.color);b.halos.opacity=.09+.17*appearance.brightness;
+  }
   host.dataset.conveyors=String(belts.length);
   for(const belt of belts){
    const direction=robbyBeltDirection(state,belt.index%state.width,Math.floor(belt.index/state.width));

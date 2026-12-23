@@ -588,7 +588,7 @@ test('laptop pause menus use two columns and fit short viewports in all four lan
   if(await page.locator('#robby-entry').isVisible()){
    for(const input of await page.locator('#robby-entry input').all())await input.check();await page.locator('#robby-entry-confirm').click();
   }
-  await page.locator('#robby-level-select').selectOption('8');
+  await page.locator('#robby-level-select').selectOption('14');
   await page.locator('#robby-sound').uncheck();await page.locator('#robby-music').uncheck();await start(page);await page.locator('#robby-pause').click();
   for(const viewport of [{width:1366,height:768},{width:1280,height:720},{width:1024,height:600}]){
    await page.setViewportSize(viewport);await page.locator('#robby-shell').scrollIntoViewIfNeeded();
@@ -792,6 +792,103 @@ test('pause and both fullscreen icons stay centered in narrow HUD buttons',async
  if(info.project.name==='desktop'&&await page.evaluate(()=>document.fullscreenEnabled)){
   await page.setViewportSize({width:320,height:844});await page.locator('.robby-hud .robby-fullscreen').click();await expect.poll(()=>page.evaluate(()=>document.fullscreenElement?.id)).toBe('robby-shell');
   await centered();await expect(page.locator('.robby-hud .icon-exit')).toBeVisible();await expect(page.locator('.robby-hud .icon-enter')).toBeHidden();
+  await page.evaluate(()=>document.exitFullscreen());
+ }
+});
+
+test('rhythmic barriers freeze in pause/countdown, warn fairly and deliver cargo in the new workshops',async({page},info)=>{
+ test.setTimeout(360000);const errors:string[]=[];page.on('pageerror',e=>errors.push(e.message));
+ await page.goto(route);await confirm(page);await page.locator('#robby-sound').uncheck();await page.locator('#robby-music').uncheck();
+ const shell=page.locator('#robby-shell'),view=page.locator('#robby-view');
+ await expect(page.locator('#robby-level-select option')).toHaveCount(ROBBY_LEVEL_COUNT);await page.locator('#robby-level-select').selectOption('13');
+ await expect(shell).toHaveAttribute('data-barriers','1');await expect(view).toHaveAttribute('data-timed-barriers','1');await expect(shell).toHaveAttribute('data-barrier-phase','closed');await expect(shell).toHaveAttribute('data-barrier-remaining','18');
+ await page.locator('#robby-start').click();await expect(shell).toHaveAttribute('data-state','countdown');await page.waitForTimeout(300);await expect(shell).toHaveAttribute('data-tick','0');
+ await expect(shell).toHaveAttribute('data-state','playing',{timeout:30000});await page.locator('#robby-pause').click();
+ const frozen={tick:await shell.getAttribute('data-tick'),remaining:await shell.getAttribute('data-barrier-remaining')};await page.waitForTimeout(400);
+ await expect(shell).toHaveAttribute('data-tick',frozen.tick!);await expect(shell).toHaveAttribute('data-barrier-remaining',frozen.remaining!);
+ await page.locator('#robby-start').click();await expect(shell).toHaveAttribute('data-state','countdown');await page.waitForTimeout(300);await expect(shell).toHaveAttribute('data-barrier-remaining',frozen.remaining!);
+ await expect(shell).toHaveAttribute('data-state','playing',{timeout:30000});
+ const go=async(x:number,y:number)=>{await tapRobbyCell(page,x,y);await expect(shell).toHaveAttribute('data-x',String(x),{timeout:60000});await expect(shell).toHaveAttribute('data-y',String(y),{timeout:60000});};
+ await go(7,7);await go(7,5);await go(10,5);await expect(shell).toHaveAttribute('data-walking','false');await expect(shell).toHaveAttribute('data-state','playing');
+ // Freeze the exact warning tick inside the browser, avoiding test-driver latency.
+ await page.evaluate(()=>{
+  const shell=document.querySelector<HTMLElement>('#robby-shell')!;
+  const observer=new MutationObserver(check);
+  function check(){if(shell.dataset.state==='playing'&&shell.dataset.barrierPhase==='warning'){observer.disconnect();document.querySelector<HTMLButtonElement>('#robby-pause')!.click();}}
+  observer.observe(shell,{attributes:true,attributeFilter:['data-barrier-phase','data-state']});check();
+ });
+ await expect(shell).toHaveAttribute('data-state','paused',{timeout:90000});await expect(shell).toHaveAttribute('data-barrier-phase','warning');
+ const warning=await shell.getAttribute('data-barrier-remaining');expect(Number(warning)).toBeLessThanOrEqual(8);await page.waitForTimeout(400);await expect(shell).toHaveAttribute('data-barrier-remaining',warning!);
+ // Capture the genuine frozen warning geometry without menu/dimming obscuring it.
+ await page.locator('#robby-overlay').evaluate(el=>{el.style.visibility='hidden';});await view.evaluate(el=>{el.style.opacity='1';});
+ await view.screenshot({path:info.outputPath('clock-barrier-warning.png')});
+ await page.locator('#robby-overlay').evaluate(el=>{el.style.visibility='';});await view.evaluate(el=>{el.style.opacity='';});
+ await page.locator('#robby-level-select').selectOption('14');await expect(shell).toHaveAttribute('data-barriers','2');await expect(view).toHaveAttribute('data-timed-barriers','2');await start(page);
+ await go(6,7);await go(6,6);await go(7,6);await go(7,4);await go(6,4);await go(7,4);await go(7,3);await go(4,3);
+ await page.evaluate(()=>{
+  const shell=document.querySelector<HTMLElement>('#robby-shell')!,observer=new MutationObserver(()=>{
+   if(shell.dataset.x==='3'&&shell.dataset.y==='3'){observer.disconnect();window.dispatchEvent(new KeyboardEvent('keydown',{code:'ArrowRight'}));window.dispatchEvent(new KeyboardEvent('keyup',{code:'ArrowRight'}));}
+  });observer.observe(shell,{attributes:true,attributeFilter:['data-x','data-y']});
+ });
+ await tapRobbyCell(page,3,3);await expect(shell).toHaveAttribute('data-open-gates','1',{timeout:90000});await expect(shell).toHaveAttribute('data-x','4');await expect(shell).toHaveAttribute('data-y','3');await expect(shell).toHaveAttribute('data-state','playing');
+ await view.screenshot({path:info.outputPath('rhythmic-cargo-workshop.png')});await page.locator('#robby-pause').click();expect(errors).toEqual([]);
+});
+
+test('laser barrier pillars render without countdown panels on desktop and touch screens',async({page},info)=>{
+ test.setTimeout(180000);const errors:string[]=[];page.on('pageerror',e=>errors.push(e.message));
+ await page.goto(route);await confirm(page);await page.locator('#robby-sound').uncheck();await page.locator('#robby-music').uncheck();
+ await page.locator('#robby-level-select').selectOption('13');const shell=page.locator('#robby-shell'),view=page.locator('#robby-view');
+ await expect(view).toHaveAttribute('data-timed-barriers','1');await expect(shell).toHaveAttribute('data-barrier-phase','closed');
+ const capture=async(name:string)=>{
+  await page.locator('#robby-overlay').evaluate(el=>{el.style.visibility='hidden';});await view.evaluate(el=>{el.style.opacity='1';});
+  await view.screenshot({path:info.outputPath(name)});
+  await page.locator('#robby-overlay').evaluate(el=>{el.style.visibility='';});await view.evaluate(el=>{el.style.opacity='';});
+ };
+ await capture('red-laser-barrier.png');await start(page);
+ await page.evaluate(()=>{
+  const shell=document.querySelector<HTMLElement>('#robby-shell')!,observer=new MutationObserver(check);
+  function check(){if(shell.dataset.state==='playing'&&shell.dataset.barrierPhase==='warning'){observer.disconnect();document.querySelector<HTMLButtonElement>('#robby-pause')!.click();}}
+  observer.observe(shell,{attributes:true,attributeFilter:['data-barrier-phase','data-state']});check();
+ });
+ await expect(shell).toHaveAttribute('data-state','paused',{timeout:90000});await expect(shell).toHaveAttribute('data-barrier-phase','warning');
+ await capture('orange-open-laser-barrier.png');expect(errors).toEqual([]);
+});
+
+test('magnetic workshops toggle their emitters, freeze on pause and deliver the sphere to plate II',async({page},info)=>{
+ test.setTimeout(300000);const errors:string[]=[];page.on('pageerror',e=>errors.push(e.message));
+ await page.goto(route);await confirm(page);await page.locator('#robby-sound').uncheck();await page.locator('#robby-music').uncheck();
+ const shell=page.locator('#robby-shell'),view=page.locator('#robby-view');await expect(page.locator('#robby-level-select option')).toHaveCount(17);
+ await page.locator('#robby-level-select').selectOption('15');await expect(view).toHaveAttribute('data-magnets','1');await expect(view).toHaveAttribute('data-active-magnets','1');await start(page);
+ const go=async(x:number,y:number)=>{await tapRobbyCell(page,x,y);await expect(shell).toHaveAttribute('data-x',String(x),{timeout:45000});await expect(shell).toHaveAttribute('data-y',String(y),{timeout:45000});};
+ await go(4,7);await go(4,6);await expect(view).toHaveAttribute('data-active-magnets','0');
+ await go(4,7);await go(4,6);await expect(view).toHaveAttribute('data-active-magnets','1');
+ await page.locator('#robby-pause').click();const tick=await shell.getAttribute('data-tick');await page.waitForTimeout(350);await expect(shell).toHaveAttribute('data-tick',tick!);
+ await page.locator('#robby-level-select').selectOption('16');await start(page);
+ await go(2,3);await go(9,3);await go(9,5);await go(9,4);await go(7,4);await go(7,3);
+ await expect(shell).toHaveAttribute('data-open-gates','1',{timeout:60000});await expect(shell).toHaveAttribute('data-state','playing');
+ await page.locator('#robby-pause').click();
+ await page.locator('#robby-overlay').evaluate(el=>{el.style.visibility='hidden';});await view.evaluate(el=>{el.style.opacity='1';});
+ await view.screenshot({path:info.outputPath('magnetic-delivery.png')});
+ await page.locator('#robby-overlay').evaluate(el=>{el.style.visibility='';});await view.evaluate(el=>{el.style.opacity='';});
+ expect(errors).toEqual([]);
+});
+
+test('wide fullscreen pause menus use two columns even above 900px height without scrolling',async({page},info)=>{
+ test.skip(info.project.name!=='desktop','Fullscreen desktop width matrix');test.setTimeout(300000);
+ for(const [lang,width,height] of [['de',1920,1080],['en',1440,1000],['es',1280,720],['fr',1024,600]] as const){
+  await page.setViewportSize({width,height});await page.goto(`/${lang}/jacktools-robby-quest/`);
+  await expect(page.locator('#robby-shell')).toHaveAttribute('data-state','ready',{timeout:45000});
+  if(await page.locator('#robby-entry').isVisible())await confirm(page);
+  await page.locator('#robby-level-select').selectOption('16');
+  await page.locator('#robby-sound').uncheck();await page.locator('#robby-music').uncheck();await start(page);await page.locator('#robby-pause').click();
+  await page.locator('.robby-menu .robby-fullscreen').click();await expect.poll(()=>page.evaluate(()=>document.fullscreenElement?.id)).toBe('robby-shell');
+  const layout=await page.locator('#robby-shell').evaluate(shell=>{
+   const menu=shell.querySelector('.robby-menu')!,intro=shell.querySelector('.robby-menu-intro')!.getBoundingClientRect(),controls=shell.querySelector('.robby-menu-controls')!.getBoundingClientRect();
+   return {display:getComputedStyle(menu).display,sideBySide:intro.right<=controls.left+1,sameTop:Math.abs(intro.top-controls.top)<2,
+    overflow:[shell,menu,shell.querySelector('#robby-overlay')!].some(el=>el.scrollHeight>el.clientHeight+2||el.scrollWidth>el.clientWidth+2)};
+  });
+  expect(layout,`${lang} ${width}×${height}`).toEqual({display:'grid',sideBySide:true,sameTop:true,overflow:false});
+  if(lang==='de')await page.locator('#robby-shell').screenshot({path:info.outputPath('fullscreen-two-column-pause.png')});
   await page.evaluate(()=>document.exitFullscreen());
  }
 });
