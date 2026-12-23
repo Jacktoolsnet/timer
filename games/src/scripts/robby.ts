@@ -12,10 +12,11 @@ import {createRaceEntry} from '../lib/race-entry';
 import {ROBBY_ACK_KEY,robbyConfirmationStore} from '../lib/robby-storage';
 import type {Language} from '../lib/i18n';
 const c=robbyCopy[document.documentElement.lang as Language]??robbyCopy.en;
-const levelTitles=[c.level,c.level2,c.level3,c.level4,c.level5,c.level6,c.level7,c.level8,c.level9,c.level10,c.level11,c.level12,c.level13,c.level14,c.level15,c.level16,c.level17,c.level18,c.level19],levelBodies=[c.description,c.level2Body,c.level3Body,c.level4Body,c.level5Body,c.level6Body,c.level7Body,c.level8Body,c.level9Body,c.level10Body,c.level11Body,c.level12Body,c.level13Body,c.level14Body,c.level15Body,c.level16Body,c.level17Body,c.level18Body,c.level19Body];
+const levelTitles=[c.level,c.level2,c.level3,c.level4,c.level5,c.level6,c.level7,c.level8,c.level9,c.level10,c.level11,c.level12,c.level13,c.level14,c.level15,c.level16,c.level17,c.level18,c.level19,c.level20],levelBodies=[c.description,c.level2Body,c.level3Body,c.level4Body,c.level5Body,c.level6Body,c.level7Body,c.level8Body,c.level9Body,c.level10Body,c.level11Body,c.level12Body,c.level13Body,c.level14Body,c.level15Body,c.level16Body,c.level17Body,c.level18Body,c.level19Body,c.level20Body];
 const el=<E extends HTMLElement=HTMLElement>(id:string)=>document.querySelector<E>('#robby-'+id)!;
 const shell=el('shell'),stage=el('stage'),overlay=el('overlay'),canvas=el<HTMLCanvasElement>('canvas');
 let levelIndex=0,game=newRobby(),running=false,failed=false,previous=0,accumulator=0,countdown=0,lastCount=-1,disposed=false;
+let completedPoints=0,levelSummary='';
 let impactElapsed:number|null=null,portalOut:number|null=null,revealElapsed:number|null=null;
 const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)');
 type MenuKind='ready'|'paused'|'lost'|'won'|'restart'|'blocked'|'error';
@@ -45,13 +46,13 @@ function tone(frequency:number,duration=.08,delay=0,volume=.035){
 function hud(){
  showTarget();
  el('level-number').textContent=String(levelIndex+1).padStart(2,'0');el('level-title').textContent=String(levelIndex+1).padStart(2,'0')+' / '+levelTitles[levelIndex];el<HTMLSelectElement>('level-select').value=String(levelIndex);
- el('hearts').textContent=game.hearts+' / '+game.total;el('moves').textContent=String(game.moves);
+ el('hearts').textContent=game.hearts+' / '+game.total;el('moves').textContent=String(game.moves);el('points').textContent=String(completedPoints+(game.score??0));
  el('status').textContent=game.phase==='won'?c.statusWon:game.phase==='lost'?c.statusLost:game.hearts===game.total?c.statusExit:c.statusReady;
  const barrierStates=(game.barriers??[]).map(b=>robbyBarrierState(game,b.x,b.y)!);
- for(const [key,value] of Object.entries({mowers:game.mowers?.length??0,mowerX:game.mowers?.[0]?.x??-1,mowerY:game.mowers?.[0]?.y??-1,mowerDirection:game.mowers?.[0]?.direction??'',magnets:game.magnets?.length??0,activeMagnets:game.magnets?.filter(m=>robbyMagnetActive(game,m)).length??0,barriers:barrierStates.length,barrierPhase:barrierStates[0]?.phase??'',barrierRemaining:barrierStates[0]?.remaining??0,openBarriers:barrierStates.filter(b=>b.open).length,warningBarriers:barrierStates.filter(b=>b.phase==='warning'||b.phase==='held').length,boardWidth:game.width,boardHeight:game.height,walking:!!walk,x:game.player.x,y:game.player.y,hearts:game.hearts,moves:game.moves,tick:game.tick,phase:game.phase,level:levelIndex+1,bombs:game.objects.filter(o=>o.kind==='bomb').length,armed:game.objects.filter(o=>o.fuse!==undefined).length,bricks:game.tiles.filter(t=>t==='brick').length,crates:game.objects.filter(o=>o.kind==='crate').length,transportPads:game.tiles.filter(t=>t==='transport').length,transportLocked:!!game.portalLock&&game.portalLock.x===game.player.x&&game.portalLock.y===game.player.y,warps:game.warps?.length??0,fragile:game.tiles.filter(t=>t==='fragile').length,switches:(game.circuits??[]).reduce((n,c)=>n+(c.switches?.length??0),0),latched:(game.circuits??[]).filter(c=>c.latched).length,beltDirections:(game.circuits??[]).flatMap(c=>(c.belts??[]).map(b=>robbyBeltDirection(game,b.x,b.y))).join(','),cracking:game.floors?.filter(f=>f.breakAt!==undefined&&f.brokenAt===undefined).length??0,openGates:(game.circuits??[]).reduce((n,c)=>n+c.gates.filter(g=>robbyGateOpen(game,g.x,g.y)).length,0)}))shell.dataset[key]=String(value);
+ for(const [key,value] of Object.entries({points:game.score??0,totalPoints:completedPoints+(game.score??0),flowers:game.flowers?.length??0,collectedFlowers:game.flowers?.filter(f=>f.collectedAt!==undefined).length??0,mowers:game.mowers?.length??0,mowerX:game.mowers?.[0]?.x??-1,mowerY:game.mowers?.[0]?.y??-1,mowerDirection:game.mowers?.[0]?.direction??'',magnets:game.magnets?.length??0,activeMagnets:game.magnets?.filter(m=>robbyMagnetActive(game,m)).length??0,barriers:barrierStates.length,barrierPhase:barrierStates[0]?.phase??'',barrierRemaining:barrierStates[0]?.remaining??0,openBarriers:barrierStates.filter(b=>b.open).length,warningBarriers:barrierStates.filter(b=>b.phase==='warning'||b.phase==='held').length,boardWidth:game.width,boardHeight:game.height,walking:!!walk,x:game.player.x,y:game.player.y,hearts:game.hearts,moves:game.moves,tick:game.tick,phase:game.phase,level:levelIndex+1,bombs:game.objects.filter(o=>o.kind==='bomb').length,armed:game.objects.filter(o=>o.fuse!==undefined).length,bricks:game.tiles.filter(t=>t==='brick').length,crates:game.objects.filter(o=>o.kind==='crate').length,transportPads:game.tiles.filter(t=>t==='transport').length,transportLocked:!!game.portalLock&&game.portalLock.x===game.player.x&&game.portalLock.y===game.player.y,warps:game.warps?.length??0,fragile:game.tiles.filter(t=>t==='fragile').length,switches:(game.circuits??[]).reduce((n,c)=>n+(c.switches?.length??0),0),latched:(game.circuits??[]).filter(c=>c.latched).length,beltDirections:(game.circuits??[]).flatMap(c=>(c.belts??[]).map(b=>robbyBeltDirection(game,b.x,b.y))).join(','),cracking:game.floors?.filter(f=>f.breakAt!==undefined&&f.brokenAt===undefined).length??0,openGates:(game.circuits??[]).reduce((n,c)=>n+c.gates.filter(g=>robbyGateOpen(game,g.x,g.y)).length,0)}))shell.dataset[key]=String(value);
 }
 function completePortalSwap(){
- if(portalOut===null)return;portalOut=null;loadLevel(levelIndex+1);
+ if(portalOut===null)return;portalOut=null;loadLevel(levelIndex+1,true);
 }
 function menu(kind:typeof menuKind,focus=true,reveal=false){
  // Pausing, restarting or reviewing consent during the dissolve must never
@@ -64,7 +65,7 @@ function menu(kind:typeof menuKind,focus=true,reveal=false){
  el('title').textContent=title;el('body').textContent=kind==='won'?(levelIndex<ROBBY_LEVEL_COUNT-1?c.wonBody:c.completeBody):kind==='lost'?(game.death==='blast'?c.blastLost:c.lostBody):kind==='restart'?c.restartBody:kind==='blocked'?c.blockedBody:kind==='error'?c.error:levelBodies[levelIndex];
  el<HTMLButtonElement>('start').disabled=failed;el('start').querySelector('span')!.textContent=kind==='won'&&levelIndex<ROBBY_LEVEL_COUNT-1?c.nextLevel:kind==='paused'?c.resume:kind==='lost'||kind==='won'||kind==='restart'||kind==='blocked'?c.restart:c.start;
  el('cancel').hidden=kind!=='restart';
- el('result').hidden=!['won','lost'].includes(kind);el('final-hearts').textContent=game.hearts+' / '+game.total;el('final-moves').textContent=String(game.moves);
+ el('result').hidden=!['won','lost'].includes(kind);el('final-hearts').textContent=game.hearts+' / '+game.total;el('final-moves').textContent=String(game.moves);el('final-points').textContent=String(game.score??0);el('final-flowers').textContent=String(game.flowers?.filter(f=>f.collectedAt!==undefined).length??0);
  el<HTMLButtonElement>('restart').disabled=failed||kind==='restart';hud();view?.draw(game);
  music?.setPlaying(false);
  // A failed gate opening can show this menu on the explosion tick. Let its
@@ -79,8 +80,12 @@ function result(kind:'lost'|'blocked'){
 }
 function pause(){if(running){if(pendingResult)menu(pendingResult,true,true);else menu(portalOut!==null||game.phase==='playing'?'paused':game.phase);}}
 const entry=createRaceEntry(el<HTMLDialogElement>('entry'),()=>{pause();el<HTMLButtonElement>('start').disabled=true;},{storageKey:ROBBY_ACK_KEY,store:robbyConfirmationStore,ids:{confirm:'robby-entry-confirm',revoke:'robby-entry-revoke',status:'robby-entry-status'}});
-function loadLevel(index:number){
+function loadLevel(index:number,carry=false){
  clear();
+ if(carry){
+  levelSummary=c.levelSummary.replace('{level}',String(levelIndex+1)).replace('{flowers}',String(game.flowers?.filter(f=>f.collectedAt!==undefined).length??0)).replace('{points}',String(game.score??0));
+  completedPoints+=game.score??0;
+ }else{levelSummary='';if(index!==levelIndex)completedPoints=0;}
  const changed=index!==levelIndex;game=newRobby(robbyLevelRows(index));levelIndex=index;
  if(changed&&view){const old=view;view=undefined;old.dispose();view=createRobbyScene(canvas,el('view'),game);view.renderer.setAnimationLoop(frame);}
  hud();
@@ -92,12 +97,13 @@ el('level-select').addEventListener('change',()=>{
 function startCountdown(reveal=false){
  menuKind='paused';clear();resultElapsed=null;pendingResult=null;resultAudio?.stop();explosionAudio?.stop();unlock();running=true;previous=0;accumulator=0;
  portalOut=null;revealElapsed=reveal?0:null;canvas.style.opacity=reveal?'0':'1';canvas.dataset.levelFade=reveal?'in':'none';
+ el('level-summary').textContent=levelSummary;el('level-summary').hidden=!levelSummary;levelSummary='';
  countdown=3;lastCount=-1;music?.setPlaying(false);overlay.hidden=true;el('countdown').hidden=false;
  el('countdown').querySelector('b')!.textContent='3';shell.dataset.state='countdown';hud();view?.draw(game);stage.focus({preventScroll:true});
 }
 function begin(){
  if(failed||disposed)return;entry.request(()=>{
-  try{if(menuKind==='won'&&levelIndex<ROBBY_LEVEL_COUNT-1)loadLevel(levelIndex+1);else if(menuKind==='won'||menuKind==='lost'||menuKind==='restart'||menuKind==='blocked')loadLevel(levelIndex);}catch{fatal();return;}
+  try{if(menuKind==='won'&&levelIndex<ROBBY_LEVEL_COUNT-1)loadLevel(levelIndex+1,true);else if(menuKind==='won'||menuKind==='lost'||menuKind==='restart'||menuKind==='blocked')loadLevel(levelIndex);}catch{fatal();return;}
   startCountdown();
  });
 }
@@ -172,7 +178,7 @@ function frame(now:number){
   while(accumulator>=ROBBY_TICK&&running){
    accumulator-=ROBBY_TICK;const direction=pending??[...held.values()].at(-1)??walk?.direction;pending=undefined;
    const before={...game.player};stepRobby(game,direction);walk=game.phase==='playing'?robbyContinueWalk(walk,before,game.player,game):undefined;
-   for(const event of game.events){if(event.kind==='heart'){tone(660,.1);tone(990,.16,.08);}else if(event.kind==='dig')tone(155,.035,0,.015);else if(event.kind==='crack')tone(290,.1,0,.022);else if(event.kind==='crumble'){tone(130,.15,0,.025);tone(75,.2,.08,.012);}else if(event.kind==='barrier-open'){tone(320,.13,0,.012);tone(480,.14,.08,.01);}else if(event.kind==='barrier-close')tone(210,.12,0,.009);else if(event.kind==='barrier-warn')tone(570,.13,0,.012);else if(event.kind==='warp'){tone(330,.12,0,.018);tone(660,.18,.08,.02);tone(990,.18,.15,.012);}else if(event.kind==='switch'){tone(420,.065,0,.025);tone(740,.12,.065,.02);}else if(event.kind==='convey')tone(185,.04,0,.006);else if(event.kind==='mow')tone(140,.07,0,.009);else if(event.kind==='mower-break'){tone(130,.15,0,.025);tone(65,.18,.07,.015);}else if(event.kind==='magnet')tone(240,.08,0,.009);else if(event.kind==='push')tone(95,.09);else if(event.kind==='fall')tone(100,.035,0,.009);else if(event.kind==='arm')tone(480,.12);else if(event.kind==='gate'){tone(360,.12,0,.025);tone(720,.16,.07,.02);}}
+   for(const event of game.events){if(event.kind==='heart'){tone(660,.1);tone(990,.16,.08);}else if(event.kind==='flower'){tone(780,.10,0,.018);tone(1170,.16,.07,.014);}else if(event.kind==='dig')tone(155,.035,0,.015);else if(event.kind==='crack')tone(290,.1,0,.022);else if(event.kind==='crumble'){tone(130,.15,0,.025);tone(75,.2,.08,.012);}else if(event.kind==='barrier-open'){tone(320,.13,0,.012);tone(480,.14,.08,.01);}else if(event.kind==='barrier-close')tone(210,.12,0,.009);else if(event.kind==='barrier-warn')tone(570,.13,0,.012);else if(event.kind==='warp'){tone(330,.12,0,.018);tone(660,.18,.08,.02);tone(990,.18,.15,.012);}else if(event.kind==='switch'){tone(420,.065,0,.025);tone(740,.12,.065,.02);}else if(event.kind==='convey')tone(185,.04,0,.006);else if(event.kind==='mow')tone(140,.07,0,.009);else if(event.kind==='mower-break'){tone(130,.15,0,.025);tone(65,.18,.07,.015);}else if(event.kind==='magnet')tone(240,.08,0,.009);else if(event.kind==='push')tone(95,.09);else if(event.kind==='fall')tone(100,.035,0,.009);else if(event.kind==='arm')tone(480,.12);else if(event.kind==='gate'){tone(360,.12,0,.025);tone(720,.16,.07,.02);}}
    // One combined energy blast per tick, including multi-bomb chain reactions.
    if(game.events.some(event=>event.kind==='explode')&&el<HTMLInputElement>('sound').checked)explosionAudio?.explode();
    for(const bomb of game.objects)if(bomb.fuse!==undefined&&bomb.fuse%6===0)tone(650,.055,0,.025);

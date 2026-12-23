@@ -11,9 +11,9 @@ test('JackInvaders diary is featured, localized and indexed with working game li
  const errors:string[]=[];page.on('pageerror',error=>errors.push(error.message));
  for(const lang of languages){
   const post=getBlogPost(lang,'invaders'),copy=invadersBlogCopy[lang];
-  await page.goto(`/${lang}/`);
-  await expect(page.locator('.blog-home .blog-post-card')).toHaveAttribute('href',post.path);
-  await page.locator('.blog-home .blog-post-card').click();
+  await page.goto(`/${lang}/#games`);
+  await expect(page.locator('.blog-home .blog-post-card:visible')).toHaveAttribute('href',post.path);
+  await page.locator('.blog-home .blog-post-card:visible').click();
   await expect(page.locator('h1')).toHaveText(post.title);
   await expect(page.locator('html')).toHaveAttribute('lang',lang);
   await expect(page.locator('meta[name=description]')).toHaveAttribute('content',post.description);

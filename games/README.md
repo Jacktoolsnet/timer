@@ -1424,3 +1424,34 @@ Flaches rechteckiges Chassis mit kleinen abgeschrägten Kanten, seitlichen
 Profilrädern, schrägen Frontstoßfängern und hinteren Lüftungsschlitzen ersetzt
 die runde Form. Segmentiertes Schneidlicht und großer Richtungspfeil bleiben
 klar sichtbar. Nur die Darstellung ändert sich, nicht Fahrverhalten oder Kollision.
+
+### Robby Quest: Bonusblumen, Punkte und Blütenwerkstatt
+
+- `f`/`g` sind Moos mit einer separaten `RobbyFlower`-Bonusschicht. Sie ändern
+  keine Terrain-/Kollisionsregeln. `robby-flowers.ts` berechnet die Phase nur aus
+  `game.tick`: 28/84 Takte Knospe, 140 Takte volle Blüte, 56 Takte Welken, dann weg
+  (5,04/15,12 s → 25,2 s → 10,08 s). Werte 25/100/25, danach null Punkte.
+  IDs, Öffnung, Sammlung/Wert und Entfernung werden tief kopiert.
+- Robby sammelt einmalig beim Betreten, per Förderband oder Portalankunft.
+  Mäher, Explosionen und Fracht entfernen ohne Punkte. Ablauf oder Entfernung
+  einer Blume allein entfernt niemals Moos, hebt keine Stütze auf und spielt
+  keine Rolle für Pflicht-Herzen, Ausgang oder konservative Wegprüfung.
+- Herzen geben 100 Punkte. `game.score` gilt für das aktuelle Level, die HUD-Zahl
+  summiert die abgeschlossenen Level dazu. Neustart setzt nur aktuelle Levelpunkte
+  zurück; freie Wahl eines anderen Levels löscht die Serie. Kein Score-Farming
+  durch wiederholtes Neustarten, keine Speicherung oder Backend-Übertragung.
+- Der automatische direkte Portalwechsel übernimmt einmalig das Ergebnis. Im
+  nächsten 3-Sekunden-Countdown stehen Levelnummer, gesammelte Blumen und Punkte
+  des vorigen Levels; kein neues Menü und kein zusätzlicher Klick. Resume zeigt
+  die Bilanz nicht erneut. Letztes Ergebnis-/Verlustmenü ergänzt Blumen und Punkte.
+- Volumetrische Blüten mit Stiel, Blättern, sechs Petalen und gelbem Kern. Knospen
+  sind geschlossen, volle Blüten geöffnet, Welken lässt Blätter verblassen,
+  absinken und verschwinden. Kein Blinken oder Dauerwackeln; reduzierte Bewegung
+  unterdrückt die kurze Sammel-Partikelbewegung. Sanfter Zweiklang über Ton-Schalter.
+- Erste Werkstatt: drei optionale Blumen auf bisherigem Moos. **20 Die
+  Blütenwerkstatt:** sechs Blumen (früh/spät) und acht Herzen; beide vollständigen
+  Lösungen mit/ohne sämtliche Boni sind simuliert, mit Wegprüfung nach jedem Schritt.
+  Insgesamt 20 Werkstätten in vier Sprachen. Smartphone-HUD bündelt Punkte/Schritte.
+- Weitere vom Nutzer gewünschte Sammelmechaniken bleiben ausdrücklich geplant:
+  Leuchtpilze, Energiesamen, Gruppenbonus, seltene goldene Blüte und Samenfreilegung
+  durch den Mäher; Details stehen in `design/robby-quest/ROADMAP.md`.

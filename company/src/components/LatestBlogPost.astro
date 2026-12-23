@@ -1,18 +1,19 @@
 ---
 import type { Language } from '../lib/i18n';
-import { getBlogPosts } from '../lib/blog';
+import { getLatestBlogPost } from '../lib/blog';
 import { blogUi } from '../lib/blog-ui';
 import BlogPostCard from './BlogPostCard.astro';
 interface Props { lang: Language }
 const { lang } = Astro.props;
-const blogPost = getBlogPosts(lang)[0];
+const features=(['tools','games'] as const).map(topic=>({topic,post:getLatestBlogPost(lang,topic)}));
 const blogText = blogUi[lang];
 ---
   <section class="blog-home" aria-labelledby="blog-home-title">
     <div class="blog-home-heading"><div><p class="eyebrow">{blogText.homeKicker}</p><h2 id="blog-home-title">{blogText.homeTitle}</h2></div><a href={`/${lang}/blog/`}>{blogText.back}</a></div>
-    <BlogPostCard post={blogPost} />
+    {features.map(({topic,post})=>post && <div data-blog-catalogue={topic} data-blog-key={post.key}><BlogPostCard post={post} /></div>)}
   </section>
 <style>
+  [data-blog-catalogue][hidden]{display:none!important}
   .blog-home{margin-top:2rem;padding-top:2rem;border-top:1px solid var(--line)}
   .blog-home-heading{display:flex;align-items:end;justify-content:space-between;gap:1rem;flex-wrap:wrap;margin-bottom:1.5rem}
   .blog-home-heading .eyebrow{margin:0 0 .7rem}

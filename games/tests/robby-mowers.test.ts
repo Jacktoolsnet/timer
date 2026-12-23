@@ -100,9 +100,9 @@ test('uninvited help can be stopped by a timed sphere drop, preserving the plate
 test('an unopposed mower can undermine a weighted plate and close its gate',()=>{
  const s=newRobby(robbyLevelRows(18));for(let n=0;n<1500&&robbyTile(s,7,6)!=='empty';n++)stepRobby(s);advance(s,2);assert.equal(robbyTile(s,7,6),'empty');assert.equal(robbyPlatePressed(s,7,5),false);assert.equal(robbyGateOpen(s,9,5),false);
 });
-test('nineteen workshops and both mower descriptions are complete in four languages',()=>{
- assert.equal(ROBBY_LEVEL_COUNT,19);
- for(let level=0;level<19;level++){const s=newRobby(robbyLevelRows(level));assert.equal(s.total,8);assert.equal(robbyHasPossibleRoute(s),true);}
+test('twenty workshops and both mower descriptions are complete in four languages',()=>{
+ assert.equal(ROBBY_LEVEL_COUNT,20);
+ for(let level=0;level<ROBBY_LEVEL_COUNT;level++){const s=newRobby(robbyLevelRows(level));assert.equal(s.total,8);assert.equal(robbyHasPossibleRoute(s),true);}
  for(const key of ['level18','level19','level18Body','level19Body'] as const)assert.equal(new Set(Object.values(robbyCopy).map(c=>c[key])).size,4);
 });
 

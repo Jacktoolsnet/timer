@@ -1,3 +1,4 @@
+import {robbyFlowerState} from './robby-flowers';
 import * as THREE from 'three';
 import {robbyBarrierAppearance} from './robby-barrier-view';
 import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
@@ -301,6 +302,17 @@ export function createRobbyScene(canvas:HTMLCanvasElement,host:HTMLElement,initi
  const glowMaterial=new THREE.MeshBasicMaterial({map:glowTexture,color:'#ff5f93',transparent:true,opacity:.5,depthWrite:false,toneMapped:false});materials.add(glowMaterial);
  const haloGeo=geo(new THREE.PlaneGeometry(1.35,1.35));
  const hearts=new Map<number,THREE.Group>();initial.tiles.forEach((tile,i)=>{if(tile==='heart'){const [x,y]=pos(i%initial.width,Math.floor(i/initial.width));const g=new THREE.Group();g.position.set(x,y,.38);world.add(g);mesh(haloGeo,glowMaterial,g,0,0,-.045);mesh(heartGeo,pink,g);hearts.set(i,g);}});
+ const bonusFlowers=new Map<number,{root:THREE.Group;petals:THREE.Mesh[];stem:THREE.Group;core:THREE.Mesh;paint:THREE.MeshStandardMaterial}>();
+ const flowerGreen=mat('#57a86b',0,.75),flowerGold=mat('#ffd36e',.1,.4,'#a16a18');flowerGold.emissiveIntensity=.25;
+ for(const f of initial.flowers??[]){
+  const [x,y]=pos(f.x,f.y),root=new THREE.Group(),stem=new THREE.Group();root.position.set(x,y,0);world.add(root);root.add(stem);
+  box(stem,flowerGreen,0,-.17,.43,.035,.28,.035);
+  for(const side of [-1,1]){const leaf=mesh(sphere,flowerGreen,stem,side*.09,-.19,.44);leaf.scale.set(.12,.045,.02);leaf.rotation.z=side*.45;}
+  const paint=mat('#d6b7ff',.05,.55,'#7353a3');paint.emissiveIntensity=.15;
+  const petals=Array.from({length:6},()=>mesh(sphere,paint,root));
+  const core=mesh(sphere,flowerGold,root,0,.03,.62);core.scale.set(.09,.09,.04);
+  bonusFlowers.set(f.id,{root,petals,stem,core,paint});
+ }
  const dynamic=new Map<number,THREE.Group>(),objectPose=new Map<number,{x:number;angle:number}>();
  const bombs=new Map<number,{material:THREE.MeshStandardMaterial;labels:THREE.Mesh[];warning:THREE.Group}>();
  const timerMaterials=[1,2,3].map(n=>{const texture=canvasTexture(128,ctx=>{ctx.clearRect(0,0,128,128);ctx.fillStyle='#ffdc91';ctx.font='bold 100px monospace';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(String(n),64,67);});const material=new THREE.MeshBasicMaterial({map:texture,transparent:true,depthWrite:false,toneMapped:false});materials.add(material);return material;});
@@ -498,6 +510,22 @@ export function createRobbyScene(canvas:HTMLCanvasElement,host:HTMLElement,initi
     bomb.material.emissiveIntensity=armed&&!reduced.matches?1.4+Math.sin(now*.008)*.5:.9;
    }
    if(impact&&ob.id===hitter?.id){g.position.set(rx,y+(ry+.12-y)*impact.drop,.39+impact.drop*.3);}
+  }
+  host.dataset.flowers=String(bonusFlowers.size);
+  for(const f of state.flowers??[]){
+   const model=bonusFlowers.get(f.id);if(!model)continue;const phase=robbyFlowerState(f,state.tick),{root,petals,stem,core,paint}=model;
+   const collected=f.collectedAt!==undefined,age=collected?(state.tick-f.collectedAt!)*ROBBY_TICK+subTick:0;
+   root.visible=phase.points>0||collected&&age<.55&&!reduced.matches;
+   stem.visible=!collected;core.visible=!collected;
+   const bud=phase.phase==='bud',wilt=phase.phase==='wilt',decay=wilt?phase.progress:0;
+   paint.color.set(wilt?'#a38c64':bud?'#b0d7c6':'#d6b7ff');paint.emissiveIntensity=wilt?0:bud?.06:.22;
+   core.scale.setScalar(bud?.055:.09);core.scale.z=.035;
+   for(const [i,p] of petals.entries()){
+    const angle=i*Math.PI/3,radius=collected?.18+age*.6:bud?.035+phase.progress*.025:.18;
+    p.visible=!wilt||i<Math.ceil((1-decay)*5)+1;
+    p.position.set(Math.sin(angle)*radius,.03+Math.cos(angle)*radius-decay*.14,.57-i*.002);
+    p.rotation.z=-angle+decay*.5;p.scale.set(bud?.055:.105,collected?.16*(1-age/.6):bud?.11:.165*(1-decay*.65),.035);
+   }
   }
   host.dataset.mowers=String(state.mowers?.length??0);
   for(const [id,{root,sparks}] of mowerModels){

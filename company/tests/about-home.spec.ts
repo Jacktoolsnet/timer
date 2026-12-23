@@ -26,7 +26,7 @@ for(const [lang,text] of Object.entries(labels)){
   await expect(about.locator('#about-title')).toHaveText(({de:'Was uns antreibt',en:'What drives us',es:'Lo que nos motiva',fr:'Ce qui nous motive'} as Record<string,string>)[lang]);
   await expect(about.locator('.about-motivation')).toContainText(({de:'Wir möchten',en:'We want',es:'Queremos',fr:'Nous souhaitons'} as Record<string,string>)[lang]);
   await expect(about.locator('.about-intro header .about-motivation')).toHaveCount(1);
-  await expect(about.locator('.about-details > div')).toHaveCount(2);
+  await expect(about.locator('.about-details > div')).toHaveCount(1);
   await expect(about.locator('.about-motivation')).toContainText(({de:'Datenschutz und Qualität',en:'privacy and quality',es:'privacidad y calidad',fr:'protection des données et de qualité'} as Record<string,string>)[lang]);
   await expect(about.locator('#about-contact-name')).toHaveText('Christian Wagner');
   await expect(about).toContainText('Dipl.-Inform. (FH)');
@@ -36,29 +36,32 @@ for(const [lang,text] of Object.entries(labels)){
   await expect(feedback).toHaveAttribute('target','_blank');
   await expect(feedback).toHaveAttribute('rel','noopener noreferrer');
   await expect(feedback).toHaveClass('about-feedback-button');
-  const blogButton=about.locator('.about-blog .about-blog-button');
-  await expect(blogButton).toBeVisible();
-  await expect(blogButton).toHaveAttribute('href',`/${lang}/blog/`);
-  await expect(blogButton).toHaveText(({de:'Zum Blog',en:'Visit the blog',es:'Ir al blog',fr:'Voir le blog'} as Record<string,string>)[lang]);
+  await expect(about.locator('.about-blog,.about-blog-button')).toHaveCount(0);
+  const feedbackWidth=await about.locator('.about-feedback').evaluate(el=>el.getBoundingClientRect().width);
+  const availableWidth=await about.locator('.about-details').evaluate(el=>el.getBoundingClientRect().width);
+  expect(Math.abs(feedbackWidth-availableWidth)).toBeLessThan(1);
   await expect(about.locator('a[href="/impressum/"]')).toHaveCount(1);
   await expect(page.locator(`.blog-home a[href="/${lang}/blog/"]`)).toHaveCount(1);
   await expect(page.locator('.blog-home')).toHaveCount(1);
-  await expect(page.locator('.blog-home .blog-post-card')).toHaveCount(1);
+  await expect(page.locator('.blog-home .blog-post-card:visible')).toHaveCount(1);
   await expect(page.locator('#blog-home-title')).toHaveJSProperty('tagName','H2');
-  await expect(page.locator('.blog-home .post-copy h3')).toHaveCount(1);
+  await expect(page.locator('.blog-home .post-copy h3:visible')).toHaveCount(1);
   await expect(about.locator('.about-actions')).toHaveCount(0);
   expect(await page.evaluate(()=>{
    const about=document.getElementById('ueber-jacktools')!;
    const tools=document.getElementById('tools')!;
-   return Boolean(about.compareDocumentPosition(tools)&Node.DOCUMENT_POSITION_FOLLOWING)
-    && Boolean(tools.compareDocumentPosition(document.querySelector('.blog-home')!)&Node.DOCUMENT_POSITION_FOLLOWING)
-    && !about.contains(document.querySelector('.blog-home'));
+   const blog=document.querySelector('.blog-home')!;
+   const footer=document.querySelector('.site-footer')!;
+   return Boolean(tools.compareDocumentPosition(blog)&Node.DOCUMENT_POSITION_FOLLOWING)
+    && Boolean(blog.compareDocumentPosition(about)&Node.DOCUMENT_POSITION_FOLLOWING)
+    && Boolean(about.compareDocumentPosition(footer)&Node.DOCUMENT_POSITION_FOLLOWING)
+    && document.querySelector('main')!.lastElementChild===about;
   })).toBe(true);
   await page.evaluate(()=>{document.documentElement.style.scrollBehavior='auto';});
   await page.locator('.site-footer').getByRole('link',{name:text.about,exact:true}).click();
   await expect(page).toHaveURL(new RegExp('/'+lang+'/#ueber-jacktools$'));
   await expect(about.locator('h2')).toBeInViewport();
-  await expect(page.locator('.header-nav a[href$="#tools"]')).not.toHaveAttribute('aria-current','location');
+  await expect(page.locator('.header-nav a[href$="#tools"]')).toHaveAttribute('aria-current','location');
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
   await about.screenshot({path:info.outputPath('about-'+lang+'.png')});
   expect(errors).toEqual([]);

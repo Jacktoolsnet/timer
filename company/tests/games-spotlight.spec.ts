@@ -16,10 +16,10 @@ for(const [index,id] of ids.entries()){
   await expect(page.locator('#games .product-card')).toHaveCount(3);
   await expect(hero.locator('img')).toBeVisible();
   expect(await hero.locator('img').evaluate((img:HTMLImageElement)=>img.complete&&img.naturalWidth>0)).toBe(true);
-  await page.locator('#tools-tab').click();
+  await page.locator('.header-nav a[href$="#tools"]').click();
   await expect(hero).toHaveAttribute('data-catalogue','tools');
   await expect(hero).not.toHaveAttribute('data-game',/.+/);
-  await page.locator('#games-tab').click();
+  await page.locator('.header-nav a[href$="#games"]').click();
   await expect(hero).toHaveAttribute('data-game',id);
   await page.reload();
   await expect(hero).toHaveAttribute('data-game',id);

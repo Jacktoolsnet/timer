@@ -74,3 +74,12 @@ export function getBlogPost(lang:Language,key:BlogKey):BlogPost{
 }
 export const getBlogPosts=(lang:Language)=>[getBlogPost(lang,'invaders'),getBlogPost(lang,'racer-update'),getBlogPost(lang,'racer'),getBlogPost(lang,'stream'),getBlogPost(lang,'binary'),getBlogPost(lang,'clock'),getBlogPost(lang,'surface'),getBlogPost(lang,'nulltopic')];
 export const blogPaths=languages.flatMap(lang=>[getBlogPath(lang),...getBlogPosts(lang).map(post=>post.path)]);
+
+export type BlogFeatureTopic='tools'|'games';
+/** Explicit topics are independent of translated category labels. */
+export const blogTopics:Record<BlogKey,BlogFeatureTopic|'other'>={
+ invaders:'games','racer-update':'games',racer:'games',
+ stream:'tools',binary:'tools',clock:'tools',surface:'other',nulltopic:'other',
+};
+/** Use the same newest-first editorial order as the blog index. */
+export const getLatestBlogPost=(lang:Language,topic:BlogFeatureTopic)=>getBlogPosts(lang).find(post=>blogTopics[post.key]===topic);

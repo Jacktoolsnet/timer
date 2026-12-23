@@ -7,8 +7,8 @@ test('German blog is discoverable from the homepage and index',async({page})=>{
  await page.goto('/de/');
  await expect(page.locator('.header-nav a[href="/de/blog/"]')).toHaveText('Blog');
  await expect(page.locator('.blog-home #blog-home-title')).toHaveText('Ideen, Projekte und ihre Geschichten.');
- await page.locator('.blog-home .blog-post-card').click();
- await expect(page).toHaveURL(new RegExp(getBlogPath('de','invaders')+'$'));
+ await page.locator('.blog-home .blog-post-card:visible').click();
+ await expect(page).toHaveURL(new RegExp(getBlogPath('de','stream')+'$'));
  await page.locator('.header-nav a[href="/de/blog/"]').click();
  await expect(page).toHaveURL(/\/de\/blog\/$/);
  await expect(page.locator('.blog-post-card')).toHaveCount(blogPosts.length);
@@ -16,7 +16,7 @@ test('German blog is discoverable from the homepage and index',async({page})=>{
  for(const lang of ['en','es','fr']){
   await page.goto(`/${lang}/`);
   await expect(page.locator('.blog-home')).toHaveCount(1);
-  await expect(page.locator('.blog-home .blog-post-card')).toHaveAttribute('href',getBlogPath(lang as 'en'|'es'|'fr','invaders'));
+  await expect(page.locator('.blog-home .blog-post-card:visible')).toHaveAttribute('href',getBlogPath(lang as 'en'|'es'|'fr','stream'));
  }
 });
 test('article has complete content, truthful roles, accessible illustrations and working chapters',async({page},info)=>{

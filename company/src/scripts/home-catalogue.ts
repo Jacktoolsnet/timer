@@ -1,24 +1,10 @@
 // Both catalogues are server-rendered and visible without JavaScript.
 const catalogue = document.querySelector<HTMLElement>('[data-home-catalogue]');
 if (catalogue) {
- const tabs = [...catalogue.querySelectorAll<HTMLAnchorElement>('[data-catalogue-tab]')];
- const panels = tabs.map(tab => document.getElementById(tab.dataset.catalogueTab!)!);
- const tablist = catalogue.querySelector<HTMLElement>('.catalogue-tabs')!;
- tablist.setAttribute('role','tablist');
- tabs.forEach((tab,index) => {
-  tab.setAttribute('role','tab');
-  tab.setAttribute('aria-controls',panels[index].id);
-  panels[index].setAttribute('role','tabpanel');
-  panels[index].setAttribute('aria-labelledby',tab.id);
-  panels[index].tabIndex=0;
- });
+ const panels=['tools','games'].map(id=>document.getElementById(id)!);
  function activate(id:string) {
-  tabs.forEach((tab,index) => {
-   const selected = panels[index].id === id;
-   tab.setAttribute('aria-selected',String(selected));
-   tab.tabIndex = selected ? 0 : -1;
-   panels[index].hidden = !selected;
-  });
+  panels.forEach(panel=>{panel.hidden=panel.id!==id;});
+  document.querySelectorAll<HTMLElement>('[data-blog-catalogue]').forEach(feature=>{feature.hidden=feature.dataset.blogCatalogue!==id;});
   document.dispatchEvent(new CustomEvent('catalogue-change',{detail:{id}}));
  }
  function fromHash(scroll=false) {
@@ -42,24 +28,13 @@ if (catalogue) {
   event.preventDefault();
   if (location.hash!==url.hash) history.pushState(null,'',url);
   activate(url.hash.slice(1));
-  if (!tablist.contains(link) && !link.closest('#company-spotlight')) window.scrollTo({top:0,behavior:'instant'});
+  if (!link.closest('#company-spotlight')) window.scrollTo({top:0,behavior:'instant'});
   else if(link.closest('#company-spotlight')) catalogue.scrollIntoView({block:'start'});
  });
- tablist.addEventListener('keydown',event=>{
-  const index=tabs.indexOf(event.target as HTMLAnchorElement);
-  if(index<0) return;
-  if(event.key===' '){event.preventDefault();tabs[index].click();return;}
-  const next=event.key==='Home'?0:event.key==='End'?tabs.length-1:
-   event.key==='ArrowRight'?(index+1)%tabs.length:event.key==='ArrowLeft'?(index+tabs.length-1)%tabs.length:-1;
-  if(next<0) return;
-  event.preventDefault();
-  tabs[next].focus();
-  tabs[next].click();
- });
  window.addEventListener('hashchange',()=>fromHash(true));
- // A Back navigation to the hashless home restores the default Tools tab.
+ // A Back navigation to the hashless home restores the default Tools view.
  window.addEventListener('popstate',()=>{
-  if (!location.hash) activate('tools');
-  else fromHash();
+  if (!location.hash) {activate('tools');window.scrollTo({top:0,behavior:'instant'});}
+  else fromHash(true);
  });
 }

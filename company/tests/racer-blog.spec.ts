@@ -9,7 +9,7 @@ test('Racer origin story remains translated, illustrated and linked to the new d
  const errors:string[]=[];page.on('pageerror',e=>errors.push(e.message));
  for(const lang of ['de','en','es','fr'] as const){
   const post=getBlogPost(lang,'racer'),copy=racerBlogCopy[lang];
-  await page.goto('/'+lang+'/');await expect(page.locator('.blog-home .blog-post-card')).toHaveAttribute('href',getBlogPath(lang,'invaders'));
+  await page.goto('/'+lang+'/#games');await expect(page.locator('.blog-home .blog-post-card:visible')).toHaveAttribute('href',getBlogPath(lang,'invaders'));
   await page.goto(post.path);await expect(page.locator('h1')).toHaveText(post.title);
   await expect(page.locator('meta[name=description]')).toHaveAttribute('content',post.description);
   await expect(page.locator('meta[property="og:type"]')).toHaveAttribute('content','article');

@@ -13,7 +13,7 @@ for(const lang of languages){
   const blogLink=page.locator(`.header-nav a[href="${getBlogPath(lang)}"]`);
   await expect(blogLink).toHaveAttribute('href',getBlogPath(lang));
   await expect(page.locator('.blog-home #blog-home-title')).toHaveText(ui.homeTitle);
-  await expect(page.locator('.blog-home .post-action')).toHaveText(ui.read);
+  await expect(page.locator('.blog-home .post-action:visible')).toHaveText(ui.read);
   await blogLink.click();
   await expect(page.locator('.blog-post-card h3')).toHaveText(getBlogPosts(lang).map(post=>post.title));
   await page.locator(`.blog-post-card[href="${getBlogPath(lang,'surface')}"]`).click();

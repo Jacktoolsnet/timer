@@ -129,9 +129,38 @@ nicht, dass ein Element bereits im Spiel verfügbar ist.
   Je acht Herzen, vier Sprachen und vollständig getestete Lösungen mit Wegprüfung
   nach jedem Takt; insgesamt neunzehn Level.
 
-## Noch offen aus der ursprünglichen Liste
+- **Freiwillige Bonusblumen:** von der Kollision getrennte Schicht auf Moos.
+  Knospe 25 Punkte → volle Blüte 100 Punkte für 25,2 Sekunden → Welken 25 Punkte
+  für 10,08 Sekunden → verschwunden. Frühe/späte Knospen öffnen nach 5,04/15,12 s
+  Spielzeit. Öffnung und abfallende Blätter statt Zahlen-Countdown; Pause hält an.
+  Verwelken verändert niemals Moos, Stützen, Herzen, Wege oder die Lösbarkeit.
+  Mäher, Explosionen und Fracht können Blumen ohne Punkte entfernen.
+- **Punkte und Bilanz:** Herzen geben je 100 Punkte. HUD summiert laufende Serie;
+  direkte Levelwechsel übernehmen abgeschlossene Punkte und zeigen während des
+  nächsten Countdowns eine kurze Bilanz, ohne zusätzlichen Bestätigungsbutton.
+  Neustart löscht nur aktuelle Levelpunkte, freie Levelwahl startet eine neue Serie.
+  Keine Speicherung, keine Veröffentlichung/Bestenliste für diese Punkte.
+- Werkstatt **20 Die Blütenwerkstatt**, sechs optionale Blumen und acht Herzen,
+  vier Sprachen. Vollständige Lösung mit allen Blumen und separate Lösung nach
+  komplettem Verwelken ohne Besuch einer Blumenposition. Erste Werkstatt erhält
+  ebenfalls drei optionale Blumen, ohne ihre bisherigen Moos-/Fallregeln zu ändern.
 
-Alle bisher vorgemerkten Mechaniken sind umgesetzt. Neue Ideen können ergänzt werden.
+## Weitere ausdrücklich gewünschte Sammelideen (noch nicht umgesetzt)
+
+Der Nutzer hat allen folgenden Vorschlägen zugestimmt. Nacheinander umsetzen;
+aktuell ist nur der Einstieg mit normalen Bonusblumen und Punkten fertig.
+
+1. **Leuchtpilze:** erscheinen nach dem Freiräumen benachbarten Mooses;
+   freiwillige, gut sichtbare Entdeckungsboni, keine versteckten Pflichtziele.
+2. **Energiesamen:** beim Moosräumen freilegen; nach einer gut erkennbaren
+   Wachstumsphase entsteht an dieser Stelle eine Bonusblume.
+3. **Blütengruppen:** zusammengehörige optionale Blumen klar markieren;
+   beim vollständigen Einsammeln einmaligen Zusatzbonus geben.
+4. **Seltene goldene Blüte:** längere Lebensdauer und höherer Wert, an einem
+   kniffligen, aber stets optionalen Umweg; nicht nur an Farbe erkennbar.
+5. **Mäher-Zusammenspiel ausbauen:** Mäher können künftig Samen freilegen,
+   aber ausgewachsene Blumen abmähen. Das Abmähen normaler Blumen ist bereits
+   umgesetzt; Samen/Wachstum folgen erst mit dem Samen-Feature.
 
 ## Gestaltungsprinzipien
 

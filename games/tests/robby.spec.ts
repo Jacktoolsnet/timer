@@ -959,3 +959,54 @@ test('angular mower chassis renders in the garden workshop on desktop and phone'
  await page.locator('#robby-overlay').evaluate(el=>{el.style.visibility='';});await view.evaluate(el=>{el.style.opacity='';});
  await expect(page.locator('#robby-shell')).toHaveAttribute('data-state','ready');expect(errors).toEqual([]);
 });
+
+test('bonus flowers update points, carry a level summary into countdown, and reset without score farming',async({page},info)=>{
+ test.setTimeout(300000);await page.setViewportSize({width:640,height:560});const errors:string[]=[];page.on('pageerror',e=>errors.push(e.message));
+ await page.route('**/src/lib/robby-engine.ts*',async request=>{
+  const response=await request.fetch(),source=await response.text(),renamed=source.replace(/export function robbyLevelRows\(/,'function fixtureOriginalLevelRows(');
+  await request.fulfill({response,body:renamed+'\nexport function robbyLevelRows(level=0){return level<2?["########","#Rg.h.E#","#mmmmmm#","#mmmmmm#","#mmmmmm#","########"]:fixtureOriginalLevelRows(level);}\n'});
+ });
+ await page.goto(route);await confirm(page);await page.locator('#robby-sound').uncheck();await page.locator('#robby-music').uncheck();await start(page);
+ const shell=page.locator('#robby-shell'),view=page.locator('#robby-view');
+ await tapRobbyCell(page,2,1);await expect(shell).toHaveAttribute('data-points','25');await expect(shell).toHaveAttribute('data-collected-flowers','1');
+ await tapRobbyCell(page,4,1);await expect(shell).toHaveAttribute('data-points','125');
+ // Freeze the first frame of the real automatic countdown to inspect the brief
+ // summary reliably, rather than losing it to software-GPU driver latency.
+ await page.evaluate(()=>{
+  const shell=document.querySelector<HTMLElement>('#robby-shell')!,observer=new MutationObserver(()=>{
+   if(shell.dataset.level==='2'&&shell.dataset.state==='countdown'){observer.disconnect();document.querySelector<HTMLButtonElement>('#robby-pause')!.click();}
+  });observer.observe(shell,{attributes:true});
+ });
+ await tapRobbyCell(page,6,1);await expect(shell).toHaveAttribute('data-level','2');await expect(shell).toHaveAttribute('data-total-points','125');await expect(shell).toHaveAttribute('data-points','0');
+ await expect(page.locator('#robby-level-summary')).toHaveText('Level 1 · Blumen: 1 · +125 Punkte');await expect(page.locator('#robby-overlay')).toBeVisible();
+ await start(page);await tapRobbyCell(page,2,1);await expect(shell).toHaveAttribute('data-total-points','150');await page.locator('#robby-pause').click();
+ await page.locator('#robby-restart').click();await start(page);await expect(shell).toHaveAttribute('data-points','0');await expect(shell).toHaveAttribute('data-total-points','125');await tapRobbyCell(page,2,1);await expect(shell).toHaveAttribute('data-total-points','150');
+ await page.locator('#robby-pause').click();await page.locator('#robby-level-select').selectOption('19');await expect(shell).toHaveAttribute('data-total-points','0');await expect(view).toHaveAttribute('data-flowers','6');
+ await page.locator('#robby-overlay').evaluate(el=>{el.style.visibility='hidden';});await view.evaluate(el=>{el.style.opacity='1';});await view.screenshot({path:info.outputPath('bonus-flower-workshop.png')});
+ await page.locator('#robby-overlay').evaluate(el=>{el.style.visibility='';});await view.evaluate(el=>{el.style.opacity='';});expect(errors).toEqual([]);
+});
+
+test('flower points HUD fits narrow widths in all four languages',async({page},info)=>{
+ test.skip(info.project.name!=='desktop','One responsive language matrix');test.setTimeout(180000);
+ for(const lang of ['de','en','es','fr']){
+  await page.setViewportSize({width:390,height:844});await page.goto(`/${lang}/jacktools-robby-quest/`);await expect(page.locator('#robby-shell')).toHaveAttribute('data-state','ready',{timeout:45000});
+  for(const width of [320,360,390,600,900,1280]){
+   await page.setViewportSize({width,height:844});
+   const overflow=await page.locator('.robby-hud').evaluate(hud=>{
+    const rect=hud.getBoundingClientRect();return [...hud.children].filter(el=>el.getClientRects().length).some(el=>{const r=el.getBoundingClientRect();return r.left<rect.left||r.right>rect.right;});
+   });expect(overflow,`${lang} ${width}px`).toBe(false);
+   for(const button of await page.locator('.robby-hud-actions button').all())expect((await button.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+  }
+ }
+});
+
+test('flower buds, full petals and fading petals are rendered as distinct 3D phases',async({page},info)=>{
+ test.skip(info.project.name!=='desktop','One visual phase sampler');test.setTimeout(120000);
+ await page.route('**/src/lib/robby-engine.ts*',async request=>{
+  const response=await request.fetch(),source=await response.text(),renamed=source.replace(/export function newRobby\(/,'function fixtureOriginalNewRobby(');
+  await request.fulfill({response,body:renamed+'\nexport function newRobby(rows){const game=fixtureOriginalNewRobby(rows);if(game.flowers.length>=6){game.tick=170;game.flowers[0].opensAt=200;game.flowers[1].opensAt=28;game.flowers[2].opensAt=84;}return game;}\n'});
+ });
+ await page.goto(route);await confirm(page);await page.locator('#robby-level-select').selectOption('19');await expect(page.locator('#robby-shell')).toHaveAttribute('data-tick','170');
+ const view=page.locator('#robby-view');await expect(view).toHaveAttribute('data-flowers','6');
+ await page.locator('#robby-overlay').evaluate(el=>{el.style.visibility='hidden';});await view.evaluate(el=>{el.style.opacity='1';});await view.screenshot({path:info.outputPath('flower-lifecycle-phases.png')});
+});
