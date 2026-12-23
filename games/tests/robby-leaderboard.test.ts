@@ -41,3 +41,12 @@ test('backend score caps match all current level bonuses; rule changes must vers
  assert.equal(ROBBY_TICK,.18);
  for(const lang of ['de','en','es','fr'] as const){const copy=robbyBoardCopy(lang);assert.ok(copy.help&&copy.time&&copy.steps&&copy.publish);assert.equal(copy.leaderboardPeriods.length,4);}
 });
+
+test('one bounded overview fetch validates all 24 level podiums and rejects malformed or cross-ranked responses',async()=>{
+ let url='';const levels=Array.from({length:24},(_,level)=>({level,entries:level===0?[entry]:[]}));
+ const api=createRobbyLeaderboardApi('',(async u=>{url=String(u);return new Response(JSON.stringify({levels}));}) as typeof fetch);
+ assert.deepEqual(await api.overview('month'),levels);assert.ok(url.includes('/overview/?'));assert.ok(url.includes('period=month'));assert.ok(!url.includes('track='));
+ for(const invalid of [levels.slice(1),[...levels.slice(0,23),{level:0,entries:[]}],[{level:0,entries:[{...entry,rank:2}]},...levels.slice(1)],[{level:0,entries:[{...entry,isOwn:true}]},...levels.slice(1)]]){
+  const bad=createRobbyLeaderboardApi('',(async()=>new Response(JSON.stringify({levels:invalid}))) as typeof fetch);await assert.rejects(()=>bad.overview('all'));
+ }
+});

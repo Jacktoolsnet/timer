@@ -24,7 +24,7 @@ async function drive(page:import('@playwright/test').Page){
  await expect(page.locator('#robby-shell')).toHaveAttribute('data-state','playing',{timeout:30000});await page.locator('#robby-stage').focus();await page.keyboard.down('ArrowRight');
 }
 async function mode(page:import('@playwright/test').Page,value:string){
- await page.locator('#robby-pause').click();await page.locator('.robby-menu [data-robby-board-open]').click();await page.locator('#robby-board [data-robby-publication]').selectOption(value);await page.locator('#robby-board-back').click();await page.locator('#robby-start').click();
+ await page.locator('#robby-pause').click();await page.locator('.robby-menu [data-robby-board-open]').click();if(!await page.locator('.robby-board-settings').evaluate(el=>(el as HTMLDetailsElement).open))await page.locator('.robby-board-settings summary').click();await page.locator(`#robby-board [data-publication-value="${value}"]`).click();await page.locator('#robby-board-back').click();await page.locator('#robby-start').click();
 }
 test('publish prompt remembers yes/no only for the open session, remains editable and works on touch screens',async({page},info)=>{
  test.setTimeout(240000);const count=await setup(page);
@@ -39,14 +39,14 @@ test('publish prompt remembers yes/no only for the open session, remains editabl
  await expect(page.locator('#robby-shell')).toHaveAttribute('data-state','playing',{timeout:30000});await mode(page,'ask');await drive(page);await expect(page.locator('#robby-publish-dialog')).toBeVisible({timeout:30000});await page.keyboard.up('ArrowRight');
  await page.locator('#robby-publish-remember').check();await page.locator('#robby-publish-skip').click();await expect(page.locator('#robby-shell')).toHaveAttribute('data-level','5');
  await drive(page);await expect(page.locator('#robby-shell')).toHaveAttribute('data-level','6',{timeout:30000});await page.keyboard.up('ArrowRight');expect(count()).toBe(2);await page.locator('#robby-pause').click();
- await expect(page.locator('[data-robby-publication]').first()).toHaveValue('never');
- await page.reload({waitUntil:'domcontentloaded'});await expect(page.locator('#robby-shell')).toHaveAttribute('data-state','ready',{timeout:45000});await expect(page.locator('[data-robby-publication]').first()).toHaveValue('ask');
+ await expect(page.locator('[data-robby-publication]').first()).toHaveAttribute('data-value','never');
+ await page.reload({waitUntil:'domcontentloaded'});await expect(page.locator('#robby-shell')).toHaveAttribute('data-state','ready',{timeout:45000});await expect(page.locator('[data-robby-publication]').first()).toHaveAttribute('data-value','ask');
 });
 test('failed publication offers retry, auto-publish failures restore asking and never block the next level',async({page},info)=>{
  test.skip(info.project.name!=='desktop','Network failure flow');test.setTimeout(180000);const count=await setup(page,n=>n===1||n===3?503:201);
  await drive(page);await expect(page.locator('#robby-publish-dialog')).toBeVisible({timeout:30000});await page.keyboard.up('ArrowRight');await page.locator('#robby-publish-remember').check();await page.locator('#robby-publish-yes').click();
  await expect(page.locator('#robby-publish-status')).toContainText('erneut');await expect(page.locator('#robby-shell')).toHaveAttribute('data-level','1');await expect(page.locator('#robby-publish-skip')).toBeEnabled();
  await page.locator('#robby-publish-yes').click();await expect(page.locator('#robby-shell')).toHaveAttribute('data-level','2');await drive(page);await expect(page.locator('#robby-shell')).toHaveAttribute('data-level','3',{timeout:30000});await page.keyboard.up('ArrowRight');await expect.poll(count).toBe(3);
- await expect(page.locator('[data-robby-publication]').first()).toHaveValue('ask');await expect(page.locator('#robby-auto-publish-status')).toContainText('fehlgeschlagen');
+ await expect(page.locator('[data-robby-publication]').first()).toHaveAttribute('data-value','ask');await expect(page.locator('#robby-auto-publish-status')).toContainText('fehlgeschlagen');
  await drive(page);await expect(page.locator('#robby-publish-dialog')).toBeVisible({timeout:30000});await page.keyboard.up('ArrowRight');await page.keyboard.press('Escape');await expect(page.locator('#robby-shell')).toHaveAttribute('data-level','4');expect(count()).toBe(3);
 });

@@ -437,6 +437,9 @@ test('Robby level boards: voluntary publication, ranking ties, top100, period bo
  assert.equal((await call('tickets/','POST',{board:{...selected,track:'level-25'}})).status,400);
  const result={points:1000,steps:80,elapsedMs:18000};
  const previewBody={board:selected,period:'all',...result};
+ const overviewQuery=new URLSearchParams({game:selected.game,mode:selected.mode,ruleset:selected.ruleset,period:'all'});
+ const initial=await (await call('overview/?'+overviewQuery)).json();assert.equal(initial.levels.length,24);assert.ok(initial.levels.every((l:{level:number;entries:unknown[]},i:number)=>l.level===i&&l.entries.length===0));
+ assert.equal((await call('overview/?'+overviewQuery+'&track=level-20')).status,400);
  const preview=await (await call('preview/','POST',previewBody)).json();assert.equal(preview.rank,1);assert.equal(preview.entries[0].isOwn,true);
  assert.equal((await db.query('SELECT count(*)::int AS n FROM jt_robby_runs')).rows[0].n,0);
  const started=await call('tickets/','POST',{board:selected});assert.equal(started.status,201);const {ticket}=await started.json();assert.equal(started.headers.get('set-cookie'),null);
@@ -469,6 +472,11 @@ test('Robby level boards: voluntary publication, ranking ties, top100, period bo
   assert.equal((await (await call('leaderboard/?'+new URLSearchParams({...selected,period,ownRun:ownId}))).json()).ownRun,null);
   await db.query(`UPDATE jt_robby_runs SET completed_at=(date_trunc($1,now() AT TIME ZONE 'Europe/Berlin') AT TIME ZONE 'Europe/Berlin') WHERE id=$2`,[unit,ownId]);
   assert.ok((await (await call('leaderboard/?'+new URLSearchParams({...selected,period,ownRun:ownId}))).json()).ownRun);
+ }
+ for(const period of ['today','week','month','all']){
+  const overview=await (await call('overview/?'+new URLSearchParams({game:selected.game,mode:selected.mode,ruleset:selected.ruleset,period}))).json();
+  const detail=await (await call('leaderboard/?'+new URLSearchParams({...selected,period}))).json();
+  assert.deepEqual(overview.levels[19].entries,detail.entries.slice(0,3));assert.equal(overview.levels[0].entries.length,0);
  }
  const exp=await (await call('tickets/','POST',{board:selected})).json();await db.query("UPDATE jt_robby_tickets SET expires_at=now()-interval '1 second'");assert.equal((await call('runs/','POST',{ticket:exp.ticket,result})).status,409);
  const columns=await db.query("SELECT column_name FROM information_schema.columns WHERE table_name='jt_robby_runs'");assert.equal(columns.rows.some(r=>/name|user|ip|device/.test(r.column_name)),false);

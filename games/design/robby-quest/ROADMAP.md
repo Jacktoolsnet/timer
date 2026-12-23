@@ -232,3 +232,11 @@ Neuladen stellt Nachfragen wieder her. Simulation pausiert während der Abfrage,
 danach Portalübergang und Countdown. Automatische Veröffentlichungen blockieren
 nicht die nächste Werkstatt; Fehler behalten das Ergebnis und aktivieren wieder
 Nachfragen. Vier Sprachen, native Tastatur-/Touch-Bedienung, unveränderte Backend-Datenfelder.
+
+### Bebilderte Ranglisten-Reise (umgesetzt)
+
+24 Werkstätten wie in der Levelauswahl, je bis zu drei Läufe für den gewählten
+Zeitraum. Klick öffnet Top 100 und eigene/vorgemerkte Ergebnisse; Zurück führt
+mit erhaltener Scrollposition zur Übersicht. Zeiträume und Veröffentlichungsauswahl
+als Buttons statt Dropdowns. Ein gemeinsamer Top-3-Endpunkt, kein Abfragefächer pro
+Level; bestehende Wertung, Versionen und Datenschutz-Datenfelder bleiben erhalten.

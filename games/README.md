@@ -1619,3 +1619,28 @@ Level die Abschlussansicht. Fehlgeschlagene Level lösen die Abfrage nicht aus.
 - Dialog, Einstellungen und Datenschutzhinweise in allen vier Sprachen. Browser-
   Tests prüfen Ja/Nein mit Merken, spätere Änderung, Zurücksetzen nach Neuladen,
   eingefrorene Zeit, Fehler/Retry, automatische Fehlerbehandlung und Touch-Ansicht.
+
+### Robby Quest: Bestenlisten als Werkstatt-Reise
+
+Die Level-Bestenliste beginnt jetzt mit derselben bebilderten Timeline wie die
+Levelwahl: vier Kapitel, 24 runde Levelbilder und pro Werkstatt die besten drei
+Läufe des ausgewählten Zeitraums. Medaillen, Punkte, eigene Schritte und Spielzeit
+sind direkt sichtbar; leere Level werden klar gekennzeichnet. Die Buttons Heute,
+Woche, Monat und Gesamt gelten für die gesamte Übersicht.
+
+Ein Klick auf eine Werkstatt öffnet ihre vollständige Top-100-Liste samt eigenem
+veröffentlichten Lauf (auch jenseits der Top 100), vorgemerktem Ergebnis und
+Veröffentlichungsmöglichkeit. Das startet oder wechselt **kein Spiellevel**.
+Zurück/Escape führt erst zur Timeline mit erhaltener Position, danach ins zuvor
+geöffnete Menü bzw. die Levelwahl. Header bleibt im Vollbild sichtbar. Weiterhin
+nur eine Scrollfläche, kein mit der langen Liste wachsender Hintergrundrenderer.
+
+- Keine Level-Dropdownbox mehr. Auch die sitzungsbezogene Veröffentlichungswahl
+  nutzt synchronisierte Auswahlbuttons (Nachfragen / automatisch / nicht).
+- Übersicht lädt maximal 72 Läufe über einen gemeinsamen Backend-Endpunkt, nicht
+  24 Top-100-Abfragen. Kurzer 30-Sekunden-Cache beim Zurückgehen, Invalidierung nach
+  eigener Veröffentlichung und ein Aktualisieren-Button in der Kopfzeile.
+- Ladeanzeige mindestens zwei Sekunden, sanftes Einblenden, Fehler/Erneut laden und
+  Schutz vor verspäteten Antworten beim Wechsel von Zeitraum oder Ansicht.
+- Backend und Games müssen gemeinsam aktualisiert werden; keine .env-/Schemaänderung.
+  Alle vier Sprachen verwenden vorhandene Levelnamen und übersetzte Statistiktexte.

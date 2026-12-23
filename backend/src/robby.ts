@@ -68,6 +68,19 @@ export function robbyRouter(config:Config,db:Database){
   res.json({period,timezone:RACER_TIMEZONE,rank:Number(rows.rows.find(r=>r.is_own)!.rank),
    entries:rows.rows.map(r=>({rank:Number(r.rank),points:r.points,steps:r.steps,elapsedMs:r.elapsed_ms,isOwn:r.is_own}))});
  });
+ // One bounded query for the complete workshop journey, never 24 individual lists.
+ router.get('/overview',async(req,res)=>{
+  const b=object(req.query,['game','mode','ruleset','period']);
+  const selected=board({game:b.game,mode:b.mode,track:'level-01',ruleset:b.ruleset});
+  if(!RACER_PERIODS.includes(b.period as RacerPeriod))throw new ApiError(400,'robby_period_invalid');
+  const period=b.period as RacerPeriod,unit=period==='today'?'day':period==='week'?'week':'month';
+  const rows=await db.query(`WITH ranked AS (
+   SELECT track,points,steps,elapsed_ms,row_number() OVER(PARTITION BY track ORDER BY points DESC,steps,elapsed_ms,completed_at,id) AS rank
+   FROM jt_robby_runs WHERE game=$1 AND mode=$2 AND ruleset=$3 AND completed_at<=now()
+    ${period==='all'?'':"AND completed_at>=(date_trunc($4,now() AT TIME ZONE 'Europe/Berlin') AT TIME ZONE 'Europe/Berlin')"}
+  ) SELECT * FROM ranked WHERE rank<=3 ORDER BY track,rank`,[selected.game,selected.mode,selected.ruleset,...(period==='all'?[]:[unit])]);
+  res.json({period,timezone:RACER_TIMEZONE,levels:Array.from({length:24},(_,level)=>({level,entries:rows.rows.filter(r=>r.track==='level-'+String(level+1).padStart(2,'0')).map(r=>({rank:Number(r.rank),points:r.points,steps:r.steps,elapsedMs:r.elapsed_ms,isOwn:false}))}))});
+ });
  router.get('/leaderboard',async(req,res)=>{
   const b=object(req.query,['game','mode','track','ruleset','period','ownRun']);
   const selected=board(Object.fromEntries(['game','mode','track','ruleset'].map(k=>[k,b[k]])));

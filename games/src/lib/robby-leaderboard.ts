@@ -7,6 +7,7 @@ export function robbyBoard(level:number){
  return {game:'robby-quest',mode:'level',track:'level-'+String(level+1).padStart(2,'0'),ruleset:ROBBY_RULESET};
 }
 export type RobbyResult={points:number;steps:number;elapsedMs:number};
+export type RobbyOverview={level:number;entries:RobbyEntry[]}[];
 export type RobbyEntry=RobbyResult&{rank:number;isOwn:boolean};
 export function robbyFinalResult(game:RobbySnapshot,steps:number):RobbyResult|null{
  if(game.phase!=='won'||game.hearts!==game.total)return null;
@@ -26,6 +27,12 @@ export function createRobbyLeaderboardApi(base:string,request:typeof fetch=fetch
  }
  return {
   async start(level:number):Promise<string|null>{try{const data=await call('/tickets/',{board:robbyBoard(level)});return typeof data.ticket==='string'&&/^[a-f0-9]{64}$/.test(data.ticket)?data.ticket:null;}catch{return null;}},
+  async overview(period:LeaderboardPeriod):Promise<RobbyOverview>{
+   const {track:_,...board}=robbyBoard(0);
+   const data=await call('/overview/?'+new URLSearchParams({...board,period}));
+   if(!Array.isArray(data.levels)||data.levels.length!==24||!data.levels.every((item:{level:number;entries:RobbyEntry[]},i:number)=>item&&item.level===i&&Array.isArray(item.entries)&&item.entries.length<=3&&item.entries.every((r,j)=>valid(r)&&r.rank===j+1&&!r.isOwn)))throw new LeaderboardError('invalid_response');
+   return data.levels;
+  },
   async list(level:number,period:LeaderboardPeriod,ownRun?:string):Promise<{entries:RobbyEntry[];ownRun:RobbyEntry|null}>{
    const data=await call('/leaderboard/?'+new URLSearchParams({...robbyBoard(level),period,...(ownRun?{ownRun}:{})}));
    if(!Array.isArray(data.entries)||data.entries.length>100||!data.entries.every(valid)||(data.ownRun!==null&&!valid(data.ownRun)))throw new LeaderboardError('invalid_response');return data;

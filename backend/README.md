@@ -816,3 +816,10 @@ Alle Einträge bleiben gespeichert; Top 100 plus optional eigener Lauf werden
 angezeigt. Zeiträume folgen wie bisher Europe/Berlin mit Wochenstart Montag.
 Keine Namen, Konten oder IP-Verknüpfungen in den Ergebnistabellen. Geänderte
 Level-/Bonus-/Wertungsregeln benötigen eine neue Ruleset-Version mit passenden Caps.
+
+`GET /api/v1/games/robby/overview` liefert die Top 3 aller 24 Werkstätten in einer
+Abfrage. Query: `game=robby-quest&mode=level&ruleset=workshop-v1&period=today|week|month|all`.
+Gleiche Sortierung und Berliner Kalendergrenzen wie bei `/leaderboard`, getrennte
+Partition pro Level, maximal 72 öffentliche Laufzeilen; auch leere Level werden
+als leere Liste geliefert. Keine Namen oder neuen Datenfelder. Bestehende Games-
+Freigabe/Rate-Limits gelten. Backend-Update/Neustart genügt, keine neue Migration.

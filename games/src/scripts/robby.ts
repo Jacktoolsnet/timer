@@ -226,7 +226,7 @@ function frame(now:number){
 }
 const boardMenu=createRobbyLeaderboardMenu(shell,boardCopy,()=>entry.accepted&&!entry.open);
 function closeBoard(focus=true){
- if(!boardOpen)return;boardOpen=false;boardMenu.hide();setLevelMap(boardFromMap,false);
+ if(!boardOpen)return;if(focus&&boardMenu.back())return;boardOpen=false;boardMenu.hide();setLevelMap(boardFromMap,false);
  if(focus)(boardFromMap?el('journey-title'):shell.querySelector<HTMLElement>('[data-robby-board-open]')!).focus({preventScroll:true});
 }
 for(const button of shell.querySelectorAll<HTMLButtonElement>('[data-robby-board-open]'))button.addEventListener('click',()=>{

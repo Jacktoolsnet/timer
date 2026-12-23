@@ -312,7 +312,7 @@ test('portal dissolves the old workshop, reveals the next during a frozen countd
   const renamed=source.replace(/export function robbyLevelRows\(/,'function fixtureOriginalLevelRows(');expect(renamed).not.toBe(source);
   await route.fulfill({response,body:renamed+`\nexport function robbyLevelRows(level=0){return ${JSON.stringify(fixtures)}[level] ?? fixtureOriginalLevelRows(level);}\n`});
  });
- await page.goto(route);await confirm(page);await page.locator('.robby-menu-help summary').click();await page.locator('.robby-menu [data-robby-publication]').selectOption('never');await page.locator('.robby-menu-help summary').click();await page.locator('#robby-sound').uncheck();await page.locator('#robby-music').uncheck();await start(page);
+ await page.goto(route);await confirm(page);await page.locator('.robby-menu-help summary').click();await page.locator('.robby-menu [data-publication-value="never"]').click();await page.locator('.robby-menu-help summary').click();await page.locator('#robby-sound').uncheck();await page.locator('#robby-music').uncheck();await start(page);
  const shell=page.locator('#robby-shell'),overlay=page.locator('#robby-overlay');
  await page.keyboard.press('ArrowRight');await expect(shell).toHaveAttribute('data-hearts','1');
  await page.evaluate(()=>{
@@ -411,7 +411,7 @@ test('pausing a portal fade or new-level countdown never leaves an invisible boa
   const renamed=source.replace(/export function robbyLevelRows\(/,'function fixtureOriginalLevelRows(');expect(renamed).not.toBe(source);
   await route.fulfill({response,body:renamed+'\nexport function robbyLevelRows(){return ["#####","#RhE#","#####"];}\n'});
  });
- await page.goto(route);await confirm(page);await page.locator('.robby-menu-help summary').click();await page.locator('.robby-menu [data-robby-publication]').selectOption('never');await page.locator('.robby-menu-help summary').click();await page.locator('#robby-sound').uncheck();await page.locator('#robby-music').uncheck();await start(page);
+ await page.goto(route);await confirm(page);await page.locator('.robby-menu-help summary').click();await page.locator('.robby-menu [data-publication-value="never"]').click();await page.locator('.robby-menu-help summary').click();await page.locator('#robby-sound').uncheck();await page.locator('#robby-music').uncheck();await start(page);
  const shell=page.locator('#robby-shell'),canvas=page.locator('#robby-canvas');
  await page.keyboard.press('ArrowRight');await expect(shell).toHaveAttribute('data-hearts','1');await page.keyboard.press('ArrowRight');
  await expect(shell).toHaveAttribute('data-state','transition');await expect(canvas).toHaveAttribute('data-level-fade','out');

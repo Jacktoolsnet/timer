@@ -153,9 +153,6 @@
 /* The fullscreen shell is the sole scroll surface; keep navigation available throughout the journey. */
 #robby-shell:fullscreen .robby-journey-heading{position:sticky;top:0;z-index:5;background:#0a211c;box-shadow:0 10px 20px -12px #000b}
 .robby-journey-heading button{align-self:flex-start;display:inline-flex;align-items:center;justify-content:flex-start;gap:10px;max-width:100%;min-height:46px;padding:6px 15px 6px 6px;border:1px solid #a68f5759;border-radius:99px;color:#e8dbb6;background:linear-gradient(120deg,#1c382dcc,#0c261ee6);box-shadow:inset 0 1px #f4e3b50a,0 3px 12px #0002;font:600 13px/1.5 "Trebuchet MS",system-ui,sans-serif;text-align:left}
-.robby-back-icon{display:grid;place-items:center;flex:0 0 32px;width:32px;height:32px;border:1px solid #c0a46373;border-radius:50%;background:#c0a46312;color:#e5c779}
-.robby-back-icon svg{display:block;width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
-.robby-journey-heading button>span:last-child{min-width:0;overflow-wrap:anywhere}
 .robby-journey-chapter{padding:30px 0 0;min-width:0}
 .robby-journey h3{display:flex;align-items:baseline;gap:17px;font-size:clamp(19px,2.4vw,25px);font-weight:600;letter-spacing:.2px;color:#ece3c8;margin:0 0 16px}
 .robby-journey h3>span{font-size:.9em;letter-spacing:1px;color:#dfbd69;font-variant-numeric:tabular-nums;flex-shrink:0}
@@ -186,7 +183,6 @@
  .robby-journey h2{font-size:22px}
  #robby-journey-body{font-size:14px;margin-top:16px}
  .robby-journey-heading button{align-self:center;justify-content:center;width:46px;padding:6px}
- .robby-back-label{display:none}
  .robby-journey-chapter{padding-top:26px}
  .robby-journey h3{font-size:20px;gap:12px;margin-bottom:12px}
  .robby-level-trail{--robby-node:66px;gap:4px}
@@ -300,3 +296,37 @@
 #robby-publish-yes{background:#c2d38a;color:#102d22}
 @media(max-width:500px){#robby-publish-dialog{padding:20px}.robby-publish-actions{grid-template-columns:1fr}}
 @media(forced-colors:active){.robby-publish-remember input:before{background:ButtonText}.robby-publish-remember input:checked{background:Highlight}.robby-publish-remember input:checked:before{background:HighlightText}}
+
+/* Ranked workshop journey: the same round vignettes as level selection. */
+.robby-board-settings{margin:12px 0;color:#d6c68b;font-size:12px}
+.robby-board-settings summary{cursor:pointer;min-height:44px;display:flex;align-items:center}
+.robby-publication-preference{min-width:0;margin:12px 0;padding:0;border:0}
+.robby-publication-preference legend{padding:0 0 8px}
+.robby-publication-options{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+.robby-publication-options button,.robby-menu .robby-publication-options button{min-width:0;min-height:44px;padding:8px;font:600 11px/1.5 "Trebuchet MS",system-ui,sans-serif;justify-content:center;text-align:center;border:1px solid #6c805f;border-radius:9px;background:#19382b;color:#e3e9d1}
+.robby-publication-options button[aria-pressed=true],.robby-menu .robby-publication-options button[aria-pressed=true]{background:#c2d38a;color:#102d22;border-color:#c2d38a}
+.robby-board .robby-ranking-card{border:0;border-radius:12px;background:transparent;padding:16px 10px;gap:24px;min-height:168px;font:inherit}
+.robby-board .robby-ranking-card:hover{background:#b9c4880c}
+.robby-board .robby-journey-chapter>h3{display:flex}
+.robby-board-podium{display:grid;gap:6px;margin-top:8px;width:100%;font-size:12px;line-height:1.5;font-variant-numeric:tabular-nums}
+.robby-podium-run{display:grid;grid-template-columns:24px minmax(85px,.65fr) minmax(0,1fr);align-items:baseline;gap:8px;color:#c1ceba}
+.robby-podium-run b{font-weight:600;color:#e4dab6}
+.robby-podium-empty{font-size:12px;color:#a6baa0;font-weight:400}
+.robby-overview-loader{min-height:240px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;text-align:center}
+.robby-overview-loader .results-spinner{border-color:#42604b;border-top-color:#dac786}
+#robby-board-detail-title{font-size:22px;margin:26px 0 18px;line-height:1.4}
+#robby-board[data-view=detail] .robby-board-settings{margin-bottom:20px}
+@media(prefers-reduced-motion:no-preference){.robby-overview-loader .results-spinner{animation:results-spin .85s linear infinite}}
+@media(max-width:600px){
+ .robby-board .robby-ranking-card{gap:15px;padding:14px 5px 14px 10px;min-height:170px}
+ .robby-podium-run{grid-template-columns:22px minmax(0,1fr);gap:0 6px;font-size:11px}
+ .robby-podium-run>span:last-child{grid-column:2;font-size:10px}
+ .robby-publication-options{grid-template-columns:minmax(0,1fr)}
+}
+.robby-board .robby-journey-heading{grid-template-columns:auto minmax(0,1fr) auto}
+.robby-journey-heading button,.robby-board .robby-journey-heading button{width:46px;height:46px;min-width:46px;min-height:46px;align-self:center;justify-content:center;padding:10px;border:1px solid #6c805f;border-radius:50%;color:#e7ecd0;background:#19382b}
+.robby-journey-heading button svg{display:block;flex:none;width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+@media(hover:hover){.robby-journey-heading button:hover,.robby-board .robby-journey-heading button:hover{background:#243e2e;border-color:#ceb574;filter:none}}
+.robby-board{scroll-margin-top:120px}#robby-shell:fullscreen .robby-board{scroll-margin-top:0}
+.robby-board-settings summary::before{content:'›';font-size:20px;line-height:1;margin-right:10px;color:#dac786}
+.robby-board-settings[open] summary::before{transform:rotate(90deg)}

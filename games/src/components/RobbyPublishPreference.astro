@@ -3,4 +3,4 @@ import {robbyBoardCopy} from '../lib/robby-board-copy';
 import type {Language} from '../lib/i18n';
 const {lang}=Astro.props as {lang:Language},t=robbyBoardCopy(lang);
 ---
-<label class="robby-publication-preference"><span>{t.preference}</span><select data-robby-publication><option value="ask">{t.ask}</option><option value="always">{t.always}</option><option value="never">{t.never}</option></select></label>
+<fieldset class="robby-publication-preference" data-robby-publication data-value="ask"><legend>{t.preference}</legend><div class="robby-publication-options">{(['ask','always','never'] as const).map(value=><button type="button" data-publication-value={value} aria-pressed={value==='ask'?'true':'false'}>{t[value]}</button>)}</div></fieldset>
