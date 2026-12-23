@@ -2,14 +2,14 @@
 
 Stand: 23. Dezember 2026.
 
-**Ziel: 100 handgebaute Level. Spielbar: 01–70.**
-71–100 sind Entwürfe, keine fertigen oder bereits anwählbaren Level.
+**Ziel: 100 handgebaute Level. Spielbar: 01–80.**
+81–100 sind Entwürfe, keine fertigen oder bereits anwählbaren Level.
 Die Umsetzung erfolgt in getesteten Paketen, nicht als zufällige Fülllevel.
 
 ## Dramaturgie
 
 Zehn Kapitel mit je zehn Werkstätten. Reise und Levelbestenliste zeigen nur
-veröffentlichte Werkstätten; die ersten sieben Kapitel sind vollständig.
+veröffentlichte Werkstätten; die ersten acht Kapitel sind vollständig.
 Alle veröffentlichten Level bleiben frei anwählbar.
 
 | Kapitel | Level | Leitidee / Stand |
@@ -21,7 +21,7 @@ Alle veröffentlichten Level bleiben frei anwählbar.
 | 5 – Zerbrechliches Gleichgewicht | 41–50 | Tragende Böden, veränderliche Wege und irreversible Entscheidungen. Fertig. |
 | 6 – Wege durch den Raum | 51–60 | Portalpaare, getrennte Arbeitsräume und räumliche Abhängigkeiten. Fertig. |
 | 7 – Energie im Takt | 61–70 | Timing beim Transport statt hektischer Reaktionen. Fertig. |
-| 8 – Die autonomen Gärten | 71–80 | Mäher als berechenbarer Mitspieler und Störfaktor; optionale Sammelwege. Geplant. |
+| 8 – Die autonomen Gärten | 71–80 | Mäher als berechenbarer Mitspieler und Störfaktor; optionale Sammelwege. Fertig. |
 | 9 – Kettenreaktionen | 81–90 | Kontrollierte Wirkungsfolgen mit Zwischenstopps und Sicherungen. Geplant. |
 | 10 – Das Herz der Werkstatt | 91–100 | Meisterprüfungen aus bekannten Regeln; großes, lesbares Finale. Geplant. |
 
@@ -181,22 +181,44 @@ werden beschleunigt. Sichere Zwischenräume und vorbereitete Landungen zählen.
   Konzeptvignetten ergänzen Reise und Bestenliste bis level-70.
 - Games und Backend zusammen aktualisieren. Keine neue Migration oder .env-Werte.
 
-Nächste Etappe: **Kapitel 8, Level 71–80 – Die autonomen Gärten.**
+## Paket 6 – Die autonomen Gärten (71–80, umgesetzt)
+
+Acht vollständige Zehnerkapitel, **80 spielbare Level**. Helfer räumen Moos,
+pressen Platten und können mit kontrollierten Kugellieferungen gestoppt werden.
+Ihre bestehende gespeicherte Navigation bleibt unverändert. Kein Pflichtziel
+verlangt, einen gefährdeten Boden innerhalb einer versteckten Frist zu retten.
+
+| Nr. | Titel | Rätselkern / Spannungsrolle |
+| --- | --- | --- |
+| 71 | Der Gartenauftrag | Helfer räumt den abgetrennten Portalgarten und kann dessen Platte bedienen; äußerer Schalter sichert den Ausgang dauerhaft. |
+| 72 | Der falsche Rasen | Helfer räumt einen enthaltenen Fallschacht. Nach Vorbereitung der Portal-Landung gibt Robby die Kugel frei, die den Helfer stoppt und zur Zielplatte reist. |
+| 73 | Die automatische Platte | Band führt Helfer zur Platte; eine fernfreigegebene Kiste hält ihn dort fest. Kein hektisches Dauerwarten auf einen offenen Durchgang. |
+| 74 | Der Samenumweg | Sicherer Pflichttransport und optionaler Portalgarten mit Samen. Helfer kann Samen aufdecken, spätere Durchgänge können Blüten abmähen. |
+| 75 | Der stille Garten | Erholung ohne Helfer: seitliche Kistenlieferung, freiwillige gemischte Sammelziele. |
+| 76 | Die sichere Trennung | Feste Wände und ein für Mäher unpassierbares Portal schützen Rissstütze und Bandlieferung vor dem Bonusgarten. |
+| 77 | Der Abfangstein | Band führt den Helfer wiederholt zum sichtbaren Abfangpunkt; Robby gibt die Kugel nach Vorbereitung des Portalempfangs frei. |
+| 78 | Die goldene Route | Freiwillige Wertungswerkstatt mit Blütengruppe, Gold, Pilz und reifem Samen. Keine Mäher zerstören diese vollständige Bonusroute. |
+| 79 | Zwei Helfer | Zwei räumlich getrennte Helfer bedienen eigene Platten; zwei folgende Kisten sichern ihre Arbeitspositionen. |
+| 80 | Die Gartenmeisterei | Kugel stoppt den Schachthelfer und reist zur ersten Platte; getrennte Rissstützen-Kiste belädt die zweite. Beide Gewichte bleiben nötig. |
+
+- Alle zehn haben echte vollständige Eingabe-Lösungen, unabhängige deterministische
+  Wiederholung und positive Sackgassenprüfung nach jedem Takt, auch nach Bonusverfall.
+- Acht Helferwerkstätten werden zusätzlich nach sechs verschiedenen Wartezeiten
+  gelöst. Ein 2000-Takt-Test sichert die Trennung von Mähergarten und Pflichtfracht.
+- Tests prüfen den tatsächlichen Helferstopp, festgehaltene Plattenhelfer und
+  beide Kisten bei zwei Helfern. Die gesamte Goldroute in Level 78 ist sammelbar;
+  keines der beiden Pflichtgewichte im Finale lässt sich per Portal umgehen.
+- Pflichtziele bleiben unabhängig von optionalen Samen, die ein Mäher abmähen kann.
+  Die geplante Bodenbedrohung in Level 72 ist bewusst als vorbereitbarer,
+  eingeschlossener Abfangschacht statt als unbemerkt ablaufende Frist umgesetzt.
+- Layout-Fixture schützt zusätzlich Level 61–70. Alle bisherigen 70 Level,
+  Boards und workshop-v1 bleiben unverändert. Vier Sprachen, acht Kapitel,
+  lokale Konzeptvignetten und passende Punkte-Caps bis level-80.
+- Games und Backend zusammen aktualisieren. Keine neue Migration oder .env-Werte.
+
+Nächste Etappe: **Kapitel 9, Level 81–90 – Kettenreaktionen.**
 
 ## Nächste Pakete – konkrete Entwürfe
-
-### Kapitel 8 (71–80)
-
-71. **Der Gartenauftrag** – Mäher räumt einen nützlichen Arbeitsweg.
-72. **Der falsche Rasen** – gefährdete Stütze erkennen und den Helfer rechtzeitig stoppen.
-73. **Die automatische Platte** – Mäherbetätigung nutzen, Robby bereitet die Lieferung vor.
-74. **Der Samenumweg** – Mäher legt optionale Samen frei; Pflichtweg bleibt stabil.
-75. **Der stille Garten** – ruhiges Sammelrätsel ohne bewegliche Helfer.
-76. **Die sichere Trennung** – Mäherbereich vom empfindlichen Frachtweg fernhalten.
-77. **Der Abfangstein** – vorbereitete Kugel gezielt zur Helferabschaltung nutzen.
-78. **Die goldene Route** – optionale Wertungsroute mit mehreren Sammelarten.
-79. **Zwei Helfer** – räumlich getrennte, reproduzierbare Mäheraufgaben.
-80. **Die Gartenmeisterei** – Kapitelprüfung mit kontrollierter Autonomie und sicherem Pflichtweg.
 
 ### Kapitel 9 (81–90)
 

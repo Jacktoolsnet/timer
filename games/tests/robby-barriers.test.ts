@@ -113,8 +113,8 @@ function solve(level:number){
  const exit=s.tiles.indexOf('exit');go(exit%s.width,Math.floor(exit/s.width));assert.equal(s.hearts,8);assert.equal(s.phase,'won');
 }
 for(const level of [13,14])test(`rhythmic workshop ${level+1} has a complete solution with route checking every tick`,()=>solve(level));
-test('all seventy levels and barrier instructions have four complete translations',()=>{
- assert.equal(ROBBY_LEVEL_COUNT,70);for(let i=0;i<ROBBY_LEVEL_COUNT;i++){const s=newRobby(robbyLevelRows(i));assert.equal(s.total,8);assert.equal(robbyHasPossibleRoute(s),true);}
+test('all eighty levels and barrier instructions have four complete translations',()=>{
+ assert.equal(ROBBY_LEVEL_COUNT,80);for(let i=0;i<ROBBY_LEVEL_COUNT;i++){const s=newRobby(robbyLevelRows(i));assert.equal(s.total,8);assert.equal(robbyHasPossibleRoute(s),true);}
  for(const field of ['level14','level15','level14Body','level15Body'] as const)assert.equal(new Set(Object.values(robbyCopy).map(c=>c[field])).size,4);
  for(const c of Object.values(robbyCopy))assert.ok(c.rules.includes('1.44')||c.rules.includes('1,44'));
 });

@@ -23,12 +23,13 @@ function solution(level:number,waitForBonuses=false,collectBonus=false,initialDe
     for(const [d,[dx,dy]] of Object.entries(ROBBY_DELTAS) as [Direction,readonly[number,number]][]){
      const x=p.x+dx,y=p.y+dy,t=robbyTile(game,x,y),isTarget=x===tx&&y===ty;
      if(!isTarget&&(protectedCells.has(x+','+y)||level>=40&&t==='fragile'))continue;
-     if(['wall','brick','magnet'].includes(t)||t==='switch'&&!isTarget||t==='gate'&&!robbyGateOpen(game,x,y)||t==='exit'&&game.hearts!==game.total||game.objects.some(o=>o.x===x&&o.y===y)||!isTarget&&game.objects.some(o=>o.x===x&&o.y===y-1))continue;
+     if(['wall','brick','magnet'].includes(t)||t==='switch'&&!isTarget||t==='gate'&&!robbyGateOpen(game,x,y)||t==='exit'&&game.hearts!==game.total||game.objects.some(o=>o.x===x&&o.y===y)||game.mowers?.some(m=>m.x===x&&m.y===y)||!isTarget&&game.objects.some(o=>o.x===x&&o.y===y-1))continue;
      const warp=robbyTransportTarget(game,x,y),dest=warp??{x,y};
-     if(warp&&game.objects.some(o=>o.x===warp.x&&o.y===warp.y))continue;
+     if(warp&&(game.objects.some(o=>o.x===warp.x&&o.y===warp.y)||game.mowers?.some(m=>m.x===warp.x&&m.y===warp.y)))continue;
      queue.push({...dest,path:[...p.path,d]});
     }
    }
+   if(!path?.length&&level>=70){tick();continue;}
    assert.ok(path?.length,`no route in ${level+1} to ${tx},${ty} from ${game.player.x},${game.player.y}: ${JSON.stringify(game.objects)}`);
    const [dx,dy]=ROBBY_DELTAS[path![0]],x=game.player.x+dx,y=game.player.y+dy;
    if(robbyTile(game,x,y)==='barrier'&&!robbyBarrierOpen(game,x,y)){tick();continue;}
@@ -259,6 +260,54 @@ function solution(level:number,waitForBonuses=false,collectBonus=false,initialDe
   go(10,3);tick('right');wait(65);
   assert.equal(robbyGateOpen(game,12,5),true);break;
 
+ case 70:
+  wait(100);assert.ok(game.mowers?.[0].actions,'the garden helper really works');
+  go(10,3);go(10,8);go(11,8);assert.equal(robbyGateOpen(game,12,8),true);break;
+ case 71:
+  go(8,6);go(8,5);go(8,4);go(9,4);
+  for(let n=0;robbyTile(game,4,3)==='moss'&&n<200;n++)tick();
+  go(8,8);tick('left');wait(40);
+  assert.equal(game.mowers?.length,0);assert.equal(robbyGateOpen(game,11,5),true);break;
+ case 72:
+  for(let n=0;game.mowers?.[0]?.x!==9&&n<400;n++)tick();
+  assert.equal(game.mowers?.[0]?.x,9);go(3,7);tick('left');wait(50);
+  assert.ok(game.objects.some(o=>o.kind==='crate'&&o.x===8&&o.y===4),'crate holds the helper at its work position');
+  assert.equal(game.mowers?.[0]?.x,9);assert.equal(robbyGateOpen(game,12,5),true);break;
+ case 73:
+  go(3,6);go(3,5);go(3,4);go(3,3);tick('left');wait(20);
+  assert.equal(robbyGateOpen(game,12,8),true);break;
+ case 74:
+  go(6,6);go(3,6);tick('right');tick('right');go(4,5);
+  assert.equal(robbyGateOpen(game,8,5),true);break;
+ case 75:
+  go(5,6);go(5,5);go(3,4);go(3,3);tick('left');wait(30);
+  assert.equal(robbyGateOpen(game,12,8),true);break;
+ case 76:
+  go(9,6);go(9,5);go(9,4);go(10,4);go(2,9);
+  for(let n=0;n<400;n++){
+   if(game.mowers?.[0]?.x===5&&game.mowers?.[0]?.y===3&&game.tick%7<=3)break;
+   tick();
+  }
+  assert.equal(game.mowers?.[0]?.x,5);tick('up');tick('down');wait(35);
+  assert.equal(game.mowers?.length,0);assert.equal(robbyGateOpen(game,12,5),true);break;
+ case 77:
+  if(collectBonus){
+   wait(28);go(2,2);go(5,2);go(4,5);go(5,6);go(2,3);go(2,4);go(3,3);go(4,3);wait(56);go(3,3);
+  }
+  go(9,5);go(10,5);assert.equal(robbyGateOpen(game,11,5),true);break;
+ case 78:
+  for(let n=0;(!game.mowers?.some(m=>m.x===5&&m.y===4)||!game.mowers?.some(m=>m.x===10&&m.y===4))&&n<600;n++)tick();
+  go(2,8);tick('left');wait(60);
+  assert.ok(game.objects.some(o=>o.x===4&&o.y===4));assert.ok(game.objects.some(o=>o.x===9&&o.y===4));
+  assert.ok(game.mowers?.some(m=>m.x===5&&m.y===4));assert.ok(game.mowers?.some(m=>m.x===10&&m.y===4));
+  assert.equal(robbyGateOpen(game,12,5),true);break;
+ case 79:
+  go(8,6);go(8,5);go(8,4);go(9,4);go(10,6);go(10,5);go(10,4);go(11,4);
+  for(let n=0;robbyTile(game,4,3)==='moss'&&n<200;n++)tick();
+  go(2,8);tick('left');wait(40);assert.equal(game.mowers?.length,0);
+  assert.equal(robbyGateOpen(game,12,5),false,'the second delivery remains mandatory');
+  go(10,3);tick('right');wait(20);assert.equal(robbyGateOpen(game,12,5),true);break;
+
  }
  // Mandatory goals only: no bonus is required to unlock the exit.
  for(let i=0;i<game.tiles.length;i++)if(game.tiles[i]==='heart')go(i%game.width,Math.floor(i/game.width));
@@ -282,7 +331,7 @@ test('campaign chapters, localized copy and preview assets cover exactly the pla
  const {robbyCampaignCopy,robbyPreviewIndex}=await import('../src/lib/robby-campaign-copy.ts');
  const {existsSync}=await import('node:fs');
  for(const lang of ['de','en','es','fr'] as const){
-  const copy=robbyCampaignCopy(lang);assert.equal(copy.titles.length,ROBBY_LEVEL_COUNT);assert.equal(copy.bodies.length,ROBBY_LEVEL_COUNT);assert.equal(copy.chapters.length,7);
+  const copy=robbyCampaignCopy(lang);assert.equal(copy.titles.length,ROBBY_LEVEL_COUNT);assert.equal(copy.bodies.length,ROBBY_LEVEL_COUNT);assert.equal(copy.chapters.length,8);
   assert.equal(new Set(copy.titles).size,ROBBY_LEVEL_COUNT);
   for(let i=0;i<ROBBY_LEVEL_COUNT;i++){
    assert.ok(copy.titles[i]?.length>3);assert.ok(copy.bodies[i]?.length>20);
@@ -380,6 +429,37 @@ test('the rhythm finale requires both weights even with its freight portal avail
  for(const x of [9,10]){
   const snapshot=robbySnapshot(game);snapshot.player={x:1,y:9};snapshot.phase='playing';
   snapshot.objects=snapshot.objects.filter(o=>o.x!==x);
+  assert.equal(robbyGateOpen(snapshot,12,5),false);assert.equal(robbyHasPossibleRoute(snapshot),false);
+ }
+});
+
+test('workshops 61–70 preserve their exact published layouts and board identities',async()=>{
+ const {readFileSync}=await import('node:fs'),{createHash}=await import('node:crypto');
+ const hashes=JSON.parse(readFileSync(new URL('./fixtures/robby-expansion-61-70.json',import.meta.url),'utf8'));
+ assert.equal(hashes.length,10);
+ for(let i=0;i<10;i++)assert.equal(createHash('sha256').update(robbyLevelRows(i+60).join('\n')).digest('hex'),hashes[i]);
+});
+test('the golden route offers its complete group, gold, mushroom and mature seed',()=>{
+ const {game}=solution(77,false,true);assert.equal(game.score,1850);assert.deepEqual(game.bonusGroups,[1]);
+});
+
+for(const level of [70,71,72,73,75,76,78,79]){
+ test(`garden workshop ${level+1} remains solvable with different helper progress`,()=>{
+  for(const delay of [0,7,23,48,143,509])solution(level,false,false,delay);
+ });
+}
+test('the separated garden helper cannot undermine the mandatory fragile delivery after a long wait',()=>{
+ const game=newRobby(robbyLevelRows(75));
+ for(let i=0;i<2000;i++){
+  stepRobby(game);assert.equal(robbyHasPossibleRoute(game),true);
+  assert.ok(game.mowers?.every(m=>m.x>=9&&m.x<=10&&m.y>=2&&m.y<=6));
+ }
+ assert.equal(robbyTile(game,3,3),'fragile');assert.ok(game.objects.some(o=>o.kind==='crate'&&o.x===3&&o.y===2));
+});
+test('the garden finale portal cannot bypass either of its two mandatory weights',async()=>{
+ const {robbySnapshot}=await import('../src/lib/robby-engine.ts'),{game}=solution(79);
+ for(const x of [8,10]){
+  const snapshot=robbySnapshot(game);snapshot.player={x:1,y:9};snapshot.phase='playing';snapshot.objects=snapshot.objects.filter(o=>o.x!==x);
   assert.equal(robbyGateOpen(snapshot,12,5),false);assert.equal(robbyHasPossibleRoute(snapshot),false);
  }
 });

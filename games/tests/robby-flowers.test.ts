@@ -62,8 +62,8 @@ function solve(collect:boolean){
 }
 test('the flower workshop is fully solvable after every flower has vanished and without visiting any flower cell',()=>{const s=solve(false);assert.equal(s.score,800);assert.equal(s.flowers!.filter(f=>f.collectedAt!==undefined).length,0);});
 test('the same workshop has a complete six-flower, eight-heart bonus route',()=>{const s=solve(true);assert.equal(s.flowers!.filter(f=>f.collectedAt!==undefined).length,6);assert.equal(s.score,800+s.flowers!.reduce((sum,f)=>sum+(f.points??0),0));});
-test('seventy eight-heart workshops and all bonus UI strings are localized',()=>{
- assert.equal(ROBBY_LEVEL_COUNT,70);for(let i=0;i<ROBBY_LEVEL_COUNT;i++){const s=newRobby(robbyLevelRows(i));assert.equal(s.total,8);assert.equal(robbyHasPossibleRoute(s),true);}
+test('eighty eight-heart workshops and all bonus UI strings are localized',()=>{
+ assert.equal(ROBBY_LEVEL_COUNT,80);for(let i=0;i<ROBBY_LEVEL_COUNT;i++){const s=newRobby(robbyLevelRows(i));assert.equal(s.total,8);assert.equal(robbyHasPossibleRoute(s),true);}
  for(const c of Object.values(robbyCopy)){assert.ok(c.points);assert.ok(c.flowers);assert.ok(c.levelSummary.includes('{points}'));assert.ok(c.level20Body);}
  assert.equal(new Set(Object.values(robbyCopy).map(c=>c.level20)).size,4);
 });

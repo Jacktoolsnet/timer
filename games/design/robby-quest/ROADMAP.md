@@ -244,14 +244,14 @@ Level; bestehende Wertung, Versionen und Datenschutz-Datenfelder bleiben erhalte
 ## Ausbau auf 100 Level – begonnen
 
 Siehe **[CAMPAIGN.md](CAMPAIGN.md)** für Kapitelbogen, Entwürfe bis Level 100 und
-Freigabekriterien. Aktuell **70 spielbare Werkstätten**, nicht bereits 100.
+Freigabekriterien. Aktuell **80 spielbare Werkstätten**, nicht bereits 100.
 
 - Erstes Erweiterungspaket **25–34**: zehn handgebaute Kombinationsrätsel mit acht
   Herzen, vier Sprachen, echten Lösungsreplays und Bonus-unabhängigen Pflichtzielen.
-- Reise und Bestenliste gruppieren jetzt in sieben vollständige Zehnerkapitel (10/10/10/10/10/10/10).
+- Reise und Bestenliste gruppieren jetzt in acht vollständige Zehnerkapitel (10/10/10/10/10/10/10/10).
   Unfertige Werkstätten werden nicht als scheinbar spielbare Einträge angezeigt.
 - Ursprüngliche 24 Layouts und workshop-v1-Boards bleiben unverändert;
-  zusätzliche Boards bis level-70, keine Datenbankmigration.
+  zusätzliche Boards bis level-80, keine Datenbankmigration.
 - Neue Werkstätten verwenden passende vorhandene Konzeptvignetten.
 - Zweites Paket **35–40** schließt Kapitel 4 ab: Zwischenparken, getrennte
   Stromkreise, Rücktransport, Blumenpause, drei Arbeitsplätze und große Lieferung.
@@ -273,4 +273,12 @@ Freigabekriterien. Aktuell **70 spielbare Werkstätten**, nicht bereits 100.
   Die bisherigen Layouts 51–60 bleiben unverändert. Lösungsreplays mit Bonusverfall
   und unterschiedlichen Startphasen, komplette Garten-Bonusroute sowie eine
   Anti-Portalabkürzungsprüfung sichern den neuen Abschnitt.
-- Nächste Etappe: Kapitel 8 mit **71–80**; danach **81–90**, **91–100**.
+- Sechstes Paket **71–80**, Die autonomen Gärten, ist umgesetzt:
+  abgetrennte Arbeitsgärten, kontrollierter Helferstopp, per Kiste gesicherte
+  Plattenhelfer, optionale Samen und die komplette gemischte Goldroute.
+  Zwei Helfer bedienen getrennte Platten; die Gartenmeisterei kombiniert eine
+  ferntransportierte Kugel mit einer zweiten Rissstützen-Lieferung.
+  Lösungen nach verschiedenen Wartezeiten und langer Untätigkeit, sichere
+  Trennung der Pflichtfracht sowie Portal-Abkürzungsprüfung sind getestet.
+  Die bisherigen Layouts 61–70 bleiben unverändert.
+- Nächste Etappe: Kapitel 9 mit **81–90**; danach **91–100**.

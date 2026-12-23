@@ -52,6 +52,16 @@ const expansion:Record<Language,{chapters:string[];levels:[string,string][]}>={
    ["Der Taktgarten", "Zwischen den Laserfeldern liegen sichere Gärten. Die beiden Blütengruppen und die goldene Blüte bringen freiwillige Zusatzpunkte; für das Portal zählen nur die Herzen."],
    ["Zwei Lieferfenster", "Bereite zuerst den linken Schacht vor und liefere die erste Kiste durch ihr Laserfenster. Dahinter wartet die zweite unabhängige Lieferung zum letzten Tor."],
    ["Der Energietakt", "Bereite den Portalempfang und beide Landungen vor. Übergib die gepufferte Kiste an das Frachtportal und löse danach die zweite Rissstütze. Beide Gewichte sind für das Ziel nötig."],
+   ["Der Gartenauftrag", "Das Portal führt in den Arbeitsgarten. Der Helfer räumt Moos und kann die Druckplatte betätigen. Der Schalter am äußeren Rückweg öffnet das Tor dauerhaft. Sammle alle Herzen und nutze den Durchgang."],
+   ["Der falsche Rasen", "Der Helfer legt den schmalen Fallschacht frei. Bereite die Portal-Landung vor und gib erst danach die Kugel mit Schalter II frei. Die festen Seitenwände halten den Helfer im Abfangbereich."],
+   ["Die automatische Platte", "Warte, bis der Helfer die rechte Druckplatte erreicht hat. Schalter II gibt die folgende Kiste frei. Sie hält ihn an seinem Arbeitsplatz fest und sichert den Durchgang."],
+   ["Der Samenumweg", "Löse zuerst die sichere Kistenlieferung zum Tor. Der Helfer im abgetrennten Portalgarten legt freiwillige Samen frei, kann ihre späteren Blüten aber auch wieder abmähen."],
+   ["Der stille Garten", "Schiebe die Kiste auf festem Untergrund zur Druckplatte. Ohne bewegliche Helfer bleibt Zeit für freiwillige Blüten, Pilz, Samen und die goldene Route."],
+   ["Die sichere Trennung", "Bereite die Bandlieferung vor und löse ihre Rissstütze aus. Feste Wände und ein Portal trennen den Mähergarten vom empfindlichen Frachtweg; der Bonusgarten bleibt freiwillig."],
+   ["Der Abfangstein", "Bereite die Landung hinter dem Frachtportal vor. Warte, bis der Helfer am rechten Abfangpunkt steht, und gib mit Schalter II die Kugel frei. Das Band führt ihn immer wieder dorthin zurück."],
+   ["Die goldene Route", "Der Schalter öffnet den sicheren Pflichtweg. Die Blütengruppe, der Pilz, der Samen und die goldene Blüte bilden eine freiwillige Wertungsroute ohne Mäher. Lass den Samen erst ausreifen."],
+   ["Zwei Helfer", "Zwei getrennte Helfer bedienen ihre eigenen Druckplatten. Warte auf beide Arbeitspositionen und gib mit Schalter III die beiden Kisten frei, damit die Durchgänge dauerhaft gesichert bleiben."],
+   ["Die Gartenmeisterei", "Bereite beide Landungen vor. Der Helfer räumt den Kugelschacht frei; Schalter III gibt die Kugel frei und stoppt ihn sicher. Liefere danach die Kiste über ihre Rissstütze. Beide Gewichte sind nötig."],
   ],
  },
  en:{
@@ -103,6 +113,16 @@ const expansion:Record<Language,{chapters:string[];levels:[string,string][]}>={
    ["The rhythm garden", "Safe gardens lie between the laser fields. Both flower groups and the golden flower offer optional points; only the hearts are required for the exit."],
    ["Two delivery windows", "Prepare the left shaft first and deliver the first crate through its laser window. Beyond it, a second independent delivery opens the final gate."],
    ["The energy rhythm", "Prepare the portal receiver and both landings. Hand the buffered crate over to the freight portal, then trigger the second cracked support. Both weights are required to reach the exit."],
+   ["The garden assignment", "The portal leads into the working garden. The helper clears moss and can press the plate. The switch on the outer return route opens the gate permanently. Collect every heart and use the passage."],
+   ["The wrong patch", "The helper clears the narrow falling shaft. Prepare the portal landing before releasing the sphere with switch II. The solid side walls keep the helper in the interception area."],
+   ["The automatic plate", "Wait until the helper reaches the right-hand pressure plate. Switch II releases the following crate. It holds the helper at its work position and secures the passage."],
+   ["The seed detour", "Complete the safe crate delivery to the gate first. The helper in the isolated portal garden uncovers optional seeds, but can also mow down their later blooms."],
+   ["The quiet garden", "Push the crate along solid ground to the pressure plate. With no moving helpers, there is time for optional flowers, a mushroom, a seed and the golden route."],
+   ["The safe separation", "Prepare the belt delivery and trigger its cracked support. Solid walls and a portal separate the mower garden from the delicate freight route; the bonus garden is optional."],
+   ["The interception stone", "Prepare the landing beyond the freight portal. Wait until the helper reaches the right-hand interception point and release the sphere with switch II. The belt keeps returning it to that point."],
+   ["The golden route", "The switch opens the safe mandatory route. The flower group, mushroom, seed and golden flower form an optional scoring route without mowers. Let the seed mature first."],
+   ["Two garden helpers", "Two separated helpers operate their own pressure plates. Wait for both working positions and release the two crates with switch III to keep the passages permanently secured."],
+   ["The master gardener", "Prepare both landings. The helper clears the sphere shaft; switch III releases the sphere and safely stops it. Then deliver the crate through its cracked support. Both weights are required."],
   ],
  },
  es:{
@@ -154,6 +174,16 @@ const expansion:Record<Language,{chapters:string[];levels:[string,string][]}>={
    ["El jardín del ritmo", "Hay jardines seguros entre los campos láser. Los dos grupos de flores y la flor dorada dan puntos opcionales; para la salida solo hacen falta los corazones."],
    ["Dos ventanas de entrega", "Prepara primero el pozo izquierdo y entrega la primera caja por su apertura láser. Detrás espera una segunda entrega independiente para abrir la última puerta."],
    ["El ritmo de la energía", "Prepara la recepción del portal y ambos aterrizajes. Pasa la caja en espera al portal de carga y activa después el segundo soporte agrietado. Ambos pesos son necesarios para llegar a la salida."],
+   ["La misión del jardín", "El portal lleva al jardín de trabajo. El ayudante quita musgo y puede activar la placa. El interruptor del regreso exterior abre la puerta permanentemente. Recoge todos los corazones y usa el paso."],
+   ["El césped equivocado", "El ayudante despeja el estrecho pozo de caída. Prepara la recepción del portal antes de soltar la esfera con el interruptor II. Las paredes laterales mantienen al ayudante en la zona de interceptación."],
+   ["La placa automática", "Espera a que el ayudante llegue a la placa derecha. El interruptor II libera la caja que viene detrás. Esta lo mantiene en su puesto y asegura el paso."],
+   ["El desvío de las semillas", "Completa primero la entrega segura de la caja a la puerta. El ayudante del jardín aislado descubre semillas opcionales, pero también puede cortar sus flores más tarde."],
+   ["El jardín silencioso", "Empuja la caja sobre suelo firme hasta la placa. Sin ayudantes móviles, hay tiempo para flores, una seta, una semilla y la ruta dorada opcionales."],
+   ["La separación segura", "Prepara la entrega por cinta y activa su soporte agrietado. Las paredes y un portal separan el jardín del cortacésped de la delicada ruta de carga; el jardín de bonos es opcional."],
+   ["La piedra interceptora", "Prepara el aterrizaje detrás del portal de carga. Espera a que el ayudante llegue al punto derecho y suelta la esfera con el interruptor II. La cinta lo devuelve repetidamente a ese punto."],
+   ["La ruta dorada", "El interruptor abre el camino obligatorio seguro. El grupo de flores, la seta, la semilla y la flor dorada forman una ruta de puntos opcional sin cortacéspedes. Deja madurar la semilla."],
+   ["Dos ayudantes de jardín", "Dos ayudantes separados activan sus propias placas. Espera a que ambos lleguen a sus puestos y libera las dos cajas con el interruptor III para mantener los pasos asegurados."],
+   ["La maestría del jardín", "Prepara ambos aterrizajes. El ayudante despeja el pozo; el interruptor III libera la esfera y lo detiene con seguridad. Entrega después la caja por su soporte agrietado. Ambos pesos son necesarios."],
   ],
  },
  fr:{
@@ -205,6 +235,16 @@ const expansion:Record<Language,{chapters:string[];levels:[string,string][]}>={
    ["Le jardin du rythme", "Des jardins sûrs séparent les champs laser. Les deux groupes de fleurs et la fleur dorée offrent des points facultatifs ; seuls les cœurs sont nécessaires pour sortir."],
    ["Deux fenêtres de livraison", "Préparez d’abord le puits gauche et livrez la première caisse par son ouverture laser. Derrière, une seconde livraison indépendante ouvre la dernière porte."],
    ["Le rythme de l’énergie", "Préparez la réception du portail et les deux atterrissages. Confiez la caisse en attente au portail de fret, puis déclenchez le second support fissuré. Les deux poids sont nécessaires pour atteindre la sortie."],
+   ["La mission du jardin", "Le portail mène au jardin de travail. L’assistant enlève la mousse et peut activer la plaque. L’interrupteur du retour extérieur ouvre la porte durablement. Ramassez tous les cœurs et empruntez le passage."],
+   ["Le mauvais gazon", "L’assistant dégage le puits étroit. Préparez la réception du portail avant de libérer la sphère avec l’interrupteur II. Les parois latérales gardent l’assistant dans la zone d’interception."],
+   ["La plaque automatique", "Attendez que l’assistant atteigne la plaque de droite. L’interrupteur II libère la caisse qui suit. Elle le maintient à son poste et sécurise le passage."],
+   ["Le détour des graines", "Terminez d’abord la livraison sûre de la caisse vers la porte. L’assistant du jardin isolé découvre des graines facultatives, mais peut aussi couper leurs fleurs plus tard."],
+   ["Le jardin silencieux", "Poussez la caisse sur le sol solide jusqu’à la plaque. Sans assistant mobile, prenez le temps de chercher fleurs, champignon, graine et parcours doré facultatifs."],
+   ["La séparation sûre", "Préparez la livraison par tapis et déclenchez son support fissuré. Des murs et un portail séparent le jardin de la tondeuse du trajet de fret délicat ; le jardin bonus reste facultatif."],
+   ["La pierre d’interception", "Préparez la réception derrière le portail de fret. Attendez l’assistant au point d’interception de droite et libérez la sphère avec l’interrupteur II. Le tapis le ramène régulièrement à cet endroit."],
+   ["Le parcours doré", "L’interrupteur ouvre le chemin principal sûr. Le groupe de fleurs, le champignon, la graine et la fleur dorée forment un parcours de points facultatif sans tondeuse. Laissez mûrir la graine."],
+   ["Deux assistants du jardin", "Deux assistants séparés activent chacun leur plaque. Attendez leurs deux positions de travail, puis libérez les deux caisses avec l’interrupteur III pour sécuriser durablement les passages."],
+   ["La maîtrise du jardin", "Préparez les deux réceptions. L’assistant dégage le puits ; l’interrupteur III libère la sphère et l’arrête en sécurité. Livrez ensuite la caisse par son support fissuré. Les deux poids sont nécessaires."],
   ],
  },
 };
@@ -222,5 +262,5 @@ export function robbyCampaignCopy(lang:Language){
 }
 /** Reuse the established concept vignettes for new combinations; never request missing assets. */
 export function robbyPreviewIndex(index:number){
- return index<24?index:[4,3,1,11,7,14,10,12,16,8,2,10,12,22,4,8,7,8,4,3,0,4,16,20,2,8,11,12,12,12,22,10,12,1,12,12,14,14,14,10,22,14,12,22,14,14][index-24]??0;
+ return index<24?index:[4,3,1,11,7,14,10,12,16,8,2,10,12,22,4,8,7,8,4,3,0,4,16,20,2,8,11,12,12,12,22,10,12,1,12,12,14,14,14,10,22,14,12,22,14,14,17,18,17,21,22,17,18,23,17,18][index-24]??0;
 }

@@ -1,5 +1,5 @@
 /** Authored workshop puzzles, not random variations. Existing levels 01–24 stay frozen. */
-export const ROBBY_LEVEL_COUNT=70;
+export const ROBBY_LEVEL_COUNT=80;
 export const ROBBY_CAMPAIGN_TARGET=100;
 export const ROBBY_CHAPTER_SIZE=10;
 export function robbyExpansionRows(level:number):string[]{
@@ -268,6 +268,69 @@ export function robbyExpansionRows(level:number):string[]{
   put('#',[[3,6],[4,6],[5,6],[6,6],[8,6],[11,6],[9,7],[10,7]]);
   hearts([[1,2],[5,2],[2,8],[5,7],[8,2],[11,8],[13,3],[14,8]]);
   put('G',[[13,6]]);put('i',[[7,8]]);put('e',[[2,2],[5,8],[10,8]]);break;
+
+ case 70: // A portal-only garden keeps its helper out of the outside routes; Robby can also reach the switch.
+  divide(12);put('I',[[12,8]]);
+  for(let y=1;y<=6;y++){a[y][6]='#';a[y][11]='#';}
+  for(let x=6;x<=11;x++){a[1][x]='#';a[6][x]='#';}
+  put('p',[[4,8],[7,5]]);put('r',[[8,3]]);put('1',[[10,3]]);put('a',[[10,8]]);
+  hearts([[2,2],[4,2],[2,8],[5,8],[8,2],[10,5],[13,3],[14,8]]);
+  put('f',[[3,6],[13,6]]);break;
+ case 71: // The helper clears a contained shaft; a remote release safely stops it and delivers its sphere.
+  divide(11);put('I',[[11,5]]);put('O',[[4,1]]);put('J',[[4,2]]);put('u',[[4,4]]);put('b',[[8,8]]);
+  put('p',[[4,5],[8,3]]);put('1',[[8,6]]);
+  put('#',[[3,2],[5,2],[3,3],[5,3],[3,4],[5,4],[8,7],[7,6],[9,6]]);
+  hearts([[1,2],[6,2],[2,8],[6,8],[9,2],[10,8],[13,3],[14,8]]);
+  put('i',[[2,6],[13,6]]);break;
+ case 72: // A belt-guided helper presses the plate; its following crate locks in that safe working position.
+  divide(12);put('I',[[12,5]]);put('C',[[7,2]]);put('J',[[7,3]]);put('b',[[3,7]]);
+  put('>',[[7,4],[8,4]]);put('r',[[6,4]]);put('1',[[9,4]]);
+  // Put the helper on an ordinary starting cell; the remaining belts guide it to the plate.
+  put('#',[[5,3],[6,3],[8,3],[9,3],[5,4],[10,4],[6,5],[7,5],[8,5],[9,5]]);
+  hearts([[1,2],[4,2],[2,8],[5,8],[10,2],[11,8],[13,3],[14,8]]);
+  put('s',[[2,6],[13,6]]);break;
+ case 73: // Optional seed garden is isolated from the mandatory cracked-support delivery.
+  divide(12);put('I',[[12,8]]);put('C',[[3,2]]);put('F',[[3,3]]);put('1',[[3,6]]);put('#',[[3,7]]);
+  for(let y=1;y<=7;y++){a[y][6]='#';a[y][11]='#';}
+  for(let x=6;x<=11;x++){a[1][x]='#';a[7][x]='#';}
+  put('p',[[4,8],[7,6]]);put('r',[[7,3]]);put('s',[[8,3],[9,5]]);
+  hearts([[1,2],[4,2],[2,8],[5,8],[7,8],[10,8],[13,3],[14,8]]);break;
+ case 74: // Quiet interlude: a supported lateral push and optional mixed discoveries, no moving helper.
+  divide(8);put('I',[[8,5]]);put('C',[[4,6]]);put('1',[[6,6]]);
+  put('#',[[3,7],[4,7],[5,7],[6,7],[11,4],[12,4]]);
+  hearts([[2,2],[6,2],[2,8],[5,8],[10,2],[13,3],[10,7],[13,8]]);
+  put('f',[[3,6]]);put('G',[[12,6]]);put('i',[[10,3]]);put('s',[[3,3]]);break;
+ case 75: // Fixed walls and a robot-only portal separate live mowing from the fragile freight path.
+  divide(12);put('I',[[12,8]]);put('C',[[3,2]]);put('F',[[3,3]]);put('>',[[3,5],[4,5]]);put('1',[[5,6]]);
+  put('#',[[3,6],[4,6],[5,7]]);
+  for(let y=1;y<=7;y++){a[y][8]='#';a[y][11]='#';}
+  for(let x=8;x<=11;x++){a[1][x]='#';a[7][x]='#';}
+  put('q',[[4,8],[10,6]]);put('r',[[9,3]]);put('s',[[10,3]]);put('i',[[9,5]]);
+  hearts([[1,2],[6,2],[2,8],[6,8],[7,2],[7,8],[13,3],[14,8]]);break;
+ case 76: // The belt returns the helper to a visible interception point; a released sphere takes the freight portal.
+  divide(12);put('I',[[12,5]]);put('O',[[5,1]]);put('J',[[5,2]]);put('b',[[2,8]]);
+  put('r',[[3,3]]);put('>',[[4,3]]);put('p',[[5,4],[9,3]]);put('1',[[9,6]]);
+  put('#',[[3,2],[4,2],[6,2],[2,3],[6,3],[3,4],[4,4],[9,7],[8,6],[10,6]]);
+  hearts([[1,2],[7,2],[3,8],[6,8],[10,2],[11,8],[13,3],[14,8]]);
+  put('G',[[7,6]]);put('i',[[13,6]]);break;
+ case 77: // Optional scoring workshop: flowers, seed and mushroom stay safe from autonomous trimming.
+  divide(11);put('I',[[11,5]]);put('a',[[9,5]]);
+  put('#',[[3,4],[5,4],[7,4],[7,5],[7,6]]);
+  hearts([[1,2],[6,2],[2,8],[6,8],[9,2],[10,8],[13,3],[14,8]]);
+  put('e',[[2,2],[5,2],[4,5]]);put('G',[[5,6]]);put('i',[[2,4]]);put('s',[[3,3]]);break;
+ case 78: // Two separated belt helpers are locked onto two plates by their following crates.
+  divide(6);divide(12);put('I',[[6,7]]);put('J',[[12,5]]);put('c',[[2,8]]);
+  put('C',[[3,2],[8,2]]);put('K',[[3,3],[8,3]]);put('>',[[3,4],[8,4]]);
+  put('r',[[4,4],[9,4]]);put('1',[[5,4]]);put('2',[[10,4]]);
+  put('#',[[2,3],[4,3],[5,3],[7,3],[9,3],[10,3],[2,4],[6,4],[7,4],[11,4],[3,5],[4,5],[5,5],[8,5],[9,5],[10,5]]);
+  hearts([[1,2],[5,2],[2,7],[5,8],[7,8],[11,8],[13,3],[14,8]]);
+  put('f',[[2,6]]);put('s',[[13,6]]);put('i',[[11,6]]);break;
+ case 79: // Finale: contain and stop the shaft helper, deliver its sphere remotely, then load the second plate.
+  divide(12);put('I',[[12,5]]);put('O',[[4,1]]);put('K',[[4,2]]);put('u',[[4,4]]);put('c',[[2,8]]);
+  put('p',[[4,5],[8,3]]);put('C',[[10,2]]);put('F',[[10,3]]);put('1',[[8,6],[10,6]]);
+  put('#',[[3,2],[5,2],[3,3],[5,3],[3,4],[5,4],[7,6],[9,6],[11,6],[8,7],[10,7]]);
+  hearts([[1,2],[6,2],[3,8],[5,8],[9,2],[11,8],[13,3],[14,8]]);
+  put('e',[[2,2],[6,8],[13,6]]);put('G',[[14,6]]);put('i',[[7,3]]);break;
  default:throw new Error('Unpublished level');
 
  }

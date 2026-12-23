@@ -1756,3 +1756,28 @@ mit sicheren Warteplätzen, Rissstützen und vorbereiteten Lieferungen.
   Passende neue Punkte-Caps, unveränderte alte Boards und workshop-v1;
   keine Migration und keine neuen Umgebungsvariablen.
 - Nächste geplante Etappe: Kapitel 8 / Level 71–80, Die autonomen Gärten.
+
+
+### Robby Quest: Kapitel 8 – Die autonomen Gärten (71–80)
+
+Aktueller Umfang: **80 spielbare Level**, acht vollständige Zehnerkapitel.
+Acht neue Helferwerkstätten und zwei ruhige Sammelgärten kombinieren die
+bestehenden Mäher mit kontrollierter Fracht und freiwilligen Wertungswegen.
+
+- Helfer räumen Arbeitswege, bedienen Platten und können durch eine folgende
+  Kiste an ihrem Arbeitsplatz gehalten werden. Kugellieferungen stoppen Helfer
+  und reisen durch Portale weiter zum vorbereiteten Empfang.
+- Mähergärten sind von empfindlichen Pflichtstützen getrennt. Keine versteckte
+  Frist bedroht den Pflichtweg, solange Robby die Freigabe noch nicht betätigt.
+  Optionale Samen können aufgedeckt und bei späteren Durchgängen abgemäht werden.
+- Alle zehn haben acht Pflicht-Herzen, echte reproduzierbare Eingabe-Lösungen
+  und Durchläufe nach Bonusverfall, mit Wegprüfung nach jedem Takt.
+  Acht Helferlevel werden zusätzlich nach sechs verschiedenen Wartezeiten gelöst.
+- Lange Trennungsprüfung über 2000 Takte, vollständige Bonusroute für Level 78
+  und Anti-Portalabkürzung bei beiden Gewichten im Finale sind separat getestet.
+- Layouts 01–70 unverändert, zusätzliche Hash-Fixture für 61–70. Vier Sprachen,
+  bestehende lokale Konzeptvignetten, Levelauswahl und Ranglisten bis level-80.
+- **Games und Backend gemeinsam aktualisieren bzw. Backend neu starten**.
+  Passende neue Punkte-Caps, unveränderte alte Boards und workshop-v1;
+  keine Migration und keine neuen Umgebungsvariablen.
+- Nächste geplante Etappe: Kapitel 9 / Level 81–90, Kettenreaktionen.
