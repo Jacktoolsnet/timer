@@ -91,8 +91,8 @@ function solve(level:number){
  const exit=s.tiles.indexOf('exit');go(exit%s.width,Math.floor(exit/s.width));assert.equal(s.hearts,8);assert.equal(s.phase,'won');
 }
 for(const level of [9,10])test(`switch workshop ${level+1} has a complete solution without false dead ends`,()=>solve(level));
-test('all ninety levels and switch instructions are localized in four languages',()=>{
- assert.equal(ROBBY_LEVEL_COUNT,90);
+test('all one hundred levels and switch instructions are localized in four languages',()=>{
+ assert.equal(ROBBY_LEVEL_COUNT,100);
  for(let level=0;level<ROBBY_LEVEL_COUNT;level++){const s=newRobby(robbyLevelRows(level));assert.equal(s.total,8);assert.equal(robbyHasPossibleRoute(s),true);}
  for(const field of ['level10','level11','level10Body','level11Body'] as const)assert.equal(new Set(Object.values(robbyCopy).map(c=>c[field])).size,4);
 });

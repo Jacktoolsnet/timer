@@ -241,17 +241,17 @@ mit erhaltener Scrollposition zur Übersicht. Zeiträume und Veröffentlichungsa
 als Buttons statt Dropdowns. Ein gemeinsamer Top-3-Endpunkt, kein Abfragefächer pro
 Level; bestehende Wertung, Versionen und Datenschutz-Datenfelder bleiben erhalten.
 
-## Ausbau auf 100 Level – begonnen
+## Ausbau auf 100 Level – umgesetzt
 
 Siehe **[CAMPAIGN.md](CAMPAIGN.md)** für Kapitelbogen, Entwürfe bis Level 100 und
-Freigabekriterien. Aktuell **90 spielbare Werkstätten**, nicht bereits 100.
+Freigabekriterien. Aktuell **100 spielbare Werkstätten** – das Ausbauziel ist erreicht.
 
 - Erstes Erweiterungspaket **25–34**: zehn handgebaute Kombinationsrätsel mit acht
   Herzen, vier Sprachen, echten Lösungsreplays und Bonus-unabhängigen Pflichtzielen.
-- Reise und Bestenliste gruppieren jetzt in neun vollständige Zehnerkapitel (10/10/10/10/10/10/10/10/10).
+- Reise und Bestenliste gruppieren jetzt in zehn vollständige Zehnerkapitel (je 10 Level).
   Unfertige Werkstätten werden nicht als scheinbar spielbare Einträge angezeigt.
 - Ursprüngliche 24 Layouts und workshop-v1-Boards bleiben unverändert;
-  zusätzliche Boards bis level-90, keine Datenbankmigration.
+  zusätzliche Boards bis level-100, keine Datenbankmigration.
 - Neue Werkstätten verwenden passende vorhandene Konzeptvignetten.
 - Zweites Paket **35–40** schließt Kapitel 4 ab: Zwischenparken, getrennte
   Stromkreise, Rücktransport, Blumenpause, drei Arbeitsplätze und große Lieferung.
@@ -290,4 +290,13 @@ Freigabekriterien. Aktuell **90 spielbare Werkstätten**, nicht bereits 100.
   Lösungen nach verschiedenen Wartezeiten und nach Bonusverfall prüfen auch,
   dass keine Folgelieferung während der Vorbereitung ungewollt startet.
   Die bisherigen Layouts 71–80 bleiben unverändert.
-- Letzte Etappe: Kapitel 10 mit **91–100**, Das Herz der Werkstatt.
+- Achtes Paket **91–100**, Das Herz der Werkstatt, ist umgesetzt:
+  Rückfracht, tragfähige Portalbrücke, letzter Magnet, zwei Zwischenlager,
+  lichter Bonusgarten, versiegelte Kammer, drei Stromkreise und Portalnetz.
+  Generalprobe und dreistufiges Finale schließen die Reise ab.
+  Replays nach verschiedenen Wartezeiten und nach Bonusverfall, vollständige
+  Bonusroute, Zwei-Gewichte-Prüfung sowie Abschluss-/API-Grenzen für level-100
+  sind getestet. Die bisherigen Layouts 81–90 bleiben unverändert.
+- **Alle 100 Level sind spielbar.** Danach: echte Testspieler-Rückmeldungen zu
+  Schwierigkeit und Lesbarkeit, gezielte Qualitätssicherung statt Fülllevel.
+  Spätere Gesamt-Abenteuerwertung bleibt ein separates Vorhaben.

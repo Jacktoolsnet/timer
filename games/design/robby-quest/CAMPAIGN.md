@@ -2,14 +2,14 @@
 
 Stand: 23. Dezember 2026.
 
-**Ziel: 100 handgebaute Level. Spielbar: 01–90.**
-91–100 sind Entwürfe, keine fertigen oder bereits anwählbaren Level.
-Die Umsetzung erfolgt in getesteten Paketen, nicht als zufällige Fülllevel.
+**Ziel erreicht: 100 handgebaute Level sind spielbar (01–100).**
+Alle zehn Kapitel sind umgesetzt. Die Erweiterungen wurden als getestete
+Pakete gebaut, nicht als zufällige Fülllevel.
 
 ## Dramaturgie
 
 Zehn Kapitel mit je zehn Werkstätten. Reise und Levelbestenliste zeigen nur
-veröffentlichte Werkstätten; die ersten neun Kapitel sind vollständig.
+veröffentlichte Werkstätten; alle zehn Kapitel sind vollständig.
 Alle veröffentlichten Level bleiben frei anwählbar.
 
 | Kapitel | Level | Leitidee / Stand |
@@ -23,7 +23,7 @@ Alle veröffentlichten Level bleiben frei anwählbar.
 | 7 – Energie im Takt | 61–70 | Timing beim Transport statt hektischer Reaktionen. Fertig. |
 | 8 – Die autonomen Gärten | 71–80 | Mäher als berechenbarer Mitspieler und Störfaktor; optionale Sammelwege. Fertig. |
 | 9 – Kettenreaktionen | 81–90 | Kontrollierte Wirkungsfolgen mit Zwischenstopps und Sicherungen. Fertig. |
-| 10 – Das Herz der Werkstatt | 91–100 | Meisterprüfungen aus bekannten Regeln; großes, lesbares Finale. Geplant. |
+| 10 – Das Herz der Werkstatt | 91–100 | Meisterprüfungen aus bekannten Regeln; großes, lesbares Finale. Fertig. |
 
 Die vorhandenen 24 Layouts, Reihenfolge, Level-IDs und Wertungsversion
 bleiben unverändert. Kapitelüberschriften sind nur Navigation, keine neue Regelversion.
@@ -251,22 +251,53 @@ betreten. Spielregeln, Navigation, Schwerkraft und Zünder bleiben unverändert.
   lokale Konzeptvignetten und passende Punkte-Caps bis level-90.
 - Games und Backend zusammen aktualisieren. Keine neue Migration oder .env-Werte.
 
-Nächste Etappe: **Kapitel 10, Level 91–100 – Das Herz der Werkstatt.**
+## Paket 8 – Das Herz der Werkstatt (91–100, umgesetzt)
 
-## Letztes Paket – konkrete Entwürfe
+**100 spielbare Level in zehn vollständigen Kapiteln.** Das Finale kombiniert
+bekannte Mechaniken in sicheren Vorbereitungsphasen und lesbaren Teilschritten.
+Keine neue Sonderregel, keine veränderte Physik und kein Zeitlimit für Pflichtziele.
 
-### Kapitel 10 (91–100)
+| Nr. | Titel | Rätselkern / Spannungsrolle |
+| --- | --- | --- |
+| 91 | Die Rückkehr | Vertraute Kugellandung plus Rücktransport einer fernen Kiste über Band und Portal zur zweiten Platte in der Ausgangswerkstatt. |
+| 92 | Die Werkstattbrücke | Erste Kiste auf einer zu erhaltenden Moosstütze startet die ferne Portallieferung. Beide stabil versorgten Stromkreise bleiben für den Ausgang nötig. |
+| 93 | Der letzte Magnet | Magnet II für Vorbereitung abschalten; Kugel per Portal zur Freigabeplatte liefern, die eine zweite Kiste startet. Feldsteuerung und Ausgangsversorgung sind getrennt. |
+| 94 | Die Energiereserve | Zwei Kisten auf festen Ablagen zwischenparken; erst linke Übergabe, dann Bandnetz umkehren und rechts liefern. |
+| 95 | Der lichte Garten | Ruhiger Schalterweg und vollständig sammelbare freiwillige Route mit zwei Blütengruppen, zwei Samen, Pilzen und Gold. |
+| 96 | Die versiegelte Kammer | Gehaltene Bombe öffnet eine ferne Kammer; deren Kiste bleibt außerhalb der Explosion und wird erst danach über ihre Rissstütze geliefert. |
+| 97 | Die große Weiche | Drei klar getrennte Stromkreise öffnen nacheinander drei Arbeitsbereiche: direkte Kiste, Bandlieferung, Kugel. |
+| 98 | Das Werkstattnetz | Drei Portalpaare für Fracht, Service und Inspektion; erste Lieferung versorgt Brücke und startet zweite Fracht durch ein Laserfenster. |
+| 99 | Vor dem Neustart | Vorbereitete Kugel-/Portalfolge plus unabhängig gehaltene zweite Rissstützen-Kiste; erst beide letzten Lieferungen öffnen den Ausgang. |
+| 100 | Das Herz der Werkstatt | Feld ausschalten und Empfänger vorbereiten, Bandausgang fern sprengen, Magnet aktivieren. Portalkugel gibt letzte Kiste frei, deren Lieferung das Finale öffnet. |
 
-91. **Die Rückkehr** – vertraute Anfangsidee mit einer zusätzlichen räumlichen Abhängigkeit.
-92. **Die Werkstattbrücke** – Portaltransport und stabile Plattenversorgung kombinieren.
-93. **Der letzte Magnet** – Fangschacht, Magnetabschaltung und sichere Weitergabe.
-94. **Die Energiereserve** – Bandumkehr und Zwischenlager für zwei aufeinanderfolgende Ziele.
-95. **Der lichte Garten** – entspannter Pflichtweg, anspruchsvolle freiwillige Bonusroute.
-96. **Die versiegelte Kammer** – vorbereitete Bombenlieferung ohne Pflichtziele im Explosionsradius.
-97. **Die große Weiche** – drei Stromkreise mit gut sichtbaren Teilzielen.
-98. **Das Werkstattnetz** – Serviceportale und Frachtwege in einem zusammenhängenden Rätsel.
-99. **Vor dem Neustart** – Generalprobe mit sicherer Vorbereitung mehrerer Lieferungen.
-100. **Das Herz der Werkstatt** – Finale in lesbaren Etappen; alle Regeln bekannt, keine neue Überraschungsmechanik.
+### Abschlussnachweise
+
+- Alle zehn neuen Level besitzen vollständige echte Eingabe-Lösungen, unabhängige
+  deterministische Wiederholung und positive Sackgassenprüfung nach jedem Takt.
+  Auch nach Bonusverfall bleiben alle Pflichtziele erreichbar.
+- Neun finale Transportwerkstätten werden zusätzlich nach fünf verschiedenen
+  Wartezeiten gelöst. Haltezustände vor Freigaben und sichere Kisten nach dem
+  Bombenabschnitt werden ausdrücklich geprüft.
+- Komplette Bonusroute in Level 95 mit 2600 Punkten; getrennte Prüfung der beiden
+  erforderlichen Gewichte für die Werkstattbrücke. Zusatz-Fixture sichert Level 81–90.
+- Alle bisherigen 90 Layouts und Board-Identitäten bleiben unverändert. Vier
+  Sprachen, zehn Reise-/Ranglistenkapitel und vollständige lokale Konzeptvignetten.
+- Level 100 verwendet den regulären Track **level-100** (nicht level-0100).
+  Backend-Caps und Übersicht umfassen exakt 100 Level; außerhalb 01–100 liegende
+  oder falsch formatierte Tracks bleiben ungültig. Keine Schema-/Regelversionänderung.
+- UI-Grenztest: Nach dem letzten Level erscheint der lokalisierte Abschluss,
+  kein Level 101. Das letzte Ergebnis bleibt freiwillig veröffentlichbar.
+  Der Browser-Grenztest verwendet eine kurze Testkarte; die echte Schlusskarte
+  wird unabhängig durch vollständige Engine-Replays geprüft.
+- Games und Backend zusammen aktualisieren. Keine Migration oder neuen .env-Werte.
+
+### Nach dem Ausbau
+
+Das quantitative Ziel ist erreicht. Nächster sinnvoller Schritt sind Testspieler-
+Durchläufe, Rückmeldungen zu Schwierigkeit und Verständlichkeit und gezielte
+Verbesserungen. Echte neue Regeln oder Änderungen veröffentlichter Layouts brauchen
+weiterhin passende Board-Versionierung; eine spätere Abenteuer-Gesamtwertung ist
+nicht mit den vorhandenen Einzel-Level-Bestenlisten zu vermischen.
 
 ## Freigabe jedes weiteren Pakets
 

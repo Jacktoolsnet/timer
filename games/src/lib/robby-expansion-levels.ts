@@ -1,5 +1,5 @@
 /** Authored workshop puzzles, not random variations. Existing levels 01–24 stay frozen. */
-export const ROBBY_LEVEL_COUNT=90;
+export const ROBBY_LEVEL_COUNT=100;
 export const ROBBY_CAMPAIGN_TARGET=100;
 export const ROBBY_CHAPTER_SIZE=10;
 export function robbyExpansionRows(level:number):string[]{
@@ -393,6 +393,71 @@ export function robbyExpansionRows(level:number):string[]{
   put('#',[[3,2],[5,2],[8,2],[10,2],[4,6],[5,6],[6,6],[3,8],[7,8]]);
   hearts([[1,2],[7,2],[2,8],[6,8],[10,1],[11,8],[13,3],[14,8]]);
   put('G',[[13,6]]);put('i',[[2,6]]);put('e',[[1,5],[8,8],[11,3]]);break;
+
+ case 90: // Return freight from the far workshop to a prepared receiver beside the familiar first sphere.
+  divide(7);divide(12);put('I',[[7,7],[12,5]]);put('O',[[3,2]]);put('F',[[3,3],[8,3]]);put('C',[[8,2]]);
+  put('1',[[3,6],[6,6]]);put('p',[[10,5],[6,3]]);put('q',[[4,8],[11,8]]);put('>',[[8,5],[9,5]]);
+  put('#',[[2,2],[4,2],[2,6],[4,6],[3,7],[5,6],[7,6],[6,7],[8,6],[9,6]]);
+  hearts([[1,2],[5,2],[2,8],[5,8],[9,2],[10,8],[13,3],[14,8]]);
+  put('s',[[2,5]]);put('i',[[13,6]]);break;
+ case 91: // Maintain the moss foundation under the first plate while its gate launches remote portal freight.
+  divide(7);divide(12);divide(13);put('I',[[7,7],[9,3],[12,5]]);put('J',[[13,5]]);
+  put('C',[[3,2],[9,2]]);put('F',[[3,3]]);put('>',[[3,5],[4,5]]);put('1',[[5,6]]);put('2',[[10,6]]);
+  put('p',[[9,5],[10,3]]);put('q',[[4,9],[8,8]]);
+  put('#',[[3,6],[4,6],[6,6],[4,7],[6,7],[4,8],[6,8],[5,9],[8,2],[10,2],[9,6],[11,6],[10,7]]);
+  hearts([[1,2],[6,2],[2,8],[6,4],[8,1],[11,8],[14,3],[14,8]]);
+  put('G',[[11,7]]);put('i',[[2,5]]);break;
+ case 92: // Switchable magnet II delivers a sphere through a portal; its stable plate releases the last crate.
+  divide(12);divide(13);put('I',[[12,5]]);put('K',[[11,3],[13,5]]);put('N',[[10,3]]);put('b',[[2,8]]);
+  put('O',[[6,3]]);put('p',[[9,4],[3,3]]);put('3',[[3,6]]);put('C',[[11,2]]);put('1',[[11,6]]);
+  put('#',[[5,3],[6,4],[7,4],[8,4],[2,6],[4,6],[3,7],[10,2],[10,6],[11,7]]);
+  hearts([[1,2],[5,2],[2,7],[6,8],[8,2],[10,8],[14,3],[14,8]]);
+  put('i',[[2,5]]);put('f',[[14,6]]);break;
+ case 93: // Two crates first park on separate solid shelves; one switch reverses their shared belt network.
+  divide(12);put('I',[[12,5]]);put('C',[[4,2],[7,2]]);put('F',[[4,3],[7,3]]);put('c',[[2,8]]);
+  put('{',[[3,4],[5,4],[6,4],[8,4],[9,4]]);put('1',[[2,6],[10,6]]);
+  put('#',[[4,5],[7,5],[3,5],[5,5],[6,5],[8,5],[9,5],[2,7],[10,7],[6,2],[8,2]]);
+  hearts([[1,2],[5,2],[1,8],[6,8],[10,2],[11,8],[13,3],[14,8]]);
+  put('G',[[11,7]]);put('s',[[13,6]]);break;
+ case 94: // Bright interlude: a safe switch route and a completely optional full scoring garden.
+  divide(8);put('I',[[8,5]]);put('a',[[3,7]]);
+  put('#',[[3,3],[4,3],[4,4],[6,5],[10,4],[11,4],[12,7]]);
+  hearts([[2,2],[6,2],[2,8],[6,8],[9,2],[13,3],[10,8],[14,8]]);
+  put('e',[[2,4],[5,2],[7,7]]);put('j',[[10,3],[12,5],[13,8]]);
+  put('s',[[5,6],[11,6]]);put('i',[[3,5],[13,2]]);put('G',[[14,6]]);break;
+ case 95: // A held bomb opens the sealed room; its separate crate remains safely outside the blast radius.
+  divide(9);divide(12);put('X',[[9,4]]);put('J',[[12,5]]);put('D',[[4,2]]);put('F',[[4,3],[10,3]]);
+  put('p',[[4,5],[8,4]]);put('C',[[10,2]]);put('2',[[10,6]]);put('#',[[8,5],[10,7]]);
+  hearts([[1,2],[6,2],[2,8],[6,8],[10,1],[11,8],[13,3],[14,8]]);
+  put('G',[[7,7]]);put('i',[[13,6]]);break;
+ case 96: // Three visibly separated circuits open successive workshops; each has its own prepared delivery.
+  divide(6);divide(10);divide(13);put('I',[[6,7]]);put('J',[[10,5]]);put('K',[[13,5]]);
+  put('C',[[3,2],[8,2]]);put('O',[[12,2]]);put('F',[[3,3],[8,3],[12,3]]);put('>',[[8,4]]);
+  put('1',[[3,6]]);put('2',[[9,6]]);put('3',[[12,6]]);
+  put('#',[[2,2],[4,2],[2,6],[4,6],[3,7],[8,5],[9,7],[11,2],[11,6],[12,7]]);
+  hearts([[1,2],[5,2],[2,8],[5,8],[7,2],[8,8],[11,3],[14,8]]);
+  put('G',[[11,4]]);put('f',[[4,7]]);put('i',[[14,6]]);break;
+ case 97: // Service and inspection portals prepare a remote chain without bypassing its final cargo lock.
+  divide(6);divide(12);put('I',[[6,7],[10,3]]);put('K',[[12,5]]);
+  put('p',[[3,4],[8,2]]);put('q',[[4,8],[10,8]]);put('t',[[5,2],[11,3]]);
+  put('C',[[3,2],[10,2]]);put('F',[[3,3]]);put('Y',[[10,4]]);put('1',[[8,6]]);put('3',[[10,6]]);
+  put('#',[[7,6],[9,6],[8,7],[11,6],[10,7],[9,2],[11,2]]);
+  hearts([[1,2],[4,2],[2,7],[5,8],[8,1],[11,8],[13,3],[14,8]]);
+  put('s',[[2,5],[13,6]]);put('i',[[9,8]]);break;
+ case 98: // General rehearsal: prepare a timed portal chain and an independently supported second weight.
+  divide(12);put('J',[[12,5]]);put('O',[[3,2]]);put('C',[[5,2],[7,2]]);put('F',[[3,3],[5,3]]);
+  put('I',[[7,3]]);put('>',[[7,5],[8,5]]);put('p',[[9,5],[10,3]]);put('Y',[[10,4]]);
+  put('1',[[3,6]]);put('2',[[5,6],[10,6]]);
+  put('#',[[2,2],[4,2],[6,2],[8,2],[2,6],[4,6],[6,6],[3,7],[5,7],[7,6],[8,6],[9,6],[11,6],[10,7]]);
+  hearts([[1,2],[5,1],[2,8],[6,8],[9,2],[11,8],[13,3],[14,8]]);
+  put('G',[[11,4]]);put('i',[[2,5]]);put('e',[[1,5],[8,8],[13,6]]);break;
+ case 99: // Finale in three deliberate acts: open the outlet, feed the portal magnet, then deliver the released crate.
+  divide(12);put('K',[[12,5]]);put('D',[[2,2]]);put('F',[[2,3]]);put('q',[[2,4],[7,5]]);
+  put('O',[[6,3]]);put('M',[[10,3]]);put('a',[[2,8]]);put('p',[[9,4],[3,3]]);put('2',[[3,6]]);
+  put('C',[[11,2]]);put('J',[[11,3]]);put('<',[[11,5],[10,5],[9,5]]);put('X',[[8,5]]);put('3',[[8,7]]);
+  put('#',[[1,2],[3,2],[5,3],[6,4],[7,4],[8,4],[7,6],[3,7],[2,6],[4,6],[10,2],[8,8]]);
+  hearts([[1,1],[4,2],[2,7],[6,8],[8,2],[11,8],[13,3],[14,8]]);
+  put('e',[[4,7],[9,8],[13,6]]);put('G',[[14,6]]);put('i',[[10,8]]);put('s',[[1,6]]);break;
  default:throw new Error('Unpublished level');
 
  }

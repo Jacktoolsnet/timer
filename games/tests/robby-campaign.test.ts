@@ -6,7 +6,7 @@ import {robbyHasPossibleRoute} from '../src/lib/robby-route.ts';
 /** Replay only real inputs and idle ticks. Never edit the simulation to "solve" a room. */
 function solution(level:number,waitForBonuses=false,collectBonus=false,initialDelay=0){
  const game=newRobby(robbyLevelRows(level)),inputs:(Direction|undefined)[]=[];
- const protectedCells=new Set(({40:['5,7','5,8'],43:['4,6','4,7'],44:['6,3'],45:['5,3'],46:['9,6','9,7'],49:['8,7','8,8'],51:['9,5'],53:['10,4']} as Record<number,string[]>)[level]??[]);
+ const protectedCells=new Set(({40:['5,7','5,8'],43:['4,6','4,7'],44:['6,3'],45:['5,3'],46:['9,6','9,7'],49:['8,7','8,8'],51:['9,5'],53:['10,4'],91:['5,7','5,8']} as Record<number,string[]>)[level]??[]);
  const tick=(direction?:Direction)=>{
   inputs.push(direction);stepRobby(game,direction);
   assert.notEqual(game.phase,'lost',`level ${level+1} tick ${game.tick}: ${game.death} ${JSON.stringify({p:game.player,b:game.blasts,o:game.objects})}`);
@@ -364,6 +364,59 @@ function solution(level:number,waitForBonuses=false,collectBonus=false,initialDe
   assert.equal(robbyGateOpen(game,12,5),false,'last handover is still required');
   go(4,3);tick('left');wait(30);assert.equal(robbyGateOpen(game,12,5),true);break;
 
+ case 90:
+  go(6,5);go(6,4);go(5,4);go(3,5);go(3,4);go(3,3);tick('left');wait(25);
+  assert.equal(robbyGateOpen(game,12,5),false);
+  go(11,8);go(8,4);go(8,3);tick('right');wait(35);assert.equal(robbyGateOpen(game,12,5),true);break;
+ case 91:
+  go(8,8);go(10,5);go(10,4);go(11,4);go(9,4);go(8,4);go(4,9);
+  go(5,5);go(3,4);assert.ok(game.objects.some(o=>o.x===9&&o.y===2),'remote crate stays held before the bridge is powered');
+  go(3,3);tick('left');wait(45);
+  assert.equal(robbyTile(game,5,7),'moss');assert.equal(robbyGateOpen(game,12,5),true);assert.equal(robbyGateOpen(game,13,5),true);break;
+ case 92:
+  go(2,8);go(1,8);go(3,5);go(3,4);go(4,4);go(11,5);go(11,4);go(10,4);
+  go(7,3);go(8,3);go(9,3);go(8,3);
+  assert.ok(game.objects.some(o=>o.kind==='crate'&&o.x===11&&o.y===2));
+  go(2,8);tick('left');wait(60);assert.equal(robbyGateOpen(game,12,5),true);assert.equal(robbyGateOpen(game,13,5),true);break;
+ case 93:
+  go(2,5);go(2,4);go(10,5);go(10,4);go(11,4);
+  go(4,3);tick('left');wait(20);go(7,3);tick('right');wait(20);
+  assert.ok(game.objects.some(o=>o.x===4&&o.y===4));assert.ok(game.objects.some(o=>o.x===7&&o.y===4));
+  go(5,4);tick('left');tick('up');wait(25);assert.equal(robbyGateOpen(game,12,5),false);
+  go(2,8);tick('left');go(6,4);tick('right');tick('up');wait(25);assert.equal(robbyGateOpen(game,12,5),true);break;
+ case 94:
+  go(3,7);go(3,8);
+  if(collectBonus){
+   wait(28);for(const [x,y] of [[2,4],[5,2],[7,7],[10,3],[12,5],[13,8],[14,6],[5,6],[6,6],[3,5],[11,6],[10,6],[13,2]])go(x,y);
+   wait(56);go(5,6);go(11,6);
+  }
+  break;
+ case 95:
+  go(4,4);go(4,3);tick('left');wait(40);assert.equal(robbyTile(game,9,4),'empty');
+  assert.ok(game.objects.some(o=>o.kind==='crate'&&o.x===10&&o.y===2),'sealed receiver stays safe from the blast');
+  go(10,5);go(10,4);go(10,3);tick('right');wait(25);assert.equal(robbyGateOpen(game,12,5),true);break;
+ case 96:
+  go(3,5);go(3,4);go(3,3);tick('left');wait(20);assert.equal(robbyGateOpen(game,6,7),true);
+  go(9,5);go(9,4);go(8,3);tick('left');wait(25);assert.equal(robbyGateOpen(game,10,5),true);
+  go(12,5);go(12,4);go(12,3);tick('left');wait(20);assert.equal(robbyGateOpen(game,13,5),true);break;
+ case 97:
+  go(10,8);go(8,1);go(8,5);go(8,4);go(8,3);go(9,3);go(10,5);go(11,5);go(4,8);
+  assert.ok(game.objects.some(o=>o.x===10&&o.y===2),'service portals do not prematurely dispatch freight');
+  go(3,3);tick('left');wait(65);assert.equal(robbyGateOpen(game,12,5),true);break;
+ case 98:
+  go(3,5);go(3,4);go(4,4);go(5,5);go(5,4);go(6,4);go(10,5);go(11,5);go(7,4);go(8,4);
+  assert.ok(game.objects.some(o=>o.x===7&&o.y===2));go(3,3);tick('left');wait(65);
+  assert.equal(robbyGateOpen(game,12,5),false,'the independent second weight is still required');
+  go(5,3);tick('right');wait(25);assert.equal(robbyGateOpen(game,12,5),true);break;
+ case 99:
+  go(2,8);go(1,8);go(3,5);go(3,4);go(4,4);go(11,4);go(10,4);
+  go(7,3);go(8,3);go(9,3);go(8,3);
+  assert.ok(game.objects.some(o=>o.kind==='crate'&&o.x===11&&o.y===2),'final freight stays held throughout preparation');
+  go(2,3);tick('left');wait(40);assert.equal(robbyTile(game,8,5),'empty');
+  assert.ok(game.objects.some(o=>o.kind==='crate'&&o.x===11&&o.y===2),'bomb stage does not release or damage the final crate');
+  assert.equal(robbyGateOpen(game,12,5),false);go(2,8);tick('left');wait(65);
+  assert.equal(robbyGateOpen(game,12,5),true);assert.ok(game.objects.some(o=>o.kind==='crate'&&o.x===8&&o.y===7));break;
+
  }
  // Mandatory goals only: no bonus is required to unlock the exit.
  for(let i=0;i<game.tiles.length;i++)if(game.tiles[i]==='heart')go(i%game.width,Math.floor(i/game.width));
@@ -387,7 +440,7 @@ test('campaign chapters, localized copy and preview assets cover exactly the pla
  const {robbyCampaignCopy,robbyPreviewIndex}=await import('../src/lib/robby-campaign-copy.ts');
  const {existsSync}=await import('node:fs');
  for(const lang of ['de','en','es','fr'] as const){
-  const copy=robbyCampaignCopy(lang);assert.equal(copy.titles.length,ROBBY_LEVEL_COUNT);assert.equal(copy.bodies.length,ROBBY_LEVEL_COUNT);assert.equal(copy.chapters.length,9);
+  const copy=robbyCampaignCopy(lang);assert.equal(copy.titles.length,ROBBY_LEVEL_COUNT);assert.equal(copy.bodies.length,ROBBY_LEVEL_COUNT);assert.equal(copy.chapters.length,10);
   assert.equal(new Set(copy.titles).size,ROBBY_LEVEL_COUNT);
   for(let i=0;i<ROBBY_LEVEL_COUNT;i++){
    assert.ok(copy.titles[i]?.length>3);assert.ok(copy.bodies[i]?.length>20);
@@ -535,3 +588,33 @@ for(const level of [80,81,82,83,85,86,88,89]){
   for(const delay of [0,7,23,48,143])solution(level,false,false,delay);
  });
 }
+
+test('workshops 81–90 retain their exact published layouts and board identities',async()=>{
+ const {readFileSync}=await import('node:fs'),{createHash}=await import('node:crypto');
+ const hashes=JSON.parse(readFileSync(new URL('./fixtures/robby-expansion-81-90.json',import.meta.url),'utf8'));
+ assert.equal(hashes.length,10);
+ for(let i=0;i<10;i++)assert.equal(createHash('sha256').update(robbyLevelRows(i+80).join('\n')).digest('hex'),hashes[i]);
+});
+test('the bright garden offers both complete groups, mature seeds, mushrooms and gold',()=>{
+ const {game}=solution(94,false,true);assert.equal(game.score,2600);assert.deepEqual([...game.bonusGroups!].sort(),[1,2]);
+});
+
+for(const level of [90,91,92,93,95,96,97,98,99]){
+ test(`final workshop ${level+1} remains solvable after different preparation delays`,()=>{
+  for(const delay of [0,7,23,48,143])solution(level,false,false,delay);
+ });
+}
+test('the final campaign has exactly 100 workshops and a localized completion message',async()=>{
+ const {ROBBY_CAMPAIGN_TARGET}=await import('../src/lib/robby-expansion-levels.ts');
+ const {robbyCopy}=await import('../src/lib/robby-copy.ts');
+ assert.equal(ROBBY_LEVEL_COUNT,100);assert.equal(ROBBY_LEVEL_COUNT,ROBBY_CAMPAIGN_TARGET);
+ for(const c of Object.values(robbyCopy))assert.ok(c.completeBody.includes('100'));
+ assert.throws(()=>robbyLevelRows(100));
+});
+test('the portal bridge needs its first supported weight as well as the final delivery',async()=>{
+ const {robbySnapshot}=await import('../src/lib/robby-engine.ts'),{game}=solution(91);
+ for(const x of [5,10]){
+  const snapshot=robbySnapshot(game);snapshot.player={x:1,y:9};snapshot.phase='playing';snapshot.objects=snapshot.objects.filter(o=>o.x!==x);
+  assert.equal(robbyGateOpen(snapshot,x===5?12:13,5),false);assert.equal(robbyHasPossibleRoute(snapshot),false);
+ }
+});

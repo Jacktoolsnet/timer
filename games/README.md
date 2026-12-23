@@ -1806,3 +1806,30 @@ Zehn neue Werkstätten verbinden bestehende Regeln zu vorbereitbaren Wirkungsket
   Neue Punkte-Caps, unveränderte alte Boards und workshop-v1;
   keine Migration und keine neuen Umgebungsvariablen.
 - Letzte geplante Etappe: Kapitel 10 / Level 91–100, Das Herz der Werkstatt.
+
+
+### Robby Quest: Kapitel 10 – Das Herz der Werkstatt (91–100)
+
+**Ziel erreicht: 100 spielbare Level in zehn vollständigen Kapiteln.**
+Die letzten zehn Werkstätten kombinieren bekannte Regeln in lesbaren Etappen.
+
+- Rücktransport, stabile Portalbrücke, Magnetsicherung, Zwischenlager und Bandumkehr,
+  versiegelte Kammer, drei Stromkreise und drei Portalpaare. Ein ruhiger Bonusgarten
+  unterbricht die Abschlussprüfungen. Das Finale verbindet Sprengung, Magnet,
+  Portalgewicht und letzte Kistenlieferung, ohne neue Überraschungsmechanik.
+- Acht Pflicht-Herzen pro Level; vollständige reale Eingabe-Lösungen mit unabhängigen
+  Replays, Wegprüfung nach jedem Takt und Durchläufen nach Bonusverfall.
+  Neun finale Transportlevel werden auch nach fünf verschiedenen Wartezeiten gelöst.
+- Komplette optionale Bonusroute in Level 95 (2600 Punkte), erforderliche Gewichte
+  der Werkstattbrücke und Haltezustände vor der finalen Freigabe sind geprüft.
+- Layouts 01–90 unverändert, weitere Hash-Fixture für 81–90. Vier Sprachen,
+  vorhandene lokale Konzeptvignetten und alle zehn Kapitel in Reise und Rangliste.
+- Track level-100 ist vollständig unterstützt. Kein level-101 oder level-0100;
+  nach Level 100 bleibt der Abschlussdialog mit erneutem Spielen und freiwilliger
+  Veröffentlichung erreichbar. UI-Grenztest mit Testkarte, echte Schlusskarte
+  separat durch vollständige Lösungsreplays geprüft.
+- **Games und Backend gemeinsam aktualisieren bzw. Backend neu starten**.
+  Neue Punkte-Caps, unveränderte alte Boards und workshop-v1;
+  keine Migration und keine neuen Umgebungsvariablen.
+- Danach: menschliche Testdurchläufe und Rückmeldungen zur Schwierigkeit.
+  Eine mögliche Abenteuer-Gesamtwertung bleibt getrennt von Einzel-Level-Boards.

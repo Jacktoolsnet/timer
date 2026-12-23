@@ -72,6 +72,16 @@ const expansion:Record<Language,{chapters:string[];levels:[string,string][]}>={
    ["Die Bonuskonstellation", "Der Schalter öffnet den ruhigen Pflichtweg. Zwei Blütengruppen, zwei Samen, Pilze und Gold bilden eine freiwillige Wertungsroute. Lass die Samen nach dem Aufdecken ausreifen."],
    ["Die vorbereitete Folge", "Bereite alle drei Landungen und die Bandzuführung von oben vor, ohne die Auslöseplatten zu betreten. Löse erst dann die erste Kugel aus: Sie startet die erste Kiste, deren Platte wiederum die letzte Lieferung freigibt."],
    ["Die Kettenprüfung", "Sprenge zuerst den blockierten Bandausgang frei. Lass danach die Kugel durch das Portal auf ihre Platte fallen. Erst dann übergibst du die sicher gehaltene Kiste aus ihrer Rissstütze an den offenen Transportweg."],
+   ["Die Rückkehr", "Bereite die beiden Landungen in Robbys Ausgangswerkstatt vor. Die Kugel liefert das erste Gewicht; die zweite Kiste muss aus dem fernen Raum über Band und Frachtportal zurückkommen. Das Serviceportal hält den Arbeitsweg offen."],
+   ["Die Werkstattbrücke", "Erkunde zuerst den Empfang über das Serviceportal. Räume die Schächte von oben frei, ohne die Auslöseplatte zu betreten. Die erste Kiste startet die Portallieferung. Das Moos unter ihrer Platte muss als Stütze erhalten bleiben."],
+   ["Der letzte Magnet", "Schalte das Magnetfeld II für die Vorbereitung aus. Räume Portalempfang und Kistenschacht frei, ohne die Auslöseplatte zu betreten. Die magnetisch zugeführte Kugel öffnet den Kistentransport. Beide versorgten Stromkreise bleiben für den Ausgang nötig."],
+   ["Die Energiereserve", "Lass beide Kisten zuerst auf ihren festen Ablagen landen. Bereite die beiden Auffangschächte vor, übergib die erste Kiste nach links und kehre dann das Bandnetz für die zweite Lieferung nach rechts um."],
+   ["Der lichte Garten", "Ein kurzer Schalterweg öffnet den Ausgang. Blütengruppen, Pilze, Samen und Gold bilden eine freiwillige Abschlussroute. Sammle die Gruppen in voller Blüte und gib den aufgedeckten Samen Zeit zum Wachsen."],
+   ["Die versiegelte Kammer", "Bereite den Bombenweg vor und löse seine Rissstütze aus. Die ferne Explosion öffnet die Kammer, ohne die dort gehaltene Kiste zu treffen. Räume danach ihre Landung frei und übergib sie an die Druckplatte."],
+   ["Die große Weiche", "Drei räumlich getrennte Stromkreise öffnen nacheinander die Werkstätten. Bereite jede Landung vor ihrer Freigabe vor: zuerst die Kiste, dann die Bandlieferung und zuletzt die Kugel."],
+   ["Das Werkstattnetz", "Nutze Service- und Inspektionsportale, um den Empfang vorzubereiten. Betrete die Auslöseplatte dabei nicht. Die erste Fracht versorgt die Brücke und startet eine zweite Kiste durch das Laserfenster zum Ausgang."],
+   ["Vor dem Neustart", "Bereite alle drei Landungen und den Portaltransport vor. Betrete die Auslöseplatte nicht zu früh. Die Kugel startet die ferne Kiste; die zweite Rissstützen-Kiste bleibt bis zur letzten bewussten Übergabe gehalten."],
+   ["Das Herz der Werkstatt", "Drei sichere Etappen: Magnet ausschalten und alle Empfangswege vorbereiten, ohne die Auslöseplatte zu betreten. Dann den Bandausgang mit der Bombe öffnen. Zuletzt das Magnetfeld aktivieren: Die Portalkugel gibt die letzte Kiste für das Herz der Werkstatt frei."],
   ],
  },
  en:{
@@ -143,6 +153,16 @@ const expansion:Record<Language,{chapters:string[];levels:[string,string][]}>={
    ["The bonus constellation", "The switch opens the peaceful mandatory route. Two flower groups, two seeds, mushrooms and gold form an optional scoring route. Let the seeds mature after uncovering them."],
    ["The prepared sequence", "Prepare all three landings and the belt feed from above without stepping on the trigger plates. Only then release the first sphere: it dispatches the first crate, whose plate releases the final delivery in turn."],
    ["The chain challenge", "Blast the blocked belt outlet clear first. Then drop the sphere through the portal onto its plate. Only afterwards hand the safely supported crate from its cracked support to the open transport route."],
+   ["The return home", "Prepare both landings in Robby’s starting workshop. The sphere supplies the first weight; the second crate must return from the distant room by belt and freight portal. The service portal keeps the working route available."],
+   ["The workshop bridge", "Explore the receiver through the service portal first. Clear the shafts from above without stepping on the trigger plate. The first crate starts the portal delivery. Preserve the moss beneath its plate as a supporting foundation."],
+   ["The final magnet", "Switch off magnetic field II during preparation. Clear the portal receiver and crate shaft without stepping on the trigger plate. The magnet-fed sphere opens the crate route. Both powered circuits remain necessary for the exit."],
+   ["The energy reserve", "Let both crates land on their solid parking shelves first. Prepare the two receiving shafts, hand the first crate over to the left, then reverse the belt network for the second delivery to the right."],
+   ["The bright garden", "A short switch route opens the exit. Flower groups, mushrooms, seeds and gold form an optional final garden route. Collect the groups in full bloom and give uncovered seeds time to grow."],
+   ["The sealed chamber", "Prepare the bomb route and trigger its cracked support. The remote explosion opens the chamber without hitting its held crate. Then clear the crate landing and deliver it to the pressure plate."],
+   ["The great junction", "Three spatially separated circuits open successive workshops. Prepare each landing before dispatch: the crate first, then the belt delivery and finally the sphere."],
+   ["The connected workshops", "Use service and inspection portals to prepare the receivers without stepping on the trigger plate. The first freight powers the bridge and dispatches a second crate through the laser window to the exit."],
+   ["Before the reboot", "Prepare all three landings and the portal route. Do not step on the trigger plate too soon. The sphere dispatches the remote crate; the second cracked-support crate remains held until your final deliberate handover."],
+   ["The heart of the workshop", "Three safe acts: switch off the magnet and prepare every receiver without stepping on the trigger plate. Open the belt outlet with the bomb. Finally reactivate the magnetic field: the portal sphere releases the last crate for the heart of the workshop."],
   ],
  },
  es:{
@@ -214,6 +234,16 @@ const expansion:Record<Language,{chapters:string[];levels:[string,string][]}>={
    ["La constelación de bonos", "El interruptor abre el tranquilo camino obligatorio. Dos grupos de flores, dos semillas, setas y oro forman una ruta de puntos opcional. Deja madurar las semillas después de descubrirlas."],
    ["La secuencia preparada", "Prepara los tres aterrizajes y la alimentación de la cinta desde arriba sin pisar las placas de activación. Solo entonces libera la primera esfera: envía la primera caja, cuya placa libera a su vez la última entrega."],
    ["La prueba en cadena", "Despeja primero la salida bloqueada de la cinta con la bomba. Después deja caer la esfera por el portal hasta su placa. Solo entonces libera la caja de su soporte agrietado hacia la ruta abierta."],
+   ["El regreso a casa", "Prepara ambos aterrizajes en el taller inicial de Robby. La esfera aporta el primer peso; la segunda caja debe volver de la sala lejana por cinta y portal de carga. El portal de servicio mantiene disponible la ruta de trabajo."],
+   ["El puente del taller", "Explora primero la recepción por el portal de servicio. Despeja los pozos desde arriba sin pisar la placa de activación. La primera caja inicia la entrega por portal. Conserva el musgo bajo su placa como soporte."],
+   ["El último imán", "Apaga el campo magnético II durante la preparación. Despeja la recepción y el pozo de la caja sin pisar la placa de activación. La esfera atraída abre el transporte de la caja. Ambos circuitos deben seguir alimentados para salir."],
+   ["La reserva de energía", "Deja que ambas cajas lleguen primero a sus salientes firmes. Prepara los dos pozos, entrega la primera caja hacia la izquierda e invierte después la red de cintas para la segunda entrega hacia la derecha."],
+   ["El jardín luminoso", "Una corta ruta de interruptor abre la salida. Grupos de flores, setas, semillas y oro forman un recorrido final opcional. Recoge los grupos en plena floración y deja crecer las semillas descubiertas."],
+   ["La cámara sellada", "Prepara la ruta de la bomba y activa su soporte agrietado. La explosión remota abre la cámara sin alcanzar la caja retenida. Despeja después su aterrizaje y entrégala a la placa."],
+   ["La gran bifurcación", "Tres circuitos en salas separadas abren los talleres sucesivamente. Prepara cada aterrizaje antes de liberar su carga: primero la caja, después la cinta y por último la esfera."],
+   ["Los talleres conectados", "Usa los portales de servicio e inspección para preparar la recepción sin pisar la placa de activación. La primera carga alimenta el puente y envía una segunda caja por la apertura láser hasta la salida."],
+   ["Antes del reinicio", "Prepara los tres aterrizajes y la ruta del portal. No pises la placa de activación demasiado pronto. La esfera envía la caja remota; la segunda caja sobre soporte agrietado espera hasta tu última entrega deliberada."],
+   ["El corazón del taller", "Tres etapas seguras: apaga el imán y prepara todas las recepciones sin pisar la placa de activación. Abre la salida de la cinta con la bomba. Reactiva al final el campo: la esfera del portal libera la última caja para el corazón del taller."],
   ],
  },
  fr:{
@@ -285,6 +315,16 @@ const expansion:Record<Language,{chapters:string[];levels:[string,string][]}>={
    ["La constellation bonus", "L’interrupteur ouvre le chemin principal paisible. Deux groupes de fleurs, deux graines, des champignons et de l’or forment un parcours facultatif. Laissez mûrir les graines après leur découverte."],
    ["La séquence préparée", "Préparez les trois réceptions et l’alimentation du tapis par le haut, sans marcher sur les plaques de déclenchement. Libérez ensuite la première sphère : elle lance la première caisse, dont la plaque libère à son tour la dernière livraison."],
    ["L’épreuve en chaîne", "Dégagez d’abord la sortie bloquée du tapis avec la bombe. Faites ensuite tomber la sphère par le portail sur sa plaque. Confiez seulement après la caisse de son support fissuré au trajet ouvert."],
+   ["Le retour au départ", "Préparez les deux réceptions dans l’atelier de départ de Robby. La sphère fournit le premier poids ; la seconde caisse doit revenir de la salle distante par tapis et portail de fret. Le portail de service garde le chemin de travail disponible."],
+   ["Le pont de l’atelier", "Explorez d’abord la réception par le portail de service. Dégagez les puits par le haut sans marcher sur la plaque de déclenchement. La première caisse lance la livraison par portail. Conservez la mousse sous sa plaque comme support."],
+   ["Le dernier aimant", "Coupez le champ magnétique II pendant la préparation. Dégagez la réception et le puits de la caisse sans marcher sur la plaque de déclenchement. La sphère attirée ouvre le trajet de la caisse. Les deux circuits restent nécessaires pour sortir."],
+   ["La réserve d’énergie", "Laissez d’abord les deux caisses arriver sur leurs rebords solides. Préparez les deux puits, livrez la première caisse à gauche, puis inversez le réseau de tapis pour la seconde livraison à droite."],
+   ["Le jardin lumineux", "Un court chemin d’interrupteur ouvre la sortie. Groupes de fleurs, champignons, graines et or forment un dernier parcours facultatif. Ramassez les groupes en pleine floraison et laissez pousser les graines découvertes."],
+   ["La chambre scellée", "Préparez le trajet de la bombe et déclenchez son support fissuré. L’explosion distante ouvre la chambre sans toucher sa caisse retenue. Dégagez ensuite sa réception et livrez-la à la plaque."],
+   ["Le grand aiguillage", "Trois circuits dans des salles séparées ouvrent successivement les ateliers. Préparez chaque réception avant le départ : la caisse, puis la livraison par tapis et enfin la sphère."],
+   ["Les ateliers connectés", "Utilisez les portails de service et d’inspection pour préparer la réception sans marcher sur la plaque de déclenchement. Le premier fret alimente le pont et lance une seconde caisse par la fenêtre laser vers la sortie."],
+   ["Avant le redémarrage", "Préparez les trois réceptions et le trajet du portail. Ne marchez pas trop tôt sur la plaque de déclenchement. La sphère lance la caisse distante ; la seconde caisse sur support fissuré attend votre dernier transfert délibéré."],
+   ["Le cœur de l’atelier", "Trois actes sûrs : coupez l’aimant et préparez chaque réception sans marcher sur la plaque de déclenchement. Ouvrez la sortie du tapis avec la bombe. Réactivez enfin le champ : la sphère du portail libère la dernière caisse pour le cœur de l’atelier."],
   ],
  },
 };
@@ -302,5 +342,5 @@ export function robbyCampaignCopy(lang:Language){
 }
 /** Reuse the established concept vignettes for new combinations; never request missing assets. */
 export function robbyPreviewIndex(index:number){
- return index<24?index:[4,3,1,11,7,14,10,12,16,8,2,10,12,22,4,8,7,8,4,3,0,4,16,20,2,8,11,12,12,12,22,10,12,1,12,12,14,14,14,10,22,14,12,22,14,14,17,18,17,21,22,17,18,23,17,18,12,1,16,2,10,10,12,23,8,1][index-24]??0;
+ return index<24?index:[4,3,1,11,7,14,10,12,16,8,2,10,12,22,4,8,7,8,4,3,0,4,16,20,2,8,11,12,12,12,22,10,12,1,12,12,14,14,14,10,22,14,12,22,14,14,17,18,17,21,22,17,18,23,17,18,12,1,16,2,10,10,12,23,8,1,12,8,16,10,23,1,8,12,8,16][index-24]??0;
 }

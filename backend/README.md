@@ -817,19 +817,20 @@ angezeigt. Zeiträume folgen wie bisher Europe/Berlin mit Wochenstart Montag.
 Keine Namen, Konten oder IP-Verknüpfungen in den Ergebnistabellen. Geänderte
 Level-/Bonus-/Wertungsregeln benötigen eine neue Ruleset-Version mit passenden Caps.
 
-`GET /api/v1/games/robby/overview` liefert die Top 3 aller aktuell 90 Werkstätten in einer
+`GET /api/v1/games/robby/overview` liefert die Top 3 aller aktuell 100 Werkstätten in einer
 Abfrage. Query: `game=robby-quest&mode=level&ruleset=workshop-v1&period=today|week|month|all`.
 Gleiche Sortierung und Berliner Kalendergrenzen wie bei `/leaderboard`, getrennte
-Partition pro Level, maximal 270 öffentliche Laufzeilen; auch leere Level werden
+Partition pro Level, maximal 300 öffentliche Laufzeilen; auch leere Level werden
 als leere Liste geliefert. Keine Namen oder neuen Datenfelder. Bestehende Games-
 Freigabe/Rate-Limits gelten. Backend-Update/Neustart genügt, keine neue Migration.
 
-### Robby Quest – Kampagnenpakete 25–90
+### Robby Quest – Kampagnenpakete 25–100
 
-Level-Boards reichen jetzt bis level-90; bestehende IDs und workshop-v1
+Level-Boards reichen jetzt bis level-100; bestehende IDs und workshop-v1
 bleiben unverändert. Neue Punktegrenzen entsprechen den enthaltenen Bonusobjekten.
 ROBBY_LEVEL_COUNT folgt der Cap-Liste; die gemeinsame Top-3-Übersicht liefert
-90 Werkstätten weiterhin mit einer Datenbankabfrage.
-Noch nicht veröffentlichte Level (91–100) bleiben abgewiesen.
+100 Werkstätten weiterhin mit einer Datenbankabfrage.
+Alle 100 Level sind freigegeben. Der letzte Track heißt level-100, ohne zusätzliche
+führende Null. Tracks außerhalb 01–100 oder mit falscher Formatierung bleiben abgewiesen.
 Backend mit dem Games-Frontend gemeinsam aktualisieren/neustarten;
 keine zusätzlichen .env-Einträge und keine Migration.
