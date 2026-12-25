@@ -1,0 +1,60 @@
+import {test,expect} from '@playwright/test';
+import {robbyCampaignCopy} from '../src/lib/robby-campaign-copy';
+import {newRobby,robbyLevelRows} from '../src/lib/robby-engine';
+import {robbyCellBox} from '../src/lib/robby-tap';
+
+test.beforeEach(async({page},info)=>{
+ if(info.project.name==='desktop')await page.setViewportSize({width:1024,height:700});
+ await page.emulateMedia({reducedMotion:'reduce'});
+ await page.route('**/*',r=>['127.0.0.1','localhost'].includes(new URL(r.request().url()).hostname)?r.continue():r.abort());
+ await page.route('**/api/v1/games/robby/**',r=>r.fulfill({status:503,contentType:'application/json',body:'{"error":"offline"}'}));
+});
+
+test('balance chapter: localized journey, new layouts and hints on desktop and phone',async({page},info)=>{
+ test.setTimeout(420000);const errors:string[]=[];page.on('pageerror',e=>errors.push(e.message));
+ const languages=info.project.name==='desktop'?['de','en','es','fr'] as const:['de'] as const;
+ for(const lang of languages){
+  const c=robbyCampaignCopy(lang);await page.goto(`/${lang}/jacktools-robby-quest/`,{waitUntil:'domcontentloaded'});
+  const shell=page.locator('#robby-shell');await expect(shell).toHaveAttribute('data-state','ready',{timeout:45000});
+  if(await page.locator('#robby-entry').isVisible()){for(const i of await page.locator('#robby-entry input').all())await i.check();await page.locator('#robby-entry-confirm').click();}
+  await page.locator('#robby-sound').uncheck();await page.locator('#robby-music').uncheck();await page.locator('#robby-level-open').click();
+  await expect(page.locator('#robby-chapter-4')).toContainText(c.chapters[4]);
+  for(let i=40;i<50;i++)await expect(page.locator(`[data-robby-level="${i}"] .robby-level-card-title`)).toHaveText(c.titles[i]);
+  const levels=lang!=='de'?[40]:info.project.name==='desktop'?[40,41,43,44,45,47,48,49]:[40,44,49];
+  for(const i of levels){
+   const g=newRobby(robbyLevelRows(i));await page.locator(`[data-robby-level="${i}"]`).click();await expect(shell).toHaveAttribute('data-level',String(i+1));
+   await page.locator('#robby-pause').click();await expect(shell).toHaveAttribute('data-state','paused');
+   await expect(page.locator('#robby-body')).toHaveText(c.bodies[i]);await expect(page.locator('#robby-level-title')).toContainText(c.titles[i]);
+   await expect(shell).toHaveAttribute('data-transport-pads',i===41?'0':'2');await expect(shell).toHaveAttribute('data-crates',String(g.objects.filter(o=>o.kind==='crate').length));
+   await expect(shell).toHaveAttribute('data-bombs',String(g.objects.filter(o=>o.kind==='bomb').length));await expect(shell).toHaveAttribute('data-switches',i===45?'1':'0');
+   for(const kind of ['mowers','magnets','barriers'])await expect(shell).toHaveAttribute('data-'+kind,'0');
+   const tick=await shell.getAttribute('data-tick');await page.waitForTimeout(200);await expect(shell).toHaveAttribute('data-tick',tick!);
+   if(lang==='de'&&[40,44,49].includes(i)){
+    await page.locator('#robby-overlay').evaluate(el=>el.style.visibility='hidden');
+    await page.locator('#robby-stage').screenshot({path:info.outputPath(`balance-${i+1}.png`)});
+    await page.locator('#robby-overlay').evaluate(el=>el.style.visibility='');
+   }
+   await page.locator('#robby-level-open').click();
+  }
+  await page.locator('#robby-level-back').click();expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+ }
+ expect(errors).toEqual([]);
+});
+
+test('workshop 41: mouse and touch reach the receiver through the actual freight portal',async({page},info)=>{
+ test.setTimeout(300000);const errors:string[]=[];page.on('pageerror',e=>errors.push(e.message));
+ await page.goto('/de/jacktools-robby-quest/');const shell=page.locator('#robby-shell');await expect(shell).toHaveAttribute('data-state','ready',{timeout:45000});
+ for(const i of await page.locator('#robby-entry input').all())await i.check();await page.locator('#robby-entry-confirm').click();
+ await page.locator('#robby-sound').uncheck();await page.locator('#robby-music').uncheck();await page.locator('#robby-level-open').click();
+ await page.locator('[data-robby-level="40"]').click();await expect(shell).toHaveAttribute('data-state','playing',{timeout:45000});
+ const tap=async(x:number,y:number,arrival={x,y})=>{
+  const canvas=page.locator('#robby-canvas');await canvas.scrollIntoViewIfNeeded();const rect=(await canvas.boundingBox())!,box=robbyCellBox(rect.width,rect.height,{width:16,height:11},{x,y});
+  const sx=rect.x+box.left+box.width/2,sy=rect.y+box.top+box.height/2;
+  if(info.project.name==='mobile')await page.touchscreen.tap(sx,sy);else await page.mouse.click(sx,sy);
+  await expect(shell).toHaveAttribute('data-x',String(arrival.x),{timeout:60000});await expect(shell).toHaveAttribute('data-y',String(arrival.y),{timeout:60000});
+  await expect(shell).toHaveAttribute('data-walking','false');await expect(shell).toHaveAttribute('data-state','playing',{timeout:45000});
+ };
+ await tap(2,4);await tap(5,4);await tap(7,4);await tap(7,3);await tap(6,3,{x:10,y:2});
+ await expect(shell).toHaveAttribute('data-warps','1');await expect(shell).toHaveAttribute('data-crates','3');
+ await page.locator('#robby-pause').click();await expect(shell).toHaveAttribute('data-state','paused');expect(errors).toEqual([]);
+});

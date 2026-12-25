@@ -3,11 +3,12 @@ import assert from 'node:assert/strict';
 import type {AddressInfo} from 'node:net';
 import express from 'express';
 import bwipjs from 'bwip-js';
+import type {DrawingContext} from 'bwip-js';
 import {barcodeRouter} from '../src/barcode.js';
 import {barcodeFormats,BarcodeInputError,captionDrawing,epcPayload,planBarcode,requestFromQuery,validIban} from '../src/barcode-core.js';
 const payment={name:'Erika Muster',iban:'DE89370400440532013000',amount:'12,50',message:'Rechnung 42'};
 const render=(type:string,text:string,label=false)=>{
- const plan=planBarcode({type,text,label});return bwipjs.render(plan.options,captionDrawing(bwipjs.drawingSVG(),plan));
+ const plan=planBarcode({type,text,label});return bwipjs.render(plan.options,captionDrawing(bwipjs.drawingSVG(),plan,bwipjs));
 };
 test('all catalog examples produce bounded SVGs, with and without captions',()=>{
  assert.equal(barcodeFormats.length,108);assert.equal(new Set(barcodeFormats.map(f=>f.id)).size,barcodeFormats.length);
@@ -24,7 +25,7 @@ test('EPC payload fields, decimal normalization, optional trailing lines and M/m
  const minimal=epcPayload({name:'Test',iban:payment.iban});assert.ok(minimal.text.endsWith(payment.iban));
  const plan=planBarcode({type:'epc',payment,label:true});
  assert.equal(plan.options.eclevel,'M');assert.equal(plan.options.version,undefined);assert.ok(plan.caption.includes('EUR 12.50'));
- assert.match(bwipjs.render(plan.options,captionDrawing(bwipjs.drawingSVG(),plan)),/<svg/);
+ assert.match(bwipjs.render(plan.options,captionDrawing(bwipjs.drawingSVG(),plan,bwipjs)),/<svg/);
  assert.equal(epcPayload({name:'Test',iban:'FR1420041010050500013M02606',reference:'RF18539007547034'}).text.split('\n').at(-1),'RF18539007547034');
 });
 test('invalid EPC inputs never silently become another payment',()=>{
@@ -43,7 +44,7 @@ test('strict query schema, bounds, unsafe values and captions',()=>{
  const plain=render('qrcode','https://jacktools.net',false),caption=render('qrcode','https://jacktools.net',true);
  assert.ok(caption.length>plain.length);assert.notEqual(caption.match(/viewBox="[^"]+"/)?.[0],plain.match(/viewBox="[^"]+"/)?.[0]);
  assert.throws(()=>render('code128','A'.repeat(1000)));
- const oversized=planBarcode({type:'qrcode',text:'safe'});assert.throws(()=>captionDrawing(bwipjs.drawingSVG(),oversized).init(5000,100),/image_size/);
+ const oversized=planBarcode({type:'qrcode',text:'safe'});assert.throws(()=>captionDrawing(bwipjs.drawingSVG(),oversized,bwipjs).init(5000,100),/image_size/);
 });
 async function withApi(run:(base:string)=>Promise<void>,limits={perMinute:60,totalPerMinute:240}){
  const app=express();app.use('/api/v1/barcode',barcodeRouter(limits));
@@ -82,4 +83,52 @@ test('application image route bypasses admin CORS/auth but retains image securit
   assert.ok(!response.headers.has('access-control-allow-credentials'));assert.ok(!response.headers.has('set-cookie'));
   assert.equal((await fetch(base+'/api/v1/admin/users',{headers:{Origin:'https://example.org'}})).status,403);
  }finally{await new Promise<void>(resolve=>server.close(()=>resolve()));}
+});
+
+test('captions register the embedded font once and retain umlauts and composed accents without changing payloads',async()=>{
+ let loads=0;const renderer={loadFont(name:string,data:string){loads++;bwipjs.loadFont(name,data);}};
+ const text='ÄÖÜ äöü ß Überweisung José François Muñoz'.normalize('NFD');
+ const plan=planBarcode({type:'qrcode',text,label:true});
+ const drawing=bwipjs.drawingSVG(),captions:string[]=[];const drawText=drawing.text.bind(drawing);
+ drawing.text=(x,y,text,rgb,font)=>{captions.push(text);drawText(x,y,text,rgb,font);};
+ const svg=bwipjs.render(plan.options,captionDrawing(drawing,plan,renderer));
+ assert.equal(loads,1);assert.equal(plan.text,text);assert.equal(plan.options.text,text);
+ assert.deepEqual(captions,[text.normalize('NFC')]);assert.ok(svg.includes('<path'));
+ for(const character of 'ÄÖÜäöüßéèêëáíóúñç'){
+  assert.ok(drawing.measure(character,'Inconsolata',15,15).width>0,`${character}: glyph must not disappear`);
+ }
+ const png=await bwipjs.render(plan.options,captionDrawing(bwipjs.drawingZlibPng(),plan,renderer));
+ assert.ok(png.length>0);assert.equal(loads,1);
+ const plain=planBarcode({type:'qrcode',text:'No caption'});
+ captionDrawing(bwipjs.drawingSVG(),plain,{loadFont(){assert.fail('Plain codes must not load a caption font');}});
+});
+
+test('wide captions center every primitive once without shifting the caption or scaling modules',()=>{
+ const calls:unknown[][]=[];
+ const drawing:DrawingContext<string>={
+  scale:(x,y)=>[x,y],measure:()=>({width:200,ascent:10,descent:2}),
+  init:(...args)=>{calls.push(['init',...args]);},line:(...args)=>{calls.push(['line',...args]);},
+  polygon:(points)=>{calls.push(['polygon',points]);},hexagon(points){this.polygon(points);},
+  ellipse:(...args)=>{calls.push(['ellipse',...args]);},fill:(rgb)=>{calls.push(['fill',rgb]);},
+  text:(...args)=>{calls.push(['text',...args]);},end:()=>'image'
+ };
+ const plan=planBarcode({type:'qrcode',text:'Wide caption',label:true});
+ const centered=captionDrawing(drawing,plan,{loadFont(){}});
+ centered.init(100,80);centered.line(1,2,3,4,5,'000000');
+ const points:Array<[number,number]>=[[0,0],[10,0],[10,10],[0,10]];
+ centered.polygon(points);centered.hexagon([[0,0],[1,1],[2,2],[3,3],[4,4]]);
+ centered.ellipse(1,2,3,4,true);centered.text(1,2,'Symbol text','000000',{name:'test',width:10,height:10,dx:0});
+ assert.equal(centered.end(),'image');
+ assert.deepEqual(calls[0],['init',200,137]);assert.deepEqual(calls[1],['line',51,2,53,4,5,'000000']);
+ assert.deepEqual(calls[2],['polygon',[[50,0],[60,0],[60,10],[50,10]]]);
+ assert.deepEqual(calls[3],['polygon',[[50,0],[51,1],[52,2],[53,3],[54,4]]]);
+ assert.deepEqual(calls[4],['ellipse',51,2,3,4,true]);assert.equal(calls[5][1],51);
+ assert.equal(calls[6][1],0); // Caption is centered in the full width, not shifted again.
+ assert.deepEqual(points,[[0,0],[10,0],[10,10],[0,10]]);
+ calls.length=0;drawing.measure=()=>({width:50,ascent:10,descent:2});
+ const narrow=captionDrawing(drawing,plan,{loadFont(){}});narrow.init(100,80);narrow.line(1,2,3,4,5,'000000');
+ assert.deepEqual(calls[0],['init',100,137]);assert.deepEqual(calls[1],['line',1,2,3,4,5,'000000']);
+ calls.length=0;const plain=captionDrawing(drawing,planBarcode({type:'qrcode',text:'No caption'}),{loadFont(){}});
+ plain.init(100,80);plain.line(1,2,3,4,5,'000000');
+ assert.deepEqual(calls[0],['init',100,80]);assert.deepEqual(calls[1],['line',1,2,3,4,5,'000000']);
 });

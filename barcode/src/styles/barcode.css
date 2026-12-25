@@ -1,11 +1,11 @@
 /* The shared site shell/palettes remain unchanged. Barcode artwork is always on white. */
-.barcode-intro{margin:3.5rem auto 1.8rem;max-width:780px;text-align:center}.barcode-intro h1{font-size:calc(clamp(2rem,4vw,3.3rem) * var(--font-scale, 1));line-height:1.15;letter-spacing:-.04em;margin:1rem 0}.barcode-intro>p:last-child{font-size:calc(1.05rem * var(--font-scale, 1));line-height:1.7;color:var(--muted)}
+.barcode-intro{margin:3.5rem auto 1.8rem;max-width:780px;text-align:center}.barcode-intro h1{overflow-wrap:anywhere;font-size:calc(clamp(2rem,4vw,3.3rem) * var(--font-scale, 1));line-height:1.15;letter-spacing:-.04em;margin:1rem 0}.barcode-intro>p:last-child{font-size:calc(1.05rem * var(--font-scale, 1));line-height:1.7;color:var(--muted)}
 
-.barcode-workspace{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:1.4rem;align-items:start}.barcode-panel{background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:1.6rem;box-shadow:var(--shadow);min-width:0}.barcode-panel h2{font-size:calc(1.18rem * var(--font-scale, 1));line-height:1.5;margin:0 0 1.3rem}.barcode-panel label{display:flex;flex-direction:column;gap:.5rem;font-size:calc(1rem * var(--font-scale, 1));line-height:1.5;font-weight:550;margin-bottom:1rem}.barcode-panel input:not([type=checkbox]),.barcode-panel textarea,.barcode-panel select,.catalog-filters input,.catalog-filters select{display:block;width:100%;border:1px solid var(--line);border-radius:10px;padding:.8rem;background:var(--bg);color:var(--text);font:inherit;min-width:0}.barcode-panel textarea{resize:vertical;min-height:120px}.barcode-panel textarea:focus-visible{outline:3px solid var(--accent);outline-offset:3px}.barcode-panel button{font-size:calc(.95rem * var(--font-scale, 1));min-height:44px}.barcode-hint{font-size:calc(.9rem * var(--font-scale, 1));line-height:1.7;color:var(--muted)}.barcode-options{margin:1.3rem 0;display:grid;grid-template-columns:minmax(0,1fr) minmax(130px,max-content);gap:1rem;align-items:center}.barcode-panel .caption-choice{display:flex;flex-direction:row;align-items:center;gap:.8rem;min-height:44px;font-weight:400;cursor:pointer}.caption-choice>span:last-child{min-width:0;overflow-wrap:anywhere}
+.barcode-workspace{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:1.4rem;align-items:start}.barcode-panel{background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:1.6rem;box-shadow:var(--shadow);min-width:0}.barcode-panel h2{font-size:calc(1.18rem * var(--font-scale, 1));line-height:1.5;margin:0 0 1.3rem}.barcode-panel label{display:flex;flex-direction:column;gap:.5rem;font-size:calc(1rem * var(--font-scale, 1));line-height:1.5;font-weight:550;margin-bottom:1rem}.barcode-panel input:not([type=checkbox]),.barcode-panel textarea,.barcode-panel select,.catalog-filters input,.catalog-filters select{display:block;width:100%;border:1px solid var(--line);border-radius:10px;padding:.8rem;background:var(--bg);color:var(--text);font:inherit;min-width:0}.barcode-panel textarea{resize:vertical;min-height:120px}.barcode-panel textarea:focus-visible{outline:3px solid var(--accent);outline-offset:3px}.barcode-panel button{font-size:calc(.95rem * var(--font-scale, 1));min-height:44px}.barcode-hint{font-size:calc(.9rem * var(--font-scale, 1));line-height:1.7;color:var(--muted)}.barcode-panel .caption-choice{display:flex;flex-direction:row;align-items:center;gap:.8rem;min-height:44px;font-weight:400;cursor:pointer}.caption-choice>span:last-child{min-width:0;overflow-wrap:anywhere}
 .barcode-preview{display:grid;place-items:center;min-height:280px;background:#fff;border:1px solid #d6ddd1;border-radius:12px;padding:1rem;overflow:auto;color:#394438}.barcode-preview p{font-size:calc(1rem * var(--font-scale, 1));line-height:1.7;max-width:270px;text-align:center}.barcode-preview img{display:block;max-width:100%;max-height:520px;object-fit:contain;image-rendering:pixelated}.barcode-preview img[hidden]{display:none}.barcode-downloads{display:flex;flex-wrap:wrap;gap:.7rem;margin:1.2rem 0}.barcode-status{line-height:1.6;font-size:calc(.95rem * var(--font-scale, 1));min-height:1.5em;margin-bottom:0}.barcode-status[data-error]{color:#a52527}:root[data-theme=dark] .barcode-status[data-error]{color:#ffb5af}.barcode-api{margin-top:1.5rem;padding-top:1.5rem;border-top:1px solid var(--line);min-width:0}.barcode-api h3{margin:0 0 .8rem;font-size:calc(1.05rem * var(--font-scale, 1));line-height:1.5}.barcode-api>p{line-height:1.7;font-size:calc(.95rem * var(--font-scale, 1));overflow-wrap:anywhere}.barcode-api .notice{border-left:3px solid var(--accent);padding:1rem;background:var(--accent-soft);font-size:calc(.95rem * var(--font-scale, 1))}#image-urls{margin-top:1.2rem}#image-urls input{font-family:ui-monospace,monospace;font-size:calc(.85rem * var(--font-scale, 1))}
 .barcode-catalog{margin:3.5rem 0;scroll-margin-top:120px}.barcode-catalog h2,.barcode-guide h2{font-size:calc(1.65rem * var(--font-scale, 1));letter-spacing:-.025em}.catalog-filters{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:1rem}.catalog-filters label{font-size:calc(1rem * var(--font-scale, 1));line-height:1.5}.catalog-filters input,.catalog-filters select{margin-top:.5rem}.format-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.8rem}.format-grid>a{display:flex;flex-direction:column;gap:.5rem;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:1.1rem;overflow-wrap:anywhere;line-height:1.4}.format-grid>a:hover{border-color:var(--accent)}.format-grid>a[hidden]{display:none}.format-grid strong{font-size:calc(1rem * var(--font-scale, 1))}.format-grid span{font-size:calc(.85rem * var(--font-scale, 1));color:var(--muted)}.barcode-guide{border-top:1px solid var(--line);padding:2rem 0;line-height:1.8;font-size:calc(1rem * var(--font-scale, 1))}.barcode-guide li{margin:.5rem 0}#format-count{color:var(--muted);font-size:calc(.9rem * var(--font-scale, 1))}[hidden]{display:none!important}.legal-page{overflow-wrap:anywhere}.legal-page pre{font-size:calc(.9rem * var(--font-scale, 1))}
 @media(max-width:800px){.barcode-workspace{grid-template-columns:1fr}.format-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.barcode-result{position:static}.barcode-intro{margin-top:2.5rem}}
-@media(max-width:480px){.barcode-panel{padding:1.1rem}.barcode-intro h1{font-size:calc(2rem * var(--font-scale, 1))}.catalog-filters{grid-template-columns:1fr}.format-grid{grid-template-columns:1fr}.barcode-downloads{flex-direction:column}.barcode-downloads button{width:100%}.barcode-options{grid-template-columns:1fr}.barcode-options .barcode-select{max-width:150px}}
+@media(max-width:480px){.barcode-panel{padding:1.1rem}.barcode-intro h1{overflow-wrap:anywhere;font-size:calc(2rem * var(--font-scale, 1))}.catalog-filters{grid-template-columns:1fr}.format-grid{grid-template-columns:1fr}.barcode-downloads{flex-direction:column}.barcode-downloads button{width:100%}.barcode-options .barcode-select{max-width:150px}}
 
 :root[data-style=technical] .barcode-panel,:root[data-style=technical] .format-grid>a{border-radius:8px;box-shadow:none}
 :root[data-style=minimal] .barcode-panel,:root[data-style=minimal] .format-grid>a{border-radius:3px;box-shadow:none}
@@ -46,3 +46,48 @@
 :root[data-style=soft] .barcode-select select{border-radius:16px}
 @media(prefers-reduced-motion:no-preference){.barcode-select select{transition:border-color .15s ease,background-color .15s ease,box-shadow .15s ease}}
 @media(forced-colors:active){.barcode-select select{appearance:auto;-webkit-appearance:auto;padding-inline:1rem}.barcode-select>.action-icon{display:none}}
+
+/* Input helpers, appearance settings and the primary action have distinct homes. */
+.barcode-form-heading{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.8rem 1rem;margin-bottom:1.5rem;padding-bottom:1.2rem;border-bottom:1px solid var(--line)}
+.barcode-form-heading h2{flex:1 1 12rem;min-width:0;margin:0;overflow-wrap:anywhere}
+.barcode-form-heading button{flex:0 1 auto;max-width:100%}
+.barcode-options{min-width:0;margin:1.5rem 0;padding:.8rem 1rem 1rem;border:1px solid var(--line);border-radius:12px;background:color-mix(in srgb,var(--accent-soft) 25%,var(--surface))}
+.barcode-options legend{padding:0 .4rem;font-size:calc(.95rem * var(--font-scale,1));line-height:1.5;font-weight:600;margin:0;color:var(--text);max-width:100%;overflow-wrap:anywhere}
+.barcode-options-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(130px,max-content);gap:1rem;align-items:center}
+.barcode-options .caption-choice{margin:0}
+.barcode-form-actions{display:flex;flex-direction:column;align-items:flex-end;gap:.7rem;padding-top:1.2rem;border-top:1px solid var(--line)}
+.barcode-form-actions button{max-width:100%}
+.barcode-form-actions .barcode-status{align-self:stretch;margin:0;overflow-wrap:anywhere}
+:root[data-style=technical] .barcode-options{border-radius:8px}
+:root[data-style=minimal] .barcode-options{border-radius:3px}
+:root[data-style=soft] .barcode-options{border-radius:18px}
+@media(max-width:480px){.barcode-form-heading{align-items:stretch}.barcode-form-heading h2{flex-basis:100%}.barcode-form-heading button,.barcode-form-actions button{width:100%}.barcode-options{padding:.8rem}.barcode-options-grid{grid-template-columns:1fr}}
+
+/* Image links: one clear creation action, with a copy control inside each field. */
+.barcode-api .url-create{width:100%;justify-content:flex-start;gap:.85rem;padding:.75rem 1rem;border-color:color-mix(in srgb,var(--accent) 45%,var(--line));border-radius:14px;background:var(--accent-soft);color:var(--accent);text-align:start;line-height:1.5}
+.url-create-icon{display:grid;place-items:center;flex:0 0 2.5rem;width:2.5rem;height:2.5rem;border:1px solid color-mix(in srgb,var(--accent) 20%,transparent);border-radius:10px;background:var(--surface)}
+.url-create>span:nth-child(2){flex:1}
+.url-create>.action-icon{transform:rotate(180deg)}
+.barcode-api .url-create:hover:not(:disabled){border-color:var(--accent);background:color-mix(in srgb,var(--accent-soft) 80%,var(--surface));box-shadow:0 4px 14px color-mix(in srgb,var(--accent) 12%,transparent)}
+.url-create:focus-visible,.url-copy:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+.image-url-field{min-width:0;margin-bottom:1rem}
+.image-url-field>label{margin-bottom:.45rem;color:var(--muted);font-size:calc(.85rem * var(--font-scale,1));letter-spacing:.04em}
+.image-url-input{display:flex;align-items:center;gap:.3rem;min-width:0;padding:.3rem;border:1px solid var(--line);border-radius:12px;background:var(--bg)}
+.image-url-input:focus-within{border-color:var(--accent)}
+#image-urls .image-url-input input{flex:1;width:0;min-width:0;min-height:44px;border:0;border-radius:6px;padding:.6rem;background:transparent;outline-offset:-2px}
+.image-url-input .url-copy{display:grid;place-items:center;flex:0 0 44px;width:44px;height:44px;padding:0;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--accent)}
+.url-copy:hover,.url-copy[data-copied]{border-color:var(--accent);background:var(--accent-soft)}
+.url-copy [data-action-icon=check],.url-copy[data-copied] [data-action-icon=copy]{display:none}
+.url-copy[data-copied] [data-action-icon=check]{display:block}
+#copy-status{font-size:calc(.9rem * var(--font-scale,1));line-height:1.6;min-height:1.6em;margin:.3rem 0 0;overflow-wrap:anywhere;color:var(--muted)}
+:root[data-style=technical] .url-create,:root[data-style=technical] .image-url-input{border-radius:8px}
+:root[data-style=minimal] .url-create,:root[data-style=minimal] .url-create-icon,:root[data-style=minimal] .image-url-input,:root[data-style=minimal] .url-copy{border-radius:3px}
+:root[data-style=soft] .url-create,:root[data-style=soft] .image-url-input{border-radius:18px}
+@media(prefers-reduced-motion:no-preference){.url-create,.url-copy,.image-url-input{transition:background-color .15s ease,border-color .15s ease,box-shadow .15s ease}}
+@media(forced-colors:active){.url-copy[data-copied]{outline:2px solid ButtonText;outline-offset:-4px}}
+
+/* Editorial content describes the selected format rather than repeating UI instructions. */
+.format-guide{max-width:900px;margin:2.5rem auto 0}
+.format-guide h2{font-size:calc(1.5rem * var(--font-scale,1));line-height:1.5;margin:0 0 1.1rem}
+.format-guide p{margin:0 0 1.1rem}
+.format-guide .format-reference{font-size:calc(.85rem * var(--font-scale,1));color:var(--muted);margin-bottom:0}

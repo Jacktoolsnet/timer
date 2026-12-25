@@ -75,6 +75,7 @@ export function licenseInventory(project:LicenseProject){
     const header=source.split('% --BEGIN TEMPLATE--')[0];
     if(!header.includes('Terry Burton')||!header.includes('Permission is hereby granted'))throw new Error('Review BWIPP license header after upgrading bwip-js');
     texts.push({file:'barcode.ps — BWIPP copyright and license',text:header.split('\n').slice(2).map(line=>line.replace(/^% ?/,'')).join('\n').trim()});
+    texts.push({file:'fonts/Inconsolata.otf — embedded font copyright',text:'Created by Raph Levien using his own tools and FontForge. Copyright 2006 Raph Levien. Released under the SIL Open Font License, Version 1.1 (see LICENSE.INCONSOLATA). The font is embedded unmodified for barcode captions.'});
    }
    if(!texts.length){
     for(const sourceKey of reviewed[key]||[]){

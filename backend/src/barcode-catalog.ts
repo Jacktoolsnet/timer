@@ -311,7 +311,7 @@ export const barcodeFormats:BarcodeFormat[] = [
     "id": "matrix2of5",
     "name": "Matrix 2 of 5",
     "example": "01234567",
-    "category": "matrix",
+    "category": "linear",
     "defaults": {
       "includecheck": true,
       "includecheckintext": true

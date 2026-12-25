@@ -1,6 +1,7 @@
 /** Shared, browser-safe validation/rendering policy. No network or persistence. */
 import type {DrawingContext,RenderOptions} from 'bwip-js/generic';
 import {barcodeFormats} from './barcode-catalog.js';
+import {CAPTION_FONT_NAME,CAPTION_FONT_DATA} from './barcode-caption-font.js';
 export {barcodeFormats} from './barcode-catalog.js';
 
 export class BarcodeInputError extends Error {
@@ -63,27 +64,45 @@ export function planBarcode(input:BarcodeRequest):BarcodePlan {
 
 /** Draw the caption as embedded glyph paths: identical SVG/PNG, no markup or remote fonts.
  * It sits outside the symbol's padding/quiet zone. Size checks also protect SVG rendering. */
-export function captionDrawing<T>(drawing:DrawingContext<T>,plan:BarcodePlan):DrawingContext<T> {
- const font={name:'Inconsolata',width:5*plan.scale,height:5*plan.scale,dx:0};
+interface CaptionFontRenderer {loadFont(name:string,data:string):void}
+const captionFontRenderers=new WeakSet<CaptionFontRenderer>();
+export function captionDrawing<T>(drawing:DrawingContext<T>,plan:BarcodePlan,renderer:CaptionFontRenderer):DrawingContext<T> {
+ // Register against the actual renderer instance: browser and Node builds have separate font registries.
+ if(plan.caption&&!captionFontRenderers.has(renderer)){
+  renderer.loadFont(CAPTION_FONT_NAME,CAPTION_FONT_DATA);captionFontRenderers.add(renderer);
+ }
+ const font={name:CAPTION_FONT_NAME,width:5*plan.scale,height:5*plan.scale,dx:0};
  const gap=12*plan.scale,lineHeight=7*plan.scale;
- const lines=plan.caption?plan.caption.replace(/[\u0000-\u0009\u000b-\u001f\u007f]/g,' ').split('\n').flatMap(line=>{
+ const lines=plan.caption?plan.caption.normalize('NFC').replace(/[\u0000-\u0009\u000b-\u001f\u007f]/g,' ').split('\n').flatMap(line=>{
   const chars=Array.from(line);return Array.from({length:Math.max(1,Math.ceil(chars.length/48))},(_,i)=>chars.slice(i*48,(i+1)*48).join(''));
  }):[];
- let width=0,height=0;
- const init=drawing.init.bind(drawing),end=drawing.end.bind(drawing);
- drawing.init=(w,h)=>{
-  // bwip-js' default QR module is two drawing units, before integer scaling.
-  if(plan.type==='epc'&&(w>69*2*plan.scale||h>69*2*plan.scale))fail('payment_size');
-  width=Math.max(w,...lines.map(line=>drawing.measure(line,font.name,font.width,font.height).width));height=h;
-  const totalHeight=h+(lines.length?gap+lines.length*lineHeight:0),padding=24*plan.scale;
-  if(width+padding>4096||totalHeight+padding>4096||(width+padding)*(totalHeight+padding)>4_000_000)fail('image_size');
-  init(width,totalHeight);
+ let width=0,height=0,offset=0;
+ const shift=<P extends Array<[number,number]>>(points:P):P=>points.map(([x,y])=>[x+offset,y]) as P;
+ // Separate adapter: a renderer's hexagon() may call its polygon(), which must not shift twice.
+ return {
+  ...drawing,
+  setopts:drawing.setopts?.bind(drawing),scale:drawing.scale.bind(drawing),measure:drawing.measure.bind(drawing),
+  init(w,h){
+   // bwip-js' default QR module is two drawing units, before integer scaling.
+   if(plan.type==='epc'&&(w>69*2*plan.scale||h>69*2*plan.scale))fail('payment_size');
+   width=Math.max(w,...lines.map(line=>drawing.measure(line,font.name,font.width,font.height).width));height=h;
+   // Translate by whole pixels only: preserve module sizes and quiet zones in SVG and PNG.
+   offset=Math.floor((width-w)/2);
+   const totalHeight=h+(lines.length?gap+lines.length*lineHeight:0),padding=24*plan.scale;
+   if(width+padding>4096||totalHeight+padding>4096||(width+padding)*(totalHeight+padding)>4_000_000)fail('image_size');
+   drawing.init(width,totalHeight);
+  },
+  line:(x0,y0,x1,y1,lw,rgb)=>drawing.line(x0+offset,y0,x1+offset,y1,lw,rgb),
+  polygon:points=>drawing.polygon(shift(points)),
+  hexagon:points=>drawing.hexagon(shift(points)),
+  ellipse:(x,y,rx,ry,ccw)=>drawing.ellipse(x+offset,y,rx,ry,ccw),
+  fill:drawing.fill.bind(drawing),
+  text:(x,y,text,rgb,font)=>drawing.text(x+offset,y,text,rgb,font),
+  end(){
+   lines.forEach((line,index)=>drawing.text(Math.max(0,(width-drawing.measure(line,font.name,font.width,font.height).width)/2),height+gap+(index+1)*lineHeight,line,'000000',font));
+   return drawing.end();
+  }
  };
- drawing.end=()=>{
-  lines.forEach((line,index)=>drawing.text(Math.max(0,(width-drawing.measure(line,font.name,font.width,font.height).width)/2),height+gap+(index+1)*lineHeight,line,'000000',font));
-  return end();
- };
- return drawing;
 }
 
 /** Strict query schema shared with the UI URL builder. Duplicate/nested/unknown keys rejected. */

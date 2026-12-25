@@ -1,10 +1,89 @@
 ---
 import Layout from '../../layouts/Layout.astro';
+import ApiParameters from '../../components/ApiParameters.astro';
 import {languages} from '../../lib/i18n';
 import {barcodeText} from '../../lib/barcode-text';
+import {apiDocs,apiExamples,DEFAULT_BARCODE_API} from '../../lib/api-docs';
+import '../../styles/api-docs.css';
 export function getStaticPaths(){return languages.map(lang=>({params:{lang},props:{lang}}));}
-const {lang}=Astro.props,t=barcodeText[lang];
+const {lang}=Astro.props,t=barcodeText[lang],d=apiDocs[lang];
+const base=(import.meta.env.PUBLIC_BARCODE_API_URL||DEFAULT_BARCODE_API).replace(/\/$/,'');
+const examples=apiExamples(lang,base);
+const sections=[['api',d.endpoint],['parameters',d.parameters],['examples',d.examples],['epc',d.epc],['responses',d.responses],['limits',d.limits],['generator-guide',d.generator]];
+const javascript=`const url = new URL("${base}/qrcode.png");
+url.search = new URLSearchParams({
+  text: "Grüße & hello + QR",
+  scale: "3",
+  label: "1"
+}).toString();`;
+const html=`<img\n  src="${examples.qrPng.replaceAll('&','&amp;')}"\n  alt="QR Code"\n>`;
+const responses=[
+ {name:'200',value:'image/png · image/svg+xml',description:d.ok},
+ {name:'400',value:'application/json',description:d.badRequest},
+ {name:'404',value:'application/json',description:d.notFound},
+ {name:'414',value:'application/json',description:d.tooLong},
+ {name:'429',value:'application/json',description:d.rateLimited},
+ {name:'503',value:'application/json',description:d.busy}
+];
 ---
-<Layout lang={lang} title={t.usageTitle} description={t.usageIntro} route="usage" legal>
- <article class="legal-page"><h1>{t.usageTitle}</h1><p>{t.usageIntro}</p><h2>{t.epc}</h2><p>{t.paymentNote}</p><p><a href={`/${lang}/epc/`}>{t.epc}</a></p><h2 id="api">{t.api}</h2><p>{t.usageApi}</p><pre style="white-space:pre-wrap;overflow-wrap:anywhere"><code>https://backend.jacktools.net/api/v1/barcode/qrcode.png?text=https%3A%2F%2Fjacktools.net&amp;scale=3&amp;label=1</code></pre><p>{t.apiWarning}</p><p>{t.usageLimits}</p><p><a href="https://github.com/metafloor/bwip-js" rel="noreferrer">bwip-js</a> · <a href="https://www.europeanpaymentscouncil.eu/document-library/guidance-documents/quick-response-code-guidelines-enable-data-capture-initiation" rel="noreferrer">EPC069-12</a></p><p><a href={`/${lang}/`}>{t.back}</a></p></article>
+<Layout lang={lang} title={d.title} description={d.intro} route="usage" legal backToFormats>
+ <header class="api-docs-intro"><p class="eyebrow">JACKTOOLS.NET / BARCODE</p><h1>{d.title}</h1><p>{d.intro}</p></header>
+ <div class="api-docs-layout">
+  <nav class="api-docs-nav" aria-label={d.contents}><h2>{d.contents}</h2><ol>{sections.map(([id,label])=><li><a href={`#${id}`}>{label}</a></li>)}</ol></nav>
+  <article class="api-docs" aria-label={d.link}>
+   <section id="api" aria-labelledby="endpoint-heading">
+    <h2 id="endpoint-heading">{d.endpoint}</h2><p>{d.endpointIntro}</p>
+    <div class="api-endpoint"><span>GET</span><code>{base}/{'{type}.{format}'}</code></div>
+    <h3>{d.path}</h3>
+    <ApiParameters items={[
+     {name:'type',value:d.required,description:d.typeDescription},
+     {name:'format',value:'png | svg',description:d.formatDescription}
+    ]} />
+    <p><a href={`/${lang}/`}>{d.formatLink}</a></p>
+   </section>
+   <section id="parameters" aria-labelledby="parameters-heading">
+    <h2 id="parameters-heading">{d.parameters}</h2>
+    <ApiParameters items={[
+     {name:'text',value:d.required,description:d.textDescription},
+     {name:'scale',value:d.default+': 3',description:d.scaleDescription},
+     {name:'label',value:d.default+': 0',description:d.labelDescription}
+    ]} />
+    <p class="api-callout">{d.strict}</p>
+    <h3>{d.encoding}</h3><p>{d.encodingIntro}</p>
+    <figure class="api-code-example"><figcaption>{d.encodingExample}</figcaption><pre><code>{javascript}</code></pre></figure>
+   </section>
+   <section id="examples" aria-labelledby="examples-heading">
+    <h2 id="examples-heading">{d.examples}</h2><p>{d.examplesIntro}</p>
+    {(['qrPng','qrSvg','linear'] as const).map(key=><figure class="api-code-example" data-api-example={key}><figcaption>{d[key]}</figcaption><pre><code>{examples[key]}</code></pre></figure>)}
+    <figure class="api-code-example"><figcaption>{d.htmlExample}</figcaption><pre><code>{html}</code></pre></figure>
+   </section>
+   <section id="epc" aria-labelledby="epc-heading">
+    <h2 id="epc-heading">{d.epc}</h2><p>{d.epcIntro}</p>
+    <ApiParameters items={[
+     {name:'name',value:d.required,description:d.nameDescription},
+     {name:'iban',value:d.required,description:d.ibanDescription},
+     {name:'bic',value:d.conditional,description:d.bicDescription},
+     {name:'amount',value:d.optional,description:d.amountDescription},
+     {name:'message',value:d.optional,description:d.messageDescription},
+     {name:'reference',value:d.optional,description:d.referenceDescription}
+    ]} />
+    <p>{d.paymentLimits}</p>
+    <figure class="api-code-example" data-api-example="epc"><figcaption>{d.epcExample}</figcaption><pre><code>{examples.epc}</code></pre></figure>
+    <p>{t.paymentNote}</p><p><a href={`/${lang}/epc/`}>{t.epc}</a></p>
+   </section>
+   <section id="responses" aria-labelledby="responses-heading">
+    <h2 id="responses-heading">{d.responses}</h2><p>{d.errorNote}</p>
+    <ApiParameters items={responses} />
+    <figure class="api-code-example"><figcaption>{d.errorExample} · HTTP 400</figcaption><pre><code>{JSON.stringify({error:'invalid_scale'},null,2)}</code></pre></figure>
+   </section>
+   <section id="limits" aria-labelledby="limits-heading">
+    <h2 id="limits-heading">{d.limits}</h2><p>{d.limitsIntro}</p><p>{d.imageLimits}</p><p>{d.cache}</p>
+    <p class="api-callout">{t.apiWarning}</p><p>{d.word}</p><p>{t.usageLimits}</p>
+   </section>
+   <section id="generator-guide" aria-labelledby="generator-heading">
+    <h2 id="generator-heading">{d.generator}</h2><p>{t.usageIntro}</p><p><a href={`/${lang}/`}>{t.back}</a></p>
+    <h3>{d.sources}</h3><p><a href="https://github.com/metafloor/bwip-js" rel="noreferrer">bwip-js</a> · <a href="https://www.europeanpaymentscouncil.eu/document-library/guidance-documents/quick-response-code-guidelines-enable-data-capture-initiation" rel="noreferrer">EPC069-12</a></p>
+   </section>
+  </article>
+ </div>
 </Layout>

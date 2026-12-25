@@ -6,14 +6,14 @@ Stand: 25. Dezember 2026.
 Alle zehn Kapitel sind umgesetzt. Die Erweiterungen wurden als getestete
 Pakete gebaut, nicht als zufällige Fülllevel.
 
-> **Aktuelle Qualitätsrunde:** Kapitel 1–3 wurden als zusammenhängender Lernpfad neu aufgebaut.
+> **Aktuelle Qualitätsrunde:** Kapitel 1–5 wurden als zusammenhängender Lernpfad neu aufgebaut.
 > Der verbindliche neue Lernpfad und die Kapitel-Abnahme stehen in
-> [LEARNING-PATH.md](./LEARNING-PATH.md). Kapitel 4–10 sind noch nicht dramaturgisch
+> [LEARNING-PATH.md](./LEARNING-PATH.md). Kapitel 6–10 sind noch nicht dramaturgisch
 > überarbeitet. Die folgenden Paketnachweise dokumentieren überwiegend den
 > ursprünglichen Ausbau, nicht eine bereits abgenommene Schwierigkeitskurve.
 
 Die detaillierten früheren Paketbeschreibungen und Leveltitel weiter unten sind
-historische Entwicklungsnachweise. Für die neu gebauten Level 01–40 gilt
+historische Entwicklungsnachweise. Für die neu gebauten Level 01–50 gilt
 ausschließlich der oben verlinkte Lernpfad.
 
 ## Dramaturgie
@@ -27,8 +27,8 @@ Alle veröffentlichten Level bleiben frei anwählbar.
 | 1 – Die ersten Funken | 01–10 | Neu: sicherer Einstieg, Schwerkraft, Rollen, Kisten und ein Stromkreis. Positives Spieltest-Feedback. |
 | 2 – Maschinen in Bewegung | 11–20 | Neu: Kisten und Platten festigen, feste Förderbänder, vorbereitete Landungen und zwei Lieferaufgaben. Positives Spieltest-Feedback. |
 | 3 – Neue Wege durch die Werkstatt | 21–30 | Nach Spieltest erneut neu: zehn eigene Raumarchitekturen, Terrassen, Innenhof, Seitenflügel, Zwischenparken und abhängige Lieferungen statt derselben Fördervorlage. Niveau von Level 20 bleibt die Basis; erneuter Spieltest offen. |
-| 4 – Die vernetzte Fabrik | 31–40 | Neu: zehn eigene Raumpläne, ein Portalpaar, drei nötige Gewichte, Wartungswege, Rückfracht, geteilte Ankunft und vierfache Versorgung als Finale. Technisch geprüft; Spieltest offen. |
-| 5 – Zerbrechliches Gleichgewicht | 41–50 | Tragende Böden, veränderliche Wege und irreversible Entscheidungen. Fertig. |
+| 4 – Die vernetzte Fabrik | 31–40 | Neu: zehn eigene Raumpläne, ein Portalpaar, drei nötige Gewichte, Wartungswege, Rückfracht, geteilte Ankunft und vierfache Versorgung als Finale. Technisch geprüft; nach Korrekturen positives Spieltest-Feedback bis 40. |
+| 5 – Zerbrechliches Gleichgewicht | 41–50 | Neu: vier bis fünf notwendige Gewichte, tragendes Moos, Riss-Zwischenablagen, Gewichtstausch und gemeinsame Frachtlinie; eigenes Layout je Level. Technisch geprüft, Spieltest offen. |
 | 6 – Wege durch den Raum | 51–60 | Portalpaare, getrennte Arbeitsräume und räumliche Abhängigkeiten. Fertig. |
 | 7 – Energie im Takt | 61–70 | Timing beim Transport statt hektischer Reaktionen. Fertig. |
 | 8 – Die autonomen Gärten | 71–80 | Mäher als berechenbarer Mitspieler und Störfaktor; optionale Sammelwege. Fertig. |

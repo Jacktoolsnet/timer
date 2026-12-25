@@ -1,4 +1,9 @@
 import {test,expect,type Page} from '@playwright/test';
+import bwipNode from 'bwip-js/node';
+import {planBarcode,captionDrawing,requestFromQuery} from '../../backend/src/barcode-core.ts';
+import {paymentExamples} from '../src/lib/barcode-examples.ts';
+import {barcodeText} from '../src/lib/barcode-text.ts';
+import {apiDocs,apiExamples} from '../src/lib/api-docs.ts';
 import {MultiFormatReader,RGBLuminanceSource,HybridBinarizer,BinaryBitmap,DecodeHintType,BarcodeFormat} from '@zxing/library';
 async function decode(page:Page,format:BarcodeFormat){
  const pixels=await page.locator('#barcode-image').evaluate(async element=>{
@@ -238,4 +243,163 @@ test('GiroCode example fills fictional payment data in all languages and replace
  }
  expect(examples.size).toBe(4);expect(calls.some(url=>url.includes('/api/v1/barcode/'))).toBe(false);
  expect(await page.evaluate(()=>Object.keys(localStorage))).toHaveLength(0);
+});
+
+test('umlauts are drawn in image captions and kept unchanged in QR payloads',async({page})=>{
+ await page.goto('/de/qrcode/');
+ const source=()=>page.locator('#barcode-image').evaluate(image=>fetch((image as HTMLImageElement).src).then(r=>r.text()));
+ const lastPath=(svg:string)=>[...svg.matchAll(/<path\b[^>]*\bd="([^"]*)"/g)].at(-1)![1];
+ let composedU='';
+ for(const character of 'ÄÖÜäöüß'){
+  await page.locator('#barcode-value').fill(character);await page.locator('#barcode-caption').uncheck();
+  await page.locator('#barcode-form button[type=submit]').click();await expect(page.locator('#download-png')).toBeEnabled();
+  const plain=await source();
+  await page.locator('#barcode-caption').check();await expect(page.locator('#download-png')).toBeEnabled();
+  const caption=await source();
+  expect((caption.match(/<path\b/g)||[]).length,`${character}: a visible caption glyph is required`).toBeGreaterThan((plain.match(/<path\b/g)||[]).length);
+  if(character==='ü')composedU=lastPath(caption);
+ }
+ await page.locator('#barcode-value').fill('u\u0308');await page.locator('#barcode-form button[type=submit]').click();
+ await expect(page.locator('#download-png')).toBeEnabled();expect(lastPath(await source())).toBe(composedU);
+ expect(await decode(page,BarcodeFormat.QR_CODE)).toBe('u\u0308');
+ await page.goto('/de/epc/');await page.locator('#use-example').click();await expect(page.locator('#download-png')).toBeEnabled();
+ expect(await decode(page,BarcodeFormat.QR_CODE)).toContain('DEMO - Nicht überweisen');
+});
+
+test('wide captions center the code in both browser SVG and API PNG output',async({page})=>{
+ for(const type of ['qrcode','epc']){
+  const text='Überweisung: ÄÖÜ äöü ß 123456789012345678901234';
+  const payment={...paymentExamples.de,message:'DEMO 1234567890123456789012345678901234567890'};
+  await page.goto(`/de/${type}/`);
+  if(type==='epc'){
+   await page.locator('#use-example').click();await page.locator('#payment-message').fill(payment.message);
+  }else await page.locator('#barcode-value').fill(text);
+  await page.locator('#barcode-caption').uncheck();await page.locator('#barcode-form button[type=submit]').click();await expect(page.locator('#download-png')).toBeEnabled();
+  const plainHeight=await page.locator('#barcode-image').evaluate(async image=>{
+   const svg=await(await fetch((image as HTMLImageElement).src)).text();return Number(svg.match(/viewBox="0 0 [\d.]+ ([\d.]+)/)![1]);
+  });
+  await page.locator('#barcode-caption').check();await expect(page.locator('#download-png')).toBeEnabled();
+  const plan=planBarcode({type,text,payment,label:true});
+  const png=await bwipNode.render(plan.options,captionDrawing(bwipNode.drawingZlibPng(),plan,bwipNode));
+  for(const format of ['svg','png']){
+   const bounds=await page.locator('#barcode-image').evaluate(async(element,{plainHeight,png,format})=>{
+    const source=element as HTMLImageElement;await source.decode();
+    const svg=await(await fetch(source.src)).text();const size=svg.match(/viewBox="0 0 ([\d.]+) ([\d.]+)/)!;
+    const image=new Image();image.src=format==='svg'?source.src:`data:image/png;base64,${png}`;await image.decode();
+    const canvas=document.createElement('canvas');canvas.width=Number(size[1]);canvas.height=Number(size[2]);
+    const ctx=canvas.getContext('2d')!;ctx.fillStyle='#fff';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.drawImage(image,0,0);
+    // Only inspect the symbol, not the caption below its original quiet zone.
+    const rgba=ctx.getImageData(0,0,canvas.width,plainHeight).data;let left=canvas.width,right=-1;
+    for(let i=0;i<rgba.length;i+=4)if(rgba[i]<80&&rgba[i+1]<80&&rgba[i+2]<80){const x=(i/4)%canvas.width;left=Math.min(left,x);right=Math.max(right,x);}
+    return {left,right:canvas.width-1-right,width:canvas.width,symbolWidth:right-left+1};
+   },{plainHeight,png:png.toString('base64'),format});
+   expect(bounds.symbolWidth).toBeGreaterThan(0);expect(bounds.width).toBeGreaterThan(bounds.symbolWidth+72);
+   expect(Math.abs(bounds.left-bounds.right),`${type} ${format}: equal side margins`).toBeLessThanOrEqual(1);
+  }
+  expect(await decode(page,BarcodeFormat.QR_CODE)).toBe(plan.text);
+ }
+});
+
+test('input helpers, appearance settings and generation actions stay grouped on narrow screens',async({page})=>{
+ await page.setViewportSize({width:320,height:800});
+ for(const lang of ['de','en','es','fr'])for(const type of ['qrcode','epc']){
+  await page.goto(`/${lang}/${type}/`);
+  await page.evaluate(()=>{document.documentElement.style.setProperty('--font-scale','1.3');document.documentElement.dataset.theme='dark';});
+  const helper=page.locator('.barcode-form-heading #use-example');
+  await expect(helper).toBeEnabled();
+  await page.evaluate(()=>document.fonts.ready);
+  const settings=page.locator('#barcode-form fieldset');
+  await expect(settings).toHaveAccessibleName(/.+/);
+  await expect(settings.getByRole('switch')).toHaveCount(1);
+  await expect(settings.getByRole('combobox')).toHaveCount(1);
+  await expect(page.locator('.barcode-form-actions button[type=submit]')).toBeEnabled();
+  const helperBox=(await helper.boundingBox())!,inputBox=(await page.locator(type==='epc'?'#payment-name':'#barcode-value').boundingBox())!;
+  expect(helperBox.y+helperBox.height).toBeLessThan(inputBox.y);
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth)).toBe(true);
+  for(const button of [helper,page.locator('.barcode-form-actions button')]){
+   expect(await button.evaluate(element=>element.scrollWidth<=element.clientWidth)).toBe(true);
+  }
+  await helper.click();await expect(page.locator('#download-png')).toBeEnabled();
+ }
+});
+
+test('inline URL copy controls copy the matching format with localized feedback and fit small screens',async({page})=>{
+ await page.addInitScript(()=>{
+  Object.defineProperty(navigator,'clipboard',{configurable:true,value:{writeText:async(value:string)=>{document.documentElement.dataset.lastCopied=value;}}});
+ });
+ await page.setViewportSize({width:320,height:800});
+ for(const lang of ['de','en','es','fr'] as const){
+  const t=barcodeText[lang];
+  await page.goto(`/${lang}/qrcode/`);await page.locator('#use-example').click();
+  await page.evaluate(async()=>{document.documentElement.style.setProperty('--font-scale','1.3');document.documentElement.dataset.theme='dark';await document.fonts.ready;});
+  await page.getByRole('button',{name:t.buildUrl,exact:true}).click();
+  for(const format of ['png','svg']){
+   const label=t.copy.replace('{format}',format.toUpperCase());
+   const button=page.getByRole('button',{name:label,exact:true});
+   const field=page.locator(`#${format}-url`),value=await field.inputValue();
+   expect(new URL(value).pathname).toContain(`qrcode.${format}`);
+   await button.focus();await page.keyboard.press('Enter');
+   await expect(page.locator('html')).toHaveAttribute('data-last-copied',value);
+   await expect(button).toHaveAttribute('data-copied','true');
+   await expect(page.locator('#copy-status')).toHaveText(`${format.toUpperCase()}: ${t.copied}`);
+   await expect(button.locator('[data-action-icon=check]')).toBeVisible();
+   const containerBox=(await button.locator('..').boundingBox())!,buttonBox=(await button.boundingBox())!,fieldBox=(await field.boundingBox())!;
+   expect(buttonBox.width).toBeGreaterThanOrEqual(44);expect(buttonBox.height).toBeGreaterThanOrEqual(44);
+   expect(buttonBox.x+buttonBox.width).toBeLessThanOrEqual(containerBox.x+containerBox.width);
+   expect(fieldBox.x+fieldBox.width).toBeLessThanOrEqual(buttonBox.x);
+  }
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth)).toBe(true);
+  await page.locator('#barcode-value').fill('Updated URL');await expect(page.locator('#image-urls')).toBeHidden();
+  await expect(page.locator('[data-copy-url][data-copied]')).toHaveCount(0);await expect(page.locator('#copy-status')).toBeEmpty();
+ }
+});
+
+test('unavailable clipboard selects the matching URL for manual copying',async({page})=>{
+ await page.addInitScript(()=>{
+  Object.defineProperty(navigator,'clipboard',{configurable:true,value:{writeText:async()=>{throw new Error('clipboard denied');}}});
+ });
+ await page.goto('/de/epc/');await page.locator('#use-example').click();await page.locator('#build-url').click();
+ for(const format of ['png','svg']){
+  await page.getByRole('button',{name:`${format.toUpperCase()}-URL kopieren`,exact:true}).click();
+  await expect(page.locator('#copy-status')).toHaveText(barcodeText.de.copyError);
+  const field=page.locator(`#${format}-url`);await expect(field).toBeFocused();
+  expect(await field.evaluate(element=>{const input=element as HTMLInputElement;return input.selectionStart===0&&input.selectionEnd===input.value.length;})).toBe(true);
+  await expect(page.locator('[data-copy-url][data-copied]')).toHaveCount(0);
+ }
+});
+
+test('API documentation links open a localized navigable reference with examples instead of a text wall',async({page})=>{
+ await page.emulateMedia({reducedMotion:'reduce'});
+ for(const lang of ['de','en','es','fr'] as const){
+  const d=apiDocs[lang];
+  await page.goto(`/${lang}/qrcode/`);
+  await page.locator('.barcode-api').getByRole('link',{name:d.link,exact:true}).click();
+  await expect(page).toHaveURL(`/${lang}/usage/#api`);
+  await expect(page.getByRole('heading',{name:d.endpoint,exact:true})).toBeVisible();
+  await expect(page.locator('.api-docs')).toHaveAccessibleName(d.link);
+  await expect(page.locator('.api-endpoint')).toContainText('GET');
+  await expect(page.locator('[data-api-example]')).toHaveCount(4);await expect(page.locator('.api-docs img')).toHaveCount(0);
+  await expect(page.getByRole('banner').locator('.header-back')).toHaveAttribute('href',`/${lang}/`);
+  await page.setViewportSize({width:320,height:800});
+  await page.evaluate(async()=>{document.documentElement.style.setProperty('--font-scale','1.3');document.documentElement.dataset.theme='dark';await document.fonts.ready;});
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+  const nav=page.getByRole('navigation',{name:d.contents,exact:true});
+  await nav.getByRole('link',{name:d.responses,exact:true}).click();
+  await expect(page).toHaveURL(`/${lang}/usage/#responses`);
+  const heading=page.getByRole('heading',{name:d.responses,exact:true});await expect(heading).toBeVisible();
+  const headingBox=(await heading.boundingBox())!,headerBox=(await page.getByRole('banner').boundingBox())!;
+  expect(headingBox.y).toBeGreaterThanOrEqual(headerBox.y+headerBox.height);
+  await expect(page.locator('#responses')).toContainText('invalid_scale');await expect(page.locator('#responses')).toContainText('Retry-After');
+  await nav.getByRole('link',{name:d.epc,exact:true}).click();await expect(page).toHaveURL(`/${lang}/usage/#epc`);
+  await expect(page.locator('#epc [data-api-example]')).toContainText('DE36000000000000000000');
+ }
+});
+
+
+test('documented API requests pass the shared validator and render every localized example',()=>{
+ for(const lang of ['en','de','es','fr'] as const)for(const value of Object.values(apiExamples(lang))){
+  const url=new URL(value),type=url.pathname.match(/\/([a-z0-9]+)\.(png|svg)$/)![1];
+  const plan=planBarcode(requestFromQuery(type,url.searchParams));
+  expect(bwipNode.render(plan.options,captionDrawing(bwipNode.drawingSVG(),plan,bwipNode))).toContain('<svg');
+ }
 });

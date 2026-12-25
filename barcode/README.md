@@ -156,3 +156,21 @@ Einsatzbeschreibung und eigene Metadaten. Fachlich verwandte Spezialformate
 werden über redaktionelle Profile in `src/lib/format-information.ts` eingeordnet;
 GS1-, HIBC- und Composite-Varianten bleiben ausdrücklich von generischen Codes
 getrennt. Die Startseite lädt das Encoder-/Download-JavaScript nicht.
+
+## Formatspezifische Inhalte und SEO
+
+Jede Generatorseite besitzt einen serverseitig gerenderten Beschreibungstext zu
+Eigenschaften und Verwendung statt des allgemeinen Anleitung-/Werbetextblocks.
+`src/lib/format-descriptions.ts` pflegt die Texte und technischen Referenzen in
+allen vier Sprachen. Composite- und HIBC-Varianten kombinieren die Erklärung
+ihres konkreten Datenträgers mit den jeweiligen strukturierten Datenanforderungen.
+Neue Katalogeinträge brauchen ebenfalls vollständige Beschreibungen; fehlende
+Texte brechen den Build ab, statt eine allgemeine SEO-Ersatzbeschreibung auszugeben.
+
+`src/lib/barcode-seo.ts` bildet daraus individuelle Titel und Meta-Beschreibungen.
+H1, Social-Metadaten und WebApplication-Daten verwenden dieselben Angaben;
+zusätzlich gibt es BreadcrumbList-Daten. Canonicals, Sprachalternativen und die
+Sitemap bleiben erhalten. Rechtliche Seiten und Lizenzen bleiben `noindex`.
+Tests prüfen alle 109 Formate × vier Sprachen auf Vollständigkeit, eindeutige
+Texte/Metadaten und den Verzicht auf den entfernten Standardtext. Suchrankings
+oder bestimmte Suchergebnis-Darstellungen werden dadurch nicht garantiert.

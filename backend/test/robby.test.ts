@@ -29,3 +29,10 @@ test('revised network chapter only permits the quiet rotunda optional flowers',(
  assert.throws(()=>robbyResult({...result,points:1025},'level-35'));
  for(const level of [31,32,33,34,36,37,38,39,40])assert.throws(()=>robbyResult({...result,points:825},'level-'+level));
 });
+
+test('revised balance chapter only permits the optional courtyard flowers',()=>{
+ assert.deepEqual(ROBBY_MAX_POINTS.slice(40,50),[800,800,800,800,1000,800,800,800,800,800]);
+ assert.equal(robbyResult({...result,points:1000},'level-45').points,1000);
+ assert.throws(()=>robbyResult({...result,points:1025},'level-45'));
+ for(const level of [41,42,43,44,46,47,48,49,50])assert.throws(()=>robbyResult({...result,points:825},'level-'+level));
+});

@@ -51,15 +51,22 @@ Tor III liegt im gemeinsamen Ausgangszugang direkt hinter Tor I, nicht mehr
 seitlich daneben. Damit lässt es sich auch über das Herzfeld unterhalb nicht
 umgehen. Regressionstests prüfen jeden Ausgangsstromkreis einzeln als Sperre,
 während alle anderen Tore offen sind, sowie die vollständige Lieferfolge.
-Level 41–100 bleiben vorerst unverändert; sie folgen kapitelweise nach dem neuen
+Kapitel 1–4 (01–40) sind nach den letzten Spieltests vom Nutzer positiv abgenommen.
+Kapitel 5 (41–50) ist jetzt als Fortsetzung neu gebaut: vier notwendige Gewichte
+bleiben die Basis, ab 46 sind es fünf. Tragendes Moos, erhaltene Rissablagen,
+Gewichtstausch, ein geteilter Frachtanschluss und ein Finale in drei Transportakten
+statt neuer Maschinen oder engerer Zeitfenster. Level 45 ist eine ruhigere
+Vier-Höfe-Runde. Zehn unterschiedliche Grundrisse; Titel und Hinweise in
+DE/EN/ES/FR. Menschlicher Spieltest von 41–50 steht noch aus.
+Level 51–100 bleiben vorerst unverändert; sie folgen kapitelweise nach dem neuen
 [Lernpfad](design/robby-quest/LEARNING-PATH.md). Die früheren Testkarten sind nur
 noch Regressionstestdaten, nicht Teil des spielbaren Einstiegs.
 Das Spiel ist noch nicht veröffentlicht: keine neue Ranglisten-Regelversion.
-Backend-Punktegrenze für Level 01–40 liegt bei 800, nur Level 25 und 35 mit je
-zwei freiwilligen Blumen erlauben 1000 Punkte. Die Grenzen für Kapitel 4 sind
+Backend-Punktegrenze für Level 01–50 liegt bei 800, nur Level 25, 35 und 45 mit je
+zwei freiwilligen Blumen erlauben 1000 Punkte. Die Grenzen für Kapitel 4 und 5 sind
 im Company-Backend synchron angepasst: beim Deployment ebenfalls aktualisieren.
 Keine Migration und keine neuen .env-Werte erforderlich.
-Die historischen Karten 01–40 bleiben als reine Testfixtures erhalten; die
+Die historischen Karten 01–50 bleiben als reine Testfixtures erhalten; die
 aktuellen Kapitel haben eigene vollständige Eingabelösungen und Qualitätsprüfungen.
 
 ## Entwicklung

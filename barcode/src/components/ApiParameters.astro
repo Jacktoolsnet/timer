@@ -1,0 +1,7 @@
+---
+interface Props {items:{name:string;value:string;description:string}[]}
+const {items}=Astro.props;
+---
+<dl class="api-parameter-list">
+ {items.map(item=><div><dt><code>{item.name}</code><span>{item.value}</span></dt><dd>{item.description}</dd></div>)}
+</dl>

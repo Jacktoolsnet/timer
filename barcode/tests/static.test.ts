@@ -130,3 +130,48 @@ test('every format has one localized example button including GiroCode',()=>{
   assert.ok(button.includes(barcodeText[lang as keyof typeof barcodeText].example));assert.ok(button.includes('data-action-icon="example"'));
  }
 });
+
+test('generator actions are grouped with inputs, appearance settings and a separate submit area',()=>{
+ for(const lang of ['en','de','es','fr'])for(const format of formats){
+  const html=read(`${lang}/${format}/index.html`);
+  const heading=html.match(/<div class="barcode-form-heading">([\s\S]*?)<\/div>/)![1];
+  assert.ok(heading.includes('<h2>'));assert.ok(heading.includes('id="use-example"'));
+  const settings=html.match(/<fieldset class="barcode-options">([\s\S]*?)<\/fieldset>/)![1];
+  assert.match(settings,/<legend>[^<]+<\/legend>/);
+  assert.ok(settings.includes('id="barcode-caption"'));assert.ok(settings.includes('name="scale"'));
+  const actions=html.match(/<div class="barcode-form-actions">([\s\S]*?)<\/div>/)![1];
+  assert.ok(actions.includes('type="submit"'));assert.ok(actions.includes('id="barcode-status"'));
+ }
+});
+
+test('every generated image URL has its own accessible inline copy control',()=>{
+ for(const lang of ['en','de','es','fr'] as const)for(const format of formats){
+  const html=read(`${lang}/${format}/index.html`);
+  assert.ok(html.includes('class="secondary url-create"'));assert.ok(!html.includes('id="copy-url"'));
+  for(const extension of ['png','svg']){
+   const label=barcodeText[lang].copy.replace('{format}',extension.toUpperCase());
+   assert.ok(html.includes(`data-copy-url="${extension}-url" aria-label="${label}"`),`${lang}/${format}: ${extension}`);
+   assert.match(html,new RegExp(`<label for="${extension}-url">${extension.toUpperCase()}</label>\\s*<div class="image-url-input">\\s*<input id="${extension}-url" readonly`));
+  }
+  assert.match(html,/<p id="copy-status" role="status" aria-live="polite" aria-atomic="true"/);
+ }
+});
+
+test('API links and localized reference sections describe the URL contract without loading example images',()=>{
+ for(const lang of ['en','de','es','fr'] as const){
+  const html=read(`${lang}/usage/index.html`);
+  for(const id of ['api','parameters','examples','epc','responses','limits','generator-guide']){
+   assert.ok(html.includes(`href="#${id}"`));assert.equal((html.match(new RegExp(`id="${id}"`,'g'))||[]).length,1);
+  }
+  for(const param of ['type','format','text','scale','label','name','iban','bic','amount','message','reference'])assert.ok(html.includes(`<code>${param}</code>`));
+  for(const status of ['200','400','404','414','429','503'])assert.ok(html.includes(`<code>${status}</code>`));
+  for(const key of ['qrPng','qrSvg','linear','epc'])assert.ok(html.includes(`data-api-example="${key}"`));
+  assert.ok(html.includes('&lt;img'));assert.ok(!html.includes('<img'));assert.ok(html.includes('URLSearchParams'));
+  assert.ok(!html.includes('id="generator"'));assert.ok(!html.includes('pagead2.googlesyndication.com/pagead/js/adsbygoogle.js'));
+  for(const format of formats){
+   const page=read(`${lang}/${format}/index.html`),api=page.match(/<section class="barcode-api"[\s\S]*?<\/section>/)![0];
+   assert.match(api,new RegExp(`href="/${lang}/usage/#api"`));
+   assert.ok(!api.includes(barcodeText[lang].usageTitle));
+  }
+ }
+});

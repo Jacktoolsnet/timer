@@ -19,9 +19,9 @@ Anfängeraufgaben führen; gleichzeitig nicht alle neuen Elemente sofort bündel
 | --- | --- | --- | --- |
 | 1 · 01–10 | Bewegung, Moos, Herzen, Schwerkraft, Rollen, Kisten, eine Druckplatte | Gefahrfrei beginnen, eine Idee pro Lernstufe; erster kleiner Rückblick | Neu gebaut, automatisiert geprüft; positives Feedback aus dem Spieltest |
 | 2 · 11–20 | Kisten und Platten festigen, einfache Förderbänder | Erst kurze horizontale Lieferung, später ein vorbereiteter Fallweg; höchstens zwei klare Etappen | Neu gebaut, automatisiert geprüft; positives Feedback aus dem Spieltest |
-| 3 · 21–30 | Dauerhafte Schalter, Rissstützen, erste gezielte Sprengung | Auf Level 20 aufbauen, aber eigene Raumformen und Lösungswege statt Variationen derselben Förderstrecke | Neu gebaut und automatisiert geprüft; menschlicher Spieltest offen |
-| 4 · 31–40 | Erste Transportportale, Serviceweg versus Fracht | Ein Portalpaar in bekannte Lieferaufgaben einbauen; sichtbare Ankunft, feste Zwischenablagen und sicherer Rückweg, kein Neustart der Schwierigkeit | Neu gebaut und automatisiert geprüft; menschlicher Spieltest offen |
-| 5 · 41–50 | Unterstützung erhalten, Zwischenablagen, Reihenfolge | Schwierigkeit durch bewusste Entscheidungen; keine neue Maschine nötig | Offen |
+| 3 · 21–30 | Dauerhafte Schalter, Rissstützen, erste gezielte Sprengung | Auf Level 20 aufbauen, aber eigene Raumformen und Lösungswege statt Variationen derselben Förderstrecke | Neu gebaut, nach Korrekturen positives menschliches Feedback bis 40 |
+| 4 · 31–40 | Erste Transportportale, Serviceweg versus Fracht | Ein Portalpaar in bekannte Lieferaufgaben einbauen; sichtbare Ankunft, feste Zwischenablagen und sicherer Rückweg, kein Neustart der Schwierigkeit | Neu gebaut, nach Korrekturen positives menschliches Feedback bis 40 |
+| 5 · 41–50 | Unterstützung erhalten, Zwischenablagen, Reihenfolge | Vier Gewichte als Basis, ab 46 fünf; Aufträge umsetzen, Fundamente erhalten, Fracht nacheinander verteilen | Neu gebaut, menschlicher Spieltest offen |
 | 6 · 51–60 | Mehrere Portalpaare und getrennte Arbeitsräume | Räumliche Zusammenhänge statt mehr Laufstrecke; lesbare Empfangsstellen | Offen |
 | 7 · 61–70 | Taktbarrieren und schaltbare Magnetfelder | Getrennte sichere Einführung; großzügige Transportfenster statt Reflexprüfung | Offen |
 | 8 · 71–80 | Autonome Mäher, optionale Gartenwertungen | Zuerst getrennt beobachten, dann bewusst beeinflussen; keine zufallsabhängige Pflichtlösung | Offen |
@@ -273,8 +273,9 @@ Mehrportal-Netze, Laser, Magnete oder Mäher vorziehen; dafür bleibt Kapitel 6�
 
 Die Mauerpläne sind einzeln entworfen, nicht gespiegelt oder nur um weitere
 Steine ergänzt. Ankunftsorte sind sichtbar, Fracht wartet auf festen Ablagen,
-bevor sie bewusst weitergeschoben wird. Der Wartungsweg in 36 muss vor dem ersten
-Versand offen sein: Eine belegte Portalankunft blockiert den Rücktransport.
+bevor sie bewusst weitergeschoben wird. Der Wartungsweg in 36 bleibt unabhängig
+von der Lieferung begehbar: Auch eine bereits belegte Portalankunft lässt sich
+von unten vorbereiten; der Rücktransport wird nach dem Entladen wieder frei.
 Schalter II verändert dort **nur das Band**, nicht die Zielversorgung I/III.
 Eine früh ausgelöste Portalkiste in 39 bleibt auf ihrer eigenen Ablage; sie
 landet ausdrücklich nicht auf der Kiste auf Platte I (Lektion aus Level 28).
@@ -312,9 +313,9 @@ Company-Backend-Wertungsgrenzen für 31–40 passen nun zu den neuen Karten:
 800 Punkte, nur 35 mit zwei freiwilligen Blumen bis 1000. Keine .env- oder
 Schemaänderung; Backend beim gemeinsamen Deployment ebenfalls aktualisieren.
 
-**Nächster Schritt:** 30 → 31 menschlich vergleichen und 31–40 durchspielen.
-Danach Kapitel 5 (41–50) auf diesem Stand neu abstimmen. Technische Lösbarkeit
-ist kein Ersatz für die menschliche Abnahme der Dramaturgie.
+**Abnahme inzwischen erfolgt:** Nach den Korrekturen an 32 und 36 ist das
+Feedback bis einschließlich 40 positiv. Kapitel 5 setzt jetzt auf diesem Stand
+auf. Technische Lösbarkeit ersetzt weiterhin nicht den menschlichen Spieltest.
 
 Prüfstand: **1195 Games-Unit-Tests**, vier Robby-Backend-Validierungstests,
 Backend-Typprüfung und Games-Build (104 Seiten) erfolgreich. Vier Browserfälle
@@ -323,3 +324,71 @@ tatsächlichen ersten Portalbesuch mit Maus und Touch. Layout-Aufnahmen für
 31/35/40 geprüft. Für die Browserprüfung wurde eine eingefrorene Kopie des
 statischen Produktionsbuilds verwendet, ohne HMR oder Änderungen an bestehenden
 Entwicklungsservern. Games-Deployment-ZIP aktualisiert.
+
+
+## Kapitel 5 – Zerbrechliches Gleichgewicht (41–50), neu gebaut
+
+**Anschluss:** Level 40 bleibt unverändert. Kein Neustart mit einer einzelnen
+Kiste: 41–45 benötigen weiterhin vier Gewichte, 46–50 fünf. Die Steigerung
+entsteht aus Arbeitsreihenfolge, erhaltenen Fundamenten und Wiederverwendung
+bekannter Lieferwege, nicht aus einer neuen Maschine oder Zeitdruck.
+
+| Level | Titel | Architektur und Planungsaufgabe |
+| --- | --- | --- |
+| 41 | Das tragende Moos | Zwei Werkhallen, Portalempfang und abgewinkelter Ausgang; eine von zwei I-Landungen braucht ihr Moosfundament. Zwei weitere Lieferungen bleiben nötig. |
+| 42 | Die Zwischenetage | Breite Querhalle; obere Fracht landet auf einer unteren Rissablage, die zum seitlichen Schieben erhalten werden muss. Vier getrennte Aufgaben, keine neue Portalregel. |
+| 43 | Der freigesprengte Seitenflügel | Zentraler Tresor und sprengbare Seitenwand; zwei I-Gewichte, Bombenportal, versetzte Kiste und von unten vorbereitete Rollnische. |
+| 44 | Gewicht auf Wanderschaft | Langer Arbeitsboden mit seitlichen Räumen; Kiste öffnet I, wird dahinter geparkt, Portalfracht ersetzt sie und sie fährt zu II weiter. Beide III-Platten ergänzen den Ausgang. |
+| 45 | Die vier Höfe | Atempause ohne Bombe und Rissfreigabe, aber weiterhin vier Gewichte. Feste Ablagen, kleiner Portal-Innenhof und zwei freiwillige Blumen. |
+| 46 | Fünf Plätze, eine Ankunft | Zwei Kisten teilen sich A; eigenes unteres Servicefenster, Entladen von oben bei Stapelung, drei weitere lokale Gewichte. II lenkt ausschließlich das Band, I/III versorgen den Ausgang. |
+| 47 | Die geschützten Fundamente | Querwand mit Bombendurchgang; empfindliches Moos unter der oberen Platte, separate Band- und Schiebeaufträge und eine Kugel auf fester oberer Platte. Fünf Zielgewichte. |
+| 48 | Durch drei Werkstätten | Drei schmale Arbeitsräume, gestufte Zugänge und zwei II-/zwei III-Platten. Rissablage und zwei weiche Fundamente dürfen beim Freiräumen der Nachbarwege nicht verschwinden. |
+| 49 | Die Brücke im Wechsel | Obere Gewichtsbrücke und drei unterschiedliche untere Landungen. Geparkte Reisekiste erst nach Ersatz für I weiter zu II schicken; mittlere untere Platte bleibt auf Moos. |
+| 50 | Die vorbereitete Zentrale | Ein Portal verarbeitet nacheinander Bombe und zwei Kisten. Für die Bombe bleibt das linke Empfangsmoos zunächst stehen; erst nach der Sprengung werden die Frachtschächte vorbereitet. Zwei untere Schiebearbeiten und die obere Kiste vervollständigen die fünf Gewichte. |
+
+### Technische Qualitätsgrenzen
+
+- Jede Karte hat 16×11 Felder und acht Pflicht-Herzen. Gewöhnlicher Boden,
+  einschließlich der Empfangsschächte, startet mit Moos.
+- Unterschiedliche Mauerpläne statt gespiegelter Vorlage; alle begehbaren
+  Flächen sind im entspannten Mauer-/Portalplan erreichbar. Kein eingemauertes Tor.
+- Ausgangsstromkreise werden **einzeln als echte Sperre** geprüft, während alle
+  anderen offen sind; auch nach der Sprengung. Jedes gelieferte Gewicht bleibt
+  für einen solchen Ausgangskanal erforderlich.
+- Vollständige Lösungen ausschließlich aus Richtungs- und Warteschritten,
+  unabhängige Replays, Sackgassenprüfung nach jedem Takt, langsame Vorbereitung,
+  lange Pausen nach jedem Schub und verschiedene Bandphasen.
+- Separate Regressionen für frühen Versand beider Kisten in 46 und für das
+  verlorene Moosfundament in 41. Blumen in 45 sind optional und vollständig sammelbar.
+- Der konservative Sackgassenprüfer bleibt eine Unmöglichkeitsabschätzung,
+  kein vollständiger kombinatorischer Löser. Die echten Eingabelösungen sind
+  daher weiterhin nötig; ein positives Prüfergebnis allein beweist kein Rätsel.
+- Titel und Hinweise DE/EN/ES/FR; bestehende Konzeptvignetten werden passend
+  zugeordnet, nicht als exakte Kartenabbildung ausgegeben.
+
+Quelle: `robby-balance-levels.ts`, Hinweise `robby-balance-copy.ts`,
+Eingabeprüfungen `robby-balance.test.ts`, Browserprüfung `robby-balance.spec.ts`.
+Die alten 41–50 sind zusätzlich als historische Testkarten archiviert;
+alte Mechaniklösungen und Layout-Hashes werden nicht gegen die neue Kampagne ausgeführt.
+
+Wertung 41–50: 800, nur die zwei optionalen Blumen in 45 erlauben 1000 Punkte.
+Client und Company-Backend sind synchron angepasst. `workshop-v1`, 100 Level-IDs,
+Speicherstandformat und Datenbankschema bleiben unverändert. Keine neuen .env-Werte.
+
+**Nächster Schritt:** 40 → 41 und dann das komplette Kapitel 41–50 menschlich
+spielen, Verständlichkeit und Schwierigkeit bewerten; danach 51–60 darauf aufbauen.
+Neue Mechaniken waren für dieses Kapitel nicht erforderlich.
+
+Prüfstand dieser Überarbeitung: vollständige Games-Suite **1246 Tests** erfolgreich,
+anschließend zwei weitere Regressionen ergänzt und geprüft (jetzt insgesamt **1248**).
+Die abschließende Kapitel-5-Suite umfasst **41 erfolgreiche Tests**, inklusive
+langsamer Eingabelösungen, Bandphasen, frühem Versand, Fundamentverlust,
+tragenden Zwischenablagen und der gemeinsamen Bomben-/Frachtadresse.
+Fünf Robby-Backend-Tests und die Backend-Typprüfung erfolgreich.
+Games-Build: 104 Seiten, keine Fehler oder Warnungen (vier bestehende Hinweise).
+Deployment-ZIP erneut erstellt; keine neuen Einstellungen oder Datenbankmigration.
+Vier Browserfälle erfolgreich: Levelreise und Hinweise auf Desktop in DE/EN/ES/FR,
+auf Smartphone in DE, außerdem der echte Portalbesuch in 41 mit Maus und Touch.
+Layout-Aufnahmen für 41/45/50 auf beiden Bildschirmgrößen geprüft. Die Prüfung
+lief gegen eine eingefrorene Produktionskopie auf eigenem Port, ohne HMR und
+ohne bestehende Entwicklungsserver zu verändern; temporäre Testkopie entfernt.

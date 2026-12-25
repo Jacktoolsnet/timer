@@ -1,6 +1,6 @@
 import type {Language} from './i18n';
 const en={
- title:'Find a barcode or QR code generator',heading:'Find the right code.',intro:'Search by code name or what you need it for. Choose a format, then open its generator.',
+ title:'Free barcode & QR code generators',heading:'Barcode & QR code generators',intro:'Search by code name or what you need it for. Choose a format, then open its generator.',
  description:'Find QR, EAN, Code 128, Data Matrix and SEPA GiroCode generators. Compare uses and create free PNG or SVG barcode images in your browser.',
  search:'Search barcode and QR code types',placeholder:'For example: QR, warehouse, invoice, EAN …',searchHint:'Searches format names and their typical uses. This is a format finder, not a barcode scanner.',
  matches:'formats',more:'Show more code types',uses:'What is this code used for?',open:'Open generator',
@@ -13,7 +13,7 @@ const en={
 };
 type DiscoveryText={ [K in keyof typeof en]:string };
 const de:DiscoveryText={
- title:'Barcode- und QR-Code-Generator finden',heading:'Finde den passenden Code.',intro:'Suche nach einem Codenamen oder Einsatzzweck. Wähle ein Format und öffne anschließend den passenden Generator.',
+ title:'Barcode- & QR-Code-Generatoren – kostenlos',heading:'Barcode- und QR-Code-Generatoren',intro:'Suche nach einem Codenamen oder Einsatzzweck. Wähle ein Format und öffne anschließend den passenden Generator.',
  description:'QR-Code-, EAN-, Code-128-, Data-Matrix- und SEPA-GiroCode-Generator finden. Einsatzzwecke vergleichen und kostenlos PNG- oder SVG-Barcodes im Browser erstellen.',
  search:'Barcode- und QR-Code-Typ suchen',placeholder:'Zum Beispiel: QR, Lager, Rechnung, EAN …',searchHint:'Durchsucht Formatnamen und typische Einsatzzwecke. Das ist eine Formatauswahl, kein Barcode-Scanner.',
  matches:'Formate',more:'Weitere Codetypen anzeigen',uses:'Wofür wird dieser Code verwendet?',open:'Generator öffnen',
@@ -25,7 +25,7 @@ const de:DiscoveryText={
  faqTitle:'Gut zu wissen',faqQuestion:'Ist ein QR-Code etwas anderes als ein Barcode?',faqAnswer:'Ein QR-Code ist ein zweidimensionaler Barcode. Lineare Formate wie Code 128 und EAN verwenden Striche; QR und Data Matrix ein zweidimensionales Muster. Wähle das Format, das das lesende Gerät oder die Anwendung unterstützt.'
 };
 const es:DiscoveryText={
- title:'Encuentra un generador de códigos de barras o QR',heading:'Encuentra el código adecuado.',intro:'Busca por nombre o por uso. Elige un formato y abre su generador.',
+ title:'Generadores de códigos de barras y QR gratis',heading:'Generadores de códigos de barras y QR',intro:'Busca por nombre o por uso. Elige un formato y abre su generador.',
  description:'Encuentra generadores QR, EAN, Code 128, Data Matrix y SEPA GiroCode. Compara usos y crea gratis imágenes PNG o SVG en tu navegador.',
  search:'Buscar un tipo de código de barras o QR',placeholder:'Por ejemplo: QR, almacén, factura, EAN …',searchHint:'Busca nombres de formato y usos habituales. Es un buscador de formatos, no un lector de códigos.',
  matches:'formatos',more:'Mostrar más tipos de código',uses:'¿Para qué se utiliza este código?',open:'Abrir generador',
@@ -37,7 +37,7 @@ const es:DiscoveryText={
  faqTitle:'Conviene saber',faqQuestion:'¿Un código QR es distinto de un código de barras?',faqAnswer:'Un QR es un código de barras bidimensional. Los formatos lineales como Code 128 y EAN usan barras; QR y Data Matrix usan un patrón bidimensional. Elige el formato compatible con el dispositivo o la aplicación que lo leerá.'
 };
 const fr:DiscoveryText={
- title:'Trouver un générateur de codes-barres ou QR',heading:'Trouvez le bon code.',intro:'Recherchez un nom de code ou un usage. Choisissez un format, puis ouvrez son générateur.',
+ title:'Générateurs gratuits de codes-barres et QR',heading:'Générateurs de codes-barres et QR',intro:'Recherchez un nom de code ou un usage. Choisissez un format, puis ouvrez son générateur.',
  description:'Trouvez les générateurs QR, EAN, Code 128, Data Matrix et SEPA GiroCode. Comparez les usages et créez gratuitement des images PNG ou SVG dans votre navigateur.',
  search:'Rechercher un type de code-barres ou QR',placeholder:'Par exemple : QR, entrepôt, facture, EAN …',searchHint:'Recherche les noms de formats et leurs usages courants. Il s’agit d’un sélecteur de formats, pas d’un lecteur de codes.',
  matches:'formats',more:'Afficher d’autres types de codes',uses:'À quoi sert ce code ?',open:'Ouvrir le générateur',

@@ -31,10 +31,10 @@ export function barcodeRouter({perMinute=60,totalPerMinute=240}={}) {
    const query=new URLSearchParams(req.originalUrl.includes('?')?req.originalUrl.slice(req.originalUrl.indexOf('?')+1):'');
    const plan=planBarcode(requestFromQuery(type,query));
    if(extension==='svg'){
-    const svg=bwipjs.render(plan.options,captionDrawing(bwipjs.drawingSVG(),plan));
+    const svg=bwipjs.render(plan.options,captionDrawing(bwipjs.drawingSVG(),plan,bwipjs));
     res.type('image/svg+xml').send(svg);
    }else{
-    const image=await bwipjs.render(plan.options,captionDrawing(bwipjs.drawingZlibPng(),plan));
+    const image=await bwipjs.render(plan.options,captionDrawing(bwipjs.drawingZlibPng(),plan,bwipjs));
     res.type('image/png').send(image);
    }
   }catch(error){

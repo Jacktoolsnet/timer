@@ -1,76 +1,19 @@
+import {robbyBalanceRows} from './robby-balance-levels.ts';
 import {robbyNetworkRows} from './robby-network-levels.ts';
-/** Authored workshop puzzles. Chapters 5–10 await revision; 01–40 use dedicated modules. */
+/** Authored workshop puzzles. Chapters 6–10 await revision; 01–50 use dedicated modules. */
 export const ROBBY_LEVEL_COUNT=100;
 export const ROBBY_CAMPAIGN_TARGET=100;
 export const ROBBY_CHAPTER_SIZE=10;
 export function robbyExpansionRows(level:number):string[]{
  if(!Number.isInteger(level)||level<30||level>=ROBBY_LEVEL_COUNT)throw new Error('Unknown level');
  if(level<40)return robbyNetworkRows(level);
+ if(level<50)return robbyBalanceRows(level);
  const a:string[][]=Array.from({length:11},(_,y)=>Array.from({length:16},(_,x)=>x===0||x===15||y===0||y===10?'#':'m'));
  const put=(symbol:string,cells:number[][])=>{for(const [x,y] of cells)a[y][x]=symbol;};
  const divide=(x:number)=>{for(let y=1;y<10;y++)a[y][x]='#';};
  const hearts=(cells:number[][])=>put('h',cells);
  a[9][1]='R';a[1][14]='E';
  switch(level){
- case 40: // Sacrifice the cracked release tile, but keep the moss under the receiving plate.
-  divide(8);put('I',[[8,5]]);put('C',[[5,2]]);put('F',[[5,3]]);put('1',[[5,6]]);
-  put('#',[[4,6],[6,6],[4,7],[6,7],[4,8],[6,8],[5,9]]);
-  hearts([[2,2],[6,2],[2,8],[7,8],[10,2],[13,3],[10,7],[13,8]]);
-  put('f',[[3,5],[12,6]]);break;
- case 41: // The lower cracked ledge is a staging support, not another tile to break.
-  divide(9);put('I',[[9,6]]);put('C',[[4,2]]);put('F',[[4,3],[4,5]]);put('1',[[7,7]]);
-  put('#',[[5,5],[6,5],[7,8]]);
-  hearts([[2,2],[6,2],[2,8],[8,8],[11,2],[13,3],[11,7],[13,8]]);
-  put('f',[[3,7]]);put('s',[[12,6]]);break;
- case 42: // Land on a fixed shelf, push across, then deliberately break the second support.
-  divide(8);put('I',[[8,5]]);put('C',[[3,2]]);put('F',[[6,5]]);put('1',[[6,7]]);
-  put('#',[[3,5],[4,5],[5,5],[6,8]]);
-  hearts([[2,2],[5,2],[2,8],[7,8],[10,2],[13,3],[10,7],[13,8]]);
-  put('i',[[4,7],[12,6]]);break;
- case 43: // Two circuits: retain the first plate's moss foundation while clearing the next shaft.
-  divide(6);divide(11);put('I',[[6,4]]);put('J',[[11,5]]);
-  put('C',[[4,2],[8,2]]);put('F',[[4,3],[8,3]]);put('1',[[4,5]]);put('2',[[8,6]]);
-  put('#',[[3,5],[5,5],[3,6],[5,6],[3,7],[5,7],[4,8],[8,7]]);
-  hearts([[1,2],[5,2],[2,8],[7,2],[10,8],[13,2],[12,7],[14,8]]);
-  put('G',[[9,7]]);break;
- case 44: // Respite: expose a single safe rolling edge rather than a vertical release.
-  divide(8);put('I',[[8,4]]);put('O',[[5,3]]);put('1',[[6,5]]);
-  put('#',[[4,3],[5,4],[5,5],[7,5],[6,6]]);
-  hearts([[2,2],[6,2],[2,8],[6,8],[10,2],[13,3],[10,7],[13,8]]);
-  put('f',[[3,6]]);put('G',[[12,6]]);break;
- case 45: // One rolling sphere and one straight-falling crate must power the same circuit.
-  divide(12);put('I',[[12,5]]);put('O',[[4,3]]);put('C',[[9,2]]);put('F',[[9,3]]);
-  put('1',[[5,7],[9,6]]);
-  put('#',[[3,3],[4,4],[4,7],[6,7],[5,8],[9,7]]);
-  hearts([[2,2],[7,2],[2,8],[7,8],[10,2],[10,8],[13,3],[13,8]]);
-  put('e',[[2,5],[7,5],[13,6]]);break;
- case 46: // Disable the field while preparing the cracked receiving shaft; switch I is not the gate circuit.
-  divide(11);put('J',[[11,4]]);put('M',[[10,3]]);put('O',[[6,3]]);put('a',[[3,7]]);
-  put('F',[[9,4]]);put('2',[[9,5]]);
-  put('#',[[5,3],[6,4],[7,4],[8,4],[8,5],[10,5],[8,6],[10,6],[8,7],[10,7],[9,8]]);
-  hearts([[2,2],[5,2],[2,6],[6,8],[10,2],[10,8],[13,3],[13,8]]);
-  put('G',[[4,8]]);put('i',[[13,6]]);break;
- case 47: // Optional protected mushroom chamber has two exits, even after its sphere drops.
-  divide(8);put('I',[[8,5]]);put('a',[[2,7]]);
-  for(let y=1;y<=6;y++){a[y][2]='#';a[y][6]='#';}
-  for(let x=2;x<=6;x++){a[1][x]='#';a[6][x]='#';}
-  put('m',[[4,6],[5,6]]);put('#',[[3,3],[5,3]]);put('O',[[4,3]]);put('F',[[4,4]]);
-  hearts([[1,2],[7,2],[2,8],[6,8],[10,2],[13,3],[10,7],[13,8]]);
-  put('i',[[3,2],[5,2],[3,4]]);put('G',[[5,4]]);break;
- case 48: // Robby temporarily opens the freight gate, then pushes its stopped crate onto his own plate.
-  divide(10);put('I',[[5,6],[10,5]]);put('1',[[4,6]]);
-  put('C',[[6,2]]);put('F',[[6,3]]);put('<',[[6,6]]);put('#',[[4,7],[5,7],[6,7]]);
-  hearts([[2,2],[8,2],[2,8],[8,8],[12,2],[13,3],[12,7],[13,8]]);
-  put('e',[[2,4],[8,3],[13,6]]);break;
- case 49: // Chapter finale: a staged belt delivery, a soft foundation and a separate cracked sphere release.
-  divide(12);put('I',[[12,5]]);put('1',[[8,6],[10,7]]);
-  put('C',[[3,2]]);put('F',[[3,3],[10,3]]);put('O',[[10,2]]);
-  put('b',[[2,8]]);
-  put('#',[[3,5],[4,5],[5,5],[6,5],[7,5],[7,6],[9,6],[7,7],[9,7],[7,8],[9,8],[8,9],[9,2],[11,2],[11,7],[10,8]]);
-  put('[',[[5,5],[6,5],[7,5]]);
-  hearts([[1,2],[6,2],[3,8],[6,8],[10,1],[11,6],[13,3],[13,8]]);
-  put('G',[[13,6]]);put('i',[[4,7]]);put('e',[[2,6],[6,3],[11,4]]);break;
-
  case 50: // Two addresses and two return switches: learn the network without a falling load.
   divide(6);divide(11);put('I',[[6,7]]);put('J',[[11,7]]);
   put('p',[[3,3],[8,3]]);put('q',[[9,8],[13,7]]);put('a',[[8,2]]);put('b',[[13,2]]);
