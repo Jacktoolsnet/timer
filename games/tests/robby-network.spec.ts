@@ -98,7 +98,7 @@ test('workshop 32: an early delivery blocking A opens the dead-end menu without 
  await expect(shell).toHaveAttribute('data-state','paused');expect(errors).toEqual([]);
 });
 
-test('workshop 36: both early deliveries leave A accessible and can be unloaded safely',async({page},info)=>{
+test('workshop 36: moss-covered A can be recovered through its independent service passage',async({page},info)=>{
  test.setTimeout(300000);const errors:string[]=[];page.on('pageerror',e=>errors.push(e.message));
  await page.goto('/de/jacktools-robby-quest/');const shell=page.locator('#robby-shell');await expect(shell).toHaveAttribute('data-state','ready',{timeout:45000});
  for(const i of await page.locator('#robby-entry input').all())await i.check();await page.locator('#robby-entry-confirm').click();
@@ -112,18 +112,18 @@ test('workshop 36: both early deliveries leave A accessible and can be unloaded 
   await expect(shell).toHaveAttribute('data-x',String(arrival.x),{timeout:45000});await expect(shell).toHaveAttribute('data-y',String(arrival.y),{timeout:45000});
   await expect(shell).toHaveAttribute('data-walking','false');await expect(shell).toHaveAttribute('data-state','playing',{timeout:45000});
  };
- const settle=async()=>{const tick=Number(await shell.getAttribute('data-tick'));await expect.poll(async()=>Number(await shell.getAttribute('data-tick')),{timeout:60000}).toBeGreaterThan(tick+18);};
+ const settle=async(ticks:number)=>{const tick=Number(await shell.getAttribute('data-tick'));await expect.poll(async()=>Number(await shell.getAttribute('data-tick')),{timeout:60000}).toBeGreaterThan(tick+ticks);};
  await tap(6,9);await tap(6,7);await expect(shell).toHaveAttribute('data-belt-directions','-1,-1,-1');
  await tap(6,2);await tap(2,2); // cross BOTH supports, before inspecting A
- await expect(shell).toHaveAttribute('data-fragile','0',{timeout:60000});await settle();
- await expect(shell).toHaveAttribute('data-open-gates','0');await tap(2,3,{x:9,y:1});
- await expect(shell).toHaveAttribute('data-crates','3');
- // Prepare both shafts, going around the stacked loads through the lower
- // cross-passage. Crossing the actual arrival pad again would teleport back.
- for(const [x,y] of [[10,1],[10,6],[10,5],[8,5],[8,2],[8,5],[10,5],[10,2]])await tap(x,y);
- await tap(9,2);await settle(); // upper crate goes left, then drops to I
- await tap(8,2);await tap(8,3);await tap(9,3); // lower crate goes right
- await expect(shell).toHaveAttribute('data-open-gates','1',{timeout:60000});
+ await expect(shell).toHaveAttribute('data-fragile','0',{timeout:60000});await settle(12);
+ await expect(shell).toHaveAttribute('data-open-gates','0');
+ // A is occupied. Reach its moss through the lower passage without opening
+ // any gate. Clear the bottom first, then walk ACROSS the upper moss tile so
+ // Robby automatically uses the normal warning tick to escape the falling load.
+ for(const [x,y] of [[6,2],[6,6],[5,6],[5,8],[8,8],[8,7],[9,7],[9,5],[10,5],[10,3],[9,3],[10,3],[10,2],[8,2]])await tap(x,y);
+ await settle(6);await expect(shell).toHaveAttribute('data-crates','3');
+ await tap(8,1);await tap(9,1,{x:2,y:3});await tap(2,2);await tap(2,3,{x:9,y:1});
+ await expect(shell).toHaveAttribute('data-open-gates','0');
  await expect(shell).toHaveAttribute('data-phase','playing');await page.locator('#robby-pause').click();await expect(shell).toHaveAttribute('data-state','paused');
  await expect(page.locator('#robby-body')).toHaveText(robbyCampaignCopy('de').bodies[35]);
  await page.locator('#robby-overlay').evaluate(el=>el.style.visibility='hidden');

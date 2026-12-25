@@ -4,6 +4,22 @@ import {newRobby,robbyLevelRows,stepRobby,robbyTile,robbyBeltDirection,robbyGate
 import {robbyHasPossibleRoute} from '../src/lib/robby-route.ts';
 import {robbyNetworkRows} from '../src/lib/robby-network-levels.ts';
 import {robbyCampaignCopy} from '../src/lib/robby-campaign-copy.ts';
+import {robbyTapWalk,robbyContinueWalk} from '../src/lib/robby-tap.ts';
+
+/** Optimistic walking proof: cargo and uncleared moss never conceal a bypass.
+ * With a channel supplied, only that channel is closed and ALL others are open;
+ * otherwise use the actual gate states of a real-input replay snapshot. */
+function walkingArea(g:ReturnType<typeof newRobby>,closedChannel?:number){
+ const seen=new Set<number>(),queue=[{...g.player}];
+ for(let i=0;i<queue.length;i++){
+  const {x,y}=queue[i],id=y*g.width+x,tile=robbyTile(g,x,y);
+  if(seen.has(id)||['wall','brick','magnet'].includes(tile))continue;
+  if(tile==='gate'&&(closedChannel===undefined?!robbyGateOpen(g,x,y):g.circuits?.some(c=>c.channel===closedChannel&&c.gates.some(p=>p.x===x&&p.y===y))))continue;
+  seen.add(id);for(const [dx,dy] of Object.values(ROBBY_DELTAS))queue.push({x:x+dx,y:y+dy});
+  const target=robbyTransportTarget(g,x,y);if(target)queue.push(target);
+ }
+ return seen;
+}
 
 /** Human-executable plans. No object/terrain edits and no raising weights by
  * repeated upward pushes. Go merely chooses ordinary cardinal walking inputs. */
@@ -68,19 +84,25 @@ function solve(level:number,delay=0,slow=false,flowers=false,earlyFreight=false)
   break;
  case 35:
   if(earlyFreight){
-   // The reported order: send BOTH loads before ever visiting their receiver
-   // or opening the service route. The receiving pad must remain usable.
+   // Send both loads before inspecting the moss-covered receiver. The first
+   // blocks its arrival and the second waits at the source, but the independent
+   // service passage lets Robby prepare the shaft from below without a restart.
    go(6,7);go(6,6);release(3,2,'left',true);release(5,2,'right',true);
-   assert.equal(cargoWarps,2);assert.equal(robotWarps,0);
-   assert.ok(g.objects.some(o=>o.x===9&&o.y===3));assert.ok(g.objects.some(o=>o.x===9&&o.y===2));
+   assert.equal(cargoWarps,1);assert.equal(robotWarps,0);
+   assert.ok(g.objects.some(o=>o.x===9&&o.y===1));assert.ok(g.objects.some(o=>o.x===2&&o.y===3));
+   assert.equal(robbyTile(g,9,2),'moss');assert.equal(robbyTile(g,9,3),'moss');
+   wait(100);go(9,3);release(9,2,'right'); // bottom-up clearing, with the normal escape tick
+   assert.equal(cargoWarps,2);assert.ok(g.objects.some(o=>o.x===9&&o.y===3));assert.ok(g.objects.some(o=>o.x===9&&o.y===2));
    assert.ok(!g.objects.some(o=>o.x===9&&o.y===1),'both loads wait BELOW the arrival, never on it');
-   wait(100);go(9,1);shaft(8,5,2);shaft(10,6,3);
+   shaft(8,5,2);shaft(10,6,3);
    go(10,2);push('left');assert.ok(g.objects.some(o=>o.x===8&&o.y===5),'clear the upper load first');
    go(8,3);push('right');assert.ok(g.objects.some(o=>o.x===10&&o.y===6));
+   assert.equal(robbyGateOpen(g,12,7),true,'both freight plates supply I before the final delivery');
+   assert.equal(walkingArea(g).has(g.tiles.indexOf('exit')),false,'with I open, the unopened III gate must still block the exit');
    go(10,8);go(11,8);go(8,8);push('right',2);break;
   }
   go(9,3);shaft(8,5,3);shaft(10,6,3);
-  go(10,8);go(11,8);go(8,8);push('right',2);assert.equal(robbyGateOpen(g,7,8),true);
+  go(10,8);go(11,8);go(8,8);push('right',2);assert.equal(robbyGateOpen(g,13,7),true);
   go(6,7);go(6,6);assert.equal(robbyGateOpen(g,12,7),false,'the routing switch never bypasses the freight plates');
   release(3,2,'left',true);assert.ok(g.objects.some(o=>o.x===9&&o.y===3),'first freight waits on its supported portal dock');
   go(10,3);push('left');assert.ok(g.objects.some(o=>o.x===8&&o.y===5));
@@ -133,8 +155,43 @@ for(let level=30;level<40;level++){
  test(`network workshop ${level+1}: all conveyor starting phases`,()=>{for(const delay of [1,2,25])solve(level,delay);});
 }
 
-test('workshop 36: early delivery of both loads cannot block the only arrival',()=>{
+test('workshop 36: early loads on the moss-covered receiver remain recoverable through the service passage',()=>{
  solve(35,0,false,false,true);solve(35,1000,true,false,true);
+});
+
+test('workshop 36: both receiver cells and the independent passage start with moss; freight still requires A',()=>{
+ const g=newRobby(robbyLevelRows(35));
+ for(const [x,y] of [[9,2],[9,3],[7,8]])assert.equal(robbyTile(g,x,y),'moss');
+ assert.equal(robbyGateOpen(g,13,7),false,'the local crate still has to power the exit gate');
+ g.portals=[];assert.equal(robbyHasPossibleRoute(g),false,'the low service passage cannot deliver cargo to the upper plates');
+});
+
+test('workshop 36: neither exit circuit can be bypassed, even with every other gate open',()=>{
+ const g=newRobby(robbyLevelRows(35)),exit=g.tiles.indexOf('exit');
+ for(const channel of [1,3]){
+  const reachable=walkingArea(g,channel);
+  assert.equal(reachable.has(exit),false,`closed circuit ${channel} must separate the exit, not just decorate a side path`);
+  for(const [x,y] of [[7,8],[9,1],[9,2],[9,3]])assert.ok(reachable.has(y*g.width+x),'the exit lock must never block receiver maintenance');
+ }
+ assert.equal(walkingArea(g,0).has(exit),true,'both circuits open must allow completion');
+});
+
+test('workshop 36: straight taps can safely clear the loaded moss shaft and restore both portal directions',()=>{
+ const g=newRobby(robbyLevelRows(35));
+ const tick=(d?:Direction)=>{stepRobby(g,d);assert.equal(g.phase,'playing');assert.equal(robbyHasPossibleRoute(g),true);};
+ const wait=(n:number)=>{for(let i=0;i<n;i++)tick();};
+ const tap=(x:number,y:number,arrival={x,y})=>{
+  let walk=robbyTapWalk(g.player,{x,y});
+  for(let i=0;walk&&i<100;i++){const before={...g.player};tick(walk.direction);walk=robbyContinueWalk(walk,before,g.player,g);}
+  assert.deepEqual(g.player,arrival);
+ };
+ for(const [x,y] of [[6,9],[6,7],[6,2],[2,2]])tap(x,y);wait(50);
+ assert.ok(g.objects.some(o=>o.x===9&&o.y===1));assert.equal(robbyTile(g,9,2),'moss');assert.equal(robbyTile(g,9,3),'moss');
+ for(const [x,y] of [[6,2],[6,6],[5,6],[5,8],[8,8],[8,7],[9,7],[9,5],[10,5],[10,3],[9,3],[10,3],[10,2],[8,2]])tap(x,y);
+ wait(10);for(const y of [2,3])assert.ok(g.objects.some(o=>o.x===9&&o.y===y));
+ assert.equal(robbyTile(g,9,2),'empty');assert.equal(robbyTile(g,9,3),'empty');
+ tap(8,1);tap(9,1,{x:2,y:3});tap(2,2);tap(2,3,{x:9,y:1});
+ assert.equal(g.objects.length,3);assert.equal(robbyGateOpen(g,13,7),false);
 });
 
 test('workshop 32: dispatching before inspecting A blocks its only arrival and is a dead end',()=>{
@@ -174,7 +231,7 @@ test('chapter four retains the level-30 freight baseline and introduces only a s
   assert.equal(g.mowers?.length,0);assert.equal(g.magnets?.length,0);assert.equal(g.barriers?.length,0);
   assert.equal(g.flowers?.length,i===34?2:0);assert.equal(robbyHasPossibleRoute(g),true);
   for(let id=0;id<g.tiles.length;id++)if(g.tiles[id]==='empty'){
-   const x=id%16,y=Math.floor(id/16);assert.ok(g.player.x===x&&g.player.y===y||g.objects.some(o=>o.x===x&&o.y===y)||i===35&&x===9&&[2,3].includes(y),'ordinary floors start covered with moss; only the two-cell receiving chute is pre-cleared');
+   const x=id%16,y=Math.floor(id/16);assert.ok(g.player.x===x&&g.player.y===y||g.objects.some(o=>o.x===x&&o.y===y),'ordinary floors start covered with moss');
   }
   for(const c of g.circuits??[]){
    if(c.switches?.length){assert.equal(c.gates.length,0);assert.equal(c.plates.length,0,'a routing lever cannot bypass a required delivery');}

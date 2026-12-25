@@ -41,10 +41,16 @@ Fallschacht. Robby landet dann ohne künstlichen Unfall im Sackgassenmenü.
 Freier Fall, erreichbare Schiebepositionen, ein separater Wartungszugang und
 später mögliche Toröffnungen bleiben als Rettungswege berücksichtigt.
 In Level 36 liegt die Ankunft von A nach Spieltest höher als die feste
-Empfangsablage. Zwei freie Zellen darunter nehmen auch beide früh abgeschickten
-Kisten auf, ohne den einzigen Portalzugang zu blockieren. Gestapelte Fracht
-wird zuerst oben entladen. Beide Platten I und die lokale Kiste für III bleiben
-notwendig; Hinweise sind in DE/EN/ES/FR angepasst.
+Empfangsablage. Beide Felder darunter beginnen wie die übrigen Laufwege mit
+Moos. Ein unabhängig begehbarer unterer Wartungsgang erlaubt es, den Schacht
+auch nach früher Lieferung von unten her freizuräumen. So ist ein belegtes A
+keine Sackgasse. Gestapelte Fracht wird zuerst oben entladen. Beide Platten I
+und die lokale Kiste für Tor III bleiben notwendig; Hinweise sind in
+DE/EN/ES/FR angepasst. Die normalen Moos-/Schwerkraftregeln bleiben unverändert.
+Tor III liegt im gemeinsamen Ausgangszugang direkt hinter Tor I, nicht mehr
+seitlich daneben. Damit lässt es sich auch über das Herzfeld unterhalb nicht
+umgehen. Regressionstests prüfen jeden Ausgangsstromkreis einzeln als Sperre,
+während alle anderen Tore offen sind, sowie die vollständige Lieferfolge.
 Level 41–100 bleiben vorerst unverändert; sie folgen kapitelweise nach dem neuen
 [Lernpfad](design/robby-quest/LEARNING-PATH.md). Die früheren Testkarten sind nur
 noch Regressionstestdaten, nicht Teil des spielbaren Einstiegs.

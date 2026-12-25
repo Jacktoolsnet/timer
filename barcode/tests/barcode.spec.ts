@@ -17,6 +17,7 @@ test.beforeEach(async({page})=>{await page.route('https://pagead2.googlesyndicat
 test('local QR generation, optional caption, PNG/SVG downloads and no payload requests',async({page})=>{
  const calls:string[]=[];page.on('request',request=>calls.push(request.url()));
  await page.goto('/de/qrcode/');await page.locator('#barcode-value').fill('https://jacktools.net/?test=Grüße');await page.locator('#barcode-form button[type=submit]').click();
+ await expect(page.locator('#barcode-status')).toHaveText('Code erzeugt.');
  await expect(page.locator('#download-png')).toBeEnabled();expect(await decode(page,BarcodeFormat.QR_CODE)).toBe('https://jacktools.net/?test=Grüße');
  const plain=await page.locator('#barcode-image').evaluate(image=>fetch((image as HTMLImageElement).src).then(r=>r.text()));
  await page.locator('[name=label]').check();await expect(page.locator('#download-png')).toBeEnabled();
@@ -26,7 +27,9 @@ test('local QR generation, optional caption, PNG/SVG downloads and no payload re
   const waiting=page.waitForEvent('download');await page.locator(`#download-${extension}`).click();const download=await waiting;
   expect(download.suggestedFilename()).toBe(`jacktools-qrcode.${extension}`);expect(await download.failure()).toBeNull();
  }
- await page.locator('#build-url').click();await expect(page.locator('#image-urls')).toBeVisible();const url=new URL(await page.locator('#png-url').inputValue());expect(url.searchParams.get('text')).toBe('https://jacktools.net/?test=Grüße');expect(url.searchParams.get('label')).toBe('1');
+ const result=page.getByRole('region',{name:'Dein Code',exact:true});
+ await expect(result.locator('.barcode-api')).toHaveCount(1);await expect(result.locator('#api-title')).toHaveJSProperty('tagName','H3');
+ await result.locator('#build-url').click();await expect(result.locator('#image-urls')).toBeVisible();await expect(result.locator('#png-url')).toBeVisible();await expect(result.locator('#svg-url')).toBeVisible();const url=new URL(await page.locator('#png-url').inputValue());expect(url.searchParams.get('text')).toBe('https://jacktools.net/?test=Grüße');expect(url.searchParams.get('label')).toBe('1');
  expect(calls.filter(url=>url.includes('/api/v1/barcode/'))).toHaveLength(0);
  expect(await page.evaluate(()=>Object.keys(localStorage))).toHaveLength(0);
  await page.locator('#barcode-value').fill('');await expect(page.locator('#download-png')).toBeDisabled();await expect(page.locator('#image-urls')).toBeHidden();
@@ -37,6 +40,7 @@ test('EAN and Code 128 round trips, validation, example and filtering',async({pa
  }
  await page.goto('/de/ean13/');await page.locator('#barcode-value').fill('not digits');await page.locator('#barcode-form button[type=submit]').click();await expect(page.locator('#barcode-status')).toContainText('nicht codiert');await expect(page.locator('#download-png')).toBeDisabled();
  await page.locator('#use-example').click();await expect(page.locator('#download-png')).toBeEnabled();
+ await page.locator('.site-header .header-back').click();await expect(page).toHaveURL('/de/');
  await page.locator('#format-search').fill('code128');await expect(page.locator('[data-format]:visible')).toHaveCount(2);
  await page.locator('#format-category').selectOption('payment');await expect(page.locator('#no-formats')).toBeVisible();
  await page.locator('#format-search').fill('');await expect(page.locator('[data-format]:visible')).toHaveCount(1);
@@ -136,4 +140,24 @@ test('slide switches support labels, keyboard, caption generation and preference
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth)).toBe(true);
  await page.emulateMedia({reducedMotion:'reduce'});
  await expect(page.locator('#barcode-caption + .storage-switch-track')).toHaveCSS('transition-duration','0s');
+});
+
+
+test('generator pages focus on one format and header navigation returns to localized discovery',async({page})=>{
+ for(const [lang,label] of [['de','Zur Formatauswahl'],['en','Back to formats'],['es','Volver a los formatos'],['fr','Retour aux formats']]){
+  // Direct entry must work, without depending on browser history.
+  await page.goto(`/${lang}/qrcode/`);
+  await expect(page.locator('#generator')).toBeVisible();
+  await expect(page.locator('#format-search, #format-category, [data-format-catalog], [data-format]')).toHaveCount(0);
+  const back=page.getByRole('banner').getByRole('link',{name:label,exact:true});
+  await expect(back).toHaveAttribute('href',`/${lang}/`);await expect(back).toBeVisible();
+  await expect(back.locator('svg')).toHaveAttribute('aria-hidden','true');
+  await page.setViewportSize({width:320,height:800});
+  await page.evaluate(()=>document.documentElement.style.setProperty('--font-scale','1.3'));
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+  const bounds=await back.boundingBox();expect(bounds!.width).toBeGreaterThanOrEqual(44);expect(bounds!.height).toBeGreaterThanOrEqual(44);
+  await back.focus();await expect(back).toHaveCSS('outline-style','solid');
+  await page.keyboard.press('Enter');await expect(page).toHaveURL(`/${lang}/`);
+  await expect(page.locator('#format-search')).toBeVisible();await expect(page.locator('.header-back')).toHaveCount(0);
+ }
 });

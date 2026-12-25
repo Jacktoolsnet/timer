@@ -1,8 +1,9 @@
 ---
-export type IconName='example'|'generate'|'image'|'vector'|'link'|'copy'|'settings'|'close'|'grid'|'barcode'|'qr'|'matrix'|'bank'|'post'|'book'|'chevron';
+export type IconName='example'|'generate'|'image'|'vector'|'link'|'copy'|'settings'|'close'|'grid'|'barcode'|'qr'|'matrix'|'bank'|'post'|'book'|'chevron'|'back';
 interface Props {name:IconName}
 const {name}=Astro.props;
 const paths:Record<IconName,string>={
+ back:'M19 12H5m7-7-7 7 7 7',
  chevron:'m6 9 6 6 6-6',
  example:'M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9Zm0 0v6h6M8 13h8M8 17h5',
  generate:'M3 8v12m3-12v12m4-12v12m3-8v8m4-8v8m4-8v8M17 2l1.2 3.8L22 7l-3.8 1.2L17 12l-1.2-3.8L12 7l3.8-1.2Z',

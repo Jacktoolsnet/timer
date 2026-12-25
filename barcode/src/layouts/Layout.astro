@@ -13,8 +13,8 @@ import '../../../shared/page-entry.css';
 import { colorSchemes } from '../lib/engine';
 import { getDictionary, languages, languageNames, type Language } from '../lib/i18n';
 import '../../../shared/content-links.css';
-interface Props { lang: Language; title: string; description: string; route: string; noindex?: boolean; legal?: boolean }
-const { lang, title, description, route, noindex = false, legal = false } = Astro.props;
+interface Props { lang: Language; title: string; description: string; route: string; noindex?: boolean; legal?: boolean; backToFormats?: boolean }
+const { lang, title, description, route, noindex = false, legal = false, backToFormats = false } = Astro.props;
 const t = getDictionary(lang);
 const canonical = new URL(Astro.url.pathname === '/' ? '/en/' : Astro.url.pathname, Astro.site);
 const alternateLanguages = legal && route !== 'usage' && route !== 'licenses' ? (['en', 'de'] as const) : languages;
@@ -77,12 +77,13 @@ const alternateLanguages = legal && route !== 'usage' && route !== 'licenses' ? 
   <body class:list={{ "legal-document": legal }}>
     <a class="skip-link" href="#main">{lang === 'de' ? 'Zum Inhalt' : lang === 'es' ? 'Ir al contenido' : lang === 'fr' ? 'Aller au contenu' : 'Skip to content'}</a>
     <div class="site-shell">
-      <header class="site-header">
+      <header class:list={['site-header', {'has-back-link':backToFormats}]}>
         <a class="brand" href={'/' + lang + '/'} aria-label="Jacktools Barcode">
           <span class="brand-icon"><BrandIcon tool="barcode"/></span>
           <span class="brand-wordmark">jacktools<span class="brand-dot">.</span>net<span class="brand-product">/barcode</span></span>
         </a>
         <div class="header-tools">
+          {backToFormats && <a class="header-back" href={'/' + lang + '/'} aria-label={t.backToFormats} title={t.backToFormats}><Icon name="back" /><span>{t.back}</span></a>}
           <details class="palette-dropdown" id="palette-dropdown">
             <summary class="preferences-trigger" aria-label={t.menuSettings} title={t.menuSettings}>
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m10 3-.5 2-2 .9-1.8-.6-2 3.4 1.5 1.4v2.8L3.7 14l2 3.4 1.8-.6 2 .9.5 2.3h4l.5-2.3 2-.9 1.8.6 2-3.4-1.5-1.1v-2.8l1.5-1.4-2-3.4-1.8.6-2-.9L14 3Z"/><circle cx="12" cy="11.5" r="3"/></svg>
@@ -154,4 +155,11 @@ const alternateLanguages = legal && route !== 'usage' && route !== 'licenses' ? 
 
 <style>
 #privacy-open{display:inline-flex;align-items:center;gap:.5em}
+.header-back{display:inline-flex;align-items:center;justify-content:center;gap:.5rem;min-height:44px;padding:.65rem .9rem;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--text);font-size:calc(.9rem * var(--font-scale,1));font-weight:600;white-space:nowrap}
+.header-back:hover{border-color:var(--accent);color:var(--accent)}
+:global([data-style=technical]) .header-back{border-radius:8px}
+:global([data-style=minimal]) .header-back{border-radius:3px}
+:global([data-style=soft]) .header-back{border-radius:16px}
+@media(max-width:680px){.header-back{width:44px;padding:.65rem}.header-back>span{display:none}}
+@media(max-width:360px){.has-back-link .brand-wordmark{display:none}}
 </style>

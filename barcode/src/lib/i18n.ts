@@ -4,6 +4,8 @@ export const languageNames={"en":"English","de":"Deutsch","es":"Español","fr":"
 const dictionaries={
   "en": {
     "menuSettings": "Settings",
+    "backToFormats": "Back to formats",
+    "back": "Back",
     "close": "Close",
     "language": "Language",
     "appearance": "Appearance",
@@ -42,6 +44,8 @@ const dictionaries={
   },
   "de": {
     "menuSettings": "Einstellungen",
+    "backToFormats": "Zur Formatauswahl",
+    "back": "Zurück",
     "close": "Schließen",
     "language": "Sprache",
     "appearance": "Darstellung",
@@ -80,6 +84,8 @@ const dictionaries={
   },
   "es": {
     "menuSettings": "Ajustes",
+    "backToFormats": "Volver a los formatos",
+    "back": "Volver",
     "close": "Cerrar",
     "language": "Idioma",
     "appearance": "Apariencia",
@@ -118,6 +124,8 @@ const dictionaries={
   },
   "fr": {
     "menuSettings": "Réglages",
+    "backToFormats": "Retour aux formats",
+    "back": "Retour",
     "close": "Fermer",
     "language": "Langue",
     "appearance": "Apparence",
