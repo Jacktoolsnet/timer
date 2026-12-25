@@ -19,6 +19,37 @@ async function decode(page:Page,format:BarcodeFormat){
  return reader.decode(new BinaryBitmap(new HybridBinarizer(new RGBLuminanceSource(Uint8ClampedArray.from(pixels.gray),pixels.width,pixels.height))),hints).getText();
 }
 test.beforeEach(async({page})=>{await page.route('https://pagead2.googlesyndication.com/**',route=>route.abort());});
+test('scale 1 captions have clear gaps between accented text lines in SVG and PNG',async({page})=>{
+ const text=Array(3).fill('ÄÖÜ gjpqy Überweisung').join('\n');
+ await page.goto('/de/qrcode/');await page.locator('#barcode-value').fill(text);
+ await page.locator('#barcode-scale').focus();await page.keyboard.press('Home');
+ await page.locator('#barcode-caption').check();await page.locator('#barcode-form button[type=submit]').click();
+ await expect(page.locator('#download-png')).toBeEnabled();
+ const plan=planBarcode({type:'qrcode',text,scale:1,label:true});
+ const plain=bwipNode.toSVG({...plan.options,includetext:false});
+ const plainHeight=Number(plain.match(/viewBox="0 0 [\d.]+ ([\d.]+)"/)![1]);
+ const png=await bwipNode.render(plan.options,captionDrawing(bwipNode.drawingZlibPng(),plan,bwipNode));
+ for(const format of ['svg','png']){
+  const runs=await page.locator('#barcode-image').evaluate(async(element,{format,png,plainHeight})=>{
+   const source=element as HTMLImageElement;await source.decode();
+   const image=new Image();image.src=format==='svg'?source.src:`data:image/png;base64,${png}`;await image.decode();
+   const canvas=document.createElement('canvas');canvas.width=image.naturalWidth;canvas.height=image.naturalHeight;
+   const ctx=canvas.getContext('2d')!;ctx.fillStyle='#fff';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.drawImage(image,0,0);
+   const pixels=ctx.getImageData(0,0,canvas.width,canvas.height).data;
+   const runs:Array<{start:number;end:number}>=[];
+   for(let y=plainHeight;y<canvas.height;y++){
+    let ink=false;
+    for(let x=0;x<canvas.width;x++){const i=4*(y*canvas.width+x);if(pixels[i]<128){ink=true;break;}}
+    // At this size an umlaut can have a single blank row above its letter.
+    if(ink){if(!runs.length||y-runs.at(-1)!.end>2)runs.push({start:y,end:y});else runs.at(-1)!.end=y;}
+   }
+   return runs;
+  },{format,png:png.toString('base64'),plainHeight});
+  expect(runs,format).toHaveLength(3);
+  for(let i=1;i<runs.length;i++)expect(runs[i].start-runs[i-1].end-1,format).toBeGreaterThanOrEqual(3);
+ }
+ expect(await decode(page,BarcodeFormat.QR_CODE)).toBe(text);
+});
 test('local QR generation, optional caption, PNG/SVG downloads and no payload requests',async({page})=>{
  const calls:string[]=[];page.on('request',request=>calls.push(request.url()));
  await page.goto('/de/qrcode/');await page.locator('#barcode-value').fill('https://jacktools.net/?test=Grüße');await page.locator('#barcode-form button[type=submit]').click();

@@ -72,7 +72,8 @@ export function captionDrawing<T>(drawing:DrawingContext<T>,plan:BarcodePlan,ren
   renderer.loadFont(CAPTION_FONT_NAME,CAPTION_FONT_DATA);captionFontRenderers.add(renderer);
  }
  const font={name:CAPTION_FONT_NAME,width:5*plan.scale,height:5*plan.scale,dx:0};
- const gap=12*plan.scale,lineHeight=7*plan.scale;
+ const gap=12*plan.scale;
+ let lineHeight=7*plan.scale;
  const lines=plan.caption?plan.caption.normalize('NFC').replace(/[\u0000-\u0009\u000b-\u001f\u007f]/g,' ').split('\n').flatMap(line=>{
   const chars=Array.from(line);return Array.from({length:Math.max(1,Math.ceil(chars.length/48))},(_,i)=>chars.slice(i*48,(i+1)*48).join(''));
  }):[];
@@ -85,7 +86,11 @@ export function captionDrawing<T>(drawing:DrawingContext<T>,plan:BarcodePlan,ren
   init(w,h){
    // bwip-js' default QR module is two drawing units, before integer scaling.
    if(plan.type==='epc'&&(w>69*2*plan.scale||h>69*2*plan.scale))fail('payment_size');
-   width=Math.max(w,...lines.map(line=>drawing.measure(line,font.name,font.width,font.height).width));height=h;
+   const metrics=lines.map(line=>drawing.measure(line,font.name,font.width,font.height));
+   // Small glyphs are pixel-hinted to a minimum size, so 7 * scale can be shorter
+   // than the actual text at scale 1. Include accents, descenders and a visible gap.
+   lineHeight=Math.max(7*plan.scale,Math.max(0,...metrics.map(m=>m.ascent))+Math.max(0,...metrics.map(m=>m.descent))+Math.max(3,plan.scale));
+   width=Math.max(w,...metrics.map(m=>m.width));height=h;
    // Translate by whole pixels only: preserve module sizes and quiet zones in SVG and PNG.
    offset=Math.floor((width-w)/2);
    const totalHeight=h+(lines.length?gap+lines.length*lineHeight:0),padding=24*plan.scale;

@@ -103,6 +103,28 @@ test('captions register the embedded font once and retain umlauts and composed a
  captionDrawing(bwipjs.drawingSVG(),plain,{loadFont(){assert.fail('Plain codes must not load a caption font');}});
 });
 
+test('multiline captions keep visible spacing at every scale in SVG and PNG, including accents and descenders',async()=>{
+ for(const scale of [1,2,3,4])for(const type of ['qrcode','epc'])for(const format of ['svg','png']){
+  const line='ÄÖÜ gjpqy Überweisung';
+  const plan=planBarcode({type,scale,label:true,text:[line,'',line.repeat(4),line].join('\n'),payment:{...payment,name:line,message:line.repeat(4)}});
+  const drawing:DrawingContext<string|Promise<Buffer>>=format==='svg'?bwipjs.drawingSVG():bwipjs.drawingZlibPng();
+  const captions:Array<{y:number;ascent:number;descent:number}>=[];
+  const drawText=drawing.text.bind(drawing);
+  drawing.text=(x,y,text,rgb,font)=>{
+   captions.push({y,...drawing.measure(text,font.name,font.width,font.height)});
+   drawText(x,y,text,rgb,font);
+  };
+  // Both drawing backends receive the same caption layout, including wrapped/empty lines.
+  const image=await bwipjs.render(plan.options,captionDrawing(drawing,plan,bwipjs));
+  assert.ok(image.length>0);assert.ok(captions.length>=4);
+  for(let i=1;i<captions.length;i++){
+   const previous=captions[i-1],current=captions[i];
+   assert.ok(current.y-current.ascent-(previous.y+previous.descent)>=Math.max(3,scale),`${type}/${format}, scale ${scale}: line ${i} overlaps or has insufficient spacing`);
+  }
+  assert.equal(plan.options.text,plan.text);
+ }
+});
+
 test('wide captions center every primitive once without shifting the caption or scaling modules',()=>{
  const calls:unknown[][]=[];
  const drawing:DrawingContext<string>={
