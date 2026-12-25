@@ -76,15 +76,8 @@ document.querySelector('#copy-url')!.addEventListener('click',async()=>{
  try{await navigator.clipboard.writeText(document.querySelector<HTMLInputElement>('#png-url')!.value);document.querySelector('#copy-status')!.textContent=t.copied;}
  catch{document.querySelector('#copy-status')!.textContent=t.copyError;}
 });
-const search=document.querySelector<HTMLInputElement>('#format-search')!,category=document.querySelector<HTMLSelectElement>('#format-category')!;
-function filter(){
- let count=0;
- for(const card of document.querySelectorAll<HTMLAnchorElement>('[data-format]')){
-  card.hidden=!card.dataset.format!.includes(search.value.trim().toLowerCase())||!!category.value&&card.dataset.category!==category.value;
-  if(!card.hidden)count++;
- }
- document.querySelector('#format-count')!.textContent=`${count} / ${document.querySelectorAll('[data-format]').length}`;
- (document.querySelector('#no-formats') as HTMLElement).hidden=count>0;
-}
-search.addEventListener('input',filter);category.addEventListener('change',filter);
 window.addEventListener('pagehide',()=>{if(previewUrl)URL.revokeObjectURL(previewUrl);clearTimeout(timer);});
+
+// Do not accept clicks before the encoder bundle and its listeners are ready.
+document.querySelectorAll<HTMLButtonElement>('[data-generator-action]').forEach(button=>{button.disabled=false;});
+root.dataset.ready='true';

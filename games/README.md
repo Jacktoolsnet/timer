@@ -35,6 +35,11 @@ Drei notwendige Gewichte bleiben ab Level 31 die Basis. Unterschiedliche
 Grundrisse, sichere Zwischenablagen und physische Wartungsrückwege statt
 knapperer Zeitfenster; Level 35 ist eine bewusste Atempause. Hinweise und
 Vorschaubilder sind in vier Sprachen angepasst.
+Die Sackgassenprüfung erkennt auch eine zu frühe Frachtlieferung in Level 32:
+Eine belegte Ankunft von Transporter A ist kein freier Zugang zu ihrem eigenen
+Fallschacht. Robby landet dann ohne künstlichen Unfall im Sackgassenmenü.
+Freier Fall, erreichbare Schiebepositionen, ein separater Wartungszugang und
+später mögliche Toröffnungen bleiben als Rettungswege berücksichtigt.
 Level 41–100 bleiben vorerst unverändert; sie folgen kapitelweise nach dem neuen
 [Lernpfad](design/robby-quest/LEARNING-PATH.md). Die früheren Testkarten sind nur
 noch Regressionstestdaten, nicht Teil des spielbaren Einstiegs.
@@ -1653,6 +1658,11 @@ veröffentlichen“ speichert, „Ohne Veröffentlichung weiter“ lässt den La
 vorgemerkt. Währenddessen stehen Simulation und Wertungszeit still. Danach folgt
 wie bisher der Portalübergang mit neuem Drei-Sekunden-Countdown; beim letzten
 Level die Abschlussansicht. Fehlgeschlagene Level lösen die Abfrage nicht aus.
+Bei fehlendem Ticket oder nicht erreichbarer Rangvorschau erscheint keine
+Veröffentlichungsabfrage: Der Übergang läuft automatisch weiter. Ein Ticket vom
+Levelstart allein genügt nicht; vor dem Dialog wird die aktuelle Erreichbarkeit
+über die ohnehin benötigte, nicht speichernde Rangvorschau geprüft. Das lokale
+Ergebnis bleibt vorgemerkt und die Sitzungspräferenz unverändert.
 
 - „Für weitere Level merken“ ist standardmäßig aus. Nur die ausdrücklich gewählte
   Antwort wird übernommen: Ja = weitere Erfolge automatisch veröffentlichen,

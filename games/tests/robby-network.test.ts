@@ -121,6 +121,28 @@ for(let level=30;level<40;level++){
  test(`network workshop ${level+1}: all conveyor starting phases`,()=>{for(const delay of [1,2,25])solve(level,delay);});
 }
 
+test('workshop 32: dispatching before inspecting A blocks its only arrival and is a dead end',()=>{
+ const g=newRobby(robbyLevelRows(31));
+ const tick=(d?:Direction)=>{stepRobby(g,d);assert.equal(g.phase,'playing','the mistake is a blocked route, not a death');};
+ // Real walking inputs only: visit the fragile support without ever preparing
+ // the remote shaft, then escape sideways before the crate falls.
+ for(let i=0;i<7;i++){assert.equal(robbyHasPossibleRoute(g),true);tick('up');}
+ tick('right');tick('left');
+ for(let i=0;i<30;i++){
+  const delivered=g.objects.some(o=>o.kind==='crate'&&o.x===12&&o.y===2);
+  assert.equal(robbyHasPossibleRoute(g),!delivered,`arrival access at tick ${g.tick}`);
+  tick();
+ }
+ assert.deepEqual(g.player,{x:2,y:2});
+ assert.equal(robbyTile(g,12,3),'moss');assert.equal(robbyGateOpen(g,5,8),false);
+ assert.deepEqual(g.objects[0].portalLock,{x:12,y:2});
+ // Waiting cannot free the pad, and entering the source never remote-pushes
+ // its occupant. The checker must not invent either of these escape routes.
+ for(let i=0;i<100;i++){assert.equal(robbyHasPossibleRoute(g),false);tick();}
+ tick('down');tick('right');assert.deepEqual(g.player,{x:3,y:3});
+ assert.equal(robbyHasPossibleRoute(g),false);
+});
+
 test('network boards are separate authored layouts and reject invalid indices',()=>{
  assert.equal(new Set(Array.from({length:10},(_,i)=>robbyNetworkRows(i+30).join('\n'))).size,10);
  assert.throws(()=>robbyNetworkRows(29));assert.throws(()=>robbyNetworkRows(40));assert.throws(()=>robbyNetworkRows(30.5));

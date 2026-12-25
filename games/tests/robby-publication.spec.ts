@@ -26,6 +26,22 @@ async function drive(page:import('@playwright/test').Page){
 async function mode(page:import('@playwright/test').Page,value:string){
  await page.locator('#robby-pause').click();await page.locator('.robby-menu [data-robby-board-open]').click();if(!await page.locator('.robby-board-settings').evaluate(el=>(el as HTMLDetailsElement).open))await page.locator('.robby-board-settings summary').click();await page.locator(`#robby-board [data-publication-value="${value}"]`).click();await page.locator('#robby-board-back').click();await page.locator('#robby-start').click();
 }
+test('backend lost during a level: continue automatically without ever opening the publication question',async({page})=>{
+ test.setTimeout(150000);const count=await setup(page);let previews=0;
+ // The run obtained a ticket at startup, but the backend is offline by the
+ // time it finishes. A stale successful ticket must not trigger the question.
+ await page.route('**/api/v1/games/robby/preview/',r=>{previews++;return r.fulfill({status:503,json:{error:'unavailable'}});});
+ await page.evaluate(()=>{
+  const shell=document.querySelector<HTMLElement>('#robby-shell')!,dialog=document.querySelector<HTMLDialogElement>('#robby-publish-dialog')!;
+  shell.dataset.offerOpens='0';const show=dialog.showModal.bind(dialog);
+  dialog.showModal=()=>{shell.dataset.offerOpens=String(Number(shell.dataset.offerOpens)+1);show();};
+ });
+ await drive(page);await expect(page.locator('#robby-shell')).toHaveAttribute('data-level','2',{timeout:60000});await page.keyboard.up('ArrowRight');
+ await expect(page.locator('#robby-publish-dialog')).toBeHidden();await expect(page.locator('#robby-shell')).toHaveAttribute('data-offer-opens','0');
+ expect(previews).toBe(1);expect(count()).toBe(0);
+ await page.locator('#robby-pause').click();await expect(page.locator('#robby-shell')).toHaveAttribute('data-state','paused');
+ await expect(page.locator('[data-robby-pending]').first()).toHaveText('1');await expect(page.locator('[data-robby-publication]').first()).toHaveAttribute('data-value','ask');
+});
 test('publish prompt remembers yes/no only for the open session, remains editable and works on touch screens',async({page},info)=>{
  test.setTimeout(240000);const count=await setup(page);
  await drive(page);await expect(page.locator('#robby-publish-dialog')).toBeVisible({timeout:30000});await page.keyboard.up('ArrowRight');

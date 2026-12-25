@@ -1,20 +1,25 @@
 ---
 import Layout from '../layouts/Layout.astro';
+import FormatCatalog from './FormatCatalog.astro';
+import {discoveryText} from '../lib/discovery-text';
+import {formatUse} from '../lib/format-information';
 import {type Language} from '../lib/i18n';
 import {barcodeText} from '../lib/barcode-text';
 import {barcodeFormats} from '../../../backend/src/barcode-catalog';
 import '../styles/barcode.css';
-interface Props {lang:Language;type?:string}
-const {lang,type='qrcode'}=Astro.props;
+interface Props {lang:Language;type:string}
+const {lang,type}=Astro.props;
 const t=barcodeText[lang],format=barcodeFormats.find(f=>f.id===type),epc=type==='epc';
-const route=Astro.props.type?type:'';
-const title=route?(epc?t.epc:format!.name)+' · '+t.title:t.title;
+const route=type,name=epc?t.epc:format!.name,d=discoveryText[lang];
+const use=formatUse(epc?'epc':format!,lang);
+const title=d.generatorTitle.replace('{name}',name);
+const description=name+': '+use;
 const features=[t.feature1,t.feature2,t.feature3];
 const canonical=`https://barcode.jacktools.net/${lang}/${route?route+'/':''}`;
-const schema={'@context':'https://schema.org','@type':'WebApplication','@id':canonical+'#application',name:title,description:t.intro,url:canonical,inLanguage:lang,applicationCategory:'UtilitiesApplication',operatingSystem:'Any',isAccessibleForFree:true,offers:{'@type':'Offer',price:'0',priceCurrency:'EUR'},featureList:features};
+const schema={'@context':'https://schema.org','@type':'WebApplication','@id':canonical+'#application',name:title,description,url:canonical,inLanguage:lang,applicationCategory:'UtilitiesApplication',operatingSystem:'Any',isAccessibleForFree:true,offers:{'@type':'Offer',price:'0',priceCurrency:'EUR'},featureList:features};
 ---
-<Layout lang={lang} title={title} description={t.intro} route={route}>
- <section class="barcode-intro"><p class="eyebrow">JACKTOOLS.NET / BARCODE</p><h1>{route?(epc?t.epc:format!.name):t.title}</h1><p>{t.intro}</p></section>
+<Layout lang={lang} title={title} description={description} route={route}>
+ <section class="barcode-intro"><p class="eyebrow">JACKTOOLS.NET / BARCODE</p><h1>{name}</h1><p class="format-purpose" data-format-purpose>{use}</p></section>
  <nav class="quick-formats" aria-label={t.type}>
   {[['qrcode','QR Code'],['code128','Code 128'],['ean13','EAN-13'],['datamatrix','Data Matrix'],['epc',t.epc]].map(([id,name])=><a href={`/${lang}/${id}/`} aria-current={type===id?'page':undefined}>{name}</a>)}
   <a href="#formats">{t.back} ({barcodeFormats.length+1})</a>
@@ -33,18 +38,18 @@ const schema={'@context':'https://schema.org','@type':'WebApplication','@id':can
    </>:<>
     <label for="barcode-value">{t.value}<textarea id="barcode-value" name="text" rows="4" maxlength="2048" required spellcheck="false" aria-describedby="format-hint" placeholder={format!.example}></textarea></label>
     <p class="barcode-hint" id="format-hint">{t.formatHint}</p>
-    <button class="secondary" id="use-example" type="button" data-example={format!.example}>{t.example}</button>
+    <button class="secondary" id="use-example" type="button" data-generator-action disabled data-example={format!.example}>{t.example}</button>
    </>}
    <div class="barcode-options"><label class="caption-choice"><input name="label" type="checkbox" checked={epc} />{t.label}</label><label for="barcode-scale">{t.scale}<select id="barcode-scale" name="scale">{[1,2,3,4].map(n=><option value={n} selected={n===3}>{n}×</option>)}</select></label></div>
-   <button class="primary" type="submit">{t.generate}</button>
+   <button class="primary" type="submit" data-generator-action disabled>{t.generate}</button>
    <p class="barcode-status" id="barcode-status" role="status" aria-live="polite"></p>
    <noscript><p>{lang==='de'?'Aktiviere JavaScript für die lokale Erzeugung.':lang==='es'?'Activa JavaScript para generar códigos localmente.':lang==='fr'?'Activez JavaScript pour la génération locale.':'Enable JavaScript for local generation.'}</p></noscript>
   </form>
   <div class="barcode-panel barcode-result"><h2>{t.preview}</h2><div class="barcode-preview" id="barcode-preview"><p id="preview-placeholder">{t.empty}</p><img id="barcode-image" hidden alt={epc?t.epc:format!.name} /></div><div class="barcode-downloads"><button type="button" class="primary" id="download-png" disabled>{t.png}</button><button type="button" class="secondary" id="download-svg" disabled>{t.svg}</button></div><p class="barcode-hint">{t.local}</p></div>
  </section>
- <section class="barcode-panel barcode-api" aria-labelledby="api-title"><h2 id="api-title">{t.api}</h2><p>{t.apiIntro}</p><p class="notice">{t.apiWarning}</p><button class="secondary" type="button" id="build-url">{t.buildUrl}</button><div id="image-urls" hidden><label for="png-url">PNG<input id="png-url" readonly spellcheck="false" /></label><label for="svg-url">SVG<input id="svg-url" readonly spellcheck="false" /></label><button class="secondary" type="button" id="copy-url">{t.copy}</button><p id="copy-status" role="status"></p></div><p><a href={`/${lang}/usage/#api`}>{t.usageTitle}</a></p></section>
- <section class="barcode-catalog" id="formats" aria-labelledby="formats-title"><h2 id="formats-title">{t.formats}</h2><div class="catalog-filters"><label for="format-search">{t.search}<input id="format-search" type="search" /></label><label for="format-category">{t.type}<select id="format-category"><option value="">{t.all}</option>{(['linear','matrix','gs1','postal','payment'] as const).map(cat=><option value={cat}>{t[cat]}</option>)}</select></label></div><p id="format-count" role="status">{barcodeFormats.length+1} {t.all}</p><div class="format-grid"><a href={`/${lang}/epc/`} data-format="epc girocode sepa" data-category="payment"><strong>{t.epc}</strong><span>QR · EUR · IBAN</span></a>{barcodeFormats.map(f=><a href={`/${lang}/${f.id}/`} data-format={f.id+' '+f.name.toLowerCase()} data-category={f.category}><strong>{f.name}</strong><span>{f.id}</span></a>)}</div><p id="no-formats" hidden>{t.noResults}</p></section>
- <section class="barcode-guide" data-tool-information="barcode"><h2>{title}</h2><p>{t.intro}</p><ul>{features.map(feature=><li>{feature}</li>)}</ul><p>{t.usageIntro}</p><p><a href={`/${lang}/usage/`}>{t.usageTitle}</a> · <a href={`https://calculator.jacktools.net/${lang}/`}>Calculator</a> · <a href={`https://clock.jacktools.net/${lang}/`}>Clock</a></p><p>{t.support}</p></section>
+ <section class="barcode-panel barcode-api" aria-labelledby="api-title"><h2 id="api-title">{t.api}</h2><p>{t.apiIntro}</p><p class="notice">{t.apiWarning}</p><button class="secondary" type="button" id="build-url" data-generator-action disabled>{t.buildUrl}</button><div id="image-urls" hidden><label for="png-url">PNG<input id="png-url" readonly spellcheck="false" /></label><label for="svg-url">SVG<input id="svg-url" readonly spellcheck="false" /></label><button class="secondary" type="button" id="copy-url">{t.copy}</button><p id="copy-status" role="status"></p></div><p><a href={`/${lang}/usage/#api`}>{t.usageTitle}</a></p></section>
+ <FormatCatalog lang={lang} />
+ <section class="barcode-guide" data-tool-information="barcode"><h2>{title}</h2><p>{d.generatorIntro}</p><ul>{features.map(feature=><li>{feature}</li>)}</ul><p>{t.usageIntro}</p><p><a href={`/${lang}/usage/`}>{t.usageTitle}</a> · <a href={`https://calculator.jacktools.net/${lang}/`}>Calculator</a> · <a href={`https://clock.jacktools.net/${lang}/`}>Clock</a></p><p>{t.support}</p></section>
  <script type="application/ld+json" set:html={JSON.stringify(schema).replaceAll('<','\\u003c')} />
  <script src="../scripts/barcode.ts"></script>
 </Layout>

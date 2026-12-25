@@ -1,0 +1,30 @@
+---
+import Layout from '../layouts/Layout.astro';
+import FormatCatalog from './FormatCatalog.astro';
+import {barcodeText} from '../lib/barcode-text';
+import {popularFormatIds} from '../lib/format-information';
+import {discoveryText} from '../lib/discovery-text';
+import {barcodeFormats} from '../../../backend/src/barcode-catalog';
+import type {Language} from '../lib/i18n';
+import '../styles/barcode.css';
+interface Props {lang:Language}
+const {lang}=Astro.props,t=barcodeText[lang],d=discoveryText[lang];
+const canonical=`https://barcode.jacktools.net/${lang}/`;
+const formats=[{id:'epc',name:t.epc},...barcodeFormats];
+const entries=[...popularFormatIds.map(id=>formats.find(format=>format.id===id)!),...formats.filter(format=>!(popularFormatIds as readonly string[]).includes(format.id))];
+const schema={'@context':'https://schema.org','@type':'CollectionPage',name:d.title,description:d.description,url:canonical,inLanguage:lang,mainEntity:{'@type':'ItemList',numberOfItems:entries.length,itemListElement:entries.map((format,index)=>({'@type':'ListItem',position:index+1,name:format.name,url:`${canonical}${format.id}/`}))}};
+---
+<Layout lang={lang} title={d.title} description={d.description} route="">
+ <section class="barcode-intro barcode-home-intro"><p class="eyebrow">JACKTOOLS.NET / BARCODE</p><h1>{d.heading}</h1><p>{d.intro}</p></section>
+ <FormatCatalog lang={lang} compact />
+ <section class="barcode-guide discovery-guide" data-tool-information="barcode">
+  <h2>{d.guideTitle}</h2><p>{d.guideIntro}</p>
+  <h2>{d.createTitle}</h2><p>{d.createBody}</p><p>{d.privacyBody}</p>
+  <h2>{d.exportTitle}</h2><p>{d.exportBody}</p>
+  <h2>{d.limitsTitle}</h2><p>{d.limitsBody}</p>
+  <h2>{d.faqTitle}</h2><h3>{d.faqQuestion}</h3><p>{d.faqAnswer}</p>
+  <p>{d.sources}: <a href="https://www.gs1.org/standards/barcodes" rel="noreferrer">GS1</a> · <a href="https://github.com/bwipp/postscriptbarcode/wiki" rel="noreferrer">BWIPP</a>.</p>
+  <p><a href={`/${lang}/usage/`}>{t.usageTitle}</a></p><p>{t.support}</p>
+ </section>
+ <script type="application/ld+json" set:html={JSON.stringify(schema).replaceAll('<','\\u003c')} />
+</Layout>

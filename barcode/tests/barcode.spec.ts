@@ -37,7 +37,7 @@ test('EAN and Code 128 round trips, validation, example and filtering',async({pa
  }
  await page.goto('/de/ean13/');await page.locator('#barcode-value').fill('not digits');await page.locator('#barcode-form button[type=submit]').click();await expect(page.locator('#barcode-status')).toContainText('nicht codiert');await expect(page.locator('#download-png')).toBeDisabled();
  await page.locator('#use-example').click();await expect(page.locator('#download-png')).toBeEnabled();
- await page.locator('#format-search').fill('code 128');await expect(page.locator('[data-format]:visible')).toHaveCount(2);
+ await page.locator('#format-search').fill('code128');await expect(page.locator('[data-format]:visible')).toHaveCount(2);
  await page.locator('#format-category').selectOption('payment');await expect(page.locator('#no-formats')).toBeVisible();
  await page.locator('#format-search').fill('');await expect(page.locator('[data-format]:visible')).toHaveCount(1);
 });
@@ -51,12 +51,37 @@ test('GiroCode round trip, validation, no third-party scripts and no saved payme
  await page.reload();await expect(page.locator('#payment-name')).toHaveValue('');
 });
 test('four languages, theme defaults, opt-in appearance and mobile layout',async({page})=>{
- for(const lang of ['en','de','es','fr']){await page.goto(`/${lang}/`);await expect(page.locator('html')).toHaveAttribute('lang',lang);await expect(page.locator('#generator')).toBeVisible();await page.locator('#use-example').click();await expect(page.locator('#download-png')).toBeEnabled();expect(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth)).toBe(true);}
+ for(const lang of ['en','de','es','fr']){await page.goto(`/${lang}/`);await expect(page.locator('html')).toHaveAttribute('lang',lang);await expect(page.locator('#generator')).toHaveCount(0);await expect(page.locator('#format-search')).toBeVisible();expect(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth)).toBe(true);}
  await expect(page.locator('html')).toHaveAttribute('data-palette','green');await expect(page.locator('html')).toHaveAttribute('data-style','technical');await expect(page.locator('html')).toHaveAttribute('data-theme-mode','auto');
  await page.locator('#palette-dropdown summary').click();await page.locator('#theme').click();await page.locator('[name=colorScheme][value=blue]').check({force:true});await page.locator('[name=visualStyle][value=soft]').check({force:true});await page.locator('#remember-preferences').check();await page.locator('#preferences-close').click();await page.reload();await expect(page.locator('html')).toHaveAttribute('data-palette','blue');await expect(page.locator('html')).toHaveAttribute('data-style','soft');await expect(page.locator('html')).toHaveAttribute('data-theme','dark');
  await page.setViewportSize({width:320,height:800});await page.locator('#palette-dropdown summary').click();await page.locator('#font-size').fill('3');await page.locator('#preferences-close').click();expect(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth)).toBe(true);
  await page.locator('#privacy-open').click();await page.locator('#clear-storage').click();expect(await page.evaluate(()=>Object.keys(localStorage))).toHaveLength(0);
 });
 test('storage denied leaves generation working',async({page})=>{
- await page.addInitScript(()=>{Storage.prototype.getItem=()=>{throw new Error('blocked');};Storage.prototype.setItem=()=>{throw new Error('blocked');};});await page.goto('/de/');await page.locator('#use-example').click();await expect(page.locator('#download-png')).toBeEnabled();
+ await page.addInitScript(()=>{Storage.prototype.getItem=()=>{throw new Error('blocked');};Storage.prototype.setItem=()=>{throw new Error('blocked');};});await page.goto('/de/qrcode/');await page.locator('#use-example').click();await expect(page.locator('#download-png')).toBeEnabled();
+});
+
+
+test('home is a lightweight format finder with localized uses and no generator',async({page})=>{
+ const calls:string[]=[],errors:string[]=[];page.on('request',request=>calls.push(request.url()));page.on('pageerror',error=>errors.push(error.message));
+ for(const lang of ['en','de','es','fr']){
+  await page.goto(`/${lang}/`);await expect(page.locator('#generator')).toHaveCount(0);await expect(page.locator('.barcode-api')).toHaveCount(0);
+  await expect(page.locator('[data-format]:visible')).toHaveCount(6);await expect(page.locator('.discovery-guide h2')).toHaveCount(5);
+  await page.locator('#format-search').fill('kix');await expect(page.locator('[data-format]:visible')).toHaveCount(1);await expect(page.locator('#more-formats')).toHaveAttribute('open','');
+  await expect(page.locator('[data-format]:visible')).toHaveAttribute('href',`/${lang}/kix/`);
+  await page.locator('#format-search').fill('');await expect(page.locator('[data-format]:visible')).toHaveCount(6);await expect(page.locator('#more-formats')).not.toHaveAttribute('open','');
+  await page.locator('#format-search').fill('QR-Code');await expect(page.locator(`[data-format][href="/${lang}/qrcode/"]`)).toBeVisible();
+  await page.locator('#format-search').fill('');await page.locator('#format-category').selectOption('payment');await expect(page.locator('[data-format]:visible')).toHaveCount(1);
+  await page.locator('#format-category').selectOption('');expect(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth)).toBe(true);
+ }
+ await page.goto('/de/');await page.locator('#format-search').fill('Rechnung');await expect(page.locator('[data-format]:visible')).toHaveAttribute('href','/de/epc/');
+ await page.locator('#format-search').fill('Lager');await expect(page.locator('[data-format][href="/de/code128/"]')).toBeVisible();
+ await page.locator('#format-search').fill('no-such-format-123');await expect(page.locator('#no-formats')).toBeVisible();
+ expect(calls.some(url=>url.includes('bwip-js')||url.includes('/src/scripts/barcode.ts'))).toBe(false);expect(errors).toEqual([]);
+});
+test('format descriptions explain a use and navigation opens the selected generator',async({page})=>{
+ await page.goto('/de/');await page.locator('[data-format][href="/de/code128/"]').click();
+ await expect(page.locator('[data-format-purpose]')).toContainText('Lagerplatz');await expect(page.locator('#generator')).toBeVisible();
+ await expect(page).toHaveTitle('Code 128-Generator · Jacktools');await page.locator('#use-example').click();await expect(page.locator('#download-png')).toBeEnabled();
+ await page.goto('/de/epc/');await expect(page.locator('[data-format-purpose]')).toContainText('Rechnungen');
 });

@@ -140,3 +140,19 @@ als Entwicklungsabhängigkeit für Scanprüfungen genutzt und nicht im Generator
 gebündelt. Die Toolchain entspricht den anderen Astro-Tools; bestehende transitive
 npm-Audit-Hinweise der Toolchain werden nicht mit einem erzwungenen Downgrade oder
 ungeprüften Major-Upgrade behoben.
+
+## Startseite und Formatauswahl
+
+Die Startseiten (`/` und `/{lang}/`) enthalten ausschließlich die Formatauswahl
+und sichtbare, lokalisierte Orientierungstexte, keinen voreingestellten Generator
+und keine Bild-URL-Eingaben. Sechs häufig benötigte Formate sind direkt sichtbar;
+weitere Codetypen lassen sich auch ohne JavaScript über eine native Aufklappliste
+erreichen. Die Suche findet Namen und typische Einsatzzwecke (z. B. „Lager“ oder
+„Rechnung“), unabhängig von Großschreibung, Akzenten und Bindestrichen.
+Sie liest keine hochgeladenen Codes und ist kein Scanner.
+
+Die Generatoren bleiben unter `/{lang}/{type}/`. Jeder Typ hat eine kurze
+Einsatzbeschreibung und eigene Metadaten. Fachlich verwandte Spezialformate
+werden über redaktionelle Profile in `src/lib/format-information.ts` eingeordnet;
+GS1-, HIBC- und Composite-Varianten bleiben ausdrücklich von generischen Codes
+getrennt. Die Startseite lädt das Encoder-/Download-JavaScript nicht.

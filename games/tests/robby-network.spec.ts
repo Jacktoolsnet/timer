@@ -2,6 +2,7 @@ import {test,expect} from '@playwright/test';
 import {robbyCampaignCopy} from '../src/lib/robby-campaign-copy';
 import {newRobby,robbyLevelRows} from '../src/lib/robby-engine';
 import {robbyCellBox} from '../src/lib/robby-tap';
+import {robbyCopy} from '../src/lib/robby-copy';
 
 test.beforeEach(async({page},info)=>{
  if(info.project.name==='desktop')await page.setViewportSize({width:1024,height:700});
@@ -59,4 +60,40 @@ test('workshop 31: the first inspection portal really brings Robby into the sepa
  await expect(shell).toHaveAttribute('data-crates','2');await expect(shell).toHaveAttribute('data-fragile','1');
  await page.locator('#robby-pause').click();await expect(shell).toHaveAttribute('data-state','paused');
  expect(errors).toEqual([]);
+});
+
+test('workshop 32: an early delivery blocking A opens the dead-end menu without a death',async({page},info)=>{
+ test.setTimeout(240000);const errors:string[]=[];page.on('pageerror',e=>errors.push(e.message));
+ await page.goto('/de/jacktools-robby-quest/');const shell=page.locator('#robby-shell');
+ await expect(shell).toHaveAttribute('data-state','ready',{timeout:45000});
+ for(const i of await page.locator('#robby-entry input').all())await i.check();await page.locator('#robby-entry-confirm').click();
+ await page.locator('#robby-sound').uncheck();await page.locator('#robby-music').uncheck();await page.locator('#robby-level-open').click();
+ await page.locator('[data-robby-level="31"]').click();await expect(shell).toHaveAttribute('data-state','playing',{timeout:45000});
+ const tap=async(x:number,y:number)=>{
+  const canvas=page.locator('#robby-canvas');await canvas.scrollIntoViewIfNeeded();
+  const rect=(await canvas.boundingBox())!,box=robbyCellBox(rect.width,rect.height,{width:16,height:11},{x,y});
+  const sx=rect.x+box.left+box.width/2,sy=rect.y+box.top+box.height/2;
+  if(info.project.name==='mobile')await page.touchscreen.tap(sx,sy);else await page.mouse.click(sx,sy);
+  await expect(shell).toHaveAttribute('data-x',String(x),{timeout:45000});await expect(shell).toHaveAttribute('data-y',String(y),{timeout:45000});
+  await expect(shell).toHaveAttribute('data-walking','false');
+ };
+ await tap(2,2);
+ await page.evaluate(()=>{
+  const shell=document.querySelector<HTMLElement>('#robby-shell')!,states:string[]=[];
+  const observer=new MutationObserver(()=>{states.push(shell.dataset.state!);document.body.dataset.arrivalStates=states.join(',');if(shell.dataset.state==='blocked')observer.disconnect();});
+  observer.observe(shell,{attributes:true,attributeFilter:['data-state']});
+ });
+ // Walk across the fragile support, then stay safely to its right. Never visit
+ // A first: the receiving shaft is still covered in moss when the crate lands.
+ await tap(4,2);await expect(shell).toHaveAttribute('data-state','blocked',{timeout:60000});
+ await expect(shell).toHaveAttribute('data-phase','playing');await expect(shell).toHaveAttribute('data-fragile','0');
+ await expect(shell).toHaveAttribute('data-open-gates','0');await expect(page.locator('#robby-title')).toHaveText(robbyCopy.de.blockedTitle);
+ await expect(page.locator('#robby-overlay')).toBeVisible();await expect(page.locator('#robby-result')).toBeHidden();
+ const states=await page.locator('body').getAttribute('data-arrival-states');expect(states).toContain('result-transition');expect(states).not.toContain('impact');expect(states).not.toContain('lost');
+ const tick=await shell.getAttribute('data-tick');await page.waitForTimeout(300);await expect(shell).toHaveAttribute('data-tick',tick!);
+ if(info.project.name==='mobile')await page.locator('#robby-restart').tap();else await page.locator('#robby-restart').click();
+ await expect(shell).toHaveAttribute('data-state','countdown');await expect(shell).toHaveAttribute('data-moves','0');
+ await expect(shell).toHaveAttribute('data-fragile','1');await expect(shell).toHaveAttribute('data-crates','2');
+ await expect(shell).toHaveAttribute('data-state','playing',{timeout:45000});await page.locator('#robby-pause').click();
+ await expect(shell).toHaveAttribute('data-state','paused');expect(errors).toEqual([]);
 });

@@ -1,0 +1,24 @@
+---
+import {barcodeFormats} from '../../../backend/src/barcode-catalog';
+import {barcodeText} from '../lib/barcode-text';
+import {discoveryText} from '../lib/discovery-text';
+import {formatUse,popularFormatIds} from '../lib/format-information';
+import type {Language} from '../lib/i18n';
+interface Props {lang:Language;compact?:boolean}
+const {lang,compact=false}=Astro.props,t=barcodeText[lang],d=discoveryText[lang];
+const epc={id:'epc',name:t.epc,category:'payment',use:formatUse('epc',lang)};
+const entries=[epc,...barcodeFormats.map(format=>({...format,use:formatUse(format,lang)}))];
+const popular:readonly string[]=popularFormatIds;
+const first=compact?popular.map(id=>entries.find(entry=>entry.id===id)!):entries;
+const rest=compact?entries.filter(entry=>!popular.includes(entry.id)):[];
+---
+<section class:list={['barcode-catalog',{'catalog-discovery':compact}]} id="formats" aria-labelledby="formats-title" data-format-catalog data-count-label={d.matches}>
+ <h2 id="formats-title">{t.formats}</h2>
+ <div class="catalog-filters"><label for="format-search">{d.search}<input id="format-search" type="search" placeholder={d.placeholder} aria-describedby="format-search-hint" /></label><label for="format-category">{t.type}<select id="format-category"><option value="">{t.all}</option>{(['linear','matrix','gs1','postal','payment'] as const).map(cat=><option value={cat}>{t[cat]}</option>)}</select></label></div>
+ <p class="barcode-hint" id="format-search-hint">{d.searchHint}</p>
+ <p id="format-count" role="status" aria-live="polite">{entries.length} {d.matches}</p>
+ <div class="format-grid">{first.map(entry=><a class="format-card" href={`/${lang}/${entry.id}/`} data-format={`${entry.id} ${entry.name} ${entry.use}`} data-category={entry.category}><strong>{entry.name}</strong><span class="format-use">{entry.use}</span><span class="format-id">{entry.id}</span></a>)}</div>
+ {rest.length>0&&<details class="more-formats" id="more-formats"><summary>{d.more} ({rest.length})</summary><div class="format-grid">{rest.map(entry=><a class="format-card" href={`/${lang}/${entry.id}/`} data-format={`${entry.id} ${entry.name} ${entry.use}`} data-category={entry.category}><strong>{entry.name}</strong><span class="format-use">{entry.use}</span><span class="format-id">{entry.id}</span></a>)}</div></details>}
+ <p id="no-formats" hidden>{t.noResults}</p>
+ <script src="../scripts/catalog.ts"></script>
+</section>

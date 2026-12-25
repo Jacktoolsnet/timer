@@ -25,3 +25,19 @@ test('legal policy, licenses, robots and deployment assets are present',()=>{
  assert.ok(!existsSync(new URL('../dist/es/privacy/',import.meta.url)));
  assert.ok(read('robots.txt').includes('https://barcode.jacktools.net/sitemap.xml'));assert.ok(read('ads.txt').includes('pub-5182500947872057'));assert.ok(read('favicon.svg').includes('viewBox'));
 });
+
+
+test('homepages are localized discovery pages with visible SEO copy, not generators',()=>{
+ for(const lang of ['en','de','es','fr']){
+  const html=read(`${lang}/index.html`);
+  assert.ok(!html.includes('id="generator"'));assert.ok(!html.includes('id="build-url"'));assert.ok(html.includes('id="format-search"'));
+  assert.ok(html.includes('id="more-formats"'));assert.equal((html.match(/data-format="/g)||[]).length,formats.length);
+  assert.ok(html.includes('class="format-use"'));assert.ok(html.includes('class="barcode-guide discovery-guide"'));
+  const schema=JSON.parse(html.match(/<script type="application\/ld\+json">(.*?)<\/script>/s)![1]);
+  assert.equal(schema['@type'],'CollectionPage');assert.equal(schema.inLanguage,lang);assert.equal(schema.mainEntity.numberOfItems,formats.length);
+  assert.equal(schema.mainEntity.itemListElement.length,formats.length);
+ }
+ const qr=read('de/qrcode/index.html'),ean=read('de/ean13/index.html');
+ assert.ok(qr.includes('data-format-purpose'));assert.ok(ean.includes('data-format-purpose'));
+ assert.notEqual(qr.match(/name="description" content="([^"]+)"/)?.[1],ean.match(/name="description" content="([^"]+)"/)?.[1]);
+});

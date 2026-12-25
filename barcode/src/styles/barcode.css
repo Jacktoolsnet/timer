@@ -10,3 +10,10 @@
 :root[data-style=technical] .barcode-panel,:root[data-style=technical] .format-grid>a{border-radius:8px;box-shadow:none}
 :root[data-style=minimal] .barcode-panel,:root[data-style=minimal] .format-grid>a{border-radius:3px;box-shadow:none}
 :root[data-style=soft] .barcode-panel{border-radius:26px;box-shadow:0 12px 40px color-mix(in srgb,var(--accent) 10%,transparent)}
+
+/* Discovery first: the home page does not load or display a generator. */
+.barcode-home-intro{max-width:850px;margin-bottom:1.5rem}.catalog-discovery{margin-top:0}.catalog-discovery>h2{font-size:calc(1.15rem * var(--font-scale,1));margin-bottom:1rem}.catalog-discovery .catalog-filters{padding:1.3rem;background:var(--surface);border:1px solid var(--line);border-radius:12px;align-items:end}.catalog-discovery #format-search{min-height:54px}.format-grid .format-use{font-size:calc(.93rem * var(--font-scale,1));line-height:1.65;color:var(--text);font-weight:400}.format-grid .format-id{font-family:ui-monospace,monospace;font-size:calc(.8rem * var(--font-scale,1));color:var(--muted);margin-top:auto}.more-formats{margin-top:1.2rem}.more-formats>summary{padding:1rem;border:1px solid var(--line);border-radius:8px;font-size:calc(.95rem * var(--font-scale,1));font-weight:600;background:var(--surface)}.more-formats[open]>summary{margin-bottom:1rem}.discovery-guide{max-width:850px;margin:0 auto 2rem}.discovery-guide h2:not(:first-child){margin-top:2.5rem}.discovery-guide h3{font-size:calc(1.1rem * var(--font-scale,1));line-height:1.6}.format-purpose{max-width:760px;margin:0 auto}.format-grid>a:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+@media(max-width:480px){.catalog-discovery .catalog-filters{padding:1rem}.barcode-home-intro{margin-top:2rem}.barcode-home-intro h1{overflow-wrap:anywhere}}
+
+.barcode-guide{overflow-wrap:anywhere}
+.format-grid>a{text-decoration:none}.format-grid>a strong{color:var(--accent);text-decoration:underline;text-underline-offset:.18em}

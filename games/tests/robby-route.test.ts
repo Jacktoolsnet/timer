@@ -183,3 +183,66 @@ test('an irrelevant jam does not end a level with an alternative route to its he
  const g=newRobby(['##########','#R.hE....#','#..CC....#','##########']);
  assert.equal(robbyHasPossibleRoute(g),true,'only a jam that prevents completion is a dead end');
 });
+
+function occupiedArrival(kind:'crate'|'rock'|'balloon'='crate'){
+ const g=newRobby(['############','#Rp#pmmmhE.#','#mm#mmmmmmm#','#mm#mmmmmmm#','############']);
+ g.objects.push({id:0,kind,x:4,y:1,moving:false,portalLock:{x:4,y:1}});return g;
+}
+
+test('a remote occupied arrival cannot grant the access needed to clear itself',()=>{
+ for(const kind of ['crate','rock','balloon'] as const){
+  const g=occupiedArrival(kind),before=structuredClone(g);
+  assert.equal(robbyHasPossibleRoute(g),false,`${kind} blocks the only entry, with inaccessible supports/push positions`);
+  assert.deepEqual(g,before,'route analysis must not clear cargo or its arrival lock');
+ }
+});
+
+test('a blocked arrival remains recoverable through a separate physical entrance',()=>{
+ const g=occupiedArrival();g.tiles[3*g.width+3]='empty';
+ assert.equal(robbyHasPossibleRoute(g),true,'Robby can reach and dig beneath the received crate without using its pad');
+});
+
+test('a cleared drop shaft frees an arrival without any remote player access',()=>{
+ const g=occupiedArrival();g.tiles[2*g.width+4]='empty';
+ assert.equal(robbyHasPossibleRoute(g),true);
+ stepRobby(g);assert.equal(g.objects[0].y,2);assert.equal(robbyHasPossibleRoute(g),true);
+});
+
+test('a remote mower or an already cracking support may still free an arrival pad',()=>{
+ const mower=occupiedArrival();mower.mowers=[{id:0,x:5,y:2,direction:'left'}];
+ assert.equal(robbyHasPossibleRoute(mower),true,'the mower can clear moss below the received crate');
+ const cracking=occupiedArrival();cracking.tiles[2*cracking.width+4]='fragile';
+ assert.equal(robbyHasPossibleRoute(cracking),false,'unvisited fragile support is still inaccessible');
+ cracking.floors=[{x:4,y:2,breakAt:cracking.tick+3}];
+ for(let i=0;i<5;i++){assert.equal(robbyHasPossibleRoute(cracking),true);stepRobby(cracking);}
+ assert.equal(cracking.objects[0].y,2);
+});
+
+test('outgoing cargo can still leave an entry automatically, without an arrival bounce',()=>{
+ const g=occupiedArrival();g.objects[0].x=2;delete g.objects[0].portalLock;
+ assert.equal(robbyHasPossibleRoute(g),true,'an entry awaiting its first transfer is not a permanent plug');
+ stepRobby(g);assert.equal(g.objects[0].x,4);assert.deepEqual(g.objects[0].portalLock,{x:4,y:1});
+ assert.equal(robbyHasPossibleRoute(g),false,'the delivered cargo cannot teleport straight back while locked on arrival');
+});
+
+test('an occupied arrival can be cleared by a locally accessible push or magnetic motion',()=>{
+ const pushed=newRobby(['#############','#Ep#..pRmmmm#','#mm#mm#mmmmm#','#mm#mmmmmmmm#','#############']);
+ pushed.objects.push({id:0,kind:'crate',x:6,y:1,moving:false,portalLock:{x:6,y:1}});
+ assert.equal(robbyHasPossibleRoute(pushed),true,'Robby can push left and stand on the cleared pad');
+ stepRobby(pushed,'left');assert.equal(pushed.objects[0].x,5);assert.deepEqual(pushed.player,{x:2,y:1});
+ assert.equal(robbyHasPossibleRoute(pushed),true);stepRobby(pushed,'left');assert.equal(pushed.phase,'won');
+ const magnetic=occupiedArrival('rock');magnetic.tiles[magnetic.width+5]='empty';magnetic.tiles[magnetic.width+7]='magnet';
+ magnetic.magnets=[{x:7,y:1,channel:1}];assert.equal(robbyHasPossibleRoute(magnetic),true,'an automatic pull can clear the pad');
+});
+
+test('a different weight may open a service gate and make an occupied arrival recoverable later',()=>{
+ const g=newRobby(['##############','#mmpm#pmmmhE.#','#mmmm#mmmmmmm#','#RC1mImmmmmmm#','##############']);
+ g.objects.push({id:1,kind:'crate',x:6,y:1,moving:false,portalLock:{x:6,y:1}});
+ // Prepare the local receiver, push its crate onto it, then use the independent
+ // service gate. None of these inputs clears the moss below the remote pad.
+ for(const d of ['up','right','right','down','up','left','left','down','right','up','right','right','down','right','right'] as const){
+  assert.equal(robbyHasPossibleRoute(g),true);stepRobby(g,d);assert.equal(g.phase,'playing');
+ }
+ assert.deepEqual(g.player,{x:6,y:3});assert.equal(robbyHasPossibleRoute(g),true);
+ assert.equal(g.objects[0].x,3);assert.equal(g.objects[1].x,6);assert.equal(g.objects[1].y,1);
+});

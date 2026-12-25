@@ -135,7 +135,7 @@ export function createRobbyLeaderboardMenu(shell:HTMLElement,t:Labels,allowed:()
  dialog.addEventListener('cancel',event=>{event.preventDefault();decide(false,false);});
  dialog.addEventListener('close',()=>{if(offerDone)closeOffer();});
  function offer(selectedLevel:number,title:string):Promise<void>{
-  const current=completed.get(selectedLevel);if(!current?.result||current.runId||disposed)return Promise.resolve();
+  const current=completed.get(selectedLevel);if(!current?.result||current.runId||current.rejected||disposed||!allowed())return Promise.resolve();
   if(preference==='never')return Promise.resolve();
   if(preference==='always'){
    void save(current).catch(()=>{
@@ -144,18 +144,24 @@ export function createRobbyLeaderboardMenu(shell:HTMLElement,t:Labels,allowed:()
    });return Promise.resolve();
   }
   closeOffer();offerAttempt=current;const request=++offerVersion;
-  prompt('level').textContent=title;prompt('metrics').textContent=metrics(current.result);
-  prompt('rank').textContent=t.leaderboardLoading;prompt('status').textContent='';
-  remember.checked=false;remember.disabled=false;yes.disabled=true;skip.disabled=false;
-  const promise=new Promise<void>(resolve=>{offerDone=resolve;});dialog.showModal();prompt('title').focus({preventScroll:true});
-  void current.ticket.then(ticket=>{
-   if(request!==offerVersion||!dialog.open)return;
-   yes.disabled=!ticket||!!current.rejected;
-   if(!ticket)prompt('status').textContent=t.leaderboardUnavailable;
-  });
-  void api.preview(selectedLevel,period,current.result).then(preview=>{
-   if(request===offerVersion&&dialog.open)prompt('rank').textContent=t.leaderboardRank+' #'+number.format(preview.rank);
-  }).catch(()=>{if(request===offerVersion&&dialog.open)prompt('rank').textContent=t.leaderboardError;});
+  const promise=new Promise<void>(resolve=>{offerDone=resolve;});
+  // A ticket obtained at the start is not proof that the backend is still
+  // online. Wait for the existing, non-saving rank preview before opening the
+  // question. Offline runs keep their local result and continue automatically.
+  void (async()=>{
+   try{
+    const ticket=await current.ticket;
+    if(request!==offerVersion||disposed)return;
+    if(!ticket||!allowed()){closeOffer();return;}
+    const preview=await api.preview(selectedLevel,period,current.result!);
+    if(request!==offerVersion||disposed)return;
+    if(!allowed()){closeOffer();return;}
+    prompt('level').textContent=title;prompt('metrics').textContent=metrics(current.result!);
+    prompt('rank').textContent=t.leaderboardRank+' #'+number.format(preview.rank);prompt('status').textContent='';
+    remember.checked=false;remember.disabled=false;yes.disabled=false;skip.disabled=false;
+    dialog.showModal();prompt('title').focus({preventScroll:true});
+   }catch{if(request===offerVersion)closeOffer();}
+  })();
   return promise;
  }
  publish.addEventListener('click',async()=>{

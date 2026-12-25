@@ -99,6 +99,12 @@ export function robbyHasPossibleRoute(game:RobbySnapshot):boolean{
  const weights=[...game.objects.filter(o=>o.kind!=='balloon'),...(game.mowers??[]).map(m=>({...m,kind:'mower' as const}))];
  const positions=weights.map(o=>new Set([key(o.x,o.y)]));
  const stablePositions=weights.map(o=>new Set([key(o.x,o.y)]));
+ // Occupied arrival pads are not walking edges. In particular, do not reach
+ // the pusher/diggable support THROUGH the very cargo that needs clearing.
+ // Grow clearable pads alongside gate power instead of assuming that circular
+ // access. Other movable cargo retains the deliberately relaxed treatment.
+ const heldPads=new Set(game.objects.filter(o=>robbyTransportTarget(game,o.x,o.y)).map(o=>key(o.x,o.y)));
+ const walkBlocked=(x:number,y:number)=>blocked(x,y)||heldPads.has(key(x,y))&&!(game.player.x===x&&game.player.y===y);
  // Bipartite matching: a weight cannot press two plates simultaneously.
  const canPower=(plates:{x:number;y:number}[],robotPlate:(x:number,y:number)=>boolean,excluded=-1,transientPlate:(x:number,y:number)=>boolean=()=>false,origin?:{x:number;y:number})=>{
   if(!plates.length)return false;
@@ -124,13 +130,36 @@ export function robbyHasPossibleRoute(game:RobbySnapshot):boolean{
  changed=true;
  while(changed){
   changed=false;
-  const accessible=flood(game.player.x,game.player.y,blocked);
+  const accessible=flood(game.player.x,game.player.y,walkBlocked);
+  // A mower can clear a remote support even when Robby cannot reach that room.
+  // It cannot use transport pads, but its possible ordinary routes still count.
+  const mowerReach=(game.mowers??[]).map(m=>flood(m.x,m.y,(x,y)=>blocked(x,y)||['heart','exit','transport'].includes(robbyTile(game,x,y))));
+  for(const o of game.objects){
+   const {x,y}=o,id=key(x,y);if(!heldPads.has(id))continue;
+   // Cleared floors allow automatic motion without Robby. Moss/hearts and
+   // fragile supports, however, cannot be removed from an inaccessible room.
+   // Gates/other cargo stay optimistic here; the weight analysis below still
+   // checks power and stable support before using a possible delivery.
+   const free=(nx:number,ny:number)=>{
+    if(objectBlocked(nx,ny)||heldPads.has(key(nx,ny)))return false;
+    return !['moss','heart','fragile'].includes(robbyTile(game,nx,ny))||accessible.has(key(nx,ny))||mowerReach.some(cells=>cells.has(key(nx,ny)))||blastable.has(key(nx,ny))||game.floors?.some(f=>f.x===nx&&f.y===ny&&f.breakAt!==undefined);
+   };
+   const target=robbyTransportTarget(game,x,y)!;
+   const arrival=o.portalLock?.x===x&&o.portalLock.y===y;
+   const transfer=!arrival&&free(target.x,target.y);
+   const fall=arrival&&free(x,y+(o.kind==='balloon'?-1:1));
+   const roll=arrival&&o.kind!=='crate'&&o.kind!=='balloon'&&[-1,1].some(dx=>free(x+dx,y)&&free(x+dx,y+1));
+   const push=o.kind!=='balloon'&&(o.kind==='crate'?neighbors:[[-1,0],[1,0]]).some(([dx,dy])=>
+    accessible.has(key(x-dx,y-dy))&&free(x+dx,y+dy)&&robbyPushTerrainAllows(game,o.kind,x+dx,y+dy));
+   const pulled=arrival&&o.kind==='rock'&&magnetic(x,y).some(dx=>free(x+dx,y));
+   if(o.kind==='bomb'||o.moving||blastable.has(id)||transfer||fall||roll||push||pulled){heldPads.delete(id);changed=true;}
+  }
   // Mowers can still reach switches/plates when Robby is cut off. Deliberately
   // relax their deterministic headings (never assume a potential helper dead).
-  const mowerReach=(game.mowers??[]).map(m=>flood(m.x,m.y,(x,y)=>blocked(x,y)||['heart','exit','transport'].includes(robbyTile(game,x,y))));
   for(const c of game.circuits??[])if(!switchable.has(c.channel)&&c.switches?.some(p=>accessible.has(key(p.x,p.y))||mowerReach.some(cells=>cells.has(key(p.x,p.y))))){switchable.add(c.channel);changed=true;}
   for(const [index,o] of weights.entries()){
    if(o.kind!=='mower'&&fixed.has(key(o.x,o.y)))continue;
+   if(heldPads.has(key(o.x,o.y)))continue;
    if(o.kind==='mower'){
     const cells=mowerReach[(game.mowers??[]).findIndex(m=>m.id===o.id)];
     for(const id of cells??[])if(!positions[index].has(id)){positions[index].add(id);stablePositions[index].add(id);changed=true;}
@@ -147,7 +176,7 @@ export function robbyHasPossibleRoute(game:RobbySnapshot):boolean{
    // Moving directly from a plate into its adjacent gate is legal: the gate
    // is powered before the move and remains open once occupied by the cargo.
    const canEnter=(x:number,y:number,standing?:{x:number;y:number},origin?:{x:number;y:number})=>{
-    if(!inside(x,y)||hard(x,y)||robbyTile(game,x,y)==='exit')return false;
+    if(!inside(x,y)||hard(x,y)||heldPads.has(key(x,y))||robbyTile(game,x,y)==='exit')return false;
     if(standing&&!robbyPushTerrainAllows(game,o.kind,x,y))return false;
     if(robbyTile(game,x,y)!=='gate'||occupiedGates.has(key(x,y)))return true;
     const circuit=game.circuits?.find(c=>c.gates.some(g=>g.x===x&&g.y===y));
@@ -194,6 +223,6 @@ export function robbyHasPossibleRoute(game:RobbySnapshot):boolean{
    }
   }
  }
- const reachable=flood(game.player.x,game.player.y,blocked);
+ const reachable=flood(game.player.x,game.player.y,walkBlocked);
  return game.tiles.every((tile,id)=>(tile!=='exit'&&tile!=='heart')||reachable.has(id));
 }
