@@ -52,24 +52,33 @@ export function robbyHasPossibleRoute(game:RobbySnapshot):boolean{
   m.y===y&&Math.sign(m.x-x)===dx&&Math.abs(m.x-x)<=ROBBY_MAGNET_RANGE&&
   Array.from({length:Math.abs(m.x-x)-1},(_,i)=>x+dx*(i+1)).every(nx=>!hard(nx,y))));
  const objectBlocked=(x:number,y:number)=>hard(x,y)||robbyTile(game,x,y)==='exit';
- // Freeze only objects whose EVERY possible move is blocked by permanent
- // geometry. A possible future blast or currently moving object is not fixed.
+ // Find which objects could vacate their CURRENT cell, starting with moves
+ // that do not depend on another stationary object disappearing first. Growing
+ // this set (rather than freezing isolated objects one by one) also proves
+ // mutual jams: adjacent crates cannot push/pull each other out of a corridor.
+ // Terrain, gate power and Robby's access remain deliberately optimistic here.
+ const objectAt=new Map(game.objects.map(o=>[key(o.x,o.y),o]));
+ const vacatable=new Set(game.objects.filter(o=>o.kind==='bomb'||o.moving||blastable.has(key(o.x,o.y))||o.kind==='crate'&&robbyTile(game,o.x,o.y)==='barrier').map(o=>o.id));
+ const occupied=(x:number,y:number)=>{const o=objectAt.get(key(x,y));return !!o&&!vacatable.has(o.id);};
+ const cargoBlocked=(x:number,y:number)=>objectBlocked(x,y)||occupied(x,y);
+ const standingBlocked=(x:number,y:number)=>hard(x,y)||occupied(x,y);
  changed=true;
  while(changed){
   changed=false;
   for(const o of game.objects){
-   if(o.kind==='bomb'||o.moving||fixed.has(key(o.x,o.y))||blastable.has(key(o.x,o.y)))continue;
+   if(vacatable.has(o.id)||fixed.has(key(o.x,o.y)))continue;
    const {x,y}=o;
-   const vertical=!objectBlocked(x,y+(o.kind==='balloon'?-1:1));
-   const roll=o.kind!=='balloon'&&o.kind!=='crate'&&[-1,1].some(dx=>!objectBlocked(x+dx,y)&&!objectBlocked(x+dx,y+1));
-   const push=o.kind!=='balloon'&&(o.kind==='crate'?neighbors.some(([dx,dy])=>!objectBlocked(x+dx,y+dy)&&robbyPushTerrainAllows(game,o.kind,x+dx,y+dy)&&!hard(x-dx,y-dy)):[-1,1].some(dx=>!objectBlocked(x+dx,y)&&!hard(x-dx,y)));
+   const vertical=!cargoBlocked(x,y+(o.kind==='balloon'?-1:1));
+   const roll=o.kind!=='balloon'&&o.kind!=='crate'&&[-1,1].some(dx=>!cargoBlocked(x+dx,y)&&!cargoBlocked(x+dx,y+1));
+   const push=o.kind!=='balloon'&&(o.kind==='crate'?neighbors.some(([dx,dy])=>!cargoBlocked(x+dx,y+dy)&&robbyPushTerrainAllows(game,o.kind,x+dx,y+dy)&&!standingBlocked(x-dx,y-dy)):[-1,1].some(dx=>!cargoBlocked(x+dx,y)&&!standingBlocked(x-dx,y)));
    const belt=o.kind!=='balloon'&&robbyBeltDirection(game,x,y);
    const reversible=game.circuits?.some(c=>c.switches?.length&&c.belts?.some(b=>b.x===x&&b.y===y));
-   const carried=!!belt&&(!objectBlocked(x+belt,y)||reversible&&!objectBlocked(x-belt,y));
-   const target=robbyTransportTarget(game,x,y),transported=!!target&&!objectBlocked(target.x,target.y);
-   if(!vertical&&!roll&&!push&&!carried&&!transported&&!(o.kind==='rock'&&magnetic(x,y).some(dx=>!objectBlocked(x+dx,y)))){fixed.add(key(x,y));changed=true;}
+   const carried=!!belt&&(!cargoBlocked(x+belt,y)||reversible&&!cargoBlocked(x-belt,y));
+   const target=robbyTransportTarget(game,x,y),transported=!!target&&!cargoBlocked(target.x,target.y);
+   if(vertical||roll||push||carried||transported||o.kind==='rock'&&magnetic(x,y).some(dx=>!cargoBlocked(x+dx,y))){vacatable.add(o.id);changed=true;}
   }
  }
+ for(const o of game.objects)if(!vacatable.has(o.id))fixed.add(key(o.x,o.y));
  // A reachable plate is not enough: Robby cannot stand on a remote plate
  // and walk through its gate simultaneously. Track where each actual weight
  // could get instead of treating weights as freely flying flood-fill seeds.

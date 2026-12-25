@@ -20,6 +20,11 @@ async function start(page:import('@playwright/test').Page){
  await page.locator('#robby-start').click();await expect(page.locator('#robby-shell')).toHaveAttribute('data-state','countdown');
  await expect(page.locator('#robby-shell')).toHaveAttribute('data-state','playing',{timeout:30000});
 }
+async function restartLevel(page:import('@playwright/test').Page){
+ await page.locator('#robby-restart').click();
+ await expect(page.locator('#robby-shell')).toHaveAttribute('data-state','countdown');
+ await expect(page.locator('#robby-shell')).toHaveAttribute('data-state','playing',{timeout:30000});
+}
 // Existing board/menu regressions need a frozen selected workshop. Selection now
 // starts immediately, so pause its first countdown frame through the real HUD.
 async function chooseLevel(page:import('@playwright/test').Page,index:string){
@@ -69,9 +74,8 @@ test('robot puzzle: entry, movement, final moves, pause, countdown, restart and 
  await page.keyboard.press('Space');await expect(shell).toHaveAttribute('data-state','paused');await expect(overlay).toBeVisible();
  const moves=await shell.getAttribute('data-moves');await page.keyboard.press('ArrowUp');await expect(shell).toHaveAttribute('data-moves',moves!);
  await start(page);await page.locator('#robby-pause').click();
- await page.locator('#robby-restart').click();await expect(page.locator('#robby-title')).toHaveText(robbyCopy.de.restartTitle);
- await page.locator('#robby-cancel').click();await expect(shell).toHaveAttribute('data-state','paused');
- await page.locator('#robby-restart').click();await start(page);await expect(shell).toHaveAttribute('data-moves','0');
+ await restartLevel(page);await expect(shell).toHaveAttribute('data-moves','0');
+ await expect(page.locator('#robby-cancel')).toBeHidden();
  await page.keyboard.press('KeyR');await expect(shell).toHaveAttribute('data-state','restart');await page.locator('#robby-cancel').click();await start(page);
  // A real tap/click moves once, and releasing capture stops repeated moves.
  await tapRobbyDirection(page,'down');await expect(shell).toHaveAttribute('data-y','9');
@@ -363,7 +367,7 @@ test('prototype regression: new pressure workshop: crate powers its gate, restar
  ] as const)await move(key,x,y);
  await expect(shell).toHaveAttribute('data-open-gates','1');await expect(shell).toHaveAttribute('data-state','playing');
  await page.locator('#robby-view').screenshot({path:info.outputPath('pressure-workshop-powered.png')});
- await page.locator('#robby-pause').click();await page.locator('#robby-restart').click();await start(page);
+ await page.locator('#robby-pause').click();await restartLevel(page);
  await expect(shell).toHaveAttribute('data-open-gates','0');await expect(shell).toHaveAttribute('data-crates','1');await expect(shell).toHaveAttribute('data-moves','0');
  await page.locator('#robby-pause').click();await chooseLevel(page,'3');await expect(shell).toHaveAttribute('data-crates','2');await expect(page.locator('#robby-level-title')).toContainText(robbyCopy.de.level4);
  await chooseLevel(page,'4');await expect(shell).toHaveAttribute('data-level','5');await expect(page.locator('#robby-level-title')).toContainText(robbyCopy.de.level5);await expect(page.locator('#robby-body')).toHaveText(robbyCopy.de.level5Body);
@@ -465,7 +469,7 @@ test('prototype regression: belts carry cargo onto a plate, carry Robby, freeze 
  await page.locator('#robby-pause').click();await expect(shell).toHaveAttribute('data-state','paused');
  const tick=await shell.getAttribute('data-tick');await page.waitForTimeout(1200);await expect(shell).toHaveAttribute('data-tick',tick!);
  await page.locator('#robby-stage').screenshot({path:info.outputPath('conveyor-cargo-on-plate.png')});
- await page.locator('#robby-restart').click();await start(page);await expect(shell).toHaveAttribute('data-x','1');
+ await restartLevel(page);await expect(shell).toHaveAttribute('data-x','1');
  await expect(shell).toHaveAttribute('data-open-gates','1',{timeout:45000});expect(errors).toEqual([]);
 });
 
@@ -482,7 +486,7 @@ test('conveyors deliver Robby into moss at both ends without continuing to auto-
  const shell=page.locator('#robby-shell');await page.keyboard.press('ArrowRight');
  await expect(shell).toHaveAttribute('data-x','5',{timeout:45000});await expect(shell).toHaveAttribute('data-moves','2');await expect(page.locator('#robby-moves')).toHaveText('1');
  await page.waitForTimeout(1000);await expect(shell).toHaveAttribute('data-x','5');
- await page.locator('#robby-pause').click();await page.locator('#robby-restart').click();await start(page);
+ await page.locator('#robby-pause').click();await restartLevel(page);
  await page.keyboard.press('ArrowLeft');await expect(shell).toHaveAttribute('data-x','1',{timeout:45000});
  await expect(shell).toHaveAttribute('data-moves','2');await expect(page.locator('#robby-moves')).toHaveText('1');await page.waitForTimeout(1000);await expect(shell).toHaveAttribute('data-x','1');
  expect(errors).toEqual([]);
@@ -590,7 +594,7 @@ test('stepping onto a fragile support releases cargo to a pressure plate after t
  await expect(shell).toHaveAttribute('data-open-gates','1',{timeout:45000});
  await expect(shell).toHaveAttribute('data-fragile','0');await expect(shell).toHaveAttribute('data-phase','playing');
  await page.locator('#robby-stage').screenshot({path:info.outputPath('fractured-support-cargo-delivered.png')});
- await page.locator('#robby-pause').click();await page.locator('#robby-restart').click();await start(page);
+ await page.locator('#robby-pause').click();await restartLevel(page);
  await expect(shell).toHaveAttribute('data-fragile','1');await expect(shell).toHaveAttribute('data-cracking','0');await expect(shell).toHaveAttribute('data-open-gates','0');
  expect(errors).toEqual([]);
 });
@@ -657,7 +661,7 @@ test('prototype regression: switch workshops latch gates, reverse marked belts, 
  await start(page);await page.waitForTimeout(500);await expect(shell).toHaveAttribute('data-latched','1');
  await move('left',3,5);await move('right',4,5);await expect(shell).toHaveAttribute('data-latched','0');await expect(shell).toHaveAttribute('data-open-gates','0');
  await move('left',3,5);await move('right',4,5);await page.locator('#robby-pause').click();
- await page.locator('#robby-restart').click();await start(page);await expect(shell).toHaveAttribute('data-latched','0');await expect(shell).toHaveAttribute('data-open-gates','0');
+ await restartLevel(page);await expect(shell).toHaveAttribute('data-latched','0');await expect(shell).toHaveAttribute('data-open-gates','0');
  await page.locator('#robby-pause').click();await chooseLevel(page,'10');
  await expect(shell).toHaveAttribute('data-level','11');await expect(view).toHaveAttribute('data-conveyors','5');
  await expect(shell).toHaveAttribute('data-belt-directions','-1,-1,-1,-1,-1');await start(page);
@@ -682,7 +686,7 @@ test('prototype regression: transport portals work by board taps, never bounce a
  await page.locator('#robby-pause').click();const tick=await shell.getAttribute('data-tick');await page.waitForTimeout(400);await expect(shell).toHaveAttribute('data-tick',tick!);
  await start(page);await expect(shell).toHaveAttribute('data-x','11');await move('left',10,5);await move('right',4,5);await move('left',3,5);
  await page.locator('#robby-stage').screenshot({path:info.outputPath('paired-transport-chambers.png')});
- await page.locator('#robby-pause').click();await page.locator('#robby-restart').click();await start(page);
+ await page.locator('#robby-pause').click();await restartLevel(page);
  await expect(shell).toHaveAttribute('data-x','2');await expect(shell).toHaveAttribute('data-transport-locked','false');await expect(shell).toHaveAttribute('data-warps','0');
  await page.locator('#robby-pause').click();await chooseLevel(page,'12');await expect(shell).toHaveAttribute('data-level','13');await expect(view).toHaveAttribute('data-transport-pads','4');await start(page);
  await move('right',3,7);await move('right',4,7);await move('down',10,8);
@@ -999,7 +1003,7 @@ test('prototype regression: bonus flowers update points, carry a level summary i
  await tapRobbyCell(page,6,1);await expect(shell).toHaveAttribute('data-level','2');await expect(shell).toHaveAttribute('data-total-points','125');await expect(shell).toHaveAttribute('data-points','0');
  await expect(page.locator('#robby-level-summary')).toHaveText('Level 1 · Boni: 1 · +125 Punkte');await expect(page.locator('#robby-overlay')).toBeVisible();
  await start(page);await tapRobbyCell(page,2,1);await expect(shell).toHaveAttribute('data-total-points','150');await page.locator('#robby-pause').click();
- await page.locator('#robby-restart').click();await start(page);await expect(shell).toHaveAttribute('data-points','0');await expect(shell).toHaveAttribute('data-total-points','125');await tapRobbyCell(page,2,1);await expect(shell).toHaveAttribute('data-total-points','150');
+ await restartLevel(page);await expect(shell).toHaveAttribute('data-points','0');await expect(shell).toHaveAttribute('data-total-points','125');await tapRobbyCell(page,2,1);await expect(shell).toHaveAttribute('data-total-points','150');
  await page.locator('#robby-pause').click();await chooseLevel(page,'19');await expect(shell).toHaveAttribute('data-total-points','0');await expect(view).toHaveAttribute('data-flowers','6');
  await page.locator('#robby-overlay').evaluate(el=>{el.style.visibility='hidden';});await view.evaluate(el=>{el.style.opacity='1';});await view.screenshot({path:info.outputPath('bonus-flower-workshop.png')});
  await page.locator('#robby-overlay').evaluate(el=>{el.style.visibility='';});await view.evaluate(el=>{el.style.opacity='';});expect(errors).toEqual([]);

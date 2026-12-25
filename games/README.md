@@ -999,6 +999,17 @@ und nicht mehr sprengbare Trennwände werden berücksichtigt. Bei einem sicher
 versperrten Weg stoppt das Spiel im gewohnten Menü mit Erklärung, Level-Neustart
 und Levelauswahl; es wird kein Treffer oder Tod animiert.
 
+Auch **gegenseitig verkeilte Fracht** zählt als dauerhafte Blockade: Zwei
+nebeneinanderstehende Kisten oder Kugeln können weder als Zug geschoben noch
+auseinandergezogen werden. Die Prüfung beginnt deshalb mit tatsächlich möglichen
+Freigaben und berücksichtigt, welche Nachbarobjekte danach Platz machen können.
+Fallwege, Förderbänder, Frachtportale, Magnetfelder, mögliche Explosionen und auf
+Laserfeldern zerstörbare Kisten verhindern eine voreilige Einstufung als Sackgasse.
+Ein festgeklemmtes Gewicht gilt auch nicht mehr als verfügbare Versorgung einer
+entfernten Druckplatte. Der gemeldete Fehler in Level 28 ist mit echten Eingaben
+nachgestellt; Browserprüfungen decken den Übergang ins Blockade-Menü ohne Tod und
+den direkten Neustart ab.
+
 Bei Energietoren genügt eine erreichbare Druckplatte nicht: Ein Gewicht muss sie
 auch erreichen können, und mehrere Platten benötigen unterschiedliche Gewichte.
 Die Prüfung verfolgt Fallrichtung und nötige Standpositionen zum Schieben; eine

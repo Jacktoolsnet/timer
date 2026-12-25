@@ -198,3 +198,35 @@ test('the travelling crate cannot skip backfilling plate I by pushing straight t
  assert.deepEqual(g.player,{x:11,y:4});assert.equal(g.phase,'playing','the shortcut stops before the exit room');
  assert.ok(g.objects.some(o=>o.x===3&&o.y===1),'the upper load is still waiting, not silently optional');
 });
+
+test('level 28 detects a real-input middle-corridor jam after an early upper delivery',()=>{
+ const g=newRobby(robbyLevelRows(27)),inputs:(Direction|undefined)[]=[];
+ const tick=(d?:Direction)=>{inputs.push(d);stepRobby(g,d);assert.equal(g.phase,'playing');};
+ const go=(x:number,y:number)=>{
+  for(let n=0;n<200;n++){
+   if(g.player.x===x&&g.player.y===y)return;
+   const queue=[{...g.player,path:[] as Direction[]}],seen=new Set<string>();let path:Direction[]|undefined;
+   for(let i=0;i<queue.length;i++){
+    const p=queue[i],key=p.x+','+p.y;if(seen.has(key))continue;seen.add(key);
+    if(p.x===x&&p.y===y){path=p.path;break;}
+    for(const [d,[dx,dy]] of Object.entries(ROBBY_DELTAS) as [Direction,readonly[number,number]][]){
+     const nx=p.x+dx,ny=p.y+dy,t=robbyTile(g,nx,ny);
+     if(t==='wall'||t==='exit'||t==='fragile'&&(nx!==x||ny!==y)||t==='gate'&&!robbyGateOpen(g,nx,ny)||g.objects.some(o=>o.x===nx&&o.y===ny))continue;
+     queue.push({x:nx,y:ny,path:[...p.path,d]});
+    }
+   }
+   assert.ok(path?.length,`no route to ${x},${y}`);tick(path[0]);assert.equal(robbyHasPossibleRoute(g),true,'preparation is still recoverable');
+  }
+  assert.fail('navigation stalled');
+ };
+ // Prepare the receiver, but push the lower crate only one cell instead of
+ // delivering it to its temporary plate before releasing the upper crate.
+ go(5,5);go(4,5);go(5,4);go(5,3);go(2,5);tick('right');
+ assert.ok(g.objects.some(o=>o.x===4&&o.y===5));go(3,2);tick('left');
+ for(let i=0;i<50;i++)tick();
+ assert.deepEqual(g.objects.map(o=>[o.x,o.y]).sort(),[[4,5],[5,5]]);
+ assert.equal(robbyHasPossibleRoute(g),false,'neither crate can be pushed apart or delivered to plate II');
+ const before=robbySnapshot(g);for(let i=0;i<20;i++)tick();assert.equal(robbyHasPossibleRoute(g),false,'waiting cannot clear a permanent jam');
+ const replay=newRobby(robbyLevelRows(27));for(const d of inputs)stepRobby(replay,d);assert.deepEqual(robbySnapshot(replay),robbySnapshot(g));
+ assert.deepEqual(before.objects.map(o=>[o.x,o.y]),g.objects.map(o=>[o.x,o.y]));
+});

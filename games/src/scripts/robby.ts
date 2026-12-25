@@ -128,7 +128,13 @@ function begin(){
   startCountdown();
  });
 }
-function restart(){if(failed||impactElapsed!==null||resultElapsed!==null||entry.open||!entry.accepted||menuKind==='restart')return;beforeRestart=running?'paused':menuKind;menu('restart');}
+function restart(){
+ if(failed||impactElapsed!==null||resultElapsed!==null||entry.open||!entry.accepted||menuKind==='restart')return;
+ // A deliberate menu action restarts immediately; only the in-game shortcut
+ // needs confirmation to avoid throwing away progress on an accidental keypress.
+ if(!running){try{loadLevel(levelIndex);startCountdown();}catch{fatal();}return;}
+ beforeRestart='paused';menu('restart');
+}
 el('start').addEventListener('click',begin);el('pause').addEventListener('click',pause);el('restart').addEventListener('click',restart);el('cancel').addEventListener('click',()=>menu(beforeRestart));
 el('review').addEventListener('click',()=>{pause();entry.review(()=>{el<HTMLButtonElement>('start').disabled=failed;el('start').focus({preventScroll:true});});});
 el('sound').addEventListener('change',()=>{if(el<HTMLInputElement>('sound').checked){unlock();tone(520);}else{resultAudio?.stop();explosionAudio?.stop();if(!running||!el<HTMLInputElement>('music').checked)void audio?.suspend().catch(()=>{});}});

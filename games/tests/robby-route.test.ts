@@ -129,3 +129,57 @@ test('cargo may leave its own plate directly into an adjacent gate and power ano
  }
  assert.equal(s.phase,'won');
 });
+
+test('adjacent cargo that mutually blocks both push directions permanently seals a narrow passage',()=>{
+ for(const cargo of ['CC','OO','CO','CCC']){
+  const row='#R.'+cargo+'.hE.#',wall='#'.repeat(row.length),g=newRobby([wall,row,wall]);
+  assert.equal(robbyHasPossibleRoute(g),false,`stationary ${cargo} cannot be pushed as a train or pulled apart`);
+ }
+});
+
+test('a jammed pair cannot be treated as freely available weights for remote pressure plates',()=>{
+ const g=newRobby(['############','#R......ImE#','#m1mCC1m#mm#','############']);
+ assert.equal(robbyHasPossibleRoute(g),false,'the upper walking route does not make the jammed weights usable');
+});
+
+test('a neighbouring object that can fall still frees the whole cargo group',()=>{
+ const g=newRobby(['##########','#R.CC.hE.#','####mmmmm#','##########']);
+ assert.equal(robbyHasPossibleRoute(g),true,'grow possible moves from the free end, not from an imaginary simultaneous shove');
+});
+
+test('conveyors can separate adjacent cargo, so a temporary queue is not a permanent jam',()=>{
+ const g=newRobby(['##########','#R.>>.hE.#','##########']);
+ g.objects.push({id:0,kind:'crate',x:3,y:1,moving:false},{id:1,kind:'crate',x:4,y:1,moving:false});
+ assert.equal(robbyHasPossibleRoute(g),true);
+});
+
+test('bombs and future laser destruction may still release mutually blocked cargo',()=>{
+ const bomb=newRobby(['##########','#R.CD.hE.#','##########']);assert.equal(robbyHasPossibleRoute(bomb),true);
+ const laser=newRobby(['##########','#R.CZ.hE.#','##########']);laser.objects.push({id:1,kind:'crate',x:4,y:1,moving:false});
+ assert.equal(robbyHasPossibleRoute(laser),true,'a crate on a rhythmic barrier can burn away');
+});
+
+test('a mutual jam analysis never mutates the game or mistakes moving cargo for a settled blockage',()=>{
+ const g=newRobby(['##########','#R.CC.hE.#','##########']);g.objects[1].moving=true;
+ const before=structuredClone(g);assert.equal(robbyHasPossibleRoute(g),true);assert.deepEqual(g,before);
+ g.objects[1].moving=false;assert.equal(robbyHasPossibleRoute(g),false);
+});
+
+test('a cargo portal may remove one neighbour and release a blocked pair',()=>{
+ const row='#R.CphE..p.#',wall='#'.repeat(row.length),g=newRobby([wall,row,wall]);
+ g.objects.push({id:1,kind:'crate',x:4,y:1,moving:false});
+ assert.equal(robbyHasPossibleRoute(g),true,'automatic transport can free the front of the queue');
+});
+
+test('the compact jam regression starts solvable: separated crates can supply both plates',()=>{
+ const g=newRobby(['############','#R.....hImE#','#m1CmC1m#mm#','############']);
+ for(const d of ['right','right','right','down','left','right','right','up','right','right','right','right','right'] as const){
+  assert.equal(robbyHasPossibleRoute(g),true);stepRobby(g,d);assert.notEqual(g.phase,'lost');
+ }
+ assert.equal(g.phase,'won');
+});
+
+test('an irrelevant jam does not end a level with an alternative route to its heart and exit',()=>{
+ const g=newRobby(['##########','#R.hE....#','#..CC....#','##########']);
+ assert.equal(robbyHasPossibleRoute(g),true,'only a jam that prevents completion is a dead end');
+});
