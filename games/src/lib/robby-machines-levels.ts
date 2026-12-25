@@ -60,12 +60,15 @@ export function robbyMachinesRows(level:number):string[]{
   source('C',11,2);put('>',[[11,5]]);put('#',[[11,6]]);put('2',[[12,7]]);
   put('R',[[2,9]]);put('E',[[14,9]]);
   put('h',[[1,2],[6,2],[1,8],[5,9],[10,2],[14,4],[10,7],[13,9]]);break;
- case 27: // A parking-and-return puzzle: reuse the first weight, backfill its old plate.
+ case 27: // Reuse the first weight; a solid staging ledge keeps the backfill safe.
   col(6);col(11);col(12);put('I',[[6,4],[6,5],[12,4]]);put('J',[[11,4]]);
   row(6,2,9);put('C',[[3,5]]);put('1',[[5,5]]);put('2',[[8,5]]);
-  source('C',3,1);put('F',[[3,2]]);put('>',[[3,3],[4,3]]);row(4,3,4);
+  // The upper delivery stops on a ledge, NOT on top of the first crate.
+  // Only a deliberate push sends it down the cleared shaft to I. The left
+  // passage stays clear; the fragile support can be crossed in one safe walk.
+  source('C',2,1);put('F',[[2,2]]);put('>',[[2,3],[3,3]]);row(4,2,4);
   put('R',[[2,9]]);put('E',[[13,5]]);
-  put('h',[[1,2],[5,1],[1,8],[8,2],[10,7],[7,9],[13,2],[13,8]]);break;
+  put('h',[[3,2],[5,1],[1,8],[8,2],[10,7],[7,9],[13,2],[13,8]]);break;
  case 28: // Two upper jobs release a lower load, with a service door and a moss buffer.
   row(5,1,14);put('I',[[6,5],[11,5]]);rect(5,1,6,2);a[2][6]='m';
   put('C',[[2,2]]);row(3,1,3);put('1',[[4,4]]);

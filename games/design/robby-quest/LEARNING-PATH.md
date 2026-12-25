@@ -184,7 +184,7 @@ Sprengungen und Wiederverwendung kommen erst nach diesen räumlichen Variationen
 | 25 | Durch drei Werkhallen | Drei seriell erschlossene Oberräume mit unterschiedlichen Frachtaufgaben, Rückweg in einer unteren Galerie; optionale Blumen ändern die Pflichtaufgabe nicht |
 | 26 | Unter der Sprengdecke | Vollständige Querwand mit genau einer sprengbaren Stelle; darunter Kistenschub und seitlich abrollende Kugel als unterschiedliche Schlüssel zum Tresor |
 | 27 | Die Bombenbahn | Bombe wird über eine umschaltbare obere Bahn zur Trennwand geliefert; unterer Servicegang und zwei getrennte Versorgungswege zur Ausgangsbucht |
-| 28 | Die Kiste auf Durchreise | Zunächst auf Platte I öffnen, dahinter erkunden und freiräumen, Kiste zwischenparken; obere Lieferung ersetzt sie auf I, ursprüngliche Kiste darf weiter zu II; die letzte Schleuse verlangt weiterhin beide Stromkreise |
+| 28 | Die Kiste auf Durchreise | Zunächst auf Platte I öffnen, dahinter erkunden und freiräumen, Kiste zwischenparken; obere Lieferung wartet auf festem Mauersockel und wird danach gezielt in den Schacht zu I geschoben; ursprüngliche Kiste darf weiter zu II, letzte Schleuse verlangt beide Stromkreise |
 | 29 | Die Werkstatt auf zwei Ebenen | Zwei obere Schiebeaufträge öffnen Servicezugang und Frachtsperre; Moos hält die nächste Lieferung zurück, bis der untere Empfangsweg vorbereitet ist |
 | 30 | Der Rundgang in vier Akten | Kreuzförmige Trennwände und vier Arbeitsräume im Uhrzeigersinn: Absatz, Rissstützen-Fracht, Sprengung und Kugel, Rückkehr zur Südwestkammer |
 
@@ -194,6 +194,13 @@ nicht durch eine streng steigende Zahl zerbrechlicher Böden. Insbesondere
 24 lässt bewusst eine freie Reihenfolge zu, ohne auf ein Einzel-Tutorial
 zurückzufallen. 28 braucht keine weitere Bombe: Die neue Denkaufgabe ist das
 Umparken und spätere Wiederverwenden derselben Kiste.
+
+Nach Spieltest hat die obere Lieferung in 28 eine **feste Zwischenablage**:
+Sie darf auch früh ausgelöst werden, ohne auf der unteren Kiste zu landen.
+Erst ein bewusster Schub vom Mauersockel gibt den Fallschacht zu Platte I frei.
+Die Rissstütze lässt sich seitlich in einem zusammenhängenden Lauf überqueren;
+zum Rangieren sind weder schnelle Doppelschübe noch Flucht vor einem Kistenstapel
+nötig. Die Aufgabe bleibt Umparken → Platte I neu versorgen → Weiterfahrt zu II.
 
 Alle Karten bleiben bei 16×11 Feldern, acht Herzen und ohne Pflicht-Zeitlimit.
 Normale Laufwege beginnen mit Moos; die Empfänger haben festen Unterbau.
@@ -211,7 +218,8 @@ Die neuen Lösungen benutzen ausschließlich reale Richtungs- und Warteschritte.
 Jeder Schritt prüft die Sackgassenerkennung, jede Lösung hat ein unabhängiges
 Replay. Lange Startpausen, langsames Erkunden und alle Bandphasen werden geprüft.
 Weitere gezielte Prüfungen: Höhenübergabe in 22, beide Reihenfolgen in 24,
-Blumenwertung in 25, Wiederverwendung derselben Kiste und kein Abkürzen durch das belegte Tor in 28, Moos-Zwischenhalt in
+Blumenwertung in 25, Wiederverwendung derselben Kiste, sichere frühe Lieferung mit
+langen Pausen und kein Abkürzen durch das belegte Tor in 28, Moos-Zwischenhalt in
 29, notwendige Bomben sowie korrekt erkannte verfrühte Sprengung in 26. Tore
 brauchen tatsächliche Fracht und haben zugängliche Nachbarfelder.
 

@@ -63,12 +63,25 @@ function solve(level:number,delay=0,slow=false,collectBonus=false,upperFirst=fal
   go(7,6);go(7,5);go(4,4);go(6,8);tick('down');release(4,3,'left',true);assert.equal(robbyTile(g,8,6),'empty');
   shaft(4,8,7);go(3,7);go(1,7);tick('right');tick('right');wait(12);
   shaft(12,7,5);go(11,4);release(11,3,'right');break;
- case 27:
-  go(5,5);go(4,5);go(5,4);go(5,3);go(2,5);
-  tick('right');tick('right');go(5,4);go(7,5);go(8,5);go(4,5);tick('right');tick('right');parkedAt=inputs.length;tick('left');tick('left');
+ case 27: {
+  // Every push is followed by a generous pause: no two quick keypresses or
+  // outrunning a falling stack are needed, even inside the occupied doorway.
+  const push=()=>{tick('right');wait(12);};
+  shaft(5,5,3);go(4,5);go(4,3);go(2,5);
+  push();push();assert.ok(g.objects.some(o=>o.id===1&&o.x===5&&o.y===5));
+  if(upperFirst){
+   // The reported order remains safe: release the upper load while the lower
+   // one is still on I, wait, then push the lower one through the gate.
+   release(2,2,'right',true);wait(100);
+   assert.ok(g.objects.some(o=>o.id===0&&o.x===4&&o.y===3),'early delivery waits on stone, not on the lower crate');
+  }
+  go(5,4);go(7,5);go(8,5);go(4,5);push();push();parkedAt=inputs.length;tick('left');wait(12);tick('left');wait(12);
   assert.ok(g.objects.some(o=>o.x===7&&o.y===5&&o.id===1),'the original lower crate is parked beyond the gate');assert.equal(robbyGateOpen(g,6,4),false);
-  release(3,2,'left',true);assert.equal(robbyGateOpen(g,6,4),true);
-  go(6,5);tick('right');wait(8);assert.ok(g.objects.some(o=>o.id===1&&o.x===8&&o.y===5),'the same crate completes the second job');break;
+  if(!upperFirst)release(2,2,'right',true);
+  assert.ok(g.objects.some(o=>o.id===0&&o.x===4&&o.y===3));wait(50);
+  go(3,3);push();assert.ok(g.objects.some(o=>o.id===0&&o.x===5&&o.y===5));assert.equal(robbyGateOpen(g,6,4),true);
+  go(6,5);push();assert.ok(g.objects.some(o=>o.id===1&&o.x===8&&o.y===5),'the same crate completes the second job');break;
+ }
  case 28:
   shaft(4,4,2);go(3,2);go(1,2);tick('right');tick('right');wait(12);assert.equal(robbyGateOpen(g,11,5),false);
   go(9,3);go(8,3);go(6,3);tick('right');tick('right');wait(8);assert.equal(robbyGateOpen(g,11,5),true);assert.ok(g.objects.some(o=>o.x===11&&o.y===5),'moss buffers the released load until the lower receiver is prepared');
@@ -124,6 +137,10 @@ test('the first three workshops retain two meaningful loads but have different t
 
 test('the side wings can be supplied in either order, without a timing shortcut',()=>{
  for(const delay of [0,1,2,1000])solve(23,delay,false,false,true);
+});
+
+test('level 28 safely stages an early upper delivery before moving the lower crate off plate I',()=>{
+ for(const delay of [0,1,2,25,1000])solve(27,delay,true,false,true);
 });
 
 test('the three work halls retain all three required deliveries even when collecting optional flowers',()=>{
@@ -196,10 +213,10 @@ test('the travelling crate cannot skip backfilling plate I by pushing straight t
  assert.equal(robbyGateOpen(g,12,4),false,'the final airlock also needs the backfilled first plate');
  for(const d of ['up','right','right','right','right','right'] as Direction[])stepRobby(g,d);
  assert.deepEqual(g.player,{x:11,y:4});assert.equal(g.phase,'playing','the shortcut stops before the exit room');
- assert.ok(g.objects.some(o=>o.x===3&&o.y===1),'the upper load is still waiting, not silently optional');
+ assert.ok(g.objects.some(o=>o.x===2&&o.y===1),'the upper load is still waiting, not silently optional');
 });
 
-test('level 28 detects a real-input middle-corridor jam after an early upper delivery',()=>{
+test('level 28 still detects a middle-corridor jam if the staged load is deliberately pushed down too early',()=>{
  const g=newRobby(robbyLevelRows(27)),inputs:(Direction|undefined)[]=[];
  const tick=(d?:Direction)=>{inputs.push(d);stepRobby(g,d);assert.equal(g.phase,'playing');};
  const go=(x:number,y:number)=>{
@@ -221,9 +238,12 @@ test('level 28 detects a real-input middle-corridor jam after an early upper del
  };
  // Prepare the receiver, but push the lower crate only one cell instead of
  // delivering it to its temporary plate before releasing the upper crate.
- go(5,5);go(4,5);go(5,4);go(5,3);go(2,5);tick('right');
- assert.ok(g.objects.some(o=>o.x===4&&o.y===5));go(3,2);tick('left');
+ go(5,5);go(4,5);go(5,4);go(5,3);go(4,3);go(2,5);tick('right');
+ assert.ok(g.objects.some(o=>o.x===4&&o.y===5));go(2,2);tick('right');
  for(let i=0;i<50;i++)tick();
+ assert.ok(g.objects.some(o=>o.x===4&&o.y===3),'releasing the load alone no longer jams the lower corridor');
+ assert.equal(robbyHasPossibleRoute(g),true);
+ go(3,3);tick('right');for(let i=0;i<12;i++)tick();
  assert.deepEqual(g.objects.map(o=>[o.x,o.y]).sort(),[[4,5],[5,5]]);
  assert.equal(robbyHasPossibleRoute(g),false,'neither crate can be pushed apart or delivered to plate II');
  const before=robbySnapshot(g);for(let i=0;i<20;i++)tick();assert.equal(robbyHasPossibleRoute(g),false,'waiting cannot clear a permanent jam');

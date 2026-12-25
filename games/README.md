@@ -22,6 +22,12 @@ Mindestens zwei Frachtaufgaben behalten das Niveau von Level 20 als Basis.
 Reale Lösungsreplays, langsames Erkunden, Bandphasen, notwendige Sprengungen und
 unterschiedliche Mauerpläne werden geprüft; menschliche Kapitel-Abnahme offen.
 Titel, Hinweise und Vorschaubilder sind in vier Sprachen angepasst.
+Level 28 hat nach Spieltest eine sichere obere Zwischenablage auf einem
+Mauersockel. Auch bei früher Freigabe landet die Lieferung nicht auf der unteren
+Kiste. Erst nach dem Umparken wird sie gezielt in den Schacht zu Platte I
+geschoben; lange Pausen zwischen den Schüben bleiben sicher. Das Rangier- und
+Wiederverwendungsrätsel, beide notwendigen Stromkreise und die normale
+Schwerkraft bleiben erhalten. Hinweise sind in DE/EN/ES/FR angepasst.
 Level 31–100 bleiben vorerst unverändert; sie folgen kapitelweise nach dem neuen
 [Lernpfad](design/robby-quest/LEARNING-PATH.md). Die früheren Testkarten sind nur
 noch Regressionstestdaten, nicht Teil des spielbaren Einstiegs.
