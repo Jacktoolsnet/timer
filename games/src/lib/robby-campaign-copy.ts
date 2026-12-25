@@ -1,3 +1,4 @@
+import {robbyNetworkCopy} from './robby-network-copy.ts';
 import {robbyMachinesCopy} from './robby-machines-copy.ts';
 import {robbyLogisticsCopy} from './robby-logistics-copy.ts';
 import {robbyIntroCopy} from './robby-intro-copy.ts';
@@ -338,12 +339,12 @@ export function robbyCampaignCopy(lang:Language){
   body:i<10?robbyIntroCopy[lang][i][1]:i<20?robbyLogisticsCopy[lang][i-10][1]:c[(i===0?'description':'level'+(i+1)+'Body') as keyof typeof c],
  }));
  return {
-  titles:[...originals.map(l=>l.title),...extra.levels.map(l=>l[0])].map((title,i)=>i>=20&&i<30?robbyMachinesCopy[lang][i-20][0]:title),
-  bodies:[...originals.map(l=>l.body),...extra.levels.map(l=>l[1])].map((body,i)=>i>=20&&i<30?robbyMachinesCopy[lang][i-20][1]:body),
+  titles:[...originals.map(l=>l.title),...extra.levels.map(l=>l[0])].map((title,i)=>i>=20&&i<30?robbyMachinesCopy[lang][i-20][0]:i>=30&&i<40?robbyNetworkCopy[lang][i-30][0]:title),
+  bodies:[...originals.map(l=>l.body),...extra.levels.map(l=>l[1])].map((body,i)=>i>=20&&i<30?robbyMachinesCopy[lang][i-20][1]:i>=30&&i<40?robbyNetworkCopy[lang][i-30][1]:body),
   chapters:extra.chapters.slice(0,Math.ceil(ROBBY_LEVEL_COUNT/ROBBY_CHAPTER_SIZE)),
  };
 }
 /** Reuse the established concept vignettes for new combinations; never request missing assets. */
 export function robbyPreviewIndex(index:number){
- return index<10?[0,0,0,0,4,0,2,2,2,4][index]:index<20?[2,4,5,6,2,5,5,6,6,6][index-10]:index<30?[2,6,10,7,4,1,10,2,8,1][index-20]:[4,3,1,11,7,14,10,12,16,8,2,10,12,22,4,8,7,8,4,3,0,4,16,20,2,8,11,12,12,12,22,10,12,1,12,12,14,14,14,10,22,14,12,22,14,14,17,18,17,21,22,17,18,23,17,18,12,1,16,2,10,10,12,23,8,1,12,8,16,10,23,1,8,12,8,16][index-24]??0;
+ return index<10?[0,0,0,0,4,0,2,2,2,4][index]:index<20?[2,4,5,6,2,5,5,6,6,6][index-10]:index<30?[2,6,10,7,4,1,10,2,8,1][index-20]:index<40?[11,12,12,12,22,12,12,1,12,12][index-30]:[4,3,1,11,7,14,10,12,16,8,2,10,12,22,4,8,7,8,4,3,0,4,16,20,2,8,11,12,12,12,22,10,12,1,12,12,14,14,14,10,22,14,12,22,14,14,17,18,17,21,22,17,18,23,17,18,12,1,16,2,10,10,12,23,8,1,12,8,16,10,23,1,8,12,8,16][index-24]??0;
 }

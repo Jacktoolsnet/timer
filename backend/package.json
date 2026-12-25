@@ -32,6 +32,7 @@
     "predev": "npm run licenses:generate"
   },
   "dependencies": {
+    "bwip-js": "^4.11.4",
     "dotenv": "^17.2.3",
     "express": "^5.1.0",
     "helmet": "^8.1.0",

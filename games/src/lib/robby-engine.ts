@@ -35,7 +35,7 @@ export const ROBBY_MOWER_TICKS=7;
 export const ROBBY_BOMB_FUSE=Math.ceil(2.5/ROBBY_TICK);
 export const ROBBY_DELTAS:Record<Direction,readonly[number,number]>={up:[0,-1],down:[0,1],left:[-1,0],right:[1,0]};
 export const ROBBY_LEVEL_NAME='01 / REBOOT';
-/** Eight cores, no timer. The first three chapters follow a deliberate learning path. */
+/** Eight cores, no timer. The first four chapters follow a deliberate learning path. */
 export function robbyLevelRows(level=0){
  if(!Number.isInteger(level)||level<0||level>=ROBBY_LEVEL_COUNT)throw new Error('Unknown level');
  if(level<10)return robbyIntroRows(level);

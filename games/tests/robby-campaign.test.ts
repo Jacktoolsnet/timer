@@ -3,8 +3,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {newRobby,robbyLevelRows,stepRobby,robbyTile,robbyGateOpen,robbyBarrierOpen,robbyTransportTarget,ROBBY_DELTAS,ROBBY_LEVEL_COUNT,ROBBY_BARRIER_CLOSED_TICKS,ROBBY_BARRIER_OPEN_TICKS,type Direction} from '../src/lib/robby-engine.ts';
 import {robbyHasPossibleRoute} from '../src/lib/robby-route.ts';
-/** Historical 25–30 keep mechanic coverage; new chapter-three solutions have their own suite. */
-const campaignRows=(level:number)=>level<30?robbyPrototypeRows(level):robbyLevelRows(level);
+/** Historical 25–40 keep mechanic coverage; revised chapters have their own real-input suites. */
+const campaignRows=(level:number)=>level<40?robbyPrototypeRows(level):robbyLevelRows(level);
 
 /** Replay only real inputs and idle ticks. Never edit the simulation to "solve" a room. */
 function solution(level:number,waitForBonuses=false,collectBonus=false,initialDelay=0){
@@ -432,8 +432,8 @@ function solution(level:number,waitForBonuses=false,collectBonus=false,initialDe
  assert.deepEqual(replay,game);return {game,inputs};
 }
 for(let level=24;level<ROBBY_LEVEL_COUNT;level++){
- test(`${level<30?'archived prototype':'workshop'} ${level+1}: complete reproducible solution with no false dead ends`,()=>{solution(level);});
- test(`${level<30?'archived prototype':'workshop'} ${level+1}: mandatory goals remain solvable after bonus expiry`,()=>{solution(level,true);});
+ test(`${level<40?'archived prototype':'workshop'} ${level+1}: complete reproducible solution with no false dead ends`,()=>{solution(level);});
+ test(`${level<40?'archived prototype':'workshop'} ${level+1}: mandatory goals remain solvable after bonus expiry`,()=>{solution(level,true);});
 }
 
 test('archived original mechanics fixtures 01–24 retain their exact layouts',async()=>{
@@ -457,7 +457,7 @@ test('campaign chapters, localized copy and preview assets cover exactly the pla
  assert.throws(()=>robbyLevelRows(ROBBY_LEVEL_COUNT));assert.throws(()=>robbyLevelRows(24.5));assert.throws(()=>robbyLevelRows(-1));
 });
 
-test('archived 25–30 and unchanged workshops 31–34 retain their layouts',async()=>{
+test('archived workshops 25–34 retain their historical layouts',async()=>{
  const {readFileSync}=await import('node:fs'),{createHash}=await import('node:crypto');
  const hashes=JSON.parse(readFileSync(new URL('./fixtures/robby-expansion-25-34.json',import.meta.url),'utf8'));
  assert.equal(hashes.length,10);
@@ -479,11 +479,11 @@ test('the freight portal in workshop 39 cannot bypass the crate-powered final lo
  assert.equal(robbyHasPossibleRoute(snapshot),false);
 });
 
-test('workshops 35–40 keep their published layouts and existing board identities',async()=>{
+test('archived workshops 35–40 retain their historical layouts',async()=>{
  const {readFileSync}=await import('node:fs'),{createHash}=await import('node:crypto');
  const hashes=JSON.parse(readFileSync(new URL('./fixtures/robby-expansion-35-40.json',import.meta.url),'utf8'));
  assert.equal(hashes.length,6);
- for(let i=0;i<6;i++)assert.equal(createHash('sha256').update(robbyLevelRows(i+34).join('\n')).digest('hex'),hashes[i]);
+ for(let i=0;i<6;i++)assert.equal(createHash('sha256').update(campaignRows(i+34).join('\n')).digest('hex'),hashes[i]);
 });
 test('the hidden garden has a safe complete optional mushroom and gold route',()=>{
  const {game}=solution(47,false,true);
