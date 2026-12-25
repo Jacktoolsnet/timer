@@ -1,9 +1,14 @@
 # Build und Upload-Archive
 
-VS Code → **Ausführen und Debuggen → Build: Alle Seiten** baut alle zehn Projekte
-nacheinander über `scripts/build-all.mjs`. Nur nach erfolgreichen Builds erzeugt `scripts/package-dist.py`
-für jedes Projekt ein ZIP direkt im jeweiligen `dist/`-Ordner, zum Beispiel
-`metronome/dist/metronome-deploy.zip` oder `company/dist/company-deploy.zip`.
+VS Code → **Ausführen und Debuggen → Build: Alle Projekte** baut das Backend
+und die elf Standard-Websites nacheinander über `scripts/build-all.mjs`.
+Jedes Projekt wird vollständig inklusive Deployment-ZIP abgeschlossen, bevor das
+nächste beginnt. Für jede erfolgreich gebaute Website erstellt
+`scripts/package-dist.py <projekt>` das ZIP direkt im jeweiligen `dist/`-Ordner,
+zum Beispiel `metronome/dist/metronome-deploy.zip`.
+Build- oder ZIP-Fehler werden protokolliert; die übrigen Projekte laufen weiter.
+Fehlgeschlagene Builds werden nicht verpackt. Bereits vorhandene ZIPs eines
+fehlgeschlagenen Projekts sind keine garantiert aktuelle Ausgabe.
 
 Voraussetzungen: Node.js >=24.17.0, installierte Projektabhängigkeiten und Python 3
 (`python3`). Keine zusätzlichen Python-Pakete und kein ZIP-Programm nötig.
@@ -46,11 +51,15 @@ Der Gesamtbuild läuft in VS Code als eigener Node-Prozess statt als dauerhaft
 offene Debug-Terminal-Sitzung. Die Ausgabe bleibt als Protokoll im Terminal stehen;
 der Build-Prozess und seine Debug-Sitzung können regulär enden.
 
-- `[1/11] START Build: company` und danach `OK` zeigen den aktuellen Schritt.
+- `[1/12] START Build & ZIP: backend` und danach `OK` zeigen den aktuellen Schritt.
 - Bei 15 Sekunden ohne Ausgabe erscheint `[AKTIV] … läuft weiterhin …`.
 - Erst nach allen Builds und ZIPs erscheint deutlich `[FERTIG]` mit Dauer und Exit-Code 0.
-- Fehler führen zu `[FEHLER]`, einem Exit-Code ungleich 0 und sofortigem Abbruch;
-  es wird keine Erfolgsmeldung ausgegeben.
+- Fehler führen zu `[FEHLER]`; danach werden die übrigen Projekte bearbeitet.
+  Am Ende folgen eine Fehlerübersicht und Exit-Code 1 statt einer Erfolgsmeldung.
+- Ein ausdrücklicher Abbruch (SIGINT/SIGTERM) stoppt weiterhin den gesamten Lauf.
+- Bei `astro: not found` fehlen üblicherweise die lokalen Abhängigkeiten. Diese
+  vorher beispielsweise mit `npm --prefix scenescript ci` installieren; der
+  Gesamtbuild installiert keine Pakete automatisch.
 
 Auch direkt im Terminal nutzbar:
 
@@ -64,7 +73,7 @@ node --test scripts/build-all.test.mjs
 **Build: MessageDrop** baut die benachbarte öffentliche Astro-Website unter
 `../messagedrop/platform/messagedrop/` und erstellt danach
 `../messagedrop/platform/messagedrop/dist/messagedrop-deploy.zip`.
-Die Angular-App wird nicht gebaut. Der Gesamtbuild der zehn Jacktools-Seiten
+Die Angular-App wird nicht gebaut. Der Gesamtbuild der elf Jacktools-Seiten
 bleibt unverändert. Auch dieser Einzelbuild meldet `[FERTIG]` oder `[FEHLER]`.
 
 ```sh

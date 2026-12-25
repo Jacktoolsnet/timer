@@ -13,10 +13,14 @@ Bewegung → Schwerkraft → Rollen → Kisten → eine Druckplatte und eine kle
 Abschlussaufgabe. Keine frühen Bomben/Bänder/Rissstützen und keine Bonus-Uhr.
 Kapitel 2 (11–20) festigt Kisten/Platten und führt feste Förderbänder ein:
 eine Ruhepause, vorbereitete Auffangschächte und zwei Lieferaufgaben als Finale.
-Kapitel 3 (21–30) setzt ausdrücklich auf der Zwei-Lieferungen-Aufgabe aus Level 20
-auf: erst eine umschaltbare zweite Strecke, dann gemeinsame Weichen, Rissstützen,
-zusätzliche Gewichte, gezielte Sprengungen und gekoppelte Förderketten. Neue
-Elemente ergänzen die bestehende Schwierigkeit statt einen neuen Einstieg zu bilden.
+Kapitel 3 (21–30) wurde nach weiterem Spieltest räumlich neu entworfen:
+zehn eigene Grundrisse statt derselben Förderstrecke mit mehr Rissstützen.
+Die ersten drei sind getrennte Werkstätten, versetzte Terrassen und ein Rundweg
+um einen zentralen Tresor. Später folgen Seitenflügel, unterschiedliche
+Sprengwege, Zwischenparken mit Wiederverwendung und eine Zweiebenen-Lieferkette.
+Mindestens zwei Frachtaufgaben behalten das Niveau von Level 20 als Basis.
+Reale Lösungsreplays, langsames Erkunden, Bandphasen, notwendige Sprengungen und
+unterschiedliche Mauerpläne werden geprüft; menschliche Kapitel-Abnahme offen.
 Titel, Hinweise und Vorschaubilder sind in vier Sprachen angepasst.
 Level 31–100 bleiben vorerst unverändert; sie folgen kapitelweise nach dem neuen
 [Lernpfad](design/robby-quest/LEARNING-PATH.md). Die früheren Testkarten sind nur
@@ -24,7 +28,8 @@ noch Regressionstestdaten, nicht Teil des spielbaren Einstiegs.
 Das Spiel ist noch nicht veröffentlicht: keine neue Ranglisten-Regelversion.
 Backend-Punktegrenze für Level 01–30 liegt bei 800, nur Level 25 mit zwei
 freiwilligen Blumen erlaubt 1000 Punkte;
-Games und Backend gemeinsam aktualisieren, keine Migration oder neuen .env-Werte.
+Die aktuelle Layout-Überarbeitung ändert diese Grenzen nicht: kein Backend-Update,
+keine Migration und keine neuen .env-Werte erforderlich.
 
 ## Entwicklung
 

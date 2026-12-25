@@ -44,20 +44,35 @@ export function runCommand(command, args, label, {signal, quietMs = 15000} = {})
 }
 
 export async function buildAll({run=runCommand,log=console.log,signal}={}) {
- const started=Date.now(),total=PROJECTS.length+2;
- log(`\n=== BUILD ALLE SEITEN: ${PROJECTS.length} Seiten + Backend + ZIP-Archive ===`);
- log(`\n[1/${total}] START Backend bauen und Deployment-ZIP erstellen`);
- await run(process.platform==='win32'?'npm.cmd':'npm',['--prefix','backend','run','deploy:zip'],'Backend Build & ZIP',{signal});
- log(`[1/${total}] OK Backend Build & ZIP`);
- for(const [index,project] of PROJECTS.entries()){
-  const label=`Build: ${project}`;
-  log(`\n[${index+2}/${total}] START ${label}`);
-  await run(process.platform==='win32'?'npm.cmd':'npm',['--prefix',project,'run','build'],label,{signal});
-  log(`[${index+2}/${total}] OK ${label}`);
+ const started=Date.now(),total=PROJECTS.length+1,failures=[],completed=[];
+ const npm=process.platform==='win32'?'npm.cmd':'npm';
+ log(`\n=== BUILD ALLE PROJEKTE: ${PROJECTS.length} Seiten + Backend, jeweils inklusive ZIP ===`);
+ for(const [index,project] of ['backend',...PROJECTS].entries()){
+  const label=`Build & ZIP: ${project}`;
+  log(`\n[${index+1}/${total}] START ${label}`);
+  try {
+   if(signal?.aborted)throw new BuildStepError('Abgebrochen',130);
+   if(project==='backend'){
+    await run(npm,['--prefix','backend','run','deploy:zip'],label,{signal});
+   }else{
+    await run(npm,['--prefix',project,'run','build'],`Build: ${project}`,{signal});
+    if(signal?.aborted)throw new BuildStepError('Abgebrochen',130);
+    await run('python3',['-u','scripts/package-dist.py',project],`ZIP: ${project}`,{signal});
+   }
+   completed.push(project);
+   log(`[${index+1}/${total}] OK ${label}`);
+  }catch(error){
+   if(signal?.aborted||error.exitCode===130)throw error;
+   failures.push({project,error});
+   log(`[${index+1}/${total}] [FEHLER] ${project}: ${error.message}`);
+  }
  }
- log(`\n[${total}/${total}] START ZIP-Archive erstellen und prüfen`);
- await run('python3',['-u', 'scripts/package-dist.py'],'ZIP-Archive',{signal});
- log(`\n============================================================\n[FERTIG] Alle ${PROJECTS.length} Seiten sowie das Backend gebaut und ZIP-Archive erstellt.\nDauer: ${Math.ceil((Date.now()-started)/1000)} Sekunden.\nSeiten: <projekt>/dist/<projekt>-deploy.zip.\nBackend: backend/releases/jacktools-backend.zip.\nBuild erfolgreich beendet (Exit-Code 0).\n============================================================\n`);
+ const summary=`Dauer: ${Math.ceil((Date.now()-started)/1000)} Sekunden.\nErfolgreich inklusive ZIP: ${completed.join(', ')||'keine'}.\nSeiten: <projekt>/dist/<projekt>-deploy.zip.\nBackend: backend/releases/jacktools-backend.zip.`;
+ if(failures.length){
+  log(`\n[FEHLERÜBERSICHT] ${failures.length}/${total} Projekte fehlgeschlagen:\n${failures.map(({project,error})=>`- ${project}: ${error.message}`).join('\n')}\n${summary}\nZIPs fehlgeschlagener Projekte sind nicht als aktuelle Ausgabe zu verwenden.`);
+  throw new BuildStepError(`Gesamtbuild abgeschlossen mit Fehlern in: ${failures.map(({project})=>project).join(', ')}`,1);
+ }
+ log(`\n============================================================\n[FERTIG] Alle ${PROJECTS.length} Seiten sowie das Backend gebaut und ZIP-Archive erstellt.\n${summary}\nBuild erfolgreich beendet (Exit-Code 0).\n============================================================\n`);
 }
 
 if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){
@@ -66,7 +81,7 @@ if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){
  process.on('SIGINT',interrupt);process.on('SIGTERM',interrupt);
  try { await buildAll({signal:abort.signal}); }
  catch(error){
-  console.error(`\n[FEHLER] ${error.message}\nGesamtbuild abgebrochen – keine vollständige neue Ausgabe aller ZIP-Archive garantiert.\n`);
+  console.error(`\n[FEHLER] ${error.message}\nKeine vollständige neue Ausgabe aller ZIP-Archive garantiert; Details siehe Protokoll oben.\n`);
   process.exitCode=error.exitCode||1;
  } finally {process.removeListener('SIGINT',interrupt);process.removeListener('SIGTERM',interrupt);}
 }

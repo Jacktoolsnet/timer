@@ -26,7 +26,7 @@ Alle veröffentlichten Level bleiben frei anwählbar.
 | --- | --- | --- |
 | 1 – Die ersten Funken | 01–10 | Neu: sicherer Einstieg, Schwerkraft, Rollen, Kisten und ein Stromkreis. Positives Spieltest-Feedback. |
 | 2 – Maschinen in Bewegung | 11–20 | Neu: Kisten und Platten festigen, feste Förderbänder, vorbereitete Landungen und zwei Lieferaufgaben. Positives Spieltest-Feedback. |
-| 3 – Schalten, stützen, sprengen | 21–30 | Erneut neu: auf Level 20 aufbauen, zwei Lieferungen beibehalten, schrittweise Weichen, Rissstützen, Sprengungen und abhängige Förderketten ergänzen. Automatisch geprüft; Spieltest offen. |
+| 3 – Neue Wege durch die Werkstatt | 21–30 | Nach Spieltest erneut neu: zehn eigene Raumarchitekturen, Terrassen, Innenhof, Seitenflügel, Zwischenparken und abhängige Lieferungen statt derselben Fördervorlage. Niveau von Level 20 bleibt die Basis; erneuter Spieltest offen. |
 | 4 – Die vernetzte Fabrik | 31–40 | Mehrstufige Transporte, Rückwege und Reihenfolge. Fertig. |
 | 5 – Zerbrechliches Gleichgewicht | 41–50 | Tragende Böden, veränderliche Wege und irreversible Entscheidungen. Fertig. |
 | 6 – Wege durch den Raum | 51–60 | Portalpaare, getrennte Arbeitsräume und räumliche Abhängigkeiten. Fertig. |
@@ -35,8 +35,8 @@ Alle veröffentlichten Level bleiben frei anwählbar.
 | 9 – Kettenreaktionen | 81–90 | Kontrollierte Wirkungsfolgen mit Zwischenstopps und Sicherungen. Fertig. |
 | 10 – Das Herz der Werkstatt | 91–100 | Meisterprüfungen aus bekannten Regeln; großes, lesbares Finale. Fertig. |
 
-Die ehemaligen Funktions-Testlevel 01–20 wurden durch den neuen Einstieg ersetzt.
-Level 21–100 bleiben in dieser Runde unverändert und werden kapitelweise geprüft.
+Die ehemaligen Funktions-Testlevel 01–30 wurden durch den neuen Lernpfad ersetzt.
+Level 31–100 bleiben in dieser Runde unverändert und werden kapitelweise geprüft.
 Das Spiel ist noch nicht veröffentlicht; bestehende Test-Boards erfordern keine
 neue Wertungsversion. Der alte Lernpfad ist ausdrücklich nicht mehr verbindlich.
 

@@ -14,11 +14,14 @@ oder mehrere Stromkreise. Das Feedback zum Einstieg ist positiv.
 Förderbänder einführen, eine Ruhepause und zwei überschaubare Lieferaufgaben als
 Abschluss. Nach der Zugangskorrektur in Level 19 ist das Spieltest-Feedback
 auch für Kapitel 2 positiv.
-**Kapitel 3 (21–30) wurde nach Kritik am Schwierigkeitseinbruch erneut aufgebaut:**
-Zwei Lieferungen aus Level 20 bleiben die Basis. Jeweils einen Planungsschritt
-ergänzen: umschaltbare Strecke, gemeinsame Weiche, Rissstützen, weitere Gewichte,
-Sprengungen und gekoppelte Lieferungen. Keine einfachen Einzel-Tutorials und
-keine Reduktion der Pflichtaufgabe zur Blumenpause. Menschliche Abnahme offen.
+**Kapitel 3 (21–30) wurde nach erneutem Spieltest räumlich neu entworfen:**
+Die gemeinsame Fördervorlage mit immer mehr Rissstützen ist verworfen.
+Zehn eigene Grundrisse: aufeinanderfolgende Werkstätten, versetzte Terrassen,
+zentraler Innenhof, zwei Seitenflügel, drei Werkhallen, Sprengdecke, Bombenbahn,
+Kiste auf Durchreise, zwei Ebenen und Rundgang durch vier Räume. Bekannte
+Frachtaufgaben bleiben die Basis aus Level 20; Schwierigkeit entsteht aus
+Zugängen, Vorbereitung und Wiederverwendung, nicht bloß zusätzlichen Steinen.
+Technische Lösungsprüfung vorhanden; erneute menschliche Abnahme offen.
 Kapitel 4–10 sind noch nicht überarbeitet; die unten genannten ursprünglichen
 Levelnummern dokumentieren die Entwicklung der Mechaniken, nicht den neuen Lernpfad.
 Keine neue Board-Version vor Erstveröffentlichung nötig (Betreiberentscheidung).

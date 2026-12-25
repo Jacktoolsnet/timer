@@ -19,7 +19,7 @@ Anfängeraufgaben führen; gleichzeitig nicht alle neuen Elemente sofort bündel
 | --- | --- | --- | --- |
 | 1 · 01–10 | Bewegung, Moos, Herzen, Schwerkraft, Rollen, Kisten, eine Druckplatte | Gefahrfrei beginnen, eine Idee pro Lernstufe; erster kleiner Rückblick | Neu gebaut, automatisiert geprüft; positives Feedback aus dem Spieltest |
 | 2 · 11–20 | Kisten und Platten festigen, einfache Förderbänder | Erst kurze horizontale Lieferung, später ein vorbereiteter Fallweg; höchstens zwei klare Etappen | Neu gebaut, automatisiert geprüft; positives Feedback aus dem Spieltest |
-| 3 · 21–30 | Dauerhafte Schalter, Rissstützen, erste gezielte Sprengung | Auf Level 20 aufbauen: zwei Lieferungen behalten, neue Planungsbedingungen schrittweise ergänzen | Neu gebaut und automatisiert geprüft; menschlicher Spieltest offen |
+| 3 · 21–30 | Dauerhafte Schalter, Rissstützen, erste gezielte Sprengung | Auf Level 20 aufbauen, aber eigene Raumformen und Lösungswege statt Variationen derselben Förderstrecke | Neu gebaut und automatisiert geprüft; menschlicher Spieltest offen |
 | 4 · 31–40 | Erste Transportportale, Serviceweg versus Fracht | Ein Portalpaar in bekannte Lieferaufgaben einbauen; sichtbare Ankunft und sicherer Rückweg, kein Neustart der Schwierigkeit | Offen |
 | 5 · 41–50 | Unterstützung erhalten, Zwischenablagen, Reihenfolge | Schwierigkeit durch bewusste Entscheidungen; keine neue Maschine nötig | Offen |
 | 6 · 51–60 | Mehrere Portalpaare und getrennte Arbeitsräume | Räumliche Zusammenhänge statt mehr Laufstrecke; lesbare Empfangsstellen | Offen |
@@ -161,68 +161,83 @@ Spieltest-Rückmeldung nach der Zugangskorrektur: Kapitel 2 gefällt dem Betreib
 Damit konnte die unten dokumentierte Überarbeitung von Kapitel 3 beginnen.
 
 
-## Kapitel 3 – Fortsetzung statt neuem Einstieg (21–30)
+## Kapitel 3 – neue Räume statt derselben Weiche (21–30)
 
-**Spieltest-Korrektur:** Die erste Überarbeitung fiel nach der Förderzentrale aus
-Level 20 viel zu weit auf einfache Einzelaufgaben zurück. Diese Fassung ist
-verworfen. Eine neue Maschine rechtfertigt keinen Neustart der Lernkurve.
-Gleichzeitig soll Level 21 nicht alle neuen Elemente auf einmal enthalten:
-jeweils nur einen zusätzlichen Planungsschritt ergänzen und später verbinden.
+**Erneute Spieltest-Korrektur:** Die erste Fassung fiel hinter Level 20 zurück.
+Die anschließende Fassung hielt zwar zwei Lieferungen fest, variierte aber fast
+nur dieselbe Förderstrecke durch zusätzliche Rissstützen. Nach dem Spieltest
+von 21–23 wurde auch dieser Ansatz verworfen. Mehr notwendige Schritte oder
+mehr Objekte sind noch kein eigenständiges Rätsel.
 
-| Level | Titel | Zusätzlicher Planungsschritt gegenüber dem bekannten Stand |
+Die aktuelle Folge hat deshalb zehn **einzeln entworfene Grundrisse**. Räume,
+Maueröffnungen, Höhenwechsel, vorbereitende Zugänge und die Funktion der Fracht
+wechseln. Die Lernkurve beginnt nicht von vorn: Mindestens zwei Frachtaufgaben
+bleiben nötig, bekannte Regeln tragen die ersten Aufgaben. Rissstützen,
+Sprengungen und Wiederverwendung kommen erst nach diesen räumlichen Variationen.
+
+| Level | Titel | Architektur und eigenständiger Rätselkern |
 | --- | --- | --- |
-| 21 | Die erweiterte Förderzentrale | Zwei Lieferungen und linke Moosstütze aus Level 20 behalten; nur die zweite Bandrichtung per Schalter II einstellen |
-| 22 | Die gemeinsame Weiche | Beide Gewichte benutzen eine gemeinsame Strecke; erst links liefern, dann umschalten und rechts liefern |
-| 23 | Eine geplante Freigabe | Gemeinsame Strecke behalten; genau eine Moosfreigabe durch eine Rissstütze ersetzen |
-| 24 | Die tiefe Übergabe | Zweite Rissstütze und eine vorbereitete untere Bandübergabe für die rechte Lieferung |
-| 25 | Drei Gewichte, ein Tor | Eine zusätzliche bekannte Lieferung, drei gleichzeitig beschwerte Platten; keine vereinfachte Blumenpause |
-| 26 | Die gesperrte Lieferung | Zwei Lieferungen bleiben bestehen; erst eine gezielte Sprengung öffnet den gefangenen linken Empfänger |
-| 27 | Sprengen und umschalten | Bombenfreigabe per Rissstütze mit der bekannten gemeinsamen Weiche verbinden |
-| 28 | Die dreifache Versorgung | Sprengung, einzelne Lieferung und zwei Richtungen der gemeinsamen Strecke; alle drei Gewichte nötig |
-| 29 | Die verriegelte Folgelieferung | Zwei vordere Gewichte geben automatisch die dritte, vorbereitete Lieferung hinter einer Frachtsperre frei |
-| 30 | Die große Förderkette | Zweite hintere Lieferung ergänzen; deren Moos als Zwischenhalt bewahren und erst nach der ersten Ankunft umschalten |
+| 21 | Die geteilte Werkstatt | Zwei aufeinanderfolgende Arbeitsräume: Kiste über einen Absatz schieben, dahinter eine Lieferung auf einem links laufenden Band; eigener unterer Rückgang |
+| 22 | Die versetzten Terrassen | Versetzte Querwände, zwei Höhen und entgegengesetzte Bänder für eine S-förmige Kistenroute; eine Kugel liefert von der anderen Seite |
+| 23 | Rund um den Innenhof | Massiver zentraler Tresor, äußerer Rundweg und zwei senkrechte Empfangswege; Schalter III dreht nur das rechte Frachtband |
+| 24 | Die beiden Seitenflügel | Zwei voneinander getrennte Flügel mit Pflicht-Herzen; freie Reihenfolge zwischen Rissstützen-Lieferung oben und Schieben auf festem Sockel unten |
+| 25 | Durch drei Werkhallen | Drei seriell erschlossene Oberräume mit unterschiedlichen Frachtaufgaben, Rückweg in einer unteren Galerie; optionale Blumen ändern die Pflichtaufgabe nicht |
+| 26 | Unter der Sprengdecke | Vollständige Querwand mit genau einer sprengbaren Stelle; darunter Kistenschub und seitlich abrollende Kugel als unterschiedliche Schlüssel zum Tresor |
+| 27 | Die Bombenbahn | Bombe wird über eine umschaltbare obere Bahn zur Trennwand geliefert; unterer Servicegang und zwei getrennte Versorgungswege zur Ausgangsbucht |
+| 28 | Die Kiste auf Durchreise | Zunächst auf Platte I öffnen, dahinter erkunden und freiräumen, Kiste zwischenparken; obere Lieferung ersetzt sie auf I, ursprüngliche Kiste darf weiter zu II; die letzte Schleuse verlangt weiterhin beide Stromkreise |
+| 29 | Die Werkstatt auf zwei Ebenen | Zwei obere Schiebeaufträge öffnen Servicezugang und Frachtsperre; Moos hält die nächste Lieferung zurück, bis der untere Empfangsweg vorbereitet ist |
+| 30 | Der Rundgang in vier Akten | Kreuzförmige Trennwände und vier Arbeitsräume im Uhrzeigersinn: Absatz, Rissstützen-Fracht, Sprengung und Kugel, Rückkehr zur Südwestkammer |
 
-Die Komplexität wächst durch gemeinsame Wege, bewusste Freigabereihenfolge,
-Zwischenhalte und voneinander abhängige Lieferungen, nicht allein durch mehr
-Objekte oder mehr Laufstrecke. Level 21 übernimmt fast die bekannte Anlage aus
-Level 20 und ergänzt nur einen Routing-Schalter. Die zehn Level bleiben bei
-16×11 Feldern, acht Herzen und ohne Pflicht-Zeitlimit. Jedes Level hat mindestens
-zwei echte Kistenlieferungen; der Abschluss erreicht vier Kisten und eine Bombe.
+Die Aufgabe wächst durch andere räumliche Zusammenhänge und Abhängigkeiten,
+nicht durch eine streng steigende Zahl zerbrechlicher Böden. Insbesondere
+21, 22 und 23 teilen weder denselben Grundriss noch denselben Transportweg.
+24 lässt bewusst eine freie Reihenfolge zu, ohne auf ein Einzel-Tutorial
+zurückzufallen. 28 braucht keine weitere Bombe: Die neue Denkaufgabe ist das
+Umparken und spätere Wiederverwenden derselben Kiste.
 
-Schalter und Druckplatten liegen stets in **getrennten Stromkreisen**. Ein
-Routing-Schalter kann das Ausgangstor nicht anstelle der gelieferten Gewichte
-öffnen. In Level 29/30 sind die Sperren I bewusst Frachthalter unter den hinteren
-Kisten: Die zwei vorderen Gewichte lösen die Folgelieferung aus, statt eine
-belanglose weitere Tür zu öffnen. Die Bomben müssen wirkliche Engstellen öffnen;
-die blockierten Empfänger können nicht seitlich mit einer anderen Kiste befüllt
-werden. Sprengungen erfolgen vor dem Einfahren der empfindlichen Fracht.
-
-Die Moosstütze unter der linken Platte bleibt in 21–24 ein bekanntes Risiko.
-Die übrigen Empfangsplatten stehen auf festem Unterbau. Nur Level 25 besitzt
-zwei freiwillige gewöhnliche Blumen; alle drei dortigen Pflichtlieferungen
-bleiben auch nach ihrem Verwelken nötig. Punktegrenzen bleiben gegenüber der
-vorherigen Überarbeitung unverändert: 800, nur Level 25 maximal 1000 Punkte.
+Alle Karten bleiben bei 16×11 Feldern, acht Herzen und ohne Pflicht-Zeitlimit.
+Normale Laufwege beginnen mit Moos; die Empfänger haben festen Unterbau.
+Schalter zum Umdrehen eines Bands liegen in einem **separaten Stromkreis** und
+öffnen kein Ausgangstor. Bomben öffnen echte Engstellen statt Dekorationsmauern.
+Keine späteren Portale, Laser, Magnete oder Mäher werden vorzeitig eingeführt.
+Nur Level 25 besitzt zwei freiwillige gewöhnliche Blumen; alle drei Lieferungen
+bleiben auch nach dem Verwelken nötig. Punktegrenzen und Backend bleiben
+unverändert: 800, nur Level 25 maximal 1000 Punkte, weiterhin `workshop-v1`.
 Titel, Hinweise und Konzeptvignetten sind in DE/EN/ES/FR angepasst.
 
-Die Lösungen verwenden nur reale Richtungs- und Warteschritte, inklusive
-unabhängiger Replays und Sackgassenprüfung nach jedem Schritt. Jede Karte wird
-mit langen Startpausen, langsamer Vorbereitung und allen Bandphasen gelöst.
-Weitere Prüfungen: kein Tor-Bypass durch Routing-Schalter, jedes erforderliche
-Gewicht zählt, jede Sprengung ist notwendig, erhaltenes Moos hält die zweite
-hintere Kiste zurück, nur beide vorderen Platten lösen die Fracht aus. Der
-Verlust einer Kiste durch Entfernen der bekannten Moosstütze wird als Sackgasse
-erkannt. Die alten Funktionskarten 01–30 bleiben ausschließlich Testfixtures.
+### Technische und menschliche Abnahme
 
-**Nächster Schritt:** Die neue Folge 20 → 21 → 22 menschlich vergleichen und
-danach Kapitel 3 vollständig durchspielen. Keine automatisierte Zählmetrik
-ersetzt die Beurteilung der Schwierigkeit. Für Kapitel 4 gilt dieselbe Regel:
-Portale später in bestehende Lieferaufgaben integrieren, nicht auf ein einfaches
-Portal-Tutorial zurückfallen. Beim noch alten Level 31 außerdem den gemeinsamen
-Schalter-/Plattenstromkreis auf einen Ausgangs-Bypass prüfen und trennen.
+Die neuen Lösungen benutzen ausschließlich reale Richtungs- und Warteschritte.
+Jeder Schritt prüft die Sackgassenerkennung, jede Lösung hat ein unabhängiges
+Replay. Lange Startpausen, langsames Erkunden und alle Bandphasen werden geprüft.
+Weitere gezielte Prüfungen: Höhenübergabe in 22, beide Reihenfolgen in 24,
+Blumenwertung in 25, Wiederverwendung derselben Kiste und kein Abkürzen durch das belegte Tor in 28, Moos-Zwischenhalt in
+29, notwendige Bomben sowie korrekt erkannte verfrühte Sprengung in 26. Tore
+brauchen tatsächliche Fracht und haben zugängliche Nachbarfelder.
 
-Technische Prüfung der korrigierten Fortsetzung: 1141 Spiel-Unit-Tests und
-40 Backend-Tests bestanden; Games-Build (104 Seiten) und Backend-Typprüfung
-fehlerfrei. Vier Browserprüfungen bestanden: neue Reise/Hinweise in vier Sprachen
-am Desktop und auf dem Smartphone sowie Level 21 mit beiden tatsächlichen
-Lieferungen per Spielfeld-Tipp in beiden Ansichten. Der Routing-Schalter allein
-öffnet dabei kein Tor. Games-Deployment-ZIP ist aktualisiert.
+Ein zusätzlicher Vergleich der Mauerpläne einschließlich Spiegelungen schützt
+vor dem Rückfall auf minimale Änderungen derselben Vorlage. Das ist nur eine
+**Strukturprüfung, keine Messung von Spielspaß oder Schwierigkeit**.
+Die historischen Funktionskarten 01–30 bleiben ausschließlich Testfixtures.
+
+**Nächster Schritt:** 20 → 21 → 22 → 23 menschlich vergleichen und anschließend
+24–30 durchspielen. Die technische Lösbarkeit ersetzt diese Abnahme nicht.
+Für Kapitel 4 ebenfalls eigenständige Raumarchitekturen einplanen, Portale in
+bestehende Aufgaben integrieren und nicht auf einfache Tutorials zurückfallen.
+Beim noch alten Level 31 außerdem den gemeinsamen Schalter-/Plattenstromkreis
+auf einen Ausgangs-Bypass prüfen und trennen. Level 31–100 bleiben in dieser
+Änderung ausdrücklich unberührt.
+
+Auch freie Bodenflächen werden im entspannten Mauerplan auf Erreichbarkeit
+geprüft: keine vollständig eingemauerten Moosnischen, die einen fehlenden
+Durchgang oder eine zusätzliche Aufgabe suggerieren.
+
+Prüfstand dieser Fassung: **1144 Spiel-Unit-Tests bestanden**, Astro-Prüfung
+und Games-Build mit **104 Seiten** erfolgreich. Desktop-Reise und Hinweise in
+vier Sprachen, Smartphone-Reise sowie beide tatsächlichen Lieferungen von
+Level 21 per Spielfeld-Tipp in Desktop- und Smartphone-Ansicht geprüft.
+Die Desktop-Aufnahme wird nach dem Pausieren erstellt, damit Software-WebGL
+keinen Screenshot-Timeout durch laufendes Rendering verursacht. Die vier
+Browserfälle sind erfolgreich (Desktop-Spielablauf nach dieser Testkorrektur
+erneut ausgeführt). Games-Deployment-ZIP aktualisiert. Menschlicher Spieltest
+und Bewertung der Schwierigkeitskurve bleiben ausdrücklich offen.
