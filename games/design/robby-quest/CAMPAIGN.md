@@ -26,7 +26,7 @@ Alle veröffentlichten Level bleiben frei anwählbar.
 | --- | --- | --- |
 | 1 – Die ersten Funken | 01–10 | Neu: sicherer Einstieg, Schwerkraft, Rollen, Kisten und ein Stromkreis. Positives Spieltest-Feedback. |
 | 2 – Maschinen in Bewegung | 11–20 | Neu: Kisten und Platten festigen, feste Förderbänder, vorbereitete Landungen und zwei Lieferaufgaben. Positives Spieltest-Feedback. |
-| 3 – Schalten, stützen, sprengen | 21–30 | Neu: dauerhafte Schalter, Rissstützen und gezieltes Sprengen separat lernen, Blumenpause und zwei klare Schritte im Finale. Automatisch geprüft; Spieltest offen. |
+| 3 – Schalten, stützen, sprengen | 21–30 | Erneut neu: auf Level 20 aufbauen, zwei Lieferungen beibehalten, schrittweise Weichen, Rissstützen, Sprengungen und abhängige Förderketten ergänzen. Automatisch geprüft; Spieltest offen. |
 | 4 – Die vernetzte Fabrik | 31–40 | Mehrstufige Transporte, Rückwege und Reihenfolge. Fertig. |
 | 5 – Zerbrechliches Gleichgewicht | 41–50 | Tragende Böden, veränderliche Wege und irreversible Entscheidungen. Fertig. |
 | 6 – Wege durch den Raum | 51–60 | Portalpaare, getrennte Arbeitsräume und räumliche Abhängigkeiten. Fertig. |

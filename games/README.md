@@ -13,8 +13,10 @@ Bewegung → Schwerkraft → Rollen → Kisten → eine Druckplatte und eine kle
 Abschlussaufgabe. Keine frühen Bomben/Bänder/Rissstützen und keine Bonus-Uhr.
 Kapitel 2 (11–20) festigt Kisten/Platten und führt feste Förderbänder ein:
 eine Ruhepause, vorbereitete Auffangschächte und zwei Lieferaufgaben als Finale.
-Kapitel 3 (21–30) führt dauerhafte Schalter, Rissstützen und gezieltes Sprengen
-getrennt ein; Blumenpause und Zweieraufgaben sorgen für einen ruhigeren Rhythmus.
+Kapitel 3 (21–30) setzt ausdrücklich auf der Zwei-Lieferungen-Aufgabe aus Level 20
+auf: erst eine umschaltbare zweite Strecke, dann gemeinsame Weichen, Rissstützen,
+zusätzliche Gewichte, gezielte Sprengungen und gekoppelte Förderketten. Neue
+Elemente ergänzen die bestehende Schwierigkeit statt einen neuen Einstieg zu bilden.
 Titel, Hinweise und Vorschaubilder sind in vier Sprachen angepasst.
 Level 31–100 bleiben vorerst unverändert; sie folgen kapitelweise nach dem neuen
 [Lernpfad](design/robby-quest/LEARNING-PATH.md). Die früheren Testkarten sind nur
@@ -1917,7 +1919,8 @@ Normale Produktionszugriffe bekommen ausschließlich die neue Kampagne.
   Platte führt nach dem Kistenverlust korrekt zum blockierten Level.
 - Backend und Games teilen die neue Maximalpunktzahl von 800 für 01–20;
   keine neue Regelversion, da das Spiel noch nicht veröffentlicht ist.
-- Kapitel 2 ist bereit für den menschlichen Spieltest; Kapitel 3 folgt danach.
+- Kapitel 2 wurde positiv getestet. Kapitel 3 ist inzwischen als Fortsetzung
+  dieser Schwierigkeit neu aufgebaut; der aktuelle Stand steht oben im Lernpfad.
 
 ### Ausgangsportal: eigener Abschluss-Beam
 

@@ -14,9 +14,11 @@ oder mehrere Stromkreise. Das Feedback zum Einstieg ist positiv.
 Förderbänder einführen, eine Ruhepause und zwei überschaubare Lieferaufgaben als
 Abschluss. Nach der Zugangskorrektur in Level 19 ist das Spieltest-Feedback
 auch für Kapitel 2 positiv.
-**Kapitel 3 (21–30) ist jetzt neu aufgebaut:** dauerhafte Schalter, Rissstützen
-und gezieltes Sprengen einzeln einführen, eine Blumenpause und danach klare
-Zweieraufgaben. Automatisch geprüft; menschliche Abnahme steht noch aus.
+**Kapitel 3 (21–30) wurde nach Kritik am Schwierigkeitseinbruch erneut aufgebaut:**
+Zwei Lieferungen aus Level 20 bleiben die Basis. Jeweils einen Planungsschritt
+ergänzen: umschaltbare Strecke, gemeinsame Weiche, Rissstützen, weitere Gewichte,
+Sprengungen und gekoppelte Lieferungen. Keine einfachen Einzel-Tutorials und
+keine Reduktion der Pflichtaufgabe zur Blumenpause. Menschliche Abnahme offen.
 Kapitel 4–10 sind noch nicht überarbeitet; die unten genannten ursprünglichen
 Levelnummern dokumentieren die Entwicklung der Mechaniken, nicht den neuen Lernpfad.
 Keine neue Board-Version vor Erstveröffentlichung nötig (Betreiberentscheidung).
