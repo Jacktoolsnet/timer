@@ -49,7 +49,8 @@ const seo=toolSeo.clock[lang];
 </svg>
 <div id="orbit-view" data-readout="off"><svg class="analog-face" data-design="standard" id="orbit-clock" viewBox="0 0 320 320" role="img" aria-label={c.orbit}>
 <g id="orbit-dial-face" set:html={dialMarkup('standard',0,false,126)} />
-{[['second',108,5],['minute',80,7],['hour',50,9]].map(([unit,radius,size])=><g class={`orbit-${unit}`}>
+<g id="orbit-minute-scale" aria-hidden="true"/>
+{[['second',42,5],['minute',84,7],['hour',108,9]].map(([unit,radius,size])=><g class={`orbit-${unit}`}>
 <path class="orbit-track"/>
 <g id={`orbit-${unit}`}><circle class="orbit-planet" cx="160" cy={160-Number(radius)} r={size}/></g>
 </g>)}

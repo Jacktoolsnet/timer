@@ -30,6 +30,7 @@ const schema={'@context':'https://schema.org','@type':'CollectionPage',name:t.ti
   <article class="game-tile robby-tile" aria-label="JackTools Robby Quest">
    <figure><img src="/images/robby-quest-concept.png" width="1586" height="992" loading="lazy" alt={robby.art}/></figure>
    <div class="game-tile-copy"><p class="eyebrow">{robby.genre}</p><h3><span class="invaders-catalog-brand"><img src="/images/robby-quest.svg" width="48" height="48" alt=""/>JackTools Robby Quest</span></h3><p class="game-pitch">{robby.pitch}</p><p>{robby.description}</p><ul class="game-tags"><li>{robby.prototype}</li><li>{robby.local}</li><li>WebGL · Touch</li></ul><a class="primary game-launch" href={'/'+lang+'/jacktools-robby-quest/'}><RaceIcon name="play"/><span>{robby.start}</span></a><a class="game-more-info" href={'/'+lang+'/jacktools-robby-quest-info/'}><svg class="catalog-info-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6m0-10v1"/></svg><span>{robby.more}</span></a></div>
+   <CatalogLeaderboard lang={lang} game="robby"/>
   </article>
  </section>
 
@@ -41,8 +42,6 @@ const schema={'@context':'https://schema.org','@type':'CollectionPage',name:t.ti
  .game-tile>figure>img{display:block;width:100%;height:auto;min-height:0;aspect-ratio:16/9;object-fit:cover}
  .game-tile-copy{grid-area:description;min-width:0}
  @media(max-width:850px){.game-tile{grid-template-columns:minmax(0,1fr);grid-template-areas:"preview" "description" "stats";grid-template-rows:auto}}
- .robby-tile{grid-template-areas:"preview description";grid-template-rows:auto}
- @media(max-width:850px){.robby-tile{grid-template-areas:"preview" "description"}}
  .game-tile+.game-tile{margin-top:28px}
  .invaders-catalog-brand>img{width:48px;height:48px;min-height:0;flex:0 0 48px;object-fit:contain;aspect-ratio:1}
  .invaders-catalog-brand{display:flex;align-items:center;gap:12px;color:var(--text);font-family:var(--portal-heading)}

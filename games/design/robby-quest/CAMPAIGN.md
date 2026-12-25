@@ -1,10 +1,16 @@
 # Robby Quest – Reise zu 100 Werkstätten
 
-Stand: 23. Dezember 2026.
+Stand: 25. Dezember 2026.
 
 **Ziel erreicht: 100 handgebaute Level sind spielbar (01–100).**
 Alle zehn Kapitel sind umgesetzt. Die Erweiterungen wurden als getestete
 Pakete gebaut, nicht als zufällige Fülllevel.
+
+> **Aktuelle Qualitätsrunde:** Kapitel 1 und 2 wurden als zusammenhängender Lernpfad neu aufgebaut.
+> Der verbindliche neue Lernpfad und die Kapitel-Abnahme stehen in
+> [LEARNING-PATH.md](./LEARNING-PATH.md). Kapitel 3–10 sind noch nicht dramaturgisch
+> überarbeitet. Die folgenden Paketnachweise dokumentieren überwiegend den
+> ursprünglichen Ausbau, nicht eine bereits abgenommene Schwierigkeitskurve.
 
 ## Dramaturgie
 
@@ -14,8 +20,8 @@ Alle veröffentlichten Level bleiben frei anwählbar.
 
 | Kapitel | Level | Leitidee / Stand |
 | --- | --- | --- |
-| 1 – Die ersten Funken | 01–10 | Bestehende Einführung: Moos, Schwerkraft, Bomben, Kisten, Bänder, Rissplatten, Schalter. Fertig. |
-| 2 – Das Werkstattnetz | 11–20 | Bestehende Vernetzung: Portale, Taktbarrieren, Magnete, Mäher, erste Blumen. Fertig. |
+| 1 – Die ersten Funken | 01–10 | Neu: sicherer Einstieg, Schwerkraft, Rollen, Kisten und ein Stromkreis. Positives Spieltest-Feedback. |
+| 2 – Maschinen in Bewegung | 11–20 | Neu: Kisten und Platten festigen, feste Förderbänder, vorbereitete Landungen und zwei Lieferaufgaben. Positives Spieltest-Feedback. |
 | 3 – Gärten und Lieferungen | 21–30 | Entdeckungsboni und vorbereitete Lieferungen; Gartenprüfung als Abschluss. Fertig. |
 | 4 – Die vernetzte Fabrik | 31–40 | Mehrstufige Transporte, Rückwege und Reihenfolge. Fertig. |
 | 5 – Zerbrechliches Gleichgewicht | 41–50 | Tragende Böden, veränderliche Wege und irreversible Entscheidungen. Fertig. |
@@ -25,10 +31,10 @@ Alle veröffentlichten Level bleiben frei anwählbar.
 | 9 – Kettenreaktionen | 81–90 | Kontrollierte Wirkungsfolgen mit Zwischenstopps und Sicherungen. Fertig. |
 | 10 – Das Herz der Werkstatt | 91–100 | Meisterprüfungen aus bekannten Regeln; großes, lesbares Finale. Fertig. |
 
-Die vorhandenen 24 Layouts, Reihenfolge, Level-IDs und Wertungsversion
-bleiben unverändert. Kapitelüberschriften sind nur Navigation, keine neue Regelversion.
-Die ersten zwei Kapitel enthalten deshalb bereits mehrere Mechaniken; wir bauen
-auf dem existierenden Lernpfad auf, statt ihn nachträglich umzuschreiben.
+Die ehemaligen Funktions-Testlevel 01–20 wurden durch den neuen Einstieg ersetzt.
+Level 21–100 bleiben in dieser Runde unverändert und werden kapitelweise geprüft.
+Das Spiel ist noch nicht veröffentlicht; bestehende Test-Boards erfordern keine
+neue Wertungsversion. Der alte Lernpfad ist ausdrücklich nicht mehr verbindlich.
 
 ### Schwierigkeitskurve
 
@@ -70,7 +76,7 @@ sie sind keine exakten Levelkarten.
 - Zweiter Durchlauf nach langer Wartezeit: das Pflichtziel bleibt ohne
   rechtzeitiges Einsammeln der Boni lösbar.
 - games/tests/fixtures/robby-legacy-levels.json sichert die unveränderten
-  ursprünglichen 24 Layouts.
+  ursprünglichen Layouts 11–24; 01–10 sind bewusst neu aufgebaut.
 - Levelauswahl, Vorschaubilder, vier Sprachen und Backend-Wertungsgrenzen werden
   zusätzlich geprüft. Optimale Lösungen werden nicht behauptet.
 

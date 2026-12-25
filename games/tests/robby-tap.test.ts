@@ -43,14 +43,27 @@ test('straight walking removes moss one tile at a time and stops on arrival',()=
 });
 test('ordinary collision and pushing rules still decide automatic steps',()=>{
  for(const rows of [['#########','#Rm#mm.E#','#########'],['#########','#RC#mm.E#','#########']]){
-  const s=newRobby(rows);let walk=robbyTapWalk(s.player,{x:6,y:1});for(let i=0;i<8;i++){const before={...s.player};stepRobby(s,walk?.direction);walk=robbyContinueWalk(walk,before,s.player);}
+  const s=newRobby(rows);let walk=robbyTapWalk(s.player,{x:6,y:1});for(let i=0;i<8;i++){const before={...s.player};stepRobby(s,walk?.direction);walk=robbyContinueWalk(walk,before,s.player,s);}
   assert.equal(s.player.x,rows[1][2]==='m'?2:1);assert.equal(walk,undefined);
  }
  const s=newRobby(['#########','#RC....E#','#########']);let walk=robbyTapWalk(s.player,{x:4,y:1});
- for(let i=0;i<3;i++){const before={...s.player};stepRobby(s,walk?.direction);walk=robbyContinueWalk(walk,before,s.player);}
- assert.equal(s.player.x,4);assert.equal(s.objects[0].x,5);assert.equal(walk,undefined);
+ for(let i=0;i<3;i++){const before={...s.player};stepRobby(s,walk?.direction);walk=robbyContinueWalk(walk,before,s.player,s);}
+ assert.equal(s.player.x,2);assert.equal(s.objects[0].x,3);assert.equal(walk,undefined);
 });
 test('entering a transport pad ends the straight walk at its arrival, without walking across another chamber',()=>{
  const s=newRobby(['##########','#Rp...p.E#','##########']);let walk=robbyTapWalk(s.player,{x:5,y:1});
  const before={...s.player};stepRobby(s,walk?.direction);walk=robbyContinueWalk(walk,before,s.player);assert.equal(s.player.x,6);assert.equal(walk,undefined);
 });
+
+for(const kind of ['O','C','D'])for(const direction of ['right','left'] as const){
+ test(`${kind}: a distant tap walks up to cargo, pushes once and stops until a fresh tap (${direction})`,()=>{
+  const row=direction==='right'?`#R.${kind}....E#`:`#E....${kind}.R#`;
+  const s=newRobby(['##########',row,'##########']),target={x:direction==='right'?7:2,y:1};
+  let walk=robbyTapWalk(s.player,target);const dx=direction==='right'?1:-1,start=s.objects[0].x;
+  const advance=()=>{const before={...s.player};stepRobby(s,walk?.direction);walk=robbyContinueWalk(walk,before,s.player,s);};
+  for(let i=0;i<20;i++)advance();
+  assert.equal(walk,undefined);assert.equal(s.objects[0].x,start+dx);assert.equal(s.player.x,start);
+  walk=robbyTapWalk(s.player,target);advance();
+  assert.equal(walk,undefined);assert.equal(s.objects[0].x,start+2*dx);assert.equal(s.player.x,start+dx);
+ });
+}

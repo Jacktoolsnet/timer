@@ -6,6 +6,21 @@ automatische/helle/dunkle Darstellung, Schriftgröße, optionale lokale Einstell
 Seitenanimationen, stilabhängige Hintergrundanimationen und DE/EN/ES/FR. Impressum, Datenschutz und Nutzungsbedingungen
 wie im bisherigen Muster in DE (Original) und EN. Optionale namenlose Bestenliste über das eigenständige JackTools-Backend.
 
+## Robby Quest: aktuelle Qualitätsrunde
+
+Kapitel 1 (Level 01–10) ist nach Spieltests als echter Einstieg neu gestaltet:
+Bewegung → Schwerkraft → Rollen → Kisten → eine Druckplatte und eine kleine
+Abschlussaufgabe. Keine frühen Bomben/Bänder/Rissstützen und keine Bonus-Uhr.
+Kapitel 2 (11–20) festigt Kisten/Platten und führt feste Förderbänder ein:
+eine Ruhepause, vorbereitete Auffangschächte und zwei Lieferaufgaben als Finale.
+Titel, Hinweise und Vorschaubilder sind in vier Sprachen angepasst.
+Level 21–100 bleiben vorerst unverändert; sie folgen kapitelweise nach dem neuen
+[Lernpfad](design/robby-quest/LEARNING-PATH.md). Die früheren Testkarten sind nur
+noch Regressionstestdaten, nicht Teil des spielbaren Einstiegs.
+Das Spiel ist noch nicht veröffentlicht: keine neue Ranglisten-Regelversion.
+Backend-Punktegrenze für Level 01–20 liegt jetzt einheitlich bei 800;
+Games und Backend gemeinsam aktualisieren, keine Migration oder neuen .env-Werte.
+
 ## Entwicklung
 
 Node **24.17.0+**, npm installieren/verwenden (z. B. über das vorhandene nvm).
@@ -1291,7 +1306,10 @@ Browserregression: echtes Pausenmenü in DE/EN/ES/FR bei 320, 360, 390, 480, 600
   48 Takte / 8,64 Sekunden Zyklus: 18 geschlossen, 30 offen; die letzten acht
   offenen Takte warnen (3,24 / 5,4 / 1,44 Sekunden Spielzeit).
 - `robbyBarrierState` / `robbyBarrierOpen` sind die gemeinsame Quelle für
-  Kollisionen, Darstellung und Diagnose-HUD. Ein belegtes Feld bleibt sicher offen,
+  Kollisionen, Darstellung und Diagnose-HUD. Ein durch Robby oder andere Fracht
+  belegtes Feld bleibt sicher offen; Kisten sind davon ausgenommen und werden
+  beim Beginn der roten Phase vor allen Bewegungen zerstört. Andere Belegungen
+  bleiben geschützt,
   auch während der rechnerisch geschlossenen Phase (`held`). Der Takt wird nicht
   zurückgesetzt; das Feld darf nach dem Verlassen sofort wieder schließen.
   Kein Kontaktschaden, kein allgemeines Level-Zeitlimit.
@@ -1299,7 +1317,7 @@ Browserregression: echtes Pausenmenü in DE/EN/ES/FR bei 320, 360, 390, 480, 600
   Fracht. Offen gelten normale Bewegung und Schwerkraft. Schließende Felder
   zerquetschen keine Figuren. Normaler Fallschaden anderer Objekte bleibt erhalten.
   Explosionsfeste Felder, unveränderte Bombenzünder – auch über geschlossenen Feldern.
-- Drei einmalige Ereignisse (`barrier-open`, `barrier-close`, `barrier-warn`)
+- Einmalige Ereignisse (`barrier-open`, `barrier-close`, `barrier-warn`, `crate-burn`)
   steuern leise lokale Synth-Töne über den vorhandenen Ton-Schalter. Keine
   wiederholte Alarmfolge und keine zusätzlichen Audio- oder Netzwerkressourcen.
 - Zwei 3D-Emittersäulen mit je drei Signalleuchten und vier geraden Laserstrahlen.
@@ -1833,3 +1851,83 @@ Die letzten zehn Werkstätten kombinieren bekannte Regeln in lesbaren Etappen.
   keine Migration und keine neuen Umgebungsvariablen.
 - Danach: menschliche Testdurchläufe und Rückmeldungen zur Schwierigkeit.
   Eine mögliche Abenteuer-Gesamtwertung bleibt getrennt von Einzel-Level-Boards.
+
+### Kontrolliertes Schieben
+
+Ein Tipp/Laufauftrag oder gehaltener Tastendruck schiebt Fracht genau einmal.
+Nach einem erfolgreichen Schub endet der Laufauftrag; zum Weiterschieben erneut
+antippen bzw. die Taste loslassen und neu drücken. Das gilt für Kugeln, Kisten
+und schiebbare Bomben. Ein Schub bekommt im selben Takt keinen zusätzlichen
+seitlichen Roll-/Magnet-Schritt. Schwerkraft, späteres Kantenrollen, Bänder und
+Portale funktionieren weiterhin nach ihren normalen Regeln.
+
+Kisten lassen sich nicht direkt auf Förderbänder schieben. Beladung durch Fallen
+von oben, Bandtransport und Schieben auf gewöhnlichen Boden bleiben erlaubt.
+Sackgassenprüfung und Spielanleitung berücksichtigen die Regel. Die Übergaben
+in Level 50, 64, 85 und 94 sind dafür auf tiefer liegende Bänder angepasst;
+Pflichtlösungen, Wartevarianten, Übersetzungen und Prüfsummen sind nachgeführt.
+Keine Änderung an Backend, Punktegrenzen oder Regelversion vor Veröffentlichung.
+
+Förderband-Kollision: Trifft eine transportierte Kiste Robby seitlich, wird er
+zerquetscht. Die Simulation stoppt sofort; die Aufprallanimation folgt der
+Transportrichtung. Vor dem Bandimpuls kann Robby noch ausweichen. Andere Ladung
+behält ihre bisherigen seitlichen Kollisionsregeln.
+
+Laser und Kisten: Die Zerstörung wirkt nur auf die Kiste im Laserfeld, nicht
+auf Nachbarfelder, Herzen oder Bombenzünder. Ein lokaler Energieblitz und ein
+kurzer Ton zeigen den Verlust. Fehlt danach ein notwendiges Gewicht für ein
+Tor, führt die vorhandene Sackgassenprüfung ins Neustartmenü. Noch lösbare
+Level mit Ersatzgewichten werden nicht fälschlich beendet.
+
+Die unveröffentlichten Werkstätten 64, 70 und 87 besitzen nun sichere Puffer
+hinter dem Laser statt im Laserfeld. Die Taktbarriere sitzt davor im
+Zuführungsschacht. In Werkstatt 64 erfolgt die Rissstützen-Freigabe früh
+in einer grünen Phase; verspätete Freigabe kann die Kiste kosten.
+
+### Transportplattformen: Beam-Animation
+
+- Die Übertragung bleibt ein atomarer Physikschritt mit den bisherigen
+  Sperr- und Belegungsregeln. Danach hält die Simulation für 0,72 Sekunden an:
+  Robby/Fracht lösen sich am Start auf und setzen sich am Ziel wieder zusammen.
+- Ein sanfter Lichtscan, farbige Energiesäulen und aufsteigende Partikel passen
+  sich der Farbe des Portalpaars an. Es gibt keine Kamerafahrt und kein Blitzen.
+- Nur private Materialkopien der transportierten Figur werden ausgeblendet.
+  Nach der Animation sowie beim Pausieren werden die Originalmaterialien
+  wiederhergestellt; die Umgebung bleibt unverändert. Neustart setzt den Effekt
+  zurück. Während des Beams laufen Bombenzünder, Laser, Mäher und Wertungszeit
+  nicht weiter; die Figur kann nicht unsichtbar weiterlaufen.
+- Reduzierte Bewegung überspringt Effekt und Zusatzwartezeit vollständig.
+  Der bestehende Transportton und Ton-Schalter bleiben unverändert.
+
+### Kapitel 2 – neuer Lernpfad (11–20)
+
+`robby-logistics-levels.ts` und `robby-logistics-copy.ts` ersetzen die früheren
+Funktionskarten 11–20. Die Reihe bleibt bei Kisten, Platten und festen Bändern;
+keine vorweggenommenen Portale, Schalter, Rissplatten, Laser oder Bonusfristen.
+Die alten Karten sind nun zusammen mit 01–10 als Mechanik-Testdaten archiviert.
+Normale Produktionszugriffe bekommen ausschließlich die neue Kampagne.
+
+- Alle Karten: 16×11, acht Herzen, 800 Punkte, maximal zwei Kisten.
+- Echte Lösungsreplays, sichere Warteplätze, drei Bandphasen, keine falsch
+  positive Sackgasse und sinnvolle Tore ohne Umgehung automatisiert geprüft.
+- Level 20 verlangt beide Platten I. Fehlende Moosstütze unter der linken
+  Platte führt nach dem Kistenverlust korrekt zum blockierten Level.
+- Backend und Games teilen die neue Maximalpunktzahl von 800 für 01–20;
+  keine neue Regelversion, da das Spiel noch nicht veröffentlicht ist.
+- Kapitel 2 ist bereit für den menschlichen Spieltest; Kapitel 3 folgt danach.
+
+### Ausgangsportal: eigener Abschluss-Beam
+
+Das Betreten des freigeschalteten Ausgangs löst einen 0,88-sekündigen grünen/
+goldenen Iris-Beam aus: Robby schrumpft und löst sich nach innen auf, während
+Lichtringe und Partikel zum Portalzentrum ziehen. Der Effekt unterscheidet sich
+vom vertikalen Scan der Transportplattformen. Erst danach erscheint die
+Veröffentlichungsabfrage; anschließend folgen der bestehende Levelwechsel und
+Countdown. Auch Level 100 zeigt den Beam vor dem Abschlussmenü.
+
+Währenddessen stehen Physik, Punkte und Schritt-/Zeitwertung still. Pause oder
+Datenschutzdialog frieren den Effekt ein; Fortsetzen zeigt den üblichen
+Countdown und setzt den Beam fort. Neustart und Levelwahl verwerfen den alten
+Effekt. Reduzierte Bewegung nutzt nur eine kurze 0,16-sekündige Ausblendung,
+ohne Schrumpfen, Drehung oder Partikel. Der vorhandene Abschlussklang bleibt
+über den Ton-Schalter steuerbar. Keine neuen Netzwerk- oder Audioressourcen.

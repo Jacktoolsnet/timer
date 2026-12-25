@@ -1,3 +1,4 @@
+import {robbyPrototypeRows} from './robby-prototype-fixture.ts';
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {newRobby,stepRobby,robbySnapshot,robbyTile,robbyLevelRows,robbyGateOpen,robbyPlatePressed,robbyMagnetPull,ROBBY_MOWER_TICKS,ROBBY_LEVEL_COUNT,ROBBY_DELTAS,type Direction,type RobbyGame} from '../src/lib/robby-engine.ts';
@@ -63,7 +64,7 @@ test('route check keeps a remote mower-operated switch and plate available',()=>
  const p=newRobby(['############','#R.I.r1..hE#','############']);assert.equal(robbyHasPossibleRoute(p),true);p.mowers=[];assert.equal(robbyHasPossibleRoute(p),false);
 });
 function solver(level:number){
- const s=newRobby(robbyLevelRows(level));let ticks=0;
+ const s=newRobby(robbyPrototypeRows(level));let ticks=0;
  const tick=(d?:Direction)=>{stepRobby(s,d);assert.ok(++ticks<1500);assert.notEqual(s.phase,'lost');assert.equal(robbyHasPossibleRoute(s),true,`level ${level+1}, tick ${s.tick}`);};
  const go=(tx:number,ty:number)=>{
   let attempts=0;
@@ -98,7 +99,7 @@ test('uninvited help can be stopped by a timed sphere drop, preserving the plate
  for(let i=0;i<s.tiles.length;i++)if(s.tiles[i]==='heart')go(i%s.width,Math.floor(i/s.width));go(14,1);assert.equal(s.phase,'won');
 });
 test('an unopposed mower can undermine a weighted plate and close its gate',()=>{
- const s=newRobby(robbyLevelRows(18));for(let n=0;n<1500&&robbyTile(s,7,6)!=='empty';n++)stepRobby(s);advance(s,2);assert.equal(robbyTile(s,7,6),'empty');assert.equal(robbyPlatePressed(s,7,5),false);assert.equal(robbyGateOpen(s,9,5),false);
+ const s=newRobby(robbyPrototypeRows(18));for(let n=0;n<1500&&robbyTile(s,7,6)!=='empty';n++)stepRobby(s);advance(s,2);assert.equal(robbyTile(s,7,6),'empty');assert.equal(robbyPlatePressed(s,7,5),false);assert.equal(robbyGateOpen(s,9,5),false);
 });
 test('one hundred workshops and both mower descriptions are complete in four languages',()=>{
  assert.equal(ROBBY_LEVEL_COUNT,100);
@@ -112,7 +113,7 @@ test('a bomb impact removes nearby cargo before later gravity processing, withou
 });
 
 test('the garden helper leaves wall-following and changes direction even on open moss',()=>{
- const s=newRobby(robbyLevelRows(17)),visited=new Set<string>();let openTurns=0;
+ const s=newRobby(robbyPrototypeRows(17)),visited=new Set<string>();let openTurns=0;
  for(let tick=0;tick<700;tick++){
   const m=s.mowers![0],direction=m.direction,[dx,dy]=ROBBY_DELTAS[direction],open=robbyTile(s,m.x+dx,m.y+dy)==='moss';
   stepRobby(s);if(direction!==m.direction&&open)openTurns++;visited.add(`${m.x},${m.y}`);
@@ -120,7 +121,7 @@ test('the garden helper leaves wall-following and changes direction even on open
  assert.ok(openTurns>=8);assert.ok(visited.size>=30);assert.ok(visited.has('6,7'));
 });
 test('identical inputs and a snapshot replay preserve the mower random stream',()=>{
- const a=newRobby(robbyLevelRows(17)),b=newRobby(robbyLevelRows(17));
+ const a=newRobby(robbyPrototypeRows(17)),b=newRobby(robbyPrototypeRows(17));
  for(let i=0;i<123;i++){stepRobby(a);stepRobby(b);}assert.deepEqual(robbySnapshot(a),robbySnapshot(b));
  const c={...robbySnapshot(a),events:[]};for(let i=0;i<120;i++){stepRobby(a);stepRobby(c);}assert.deepEqual(robbySnapshot(a),robbySnapshot(c));
  assert.ok((a.mowers![0].actions??0)>0);assert.ok(a.mowers![0].rng!==undefined);

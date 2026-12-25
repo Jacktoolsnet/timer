@@ -30,14 +30,14 @@ test('only solved levels yield a frozen result; time uses simulation and steps e
  Object.assign(game,{phase:'won',hearts:8,total:8,score:800,tick:100});const snapshot=robbyFinalResult(game,80);assert.deepEqual(snapshot,result);game.score=999;assert.equal(snapshot!.points,800);
  assert.equal(robbyOwnStep(2,{moves:3,events:[]},true),1);assert.equal(robbyOwnStep(2,{moves:3,events:[{kind:'convey'}]},true),0);assert.equal(robbyOwnStep(2,{moves:3,events:[]},false),0);assert.equal(robbyOwnStep(2,{moves:2,events:[]},true),0);
 });
-test('backend score caps match all current level bonuses; rule changes must version the board',()=>{
+test('backend score caps match all current level bonuses after the unpublished intro redesign',()=>{
  const caps:number[]=[];
  for(let i=0;i<ROBBY_LEVEL_COUNT;i++){
   const game=newRobby(robbyLevelRows(i)),flowers=game.flowers??[],groups=new Set(flowers.map(f=>f.group).filter(g=>g!==undefined));
   caps.push(game.total*100+flowers.reduce((n,f)=>n+(f.kind==='gold'?300:f.kind==='mushroom'?150:100),0)+groups.size*200);
  }
- assert.deepEqual(caps,[1100,...Array(18).fill(800),1400,1250,1200,1800,1850,1000,800,1100,1100,1000,1300,800,1000,1100,1600,1000,1100,1000,1800,1250,1350,1000,1000,1100,1100,1200,1300,1250,1550,1300,1750,1000,1100,1000,1100,1200,1100,1250,1100,1300,1750,1000,1100,1000,1100,1200,1000,1250,2100,1050,1750,1000,1100,1000,1000,1450,1050,1250,1850,1150,1750,1050,1250,1000,1300,1200,1100,1200,2600,1350,1750,1050,1250,1050,1200,2600,1250,1350,1150,1750,1850]);
- const backend=readFileSync(new URL('../../backend/src/robby-validation.ts',import.meta.url),'utf8');assert.ok(backend.includes("ROBBY_RULESET='"+ROBBY_RULESET+"'"));assert.ok(backend.includes('1100,...Array<number>(18).fill(800),1400,1250,1200,1800,1850,1000,800,1100,1100,1000,1300,800,1000,1100,1600,1000,1100,1000,1800,1250,1350,1000,1000,1100,1100,1200,1300,1250,1550,1300,1750,1000,1100,1000,1100,1200,1100,1250,1100,1300,1750,1000,1100,1000,1100,1200,1000,1250,2100,1050,1750,1000,1100,1000,1000,1450,1050,1250,1850,1150,1750,1050,1250,1000,1300,1200,1100,1200,2600,1350,1750,1050,1250,1050,1200,2600,1250,1350,1150,1750,1850'));
+ assert.deepEqual(caps,[...Array(20).fill(800),1250,1200,1800,1850,1000,800,1100,1100,1000,1300,800,1000,1100,1600,1000,1100,1000,1800,1250,1350,1000,1000,1100,1100,1200,1300,1250,1550,1300,1750,1000,1100,1000,1100,1200,1100,1250,1100,1300,1750,1000,1100,1000,1100,1200,1000,1250,2100,1050,1750,1000,1100,1000,1000,1450,1050,1250,1850,1150,1750,1050,1250,1000,1300,1200,1100,1200,2600,1350,1750,1050,1250,1050,1200,2600,1250,1350,1150,1750,1850]);
+ const backend=readFileSync(new URL('../../backend/src/robby-validation.ts',import.meta.url),'utf8');assert.ok(backend.includes("ROBBY_RULESET='"+ROBBY_RULESET+"'"));assert.ok(backend.includes('...Array<number>(20).fill(800),1250,1200,1800,1850,1000,800,1100,1100,1000,1300,800,1000,1100,1600,1000,1100,1000,1800,1250,1350,1000,1000,1100,1100,1200,1300,1250,1550,1300,1750,1000,1100,1000,1100,1200,1100,1250,1100,1300,1750,1000,1100,1000,1100,1200,1000,1250,2100,1050,1750,1000,1100,1000,1000,1450,1050,1250,1850,1150,1750,1050,1250,1000,1300,1200,1100,1200,2600,1350,1750,1050,1250,1050,1200,2600,1250,1350,1150,1750,1850'));
  assert.equal(ROBBY_TICK,.18);
  for(const lang of ['de','en','es','fr'] as const){const copy=robbyBoardCopy(lang);assert.ok(copy.help&&copy.time&&copy.steps&&copy.publish);assert.equal(copy.leaderboardPeriods.length,4);}
 });

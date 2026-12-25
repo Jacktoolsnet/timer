@@ -20,7 +20,7 @@ test('Games navigation, local catalogue and Racer details work in four languages
   await expect(page.locator('[data-game-card=jacktools-racer] h3')).toHaveText('JackTools Racer');
   await expect(page.locator('[data-game-card=jacktools-racer] h3').locator('img,svg')).toHaveCount(0);
   await expect(page.locator('[data-game-card=jacktools-racer] .games-primary')).toHaveAttribute('href',`https://games.jacktools.net/${lang}/jacktools-racer-modes/`);
-  await expect(page.locator('.games-external-note')).toContainText('games.jacktools.net');
+  await expect(page.locator('.games-external-note')).toHaveCount(0);
   await page.locator('[data-game-card=jacktools-racer] .games-secondary').click();
   await expect(page).toHaveURL(new RegExp('/'+lang+'/games/jacktools-racer/$'));
   await expect(page.locator('h1')).toHaveText('JackTools Racer');

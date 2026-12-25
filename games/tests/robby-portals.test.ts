@@ -1,3 +1,4 @@
+import {robbyPrototypeRows} from './robby-prototype-fixture.ts';
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {newRobby,stepRobby,robbySnapshot,robbyTile,robbyLevelRows,robbyTransportTarget,robbyGateOpen,robbyCircuitPowered,ROBBY_BOMB_FUSE,ROBBY_LEVEL_COUNT,type Direction} from '../src/lib/robby-engine.ts';
@@ -76,7 +77,7 @@ test('route analysis follows paired pads across walls, but never invents connect
 });
 
 function solve(level:number){
- const s=newRobby(robbyLevelRows(level)),protectedCells=new Set(level===12?['9,6']:[]);
+ const s=newRobby(robbyPrototypeRows(level)),protectedCells=new Set(level===12?['9,6']:[]);
  const tick=(d?:Direction)=>{stepRobby(s,d);assert.notEqual(s.phase,'lost',`lost ${s.player.x},${s.player.y}`);assert.equal(robbyHasPossibleRoute(s),true,`false dead end ${s.player.x},${s.player.y}`);};
  const act=(d:Direction)=>{const before=s.moves;tick(d);assert.ok(s.moves>before);};
  const go=(x:number,y:number)=>{

@@ -147,8 +147,9 @@ export function robbyExpansionRows(level:number):string[]{
  case 49: // Chapter finale: a staged belt delivery, a soft foundation and a separate cracked sphere release.
   divide(12);put('I',[[12,5]]);put('1',[[8,6],[10,7]]);
   put('C',[[3,2]]);put('F',[[3,3],[10,3]]);put('O',[[10,2]]);
-  put('[',[[5,4],[6,4],[7,4]]);put('b',[[2,8]]);
+  put('b',[[2,8]]);
   put('#',[[3,5],[4,5],[5,5],[6,5],[7,5],[7,6],[9,6],[7,7],[9,7],[7,8],[9,8],[8,9],[9,2],[11,2],[11,7],[10,8]]);
+  put('[',[[5,5],[6,5],[7,5]]);
   hearts([[1,2],[6,2],[3,8],[6,8],[10,1],[11,6],[13,3],[13,8]]);
   put('G',[[13,6]]);put('i',[[4,7]]);put('e',[[2,6],[6,3],[11,4]]);break;
 
@@ -227,10 +228,11 @@ export function robbyExpansionRows(level:number):string[]{
   put('#',[[7,4],[8,4],[7,6]]);
   hearts([[2,2],[3,8],[6,2],[9,8],[11,2],[12,8],[14,3],[14,8]]);
   put('s',[[3,5],[11,6]]);break;
- case 63: // A crate parks on the timed field; only a deliberate push sends it onto the outgoing belt.
+ case 63: // A crate passes the timed inlet into a safe buffer; a deliberate push over the lip drops it onto the lower outgoing belt.
   divide(10);put('I',[[10,5]]);put('C',[[3,2]]);put('F',[[3,3]]);
-  put('>',[[3,5],[4,5],[6,5]]);put('Z',[[5,5]]);put('1',[[7,6]]);
+  put('>',[[3,5],[4,5]]);put('Z',[[3,4]]);put('.',[[5,5]]);put('1',[[7,6]]);
   put('#',[[3,6],[4,6],[5,6],[6,6],[7,7]]);
+  put('>',[[6,6]]);
   hearts([[1,2],[6,2],[2,8],[8,8],[12,2],[13,3],[12,7],[14,8]]);
   put('i',[[2,6],[13,6]]);break;
  case 64: // Respite: one safe timed passage, a short switch walk and an optional golden garden.
@@ -262,7 +264,7 @@ export function robbyExpansionRows(level:number):string[]{
   hearts([[1,2],[4,2],[2,8],[5,8],[7,2],[10,8],[13,3],[14,8]]);
   put('f',[[4,8]]);put('i',[[13,6]]);break;
  case 69: // Finale: parked belt load, portal receiver, two staggered clocks and a second cracked delivery.
-  divide(6);divide(12);put('Z',[[6,7],[5,5]]);put('I',[[12,5]]);
+  divide(6);divide(12);put('Z',[[6,7],[3,4]]);put('.',[[5,5]]);put('I',[[12,5]]);
   put('p',[[6,5],[9,3]]);put('Y',[[9,4]]);put('C',[[3,2],[10,2]]);put('F',[[3,3],[10,3]]);
   put('>',[[3,5],[4,5]]);put('1',[[9,6],[10,6]]);
   put('#',[[3,6],[4,6],[5,6],[6,6],[8,6],[11,6],[9,7],[10,7]]);
@@ -356,9 +358,10 @@ export function robbyExpansionRows(level:number):string[]{
   put('#',[[3,7],[4,7],[5,7],[6,7],[7,7],[8,7],[9,7],[7,5]]);
   hearts([[1,2],[5,2],[2,8],[6,8],[10,2],[11,8],[13,3],[14,8]]);
   put('e',[[2,4],[10,4],[13,6]]);break;
- case 84: // Respite: land on a solid shelf, then make one clear handover to the outgoing belt.
-  divide(10);put('I',[[10,5]]);put('C',[[4,2]]);put('F',[[4,3]]);put('>',[[5,5],[6,5]]);put('1',[[7,5]]);
+ case 84: // Respite: land on a solid shelf, then make one clear drop onto the lower outgoing belt.
+  divide(10);put('I',[[10,5]]);put('C',[[4,2]]);put('F',[[4,3]]);
   put('#',[[4,6],[5,6],[6,6],[7,6]]);
+  put('>',[[5,6],[6,6]]);put('1',[[7,6]]);put('#',[[7,7]]);
   hearts([[2,2],[6,2],[2,8],[8,8],[12,2],[13,3],[12,7],[14,8]]);
   put('f',[[3,6]]);put('G',[[13,6]]);break;
  case 85: // One shared reversible belt has a portal receiver on the left and a direct shaft on the right.
@@ -369,7 +372,7 @@ export function robbyExpansionRows(level:number):string[]{
   put('i',[[2,6],[13,6]]);break;
  case 86: // The last switch dispatches into a stable buffer; Robby then hands the load to the freight portal.
   divide(12);put('I',[[12,5]]);put('C',[[4,2]]);put('K',[[4,3]]);put('c',[[2,8]]);
-  put('>',[[4,5],[5,5]]);put('Y',[[6,5]]);put('p',[[7,5],[9,3]]);put('1',[[9,6]]);
+  put('>',[[4,5],[5,5]]);put('Y',[[4,4]]);put('.',[[6,5]]);put('p',[[7,5],[9,3]]);put('1',[[9,6]]);
   put('#',[[4,6],[5,6],[6,6],[7,6],[8,6],[10,6],[9,7],[3,2],[5,2]]);
   hearts([[1,2],[7,2],[2,7],[6,8],[10,2],[11,8],[13,3],[14,8]]);
   put('G',[[8,8]]);put('s',[[13,6]]);break;
@@ -415,8 +418,9 @@ export function robbyExpansionRows(level:number):string[]{
   put('i',[[2,5]]);put('f',[[14,6]]);break;
  case 93: // Two crates first park on separate solid shelves; one switch reverses their shared belt network.
   divide(12);put('I',[[12,5]]);put('C',[[4,2],[7,2]]);put('F',[[4,3],[7,3]]);put('c',[[2,8]]);
-  put('{',[[3,4],[5,4],[6,4],[8,4],[9,4]]);put('1',[[2,6],[10,6]]);
+  put('1',[[2,6],[10,6]]);
   put('#',[[4,5],[7,5],[3,5],[5,5],[6,5],[8,5],[9,5],[2,7],[10,7],[6,2],[8,2]]);
+  put('{',[[3,5],[5,5],[6,5],[8,5],[9,5]]);
   hearts([[1,2],[5,2],[1,8],[6,8],[10,2],[11,8],[13,3],[14,8]]);
   put('G',[[11,7]]);put('s',[[13,6]]);break;
  case 94: // Bright interlude: a safe switch route and a completely optional full scoring garden.

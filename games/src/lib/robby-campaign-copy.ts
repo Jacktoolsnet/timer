@@ -1,10 +1,12 @@
+import {robbyLogisticsCopy} from './robby-logistics-copy.ts';
+import {robbyIntroCopy} from './robby-intro-copy.ts';
 import {robbyCopy} from './robby-copy.ts';
 import {ROBBY_CHAPTER_SIZE,ROBBY_LEVEL_COUNT} from './robby-expansion-levels.ts';
 import type {Language} from './i18n.ts';
 
 const expansion:Record<Language,{chapters:string[];levels:[string,string][]}>={
  de:{
-  chapters:['Die ersten Funken','Das Werkstattnetz','Gärten und Lieferungen','Die vernetzte Fabrik','Zerbrechliches Gleichgewicht','Wege durch den Raum','Energie im Takt','Die autonomen Gärten','Kettenreaktionen','Das Herz der Werkstatt'],
+  chapters:['Die ersten Funken','Maschinen in Bewegung','Gärten und Lieferungen','Die vernetzte Fabrik','Zerbrechliches Gleichgewicht','Wege durch den Raum','Energie im Takt','Die autonomen Gärten','Kettenreaktionen','Das Herz der Werkstatt'],
   levels:[
    ['Die vorbereitete Landung','Räume zuerst den Auffangschacht frei. Löse dann die Kugel aus ihrer Stütze, damit sie auf der Druckplatte landet.'],
    ['Zwei Etappen','Die erste Kiste öffnet den Weg zur zweiten. Bereite beide Auffangplätze vor und lasse ihre tragenden Böden stehen.'],
@@ -31,7 +33,7 @@ const expansion:Record<Language,{chapters:string[];levels:[string,string][]}>={
    ["Unter Spannung", "Schalte das Magnetfeld für die Vorbereitung aus. Räume die Rissplatte und den Auffangschacht frei, erhalte die Stütze unter Druckplatte II und aktiviere danach den Magneten wieder."],
    ["Der verborgene Garten", "Der sichere Pflichtweg führt über den Schalter zum Tor. Die Pilzkammer ist ein freiwilliger Umweg. Achte dort auf die Kugel und halte den zweiten Ausgang frei."],
    ["Die Übergabe", "Halte mit Robby die Druckplatte, damit die Kiste ins kleine Tor fährt. Sobald sie dort wartet, geh außen herum und schiebe sie von rechts auf Robbys bisherige Platte."],
-   ["Das Gleichgewicht", "Bereite beide Landungen vor. Übergib die erste Kiste von der Ablage an das umgekehrte Band, erhalte das Moos unter ihrer Platte und löse erst danach die Kugel aus ihrer Rissstütze."],
+   ["Das Gleichgewicht", "Bereite beide Landungen und den Abwurfschacht über dem Band vor. Schiebe die erste Kiste neben ihre Ablage, damit sie auf das umgekehrte Band fällt. Erhalte das Moos unter ihrer Platte und löse danach die Kugel aus ihrer Rissstütze."],
    ["Die zweite Adresse", "Zwei Portalpaare verbinden drei Räume. Finde in den Empfangsräumen die beiden Schalter und öffne damit die kurzen Rückwege."],
    ["Das belegte Ziel", "Im Empfangsschacht steht noch eine Kiste. Parke sie seitlich, räume die Landung frei und schicke erst dann die nächste Kiste durch das Frachtportal."],
    ["Hinweg und Rückweg", "Das Serviceportal führt zum Rückwegschalter. Sammle das Herz über dem Empfang und bereite den Schacht vor, bevor du die Fracht losschickst."],
@@ -45,7 +47,7 @@ const expansion:Record<Language,{chapters:string[];levels:[string,string][]}>={
    ["Im richtigen Fenster", "Warte vor dem Laserfeld auf grünes Licht. In der sicheren Kammer dahinter findest du den Schalter für den letzten Durchgang."],
    ["Die verzögerte Lieferung", "Räume den Auffangschacht unter dem Laserfeld frei. Entferne erst danach die Moosstütze der Kiste und weiche seitlich aus. Die Kiste wartet bei Bedarf auf das nächste offene Fenster."],
    ["Gegentakt", "Die beiden Laserfelder öffnen versetzt. Nutze den großen sicheren Raum dazwischen als Warteplatz und erreiche den Schalter hinter dem zweiten Feld."],
-   ["Der Puffer", "Bereite die Landung vor und löse die Kiste aus ihrer Rissstütze. Sie wartet auf dem Laserfeld. Geh hinter sie und schiebe sie bewusst auf das ausgehende Band."],
+   ["Der Puffer", "Bereite die Landung und das Feld rechts neben dem Puffer vor. Löse die Rissstütze früh in einer grünen Laserphase: Die Kiste passiert den Laser und wartet danach sicher auf dem freien Pufferfeld. Schiebe sie über die Kante auf das tiefer liegende Ausgangsband."],
    ["Ruhiger Strom", "Ein sicherer Durchgang führt zum Torschalter. Erkunde die Werkstatt ohne Eile; die goldene Blüte im Seitengarten ist ein freiwilliges Punkte-Ziel."],
    ["Das Zeitfenster", "Räume die Landung und einen seitlichen Ausweg frei, bevor du die Rissstütze betrittst. Kiste und Robby nutzen unterschiedliche Laserfenster; es ist keine Eile nötig."],
    ["Die wartende Kiste", "Parke die Empfangskiste auf ihrer seitlichen Platte. Räume dann den Schacht und seine Rissstütze frei. Erst danach schickst du die zweite Kiste durch das Portal und das Laserfeld."],
@@ -66,7 +68,7 @@ const expansion:Record<Language,{chapters:string[];levels:[string,string][]}>={
    ["Die Sprengweiche", "Bereite die untere Landung vor und schicke die Bombe zum blockierten Bandausgang. Erst nach der Explosion löst du die sicher gehaltene Kiste aus ihrer Rissstütze und lieferst sie über das freie Band."],
    ["Die Sicherung", "Schalte das Magnetfeld während der Vorbereitung aus. Räume beide Landungen und die Rissstütze von oben frei, ohne die Auslöseplatte zu betreten. Aktiviere danach das Feld: Die Kugel gibt die zweite Lieferung frei. Der Magnet-Schalter öffnet das Zieltor nicht."],
    ["Das Zwischengewicht", "Bereite den ganzen Schiebeweg vor. Die Kiste öffnet zuerst das kleine Tor. Beim Weiterschieben übernimmt Robby kurz ihre erste Platte, danach hält die Kiste selbst den Durchgang offen und erreicht die zweite Platte."],
-   ["Die klare Linie", "Lass die Kiste auf der festen Ablage landen. Ein einziger Schub übergibt sie dann an das kurze Band zur Druckplatte. Die goldene Blüte ist ein freiwilliger Umweg."],
+   ["Die klare Linie", "Räume das Feld rechts neben der festen Ablage frei und lass die Kiste auf der Ablage landen. Ein Schub über die Kante lässt sie auf das darunterliegende Band zur Druckplatte fallen. Die goldene Blüte ist ein freiwilliger Umweg."],
    ["Die Doppellieferung", "Ein gemeinsames Band hat links einen Portalempfang und rechts einen direkten Fallschacht. Bereite beide vor, liefere zuerst nach links und kehre das Band erst für die zweite Kiste um."],
    ["Die spätere Öffnung", "Räume den Portalempfang und die Zuführung frei, bevor du Schalter III betätigst. Die Kiste fährt in einen sicheren Puffer. Schiebe sie von dort bewusst durch das Frachtportal zur Platte."],
    ["Die Bonuskonstellation", "Der Schalter öffnet den ruhigen Pflichtweg. Zwei Blütengruppen, zwei Samen, Pilze und Gold bilden eine freiwillige Wertungsroute. Lass die Samen nach dem Aufdecken ausreifen."],
@@ -75,7 +77,7 @@ const expansion:Record<Language,{chapters:string[];levels:[string,string][]}>={
    ["Die Rückkehr", "Bereite die beiden Landungen in Robbys Ausgangswerkstatt vor. Die Kugel liefert das erste Gewicht; die zweite Kiste muss aus dem fernen Raum über Band und Frachtportal zurückkommen. Das Serviceportal hält den Arbeitsweg offen."],
    ["Die Werkstattbrücke", "Erkunde zuerst den Empfang über das Serviceportal. Räume die Schächte von oben frei, ohne die Auslöseplatte zu betreten. Die erste Kiste startet die Portallieferung. Das Moos unter ihrer Platte muss als Stütze erhalten bleiben."],
    ["Der letzte Magnet", "Schalte das Magnetfeld II für die Vorbereitung aus. Räume Portalempfang und Kistenschacht frei, ohne die Auslöseplatte zu betreten. Die magnetisch zugeführte Kugel öffnet den Kistentransport. Beide versorgten Stromkreise bleiben für den Ausgang nötig."],
-   ["Die Energiereserve", "Lass beide Kisten zuerst auf ihren festen Ablagen landen. Bereite die beiden Auffangschächte vor, übergib die erste Kiste nach links und kehre dann das Bandnetz für die zweite Lieferung nach rechts um."],
+   ["Die Energiereserve", "Lass beide Kisten zuerst auf ihren festen Ablagen landen. Bereite die Auffangschächte und die Abwurffelder neben den Ablagen vor. Schiebe die erste Kiste nach links über die Kante auf das tiefere Band. Kehre dann das Bandnetz für die zweite Lieferung nach rechts um."],
    ["Der lichte Garten", "Ein kurzer Schalterweg öffnet den Ausgang. Blütengruppen, Pilze, Samen und Gold bilden eine freiwillige Abschlussroute. Sammle die Gruppen in voller Blüte und gib den aufgedeckten Samen Zeit zum Wachsen."],
    ["Die versiegelte Kammer", "Bereite den Bombenweg vor und löse seine Rissstütze aus. Die ferne Explosion öffnet die Kammer, ohne die dort gehaltene Kiste zu treffen. Räume danach ihre Landung frei und übergib sie an die Druckplatte."],
    ["Die große Weiche", "Drei räumlich getrennte Stromkreise öffnen nacheinander die Werkstätten. Bereite jede Landung vor ihrer Freigabe vor: zuerst die Kiste, dann die Bandlieferung und zuletzt die Kugel."],
@@ -85,7 +87,7 @@ const expansion:Record<Language,{chapters:string[];levels:[string,string][]}>={
   ],
  },
  en:{
-  chapters:['The first sparks','The workshop network','Gardens and deliveries','The connected factory','A fragile balance','Paths through space','Energy in rhythm','The autonomous gardens','Chain reactions','The workshop heart'],
+  chapters:['The first sparks','Machines in motion','Gardens and deliveries','The connected factory','A fragile balance','Paths through space','Energy in rhythm','The autonomous gardens','Chain reactions','The workshop heart'],
   levels:[
    ['A prepared landing','Clear the receiving shaft first. Then release the sphere from its support so it lands on the pressure plate.'],
    ['Two stages','The first crate opens the way to the second. Prepare both landing spots and preserve their supporting floors.'],
@@ -112,7 +114,7 @@ const expansion:Record<Language,{chapters:string[];levels:[string,string][]}>={
    ["Under tension", "Switch the magnetic field off while preparing the cracked tile and receiving shaft. Keep the support beneath pressure plate II, then reactivate the magnet."],
    ["The hidden garden", "The safe main route leads through the switch to the gate. The mushroom chamber is an optional detour. Watch its sphere and keep the second exit clear."],
    ["The handover", "Keep Robby on the pressure plate so the crate enters the small gate. Once it waits there, walk around and push it from the right onto Robby’s former plate."],
-   ["The balance", "Prepare both landings. Push the first crate from its shelf onto the reversed belt, preserve the moss beneath its plate, then release the sphere from its cracked support."],
+   ["The balance", "Prepare both landings and the drop above the belt. Push the first crate off its shelf so it falls onto the reversed belt. Preserve the moss beneath its plate, then release the sphere from its cracked support."],
    ["The second address", "Two portal pairs connect three rooms. Find the two switches in the receiving rooms to open the short return routes."],
    ["The occupied destination", "A crate is still standing in the receiving shaft. Park it to one side, clear the landing and only then send the next crate through the freight portal."],
    ["Outward and homeward", "The service portal leads to the return switch. Collect the heart above the receiver and prepare the shaft before dispatching the freight."],
@@ -126,7 +128,7 @@ const expansion:Record<Language,{chapters:string[];levels:[string,string][]}>={
    ["The right window", "Wait for the laser field to turn green. In the safe room beyond it, find the switch for the final passage."],
    ["The delayed delivery", "Clear the receiving shaft below the laser field. Only then remove the crate’s moss support and step aside. The crate can wait for the next open window."],
    ["Out of phase", "The two laser fields open at different times. Use the large safe room between them as a waiting area and reach the switch beyond the second field."],
-   ["The buffer", "Prepare the landing and release the crate from its cracked support. It waits on the laser field. Walk behind it and deliberately push it onto the outgoing belt."],
+   ["The buffer", "Prepare the landing and the cell to the right of the buffer. Release the cracked support early in a green laser phase: the crate passes the laser and waits safely on the clear buffer cell. Push it over the edge onto the lower outgoing belt."],
    ["A gentle current", "A safe passage leads to the gate switch. Explore the workshop without rushing; the golden flower in the side garden is an optional scoring goal."],
    ["The time window", "Clear the landing and a sideways escape route before stepping on the cracked support. The crate and Robby use different laser windows; there is no need to rush."],
    ["The waiting crate", "Park the receiving crate on its side plate. Then clear the shaft and its cracked support. Only afterwards send the second crate through the portal and laser field."],
@@ -147,7 +149,7 @@ const expansion:Record<Language,{chapters:string[];levels:[string,string][]}>={
    ["The explosive junction", "Prepare the lower landing and send the bomb to the blocked belt outlet. After the explosion, release the safely supported crate and deliver it along the clear belt."],
    ["The safety interlock", "Switch off the magnetic field during preparation. Clear both landings and the cracked support from above without stepping on the trigger plate. Then reactivate the field: the sphere releases the second delivery. The magnet switch does not open the exit gate."],
    ["The intermediate weight", "Prepare the entire pushing route. The crate opens the small gate first. As you push on, Robby briefly takes over its first plate, then the crate holds the passage open itself and reaches the second plate."],
-   ["The clear line", "Let the crate land on the solid shelf. A single push then hands it to the short belt leading to the pressure plate. The golden flower is an optional detour."],
+   ["The clear line", "Clear the cell to the right of the solid shelf and let the crate land on the shelf. One push over the edge drops it onto the lower belt leading to the pressure plate. The golden flower is an optional detour."],
    ["The double delivery", "A shared belt has a portal receiver on the left and a direct shaft on the right. Prepare both, deliver to the left first and reverse the belt only for the second crate."],
    ["The later opening", "Clear the portal receiver and feed route before operating switch III. The crate enters a safe buffer. Deliberately push it from there through the freight portal to the plate."],
    ["The bonus constellation", "The switch opens the peaceful mandatory route. Two flower groups, two seeds, mushrooms and gold form an optional scoring route. Let the seeds mature after uncovering them."],
@@ -156,7 +158,7 @@ const expansion:Record<Language,{chapters:string[];levels:[string,string][]}>={
    ["The return home", "Prepare both landings in Robby’s starting workshop. The sphere supplies the first weight; the second crate must return from the distant room by belt and freight portal. The service portal keeps the working route available."],
    ["The workshop bridge", "Explore the receiver through the service portal first. Clear the shafts from above without stepping on the trigger plate. The first crate starts the portal delivery. Preserve the moss beneath its plate as a supporting foundation."],
    ["The final magnet", "Switch off magnetic field II during preparation. Clear the portal receiver and crate shaft without stepping on the trigger plate. The magnet-fed sphere opens the crate route. Both powered circuits remain necessary for the exit."],
-   ["The energy reserve", "Let both crates land on their solid parking shelves first. Prepare the two receiving shafts, hand the first crate over to the left, then reverse the belt network for the second delivery to the right."],
+   ["The energy reserve", "Let both crates land on their solid shelves. Prepare the receiving shafts and the drop cells beside the shelves. Push the first crate left over the edge onto the lower belt. Then reverse the belt network for the second delivery to the right."],
    ["The bright garden", "A short switch route opens the exit. Flower groups, mushrooms, seeds and gold form an optional final garden route. Collect the groups in full bloom and give uncovered seeds time to grow."],
    ["The sealed chamber", "Prepare the bomb route and trigger its cracked support. The remote explosion opens the chamber without hitting its held crate. Then clear the crate landing and deliver it to the pressure plate."],
    ["The great junction", "Three spatially separated circuits open successive workshops. Prepare each landing before dispatch: the crate first, then the belt delivery and finally the sphere."],
@@ -166,7 +168,7 @@ const expansion:Record<Language,{chapters:string[];levels:[string,string][]}>={
   ],
  },
  es:{
-  chapters:['Las primeras chispas','La red de talleres','Jardines y entregas','La fábrica conectada','Un equilibrio frágil','Caminos por el espacio','Energía a ritmo','Los jardines autónomos','Reacciones en cadena','El corazón del taller'],
+  chapters:['Las primeras chispas','Máquinas en movimiento','Jardines y entregas','La fábrica conectada','Un equilibrio frágil','Caminos por el espacio','Energía a ritmo','Los jardines autónomos','Reacciones en cadena','El corazón del taller'],
   levels:[
    ['Un aterrizaje preparado','Despeja primero el pozo receptor. Después libera la esfera de su apoyo para que caiga sobre la placa de presión.'],
    ['Dos etapas','La primera caja abre el camino hacia la segunda. Prepara ambos lugares de llegada y conserva sus suelos de apoyo.'],
@@ -193,7 +195,7 @@ const expansion:Record<Language,{chapters:string[];levels:[string,string][]}>={
    ["Bajo tensión", "Desactiva el campo magnético mientras preparas la baldosa agrietada y el pozo. Conserva el apoyo bajo la placa II y reactiva después el imán."],
    ["El jardín oculto", "El camino principal seguro pasa por el interruptor hasta la puerta. La cámara de setas es opcional. Vigila su esfera y conserva libre la segunda salida."],
    ["El relevo", "Mantén a Robby en la placa para que la caja entre en la puerta pequeña. Cuando espere allí, da la vuelta y empújala desde la derecha hasta la placa que ocupaba Robby."],
-   ["El equilibrio", "Prepara ambas recepciones. Empuja la primera caja desde su repisa a la cinta invertida, conserva el musgo bajo su placa y libera después la esfera de su apoyo agrietado."],
+   ["El equilibrio", "Prepara ambas recepciones y la caída sobre la cinta. Empuja la primera caja fuera de su repisa para que caiga sobre la cinta invertida. Conserva el musgo bajo su placa y libera después la esfera de su apoyo agrietado."],
    ["La segunda dirección", "Dos pares de portales conectan tres salas. Encuentra los dos interruptores en las salas receptoras para abrir los caminos cortos de regreso."],
    ["El destino ocupado", "Todavía hay una caja en el pozo receptor. Apárcala a un lado, despeja el aterrizaje y solo entonces envía la siguiente caja por el portal de carga."],
    ["Ida y vuelta", "El portal de servicio lleva al interruptor de regreso. Recoge el corazón sobre la recepción y prepara el pozo antes de enviar la carga."],
@@ -207,7 +209,7 @@ const expansion:Record<Language,{chapters:string[];levels:[string,string][]}>={
    ["En el momento oportuno", "Espera a que el campo láser se ponga verde. En la sala segura del otro lado encontrarás el interruptor del último paso."],
    ["La entrega aplazada", "Despeja el pozo receptor bajo el campo láser. Solo entonces quita el soporte de musgo de la caja y apártate. La caja puede esperar a la siguiente apertura."],
    ["A destiempo", "Los dos campos láser se abren en momentos distintos. Usa la amplia sala segura entre ambos para esperar y alcanza el interruptor detrás del segundo campo."],
-   ["El punto de espera", "Prepara el aterrizaje y libera la caja de su soporte agrietado. Esperará sobre el campo láser. Colócate detrás y empújala hacia la cinta de salida."],
+   ["El punto de espera", "Prepara la recepción y la casilla a la derecha del punto de espera. Activa el soporte agrietado al principio de la fase verde: la caja atraviesa el láser y espera a salvo en la casilla despejada. Empújala por el borde hasta la cinta de salida inferior."],
    ["Una corriente tranquila", "Un paso seguro lleva al interruptor de la puerta. Explora el taller sin prisas; la flor dorada del jardín lateral es un objetivo de puntos opcional."],
    ["La ventana de tiempo", "Despeja el aterrizaje y una salida lateral antes de pisar el soporte agrietado. La caja y Robby usan aperturas distintas; no hace falta correr."],
    ["La caja en espera", "Aparca la caja receptora sobre su placa lateral. Después despeja el pozo y su soporte agrietado. Solo entonces envía la segunda caja por el portal y el campo láser."],
@@ -228,7 +230,7 @@ const expansion:Record<Language,{chapters:string[];levels:[string,string][]}>={
    ["El desvío explosivo", "Prepara el aterrizaje inferior y envía la bomba a la salida bloqueada de la cinta. Tras la explosión, libera la caja de su soporte seguro y entrégala por la cinta despejada."],
    ["El seguro magnético", "Apaga el campo magnético durante la preparación. Despeja ambos aterrizajes y el soporte agrietado desde arriba sin pisar la placa de activación. Reactiva después el campo: la esfera libera la segunda entrega. El interruptor del imán no abre la salida."],
    ["El peso intermedio", "Prepara todo el recorrido de empuje. La caja abre primero la puerta pequeña. Robby ocupa brevemente su primera placa al seguir empujando; después la caja mantiene abierto el paso y llega a la segunda placa."],
-   ["La línea clara", "Deja que la caja aterrice en el saliente firme. Un solo empujón la entrega a la cinta corta que lleva a la placa. La flor dorada es un desvío opcional."],
+   ["La línea clara", "Despeja la casilla a la derecha del saliente firme y deja que la caja aterrice en él. Un empujón por el borde la hace caer sobre la cinta inferior que lleva a la placa. La flor dorada es un desvío opcional."],
    ["La entrega doble", "Una cinta compartida tiene una recepción por portal a la izquierda y un pozo directo a la derecha. Prepara ambos, entrega primero a la izquierda e invierte la cinta solo para la segunda caja."],
    ["La apertura posterior", "Despeja la recepción del portal y la alimentación antes de activar el interruptor III. La caja entra en una zona de espera segura. Empújala desde allí por el portal de carga hasta la placa."],
    ["La constelación de bonos", "El interruptor abre el tranquilo camino obligatorio. Dos grupos de flores, dos semillas, setas y oro forman una ruta de puntos opcional. Deja madurar las semillas después de descubrirlas."],
@@ -237,7 +239,7 @@ const expansion:Record<Language,{chapters:string[];levels:[string,string][]}>={
    ["El regreso a casa", "Prepara ambos aterrizajes en el taller inicial de Robby. La esfera aporta el primer peso; la segunda caja debe volver de la sala lejana por cinta y portal de carga. El portal de servicio mantiene disponible la ruta de trabajo."],
    ["El puente del taller", "Explora primero la recepción por el portal de servicio. Despeja los pozos desde arriba sin pisar la placa de activación. La primera caja inicia la entrega por portal. Conserva el musgo bajo su placa como soporte."],
    ["El último imán", "Apaga el campo magnético II durante la preparación. Despeja la recepción y el pozo de la caja sin pisar la placa de activación. La esfera atraída abre el transporte de la caja. Ambos circuitos deben seguir alimentados para salir."],
-   ["La reserva de energía", "Deja que ambas cajas lleguen primero a sus salientes firmes. Prepara los dos pozos, entrega la primera caja hacia la izquierda e invierte después la red de cintas para la segunda entrega hacia la derecha."],
+   ["La reserva de energía", "Deja que ambas cajas lleguen a sus repisas firmes. Prepara los pozos y las casillas de caída junto a las repisas. Empuja la primera caja hacia la izquierda por el borde hasta la cinta inferior. Invierte después la red de cintas para la segunda entrega hacia la derecha."],
    ["El jardín luminoso", "Una corta ruta de interruptor abre la salida. Grupos de flores, setas, semillas y oro forman un recorrido final opcional. Recoge los grupos en plena floración y deja crecer las semillas descubiertas."],
    ["La cámara sellada", "Prepara la ruta de la bomba y activa su soporte agrietado. La explosión remota abre la cámara sin alcanzar la caja retenida. Despeja después su aterrizaje y entrégala a la placa."],
    ["La gran bifurcación", "Tres circuitos en salas separadas abren los talleres sucesivamente. Prepara cada aterrizaje antes de liberar su carga: primero la caja, después la cinta y por último la esfera."],
@@ -247,7 +249,7 @@ const expansion:Record<Language,{chapters:string[];levels:[string,string][]}>={
   ],
  },
  fr:{
-  chapters:['Les premières étincelles','Le réseau des ateliers','Jardins et livraisons','La fabrique connectée','Un équilibre fragile','Chemins dans l’espace','Énergie en rythme','Les jardins autonomes','Réactions en chaîne','Le cœur de l’atelier'],
+  chapters:['Les premières étincelles','Machines en mouvement','Jardins et livraisons','La fabrique connectée','Un équilibre fragile','Chemins dans l’espace','Énergie en rythme','Les jardins autonomes','Réactions en chaîne','Le cœur de l’atelier'],
   levels:[
    ['Un atterrissage préparé','Dégagez d’abord le puits de réception. Libérez ensuite la sphère de son support pour qu’elle arrive sur la plaque de pression.'],
    ['Deux étapes','La première caisse ouvre le chemin vers la seconde. Préparez les deux réceptions et conservez leurs sols porteurs.'],
@@ -274,7 +276,7 @@ const expansion:Record<Language,{chapters:string[];levels:[string,string][]}>={
    ["Sous tension", "Coupez le champ magnétique pendant la préparation de la dalle fissurée et du puits. Conservez le support sous la plaque II, puis réactivez l’aimant."],
    ["Le jardin caché", "Le chemin principal sûr passe par l’interrupteur jusqu’à la porte. La chambre des champignons est facultative. Surveillez sa sphère et gardez la seconde sortie libre."],
    ["Le relais", "Gardez Robby sur la plaque pour laisser entrer la caisse dans la petite porte. Quand elle y attend, faites le tour et poussez-la depuis la droite sur l’ancienne plaque de Robby."],
-   ["L’équilibre", "Préparez les deux réceptions. Poussez la première caisse de son rebord sur le tapis inversé, conservez la mousse sous sa plaque, puis libérez la sphère de son support fissuré."],
+   ["L’équilibre", "Préparez les deux réceptions et la chute au-dessus du tapis. Poussez la première caisse hors de son rebord pour la faire tomber sur le tapis inversé. Conservez la mousse sous sa plaque, puis libérez la sphère de son support fissuré."],
    ["La deuxième adresse", "Deux paires de portails relient trois salles. Trouvez les deux interrupteurs dans les salles de réception pour ouvrir les chemins courts du retour."],
    ["La destination occupée", "Une caisse se trouve encore dans le puits de réception. Garez-la sur le côté, dégagez la réception, puis envoyez la caisse suivante par le portail de fret."],
    ["Aller et retour", "Le portail de service mène à l’interrupteur du retour. Ramassez le cœur au-dessus de la réception et préparez le puits avant d’envoyer le fret."],
@@ -288,7 +290,7 @@ const expansion:Record<Language,{chapters:string[];levels:[string,string][]}>={
    ["Au bon moment", "Attendez que le champ laser passe au vert. Dans la salle sûre située derrière, trouvez l’interrupteur du dernier passage."],
    ["La livraison différée", "Dégagez le puits de réception sous le champ laser. Retirez ensuite le support de mousse de la caisse et écartez-vous. La caisse peut attendre la prochaine ouverture."],
    ["À contretemps", "Les deux champs laser s’ouvrent à des moments différents. Utilisez la grande salle sûre entre eux pour attendre et rejoignez l’interrupteur derrière le second champ."],
-   ["Le sas d’attente", "Préparez la réception et libérez la caisse de son support fissuré. Elle attend sur le champ laser. Placez-vous derrière elle et poussez-la sur le tapis de sortie."],
+   ["Le sas d’attente", "Préparez la réception et la case à droite du sas. Déclenchez le support fissuré au début de la phase verte : la caisse traverse le laser et attend sur une case dégagée sûre. Poussez-la par-dessus le bord vers le tapis de sortie inférieur."],
    ["Un courant paisible", "Un passage sûr mène à l’interrupteur de la porte. Explorez l’atelier sans vous presser ; la fleur dorée du jardin latéral est un objectif facultatif."],
    ["La fenêtre temporelle", "Dégagez la réception et une sortie latérale avant de marcher sur le support fissuré. La caisse et Robby utilisent des ouvertures différentes ; inutile de se presser."],
    ["La caisse en attente", "Garez la caisse de réception sur sa plaque latérale. Dégagez ensuite le puits et son support fissuré. Envoyez seulement après la seconde caisse par le portail et le champ laser."],
@@ -309,7 +311,7 @@ const expansion:Record<Language,{chapters:string[];levels:[string,string][]}>={
    ["L’aiguillage explosif", "Préparez la réception inférieure et envoyez la bombe vers la sortie bloquée du tapis. Après l’explosion, libérez la caisse de son support sûr et livrez-la par le tapis dégagé."],
    ["La sécurité magnétique", "Coupez le champ magnétique pendant la préparation des deux réceptions et du support fissuré. Travaillez par le haut sans marcher sur la plaque de déclenchement. Réactivez ensuite le champ : la sphère libère la seconde livraison. L’interrupteur de l’aimant n’ouvre pas la sortie."],
    ["Le poids intermédiaire", "Préparez tout le trajet de poussée. La caisse ouvre d’abord la petite porte. Robby reprend brièvement sa première plaque, puis la caisse maintient elle-même le passage ouvert et atteint la seconde plaque."],
-   ["La ligne claire", "Laissez la caisse arriver sur le rebord solide. Une seule poussée la confie ensuite au petit tapis menant à la plaque. La fleur dorée est un détour facultatif."],
+   ["La ligne claire", "Dégagez la case à droite du rebord solide et laissez la caisse y arriver. Une poussée par-dessus le bord la fait tomber sur le tapis inférieur menant à la plaque. La fleur dorée est un détour facultatif."],
    ["La double livraison", "Un tapis commun dessert un portail à gauche et un puits direct à droite. Préparez les deux, livrez d’abord à gauche et inversez le tapis seulement pour la seconde caisse."],
    ["L’ouverture différée", "Dégagez la réception du portail et son alimentation avant d’actionner l’interrupteur III. La caisse entre dans une zone d’attente sûre. Poussez-la ensuite par le portail de fret jusqu’à la plaque."],
    ["La constellation bonus", "L’interrupteur ouvre le chemin principal paisible. Deux groupes de fleurs, deux graines, des champignons et de l’or forment un parcours facultatif. Laissez mûrir les graines après leur découverte."],
@@ -318,7 +320,7 @@ const expansion:Record<Language,{chapters:string[];levels:[string,string][]}>={
    ["Le retour au départ", "Préparez les deux réceptions dans l’atelier de départ de Robby. La sphère fournit le premier poids ; la seconde caisse doit revenir de la salle distante par tapis et portail de fret. Le portail de service garde le chemin de travail disponible."],
    ["Le pont de l’atelier", "Explorez d’abord la réception par le portail de service. Dégagez les puits par le haut sans marcher sur la plaque de déclenchement. La première caisse lance la livraison par portail. Conservez la mousse sous sa plaque comme support."],
    ["Le dernier aimant", "Coupez le champ magnétique II pendant la préparation. Dégagez la réception et le puits de la caisse sans marcher sur la plaque de déclenchement. La sphère attirée ouvre le trajet de la caisse. Les deux circuits restent nécessaires pour sortir."],
-   ["La réserve d’énergie", "Laissez d’abord les deux caisses arriver sur leurs rebords solides. Préparez les deux puits, livrez la première caisse à gauche, puis inversez le réseau de tapis pour la seconde livraison à droite."],
+   ["La réserve d’énergie", "Laissez les deux caisses arriver sur leurs rebords solides. Préparez les puits et les cases de chute près des rebords. Poussez la première caisse à gauche par-dessus le bord vers le tapis inférieur. Inversez ensuite le réseau pour la seconde livraison vers la droite."],
    ["Le jardin lumineux", "Un court chemin d’interrupteur ouvre la sortie. Groupes de fleurs, champignons, graines et or forment un dernier parcours facultatif. Ramassez les groupes en pleine floraison et laissez pousser les graines découvertes."],
    ["La chambre scellée", "Préparez le trajet de la bombe et déclenchez son support fissuré. L’explosion distante ouvre la chambre sans toucher sa caisse retenue. Dégagez ensuite sa réception et livrez-la à la plaque."],
    ["Le grand aiguillage", "Trois circuits dans des salles séparées ouvrent successivement les ateliers. Préparez chaque réception avant le départ : la caisse, puis la livraison par tapis et enfin la sphère."],
@@ -331,8 +333,8 @@ const expansion:Record<Language,{chapters:string[];levels:[string,string][]}>={
 export function robbyCampaignCopy(lang:Language){
  const c=robbyCopy[lang],extra=expansion[lang];
  const originals=Array.from({length:24},(_,i)=>({
-  title:c[(i===0?'level':'level'+(i+1)) as keyof typeof c],
-  body:c[(i===0?'description':'level'+(i+1)+'Body') as keyof typeof c],
+  title:i<10?robbyIntroCopy[lang][i][0]:i<20?robbyLogisticsCopy[lang][i-10][0]:c[(i===0?'level':'level'+(i+1)) as keyof typeof c],
+  body:i<10?robbyIntroCopy[lang][i][1]:i<20?robbyLogisticsCopy[lang][i-10][1]:c[(i===0?'description':'level'+(i+1)+'Body') as keyof typeof c],
  }));
  return {
   titles:[...originals.map(l=>l.title),...extra.levels.map(l=>l[0])],
@@ -342,5 +344,5 @@ export function robbyCampaignCopy(lang:Language){
 }
 /** Reuse the established concept vignettes for new combinations; never request missing assets. */
 export function robbyPreviewIndex(index:number){
- return index<24?index:[4,3,1,11,7,14,10,12,16,8,2,10,12,22,4,8,7,8,4,3,0,4,16,20,2,8,11,12,12,12,22,10,12,1,12,12,14,14,14,10,22,14,12,22,14,14,17,18,17,21,22,17,18,23,17,18,12,1,16,2,10,10,12,23,8,1,12,8,16,10,23,1,8,12,8,16][index-24]??0;
+ return index<10?[0,0,0,0,4,0,2,2,2,4][index]:index<20?[2,4,5,6,2,5,5,6,6,6][index-10]:index<24?index:[4,3,1,11,7,14,10,12,16,8,2,10,12,22,4,8,7,8,4,3,0,4,16,20,2,8,11,12,12,12,22,10,12,1,12,12,14,14,14,10,22,14,12,22,14,14,17,18,17,21,22,17,18,23,17,18,12,1,16,2,10,10,12,23,8,1,12,8,16,10,23,1,8,12,8,16][index-24]??0;
 }

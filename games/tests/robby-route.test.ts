@@ -1,3 +1,4 @@
+import {robbyPrototypeRows} from './robby-prototype-fixture.ts';
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {newRobby,robbyLevelRows,stepRobby,ROBBY_BOMB_FUSE} from '../src/lib/robby-engine.ts';
@@ -6,8 +7,8 @@ import {robbyHasPossibleRoute} from '../src/lib/robby-route.ts';
 test('both workshops remain potentially solvable, including the initially sealed bomb gate',()=>{
  for(let level=0;level<2;level++)assert.equal(robbyHasPossibleRoute(newRobby(robbyLevelRows(level))),true);
 });
-test('a spent bomb that missed the sealed gate makes the portal unreachable',()=>{
- const s=newRobby(robbyLevelRows(1));s.objects=s.objects.filter(o=>o.kind!=='bomb');
+test('prototype: a spent bomb that missed the sealed gate makes the portal unreachable',()=>{
+ const s=newRobby(robbyPrototypeRows(1));s.objects=s.objects.filter(o=>o.kind!=='bomb');
  assert.equal(robbyHasPossibleRoute(s),false);
  s.tiles[4*s.width+7]='empty';assert.equal(robbyHasPossibleRoute(s),true);
 });
@@ -39,8 +40,8 @@ test('pushable stones, diggable supports and moving objects are not mistaken for
 test('reachable bombs may remove an otherwise frozen blocker',()=>{
  const s=newRobby(['#######','#R#hE.#','#D.O#.#','#######']);assert.equal(robbyHasPossibleRoute(s),true);
 });
-test('route analysis never mutates the game and accepts the complete first-level solution',()=>{
- const s=newRobby();const before=structuredClone(s);robbyHasPossibleRoute(s);assert.deepEqual(s,before);
+test('route analysis never mutates the archived prototype and accepts its complete solution',()=>{
+ const s=newRobby(robbyPrototypeRows(0));const before=structuredClone(s);robbyHasPossibleRoute(s);assert.deepEqual(s,before);
  for(const ch of 'UURULLUUURURRRDRRRRRRRRDDDDDLRDDLLLLLLLUURURUUUUURRRRRR'){
   stepRobby(s,({U:'up',D:'down',L:'left',R:'right'} as const)[ch as 'U'|'D'|'L'|'R']);
   assert.equal(robbyHasPossibleRoute(s),true);

@@ -15,3 +15,12 @@ test('impact shake and sparks are brief, bounded and disabled for reduced motion
  const reduced=robbyImpactPose(0,true);assert.equal(reduced.drop,1);assert.equal(reduced.shakeX,0);assert.equal(reduced.shakeY,0);assert.equal(reduced.showSparks,false);
  assert.deepEqual(reduced,robbyImpactPose(1,true));
 });
+
+test('conveyor impacts squash Robby horizontally in the direction of the crate',()=>{
+ for(const dx of [-1,1] as const){
+  const start=robbyImpactPose(0,false,dx),end=robbyImpactPose(ROBBY_IMPACT_SECONDS,false,dx);
+  assert.equal(start.scaleX,1);assert.equal(start.scaleY,1);
+  assert.ok(end.scaleX<.3);assert.ok(end.scaleY>1);assert.equal(Math.sign(end.tilt),dx);
+  const reduced=robbyImpactPose(0,true,dx);assert.equal(reduced.scaleX,end.scaleX);assert.equal(reduced.scaleY,end.scaleY);assert.equal(reduced.drop,1);
+ }
+});

@@ -1,11 +1,14 @@
+import {createRobbyLeaderboardApi} from '../lib/robby-leaderboard';
 import {createStableResults} from '../lib/stable-results';
 import {createInvadersLeaderboardApi} from '../lib/invaders-leaderboard';
 import {createLeaderboardApi,type LeaderboardPeriod} from '../lib/racer-leaderboard';
 /** Read-only catalogue. Never creates tickets, identifies a player or publishes. */
 export function setupCatalogLeaderboard(root:HTMLElement){
- const isInvaders=root.dataset.game==='invaders';
+ const isInvaders=root.dataset.game==='invaders',isRobby=root.dataset.game==='robby';
+ const levelSelect=root.querySelector<HTMLSelectElement>('[data-catalog-level]');
  const base=root.dataset.apiBase||'';
  const api=isInvaders?createInvadersLeaderboardApi(base):createLeaderboardApi(base);
+ const robbyApi=isRobby?createRobbyLeaderboardApi(base):null;
  const labels=JSON.parse(root.dataset.copy!);
  const status=root.querySelector<HTMLElement>('[data-catalog-status]')!;
  const retry=root.querySelector<HTMLButtonElement>('[data-catalog-retry]')!;
@@ -21,12 +24,12 @@ export function setupCatalogLeaderboard(root:HTMLElement){
   const current=++version;root.setAttribute('aria-busy','true');
   const loading=transition.begin();retry.hidden=true;status.textContent=labels.loading;
   try{
-   const result=await api.list(period);await loading;if(current!==version)return;
+   const result=robbyApi?await robbyApi.list(Number(levelSelect!.value),period):await api.list(period);await loading;if(current!==version)return;
    const nextRows:HTMLTableRowElement[]=[];
    for(const run of result.entries.slice(0,10)){
     const row=document.createElement('tr');
     const rank=(run.rank<=3?['🥇','🥈','🥉'][run.rank-1]+' ':'')+number.format(run.rank);
-    const values='wave' in run?[rank,number.format(run.points),number.format(run.wave),number.format(run.kills)]:[rank,number.format(run.points),km.format(run.distanceMm/1000000)+' km',number.format(run.checkpoints)];
+    const values='steps' in run?[rank,number.format(run.points),number.format(run.steps),km.format(run.elapsedMs/1000)+' s']:'wave' in run?[rank,number.format(run.points),number.format(run.wave),number.format(run.kills)]:[rank,number.format(run.points),km.format(run.distanceMm/1000000)+' km',number.format(run.checkpoints)];
     for(const value of values){
      const cell=document.createElement('td');cell.textContent=value;row.append(cell);
     }
@@ -42,5 +45,6 @@ export function setupCatalogLeaderboard(root:HTMLElement){
   period=button.dataset.catalogPeriod as LeaderboardPeriod;
   for(const other of buttons)other.setAttribute('aria-pressed',String(other===button));void load();
  });
+ levelSelect?.addEventListener('change',()=>void load());
  retry.addEventListener('click',()=>void load());void load();
 }

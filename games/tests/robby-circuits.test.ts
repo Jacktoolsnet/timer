@@ -1,3 +1,4 @@
+import {robbyPrototypeRows} from './robby-prototype-fixture.ts';
 import {test} from 'node:test';
 import {robbyCopy} from '../src/lib/robby-copy.ts';
 import assert from 'node:assert/strict';
@@ -55,7 +56,7 @@ test('route analysis allows closed but activatable gates and rejects a plate sea
 // Deterministic walkthroughs prepare every push destination first. All idle
 // physics ticks are checked too: no unavoidable death or false blocked menu.
 function solve(level:number){
- const s=newRobby(robbyLevelRows(level)),moves:Direction[]=[];
+ const s=newRobby(robbyPrototypeRows(level)),moves:Direction[]=[];
  const tick=(d?:Direction)=>{stepRobby(s,d);if(d)moves.push(d);assert.notEqual(s.phase,'lost');assert.equal(robbyHasPossibleRoute(s),true);};
  const act=(d:Direction,settle=true)=>{const before=s.moves;tick(d);assert.equal(s.moves,before+1,`blocked ${d} at ${s.player.x},${s.player.y}`);if(settle)for(let i=0;i<12;i++)tick();};
  const go=(x:number,y:number)=>{
@@ -85,7 +86,7 @@ function solve(level:number){
  const exit=s.tiles.indexOf('exit');go(exit%s.width,Math.floor(exit/s.width));assert.equal(s.hearts,8);assert.equal(s.phase,'won');return moves;
 }
 for(const level of [2,3,4])test(`new workshop ${level+1} is fully solvable with all eight hearts and no false dead-end detection`,()=>{
- const s=newRobby(robbyLevelRows(level));assert.equal(s.width,16);assert.equal(s.height,11);assert.equal(s.total,8);assert.ok(s.circuits!.length>0);
+ const s=newRobby(robbyPrototypeRows(level));assert.equal(s.width,16);assert.equal(s.height,11);assert.equal(s.total,8);assert.ok(s.circuits!.length>0);
  assert.ok(s.objects.some(o=>o.kind==='crate'));assert.ok(solve(level).length>20);
 });
 

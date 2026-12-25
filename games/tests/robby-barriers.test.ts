@@ -1,3 +1,4 @@
+import {robbyPrototypeRows} from './robby-prototype-fixture.ts';
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {newRobby,stepRobby,robbySnapshot,robbyTile,robbyObjectCell,robbyLevelRows,robbyBarrierCycle,robbyBarrierState,robbyBarrierOpen,robbyGateOpen,robbyCircuitPowered,ROBBY_BARRIER_CLOSED_TICKS as CLOSED,ROBBY_BARRIER_OPEN_TICKS as OPEN,ROBBY_BARRIER_WARN_TICKS as WARN,ROBBY_LEVEL_COUNT,type Direction} from '../src/lib/robby-engine.ts';
@@ -30,10 +31,47 @@ test('closing never crushes Robby; the cycle continues and closes once the occup
  for(let i=0;i<5;i++)stepRobby(s);assert.equal(s.phase,'playing');assert.equal(s.tick,PERIOD+5);
  stepRobby(s,'right');assert.equal(robbyBarrierOpen(s,3,1),false);assert.equal(s.events.filter(e=>e.kind==='barrier-close').length,1);
 });
-test('cargo also holds an occupied field open and can leave without resetting its clock',()=>{
- const s=newRobby(['#########','#RCZ..hE#','#########']);s.tick=CLOSED-1;stepRobby(s,'right');assert.equal(s.objects[0].x,3);
- s.tick=PERIOD-1;stepRobby(s);assert.equal(robbyBarrierState(s,3,1)!.phase,'held');stepRobby(s,'right');
- assert.equal(s.objects[0].x,4);assert.equal(s.player.x,3);stepRobby(s,'left');assert.equal(robbyBarrierOpen(s,3,1),false);
+test('a closing laser destroys a crate before it can be pushed out',()=>{
+ const s=newRobby(['#########','#RCZ..hE#','#########']);s.tick=CLOSED-1;
+ stepRobby(s,'right');assert.equal(s.objects[0].x,3);assert.equal(s.phase,'playing');
+ s.tick=PERIOD-2;stepRobby(s);assert.equal(s.objects.length,1);assert.equal(robbyBarrierState(s,3,1)!.phase,'warning');
+ stepRobby(s,'right');assert.equal(s.objects.length,0);assert.equal(s.phase,'playing');
+ assert.ok(s.events.some(e=>e.kind==='crate-burn'&&e.x===3&&e.y===1));
+ assert.ok(s.events.some(e=>e.kind==='barrier-close'));
+ assert.equal(s.blasts!.at(-1)!.kind,'laser');
+ stepRobby(s);assert.equal(s.events.some(e=>e.kind==='crate-burn'),false);
+});
+test('a crate moved out during the warning survives the next red phase',()=>{
+ const s=newRobby(['#########','#RCZ..hE#','#########']);s.tick=CLOSED-1;stepRobby(s,'right');
+ s.tick=PERIOD-2;stepRobby(s,'right');assert.equal(s.objects[0].x,4);
+ stepRobby(s,'left');assert.equal(s.objects.length,1);assert.equal(robbyBarrierState(s,3,1)!.phase,'closed');
+ assert.equal(s.events.some(e=>e.kind==='crate-burn'),false);
+});
+test('destroying the only usable weight makes a distant required gate unsolvable',()=>{
+ const s=newRobby(['#############','#RCZ.1..I.hE#','#############']);s.tick=CLOSED-1;stepRobby(s,'right');
+ assert.equal(robbyHasPossibleRoute(s),true);
+ s.tick=PERIOD-1;stepRobby(s);
+ assert.equal(s.objects.length,0);assert.equal(robbyHasPossibleRoute(s),false);
+ assert.equal(robbyGateOpen(s,8,1),false);
+});
+test('losing an unnecessary crate does not falsely end an otherwise solvable level',()=>{
+ const s=newRobby(['#############','#RCZ.1..I.hE#','#############']);
+ s.objects.push({id:1,kind:'crate',x:5,y:1,moving:false});s.tick=CLOSED-1;stepRobby(s,'right');
+ s.tick=PERIOD-1;stepRobby(s);assert.equal(s.objects.length,1);
+ assert.equal(robbyHasPossibleRoute(s),true);assert.equal(robbyGateOpen(s,8,1),true);
+});
+test('offset lasers destroy crates on their own closing tick, without damaging neighbors',()=>{
+ const s=newRobby(['#########','#R.YX.hE#','#########']);
+ s.objects.push({id:0,kind:'crate',x:3,y:1,moving:false},{id:1,kind:'bomb',x:2,y:1,moving:false});
+ s.tick=PERIOD-24-2;stepRobby(s);assert.equal(s.objects.length,2);
+ stepRobby(s);assert.deepEqual(s.objects.map(o=>o.kind),['bomb']);
+ assert.equal(s.objects[0].fuse,undefined);assert.equal(robbyTile(s,4,1),'brick');assert.equal(s.phase,'playing');
+});
+test('non-crate cargo retains its existing laser occupancy protection',()=>{
+ for(const kind of ['rock','bomb','balloon'] as const){
+  const s=newRobby(['#########','#R.Z..hE#','#########']);s.objects.push({id:0,kind,x:3,y:1,moving:false});
+  s.tick=PERIOD-1;stepRobby(s);assert.equal(s.objects.length,1);assert.equal(robbyBarrierState(s,3,1)!.phase,'held');
+ }
 });
 test('closed barriers block pushed cargo and conveyor delivery, not only the robot',()=>{
  const s=newRobby(['#########','#RCZ..hE#','#########']);stepRobby(s,'right');assert.equal(s.player.x,1);assert.equal(s.objects[0].x,2);
@@ -81,7 +119,7 @@ test('route analysis never mistakes a temporary closed field for a permanent dea
 });
 
 function solve(level:number){
- const s=newRobby(robbyLevelRows(level)),protectedCells=new Set(level===14?['6,8']:[]);
+ const s=newRobby(robbyPrototypeRows(level)),protectedCells=new Set(level===14?['6,8']:[]);
  const tick=(d?:Direction)=>{stepRobby(s,d);assert.notEqual(s.phase,'lost',`lost ${s.player.x},${s.player.y}`);assert.equal(robbyHasPossibleRoute(s),true,`false dead end ${s.player.x},${s.player.y}`);};
  const act=(d:Direction)=>{
   const before=s.moves;for(let wait=0;wait<=PERIOD;wait++){
@@ -120,6 +158,6 @@ test('all one hundred levels and barrier instructions have four complete transla
 });
 
 test('missing the receiver plate in workshop fifteen still detects an irrecoverable cargo drop',()=>{
- const s=newRobby(robbyLevelRows(14));s.objects[0].x=6;s.objects[0].y=7;s.player={x:2,y:8};s.tiles[8*s.width+6]='empty';
+ const s=newRobby(robbyPrototypeRows(14));s.objects[0].x=6;s.objects[0].y=7;s.player={x:2,y:8};s.tiles[8*s.width+6]='empty';
  for(let i=0;i<3;i++)stepRobby(s);assert.equal(s.objects[0].y,8);assert.equal(s.phase,'playing');assert.equal(robbyHasPossibleRoute(s),false);
 });

@@ -13,3 +13,9 @@ test('Robby only accepts bounded completed-level score and active-tick metrics',
  for(let i=0;i<ROBBY_LEVEL_COUNT;i++)assert.equal(robbyResult({...result,points:ROBBY_MAX_POINTS[i]},'level-'+String(i+1).padStart(2,'0')).points,ROBBY_MAX_POINTS[i]);
  assert.throws(()=>robbyResult({...result,points:1425},'level-20'));
 });
+
+test('unpublished introductory redesign removes the first workshop bonus allowance',()=>{
+ assert.deepEqual(ROBBY_MAX_POINTS.slice(0,20),Array(20).fill(800));
+ assert.equal(robbyResult({...result,points:800},'level-01').points,800);
+ assert.throws(()=>robbyResult({...result,points:825},'level-01'));
+});

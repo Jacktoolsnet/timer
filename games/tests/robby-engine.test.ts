@@ -1,3 +1,4 @@
+import {robbyPrototypeRows} from './robby-prototype-fixture.ts';
 import {robbyInterior} from '../src/lib/robby-board-view.ts';
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
@@ -50,9 +51,9 @@ test('start confirmation storage is isolated, versioned and tolerates blocked st
  const map=new Map<string,string>(),storage={getItem:(key:string)=>map.get(key)??null,setItem:(key:string,value:string)=>{map.set(key,value);},removeItem:(key:string)=>{map.delete(key);}};
  const store=robbyConfirmationStore(storage);assert.equal(store.read(),false);assert.equal(store.save(),true);assert.equal(store.read(),true);assert.ok(map.has(ROBBY_ACK_KEY));storage.setItem(ROBBY_ACK_KEY,'old');assert.equal(store.read(),false);store.clear();assert.equal(map.size,0);assert.equal(robbyConfirmationStore(null).save(),false);
 });
-test('the shipped level can be completed without rushing, including all eight hearts',()=>{
- const s=newRobby(),map:Record<string,Direction>={U:'up',D:'down',L:'left',R:'right'};
- // A real route through the production level; waiting after every move proves
+test('the former prototype regression map can be completed without rushing, including all eight hearts',()=>{
+ const s=newRobby(robbyPrototypeRows(0)),map:Record<string,Direction>={U:'up',D:'down',L:'left',R:'right'};
+ // A real route through the archived prototype level; waiting after every move proves
  // that success does not depend on frame rate or speed-running a falling rock.
  const route='UURULLUUURURRRDRRRRRRRRDDDDDLRDDLLLLLLLUURURUUUUURRRRRR';
  for(const letter of route){stepRobby(s,map[letter]);for(let i=0;i<12;i++)stepRobby(s);assert.notEqual(s.phase,'lost');}
@@ -86,7 +87,7 @@ test('the outer collision ring is invisible while interior puzzle walls stay vis
   assert.equal(robbyInterior(s,x,y),!edge);
   if(edge)assert.equal(robbyTile(s,x,y),'wall');
  }
- assert.equal(robbyInterior(s,2,4),true);assert.equal(robbyTile(s,2,4),'wall');
+ assert.equal(robbyInterior(s,6,4),true);assert.equal(robbyTile(s,6,4),'wall');
  const g=newRobby(['#####','#R..#','#..E#','#####']);stepRobby(g,'left');stepRobby(g,'up');assert.deepEqual(g.player,{x:1,y:1});
 });
 
@@ -127,3 +128,23 @@ for(const side of [-1,1]){
   assert.equal(robbyTile(s,4,2),'moss','support directly below the original position stays intact');
  });
 }
+
+test('a manual sphere push cannot add a second horizontal edge roll in the same tick',()=>{
+ const s=newRobby(['#########','#RO.....#','#m##.mmE#','#########']);
+ stepRobby(s,'right');assert.deepEqual([s.objects[0].x,s.objects[0].y],[3,1]);assert.equal(s.events.filter(e=>e.kind==='push').length,1);assert.equal(s.events.some(e=>e.kind==='fall'),false);
+ stepRobby(s);assert.deepEqual([s.objects[0].x,s.objects[0].y],[4,1],'an exposed edge still rolls naturally on the next tick');
+ stepRobby(s);assert.deepEqual([s.objects[0].x,s.objects[0].y],[4,2],'gravity still follows the edge roll');
+});
+test('a single manual push on a solid floor has no horizontal momentum',()=>{
+ for(const cargo of ['O','C','D']){
+  const s=newRobby(['#########',`#R${cargo}....E#`,'#########']);stepRobby(s,'right');
+  for(let i=0;i<30;i++)stepRobby(s);
+  assert.deepEqual([s.objects[0].x,s.objects[0].y],[3,1]);assert.deepEqual(s.player,{x:2,y:1});
+ }
+});
+
+test('a manually pushed sphere still falls down a cleared shaft without continuing sideways',()=>{
+ const s=newRobby(['########','#RO....#','#mm.mmE#','#mm.mmm#','########']);
+ stepRobby(s,'right');assert.deepEqual([s.objects[0].x,s.objects[0].y],[3,2]);
+ stepRobby(s);assert.deepEqual([s.objects[0].x,s.objects[0].y],[3,3]);
+});

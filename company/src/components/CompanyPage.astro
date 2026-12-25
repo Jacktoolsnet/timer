@@ -140,7 +140,6 @@ const spotlights = rawSpotlights.map(tool => ({...tool,name:t(tool.name),title:t
         <div class="timer-card-actions"><a class="secondary games-secondary" href={gamePath(lang,game.id)}>{gc.details}</a><a class="primary games-primary" href={game.play}>{gc.play}</a></div>
       </article>)}
     </div>
-    <p class="games-external-note">{gc.noticeText}</p>
   </section>
   </section>
   <LatestBlogPost lang={lang} />
@@ -155,7 +154,6 @@ const spotlights = rawSpotlights.map(tool => ({...tool,name:t(tool.name),title:t
 .tools-section[hidden]{display:none}
 .game-preview img{display:block;width:100%;height:100%;object-fit:cover;border-radius:10px}
 #racer-card-title{display:flex;justify-content:center;align-items:center;gap:.5rem}
-.games-external-note{font-size:calc(.875rem * var(--font-scale,1));color:var(--muted);line-height:1.8;max-width:48rem;margin-top:1.5rem}
 
 .company-hero{padding-block:3rem;gap:2rem}
 .tools-section{border-top:0;padding-top:3rem}

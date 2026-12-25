@@ -1,28 +1,43 @@
 ---
+import {robbyCopy} from '../lib/robby-copy';
+import {robbyBoardCopy} from '../lib/robby-board-copy';
+import {robbyCampaignCopy} from '../lib/robby-campaign-copy';
+import {ROBBY_CHAPTER_SIZE,ROBBY_LEVEL_COUNT} from '../lib/robby-expansion-levels';
 import {invadersBoardCopy} from '../lib/invaders-board-copy';
 import {classicCopy} from '../lib/classic-invaders-copy';
-import {portalArtwork} from '../lib/portal-artwork';
-import invadersMark from '../../public/images/jackinvaders.svg?raw';
+import RobbyArtwork from './RobbyArtwork.astro';
+import InvadersTurretArtwork from './InvadersTurretArtwork.astro';
 import LeaderboardEmpty from './LeaderboardEmpty.astro';
 import {copy} from '../lib/copy';
 import {catalogCopy} from '../lib/catalog-copy';
 import type {Language} from '../lib/i18n';
-const {lang,game='racer'}=Astro.props as {lang:Language;game?:'racer'|'invaders'};const t=copy(lang),inv=invadersBoardCopy(lang),isInvaders=game==='invaders';
-const title=isInvaders?'Top 10 · JackInvaders':catalogCopy[lang].top;
+const {lang,game='racer'}=Astro.props as {lang:Language;game?:'racer'|'invaders'|'robby'};const t=copy(lang),inv=invadersBoardCopy(lang),isInvaders=game==='invaders';
+const isRobby=game==='robby',robby=robbyBoardCopy(lang),campaign=isRobby?robbyCampaignCopy(lang):null,levelTitles=campaign?.titles.slice(0,ROBBY_LEVEL_COUNT)??[];
+const title=isRobby?'Top 10 · Robby Quest':isInvaders?'Top 10 · JackInvaders':catalogCopy[lang].top;
 const headingId='catalog-board-title-'+game;
 const base=import.meta.env.DEV?'':import.meta.env.PUBLIC_BACKEND_URL||'https://backend.jacktools.net';
 ---
 <section class="catalog-board" data-catalog-board data-game={game} data-api-base={base} data-copy={JSON.stringify({loading:t.leaderboardLoading,empty:t.leaderboardEmpty,error:t.leaderboardError})} aria-labelledby={headingId}>
- <div class="catalog-board-heading"><div><p class="eyebrow">{isInvaders?classicCopy[lang].mode:t.leaderboardMode} · {isInvaders?inv.leaderboardSeason:t.leaderboardSeason}</p><h4 id={headingId}>{title}</h4></div>
+ <div class="catalog-board-heading"><div><p class="eyebrow">{isRobby?robby.title:isInvaders?classicCopy[lang].mode:t.leaderboardMode}{!isRobby&&' · '+(isInvaders?inv.leaderboardSeason:t.leaderboardSeason)}</p><h4 id={headingId}>{title}</h4></div>
  <div class="catalog-periods" role="group" aria-label={t.leaderboardTitle}>
   {(['today','week','all'] as const).map((period,i)=><button type="button" data-catalog-period={period} aria-pressed={i===0?'true':'false'}>{t.leaderboardPeriods[[0,1,3][i]]}</button>)}
  </div></div>
+ {isRobby&&<div class="catalog-level">
+  <label for={'catalog-level-'+game}>{robbyCopy[lang].levelLabel}</label>
+  <div class="catalog-level-field">
+   <svg class="catalog-level-symbol" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true" focusable="false"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><path d="M14 17.5h7m-3.5-3.5v7"/></svg>
+   <select id={'catalog-level-'+game} data-catalog-level>{campaign!.chapters.map((chapter,index)=><optgroup label={String(index+1).padStart(2,'0')+' · '+chapter}>{levelTitles.slice(index*ROBBY_CHAPTER_SIZE,(index+1)*ROBBY_CHAPTER_SIZE).map((name,i)=>{const level=index*ROBBY_CHAPTER_SIZE+i;return <option value={level}>{String(level+1).padStart(2,'0')} · {name}</option>;})}</optgroup>)}</select>
+   <svg class="catalog-level-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m7 10 5 5 5-5"/></svg>
+  </div>
+  <p>{robby.ranking}</p>
+ </div>}
+
  <div class="catalog-results" data-catalog-results>
  <p data-catalog-status role="status" aria-live="polite">{t.leaderboardLoading}</p>
- {isInvaders?<div class="catalog-empty" data-leaderboard-empty hidden role="status" aria-live="polite"><div class="catalog-empty-art" aria-hidden="true" set:html={portalArtwork(invadersMark)}/><h5 data-empty-title>{inv.emptyTitle}</h5><p>{inv.emptyBody}</p><a class="catalog-empty-play" href={'/'+lang+'/jackinvaders/'}>{invadersBoardCopy(lang).play}<span aria-hidden="true"> →</span></a></div>:<LeaderboardEmpty lang={lang} playHref={'/'+lang+'/jacktools-racer-modes/'}/>}
+ {isRobby?<div class="catalog-empty" data-leaderboard-empty hidden role="status" aria-live="polite"><div class="catalog-empty-art" aria-hidden="true"><RobbyArtwork/></div><h5 data-empty-title>{robby.empty}</h5><p>{robby.emptyBody}</p><a class="catalog-empty-play" href={'/'+lang+'/jacktools-robby-quest/'}>{robbyCopy[lang].start}<span aria-hidden="true"> →</span></a></div>:isInvaders?<div class="catalog-empty" data-leaderboard-empty hidden role="status" aria-live="polite"><div class="catalog-empty-art" aria-hidden="true"><InvadersTurretArtwork/></div><h5 data-empty-title>{inv.emptyTitle}</h5><p>{inv.emptyBody}</p><a class="catalog-empty-play" href={'/'+lang+'/jackinvaders/'}>{invadersBoardCopy(lang).play}<span aria-hidden="true"> →</span></a></div>:<LeaderboardEmpty lang={lang} playHref={'/'+lang+'/jacktools-racer-modes/'}/>}
  <button type="button" class="catalog-retry" data-catalog-retry hidden>{t.leaderboardRetry}</button>
  <div class="catalog-table-wrap" data-catalog-table hidden tabindex="0" role="region" aria-label={title}>
- <table><thead><tr><th scope="col">{t.leaderboardRank}</th><th scope="col">{t.points}</th><th scope="col">{isInvaders?inv.wave:t.distance}</th><th scope="col">{isInvaders?inv.kills:t.leaderboardCheckpoints}</th></tr></thead><tbody></tbody></table>
+ <table><thead><tr><th scope="col">{t.leaderboardRank}</th><th scope="col">{t.points}</th><th scope="col">{isRobby?robby.steps:isInvaders?inv.wave:t.distance}</th><th scope="col">{isRobby?robby.time:isInvaders?inv.kills:t.leaderboardCheckpoints}</th></tr></thead><tbody></tbody></table>
  </div>
  </div>
  
@@ -32,8 +47,19 @@ const base=import.meta.env.DEV?'':import.meta.env.PUBLIC_BACKEND_URL||'https://b
  document.querySelectorAll<HTMLElement>('[data-catalog-board]').forEach(setupCatalogLeaderboard);
 </script>
 <style>
+ .catalog-level{display:grid;gap:9px;margin-top:22px;min-width:0}
+ .catalog-level label{font-size:11px;font-weight:650;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+ .catalog-level-field{position:relative;min-width:0;border-radius:12px;background:var(--surface)}
+ .catalog-level select{appearance:none;-webkit-appearance:none;display:block;width:100%;min-width:0;min-height:54px;background:transparent;color:var(--text);border:1px solid var(--line);border-radius:12px;padding:14px 44px 14px 48px;font:inherit;font-size:14px;font-weight:600;line-height:1.5;cursor:pointer;text-overflow:ellipsis;box-shadow:0 2px 6px #00000005}
+ .catalog-level select:hover{border-color:var(--accent)}
+ .catalog-level select:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-color:var(--accent)}
+ .catalog-level select :is(option,optgroup){background:var(--bg);color:var(--text)}
+ .catalog-level-symbol,.catalog-level-chevron{position:absolute;top:50%;transform:translateY(-50%);pointer-events:none;color:var(--accent);width:20px;height:20px}
+ .catalog-level-symbol{left:16px}.catalog-level-chevron{right:15px}
+ .catalog-level p{margin:2px 0 0;color:var(--muted);font-size:12px;line-height:1.6}
+ @media(forced-colors:active){.catalog-level select{appearance:auto;padding-right:12px}.catalog-level-chevron{display:none}.catalog-level-symbol{color:CanvasText}}
  .catalog-empty{min-height:400px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:24px 12px;color:var(--text)}
- .catalog-empty-art{width:140px;color:var(--accent)}
+ .catalog-empty-art{width:min(100%,260px);color:var(--accent)}
  .catalog-empty-art :global(svg){display:block;width:100%;height:auto}
  .catalog-empty h5{margin:18px 0 10px;font-size:clamp(18px,2.4vw,25px);text-wrap:balance}
  .catalog-empty p{margin:0;max-width:340px;color:var(--muted);font-size:14px;line-height:1.8}

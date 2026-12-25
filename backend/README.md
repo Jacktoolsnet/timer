@@ -834,3 +834,11 @@ Alle 100 Level sind freigegeben. Der letzte Track heißt level-100, ohne zusätz
 führende Null. Tracks außerhalb 01–100 oder mit falscher Formatierung bleiben abgewiesen.
 Backend mit dem Games-Frontend gemeinsam aktualisieren/neustarten;
 keine zusätzlichen .env-Einträge und keine Migration.
+
+### Robby Quest – Einsteigerkapitel überarbeitet (25. Dezember 2026)
+
+Die noch unveröffentlichte Kampagne hat neue Layouts für Level 01–10.
+Keine Bonusobjekte im Einstieg: Level 01 ist jetzt auf 800 statt 1100 Punkte
+begrenzt; Level 02–19 bleiben bei 800. `workshop-v1`, 100 Tracks und
+API-Struktur bleiben unverändert. Games und Backend zusammen aktualisieren.
+Keine Migration, keine neuen .env-Werte und keine Datenbank-Löschung nötig.

@@ -1,3 +1,4 @@
+import {robbyPrototypeRows} from './robby-prototype-fixture.ts';
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {newRobby,stepRobby,robbySnapshot,robbyTile,robbyObjectCell,robbyMagnetPull,robbyMagnetActive,robbyLevelRows,ROBBY_LEVEL_COUNT,ROBBY_MAGNET_RANGE,ROBBY_MAGNET_TICKS,ROBBY_DELTAS,type Direction,type RobbyGame,type Tile} from '../src/lib/robby-engine.ts';
@@ -62,7 +63,7 @@ test('emitters survive explosions and lost/paused simulation does not move spher
  s.phase='lost';const copy=robbySnapshot(s);advance(s,10);assert.deepEqual(robbySnapshot(s),copy);
 });
 function solution(level:number){
- const s=newRobby(robbyLevelRows(level)),protectedCell=level===15?{x:9,y:5}:{x:9,y:6};
+ const s=newRobby(robbyPrototypeRows(level)),protectedCell=level===15?{x:9,y:5}:{x:9,y:6};
  const tick=(d?:Direction)=>{stepRobby(s,d);assert.notEqual(s.phase,'lost');assert.equal(robbyHasPossibleRoute(s),true,`level ${level+1}, tick ${s.tick}`);};
  const go=(tx:number,ty:number)=>{
   const queue=[{x:s.player.x,y:s.player.y,path:[] as Direction[]}],seen=new Set<string>();let path:Direction[]|undefined;
@@ -93,7 +94,7 @@ test('all one hundred levels and magnet instructions are available in four langu
 });
 
 test('a sphere lost below the delivery plate remains a real deadend despite the magnet',()=>{
- const s=newRobby(robbyLevelRows(16));s.objects[0].x=9;s.objects[0].y=8;s.tiles[8*s.width+9]='empty';
+ const s=newRobby(robbyPrototypeRows(16));s.objects[0].x=9;s.objects[0].y=8;s.tiles[8*s.width+9]='empty';
  assert.equal(robbyHasPossibleRoute(s),false);
 });
 test('a magnetic edge release still gives Robby the normal initial falling escape tick',()=>{

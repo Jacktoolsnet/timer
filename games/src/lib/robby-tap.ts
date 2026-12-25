@@ -23,11 +23,11 @@ export function robbyTapWalk(player:Cell,target:Cell):RobbyWalk|undefined{
  const [sx,sy]=ROBBY_DELTAS[direction];
  return {direction,target:dx&&dy?{x:player.x+sx,y:player.y+sy}:{...target}};
 }
-/** Stop on arrival, a blocked step or unexpected movement (e.g. a portal).
+/** Stop after one push, on arrival, a blocked step or unexpected movement (e.g. a portal).
  * With board state, only a temporarily closed timed barrier can retain the
  * command. Simulation decides whether a step/push is legal; no pathfinding. */
-export function robbyContinueWalk(walk:RobbyWalk|undefined,before:Cell,after:Cell,board?:RobbySnapshot):RobbyWalk|undefined{
- if(!walk)return;const [dx,dy]=ROBBY_DELTAS[walk.direction];
+export function robbyContinueWalk(walk:RobbyWalk|undefined,before:Cell,after:Cell,board?:RobbySnapshot&{events?:readonly{kind:string}[]}):RobbyWalk|undefined{
+ if(!walk||board?.events?.some(event=>event.kind==='push'))return;const [dx,dy]=ROBBY_DELTAS[walk.direction];
  // A predictable, non-lethal timed barrier is the sole waiting exception.
  // Ordinary walls/cargo still stop the command; keyboard/new taps can cancel.
  if(board&&after.x===before.x&&after.y===before.y&&robbyTile(board,before.x+dx,before.y+dy)==='barrier'&&!robbyBarrierOpen(board,before.x+dx,before.y+dy))return walk;

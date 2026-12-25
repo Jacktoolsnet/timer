@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {newRobby,robbyLevelRows,stepRobby,robbyTile,robbyGateOpen,robbyBarrierOpen,robbyTransportTarget,ROBBY_DELTAS,ROBBY_LEVEL_COUNT,type Direction} from '../src/lib/robby-engine.ts';
+import {newRobby,robbyLevelRows,stepRobby,robbyTile,robbyGateOpen,robbyBarrierOpen,robbyTransportTarget,ROBBY_DELTAS,ROBBY_LEVEL_COUNT,ROBBY_BARRIER_CLOSED_TICKS,ROBBY_BARRIER_OPEN_TICKS,type Direction} from '../src/lib/robby-engine.ts';
 import {robbyHasPossibleRoute} from '../src/lib/robby-route.ts';
 
 /** Replay only real inputs and idle ticks. Never edit the simulation to "solve" a room. */
@@ -165,7 +165,7 @@ function solution(level:number,waitForBonuses=false,collectBonus=false,initialDe
   assert.equal(robbyGateOpen(game,10,5),true);break;
  case 49:
   go(8,6);go(8,5);go(8,4);go(10,7);go(10,6);go(10,5);go(10,4);
-  go(2,8);go(2,9);go(4,4);go(3,4);go(3,3);tick('left');wait(20);
+  go(2,8);go(2,9);go(5,4);go(4,4);go(3,4);go(3,3);tick('left');wait(20);
   go(2,4);tick('right');tick('right');wait(30);
   assert.equal(robbyGateOpen(game,12,5),false,'finale requires the second delivery too');
   go(10,3);tick('right');wait(20);
@@ -225,7 +225,10 @@ function solution(level:number,waitForBonuses=false,collectBonus=false,initialDe
   go(6,7);go(9,3);go(11,3);go(12,7);go(12,8);
   assert.equal(robbyGateOpen(game,13,5),true);break;
  case 63:
-  go(7,6);go(7,5);go(6,5);go(3,4);go(3,3);tick('left');wait(70);
+  go(7,6);go(7,5);go(6,5);go(3,4);
+  // Release the fragile support early in a green window, not just before red.
+  while(game.tick%(ROBBY_BARRIER_CLOSED_TICKS+ROBBY_BARRIER_OPEN_TICKS)!==ROBBY_BARRIER_CLOSED_TICKS)tick();
+  go(3,3);tick('left');wait(70);
   assert.ok(game.objects.some(o=>o.kind==='crate'&&o.x===5&&o.y===5),'cargo waits in the buffer, without a timed push');
   assert.equal(robbyGateOpen(game,10,5),false);
   go(4,5);tick('right');tick('left');wait(65);
@@ -331,7 +334,7 @@ function solution(level:number,waitForBonuses=false,collectBonus=false,initialDe
   tick('right');tick('right');assert.ok(game.objects.some(o=>o.x===7&&o.y===6),'same crate holds the first gate');
   tick('right');tick('right');go(8,5);assert.equal(robbyGateOpen(game,12,5),true);break;
  case 84:
-  go(4,5);go(4,4);go(4,3);tick('left');wait(20);go(3,5);tick('right');tick('left');wait(15);
+  go(5,5);go(4,5);go(4,4);go(4,3);tick('left');wait(20);go(3,5);tick('right');tick('left');wait(15);
   assert.equal(robbyGateOpen(game,10,5),true);break;
  case 85:
   go(9,2);go(9,6);go(9,5);go(9,4);go(10,4);go(8,6);go(8,5);go(8,4);go(8,3);
@@ -379,7 +382,7 @@ function solution(level:number,waitForBonuses=false,collectBonus=false,initialDe
   assert.ok(game.objects.some(o=>o.kind==='crate'&&o.x===11&&o.y===2));
   go(2,8);tick('left');wait(60);assert.equal(robbyGateOpen(game,12,5),true);assert.equal(robbyGateOpen(game,13,5),true);break;
  case 93:
-  go(2,5);go(2,4);go(10,5);go(10,4);go(11,4);
+  go(2,5);go(2,4);go(3,4);go(8,4);go(10,5);go(10,4);go(11,4);
   go(4,3);tick('left');wait(20);go(7,3);tick('right');wait(20);
   assert.ok(game.objects.some(o=>o.x===4&&o.y===4));assert.ok(game.objects.some(o=>o.x===7&&o.y===4));
   go(5,4);tick('left');tick('up');wait(25);assert.equal(robbyGateOpen(game,12,5),false);
@@ -430,11 +433,12 @@ for(let level=24;level<ROBBY_LEVEL_COUNT;level++){
  test(`workshop ${level+1}: mandatory goals remain solvable after bonus expiry`,()=>{solution(level,true);});
 }
 
-test('the original 24 layouts remain byte-for-byte unchanged for existing boards',async()=>{
+test('original mechanics fixtures and workshops 21–24 retain their exact layouts',async()=>{
  const {readFileSync}=await import('node:fs'),{createHash}=await import('node:crypto');
  const hashes=JSON.parse(readFileSync(new URL('./fixtures/robby-legacy-levels.json',import.meta.url),'utf8'));
  assert.equal(hashes.length,24);
- for(let i=0;i<24;i++)assert.equal(createHash('sha256').update(robbyLevelRows(i).join('\n')).digest('hex'),hashes[i]);
+ const {robbyPrototypeRows}=await import('./robby-prototype-fixture.ts');
+ for(let i=0;i<24;i++)assert.equal(createHash('sha256').update((i<20?robbyPrototypeRows(i):robbyLevelRows(i)).join('\n')).digest('hex'),hashes[i]);
 });
 test('campaign chapters, localized copy and preview assets cover exactly the playable levels',async()=>{
  const {robbyCampaignCopy,robbyPreviewIndex}=await import('../src/lib/robby-campaign-copy.ts');

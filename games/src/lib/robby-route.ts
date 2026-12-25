@@ -1,4 +1,4 @@
-import {ROBBY_MAGNET_RANGE,robbyBeltDirection,robbyTile,robbyTransportTarget,type RobbySnapshot} from './robby-engine.ts';
+import {ROBBY_MAGNET_RANGE,robbyBeltDirection,robbyPushTerrainAllows,robbyTile,robbyTransportTarget,type RobbySnapshot} from './robby-engine.ts';
 
 /** A conservative impossibility check, not an exhaustive puzzle solver.
  * Assume moss/hearts can be cleared, movable objects can leave, and bombs can
@@ -62,7 +62,7 @@ export function robbyHasPossibleRoute(game:RobbySnapshot):boolean{
    const {x,y}=o;
    const vertical=!objectBlocked(x,y+(o.kind==='balloon'?-1:1));
    const roll=o.kind!=='balloon'&&o.kind!=='crate'&&[-1,1].some(dx=>!objectBlocked(x+dx,y)&&!objectBlocked(x+dx,y+1));
-   const push=o.kind!=='balloon'&&(o.kind==='crate'?neighbors.some(([dx,dy])=>!objectBlocked(x+dx,y+dy)&&!hard(x-dx,y-dy)):[-1,1].some(dx=>!objectBlocked(x+dx,y)&&!hard(x-dx,y)));
+   const push=o.kind!=='balloon'&&(o.kind==='crate'?neighbors.some(([dx,dy])=>!objectBlocked(x+dx,y+dy)&&robbyPushTerrainAllows(game,o.kind,x+dx,y+dy)&&!hard(x-dx,y-dy)):[-1,1].some(dx=>!objectBlocked(x+dx,y)&&!hard(x-dx,y)));
    const belt=o.kind!=='balloon'&&robbyBeltDirection(game,x,y);
    const reversible=game.circuits?.some(c=>c.switches?.length&&c.belts?.some(b=>b.x===x&&b.y===y));
    const carried=!!belt&&(!objectBlocked(x+belt,y)||reversible&&!objectBlocked(x-belt,y));
@@ -139,6 +139,7 @@ export function robbyHasPossibleRoute(game:RobbySnapshot):boolean{
    // is powered before the move and remains open once occupied by the cargo.
    const canEnter=(x:number,y:number,standing?:{x:number;y:number},origin?:{x:number;y:number})=>{
     if(!inside(x,y)||hard(x,y)||robbyTile(game,x,y)==='exit')return false;
+    if(standing&&!robbyPushTerrainAllows(game,o.kind,x,y))return false;
     if(robbyTile(game,x,y)!=='gate'||occupiedGates.has(key(x,y)))return true;
     const circuit=game.circuits?.find(c=>c.gates.some(g=>g.x===x&&g.y===y));
     return !!circuit&&(switchable.has(circuit.channel)||canPower(circuit.plates,(px,py)=>accessible.has(key(px,py))&&(!standing||standing.x===px&&standing.y===py),index,(px,py)=>!standing||standing.x===px&&standing.y===py+1,origin));

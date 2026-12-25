@@ -1158,11 +1158,14 @@ body.focus-view .clock-alarm-badge { max-width:calc(100% - 175px); }
 .clock-design-thumbnail { width:48px; height:48px; flex:0 0 48px; object-fit:contain; border-radius:8px; }
 .clock-design-thumbnail[hidden] { display:none; }
 
-/* Orbit clock: seconds outside, minutes in the middle, hours inside. */
-#orbit-clock { display:none; width:min(360px,100%); height:auto; overflow:visible; fill:none; }
+/* Orbit clock: seconds inside, minutes in the middle, hours outside. */
+#orbit-clock { display:none; width:min(440px,100%); height:auto; overflow:visible; fill:none; }
 [data-view=orbit] #orbit-clock { display:block; }
 [data-view=orbit] #analog-clock { display:none; }
 [data-view=orbit] #digital-clock { position:absolute; width:1px; height:1px; padding:0; margin:-1px; clip-path:inset(50%); overflow:hidden; white-space:nowrap; }
+#orbit-minute-scale line { stroke:var(--text); stroke-opacity:.22; stroke-width:.6; }
+#orbit-minute-scale line.major { stroke-opacity:.4; }
+#orbit-minute-scale text { fill:var(--text); fill-opacity:.65; stroke:none; font:8px system-ui,sans-serif; text-anchor:middle; dominant-baseline:central; }
 #orbit-clock .orbit-track { stroke:var(--accent); stroke-opacity:.25; stroke-width:1.5; }
 #orbit-clock .orbit-planet { fill:var(--accent); stroke:var(--surface); stroke-width:2; }
 #orbit-clock .orbit-hour .orbit-planet { fill:var(--text); }
@@ -1415,7 +1418,7 @@ body.focus-view #binary-clock { width:min(90vw,calc(100dvh - 300px),560px); padd
 /* Independent companion displays for orbit and sundial; date settings stay separate. */
 #orbit-readout-options[hidden],#sundial-readout-options[hidden] { display:none; }
 :is(#orbit-readout-options,#sundial-readout-options) > label { display:flex; flex-direction:column; gap:8px; }
-#orbit-view { display:none; width:min(360px,100%); min-width:0; text-align:center; container-type:inline-size; }
+#orbit-view { display:none; width:min(440px,100%); min-width:0; text-align:center; container-type:inline-size; }
 [data-view=orbit] #orbit-view { display:block; }
 .clock-display[data-view=orbit] #orbit-view #orbit-clock { display:block; width:100%; height:auto; max-width:100%; }
 #orbit-digital,#sundial-digital,#orbit-flip { display:none; }

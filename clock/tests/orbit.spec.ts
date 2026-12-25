@@ -12,7 +12,7 @@ test('orbit view uses zoned time, supports smooth seconds and preserves preferen
   await expect(page.locator('#orbit-clock .orbit-sun-ray')).toHaveCount(8);
   await expect(page.locator('#analog-clock')).toBeHidden();
   await expect(page.locator('#flip-clock')).toBeHidden();
-  await expect(page.locator('#orbit-second circle')).toHaveAttribute('cy', '268');
+  await expect(page.locator('#orbit-second circle')).toHaveAttribute('cy', '202');
   await page.locator('input[name=smooth]').check();
   await page.clock.runFor(100);
   const angle = await page.locator('#orbit-second circle').getAttribute('cx');
@@ -37,7 +37,7 @@ test('reduced motion keeps orbit seconds discrete', async ({ page }) => {
   await page.getByRole('option', { name: 'Orbit clock', exact: true }).click();
   await page.locator('input[name=smooth]').check();
   await page.clock.runFor(100);
-  await expect(page.locator('#orbit-second circle')).toHaveAttribute('cy', '268');
+  await expect(page.locator('#orbit-second circle')).toHaveAttribute('cy', '202');
 });
 
 
@@ -53,7 +53,13 @@ test('orbit inherits all dial designs, numerals and square trajectories', async 
   await expect(face.locator('.dial-numerals text').last()).toHaveAttribute('y','34');
   const point=face.locator('#orbit-second circle');
   const x=Number(await point.getAttribute('cx')), y=Number(await point.getAttribute('cy'));
-  expect(Math.hypot(x-160,y-160)).toBeCloseTo(108,5);
+  expect(Math.hypot(x-160,y-160)).toBeCloseTo(42,5);
+  for(const [unit,radius] of [['minute',84],['hour',108]] as const){
+    const planet=face.locator(`#orbit-${unit} circle`);
+    expect(Math.hypot(Number(await planet.getAttribute('cx'))-160,Number(await planet.getAttribute('cy'))-160)).toBeCloseTo(radius,5);
+  }
+  await expect(face.locator('#orbit-minute-scale line')).toHaveCount(120);
+  await expect(face.locator('#orbit-minute-scale text')).toHaveText(['0','5','10','15','20','25','30','35','40','45','50','55']);
   const roundX=Number(await face.locator('#orbit-second circle').getAttribute('cx'));
   await selectDialDesign(page,'square-roman');
   await expect(face).toHaveAttribute('data-design','square-roman');
@@ -62,9 +68,11 @@ test('orbit inherits all dial designs, numerals and square trajectories', async 
   expect(Number(await face.locator('#orbit-second circle').getAttribute('cx'))).toBeGreaterThan(roundX);
   await page.locator('input[name=numbers]').uncheck();
   await expect(face.locator('.dial-numerals')).toBeHidden();
+  await expect(face.locator('#orbit-minute-scale text').first()).toBeHidden();
   await selectDialDesign(page,'minimal');
   await expect(face.locator('.dial-numerals text')).toHaveCount(4);
   await expect(face.locator('.dial-numerals')).toBeHidden();
+  await expect(face.locator('#orbit-minute-scale text').first()).toBeHidden();
   await page.locator('input[name=numbers]').check();
   await expect(face.locator('.dial-numerals')).toBeVisible();
 });

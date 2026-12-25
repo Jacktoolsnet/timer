@@ -1,4 +1,5 @@
 ---
+import RobbyCompanyDetails from './RobbyCompanyDetails.astro';
 import Layout from '../layouts/Layout.astro';
 import {gameCatalogue,catalogueCopy} from '../lib/game-catalogue';
 import {gamePath} from '../lib/games-copy';
@@ -11,13 +12,17 @@ const schema={'@context':'https://schema.org','@type':'VideoGame',name:game.name
 ---
 <Layout lang={lang} title={game.name} description={content[1]} route={'games/'+gameId} gamePage={gameId} homeAlternates={false}>
  <script type="application/ld+json" set:html={JSON.stringify(schema).replaceAll('<','\\u003c')}/>
- <article class="company-games">
+ <article class:list={['company-games',{'company-robby-detail':gameId==='jacktools-robby-quest'}]}>
   <nav class="company-games-back" aria-label={t.back}><a href={gamePath(lang)}>← {t.back}</a></nav>
   <header class="games-hero"><p class="eyebrow">JACKTOOLS / GAMES</p><h1>{game.name}</h1><p class="company-game-pitch">{content[0]}</p><p>{content[1]}</p><a class="games-primary" href={game.play}>{t.play} ↗</a></header>
   <figure class="company-game-art detail-game-art"><img src={game.image} width={game.width} height={game.height} alt={content[4]} fetchpriority="high"/><figcaption>{content[4]}</figcaption></figure>
   <section class="company-game-intro"><h2>{t.about}</h2><p>{content[2]}</p></section>
   <section><h2>{t.controls}</h2><p>{content[3]}</p></section>
-  <section><h2>{t.notice}</h2><p>{t.noticeText}</p></section>
+  {gameId==='jacktools-robby-quest'&&<RobbyCompanyDetails lang={lang}/>}
   <div class="company-game-actions"><a class="games-primary" href={game.play}>{t.play} ↗</a><a class="games-secondary" href={gamePath(lang)}>{t.back}</a></div>
  </article>
 </Layout>
+
+<style>
+.company-robby-detail .detail-game-art img{aspect-ratio:auto}
+</style>

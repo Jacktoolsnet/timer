@@ -1,6 +1,7 @@
+import {robbyPrototypeRows} from './robby-prototype-fixture.ts';
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {newRobby,stepRobby,robbySnapshot,robbyTile,robbyLevelRows,robbyCircuitPowered,robbyGateOpen,ROBBY_FRAGILE_TICKS,ROBBY_LEVEL_COUNT,type Direction} from '../src/lib/robby-engine.ts';
+import {newRobby,stepRobby,robbySnapshot,robbyTile,robbyCircuitPowered,robbyGateOpen,ROBBY_FRAGILE_TICKS,ROBBY_LEVEL_COUNT,type Direction} from '../src/lib/robby-engine.ts';
 import {robbyHasPossibleRoute} from '../src/lib/robby-route.ts';
 import {robbyFloorPose} from '../src/lib/robby-floor.ts';
 import {robbyCopy} from '../src/lib/robby-copy.ts';
@@ -66,7 +67,7 @@ test('fracture drawing grows through stages, collapses once and respects reduced
 });
 
 function solve(level:number){
- const s=newRobby(robbyLevelRows(level));let cracks=0,crumbles=0;
+ const s=newRobby(robbyPrototypeRows(level));let cracks=0,crumbles=0;
  const tick=(d?:Direction)=>{stepRobby(s,d);cracks+=s.events.filter(e=>e.kind==='crack').length;crumbles+=s.events.filter(e=>e.kind==='crumble').length;
   assert.notEqual(s.phase,'lost',`lost at ${s.player.x},${s.player.y}`);assert.equal(robbyHasPossibleRoute(s),true,`false dead end at ${s.player.x},${s.player.y}`);};
  const settle=()=>{for(let i=0;i<ROBBY_FRAGILE_TICKS+18;i++)tick();};
@@ -116,7 +117,7 @@ test('route analysis allows a fragile support to release an otherwise trapped cr
  assert.equal(s.phase,'won');
 });
 test('a broken support below plate II still detects an irrecoverable missed plate in workshop nine',()=>{
- const s=newRobby(robbyLevelRows(8));s.objects[0].x=4;s.objects[0].y=6;s.objects[1].x=7;s.objects[1].y=7;
+ const s=newRobby(robbyPrototypeRows(8));s.objects[0].x=4;s.objects[0].y=6;s.objects[1].x=7;s.objects[1].y=7;
  s.player={x:6,y:8};s.tiles[8*s.width+6]='empty';s.tiles[8*s.width+7]='fragile';s.floors!.push({x:7,y:8});
  assert.equal(robbyHasPossibleRoute(s),true);stepRobby(s,'right');stepRobby(s,'left');
  for(let i=0;i<ROBBY_FRAGILE_TICKS+4;i++)stepRobby(s);

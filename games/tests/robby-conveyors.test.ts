@@ -1,6 +1,7 @@
+import {robbyPrototypeRows} from './robby-prototype-fixture.ts';
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {newRobby,stepRobby,robbySnapshot,robbyTile,robbyBeltDirection,robbyLevelRows,robbyCircuitPowered,robbyGateOpen,ROBBY_BELT_TICKS,ROBBY_LEVEL_COUNT,ROBBY_BOMB_FUSE,type Direction,type RobbyGame,type RobbyObject} from '../src/lib/robby-engine.ts';
+import {newRobby,stepRobby,robbySnapshot,robbyTile,robbyBeltDirection,robbyCircuitPowered,robbyGateOpen,ROBBY_BELT_TICKS,ROBBY_LEVEL_COUNT,ROBBY_BOMB_FUSE,type Direction,type RobbyGame,type RobbyObject} from '../src/lib/robby-engine.ts';
 import {robbyHasPossibleRoute} from '../src/lib/robby-route.ts';
 import {robbyCopy} from '../src/lib/robby-copy.ts';
 const cargo=(s:RobbyGame,kind:RobbyObject['kind'],x:number,y:number)=>{const o={id:s.objects.length,kind,x,y,moving:false};s.objects.push(o);return o;};
@@ -42,8 +43,8 @@ test('opposing belts never swap cargo through one another or overlap',()=>{
  const s=newRobby(['#########','#R.><..E#','#########']);cargo(s,'crate',3,1);cargo(s,'rock',4,1);
  for(let i=0;i<30;i++)stepRobby(s);assert.deepEqual(s.objects.map(o=>o.x),[3,4]);
 });
-test('manual pushes and falling onto a belt cannot cause a second movement that tick',()=>{
- const s=newRobby(['#########','#RC>>..E#','#########']);s.tick=2;stepRobby(s,'right');assert.equal(s.objects[0].x,3);
+test('a manual crate shove onto a belt is blocked, but falling cargo lands without a second movement',()=>{
+ const s=newRobby(['#########','#RC>>..E#','#########']);s.tick=2;stepRobby(s,'right');assert.equal(s.objects[0].x,2);assert.equal(s.player.x,1);assert.equal(s.events.some(e=>e.kind==='push'),false);
  const t=newRobby(['#########','#R.O...E#','#..>>...#','#########']);t.tick=2;stepRobby(t);assert.deepEqual([t.objects[0].x,t.objects[0].y],[3,2]);
 });
 test('floating capsules ignore belt support and direction',()=>{
@@ -83,9 +84,46 @@ test('a belt can deliver Robby to an unlocked portal but not a locked one',()=>{
  const s=newRobby(['#######','#R>E..#','#######']);stepRobby(s,'right');pulse(s);assert.equal(s.phase,'won');
  const t=newRobby(['#######','#R>Eh.#','#######']);stepRobby(t,'right');pulse(t);assert.equal(t.phase,'playing');assert.equal(t.player.x,2);
 });
-test('belts do not force cargo into Robby, including when a circuit changes state',()=>{
- const s=newRobby(['#########','#R.>1I.E#','#########']);cargo(s,'crate',3,1);s.player={x:4,y:1};pulse(s);
- assert.equal(s.objects[0].x,3);assert.equal(s.phase,'playing');s.player={x:2,y:1};pulse(s);assert.equal(s.objects[0].x,4);assert.equal(robbyGateOpen(s,5,1),true);
+test('a conveyor crate crushes Robby from either side and freezes the simulation',()=>{
+ for(const dx of [-1,1] as const){
+  const s=newRobby(['#########','#R..>..E#','#########']);
+  s.tiles[s.width+4]=dx<0?'belt-left':'belt-right';
+  const o=cargo(s,'crate',4,1);s.player={x:4+dx,y:1};
+  stepRobby(s);stepRobby(s);assert.equal(s.phase,'playing','no collision before the pulse');
+  stepRobby(s);assert.equal(s.phase,'lost');assert.equal(s.death,'crush');
+  assert.deepEqual(s.beltImpact,{objectId:o.id,direction:dx});
+  assert.equal(o.x,4,'keep the approach position for the impact animation');
+  assert.deepEqual(s.events,[{kind:'lose',x:4+dx,y:1}]);
+  const snapshot=robbySnapshot(s);snapshot.beltImpact!.direction=dx===1?-1:1;
+  assert.equal(s.beltImpact!.direction,dx,'snapshot impact is independent');
+  const before=robbySnapshot(s);stepRobby(s,'right');assert.deepEqual(robbySnapshot(s),before);
+ }
+});
+test('Robby can step away before a conveyor crate arrives',()=>{
+ const s=newRobby(['#########','#R.>...E#','#mmmmmmm#','#########']);cargo(s,'crate',3,1);
+ s.player={x:4,y:1};s.tick=ROBBY_BELT_TICKS-1;stepRobby(s,'down');
+ assert.equal(s.phase,'playing');assert.deepEqual(s.player,{x:4,y:2});assert.equal(s.objects[0].x,4);
+ assert.equal(s.beltImpact,undefined);
+});
+test('a crate just fallen onto a belt cannot also crush Robby during that tick',()=>{
+ const s=newRobby(['#########','#R.C...E#','#..>....#','#########']);
+ s.player={x:4,y:2};s.tick=ROBBY_BELT_TICKS-1;stepRobby(s);
+ assert.equal(s.phase,'playing');assert.deepEqual([s.objects[0].x,s.objects[0].y],[3,2]);
+ for(let i=0;i<ROBBY_BELT_TICKS;i++)stepRobby(s);
+ assert.equal(s.phase,'lost');
+});
+test('a lethal delivery stops following cargo and does not activate the plate beyond Robby',()=>{
+ const s=newRobby(['#########','#R>>1I.E#','#########']);
+ const front=cargo(s,'crate',3,1),back=cargo(s,'crate',2,1);s.player={x:4,y:1};pulse(s);
+ assert.equal(s.phase,'lost');assert.equal(front.x,3);assert.equal(back.x,2);
+ const t=newRobby(['#########','#R.>1I.E#','#########']);cargo(t,'crate',3,1);pulse(t);
+ assert.equal(t.objects[0].x,4);assert.equal(robbyGateOpen(t,5,1),true);
+});
+test('other conveyor cargo keeps its existing non-crushing horizontal collision rule',()=>{
+ for(const kind of ['rock','bomb'] as const){
+  const s=newRobby(['#########','#R.>...E#','#########']);cargo(s,kind,3,1);s.player={x:4,y:1};pulse(s);
+  assert.equal(s.phase,'playing');assert.equal(s.objects[0].x,3);
+ }
 });
 test('route analysis allows belt-only transport even with no reachable pushing cell behind cargo',()=>{
  const s=newRobby(['###########','#R##>1.I.E#','#.....#...#','###########']);cargo(s,'crate',4,1);
@@ -95,7 +133,7 @@ test('route analysis allows belt-only transport even with no reachable pushing c
 // Full solutions: preserve supporting moss, prepare the receiving shafts before
 // releasing cargo, and never rely on lifting crates or tight reaction timing.
 function solveConveyorWorkshop(level:number,missPlate:0|1|2=0){
- const s=newRobby(robbyLevelRows(level));let carries=0;
+ const s=newRobby(robbyPrototypeRows(level));let carries=0;
  const tick=(d?:Direction)=>{stepRobby(s,d);carries+=s.events.filter(e=>e.kind==='convey').length;assert.equal(s.phase==='lost',false,`lost at ${s.player.x},${s.player.y}`);assert.equal(robbyHasPossibleRoute(s),true,`false dead end at ${s.player.x},${s.player.y}`);};
  const settle=()=>{for(let i=0;i<24;i++)tick();};
  const act=(d:Direction,idle=true)=>{const before=s.moves;tick(d);assert.ok(s.moves>before,`blocked ${d} at ${s.player.x},${s.player.y}`);if(idle)settle();};
@@ -149,3 +187,30 @@ test('all seven workshops and conveyor instructions are localized without Englis
 test('the actual final workshop detects a crate fallen past plate II without forcing Robby to die',()=>solveConveyorWorkshop(6,2));
 
 test('the final workshop also detects a crate just one row below plate II',()=>solveConveyorWorkshop(6,1));
+
+for(const belt of ['<','>','(',')'])for(const [direction,dx,dy] of [['left',-1,0],['right',1,0],['up',0,-1],['down',0,1]] as const){
+ test(`crate cannot be manually pushed ${direction} onto belt ${belt}`,()=>{
+  const rows=Array.from({length:7},()=>Array(9).fill('#'));
+  rows[3][4]='C';rows[3-dy][4-dx]='R';rows[3+dy][4+dx]=belt;rows[1][1]='E';
+  if(belt==='('||belt===')')rows[1][2]='a';
+  const s=newRobby(rows.map(r=>r.join('')));stepRobby(s,direction);
+  // A forbidden downward shove cannot suspend independent gravity.
+  assert.deepEqual(s.player,{x:4-dx,y:3-dy});assert.deepEqual([s.objects[0].x,s.objects[0].y],[4,dy===1?4:3]);assert.equal(s.events.some(e=>e.kind==='push'),false);
+ });
+}
+test('a crate may fall onto a belt, ride it and be pushed onto ordinary ground',()=>{
+ const s=newRobby(['#########','#R.C...E#','#..>>...#','#########']);
+ stepRobby(s);assert.deepEqual([s.objects[0].x,s.objects[0].y],[3,2]);
+ for(let i=0;i<5;i++)stepRobby(s);assert.equal(s.objects[0].x,5);
+ const t=newRobby(['#########','#R>C...E#','#########']);
+ stepRobby(t,'right');stepRobby(t,'right');assert.equal(t.player.x,3);assert.equal(t.objects[0].x,4);
+});
+test('route analysis does not invent a forbidden crate shove to reach a belt-only pressure plate',()=>{
+ const s=newRobby(['############','#RC>>>1.IhE#','############']);
+ assert.equal(robbyHasPossibleRoute(s),false);
+});
+
+for(const kind of ['O','D'])test(`${kind} keeps its existing manual belt-entry rule`,()=>{
+ const s=newRobby(['#########',`#R${kind}>>..E#`,'#########']);stepRobby(s,'right');
+ assert.equal(s.player.x,2);assert.equal(s.objects[0].x,3);assert.ok(s.events.some(e=>e.kind==='push'));
+});

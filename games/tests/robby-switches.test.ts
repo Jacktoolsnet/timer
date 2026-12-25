@@ -1,3 +1,4 @@
+import {robbyPrototypeRows} from './robby-prototype-fixture.ts';
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {newRobby,stepRobby,robbySnapshot,robbyTile,robbyLevelRows,robbyCircuitPowered,robbyGateOpen,robbyBeltDirection,ROBBY_LEVEL_COUNT,type Direction} from '../src/lib/robby-engine.ts';
@@ -59,7 +60,7 @@ test('an empty switch circuit without a plate is not automatically powered by ro
 });
 
 function solve(level:number){
- const s=newRobby(robbyLevelRows(level)),protectedCells=new Set(level===10?['3,6','9,6']:[]);
+ const s=newRobby(level<20?robbyPrototypeRows(level):robbyLevelRows(level)),protectedCells=new Set(level===10?['3,6','9,6']:[]);
  const tick=(d?:Direction)=>{stepRobby(s,d);assert.notEqual(s.phase,'lost',`lost at ${s.player.x},${s.player.y}`);assert.equal(robbyHasPossibleRoute(s),true,`false dead end at ${s.player.x},${s.player.y}`);};
  const act=(d:Direction)=>{const before=s.moves;tick(d);assert.ok(s.moves>before,`blocked ${d} at ${s.player.x},${s.player.y}`);};
  const go=(x:number,y:number)=>{
@@ -104,7 +105,7 @@ test('one switch can reverse a belt and open a gate together; plate power alone 
  assert.equal(robbyGateOpen(s,6,1),true);assert.equal(robbyBeltDirection(s,4,1),-1);
 });
 test('workshop eleven detects an irrecoverable delivery past plate II',()=>{
- const s=newRobby(robbyLevelRows(10));s.player={x:2,y:8};
+ const s=newRobby(robbyPrototypeRows(10));s.player={x:2,y:8};
  s.objects[0].x=3;s.objects[0].y=5;s.objects[1].x=9;s.objects[1].y=5;
  s.tiles[6*s.width+3]='empty';for(let i=0;i<3;i++)stepRobby(s);
  assert.equal(s.phase,'playing');assert.equal(s.objects[0].y,6);

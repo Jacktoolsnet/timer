@@ -1,8 +1,22 @@
 # JackTools Robby Quest – Gameplay-Roadmap
 
-Stand: 23. Dezember 2026. Die folgenden Ideen wurden vom Nutzer ausdrücklich
+Stand: 25. Dezember 2026. Die folgenden Ideen wurden vom Nutzer ausdrücklich
 begrüßt und sollen bei der Weiterentwicklung erhalten bleiben. Geplant bedeutet
 nicht, dass ein Element bereits im Spiel verfügbar ist.
+
+## Aktuell: Dramaturgie statt weiterer Level
+
+Die 100 Level sind vorhanden. Nach menschlichen Spieltests wird die Kampagne
+kapitelweise neu abgestimmt: [Lernpfad und Abnahme](./LEARNING-PATH.md).
+**Kapitel 1 (01–10) ist neu aufgebaut**, ohne frühe Bomben, Bänder, Rissplatten
+oder mehrere Stromkreise. Das Feedback zum Einstieg ist positiv.
+**Kapitel 2 (11–20) ist ebenfalls neu aufgebaut:** Kisten und Platten festigen,
+Förderbänder einführen, eine Ruhepause und zwei überschaubare Lieferaufgaben als
+Abschluss. Nach der Zugangskorrektur in Level 19 ist das Spieltest-Feedback
+auch für Kapitel 2 positiv. Als Nächstes folgt die Überarbeitung von Kapitel 3.
+Kapitel 3–10 sind noch nicht überarbeitet; die unten genannten ursprünglichen
+Levelnummern dokumentieren die Entwicklung der Mechaniken, nicht den neuen Lernpfad.
+Keine neue Board-Version vor Erstveröffentlichung nötig (Betreiberentscheidung).
 
 ## Jetzt umgesetzt
 

@@ -1,3 +1,4 @@
+import {robbyPrototypeRows} from './robby-prototype-fixture.ts';
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {newRobby,stepRobby,robbySnapshot,robbyTile,robbyLevelRows,ROBBY_LEVEL_COUNT,ROBBY_DELTAS,type Direction} from '../src/lib/robby-engine.ts';
@@ -44,7 +45,7 @@ test('reading snapshots during pause does not age plants and restart restores th
  const fresh=newRobby(['#######','#Rf.hE#','#######']);assert.equal(fresh.score,0);assert.equal(robbyFlowerState(fresh.flowers![0],fresh.tick).phase,'bud');
 });
 function solve(collect:boolean){
- const s=newRobby(robbyLevelRows(19)),plants=new Set(s.flowers!.map(f=>`${f.x},${f.y}`));
+ const s=newRobby(robbyPrototypeRows(19)),plants=new Set(s.flowers!.map(f=>`${f.x},${f.y}`));
  const go=(tx:number,ty:number)=>{
   const queue=[{...s.player,path:[] as Direction[]}],seen=new Set<string>();let path:Direction[]|undefined;
   for(let i=0;i<queue.length;i++){

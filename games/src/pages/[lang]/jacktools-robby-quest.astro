@@ -14,7 +14,7 @@ import {robbyCopy} from '../../lib/robby-copy';
 import '../../styles/robby.css';
 export function getStaticPaths(){return languages.map(lang=>({params:{lang},props:{lang}}));}
 const {lang}=Astro.props as {lang:Language},c=robbyCopy[lang],b=robbyBoardCopy(lang);
-const {titles:levelTitles,chapters}=robbyCampaignCopy(lang);
+const {titles:levelTitles,bodies:levelBodies,chapters}=robbyCampaignCopy(lang);
 const schema={'@context':'https://schema.org','@type':'VideoGame',name:'JackTools Robby Quest',description:c.description,inLanguage:lang,url:new URL('/'+lang+'/jacktools-robby-quest/',Astro.site).href,gamePlatform:'Web browser',playMode:'SinglePlayer',isAccessibleForFree:true,genre:'Puzzle',image:new URL('/images/robby-quest-concept.png',Astro.site).href};
 ---
 <Layout lang={lang} title="JackTools Robby Quest" description={c.description} route="jacktools-robby-quest">
@@ -35,7 +35,7 @@ const schema={'@context':'https://schema.org','@type':'VideoGame',name:'JackTool
     <div class="robby-menu" role="dialog" aria-labelledby="robby-title" aria-describedby="robby-body">
      <div class="robby-menu-intro">
      <div class="robby-menu-brand"><img src="/images/robby-quest.svg" width="54" height="54" alt=""/><span>JACKTOOLS<em>ROBBY QUEST</em></span><i aria-hidden="true">///</i></div>
-     <p id="robby-level-title" class="robby-level-tag">01 / {c.level}</p><h2 id="robby-title" tabindex="-1">{c.ready}</h2><p id="robby-body">{c.description}</p>
+     <p id="robby-level-title" class="robby-level-tag">01 / {levelTitles[0]}</p><h2 id="robby-title" tabindex="-1">{c.ready}</h2><p id="robby-body">{levelBodies[0]}</p>
      <div id="robby-result" hidden><span>♥ <b id="robby-final-hearts">0 / 8</b></span><span>{c.moves} <b id="robby-final-moves">0</b></span><span>{c.points}<b id="robby-final-points">0</b></span><span>{c.flowers}<b id="robby-final-flowers">0</b></span></div>
      </div>
      <div class="robby-menu-controls">

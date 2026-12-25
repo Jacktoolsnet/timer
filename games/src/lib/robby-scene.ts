@@ -1,3 +1,5 @@
+import {robbyExitBeamPose,ROBBY_EXIT_BEAM_SECONDS} from './robby-exit-beam';
+import {robbyTransportPose,ROBBY_TRANSPORT_SECONDS} from './robby-transport-view';
 import {robbyFlowerState} from './robby-flowers';
 import * as THREE from 'three';
 import {robbyBarrierAppearance} from './robby-barrier-view';
@@ -436,11 +438,51 @@ export function createRobbyScene(canvas:HTMLCanvasElement,host:HTMLElement,initi
  const particles=Array.from({length:24},()=>{const p=mesh(lumpGeo,lumpMaterial,world);p.visible=false;return {mesh:p,life:0,vx:0,vy:0};});let particleIndex=0,lastMoves=-1,lastHearts=-1;
  const impactSparks=Array.from({length:14},()=>{const p=mesh(unitBox,amber,world);p.visible=false;return p;});
  const bursts=Array.from({length:8},()=>{const blastMaterial=new THREE.MeshBasicMaterial({map:glowTexture,color:'#ffb34e',transparent:true,opacity:.45,depthWrite:false,toneMapped:false});materials.add(blastMaterial);const group=new THREE.Group();world.add(group);group.visible=false;mesh(haloGeo,blastMaterial,group,0,0,.7).scale.set(2.2,2.2,1);const bits=Array.from({length:10},()=>mesh(unitBox,amber,group));return {group,bits,material:blastMaterial};});
+ // Private fade materials: shared body paints must never fade the workshop.
+ const transportFades=new Map<THREE.Group,{mesh:THREE.Mesh;original:THREE.Material|THREE.Material[];faded:THREE.Material|THREE.Material[]}[]>();
+ function fadeTransport(group:THREE.Group,opacity:number){
+  let links=transportFades.get(group);
+  if(!links){
+   links=[];const copies=new Map<THREE.Material,THREE.Material>();
+   const copy=(source:THREE.Material)=>{
+    let m=copies.get(source);if(m)return m;
+    m=source.clone();m.transparent=true;m.depthWrite=false;materials.add(m);copies.set(source,m);return m;
+   };
+   group.traverse(object=>{if(object instanceof THREE.Mesh){const original=object.material;links!.push({mesh:object,original,faded:Array.isArray(original)?original.map(copy):copy(original)});}});
+   transportFades.set(group,links);
+  }
+  for(const link of links){
+   link.mesh.material=link.faded;
+   const faded=Array.isArray(link.faded)?link.faded:[link.faded],original=Array.isArray(link.original)?link.original:[link.original];
+   faded.forEach((m,i)=>m.opacity=original[i].opacity*opacity);
+  }
+ }
+ const transportBeams=Array.from({length:transportPads.size},()=>{
+  const paint=new THREE.MeshBasicMaterial({color:'#78eaff',transparent:true,opacity:0,depthWrite:false,blending:THREE.AdditiveBlending,toneMapped:false});materials.add(paint);
+  const root=new THREE.Group();world.add(root);root.visible=false;
+  const column=mesh(haloGeo,paint,root,0,0,.9);column.scale.set(.7,1.35,1);
+  const scan=mesh(unitBox,paint,root,0,0,1.05);scan.scale.set(.82,.025,.02);
+  const particles=Array.from({length:20},()=>mesh(unitBox,paint,root));
+  return {root,paint,scan,particles};
+ });
+ // The exit uses an inward iris, not a second transporter column.
+ const exitBeamPaint=new THREE.MeshBasicMaterial({color:'#86ffb2',transparent:true,opacity:0,depthWrite:false,blending:THREE.AdditiveBlending,toneMapped:false});materials.add(exitBeamPaint);
+ const exitGoldPaint=new THREE.MeshBasicMaterial({color:'#ffdf8a',transparent:true,opacity:0,depthWrite:false,blending:THREE.AdditiveBlending,toneMapped:false});materials.add(exitGoldPaint);
+ const exitBeam=new THREE.Group();exitBeam.position.set(ex,ey,0);world.add(exitBeam);exitBeam.visible=false;
+ const exitHaloPaint=new THREE.MeshBasicMaterial({map:glowTexture,color:'#86ffb2',transparent:true,opacity:0,depthWrite:false,blending:THREE.AdditiveBlending,toneMapped:false});materials.add(exitHaloPaint);
+ const exitBeamHalo=mesh(haloGeo,exitHaloPaint,exitBeam,0,0,.98);
+ const exitIris=mesh(geo(new THREE.TorusGeometry(1,.035,6,40)),exitBeamPaint,exitBeam,0,0,1.05);
+ const exitIrisInner=mesh(geo(new THREE.TorusGeometry(1,.018,6,40)),exitGoldPaint,exitBeam,0,0,1.08);
+ const exitMotes=Array.from({length:24},(_,i)=>mesh(unitBox,i%3===0?exitGoldPaint:exitBeamPaint,exitBeam));
  let lastTick=-1,subTick=0;
  let initialized=false,lastTime=0;const reduced=matchMedia('(prefers-reduced-motion: reduce)');
- function draw(state:RobbySnapshot,now=0,animate=false,impactSeconds=ROBBY_IMPACT_SECONDS){
+ function draw(state:RobbySnapshot,now=0,animate=false,impactSeconds=ROBBY_IMPACT_SECONDS,transportSeconds=ROBBY_TRANSPORT_SECONDS,exitSeconds=ROBBY_EXIT_BEAM_SECONDS){
   const dt=lastTime?Math.min(.05,Math.max(0,(now-lastTime)/1000)):0;lastTime=now;updateMoss(state);
   if(lastTick!==state.tick)subTick=0;else if(animate)subTick=Math.min(ROBBY_TICK,subTick+dt);lastTick=state.tick;
+  // Restore opaque originals immediately on completion, pause or restart.
+  for(const links of transportFades.values())for(const link of links)link.mesh.material=link.original;
+  for(const beam of transportBeams)beam.root.visible=false;
+  exitBeam.visible=false;
   for(const [index,wall] of breakableWalls)wall.visible=state.tiles[index]==='brick';
   const speed=!initialized||!animate||reduced.matches?1:1-Math.exp(-dt*30);
   const beltPhase=reduced.matches?0:((state.tick%ROBBY_BELT_TICKS)+subTick/ROBBY_TICK)/ROBBY_BELT_TICKS;
@@ -506,13 +548,13 @@ export function createRobbyScene(canvas:HTMLCanvasElement,host:HTMLElement,initi
    gate.beams.visible=!open;gate.light.emissiveIntensity=open?1.8:.6;
   }
   const [rx,ry]=pos(state.player.x,state.player.y);if(state.warps?.some(w=>w.entity==='robot'&&w.tick===state.tick))robot.position.set(rx,ry,0);robot.position.x+=(rx-robot.position.x)*speed;robot.position.y+=(ry-robot.position.y)*speed;
-  const impact=state.phase==='lost'?robbyImpactPose(impactSeconds,reduced.matches):null;
+  const impact=state.phase==='lost'?robbyImpactPose(impactSeconds,reduced.matches,state.beltImpact?.direction??0):null;
   robot.visible=true;robot.rotation.z=impact?.tilt??0;robot.scale.set(impact?.scaleX??1,impact?.scaleY??1,1);
-  if(impact){robot.position.set(rx,ry-.44*(1-impact.scaleY),0);}
+  if(impact){robot.position.set(rx+(state.beltImpact?.direction??0)*.32*(1-impact.scaleX),state.beltImpact?ry:ry-.44*(1-impact.scaleY),0);}
   if(impact&&state.death==='blast'){robot.scale.set(.85,.85,1);robot.rotation.z=-impact.drop*.5;robot.position.set(rx,ry-impact.drop*.12,0);}
   world.position.set(impact?.shakeX??0,impact?.shakeY??0,0);
   host.dataset.impactPose=impact?'crushed':'normal';
-  const hitter=impact?state.objects.find(ob=>(ob.kind==='rock'||ob.kind==='crate')&&ob.x===state.player.x&&ob.y===state.player.y-1):undefined;
+  const hitter=impact?state.objects.find(ob=>state.beltImpact?ob.id===state.beltImpact.objectId:(ob.kind==='rock'||ob.kind==='crate')&&ob.x===state.player.x&&ob.y===state.player.y-1):undefined;
   for(const g of dynamic.values())g.visible=false;
   for(const ob of state.objects){
    const g=dynamic.get(ob.id)!;g.visible=true;const old=objectPose.get(ob.id),[x,y]=pos(ob.x,ob.y);
@@ -524,7 +566,10 @@ export function createRobbyScene(canvas:HTMLCanvasElement,host:HTMLElement,initi
     bomb.labels.forEach((label,i)=>label.visible=armed&&number===i+1);
     bomb.material.emissiveIntensity=armed&&!reduced.matches?1.4+Math.sin(now*.008)*.5:.9;
    }
-   if(impact&&ob.id===hitter?.id){g.position.set(rx,y+(ry+.12-y)*impact.drop,.39+impact.drop*.3);}
+   if(impact&&ob.id===hitter?.id){
+    if(state.beltImpact)g.position.set(x+(rx-state.beltImpact.direction*.12-x)*impact.drop,ry,.39);
+    else g.position.set(rx,y+(ry+.12-y)*impact.drop,.39+impact.drop*.3);
+   }
   }
   host.dataset.flowers=String(bonusFlowers.size);
   for(const f of state.flowers??[]){
@@ -564,7 +609,7 @@ export function createRobbyScene(canvas:HTMLCanvasElement,host:HTMLElement,initi
    const age=blast?(state.tick-blast.tick)*ROBBY_TICK+(state.phase==='lost'?impactSeconds:subTick):1;
    group.visible=!!blast&&age<.85;material.opacity=.45*Math.max(0,1-age/.85);if(!blast)return;
    const [x,y]=pos(blast.x,blast.y);group.position.set(x,y,0);
-   const expansion=reduced.matches?.8:Math.min(1,age/.6);group.scale.setScalar(.65+expansion*.4);
+   const expansion=reduced.matches?.8:Math.min(1,age/.6);group.scale.setScalar((blast.kind==='laser'?.42:1)*(.65+expansion*.4));
    for(const [j,bit] of bits.entries()){const a=j*Math.PI/5;bit.visible=!reduced.matches;bit.position.set(Math.cos(a)*(.2+expansion),Math.sin(a)*(.2+expansion),.8);bit.rotation.z=a+age*2;bit.scale.set(.06*(1-expansion*.7),.025,.025);}
   });
   for(const [i,spark] of impactSparks.entries()){
@@ -574,6 +619,44 @@ export function createRobbyScene(canvas:HTMLCanvasElement,host:HTMLElement,initi
    spark.rotation.z=angle;spark.scale.set(.07*(1-impact.sparks),.018,.018);
   }
   for(const [index,heart] of hearts){heart.visible=state.tiles[index]==='heart';heart.rotation.y=animate&&!reduced.matches?Math.sin(now*.0018+index)*.18:0;}
+  const beamPose=robbyTransportPose(transportSeconds,reduced.matches);
+  const activeWarps=beamPose.done?[]:(state.warps??[]).filter(w=>w.tick===state.tick);
+  host.dataset.transportPhase=activeWarps.length?(beamPose.opacity===0?'transit':beamPose.side==='from'?'departing':'arriving'):'idle';
+  for(const [i,warp] of activeWarps.entries()){
+   const group=warp.entity==='robot'?robot:dynamic.get(warp.entity);
+   if(!group)continue;
+   const point=warp[beamPose.side],[x,y]=pos(point.x,point.y);
+   group.position.set(x,y,warp.entity==='robot'?0:.39);fadeTransport(group,beamPose.opacity);
+   for(const [sideIndex,side] of (['from','to'] as const).entries()){
+    const beam=transportBeams[i*2+sideIndex];if(!beam)continue;
+    const [bx,by]=pos(warp[side].x,warp[side].y);beam.root.position.set(bx,by,0);
+    beam.root.visible=side===beamPose.side&&beamPose.energy>0;
+    const channel=state.portals?.find(p=>p.ends.some(e=>e.x===warp.from.x&&e.y===warp.from.y))?.channel??1;
+    beam.paint.color.set(transportColors[channel-1]);beam.paint.opacity=beamPose.energy*.65;
+    beam.scan.position.y=-.5+beamPose.progress;
+    beam.particles.forEach((particle,j)=>{
+     const phase=(j*.61803398875+beamPose.progress*.75)%1;
+     particle.position.set(Math.sin(j*2.4)*(.16+(j%3)*.07),-.55+phase*1.1,1.05+(j%2)*.02);
+     particle.scale.set(.016+(j%3)*.006,.035+.07*beamPose.energy,.018);
+    });
+   }
+  }
+  const exitPose=state.phase==='won'?robbyExitBeamPose(exitSeconds,reduced.matches):null;
+  host.dataset.exitBeam=exitPose?exitPose.done?'complete':'dissolving':'idle';
+  host.dataset.exitBeamProgress=String(exitPose?.progress??0);
+  if(exitPose){
+   robot.position.set(ex,ey,.65+exitPose.depth);robot.scale.setScalar(exitPose.scale);robot.rotation.z=exitPose.turn;
+   robot.visible=!exitPose.done;fadeTransport(robot,exitPose.opacity);
+   exitBeam.visible=exitPose.energy>0;
+   exitBeamPaint.opacity=exitPose.energy*.65;exitGoldPaint.opacity=exitPose.energy*.7;exitHaloPaint.opacity=exitPose.energy*.5;
+   exitBeamHalo.scale.setScalar(.9+exitPose.energy*.45);
+   exitIris.scale.setScalar(exitPose.radius);exitIrisInner.scale.setScalar(exitPose.radius*.78);
+   for(const [j,mote] of exitMotes.entries()){
+    const angle=j*Math.PI/12+exitPose.progress*2.6,radius=(.3+(j%4)*.11)*(1-exitPose.progress);
+    mote.position.set(Math.cos(angle)*radius,Math.sin(angle)*radius,1.1);
+    mote.rotation.z=angle;mote.scale.set(.018,.04+exitPose.energy*.025,.02);
+   }
+  }
   const unlocked=state.hearts===state.total;portalMaterial.color.set(unlocked?'#aeff8c':'#82bd69');portalMaterial.emissive.set(unlocked?'#45c531':'#25591b');portalMaterial.emissiveIntensity=unlocked?1.1:.35;
   portalLock.visible=!unlocked;portalHalo.visible=unlocked;host.dataset.portalState=unlocked?'unlocked':'locked';
   portalFaceMaterial.color.set(unlocked?'#ffffff':'#687776');

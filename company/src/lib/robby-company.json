@@ -1,0 +1,222 @@
+{
+  "de": {
+    "pitch": "100 Werkstätten. Kleine Schritte. Clevere Lösungen.",
+    "summary": "Ein Roboter-Puzzle mit 100 handgebauten Leveln in zehn Kapiteln: Räume Moos frei, sammle acht Energieherzen und bringe Robby sicher zum Ausgang. Schwerkraft, Schalter und Maschinen machen jeden Weg zur Denkaufgabe.",
+    "intro": "Robby Quest verbindet eine frontale 3D-Ansicht mit klaren zweidimensionalen Rasterregeln. Moos und Herzen können schwere Objekte tragen. Entfernst du eine Stütze, fallen Metallkugeln oder Kisten nach unten; Kugeln können an freien Kanten auch seitlich abrollen. Beobachte deshalb erst die Umgebung und plane dann deinen nächsten Schritt. Sind alle acht Herzen gesammelt, öffnet sich der grüne Ausgang.",
+    "controls": "Pfeiltasten oder WASD bewegen Robby. Mit Leertaste oder P pausierst du; R startet nach Bestätigung neu. Du kannst auch mit der Maus klicken oder auf dem Touchscreen ein Zielfeld antippen. In derselben Zeile oder Spalte läuft Robby gerade bis zum Ziel oder einem Hindernis. Ein diagonales Ziel bewirkt nur einen Schritt in die stärkere Richtung, keine automatische Wegsuche um Ecken. Ein neuer Tipp ersetzt das Ziel, ein Tipp auf Robby stoppt ihn. Tastatureingaben übernehmen sofort.",
+    "caption": "KI-Konzeptillustration zu JackTools Robby Quest: visuelle Zielrichtung der überwucherten Werkstatt, kein Screenshot des aktuellen Spiels.",
+    "sections": [
+      {
+        "id": "kampagne",
+        "title": "Eine Reise durch zehn Kapitel",
+        "paragraphs": [
+          "Alle 100 Werkstätten sind frei anwählbar. Zehn Kapitel mit jeweils zehn Leveln führen vom Freiräumen einfacher Wege zu vernetzten Transport- und Schaltaufgaben. Der überarbeitete Einstieg in Level 01–10 konzentriert sich auf Bewegung, Schwerkraft, Rollen, Kisten und einen ersten Stromkreis.",
+          "Spätere Kapitel kombinieren bekannte Mechaniken mit neuen Situationen: Lieferungen vorbereiten, Rückwege sichern und Kettenreaktionen in der richtigen Reihenfolge auslösen. Das Spiel bleibt ein Prototyp; weitere Qualitätsrunden betreffen insbesondere Hinweise und Schwierigkeitsverlauf."
+        ]
+      },
+      {
+        "id": "mechaniken",
+        "title": "Eine Werkstatt, die auf dich reagiert",
+        "paragraphs": [
+          "Ein Objekt kann Hindernis und Werkzeug zugleich sein. Kisten lassen sich schieben, aber nicht ziehen; ohne Stütze fallen sie senkrecht. Gewicht auf Druckplatten öffnet Energietore, dauerhafte Schalter behalten ihre Einstellung nach Robbys Weggehen. Farben und Symbole helfen bei der Zuordnung.",
+          "Weitere Werkstätten enthalten Förderbänder, brüchige Böden, Transportportale, rhythmische Energiebarrieren und schaltbare Magnete. Bomben öffnen rissige Wände, Kapseln steigen nach oben und autonome Mäher räumen selbstständig Moos frei. Bereite Auffangräume und Fluchtwege vor, bevor du etwas in Bewegung setzt."
+        ]
+      },
+      {
+        "id": "bonuspunkte",
+        "title": "Acht Herzen sind das Ziel – Boni bleiben freiwillig",
+        "paragraphs": [
+          "Jedes Energieherz zählt 100 Punkte. Blumen, leuchtende Pilze, Samen und zusammengehörige Sammelgruppen eröffnen zusätzliche Punktewege. Blüten haben unterschiedliche Wachstumsphasen; Mäher und bewegte Fracht können Pflanzen beseitigen.",
+          "Ein verpasster Bonus versperrt niemals den Ausgang. Es gibt kein allgemeines Zeitlimit und keinen verpflichtenden Perfektlauf. Einzelne Mechaniken wie Bombenzünder oder brüchige Böden laufen trotzdem nach eigenen Zeitregeln. Pause und Countdown halten die Simulation an. Schritte lassen sich nicht rückgängig machen; wenn ein Plan scheitert, starte das Level neu."
+        ]
+      },
+      {
+        "id": "bestenlisten",
+        "title": "Deine Lösung in der Level-Bestenliste",
+        "paragraphs": [
+          "Nach einem abgeschlossenen Level kannst du das Ergebnis freiwillig und ohne Namen veröffentlichen. Die Ranglisten vergleichen nur Läufe desselben Levels: mehr Punkte zuerst, dann weniger eigene Schritte und anschließend kürzere Spielzeit. Automatische Transporte zählen nicht als eigene Schritte; Pausen, Countdown und Übergänge zählen nicht zur Spielzeit.",
+          "Ergebnisse und Veröffentlichungsoptionen findest du im Pausenmenü. Die Auswahl für weitere Veröffentlichungen gilt für die aktuelle Spielsitzung und lässt sich dort ändern. Noch nicht veröffentlichte Ergebnisse sind nur verfügbar, solange die Spielseite geöffnet bleibt. Auf der Games-Startseite kannst du die Top 10 je Level und Zeitraum ansehen."
+        ]
+      },
+      {
+        "id": "datenschutz",
+        "title": "Im Browser spielen, bewusst veröffentlichen",
+        "paragraphs": [
+          "Du brauchst kein Spielkonto. Die Rätselsimulation läuft im Browser. Für die Bestenliste fordert das Spiel beim Start ein Prüfticket an; zur Vorschau einer Platzierung werden Ergebniswerte ans Backend gesendet. Erst mit deiner Zustimmung zur Veröffentlichung wird ein öffentlicher Lauf gespeichert. Die Prüfung kontrolliert Plausibilität, garantiert aber keinen vollständigen Manipulationsschutz.",
+          "Startbestätigungen können auf dem Gerät gespeichert und im Spiel unter Datenschutz & Bestätigungen zurückgenommen werden. Das ist von Werbeeinwilligung und optionaler Speicherung der Designeinstellungen getrennt. Details findest du in den verlinkten Spiel- und Datenschutzhinweisen."
+        ]
+      }
+    ],
+    "linksTitle": "Spiel, Hintergründe und Hinweise",
+    "guide": "Ausführliche Spielanleitung",
+    "blog": "Robby Quest im Blog",
+    "privacy": "Datenschutz zum Spiel",
+    "terms": "Nutzungsbedingungen",
+    "catalogue": "Games & Bestenlisten"
+  },
+  "en": {
+    "pitch": "100 workshops. Small steps. Clever solutions.",
+    "summary": "A robot puzzle with 100 handcrafted levels across ten chapters: clear moss, collect eight energy hearts and guide Robby safely to the exit. Gravity, switches and machines turn each route into a thinking challenge.",
+    "intro": "Robby Quest combines a front-facing 3D view with clear two-dimensional grid rules. Moss and hearts can support heavy objects. Remove a support and steel spheres or crates fall; spheres can also roll sideways over an open edge. Observe the surroundings before planning your next step. Collect all eight hearts to open the green exit.",
+    "controls": "Use arrow keys or WASD to move. Space or P pauses; R restarts after confirmation. Click with the mouse or tap a target cell on a touchscreen. In the same row or column, Robby walks straight to the target or an obstacle. A diagonal target means one step along the stronger axis, not automatic pathfinding around corners. A new tap replaces the target; tapping Robby stops him. Keyboard input takes over immediately.",
+    "caption": "AI concept illustration for JackTools Robby Quest: a visual direction for the overgrown workshop, not a screenshot of the current game.",
+    "sections": [
+      {
+        "id": "kampagne",
+        "title": "A journey through ten chapters",
+        "paragraphs": [
+          "All 100 workshops can be selected freely. Ten chapters of ten levels lead from clearing simple paths to connected transport and switching puzzles. The revised opening in levels 01–10 focuses on movement, gravity, rolling, crates and a first circuit.",
+          "Later chapters combine familiar mechanisms in new situations: prepare deliveries, secure return routes and trigger chain reactions in the right order. The game remains a prototype; further quality reviews focus especially on hints and the difficulty curve."
+        ]
+      },
+      {
+        "id": "mechaniken",
+        "title": "A workshop that responds to you",
+        "paragraphs": [
+          "An object can be an obstacle and a tool. Crates can be pushed, not pulled; without support, they fall vertically. Weight on pressure plates opens energy gates, while persistent switches keep their state after Robby leaves. Colours and symbols show the connections.",
+          "Further workshops include conveyor belts, brittle floors, transport portals, rhythmic energy barriers and switchable magnets. Bombs open cracked walls, capsules float upward and autonomous mowers clear moss. Prepare receiving spaces and escape routes before setting things in motion."
+        ]
+      },
+      {
+        "id": "bonuspunkte",
+        "title": "Eight hearts are the goal — bonuses stay optional",
+        "paragraphs": [
+          "Each energy heart is worth 100 points. Flowers, glowing mushrooms, seeds and linked collection groups offer additional scoring routes. Flowers have different growth stages; mowers and moving cargo can remove plants.",
+          "Missing a bonus never blocks the exit. There is no overall time limit or mandatory perfect run. Individual mechanisms such as bomb fuses and brittle floors still have their own timing. Pause and countdown freeze the simulation. Moves cannot be undone; restart the level if a plan fails."
+        ]
+      },
+      {
+        "id": "bestenlisten",
+        "title": "Your solution on the level leaderboard",
+        "paragraphs": [
+          "After completing a level, you may publish the result voluntarily and without a name. Rankings compare runs of the same level: more points first, then fewer player steps, then shorter play time. Automatic transports do not count as player steps; pauses, countdowns and transitions do not count toward play time.",
+          "Find results and publishing options in the pause menu. Your choice for later publications applies to the current session and can be changed there. Unpublished results remain available only while the game page stays open. The Games homepage shows the top ten for each level and period."
+        ]
+      },
+      {
+        "id": "datenschutz",
+        "title": "Play in the browser, choose what to publish",
+        "paragraphs": [
+          "No game account is needed. The puzzle simulation runs in your browser. For the leaderboard, the game requests a verification ticket when a level starts; result values are sent to the backend for a rank preview. A public run is stored only with your agreement to publish. Validation checks plausibility, but does not guarantee complete protection against manipulation.",
+          "Entry confirmations may be stored on the device and revoked in the game under Privacy & confirmations. They are separate from advertising consent and optional storage of appearance settings. See the linked game and privacy notices for details."
+        ]
+      }
+    ],
+    "linksTitle": "Game, background and notices",
+    "guide": "Detailed game instructions",
+    "blog": "Robby Quest on the blog",
+    "privacy": "Game privacy notice",
+    "terms": "Terms of use",
+    "catalogue": "Games & leaderboards"
+  },
+  "es": {
+    "pitch": "100 talleres. Pasos pequeños. Soluciones ingeniosas.",
+    "summary": "Un puzle de robots con 100 niveles hechos a mano en diez capítulos: despeja musgo, reúne ocho corazones de energía y lleva a Robby hasta la salida. La gravedad, los interruptores y las máquinas convierten cada ruta en un reto.",
+    "intro": "Robby Quest combina una vista 3D frontal con reglas claras sobre una cuadrícula bidimensional. El musgo y los corazones pueden sostener objetos pesados. Si retiras un apoyo, las esferas metálicas o las cajas caen; las esferas también pueden rodar lateralmente por un borde libre. Observa el entorno antes de actuar. Recoge los ocho corazones para abrir la salida verde.",
+    "controls": "Muévete con las flechas o WASD. Espacio o P pausa; R reinicia tras confirmar. También puedes hacer clic o tocar una casilla de destino. En la misma fila o columna, Robby avanza recto hasta el destino o un obstáculo. Un destino diagonal produce un solo paso en el eje predominante, no una ruta automática por las esquinas. Otro toque sustituye el destino; tocar a Robby lo detiene. El teclado toma el control inmediatamente.",
+    "caption": "Ilustración conceptual con IA de JackTools Robby Quest: orientación visual del taller cubierto de vegetación, no una captura del juego actual.",
+    "sections": [
+      {
+        "id": "kampagne",
+        "title": "Un viaje por diez capítulos",
+        "paragraphs": [
+          "Puedes elegir libremente los 100 talleres. Diez capítulos de diez niveles llevan desde caminos sencillos hasta puzles de transporte y circuitos conectados. El inicio revisado, niveles 01–10, se centra en movimiento, gravedad, rodadura, cajas y un primer circuito.",
+          "Los capítulos posteriores combinan mecanismos conocidos con nuevas situaciones: preparar entregas, asegurar el regreso y activar reacciones en el orden adecuado. El juego sigue siendo un prototipo; las próximas revisiones de calidad se centran especialmente en las pistas y la curva de dificultad."
+        ]
+      },
+      {
+        "id": "mechaniken",
+        "title": "Un taller que responde a tus acciones",
+        "paragraphs": [
+          "Un objeto puede ser obstáculo y herramienta. Las cajas se empujan, no se arrastran; sin apoyo caen verticalmente. El peso sobre placas de presión abre puertas energéticas, mientras que los interruptores persistentes conservan su estado cuando Robby se aleja. Colores y símbolos indican las conexiones.",
+          "Otros talleres incluyen cintas, suelos frágiles, portales, barreras rítmicas y campos magnéticos conmutables. Las bombas abren paredes agrietadas, las cápsulas ascienden y los cortacéspedes autónomos retiran musgo. Prepara zonas de recepción y vías de escape antes de poner algo en movimiento."
+        ]
+      },
+      {
+        "id": "bonuspunkte",
+        "title": "Ocho corazones son el objetivo; los bonos son opcionales",
+        "paragraphs": [
+          "Cada corazón de energía vale 100 puntos. Flores, setas luminosas, semillas y grupos de recolección ofrecen puntos adicionales. Las flores pasan por distintas fases; los cortacéspedes y la carga en movimiento pueden eliminar plantas.",
+          "Perder un bono nunca bloquea la salida. No hay límite de tiempo general ni obligación de lograr una partida perfecta. Mecanismos como las mechas y el suelo frágil sí tienen sus propios tiempos. La pausa y la cuenta atrás congelan la simulación. No se pueden deshacer pasos; reinicia si tu plan falla."
+        ]
+      },
+      {
+        "id": "bestenlisten",
+        "title": "Tu solución en la clasificación por nivel",
+        "paragraphs": [
+          "Tras completar un nivel puedes publicar el resultado voluntariamente y sin nombre. Solo se comparan partidas del mismo nivel: primero más puntos, después menos pasos propios y finalmente menos tiempo de juego. Los transportes automáticos no cuentan como pasos propios; las pausas, cuentas atrás y transiciones no cuentan como tiempo de juego.",
+          "Los resultados y las opciones de publicación están en el menú de pausa. La elección para publicaciones posteriores se aplica a la sesión actual y puede cambiarse allí. Los resultados sin publicar solo están disponibles mientras la página del juego siga abierta. La portada de Games muestra los diez mejores por nivel y periodo."
+        ]
+      },
+      {
+        "id": "datenschutz",
+        "title": "Juega en el navegador y elige qué publicar",
+        "paragraphs": [
+          "No necesitas una cuenta de juego. La simulación se ejecuta en el navegador. Para la clasificación, el juego solicita un comprobante al iniciar un nivel; los valores del resultado se envían al backend para previsualizar la posición. Solo se guarda una partida pública con tu consentimiento para publicarla. La validación comprueba la plausibilidad, pero no garantiza una protección completa contra manipulaciones.",
+          "Las confirmaciones de entrada pueden guardarse en el dispositivo y revocarse en Privacidad y confirmaciones dentro del juego. Son independientes del consentimiento publicitario y del almacenamiento opcional del diseño. Consulta los avisos del juego y de privacidad enlazados."
+        ]
+      }
+    ],
+    "linksTitle": "Juego, contexto y avisos",
+    "guide": "Instrucciones detalladas",
+    "blog": "Robby Quest en el blog",
+    "privacy": "Privacidad del juego",
+    "terms": "Condiciones de uso",
+    "catalogue": "Juegos y clasificaciones"
+  },
+  "fr": {
+    "pitch": "100 ateliers. Petits pas. Solutions astucieuses.",
+    "summary": "Un jeu de réflexion avec un robot, 100 niveaux faits à la main et dix chapitres : dégagez la mousse, récoltez huit cœurs d’énergie et guidez Robby vers la sortie. Gravité, interrupteurs et machines transforment chaque trajet en énigme.",
+    "intro": "Robby Quest associe une vue 3D frontale à des règles précises sur une grille bidimensionnelle. Mousse et cœurs peuvent soutenir des objets lourds. Retirez un support et les sphères métalliques ou les caisses tombent ; les sphères peuvent aussi rouler latéralement au bord d’un espace libre. Observez avant d’agir. Récoltez les huit cœurs pour ouvrir la sortie verte.",
+    "controls": "Déplacez Robby avec les flèches ou WASD. Espace ou P met en pause ; R recommence après confirmation. Vous pouvez aussi cliquer ou toucher une case cible. Sur la même ligne ou colonne, Robby avance tout droit jusqu’à la cible ou un obstacle. Une cible diagonale produit un seul pas selon l’axe dominant, pas un trajet automatique dans les angles. Un nouveau toucher remplace la cible ; toucher Robby l’arrête. Le clavier reprend immédiatement la main.",
+    "caption": "Illustration conceptuelle par IA de JackTools Robby Quest : direction visuelle de l’atelier envahi de végétation, pas une capture du jeu actuel.",
+    "sections": [
+      {
+        "id": "kampagne",
+        "title": "Un voyage en dix chapitres",
+        "paragraphs": [
+          "Les 100 ateliers sont librement sélectionnables. Dix chapitres de dix niveaux mènent des chemins simples aux énigmes de transport et de circuits reliés. Le début remanié, niveaux 01–10, se concentre sur le déplacement, la gravité, le roulement, les caisses et un premier circuit.",
+          "Les chapitres suivants combinent des mécanismes connus dans de nouvelles situations : préparer les livraisons, assurer le retour et déclencher des réactions dans le bon ordre. Le jeu reste un prototype ; les prochaines revues de qualité concernent notamment les indices et la progression de la difficulté."
+        ]
+      },
+      {
+        "id": "mechaniken",
+        "title": "Un atelier qui réagit à vos actions",
+        "paragraphs": [
+          "Un objet peut être obstacle et outil. Les caisses se poussent, mais ne se tirent pas ; sans support, elles tombent verticalement. Le poids sur les plaques ouvre les portes énergétiques, tandis que les interrupteurs persistants conservent leur état après le départ de Robby. Couleurs et symboles indiquent les liens.",
+          "D’autres ateliers proposent tapis roulants, dalles fragiles, portails, barrières rythmiques et aimants commutables. Les bombes ouvrent les murs fissurés, les capsules montent et les tondeuses autonomes dégagent la mousse. Préparez les zones de réception et les issues avant de lancer un mouvement."
+        ]
+      },
+      {
+        "id": "bonuspunkte",
+        "title": "Huit cœurs pour gagner, des bonus facultatifs",
+        "paragraphs": [
+          "Chaque cœur d’énergie rapporte 100 points. Fleurs, champignons lumineux, graines et groupes à compléter offrent des points supplémentaires. Les fleurs passent par différentes phases ; les tondeuses et les charges en mouvement peuvent détruire les plantes.",
+          "Un bonus manqué ne bloque jamais la sortie. Il n’y a ni limite de temps générale ni parcours parfait obligatoire. Les mèches et les dalles fragiles ont toutefois leur propre rythme. La pause et le compte à rebours figent la simulation. Les pas ne s’annulent pas ; recommencez si votre plan échoue."
+        ]
+      },
+      {
+        "id": "bestenlisten",
+        "title": "Votre solution au classement par niveau",
+        "paragraphs": [
+          "Après un niveau terminé, vous pouvez publier le résultat volontairement et sans nom. Seules les parties du même niveau sont comparées : plus de points, puis moins de pas propres, puis un temps plus court. Les transports automatiques ne comptent pas comme pas propres ; pauses, comptes à rebours et transitions sont exclus du temps de jeu.",
+          "Résultats et options de publication se trouvent dans le menu pause. Le choix pour les publications suivantes vaut pour la session actuelle et peut y être modifié. Les résultats non publiés restent disponibles uniquement tant que la page du jeu est ouverte. L’accueil Games affiche les dix meilleurs par niveau et période."
+        ]
+      },
+      {
+        "id": "datenschutz",
+        "title": "Jouer dans le navigateur, publier par choix",
+        "paragraphs": [
+          "Aucun compte de jeu n’est nécessaire. La simulation tourne dans le navigateur. Pour le classement, le jeu demande un ticket de vérification au début du niveau ; les valeurs du résultat sont envoyées au backend pour prévisualiser le rang. Une partie publique est enregistrée uniquement avec votre accord de publication. La vérification contrôle la plausibilité, sans garantir une protection complète contre les manipulations.",
+          "Les confirmations d’entrée peuvent être conservées sur l’appareil et révoquées dans Confidentialité et confirmations du jeu. Elles sont distinctes du consentement publicitaire et du stockage facultatif du thème. Consultez les notices du jeu et de confidentialité liées ci-dessous."
+        ]
+      }
+    ],
+    "linksTitle": "Jeu, coulisses et notices",
+    "guide": "Instructions détaillées",
+    "blog": "Robby Quest sur le blog",
+    "privacy": "Confidentialité du jeu",
+    "terms": "Conditions d’utilisation",
+    "catalogue": "Jeux et classements"
+  }
+}

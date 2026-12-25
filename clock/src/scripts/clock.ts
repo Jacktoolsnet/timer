@@ -95,12 +95,22 @@ function configure(){
  (field('calendarWeek') as HTMLInputElement).disabled=!showWeekControl;
  styledDate.configure(locale,zone,settings.dateView,settings.calendarWeek);
  const orbit=$('orbit-clock');
- if(orbit.dataset.design!==settings.analogDesign){
+ if(orbit.dataset.design!==settings.analogDesign||!$('orbit-minute-scale').hasChildNodes()){
   $('orbit-dial-face').innerHTML=dialMarkup(settings.analogDesign as AnalogDesign,0,false,126);
+  $('orbit-minute-scale').innerHTML=Array.from({length:60},(_,i)=>{
+   const major=i%5===0;
+   const ticks=([[49,major?55:52],[major?71:74,77]] as const).map(([from,to])=>{
+    const start=orbitPoint(i*6,from),end=orbitPoint(i*6,to);
+    return `<line x1="${start.x}" y1="${start.y}" x2="${end.x}" y2="${end.y}" class="${major?'major':''}"/>`;
+   }).join('');
+   const label=orbitPoint(i*6,63);
+   return ticks+(major?`<text x="${label.x}" y="${label.y}">${i}</text>`:'');
+  }).join('');
   orbit.dataset.design=settings.analogDesign;
  }
  orbit.querySelector<SVGElement>('.dial-numerals')!.style.display=settings.numbers?'':'none';
- for(const [unit,radius] of [['second',108],['minute',80],['hour',50]] as const){
+ for(const label of orbit.querySelectorAll<SVGElement>('#orbit-minute-scale text'))label.style.display=settings.numbers?'':'none';
+ for(const [unit,radius] of [['second',42],['minute',84],['hour',108]] as const){
   const points=Array.from({length:241},(_,i)=>{
    const point=orbitPoint(i*360/240,radius);
    return `${i?'L':'M'}${point.x},${point.y}`;
@@ -121,7 +131,7 @@ function orbitPoint(degrees:number,radius:number){
 function render(){const now=new Date();sundial.render(now);if(settings.background==='seasonal')seasonal.render(now);const p=Object.fromEntries(parts.formatToParts(now).map(v=>[v.type,v.value]));const second=Number(p.second)+(settings.smooth&&!matchMedia('(prefers-reduced-motion: reduce)').matches?now.getMilliseconds()/1000:0);const minute=Number(p.minute)+second/60,hour=Number(p.hour)%12+minute/60;
  for(const [id,angle] of [['hour-hand',hour*30],['minute-hand',minute*6],['second-hand',second*6]] as const)$(id).setAttribute('transform',`rotate(${angle} 160 160)`);
  for(const [unit,angle] of [['hour',hour*30],['minute',minute*6],['second',second*6]] as const){
-  const radius=unit==='hour'?50:unit==='minute'?80:108;
+  const radius=unit==='hour'?108:unit==='minute'?84:42;
   const point=orbitPoint(angle,radius);
   const planet=$('orbit-'+unit).querySelector('circle')!;
   planet.setAttribute('cx',String(point.x));planet.setAttribute('cy',String(point.y));
