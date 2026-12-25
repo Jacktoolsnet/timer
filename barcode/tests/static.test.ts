@@ -97,7 +97,6 @@ test('UI avoids repeated local-processing notices while preserving URL and priva
  ];
  for(const lang of ['en','de','es','fr'] as const){
   const t=barcodeText[lang];
-  assert.doesNotMatch(t.ready,/local|lokal/i);
   for(const route of ['',...formats]){
    const html=read(`${lang}/${route?route+'/':''}index.html`);
    for(const notice of removedNotices)assert.ok(!html.includes(notice),`${lang}/${route}: redundant notice`);
@@ -110,16 +109,19 @@ test('UI avoids repeated local-processing notices while preserving URL and priva
 });
 
 
-test('all generators include scale options with accessible labels and native form fallback',()=>{
+test('all generators include a labelled native scale slider with four stops',()=>{
  for(const lang of ['en','de','es','fr'])for(const format of formats){
   const html=read(`${lang}/${format}/index.html`);
   assert.equal((html.match(/name="scale"/g)||[]).length,1);
-  assert.equal((html.match(/role="option"/g)||[]).length,4);
   assert.match(html,/<label[^>]*id="barcode-scale-label"[^>]*for="barcode-scale"/);
-  assert.match(html,/<button[^>]*type="button"[^>]*role="combobox"[^>]*aria-labelledby="barcode-scale-label"[^>]*aria-controls="barcode-scale-options"/);
-  assert.ok(html.includes('data-scale-native'));assert.ok(html.includes('data-scale-control hidden'));
+  assert.match(html,/<input[^>]*id="barcode-scale"[^>]*name="scale"[^>]*type="range"[^>]*min="1"[^>]*max="4"[^>]*step="1"[^>]*value="3"/);
+  assert.match(html,/<output[^>]*id="barcode-scale-value"[^>]*for="barcode-scale"[^>]*aria-hidden="true"[^>]*hidden/);
+  assert.equal((html.match(/data-scale-stop="/g)||[]).length,4);
+  assert.ok(html.includes('data-scale-slider'));assert.ok(!html.includes('data-scale-select'));
+  assert.ok(!html.includes('id="barcode-scale-trigger"'));assert.ok(!html.includes('role="listbox"'));
  }
 });
+
 
 test('every format has one localized example button including GiroCode',()=>{
  for(const lang of ['en','de','es','fr'])for(const format of formats){
@@ -173,5 +175,35 @@ test('API links and localized reference sections describe the URL contract witho
    assert.match(api,new RegExp(`href="/${lang}/usage/#api"`));
    assert.ok(!api.includes(barcodeText[lang].usageTitle));
   }
+ }
+});
+
+test('all format pages replace the generic guide with crawlable format-specific text and matching SEO metadata',()=>{
+ const decode=(value:string)=>value.replaceAll('&amp;','&').replaceAll('&quot;','"').replaceAll('&#39;',"'").replaceAll('&lt;','<').replaceAll('&gt;','>');
+ for(const lang of ['en','de','es','fr'] as const){
+  const titles=new Set<string>(),descriptions=new Set<string>(),bodies=new Set<string>();
+  for(const format of formats){
+   const html=read(`${lang}/${format}/index.html`),title=decode(html.match(/<title>(.*?)<\/title>/s)![1]);
+   const description=decode(html.match(/name="description" content="([^"]*)"/)![1]);
+   const heading=decode(html.match(/<h1>(.*?)<\/h1>/s)![1]);
+   const guide=html.match(/<section class="barcode-guide format-guide"[\s\S]*?<\/section>/)![0];
+   titles.add(title);descriptions.add(description);bodies.add(guide);
+   assert.equal((html.match(/<h1\b/g)||[]).length,1);assert.equal(title,heading+' · Jacktools');
+   assert.ok(guide.includes(`data-format-description="${format}"`));assert.ok(guide.includes('id="format-description-title"'));
+   assert.ok(!guide.includes(barcodeText[lang].usageIntro));assert.ok(!guide.includes(barcodeText[lang].support));
+   assert.ok(!guide.includes(`href="/${lang}/usage/"`));assert.ok(!guide.includes('Gültigen Wert eingeben, den Code ansehen'));
+   assert.ok(!html.includes(barcodeText[lang].support));
+   assert.equal(decode(html.match(/property="og:description" content="([^"]*)"/)![1]),description);
+   assert.equal(decode(html.match(/name="twitter:description" content="([^"]*)"/)![1]),description);
+   const schemas=[...html.matchAll(/<script type="application\/ld\+json">(.*?)<\/script>/gs)].map(match=>JSON.parse(match[1]));
+   const application=schemas.find(schema=>schema['@type']==='WebApplication');
+   assert.equal(application.description,description);assert.equal(application.name,heading);assert.equal(application.about.termCode,format);
+   assert.ok(application.about.description.length>150);
+   const breadcrumbs=schemas.find(schema=>schema['@type']==='BreadcrumbList');
+   assert.equal(breadcrumbs.itemListElement.length,2);
+   assert.equal(breadcrumbs.itemListElement[0].item,`https://barcode.jacktools.net/${lang}/`);
+   assert.equal(breadcrumbs.itemListElement[1].item,`https://barcode.jacktools.net/${lang}/${format}/`);
+  }
+  assert.equal(titles.size,109);assert.equal(descriptions.size,109);assert.equal(bodies.size,109);
  }
 });

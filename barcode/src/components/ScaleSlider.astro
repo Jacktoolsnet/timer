@@ -1,0 +1,40 @@
+---
+interface Props {label:string}
+const {label}=Astro.props;
+---
+<div class="scale-field" data-scale-slider>
+ <div class="scale-heading">
+  <label id="barcode-scale-label" for="barcode-scale">{label}</label>
+  <output id="barcode-scale-value" for="barcode-scale" aria-hidden="true" hidden>3×</output>
+ </div>
+ <input class="scale-range" id="barcode-scale" name="scale" type="range" min="1" max="4" step="1" value="3" />
+ <div class="scale-stops" aria-hidden="true">{[1,2,3,4].map(scale=><span data-scale-stop={scale}>{scale}×</span>)}</div>
+</div>
+
+<style>
+.scale-field{min-width:0;width:100%;padding-top:1rem;border-top:1px solid var(--line);font-size:calc(1rem * var(--font-scale,1));line-height:1.5}
+.scale-heading{display:flex;align-items:center;justify-content:space-between;gap:1rem;margin-bottom:.3rem}
+.scale-heading label{display:block;min-width:0;margin:0;font:inherit;font-weight:550;cursor:pointer;overflow-wrap:anywhere}
+.scale-heading output{flex:0 0 auto;min-width:3rem;padding:.25rem .65rem;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--accent);font-weight:700;font-variant-numeric:tabular-nums;text-align:center}
+.scale-field input[type=range]{display:block;appearance:none;-webkit-appearance:none;width:100%;min-width:0;height:44px;min-height:44px;margin:0;padding:0;border:0;border-radius:8px;background:transparent;color:var(--accent);accent-color:var(--accent);cursor:pointer}
+.scale-range:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+.scale-range::-webkit-slider-runnable-track{height:8px;border-radius:999px;background:var(--line)}
+.scale-field[data-enhanced] .scale-range::-webkit-slider-runnable-track{background:linear-gradient(to right,var(--accent) 0%,var(--accent) var(--scale-progress),var(--line) var(--scale-progress),var(--line) 100%)}
+.scale-range::-webkit-slider-thumb{appearance:none;-webkit-appearance:none;box-sizing:border-box;width:24px;height:24px;margin-top:-8px;border:3px solid var(--surface);border-radius:50%;background:var(--accent);box-shadow:0 0 0 1px var(--accent),0 2px 6px #0002}
+.scale-range::-moz-range-track{height:8px;border-radius:999px;background:var(--line)}
+.scale-range::-moz-range-progress{height:8px;border-radius:999px;background:var(--accent)}
+.scale-range::-moz-range-thumb{box-sizing:border-box;width:24px;height:24px;border:3px solid var(--surface);border-radius:50%;background:var(--accent);box-shadow:0 0 0 1px var(--accent),0 2px 6px #0002}
+.scale-stops{display:flex;justify-content:space-between;gap:.5rem;padding-inline:.15rem;color:var(--muted);font-size:.85em;font-variant-numeric:tabular-nums}
+.scale-stops span{position:relative;text-align:center;min-width:1.2rem;padding-top:.45rem}
+.scale-stops span::before{content:'';position:absolute;top:0;left:50%;width:1px;height:4px;background:var(--line)}
+.scale-stops [data-selected]{color:var(--accent);font-weight:700}
+:global([data-style=minimal]) .scale-heading output{border-radius:3px}
+:global([data-style=soft]) .scale-heading output{border-radius:16px}
+@media(forced-colors:active){
+ .scale-range::-webkit-slider-runnable-track{background:GrayText!important}
+ .scale-range::-webkit-slider-thumb{background:Highlight;border-color:Canvas;box-shadow:0 0 0 1px Highlight}
+ .scale-range::-moz-range-track{background:GrayText}
+ .scale-range::-moz-range-progress{background:Highlight}
+ .scale-range::-moz-range-thumb{background:Highlight;border-color:Canvas;box-shadow:0 0 0 1px Highlight}
+}
+</style>

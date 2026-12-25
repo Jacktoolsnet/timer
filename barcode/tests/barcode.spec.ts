@@ -22,7 +22,7 @@ test.beforeEach(async({page})=>{await page.route('https://pagead2.googlesyndicat
 test('local QR generation, optional caption, PNG/SVG downloads and no payload requests',async({page})=>{
  const calls:string[]=[];page.on('request',request=>calls.push(request.url()));
  await page.goto('/de/qrcode/');await page.locator('#barcode-value').fill('https://jacktools.net/?test=Grüße');await page.locator('#barcode-form button[type=submit]').click();
- await expect(page.locator('#barcode-status')).toHaveText('Code erzeugt.');
+ await expect(page.locator('#barcode-image')).toBeVisible();await expect(page.locator('#barcode-status')).toBeEmpty();
  await expect(page.locator('#download-png')).toBeEnabled();expect(await decode(page,BarcodeFormat.QR_CODE)).toBe('https://jacktools.net/?test=Grüße');
  const plain=await page.locator('#barcode-image').evaluate(image=>fetch((image as HTMLImageElement).src).then(r=>r.text()));
  await page.locator('[name=label]').check();await expect(page.locator('#download-png')).toBeEnabled();
@@ -95,7 +95,7 @@ test('format descriptions explain a use and navigation opens the selected genera
  await page.goto('/de/epc/');await expect(page.locator('[data-format-purpose]')).toContainText('Rechnungen');
 });
 
-test('format filter and styled scale dropdown stay accessible, themed and functional',async({page})=>{
+test('format filter and scale slider stay accessible, themed and functional',async({page})=>{
  await page.goto('/de/');
  const category=page.getByRole('combobox',{name:'Format',exact:true});
  // The native control remains visible and associated with its translated label.
@@ -106,16 +106,15 @@ test('format filter and styled scale dropdown stay accessible, themed and functi
  await expect(page.locator('.barcode-select [data-action-icon=chevron]')).toHaveAttribute('aria-hidden','true');
  await category.selectOption('payment');await expect(page.locator('[data-format]:visible')).toHaveCount(1);
  await page.goto('/de/qrcode/');await page.locator('#use-example').click();
- const scale=page.getByRole('combobox',{name:'Modulskalierung',exact:true});
- await expect(page.locator('[data-scale-select]')).toHaveAttribute('data-enhanced','true');
- await scale.click();await page.getByRole('option',{name:'4×',exact:true}).click();await expect(page.locator('#download-png')).toBeEnabled();
+ const scale=page.getByRole('slider',{name:'Modulskalierung',exact:true});
+ await expect(page.locator('[data-scale-slider]')).toHaveAttribute('data-enhanced','true');
+ await scale.focus();await page.keyboard.press('End');await expect(scale).toHaveValue('4');
+ await expect(page.locator('#barcode-scale-value')).toHaveText('4×');await expect(page.locator('#download-png')).toBeEnabled();
  await page.locator('#build-url').click();expect(new URL(await page.locator('#png-url').inputValue()).searchParams.get('scale')).toBe('4');
  await page.setViewportSize({width:320,height:800});
  await page.evaluate(()=>{document.documentElement.style.setProperty('--font-scale','1.3');document.documentElement.dataset.theme='dark';});
  await expect(scale).toHaveCSS('color-scheme','dark');
  expect(await scale.evaluate(element=>element.scrollWidth<=element.clientWidth)).toBe(true);
- const field=await scale.boundingBox(),arrow=await scale.locator('svg').boundingBox();
- expect(arrow!.x+arrow!.width).toBeLessThanOrEqual(field!.x+field!.width);
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth)).toBe(true);
 });
 
@@ -168,55 +167,64 @@ test('generator pages focus on one format and header navigation returns to local
 });
 
 
-test('scale list supports keyboard navigation, cancellation and preview updates',async({page})=>{
- await page.goto('/de/qrcode/');await expect(page.locator('[data-scale-select]')).toHaveAttribute('data-enhanced','true');
- const combo=page.getByRole('combobox',{name:'Modulskalierung',exact:true}),list=page.getByRole('listbox'),native=page.locator('#barcode-scale');
- await combo.focus();await page.keyboard.press('Enter');await expect(list).toBeVisible();
- await expect(page.locator('#barcode-status')).toBeEmpty(); // Enter must not submit the form.
- await expect(page.getByRole('option',{selected:true})).toHaveText('3×');
- await page.keyboard.press('End');await expect(combo).toHaveAttribute('aria-activedescendant','barcode-scale-option-4');
- await expect(native).toHaveValue('3');await page.keyboard.press('Escape');
- await expect(list).toBeHidden();await expect(native).toHaveValue('3');await expect(combo).toBeFocused();
+test('scale slider supports native keyboard navigation, bounds and preview updates',async({page})=>{
+ await page.goto('/de/qrcode/');await expect(page.locator('[data-scale-slider]')).toHaveAttribute('data-enhanced','true');
+ const slider=page.getByRole('slider',{name:'Modulskalierung',exact:true});
+ await expect(slider).toHaveValue('3');await expect(slider).toHaveAttribute('aria-valuetext','3×');
  await page.locator('#use-example').click();await expect(page.locator('#download-png')).toBeEnabled();
  const width=()=>page.locator('#barcode-image').evaluate(async image=>{
   const svg=await(await fetch((image as HTMLImageElement).src)).text();return Number(svg.match(/viewBox="0 0 ([\d.]+)/)![1]);
  });
  const originalWidth=await width();
- await combo.focus();await page.keyboard.press('Home');await page.keyboard.press('Enter');
- await expect(native).toHaveValue('1');await expect(page.locator('#download-png')).toBeEnabled();expect(await width()).toBeLessThan(originalWidth);
+ await slider.focus();await page.keyboard.press('Home');
+ await expect(slider).toHaveValue('1');await expect(page.locator('#barcode-scale-value')).toHaveText('1×');
+ await expect(slider).toHaveAttribute('aria-valuetext','1×');
+ await expect(page.locator('#download-png')).toBeEnabled();expect(await width()).toBeLessThan(originalWidth);
  expect(await page.locator('#barcode-form').evaluate(form=>new FormData(form as HTMLFormElement).get('scale'))).toBe('1');
- await page.keyboard.press('ArrowDown');await page.keyboard.press('ArrowDown');await page.keyboard.press('Tab');
- await expect(native).toHaveValue('2');await expect(list).toBeHidden();await expect(page.locator('#barcode-form button[type=submit]')).toBeFocused();
- await combo.focus();await page.keyboard.press('4');await page.keyboard.press('Space');await expect(native).toHaveValue('4');
- await combo.click();await page.locator('#barcode-form h2').click();await expect(list).toBeHidden();
- await page.emulateMedia({reducedMotion:'reduce'});await expect(combo.locator('svg')).toHaveCSS('transition-duration','0s');
+ await page.keyboard.press('ArrowLeft');await expect(slider).toHaveValue('1');
+ await page.keyboard.press('ArrowRight');await expect(slider).toHaveValue('2');
+ await expect(page.locator('#barcode-scale-value')).toHaveText('2×');
+ await expect(page.locator('[data-scale-stop="2"]')).toHaveAttribute('data-selected','');
+ await page.keyboard.press('End');await page.keyboard.press('ArrowRight');await expect(slider).toHaveValue('4');
+ await expect(slider).toHaveCSS('outline-style','solid');
+ await page.keyboard.press('Tab');await expect(page.locator('#barcode-form button[type=submit]')).toBeFocused();
+ await page.locator('#barcode-form').evaluate(form=>(form as HTMLFormElement).reset());
+ await expect(slider).toHaveValue('3');await expect(page.locator('#barcode-scale-value')).toHaveText('3×');
+ await expect(slider).toHaveAttribute('aria-valuetext','3×');
 });
 
-test('scale options are localized, touch friendly and fit enlarged mobile layouts',async({page,isMobile})=>{
+test('scale slider is localized, full width below the toggle and touch friendly',async({page,isMobile})=>{
  for(const [lang,label] of [['de','Modulskalierung'],['en','Module scale'],['es','Escala del módulo'],['fr','Échelle du module']]){
-  await page.goto(`/${lang}/qrcode/`);await expect(page.locator('[data-scale-select]')).toHaveAttribute('data-enhanced','true');
-  const combo=page.getByRole('combobox',{name:label,exact:true});
+  await page.goto(`/${lang}/qrcode/`);await expect(page.locator('[data-scale-slider]')).toHaveAttribute('data-enhanced','true');
+  const slider=page.getByRole('slider',{name:label,exact:true});
+  const checkLayout=async()=>{
+   const bounds=(await slider.boundingBox())!,toggle=(await page.locator('.caption-choice').boundingBox())!,group=(await page.locator('.barcode-options').boundingBox())!;
+   expect(bounds.y).toBeGreaterThan(toggle.y+toggle.height);
+   expect(bounds.width).toBeGreaterThan(group.width*.8);expect(bounds.height).toBeGreaterThanOrEqual(44);
+   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+  };
+  await checkLayout();
   await page.setViewportSize({width:320,height:650});
-  await page.evaluate(()=>{document.documentElement.style.setProperty('--font-scale','1.3');document.documentElement.dataset.theme='dark';document.documentElement.dataset.palette='blue';});
-  if(isMobile)await combo.tap();else await combo.click();
-  const list=page.getByRole('listbox');await expect(list).toBeVisible();await expect(list.getByRole('option')).toHaveCount(4);
-  const bounds=await list.boundingBox();expect(bounds!.x).toBeGreaterThanOrEqual(0);expect(bounds!.x+bounds!.width).toBeLessThanOrEqual(320);expect(bounds!.y+bounds!.height).toBeLessThanOrEqual(650);
-  for(const option of await list.getByRole('option').all())expect((await option.boundingBox())!.height).toBeGreaterThanOrEqual(44);
-  const option=list.getByRole('option',{name:'2×',exact:true});
-  if(isMobile)await option.tap();else await option.click();
-  await expect(page.locator('#barcode-scale')).toHaveValue('2');await expect(combo).toHaveText('2×');await expect(list).toBeHidden();
-  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+  await page.evaluate(async()=>{document.documentElement.style.setProperty('--font-scale','1.3');document.documentElement.dataset.theme='dark';document.documentElement.dataset.palette='blue';await document.fonts.ready;});
+  await checkLayout();
+  const bounds=(await slider.boundingBox())!,position={x:bounds.width/3,y:bounds.height/2};
+  if(isMobile)await slider.tap({position});else await slider.click({position});
+  await expect(slider).toHaveValue('2');await expect(page.locator('#barcode-scale-value')).toHaveText('2×');
+  await expect(slider).toHaveAttribute('aria-valuetext','2×');
  }
 });
 
-test('scale selection retains a visible native fallback without JavaScript',async({browser})=>{
+test('scale slider remains a working native range without JavaScript',async({browser})=>{
  const context=await browser.newContext({javaScriptEnabled:false});const page=await context.newPage();
  await page.route('https://pagead2.googlesyndication.com/**',route=>route.abort());
  await page.goto('http://127.0.0.1:4439/de/qrcode/');
- await expect(page.locator('#barcode-scale')).toBeVisible();await expect(page.locator('#barcode-scale')).toHaveValue('3');
- await expect(page.locator('#barcode-scale-trigger')).toBeHidden();
+ const slider=page.getByRole('slider',{name:'Modulskalierung',exact:true});
+ await expect(slider).toBeVisible();await expect(slider).toHaveValue('3');
+ await expect(page.locator('#barcode-scale-value')).toBeHidden();
+ await slider.focus();await page.keyboard.press('Home');await expect(slider).toHaveValue('1');
  await context.close();
 });
+
 
 test('GiroCode example fills fictional payment data in all languages and replaces conflicting values',async({page})=>{
  const calls:string[]=[];page.on('request',request=>calls.push(request.url()));
@@ -228,7 +236,7 @@ test('GiroCode example fills fictional payment data in all languages and replace
   await page.locator('#payment-bic').fill('INVALID');await page.locator('#payment-amount').fill('0');
   await page.locator('#payment-message').fill('Old message');await page.locator('#payment-reference').fill('RF18539007547034');
   await page.locator('#barcode-caption').uncheck();
-  await page.locator('#barcode-scale-trigger').click();await page.getByRole('option',{name:'2×',exact:true}).click();
+  await page.locator('#barcode-scale').focus();await page.keyboard.press('ArrowLeft');
   await example.click();
   await expect(page.locator('#payment-name')).toHaveValue(/^DEMO - /);await expect(page.locator('#payment-iban')).toHaveValue('DE36000000000000000000');
   await expect(page.locator('#payment-bic')).toHaveValue('DEMODEFFXXX');await expect(page.locator('#payment-amount')).toHaveValue('12.50');
@@ -311,7 +319,7 @@ test('input helpers, appearance settings and generation actions stay grouped on 
   const settings=page.locator('#barcode-form fieldset');
   await expect(settings).toHaveAccessibleName(/.+/);
   await expect(settings.getByRole('switch')).toHaveCount(1);
-  await expect(settings.getByRole('combobox')).toHaveCount(1);
+  await expect(settings.getByRole('slider')).toHaveCount(1);
   await expect(page.locator('.barcode-form-actions button[type=submit]')).toBeEnabled();
   const helperBox=(await helper.boundingBox())!,inputBox=(await page.locator(type==='epc'?'#payment-name':'#barcode-value').boundingBox())!;
   expect(helperBox.y+helperBox.height).toBeLessThan(inputBox.y);
@@ -401,5 +409,41 @@ test('documented API requests pass the shared validator and render every localiz
   const url=new URL(value),type=url.pathname.match(/\/([a-z0-9]+)\.(png|svg)$/)![1];
   const plan=planBarcode(requestFromQuery(type,url.searchParams));
   expect(bwipNode.render(plan.options,captionDrawing(bwipNode.drawingSVG(),plan,bwipNode))).toContain('<svg');
+ }
+});
+
+test('format descriptions explain actual symbologies without the removed generic guide',async({page})=>{
+ await page.emulateMedia({reducedMotion:'reduce'});
+ for(const [type,term] of [['qrcode','WLAN'],['ean13','13-stellige'],['epc','Banking-App'],['matrix2of5','linearer Strichcode'],['hibcqrcode','HIBC'],['ean13composite','Composite'],['flattermarken','Buchherstellung']]){
+  await page.goto(`/de/${type}/`);
+  const guide=page.locator(`[data-format-description="${type}"]`);
+  await expect(guide).toContainText(term);await expect(guide).not.toContainText(barcodeText.de.usageIntro);await expect(guide).not.toContainText(barcodeText.de.support);
+  await expect(guide.locator('a')).toHaveCount(1);
+  const title=await page.locator('h1').innerText();await expect(page).toHaveTitle(`${title} · Jacktools`);
+  await page.setViewportSize({width:320,height:800});
+  await page.evaluate(async()=>{document.documentElement.style.setProperty('--font-scale','1.3');document.documentElement.dataset.theme='dark';await document.fonts.ready;});
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+ }
+ for(const lang of ['en','es','fr']){
+  await page.goto(`/${lang}/qrcode/`);await expect(page.locator('[data-format-description]')).toBeVisible();
+  await expect(page.locator('[data-format-description]')).not.toContainText(barcodeText[lang as keyof typeof barcodeText].usageIntro);
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+ }
+});
+
+
+test('successful generation stays quiet while input errors remain visible in every language',async({page})=>{
+ for(const lang of ['de','en','es','fr']){
+  await page.goto(`/${lang}/ean13/`);
+  await page.locator('#barcode-value').fill('invalid');await page.locator('#barcode-form button[type=submit]').click();
+  const status=page.locator('#barcode-status');
+  await expect(status).toHaveAttribute('data-error','true');await expect(status).not.toBeEmpty();
+  await expect(status).toBeVisible();await expect(page.locator('#download-png')).toBeDisabled();
+  await page.locator('#use-example').click();
+  await expect(page.locator('#barcode-image')).toBeVisible();await expect(page.locator('#download-png')).toBeEnabled();
+  await expect(status).toBeEmpty();await expect(status).not.toHaveAttribute('data-error','true');
+  expect(await status.evaluate(element=>element.getBoundingClientRect().height)).toBe(0);
+  await page.goto(`/${lang}/epc/`);await page.locator('#use-example').click();
+  await expect(page.locator('#barcode-image')).toBeVisible();await expect(page.locator('#barcode-status')).toBeEmpty();
  }
 });

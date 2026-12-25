@@ -120,7 +120,7 @@ for(const [id,carrier] of Object.entries(hibcCarriers)){
  descriptions[id]=Object.fromEntries((['de','en','es','fr'] as const).map(lang=>[lang,`${descriptions[carrier][lang].match(/^.*?[.!?](?=\s|$)/u)![0]}\n\n${hibcIntro[lang]}`])) as Localized;
 }
 
-const references:Record<string,string>={bc412:'BC412',daft:'DAFT',flattermarken:'Flattermarken',posicode:'PosiCode',matrix2of5:'Matrix-2-of-5',codeone:'Code-One',hanxin:'Han-Xin-Code',code11:'Code-11',plessey:'Plessey',telepen:'Telepen',pharmacode:'Pharmacode',aztecrune:'Aztec-Runes',maxicode:'MaxiCode',ultracode:'Ultracode',channelcode:'Channel-Code',mands:'Marks-Spencer'};
+const references:Record<string,string>={databarlimited:'GS1-DataBar-Limited',databarstacked:'GS1-DataBar-Stacked',rationalizedCodabar:'Codabar',code93:'Code-93',gs1dlqrcode:'GS1-Digital-Link-QR-Code',isbn:'ISBN',bc412:'BC412',daft:'DAFT',flattermarken:'Flattermarken',posicode:'PosiCode',matrix2of5:'Matrix-2-of-5',codeone:'Code-One',hanxin:'Han-Xin-Code',code11:'Code-11',plessey:'Plessey',telepen:'Telepen',pharmacode:'Pharmacode',aztecrune:'Aztec-Runes',maxicode:'MaxiCode',ultracode:'Ultracode',channelcode:'Channel-Code',mands:'Marks-Spencer'};
 export const formatDescriptionText={
  de:{heading:'{name}: Eigenschaften und Verwendung',reference:'Technische Referenz',metaSuffix:'PNG und SVG herunterladen.'},
  en:{heading:'{name}: features and uses',reference:'Technical reference',metaSuffix:'Download PNG and SVG.'},
@@ -130,6 +130,8 @@ export const formatDescriptionText={
 export function formatDescription(id:string,lang:Language):{paragraphs:string[];reference:string;referenceLabel:string}{
  const text=descriptions[id]?.[lang];
  if(!text)throw new Error(`Missing format description: ${lang}/${id}`);
- if(['qrcode','microqrcode','rectangularmicroqrcode'].includes(id))return {paragraphs:text.split('\n\n'),referenceLabel:'DENSO WAVE',reference:'https://www.qrcode.com/en/codes/'};
+ if(id==='epc')return {paragraphs:text.split('\n\n'),referenceLabel:'EPC069-12',reference:'https://www.europeanpaymentscouncil.eu/document-library/guidance-documents/quick-response-code-guidelines-enable-data-capture-initiation'};
+ const qrReference:Record<string,string>={qrcode:'model12.html',microqrcode:'microqr.html',rectangularmicroqrcode:'rmqr.html'};
+ if(qrReference[id])return {paragraphs:text.split('\n\n'),referenceLabel:'DENSO WAVE',reference:'https://www.qrcode.com/en/codes/'+qrReference[id]};
  return {paragraphs:text.split('\n\n'),referenceLabel:'BWIPP',reference:'https://github.com/bwipp/postscriptbarcode/wiki'+(references[id]?'/'+references[id]:'')};
 }

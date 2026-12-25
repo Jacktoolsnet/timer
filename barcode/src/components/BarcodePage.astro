@@ -1,7 +1,7 @@
 ---
 import Layout from '../layouts/Layout.astro';
 import Icon from './Icon.astro';
-import ScaleSelect from './ScaleSelect.astro';
+import ScaleSlider from './ScaleSlider.astro';
 import {discoveryText} from '../lib/discovery-text';
 import {formatUse} from '../lib/format-information';
 import {getDictionary,type Language} from '../lib/i18n';
@@ -45,7 +45,7 @@ const breadcrumbs={'@context':'https://schema.org','@type':'BreadcrumbList',item
    </>}
    <fieldset class="barcode-options">
     <legend>{getDictionary(lang).appearance}</legend>
-    <div class="barcode-options-grid"><label class="caption-choice"><span class="storage-switch"><input id="barcode-caption" name="label" type="checkbox" role="switch" checked={epc} /><span class="storage-switch-track" aria-hidden="true"></span></span><span>{t.label}</span></label><ScaleSelect label={t.scale} /></div>
+    <div class="barcode-options-grid"><label class="caption-choice"><span class="storage-switch"><input id="barcode-caption" name="label" type="checkbox" role="switch" checked={epc} /><span class="storage-switch-track" aria-hidden="true"></span></span><span>{t.label}</span></label><ScaleSlider label={t.scale} /></div>
    </fieldset>
    <div class="barcode-form-actions">
     <button class="primary" type="submit" data-generator-action disabled><Icon name="generate" /><span>{t.generate}</span></button>

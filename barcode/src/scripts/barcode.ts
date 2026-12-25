@@ -1,5 +1,5 @@
 import bwipjs from 'bwip-js/browser';
-import {enhanceScaleSelect} from './scale-select';
+import {enhanceScaleSlider} from './scale-slider';
 import {BarcodeInputError,captionDrawing,planBarcode,type BarcodeRequest,type BarcodePlan} from '../../../backend/src/barcode-core';
 import {barcodeText} from '../lib/barcode-text';
 import {paymentExamples} from '../lib/barcode-examples';
@@ -39,7 +39,7 @@ function generate():boolean {
   source=bwipjs.render(plan.options,captionDrawing(bwipjs.drawingSVG(),plan,bwipjs));
   previewUrl=URL.createObjectURL(new Blob([source],{type:'image/svg+xml'}));
   image.src=previewUrl;image.hidden=false;placeholder.hidden=true;png.disabled=svg.disabled=false;
-  status.textContent=t.ready;return true;
+  return true;
  }catch(error){plan=undefined;source='';showError(error);return false;}
 }
 form.addEventListener('submit',event=>{event.preventDefault();generate();});
@@ -103,7 +103,7 @@ for(const button of copyButtons)button.addEventListener('click',async()=>{
 });
 window.addEventListener('pagehide',()=>{if(previewUrl)URL.revokeObjectURL(previewUrl);clearTimeout(timer);});
 
-enhanceScaleSelect(form);
+enhanceScaleSlider(form);
 
 // Do not accept clicks before the encoder bundle and its listeners are ready.
 document.querySelectorAll<HTMLButtonElement>('[data-generator-action]').forEach(button=>{button.disabled=false;});

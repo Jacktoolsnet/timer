@@ -2,7 +2,7 @@ import type {Language} from './i18n';
 const en={
  title:'Barcode & QR code generator',intro:'Turn a value into a code. Preview, download, or build an image URL.',
  value:'Value to encode',generate:'Generate code',example:'Use example',label:'Show the value below the code',scale:'Module scale',
- preview:'Your code',empty:'Enter a value to generate a code.',ready:'Code generated.',png:'Download PNG',svg:'Download SVG',
+ preview:'Your code',empty:'Enter a value to generate a code.',png:'Download PNG',svg:'Download SVG',
  formats:'Find a barcode format',search:'Search by name or format',all:'All formats',linear:'Linear barcodes',matrix:'2D codes',gs1:'GS1 & composite',postal:'Postal codes',payment:'SEPA transfer',
  type:'Format',epc:'SEPA transfer · GiroCode',name:'Recipient name',iban:'IBAN',bic:'BIC (required outside the EEA)',amount:'Amount in EUR (optional)',message:'Payment message (optional)',reference:'RF creditor reference (instead of a message)',
  paymentNote:'Creates payment data, not a payment. Verify the recipient, IBAN and amount in your banking app. Bank support varies. Also print the payment details in plain text on your invoice. No account ownership or bank availability check.',
@@ -20,7 +20,7 @@ type Text={ [K in keyof typeof en]:K extends 'errors'?Record<keyof typeof en.err
 const de:Text={
  title:'Barcode- & QR-Code-Generator',intro:'Aus einem Wert wird ein Code. Ansehen, herunterladen oder eine Bild-URL erstellen.',
  value:'Zu codierender Wert',generate:'Code erzeugen',example:'Beispiel verwenden',label:'Wert unter dem Code anzeigen',scale:'Modulskalierung',
- preview:'Dein Code',empty:'Gib einen Wert ein, um einen Code zu erzeugen.',ready:'Code erzeugt.',png:'PNG herunterladen',svg:'SVG herunterladen',
+ preview:'Dein Code',empty:'Gib einen Wert ein, um einen Code zu erzeugen.',png:'PNG herunterladen',svg:'SVG herunterladen',
  formats:'Barcodeformat finden',search:'Nach Name oder Format suchen',all:'Alle Formate',linear:'Strichcodes',matrix:'2D-Codes',gs1:'GS1 & Composite',postal:'Postcodes',payment:'SEPA-Überweisung',
  type:'Format',epc:'SEPA-Überweisung · GiroCode',name:'Empfängername',iban:'IBAN',bic:'BIC (außerhalb des EWR erforderlich)',amount:'Betrag in EUR (optional)',message:'Verwendungszweck (optional)',reference:'RF-Gläubigerreferenz (statt Verwendungszweck)',
  paymentNote:'Erzeugt Zahlungsdaten, keine Zahlung. Empfänger, IBAN und Betrag in der Banking-App prüfen. Die Unterstützung hängt von der Bank ab. Zahlungsdaten zusätzlich im Klartext auf die Rechnung drucken. Keine Prüfung von Kontoinhaberschaft oder Erreichbarkeit der Bank.',
@@ -37,7 +37,7 @@ const de:Text={
 const es:Text={
  title:'Generador de códigos de barras y QR',intro:'Convierte un valor en un código. Vista previa, descarga o URL de imagen.',
  value:'Valor que se codifica',generate:'Generar código',example:'Usar ejemplo',label:'Mostrar el valor debajo del código',scale:'Escala del módulo',
- preview:'Tu código',empty:'Introduce un valor para generar un código.',ready:'Código generado.',png:'Descargar PNG',svg:'Descargar SVG',
+ preview:'Tu código',empty:'Introduce un valor para generar un código.',png:'Descargar PNG',svg:'Descargar SVG',
  formats:'Buscar un formato',search:'Buscar por nombre o formato',all:'Todos los formatos',linear:'Códigos lineales',matrix:'Códigos 2D',gs1:'GS1 y compuestos',postal:'Códigos postales',payment:'Transferencia SEPA',
  type:'Formato',epc:'Transferencia SEPA · GiroCode',name:'Nombre del beneficiario',iban:'IBAN',bic:'BIC (obligatorio fuera del EEE)',amount:'Importe en EUR (opcional)',message:'Concepto (opcional)',reference:'Referencia de acreedor RF (en lugar del concepto)',
  paymentNote:'Genera datos de pago, no un pago. Comprueba beneficiario, IBAN e importe en tu aplicación bancaria. La compatibilidad depende del banco. Imprime también los datos en texto en la factura. No se verifica la titularidad de la cuenta ni la disponibilidad del banco.',
@@ -54,7 +54,7 @@ const es:Text={
 const fr:Text={
  title:'Générateur de codes-barres et QR',intro:'Transformez une valeur en code. Aperçu, téléchargement ou URL d’image.',
  value:'Valeur à encoder',generate:'Générer le code',example:'Utiliser l’exemple',label:'Afficher la valeur sous le code',scale:'Échelle du module',
- preview:'Votre code',empty:'Saisissez une valeur pour générer un code.',ready:'Code généré.',png:'Télécharger PNG',svg:'Télécharger SVG',
+ preview:'Votre code',empty:'Saisissez une valeur pour générer un code.',png:'Télécharger PNG',svg:'Télécharger SVG',
  formats:'Trouver un format',search:'Rechercher par nom ou format',all:'Tous les formats',linear:'Codes linéaires',matrix:'Codes 2D',gs1:'GS1 et composites',postal:'Codes postaux',payment:'Virement SEPA',
  type:'Format',epc:'Virement SEPA · GiroCode',name:'Nom du bénéficiaire',iban:'IBAN',bic:'BIC (obligatoire hors EEE)',amount:'Montant en EUR (facultatif)',message:'Motif du paiement (facultatif)',reference:'Référence créancier RF (à la place du motif)',
  paymentNote:'Génère des données, pas un paiement. Vérifiez le bénéficiaire, l’IBAN et le montant dans votre application bancaire. La prise en charge dépend de la banque. Imprimez aussi les données en clair sur la facture. Ni le titulaire du compte ni la disponibilité de la banque ne sont vérifiés.',

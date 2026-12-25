@@ -12,7 +12,9 @@ lokal gespeichert. Barcode- und Bankdaten speichert die Anwendung nicht.
 - QR, Data Matrix, Aztec, PDF417, Code 128, EAN/UPC, GS1, HIBC und Postformate.
 - Beispiele und geprüfte Encoder-Vorgaben für Spezialformate; automatische Vorschau.
 - PNG-/SVG-Downloads, Modulskalierung 1–4 und optionale Beschriftung für **alle**
-  Formate, auch QR. Schwarze Codes auf weißem Hintergrund, feste Sicherheitsränder.
+  Formate, auch QR. Die Modulskalierung ist ein nativer Schieberegler (1×–4×)
+  unter dem Beschriftungs-Toggle, mit Tastatur- und Touch-Bedienung. Formatgetreue Codes auf weißem Hintergrund (Ultracode mit
+  farbigen Modulen), feste Sicherheitsränder.
 - EPC/GiroCode unter `/{lang}/epc/`: Empfänger, IBAN, BIC, optional EUR-Betrag,
   Verwendungszweck oder RF-Referenz. Keine Zahlungsausführung, keine Bankanbindung.
   Kein Werbeskript auf dieser Seite. Banking-App-Kompatibilität praktisch testen.
