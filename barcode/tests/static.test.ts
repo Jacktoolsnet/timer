@@ -108,3 +108,25 @@ test('UI avoids repeated local-processing notices while preserving URL and priva
  assert.ok(read('de/privacy/index.html').includes('Vorschau und PNG-/SVG-Downloads lokal im Browser'));
  assert.ok(read('en/privacy/index.html').includes('previews and PNG/SVG downloads locally in your browser'));
 });
+
+
+test('all generators include scale options with accessible labels and native form fallback',()=>{
+ for(const lang of ['en','de','es','fr'])for(const format of formats){
+  const html=read(`${lang}/${format}/index.html`);
+  assert.equal((html.match(/name="scale"/g)||[]).length,1);
+  assert.equal((html.match(/role="option"/g)||[]).length,4);
+  assert.match(html,/<label[^>]*id="barcode-scale-label"[^>]*for="barcode-scale"/);
+  assert.match(html,/<button[^>]*type="button"[^>]*role="combobox"[^>]*aria-labelledby="barcode-scale-label"[^>]*aria-controls="barcode-scale-options"/);
+  assert.ok(html.includes('data-scale-native'));assert.ok(html.includes('data-scale-control hidden'));
+ }
+});
+
+test('every format has one localized example button including GiroCode',()=>{
+ for(const lang of ['en','de','es','fr'])for(const format of formats){
+  const html=read(`${lang}/${format}/index.html`);
+  assert.equal((html.match(/id="use-example"/g)||[]).length,1,`${lang}/${format}`);
+  const button=html.match(/<button[^>]*id="use-example"[^>]*>([\s\S]*?)<\/button>/)![0];
+  assert.ok(button.includes('type="button"'));assert.ok(button.includes('data-generator-action'));
+  assert.ok(button.includes(barcodeText[lang as keyof typeof barcodeText].example));assert.ok(button.includes('data-action-icon="example"'));
+ }
+});

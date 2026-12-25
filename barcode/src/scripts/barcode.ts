@@ -1,6 +1,8 @@
 import bwipjs from 'bwip-js/browser';
+import {enhanceScaleSelect} from './scale-select';
 import {BarcodeInputError,captionDrawing,planBarcode,type BarcodeRequest,type BarcodePlan} from '../../../backend/src/barcode-core';
 import {barcodeText} from '../lib/barcode-text';
+import {paymentExamples} from '../lib/barcode-examples';
 import type {Language} from '../lib/i18n';
 const root=document.querySelector<HTMLElement>('#generator')!;
 const t=barcodeText[root.dataset.lang as Language];
@@ -39,7 +41,14 @@ function generate():boolean {
 form.addEventListener('submit',event=>{event.preventDefault();generate();});
 form.addEventListener('input',()=>{clearTimeout(timer);invalidate();timer=setTimeout(()=>{if(form.checkValidity())generate();},350);});
 document.querySelector<HTMLButtonElement>('#use-example')?.addEventListener('click',event=>{
- form.querySelector<HTMLTextAreaElement>('[name=text]')!.value=(event.currentTarget as HTMLElement).dataset.example!;generate();
+ if(root.dataset.type==='epc'){
+  for(const [name,value] of Object.entries(paymentExamples[root.dataset.lang as Language])){
+   (form.elements.namedItem(name) as HTMLInputElement).value=value;
+  }
+ }else{
+  form.querySelector<HTMLTextAreaElement>('[name=text]')!.value=(event.currentTarget as HTMLElement).dataset.example!;
+ }
+ generate();
 });
 function download(blob:Blob,extension:string){
  const url=URL.createObjectURL(blob),link=document.createElement('a');link.href=url;link.download=`jacktools-${root.dataset.type}.${extension}`;
@@ -77,6 +86,8 @@ document.querySelector('#copy-url')!.addEventListener('click',async()=>{
  catch{document.querySelector('#copy-status')!.textContent=t.copyError;}
 });
 window.addEventListener('pagehide',()=>{if(previewUrl)URL.revokeObjectURL(previewUrl);clearTimeout(timer);});
+
+enhanceScaleSelect(form);
 
 // Do not accept clicks before the encoder bundle and its listeners are ready.
 document.querySelectorAll<HTMLButtonElement>('[data-generator-action]').forEach(button=>{button.disabled=false;});

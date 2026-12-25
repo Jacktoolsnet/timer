@@ -1,6 +1,7 @@
 ---
 import Layout from '../layouts/Layout.astro';
 import Icon from './Icon.astro';
+import ScaleSelect from './ScaleSelect.astro';
 import {discoveryText} from '../lib/discovery-text';
 import {formatUse} from '../lib/format-information';
 import {type Language} from '../lib/i18n';
@@ -34,9 +35,9 @@ const schema={'@context':'https://schema.org','@type':'WebApplication','@id':can
    </>:<>
     <label for="barcode-value">{t.value}<textarea id="barcode-value" name="text" rows="4" maxlength="2048" required spellcheck="false" aria-describedby="format-hint" placeholder={format!.example}></textarea></label>
     <p class="barcode-hint" id="format-hint">{t.formatHint}</p>
-    <button class="secondary" id="use-example" type="button" data-generator-action disabled data-example={format!.example}><Icon name="example" /><span>{t.example}</span></button>
    </>}
-   <div class="barcode-options"><label class="caption-choice"><span class="storage-switch"><input id="barcode-caption" name="label" type="checkbox" role="switch" checked={epc} /><span class="storage-switch-track" aria-hidden="true"></span></span><span>{t.label}</span></label><label for="barcode-scale">{t.scale}<span class="barcode-select"><select id="barcode-scale" name="scale">{[1,2,3,4].map(n=><option value={n} selected={n===3}>{n}×</option>)}</select><Icon name="chevron" /></span></label></div>
+   <button class="secondary" id="use-example" type="button" data-generator-action disabled data-example={format?.example}><Icon name="example" /><span>{t.example}</span></button>
+   <div class="barcode-options"><label class="caption-choice"><span class="storage-switch"><input id="barcode-caption" name="label" type="checkbox" role="switch" checked={epc} /><span class="storage-switch-track" aria-hidden="true"></span></span><span>{t.label}</span></label><ScaleSelect label={t.scale} /></div>
    <button class="primary" type="submit" data-generator-action disabled><Icon name="generate" /><span>{t.generate}</span></button>
    <p class="barcode-status" id="barcode-status" role="status" aria-live="polite"></p>
    <noscript><p>{lang==='de'?'Aktiviere JavaScript, um Codes zu erzeugen.':lang==='es'?'Activa JavaScript para generar códigos.':lang==='fr'?'Activez JavaScript pour générer des codes.':'Enable JavaScript to generate codes.'}</p></noscript>
