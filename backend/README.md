@@ -842,3 +842,13 @@ Keine Bonusobjekte im Einstieg: Level 01 ist jetzt auf 800 statt 1100 Punkte
 begrenzt; Level 02–19 bleiben bei 800. `workshop-v1`, 100 Tracks und
 API-Struktur bleiben unverändert. Games und Backend zusammen aktualisieren.
 Keine Migration, keine neuen .env-Werte und keine Datenbank-Löschung nötig.
+
+
+### Robby Quest – Lernpfad Kapitel 1–3 (25. Dezember 2026)
+
+Neue Layouts für die noch unveröffentlichten Level 01–30. Die Punktegrenze
+beträgt jeweils 800; nur Level 25 bietet zwei optionale Blumen und erlaubt
+1000 Punkte. Die alten Entdeckungsbonus-Caps von Level 21–24 entfallen.
+`workshop-v1`, Level-IDs und API bleiben unverändert. Games und Backend zusammen
+aktualisieren bzw. das lokale Backend neu starten. Keine Migration und keine
+zusätzlichen .env-Werte erforderlich. Level 31–100 behalten ihre bisherigen Caps.

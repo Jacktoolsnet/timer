@@ -1031,7 +1031,7 @@ test('prototype regression: flower buds, full petals and fading petals are rende
 });
 
 
-test('new discovery workshops render distinct mushrooms, seeds, groups and golden stars',async({page},info)=>{
+test('prototype regression: new discovery workshops render distinct mushrooms, seeds, groups and golden stars',async({page},info)=>{
  test.setTimeout(180000);await page.setViewportSize({width:info.project.name==='mobile'?390:900,height:844});
  const errors:string[]=[];page.on('pageerror',e=>errors.push(e.message));
  await page.route('**/src/lib/robby-engine.ts*',async request=>{

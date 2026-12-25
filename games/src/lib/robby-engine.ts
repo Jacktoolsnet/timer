@@ -1,3 +1,4 @@
+import {robbyMachinesRows} from './robby-machines-levels.ts';
 import {robbyLogisticsRows} from './robby-logistics-levels.ts';
 import {robbyIntroRows} from './robby-intro-levels.ts';
 import {ROBBY_LEVEL_COUNT,robbyExpansionRows} from './robby-expansion-levels.ts';
@@ -34,23 +35,15 @@ export const ROBBY_MOWER_TICKS=7;
 export const ROBBY_BOMB_FUSE=Math.ceil(2.5/ROBBY_TICK);
 export const ROBBY_DELTAS:Record<Direction,readonly[number,number]>={up:[0,-1],down:[0,1],left:[-1,0],right:[1,0]};
 export const ROBBY_LEVEL_NAME='01 / REBOOT';
-/** Eight cores, no timer. Chapters one and two follow a deliberate learning path. */
+/** Eight cores, no timer. The first three chapters follow a deliberate learning path. */
 export function robbyLevelRows(level=0){
  if(!Number.isInteger(level)||level<0||level>=ROBBY_LEVEL_COUNT)throw new Error('Unknown level');
  if(level<10)return robbyIntroRows(level);
  if(level<20)return robbyLogisticsRows(level);
- if(level>=24)return robbyExpansionRows(level);
- { // Legacy workshops 21–24, pending chapter three’s redesign.
-  const a:string[][]=Array.from({length:11},(_,y)=>Array.from({length:16},(_,x)=>x===0||x===15||y===0||y===10?'#':'m'));
-  const put=(symbol:string,cells:number[][])=>{for(const [x,y] of cells)a[y][x]=symbol;};
-   put('h',[[2,2],[5,2],[2,8],[6,8],[10,1],[13,3],[10,7],[13,8]]);a[7][2]='R';
-   if(level===20){put('i',[[3,6],[7,4],[12,6]]);put('#',[[6,3],[6,4],[6,5]]);}
-   if(level===21){put('s',[[3,7],[5,3],[8,6],[12,4]]);put('r',[[3,3]]);}
-   if(level===22){put('e',[[3,6],[5,5],[7,6]]);put('j',[[10,3],[12,5],[11,8]]);}
-   if(level===23){put('#',[[10,3],[11,3],[12,3],[10,4],[10,5],[12,5]]);put('G',[[11,4]]);put('s',[[4,6]]);put('i',[[7,7]]);put('e',[[3,3],[5,4],[8,3]]);}
-  a[1][14]='E';return a.map(row=>row.join(''));
- }
+ if(level<30)return robbyMachinesRows(level);
+ return robbyExpansionRows(level);
 }
+
 export function newRobby(rows=robbyLevelRows()):RobbyGame{
  if(rows.length<3||rows[0].length<3||rows.some(row=>row.length!==rows[0].length))throw new Error('Invalid rectangular level');
  const game:RobbyGame={width:rows[0].length,height:rows.length,tiles:[],player:{x:0,y:0},objects:[],phase:'playing',hearts:0,total:0,moves:0,tick:0,score:0,flowers:[],blasts:[],circuits:[],floors:[],portals:[],warps:[],mowers:[],wrecks:[],magnets:[],barriers:[],events:[]};let players=0,exits=0;

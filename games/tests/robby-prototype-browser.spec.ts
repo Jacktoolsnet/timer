@@ -17,7 +17,11 @@ test('archived browser workshops retain bomb, belt, fragile and switch mechanics
    magnets:engine.newRobby(engine.robbyLevelRows(16)).magnets.length,
    mowers:engine.newRobby(engine.robbyLevelRows(18)).mowers.length,
    flowers:engine.newRobby(engine.robbyLevelRows(19)).flowers.length,
+   mushrooms:engine.newRobby(engine.robbyLevelRows(20)).flowers.length,
+   seeds:engine.newRobby(engine.robbyLevelRows(21)).flowers.length,
+   groups:engine.newRobby(engine.robbyLevelRows(22)).flowers.length,
+   golden:engine.newRobby(engine.robbyLevelRows(23)).flowers.some((f:{kind:string})=>f.kind==='gold'),
    title:copy.robbyCampaignCopy('de').titles[2]};
  });
- expect(result).toEqual({bombs:1,belts:7,fragile:3,switches:1,portals:1,barriers:2,magnets:1,mowers:1,flowers:6,title:'Die Druckwerkstatt'});
+ expect(result).toEqual({bombs:1,belts:7,fragile:3,switches:1,portals:1,barriers:2,magnets:1,mowers:1,flowers:6,mushrooms:3,seeds:4,groups:6,golden:true,title:'Die Druckwerkstatt'});
 });

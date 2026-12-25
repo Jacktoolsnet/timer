@@ -1,6 +1,7 @@
+import {robbyPrototypeRows} from './robby-prototype-fixture.ts';
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {newRobby,stepRobby,robbySnapshot,robbyTile,robbyLevelRows,ROBBY_DELTAS,type Direction,type RobbyGame} from '../src/lib/robby-engine.ts';
+import {newRobby,stepRobby,robbySnapshot,robbyTile,ROBBY_DELTAS,type Direction,type RobbyGame} from '../src/lib/robby-engine.ts';
 import {robbyFlowerState,ROBBY_SEED_GROW_TICKS,ROBBY_FLOWER_GROUP_POINTS} from '../src/lib/robby-flowers.ts';
 import {robbyHasPossibleRoute} from '../src/lib/robby-route.ts';
 import {robbyCopy} from '../src/lib/robby-copy.ts';
@@ -79,12 +80,12 @@ function go(s:RobbyGame,x:number,y:number,avoid=new Set<string>()){
 }
 for(let level=20;level<24;level++){
  test(`workshop ${level+1}: complete without visiting any bonus tile, even after expiry`,()=>{
-  const s=newRobby(robbyLevelRows(level)),avoid=new Set(s.flowers!.map(f=>`${f.x},${f.y}`));wait(s,600);
+  const s=newRobby(robbyPrototypeRows(level)),avoid=new Set(s.flowers!.map(f=>`${f.x},${f.y}`));wait(s,600);
   for(let y=0;y<s.height;y++)for(let x=0;x<s.width;x++)if(robbyTile(s,x,y)==='heart')go(s,x,y,avoid);
   go(s,14,1,avoid);assert.equal(s.phase,'won');assert.equal(s.hearts,8);assert.equal(s.score,800);
  });
  test(`workshop ${level+1}: collect every bonus and all eight hearts`,()=>{
-  const s=newRobby(robbyLevelRows(level));
+  const s=newRobby(robbyPrototypeRows(level));
   for(const f of s.flowers!){
    if(f.kind==='mushroom'){ // Expose from a safe, moss-backed neighboring cell.
     const neighbor=Object.values(ROBBY_DELTAS).map(([dx,dy])=>({x:f.x+dx,y:f.y+dy})).find(p=>robbyTile(s,p.x,p.y)==='moss');assert.ok(neighbor);go(s,neighbor.x,neighbor.y);

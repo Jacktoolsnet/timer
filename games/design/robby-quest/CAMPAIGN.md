@@ -6,11 +6,15 @@ Stand: 25. Dezember 2026.
 Alle zehn Kapitel sind umgesetzt. Die Erweiterungen wurden als getestete
 Pakete gebaut, nicht als zufällige Fülllevel.
 
-> **Aktuelle Qualitätsrunde:** Kapitel 1 und 2 wurden als zusammenhängender Lernpfad neu aufgebaut.
+> **Aktuelle Qualitätsrunde:** Kapitel 1–3 wurden als zusammenhängender Lernpfad neu aufgebaut.
 > Der verbindliche neue Lernpfad und die Kapitel-Abnahme stehen in
-> [LEARNING-PATH.md](./LEARNING-PATH.md). Kapitel 3–10 sind noch nicht dramaturgisch
+> [LEARNING-PATH.md](./LEARNING-PATH.md). Kapitel 4–10 sind noch nicht dramaturgisch
 > überarbeitet. Die folgenden Paketnachweise dokumentieren überwiegend den
 > ursprünglichen Ausbau, nicht eine bereits abgenommene Schwierigkeitskurve.
+
+Die detaillierten früheren Paketbeschreibungen und Leveltitel weiter unten sind
+historische Entwicklungsnachweise. Für die neu gebauten Level 01–30 gilt
+ausschließlich der oben verlinkte Lernpfad.
 
 ## Dramaturgie
 
@@ -22,7 +26,7 @@ Alle veröffentlichten Level bleiben frei anwählbar.
 | --- | --- | --- |
 | 1 – Die ersten Funken | 01–10 | Neu: sicherer Einstieg, Schwerkraft, Rollen, Kisten und ein Stromkreis. Positives Spieltest-Feedback. |
 | 2 – Maschinen in Bewegung | 11–20 | Neu: Kisten und Platten festigen, feste Förderbänder, vorbereitete Landungen und zwei Lieferaufgaben. Positives Spieltest-Feedback. |
-| 3 – Gärten und Lieferungen | 21–30 | Entdeckungsboni und vorbereitete Lieferungen; Gartenprüfung als Abschluss. Fertig. |
+| 3 – Schalten, stützen, sprengen | 21–30 | Neu: dauerhafte Schalter, Rissstützen und gezieltes Sprengen separat lernen, Blumenpause und zwei klare Schritte im Finale. Automatisch geprüft; Spieltest offen. |
 | 4 – Die vernetzte Fabrik | 31–40 | Mehrstufige Transporte, Rückwege und Reihenfolge. Fertig. |
 | 5 – Zerbrechliches Gleichgewicht | 41–50 | Tragende Böden, veränderliche Wege und irreversible Entscheidungen. Fertig. |
 | 6 – Wege durch den Raum | 51–60 | Portalpaare, getrennte Arbeitsräume und räumliche Abhängigkeiten. Fertig. |

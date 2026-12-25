@@ -13,8 +13,11 @@ oder mehrere Stromkreise. Das Feedback zum Einstieg ist positiv.
 **Kapitel 2 (11–20) ist ebenfalls neu aufgebaut:** Kisten und Platten festigen,
 Förderbänder einführen, eine Ruhepause und zwei überschaubare Lieferaufgaben als
 Abschluss. Nach der Zugangskorrektur in Level 19 ist das Spieltest-Feedback
-auch für Kapitel 2 positiv. Als Nächstes folgt die Überarbeitung von Kapitel 3.
-Kapitel 3–10 sind noch nicht überarbeitet; die unten genannten ursprünglichen
+auch für Kapitel 2 positiv.
+**Kapitel 3 (21–30) ist jetzt neu aufgebaut:** dauerhafte Schalter, Rissstützen
+und gezieltes Sprengen einzeln einführen, eine Blumenpause und danach klare
+Zweieraufgaben. Automatisch geprüft; menschliche Abnahme steht noch aus.
+Kapitel 4–10 sind noch nicht überarbeitet; die unten genannten ursprünglichen
 Levelnummern dokumentieren die Entwicklung der Mechaniken, nicht den neuen Lernpfad.
 Keine neue Board-Version vor Erstveröffentlichung nötig (Betreiberentscheidung).
 

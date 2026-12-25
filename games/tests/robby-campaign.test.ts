@@ -1,11 +1,14 @@
+import {robbyPrototypeRows} from './robby-prototype-fixture.ts';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {newRobby,robbyLevelRows,stepRobby,robbyTile,robbyGateOpen,robbyBarrierOpen,robbyTransportTarget,ROBBY_DELTAS,ROBBY_LEVEL_COUNT,ROBBY_BARRIER_CLOSED_TICKS,ROBBY_BARRIER_OPEN_TICKS,type Direction} from '../src/lib/robby-engine.ts';
 import {robbyHasPossibleRoute} from '../src/lib/robby-route.ts';
+/** Historical 25–30 keep mechanic coverage; new chapter-three solutions have their own suite. */
+const campaignRows=(level:number)=>level<30?robbyPrototypeRows(level):robbyLevelRows(level);
 
 /** Replay only real inputs and idle ticks. Never edit the simulation to "solve" a room. */
 function solution(level:number,waitForBonuses=false,collectBonus=false,initialDelay=0){
- const game=newRobby(robbyLevelRows(level)),inputs:(Direction|undefined)[]=[];
+ const game=newRobby(campaignRows(level)),inputs:(Direction|undefined)[]=[];
  const protectedCells=new Set(({40:['5,7','5,8'],43:['4,6','4,7'],44:['6,3'],45:['5,3'],46:['9,6','9,7'],49:['8,7','8,8'],51:['9,5'],53:['10,4'],91:['5,7','5,8']} as Record<number,string[]>)[level]??[]);
  const tick=(direction?:Direction)=>{
   inputs.push(direction);stepRobby(game,direction);
@@ -425,20 +428,19 @@ function solution(level:number,waitForBonuses=false,collectBonus=false,initialDe
  for(let i=0;i<game.tiles.length;i++)if(game.tiles[i]==='heart')go(i%game.width,Math.floor(i/game.width));
  go(14,1);assert.equal(game.hearts,8);assert.equal(game.phase,'won');
  // Deterministic independent replay, including the conservative runtime dead-end guard.
- const replay=newRobby(robbyLevelRows(level));for(const input of inputs)stepRobby(replay,input);
+ const replay=newRobby(campaignRows(level));for(const input of inputs)stepRobby(replay,input);
  assert.deepEqual(replay,game);return {game,inputs};
 }
 for(let level=24;level<ROBBY_LEVEL_COUNT;level++){
- test(`workshop ${level+1}: complete reproducible solution with no false dead ends`,()=>{solution(level);});
- test(`workshop ${level+1}: mandatory goals remain solvable after bonus expiry`,()=>{solution(level,true);});
+ test(`${level<30?'archived prototype':'workshop'} ${level+1}: complete reproducible solution with no false dead ends`,()=>{solution(level);});
+ test(`${level<30?'archived prototype':'workshop'} ${level+1}: mandatory goals remain solvable after bonus expiry`,()=>{solution(level,true);});
 }
 
-test('original mechanics fixtures and workshops 21–24 retain their exact layouts',async()=>{
+test('archived original mechanics fixtures 01–24 retain their exact layouts',async()=>{
  const {readFileSync}=await import('node:fs'),{createHash}=await import('node:crypto');
  const hashes=JSON.parse(readFileSync(new URL('./fixtures/robby-legacy-levels.json',import.meta.url),'utf8'));
  assert.equal(hashes.length,24);
- const {robbyPrototypeRows}=await import('./robby-prototype-fixture.ts');
- for(let i=0;i<24;i++)assert.equal(createHash('sha256').update((i<20?robbyPrototypeRows(i):robbyLevelRows(i)).join('\n')).digest('hex'),hashes[i]);
+ for(let i=0;i<24;i++)assert.equal(createHash('sha256').update(robbyPrototypeRows(i).join('\n')).digest('hex'),hashes[i]);
 });
 test('campaign chapters, localized copy and preview assets cover exactly the playable levels',async()=>{
  const {robbyCampaignCopy,robbyPreviewIndex}=await import('../src/lib/robby-campaign-copy.ts');
@@ -455,11 +457,11 @@ test('campaign chapters, localized copy and preview assets cover exactly the pla
  assert.throws(()=>robbyLevelRows(ROBBY_LEVEL_COUNT));assert.throws(()=>robbyLevelRows(24.5));assert.throws(()=>robbyLevelRows(-1));
 });
 
-test('workshops 25–34 keep their exact published layouts and board identities',async()=>{
+test('archived 25–30 and unchanged workshops 31–34 retain their layouts',async()=>{
  const {readFileSync}=await import('node:fs'),{createHash}=await import('node:crypto');
  const hashes=JSON.parse(readFileSync(new URL('./fixtures/robby-expansion-25-34.json',import.meta.url),'utf8'));
  assert.equal(hashes.length,10);
- for(let i=0;i<10;i++)assert.equal(createHash('sha256').update(robbyLevelRows(i+24).join('\n')).digest('hex'),hashes[i]);
+ for(let i=0;i<10;i++)assert.equal(createHash('sha256').update(campaignRows(i+24).join('\n')).digest('hex'),hashes[i]);
 });
 
 test('flower break offers a fully collectible optional two-group route without changing the goal',()=>{

@@ -1,3 +1,4 @@
+import {robbyMachinesCopy} from './robby-machines-copy.ts';
 import {robbyLogisticsCopy} from './robby-logistics-copy.ts';
 import {robbyIntroCopy} from './robby-intro-copy.ts';
 import {robbyCopy} from './robby-copy.ts';
@@ -6,7 +7,7 @@ import type {Language} from './i18n.ts';
 
 const expansion:Record<Language,{chapters:string[];levels:[string,string][]}>={
  de:{
-  chapters:['Die ersten Funken','Maschinen in Bewegung','Gärten und Lieferungen','Die vernetzte Fabrik','Zerbrechliches Gleichgewicht','Wege durch den Raum','Energie im Takt','Die autonomen Gärten','Kettenreaktionen','Das Herz der Werkstatt'],
+  chapters:['Die ersten Funken','Maschinen in Bewegung','Schalten, stützen, sprengen','Die vernetzte Fabrik','Zerbrechliches Gleichgewicht','Wege durch den Raum','Energie im Takt','Die autonomen Gärten','Kettenreaktionen','Das Herz der Werkstatt'],
   levels:[
    ['Die vorbereitete Landung','Räume zuerst den Auffangschacht frei. Löse dann die Kugel aus ihrer Stütze, damit sie auf der Druckplatte landet.'],
    ['Zwei Etappen','Die erste Kiste öffnet den Weg zur zweiten. Bereite beide Auffangplätze vor und lasse ihre tragenden Böden stehen.'],
@@ -87,7 +88,7 @@ const expansion:Record<Language,{chapters:string[];levels:[string,string][]}>={
   ],
  },
  en:{
-  chapters:['The first sparks','Machines in motion','Gardens and deliveries','The connected factory','A fragile balance','Paths through space','Energy in rhythm','The autonomous gardens','Chain reactions','The workshop heart'],
+  chapters:['The first sparks','Machines in motion','Switches, supports and blasts','The connected factory','A fragile balance','Paths through space','Energy in rhythm','The autonomous gardens','Chain reactions','The workshop heart'],
   levels:[
    ['A prepared landing','Clear the receiving shaft first. Then release the sphere from its support so it lands on the pressure plate.'],
    ['Two stages','The first crate opens the way to the second. Prepare both landing spots and preserve their supporting floors.'],
@@ -168,7 +169,7 @@ const expansion:Record<Language,{chapters:string[];levels:[string,string][]}>={
   ],
  },
  es:{
-  chapters:['Las primeras chispas','Máquinas en movimiento','Jardines y entregas','La fábrica conectada','Un equilibrio frágil','Caminos por el espacio','Energía a ritmo','Los jardines autónomos','Reacciones en cadena','El corazón del taller'],
+  chapters:['Las primeras chispas','Máquinas en movimiento','Interruptores, soportes y explosiones','La fábrica conectada','Un equilibrio frágil','Caminos por el espacio','Energía a ritmo','Los jardines autónomos','Reacciones en cadena','El corazón del taller'],
   levels:[
    ['Un aterrizaje preparado','Despeja primero el pozo receptor. Después libera la esfera de su apoyo para que caiga sobre la placa de presión.'],
    ['Dos etapas','La primera caja abre el camino hacia la segunda. Prepara ambos lugares de llegada y conserva sus suelos de apoyo.'],
@@ -249,7 +250,7 @@ const expansion:Record<Language,{chapters:string[];levels:[string,string][]}>={
   ],
  },
  fr:{
-  chapters:['Les premières étincelles','Machines en mouvement','Jardins et livraisons','La fabrique connectée','Un équilibre fragile','Chemins dans l’espace','Énergie en rythme','Les jardins autonomes','Réactions en chaîne','Le cœur de l’atelier'],
+  chapters:['Les premières étincelles','Machines en mouvement','Interrupteurs, supports et explosions','La fabrique connectée','Un équilibre fragile','Chemins dans l’espace','Énergie en rythme','Les jardins autonomes','Réactions en chaîne','Le cœur de l’atelier'],
   levels:[
    ['Un atterrissage préparé','Dégagez d’abord le puits de réception. Libérez ensuite la sphère de son support pour qu’elle arrive sur la plaque de pression.'],
    ['Deux étapes','La première caisse ouvre le chemin vers la seconde. Préparez les deux réceptions et conservez leurs sols porteurs.'],
@@ -337,12 +338,12 @@ export function robbyCampaignCopy(lang:Language){
   body:i<10?robbyIntroCopy[lang][i][1]:i<20?robbyLogisticsCopy[lang][i-10][1]:c[(i===0?'description':'level'+(i+1)+'Body') as keyof typeof c],
  }));
  return {
-  titles:[...originals.map(l=>l.title),...extra.levels.map(l=>l[0])],
-  bodies:[...originals.map(l=>l.body),...extra.levels.map(l=>l[1])],
+  titles:[...originals.map(l=>l.title),...extra.levels.map(l=>l[0])].map((title,i)=>i>=20&&i<30?robbyMachinesCopy[lang][i-20][0]:title),
+  bodies:[...originals.map(l=>l.body),...extra.levels.map(l=>l[1])].map((body,i)=>i>=20&&i<30?robbyMachinesCopy[lang][i-20][1]:body),
   chapters:extra.chapters.slice(0,Math.ceil(ROBBY_LEVEL_COUNT/ROBBY_CHAPTER_SIZE)),
  };
 }
 /** Reuse the established concept vignettes for new combinations; never request missing assets. */
 export function robbyPreviewIndex(index:number){
- return index<10?[0,0,0,0,4,0,2,2,2,4][index]:index<20?[2,4,5,6,2,5,5,6,6,6][index-10]:index<24?index:[4,3,1,11,7,14,10,12,16,8,2,10,12,22,4,8,7,8,4,3,0,4,16,20,2,8,11,12,12,12,22,10,12,1,12,12,14,14,14,10,22,14,12,22,14,14,17,18,17,21,22,17,18,23,17,18,12,1,16,2,10,10,12,23,8,1,12,8,16,10,23,1,8,12,8,16][index-24]??0;
+ return index<10?[0,0,0,0,4,0,2,2,2,4][index]:index<20?[2,4,5,6,2,5,5,6,6,6][index-10]:index<30?[9,10,7,8,19,1,1,10,8,1][index-20]:[4,3,1,11,7,14,10,12,16,8,2,10,12,22,4,8,7,8,4,3,0,4,16,20,2,8,11,12,12,12,22,10,12,1,12,12,14,14,14,10,22,14,12,22,14,14,17,18,17,21,22,17,18,23,17,18,12,1,16,2,10,10,12,23,8,1,12,8,16,10,23,1,8,12,8,16][index-24]??0;
 }

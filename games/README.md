@@ -13,12 +13,15 @@ Bewegung → Schwerkraft → Rollen → Kisten → eine Druckplatte und eine kle
 Abschlussaufgabe. Keine frühen Bomben/Bänder/Rissstützen und keine Bonus-Uhr.
 Kapitel 2 (11–20) festigt Kisten/Platten und führt feste Förderbänder ein:
 eine Ruhepause, vorbereitete Auffangschächte und zwei Lieferaufgaben als Finale.
+Kapitel 3 (21–30) führt dauerhafte Schalter, Rissstützen und gezieltes Sprengen
+getrennt ein; Blumenpause und Zweieraufgaben sorgen für einen ruhigeren Rhythmus.
 Titel, Hinweise und Vorschaubilder sind in vier Sprachen angepasst.
-Level 21–100 bleiben vorerst unverändert; sie folgen kapitelweise nach dem neuen
+Level 31–100 bleiben vorerst unverändert; sie folgen kapitelweise nach dem neuen
 [Lernpfad](design/robby-quest/LEARNING-PATH.md). Die früheren Testkarten sind nur
 noch Regressionstestdaten, nicht Teil des spielbaren Einstiegs.
 Das Spiel ist noch nicht veröffentlicht: keine neue Ranglisten-Regelversion.
-Backend-Punktegrenze für Level 01–20 liegt jetzt einheitlich bei 800;
+Backend-Punktegrenze für Level 01–30 liegt bei 800, nur Level 25 mit zwei
+freiwilligen Blumen erlaubt 1000 Punkte;
 Games und Backend gemeinsam aktualisieren, keine Migration oder neuen .env-Werte.
 
 ## Entwicklung

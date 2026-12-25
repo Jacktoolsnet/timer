@@ -1,7 +1,7 @@
 # Robby Quest – dramaturgische Überarbeitung
 
 Stand: 25. Dezember 2026. **100 vorhandene Level, aber die dramaturgische
-Überarbeitung ist für Kapitel 1 und 2 umgesetzt.** Kapitel 3–10 sind noch die bisherigen
+Überarbeitung ist für Kapitel 1–3 umgesetzt.** Kapitel 4–10 sind noch die bisherigen
 Entwürfe und werden nacheinander geprüft. Lösbarkeit ist keine Qualitätsbewertung.
 
 Das Spiel ist laut Betreiber noch nicht veröffentlicht. Bestehende Test-Ranglisten
@@ -18,7 +18,7 @@ Die Einführung einer Regel wird aus späteren Kapiteln nicht vorweggenommen.
 | --- | --- | --- | --- |
 | 1 · 01–10 | Bewegung, Moos, Herzen, Schwerkraft, Rollen, Kisten, eine Druckplatte | Gefahrfrei beginnen, eine Idee pro Lernstufe; erster kleiner Rückblick | Neu gebaut, automatisiert geprüft; positives Feedback aus dem Spieltest |
 | 2 · 11–20 | Kisten und Platten festigen, einfache Förderbänder | Erst kurze horizontale Lieferung, später ein vorbereiteter Fallweg; höchstens zwei klare Etappen | Neu gebaut, automatisiert geprüft; positives Feedback aus dem Spieltest |
-| 3 · 21–30 | Dauerhafte Schalter, Rissstützen, erste gezielte Sprengung | Jede Regel einzeln kennenlernen, dann kleine Zweierkombinationen; einfache freiwillige Boni | Offen |
+| 3 · 21–30 | Dauerhafte Schalter, Rissstützen, erste gezielte Sprengung | Jede Regel einzeln kennenlernen, dann kleine Zweierkombinationen; einfache freiwillige Boni | Neu gebaut und automatisiert geprüft; menschlicher Spieltest offen |
 | 4 · 31–40 | Erste Transportportale, Serviceweg versus Fracht | Ein Paar zuerst, sichtbare Ankunft und sicherer Rückweg; keine neue Timing-Aufgabe | Offen |
 | 5 · 41–50 | Unterstützung erhalten, Zwischenablagen, Reihenfolge | Schwierigkeit durch bewusste Entscheidungen; keine neue Maschine nötig | Offen |
 | 6 · 51–60 | Mehrere Portalpaare und getrennte Arbeitsräume | Räumliche Zusammenhänge statt mehr Laufstrecke; lesbare Empfangsstellen | Offen |
@@ -138,13 +138,12 @@ Die ursprünglichen Funktionskarten 01–20 bleiben ausschließlich unter
 `tests/fixtures/robby-prototype-workshops.json` für bestehende Mechaniktests
 verfügbar. Der Browseradapter ersetzt dafür ausdrücklich nur die Kapitelmodule.
 Produktionsseite, Levelreise, Hinweise und Vorschaubilder verwenden die neuen
-Karten. Unveränderte Level 21–24 behalten ihre bisherigen Layout-Prüfsummen.
+Karten. Die früheren Level 21–30 sind inzwischen ebenfalls als historische Testkarten archiviert.
 Level 20 hat keine Blumen mehr: Die Backend-Punktegrenze für Level 01–20 ist
 nun einheitlich 800. Das unveröffentlichte `workshop-v1` wird beibehalten.
 
-**Nächster Schritt:** Kapitel 2 spielen und Rückmeldungen einarbeiten. Danach
-Kapitel 3 mit einzeln eingeführten Schaltern, Rissstützen und gezieltem Sprengen
-überarbeiten – die bestehenden Level 21–30 sind noch nicht dieser neue Lernpfad.
+**Damals geplanter Folgeschritt:** Kapitel 2 spielen und danach Kapitel 3
+überarbeiten. Die inzwischen umgesetzte Fassung ist weiter unten dokumentiert.
 
 ### Spieltest-Korrektur: Level 19
 
@@ -158,4 +157,55 @@ allen Bandphasen; die Kiste bleibt während der Vorbereitung auf ihrer Moosstüt
 Hinweise in allen vier Sprachen benennen den seitlichen Weg ausdrücklich.
 
 Spieltest-Rückmeldung nach der Zugangskorrektur: Kapitel 2 gefällt dem Betreiber.
-Die nächste dramaturgische Überarbeitung betrifft Kapitel 3 (21–30).
+Damit konnte die unten dokumentierte Überarbeitung von Kapitel 3 beginnen.
+
+
+## Kapitel 3 – Schalten, stützen, sprengen (21–30), tatsächlich umgesetzt
+
+| Level | Titel | Lernschritt / Dramaturgie |
+| --- | --- | --- |
+| 21 | Ein Schalter bleibt an | Dauerhaftes Einschalten statt Druckplatte; erneutes Betreten schaltet aus, kein Gewicht nötig |
+| 22 | Schalten und schieben | Erst Schalter I, danach bekannte Schiebeaufgabe auf fester Ablage für Tor II |
+| 23 | Die erste Rissstütze | Kurzes Betreten startet das Zerbrechen; fertige Landung direkt darunter, seitlich ausweichen |
+| 24 | Erst räumen, dann auslösen | Empfangsschacht vor dem Betreten der Rissstütze freiräumen |
+| 25 | Ein kleiner Blumenumweg | Bewusste Ruhepause mit einem Schalter und zwei gewöhnlichen, völlig freiwilligen Bonusblumen |
+| 26 | Die erste Sprengöffnung | Eine Bombe, ein rissiger Durchgang, feste Landung, großzügiger Rückzug; keine weitere Maschine |
+| 27 | Der sichere Sprengschacht | Bekannte Bombe mit längerem, zuerst vorzubereitendem Fallschacht |
+| 28 | Zwei klare Arbeitsgänge | Getrennte Aufgaben: Schalter öffnet erste Trennwand, Bombe die zweite |
+| 29 | Die brüchige Übergabe | Bekannte Rissstütze und bekanntes festes Förderband mit dauerhaft abgestützter Empfangsplatte |
+| 30 | Die Werkstattprüfung | Erst Sprengdurchgang, danach getrennte Kistenlieferung von einer Rissstütze für Tor II |
+
+Keine Portale, Laserfenster, Magnetfelder, Mäher oder komplizierten Bonusgruppen
+in diesem Kapitel. Jede neue Regel wird einzeln eingeführt, bevor sie mit bereits
+bekannten Regeln kombiniert wird. Das Finale hat zwei klar getrennte Arbeitsschritte;
+die zweite Kiste steht außerhalb des Explosionsradius. Jede Tür trennt tatsächlich
+begehbare Arbeitsräume; keine Tür ist nur Dekoration oder durch die gelieferte Kiste
+zugestellt. Alle Empfangsplatten stehen auf unzerstörbarem Unterbau.
+
+Alle zehn Karten besitzen acht Herzen, 16×11 Felder und vollständig bemooste
+freie Wege. Nur Level 25 hat Bonusblumen: maximal 1000 Punkte, die übrigen neun
+Level maximal 800. Bonusblumen dürfen vollständig verwelken, ohne ein Pflichtziel
+zu verlieren. Titel, Hinweise, Kapitelname und Konzeptvignetten sind in DE/EN/ES/FR
+angepasst. Keine neuen Assets oder Regeländerungen nötig.
+
+Die Prüfungen lösen jede Karte ausschließlich mit Richtungs- und Warteschritten,
+prüfen die Sackgassenanalyse bei jedem Schritt und vergleichen einen unabhängigen
+Replay. Zusätzlich: 1000 Warteschritte vor Beginn, langsame Erkundung mit langen
+Pausen an sicheren Stellen, alle Bandphasen, erneutes Schalterbetreten, volle
+Blumenwertung und Bonusverfall. Ein nicht vorbereiteter Bombenschacht zündet zu
+hoch; der dadurch endgültig versperrte Durchgang wird als Sackgasse erkannt.
+Jeder Torstromkreis und jede Sprengöffnung ist für den Ausgang erforderlich.
+Die archivierten Originalkarten 01–30 behalten ihre alten Mechanik- und
+Prüfsummenregressionen, werden aber nicht mehr im normalen Spiel verwendet.
+
+**Nächster Schritt:** Kapitel 3 menschlich durchspielen und die Schwierigkeit
+beurteilen. Erst danach Kapitel 4 mit behutsam eingeführten Transportportalen
+überarbeiten. Die bestehenden Level 31–100 folgen noch dem alten Ausbau.
+
+Technische Abnahme dieser Fassung: 1133 Spiel-Unit-Tests und 40 Backend-Tests
+bestanden, Backend-Typprüfung und beide Builds erfolgreich. Die Browserrunde
+prüft alle vier Sprachen am Desktop, die Werkstätten am Smartphone sowie eine
+reale Rissstützen-Lieferung per Spielfeld-Tipp in beiden Größen (5 bestanden;
+der identische reine Moduladapter-Test ist mobil bewusst übersprungen).
+Das Games-Deployment-ZIP ist aktualisiert. Diese Prüfungen ersetzen nicht den
+menschlichen Spieltest der neuen Schwierigkeit.
