@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {newRobby,robbyLevelRows,stepRobby,robbyTile,robbyBeltDirection,robbyGateOpen,robbyTransportTarget,robbySnapshot,ROBBY_DELTAS,type Direction} from '../src/lib/robby-engine.ts';
 import {robbyHasPossibleRoute} from '../src/lib/robby-route.ts';
 import {robbyNetworkRows} from '../src/lib/robby-network-levels.ts';
+import {robbyCampaignCopy} from '../src/lib/robby-campaign-copy.ts';
 
 /** Human-executable plans. No object/terrain edits and no raising weights by
  * repeated upward pushes. Go merely chooses ordinary cardinal walking inputs. */
@@ -26,7 +27,7 @@ function solve(level:number,delay=0,slow=false,flowers=false){
     if(p.x===x&&p.y===y){path=p.path;break;}
     for(const [d,[dx,dy]] of Object.entries(ROBBY_DELTAS) as [Direction,readonly[number,number]][]){
      const nx=p.x+dx,ny=p.y+dy,t=robbyTile(g,nx,ny),target=nx===x&&ny===y;
-     if(['wall','brick','magnet'].includes(t)||!target&&(t==='fragile'||t==='switch'||!flowers&&g.flowers?.some(f=>f.x===nx&&f.y===ny))||t==='gate'&&!robbyGateOpen(g,nx,ny)||t==='exit'&&g.hearts!==g.total||g.objects.some(o=>o.x===nx&&o.y===ny)||!target&&g.objects.some(o=>o.x===nx&&o.y===ny-1))continue;
+     if(['wall','brick','magnet'].includes(t)||!target&&(t==='fragile'||t==='switch'||g.flowers?.some(f=>f.x===nx&&f.y===ny&&f.collectedAt===undefined&&f.removedAt===undefined))||t==='gate'&&!robbyGateOpen(g,nx,ny)||t==='exit'&&g.hearts!==g.total||g.objects.some(o=>o.x===nx&&o.y===ny)||!target&&g.objects.some(o=>o.x===nx&&o.y===ny-1))continue;
      const warp=robbyTransportTarget(g,nx,ny),to=warp??{x:nx,y:ny};
      if(warp&&(g.objects.some(o=>o.x===to.x&&o.y===to.y)||g.objects.some(o=>o.x===to.x&&o.y===to.y-1)))continue;
      queue.push({...to,path:[...p.path,d]});
@@ -59,16 +60,19 @@ function solve(level:number,delay=0,slow=false,flowers=false){
   go(3,8);go(12,3);release(12,2,'right',true);
   shaft(9,6,4);release(7,3,'right',true);break;
  case 34:
+  if(flowers){wait(28);go(4,8);go(10,8);}
   shaft(5,8,6);go(4,6);go(2,6);push('right',2);
   go(12,6);go(13,6);go(10,6);push('right',2);
   go(7,3);go(7,2);release(7,1,'left');
   go(7,5); // The quiet inner garden still requires the single portal pair.
-  if(flowers){wait(28);go(4,8);go(10,8);}break;
+  break;
  case 35:
   go(9,3);shaft(8,5,3);shaft(10,6,3);
   go(10,8);go(11,8);go(8,8);push('right',2);assert.equal(robbyGateOpen(g,7,8),true);
+  go(6,7);go(6,6);assert.equal(robbyGateOpen(g,12,7),false,'the routing switch never bypasses the freight plates');
   release(3,2,'left',true);assert.ok(g.objects.some(o=>o.x===9&&o.y===3),'first freight waits on its supported portal dock');
   go(10,3);push('left');assert.ok(g.objects.some(o=>o.x===8&&o.y===5));
+  assert.equal(robbyGateOpen(g,12,7),false,'one of the two I receivers is not enough');
   release(5,2,'right',true);assert.ok(g.objects.some(o=>o.x===9&&o.y===3),'the same dock accepts a second delivery');
   go(8,3);push('right');assert.ok(g.objects.some(o=>o.x===10&&o.y===6));break;
  case 36:
@@ -120,4 +124,83 @@ for(let level=30;level<40;level++){
 test('network boards are separate authored layouts and reject invalid indices',()=>{
  assert.equal(new Set(Array.from({length:10},(_,i)=>robbyNetworkRows(i+30).join('\n'))).size,10);
  assert.throws(()=>robbyNetworkRows(29));assert.throws(()=>robbyNetworkRows(40));assert.throws(()=>robbyNetworkRows(30.5));
+});
+
+test('chapter four retains the level-30 freight baseline and introduces only a single portal pair',()=>{
+ for(let i=30;i<40;i++){
+  const g=newRobby(robbyLevelRows(i));assert.deepEqual(robbyLevelRows(i),robbyNetworkRows(i));
+  assert.equal(g.width,16);assert.equal(g.height,11);assert.equal(g.total,8);
+  assert.equal(g.objects.filter(o=>o.kind!=='bomb').length,i===39?4:3);
+  assert.equal(g.objects.filter(o=>o.kind==='bomb').length,[37,39].includes(i)?1:0);
+  assert.equal(g.portals?.length,1);assert.equal(g.portals?.[0].channel,1);assert.equal(g.portals?.[0].ends.length,2);
+  assert.equal(g.mowers?.length,0);assert.equal(g.magnets?.length,0);assert.equal(g.barriers?.length,0);
+  assert.equal(g.flowers?.length,i===34?2:0);assert.equal(robbyHasPossibleRoute(g),true);
+  for(let id=0;id<g.tiles.length;id++)if(g.tiles[id]==='empty'){
+   const x=id%16,y=Math.floor(id/16);assert.ok(g.player.x===x&&g.player.y===y||g.objects.some(o=>o.x===x&&o.y===y),'ordinary floors start covered with moss');
+  }
+  for(const c of g.circuits??[]){
+   if(c.switches?.length){assert.equal(c.gates.length,0);assert.equal(c.plates.length,0,'a routing lever cannot bypass a required delivery');}
+   for(const p of c.gates)assert.ok(Object.values(ROBBY_DELTAS).filter(([dx,dy])=>robbyTile(g,p.x+dx,p.y+dy)!=='wall').length>=2,`decorative gate in ${i+1} at ${p.x},${p.y}`);
+  }
+ }
+});
+
+test('all relaxed floors connect through real passages or the authored portal, without enclosed moss pockets',()=>{
+ for(let i=30;i<40;i++){
+  const g=newRobby(robbyLevelRows(i)),queue=[g.player],seen=new Set<number>();
+  for(let j=0;j<queue.length;j++){
+   const p=queue[j],id=p.y*16+p.x;if(seen.has(id)||robbyTile(g,p.x,p.y)==='wall')continue;
+   seen.add(id);for(const [dx,dy] of Object.values(ROBBY_DELTAS))queue.push({x:p.x+dx,y:p.y+dy});
+   const to=robbyTransportTarget(g,p.x,p.y);if(to)queue.push(to);
+  }
+  for(let id=0;id<g.tiles.length;id++)if(g.tiles[id]!=='wall')assert.ok(seen.has(id),`isolated floor in ${i+1} at ${id%16},${Math.floor(id/16)}`);
+ }
+});
+
+test('network architecture changes genuinely between workshops, not just by mirroring a freight template',()=>{
+ const boards=Array.from({length:10},(_,i)=>robbyLevelRows(i+30));
+ // Structural regression guard only; a wall-distance number is not a fun metric.
+ for(let i=0;i<10;i++)for(let j=i+1;j<10;j++)for(const mx of [false,true])for(const my of [false,true]){
+  let different=0;for(let y=1;y<10;y++)for(let x=1;x<15;x++)if((boards[i][y][x]==='#')!==(boards[j][my?10-y:y][mx?15-x:x]==='#'))different++;
+  assert.ok(different>=24,`workshops ${i+31}/${j+31} share too much of their wall plan (${different})`);
+ }
+});
+
+test('inspection annexes require their portal instead of adding an optional decorative teleporter',()=>{
+ for(const i of [30,34]){const g=newRobby(robbyLevelRows(i));g.portals=[];assert.equal(robbyHasPossibleRoute(g),false);}
+});
+
+test('both chapter-four bombs open necessary partitions rather than optional walls',()=>{
+ for(const i of [37,39]){const g=newRobby(robbyLevelRows(i));g.objects=g.objects.filter(o=>o.kind!=='bomb');assert.equal(robbyHasPossibleRoute(g),false);}
+});
+
+test('every final weight remains necessary after all hearts have been collected',()=>{
+ for(let i=30;i<40;i++){
+  const {g}=solve(i);g.phase='playing';g.player=newRobby(robbyLevelRows(i)).player;
+  for(const object of g.objects){
+   const copy=robbySnapshot(g);copy.objects=copy.objects.filter(o=>o.id!==object.id);
+   const c=g.circuits!.find(c=>c.plates.some(p=>p.x===object.x&&p.y===object.y))!;
+   assert.ok(c.gates.some(gate=>!robbyGateOpen(copy,gate.x,gate.y)),`missing weight ${object.id} must close a real gate in ${i+1}`);
+  }
+  const empty=robbySnapshot(g);empty.objects=[];assert.equal(robbyHasPossibleRoute(empty),false);
+ }
+});
+
+test('the shared address handles two distinct loads, while its routing lever never supplies an exit plate',()=>{
+ const {g,deliveries}=solve(35);assert.equal(deliveries.size,2);
+ assert.equal(g.circuits?.find(c=>c.channel===2)?.latched,true);
+ assert.equal(g.circuits?.find(c=>c.channel===1)?.plates.length,2);
+});
+
+test('the quiet rotunda has a fully collectible optional flower route but no mandatory bonus timer',()=>{
+ const {g}=solve(34,0,false,true);assert.equal(g.score,1000);assert.equal(g.flowers?.filter(f=>f.collectedAt!==undefined).length,2);
+ solve(34,1000,true);
+});
+
+test('all network titles and hints are unique and localized in the campaign',()=>{
+ for(const lang of ['de','en','es','fr'] as const){
+  const c=robbyCampaignCopy(lang);assert.equal(c.titles.length,100);assert.equal(new Set(c.titles).size,100);
+  for(let i=30;i<40;i++)assert.ok(c.bodies[i].length>100);
+ }
+ for(let i=30;i<40;i++)assert.equal(new Set((['de','en','es','fr'] as const).map(l=>robbyCampaignCopy(l).bodies[i])).size,4);
 });

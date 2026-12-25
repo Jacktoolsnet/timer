@@ -1,0 +1,142 @@
+# JackTools Barcode
+
+Erste Version für **https://barcode.jacktools.net**: statische Astro-Seiten auf
+Deutsch, Englisch, Französisch und Spanisch, mit den gemeinsamen JackTools-
+Paletten, Stilen, Schriftgrößen und Auto/Hell/Dunkel. Standard: grün / technisch /
+Auto / 100 %. Nur Darstellungseinstellungen werden auf ausdrücklichen Wunsch
+lokal gespeichert. Barcode- und Bankdaten speichert die Anwendung nicht.
+
+## Enthalten
+
+- 108 bwip-js-Formate mit jeweils eigener lokalisierter Seite, Suche und Kategorien.
+- QR, Data Matrix, Aztec, PDF417, Code 128, EAN/UPC, GS1, HIBC und Postformate.
+- Beispiele und geprüfte Encoder-Vorgaben für Spezialformate; automatische Vorschau.
+- PNG-/SVG-Downloads, Modulskalierung 1–4 und optionale Beschriftung für **alle**
+  Formate, auch QR. Schwarze Codes auf weißem Hintergrund, feste Sicherheitsränder.
+- EPC/GiroCode unter `/{lang}/epc/`: Empfänger, IBAN, BIC, optional EUR-Betrag,
+  Verwendungszweck oder RF-Referenz. Keine Zahlungsausführung, keine Bankanbindung.
+  Kein Werbeskript auf dieser Seite. Banking-App-Kompatibilität praktisch testen.
+- Öffentliche Bild-API im vorhandenen Backend, ohne Datenbankzugriffe/Anmeldung.
+- Sitemap, hreflang, Social Preview, Favicon, Nutzungshinweise und Lizenzinventar.
+
+Katalog und browserfähige Validierungs-/Renderinglogik liegen in
+`../backend/src/barcode-catalog.ts` bzw. `barcode-core.ts`. Frontend und API nutzen
+sie gemeinsam. Das Backend kann weiterhin eigenständig gebaut/verpackt werden;
+der statische Frontend-Build braucht diese beiden Quelldateien.
+
+### Bewusste Grenzen
+
+Die niedrigstufigen Encoder `raw` und `symbol` sind keine normalen Datenformate
+und werden nicht angeboten. Schweizer QR-Rechnungen benötigen eine eigene
+fachliche Validierung und sind noch nicht enthalten. QR-Formulare für WLAN,
+vCard usw. sind spätere Erweiterungen; freier QR-Inhalt ist bereits möglich.
+Spezialformate verwenden die dokumentierten Beispiele/Encoder-Vorgaben von
+bwip-js 4.11.4. Produktnummern werden nicht vergeben. Nicht jedes Format ist mit
+jedem Scanner lesbar. Für produktive Druckanwendungen sind fachliche Prüfung,
+passende physische Abmessungen und Scantests erforderlich. Beschriftungen nutzen
+eingebettete Inconsolata-Glyphen; nicht alle Unicode-Zeichen sind darstellbar.
+
+EPC verwendet UTF-8, Version 002, Fehlerkorrektur M und die kleinstmögliche QR-Version (höchstens 13); die
+Nutzdaten sind auf 331 Bytes begrenzt. IBAN-Länder-/Längen-/MOD97-Prüfung, BIC-
+Syntax, Betrag, RF-Prüfziffern und Textgrenzen werden geprüft. Die IBAN-Prüfung
+weist keine Kontoinhaberschaft oder Erreichbarkeit nach. Zahlungsdaten zusätzlich
+im Klartext auf der Rechnung angeben und vor Freigabe in der Banking-App prüfen.
+Referenz: [EPC069-12](https://www.europeanpaymentscouncil.eu/document-library/guidance-documents/quick-response-code-guidelines-enable-data-capture-initiation).
+
+## Lokal starten und prüfen
+
+Node.js >=24.17.0, npm und Python 3 für Deployment-ZIPs. Browserprüfungen benötigen
+Playwright Chromium (`npx playwright install chromium`, falls noch nicht vorhanden).
+
+```sh
+cd barcode
+npm ci
+npm run dev -- --port 4439
+npm run build
+npm test                         # prüft die gebauten Seiten
+npm run test:e2e                 # Desktop/Mobil, tatsächliche ZXing-Scan-Roundtrips
+```
+
+In VS Code: **Run: Barcode (Port 4439)**. Die Bild-URLs verweisen dort auf das
+lokale Backend an Port 4340; ohne Backend funktionieren Vorschau und Downloads.
+
+Vom Repository-Hauptverzeichnis:
+
+```sh
+npm --prefix backend run check
+npm --prefix backend test
+node --test scripts/build-all.test.mjs scripts/launch-config.test.mjs
+node scripts/build-all.mjs       # Backend + 12 Websites, jeweils inklusive ZIP
+python3 scripts/package-dist.py barcode
+```
+
+Das ZIP liegt unter `barcode/dist/barcode-deploy.zip`. Es enthält nur statische
+Dateien; die Bild-API wird separat mit `backend/releases/jacktools-backend.zip`
+ausgeliefert. Keine automatischen DNS-, Server- oder Deployment-Änderungen.
+
+## Bild-API
+
+Standardbasis: `https://backend.jacktools.net/api/v1/barcode`.
+Die Oberfläche erstellt URLs, ruft sie jedoch nicht automatisch ab.
+
+```text
+GET /api/v1/barcode/qrcode.png?text=https%3A%2F%2Fjacktools.net&scale=3&label=1
+GET /api/v1/barcode/code128.svg?text=ABC123&label=0
+GET /api/v1/barcode/epc.png?name=Erika%20Muster&iban=DE89370400440532013000&amount=12.50&message=Rechnung%2042&label=1
+```
+
+- `{type}` entspricht den Seiten-IDs/Katalogeinträgen oder `epc`.
+- Endung `.png` oder `.svg`. Parameter `scale=1..4` (Standard 3) und
+  `label=0|1` (API-Standard 0).
+- Normale Codes: `text`. EPC: `name`, `iban`, optional `bic`, `amount`, `message`
+  **oder** `reference`. Dezimalkomma oder Dezimalpunkt; keine Tausendertrennzeichen.
+- Alle Parameterwerte URL-codieren. Unbekannte/doppelte Parameter werden abgelehnt.
+  Keine frei übergebbaren Encoder-Optionen, Farben, Schriften oder Bildabmessungen.
+- Grenzen: 2048 UTF-8-Bytes Eingabe, 4096 Pixel je Seite, 4 Mio. Pixel Fläche,
+  12.000 Zeichen Anfrage-URL; zusätzlich Grenzen des jeweiligen Encoders.
+- Pro Backendprozess 60 Abrufe/IP/Minute, insgesamt 240/Minute, höchstens zwei
+  gleichzeitig laufende Ausgaben. Für mehrere Prozesse zusätzlich am Proxy begrenzen.
+- HTTP 400 bei Eingabefehlern (JSON `{error: "…"}`), 414 bei überlanger URL,
+  429 bei Abrufbegrenzung, 503 bei Überlastung. Niemals Rohfehler mit Eingabedaten.
+- `Cache-Control: no-store`, `X-Robots-Tag: noindex, nofollow`,
+  `Cross-Origin-Resource-Policy: cross-origin`; keine Cookies und keine
+  Anwendungsprotokollierung der Inhalte. Die API greift keine externen URLs ab.
+
+### Word und Datenschutz
+
+Direkte PNG-URLs sind für verknüpfte Bilder gedacht. Ob Word sie lädt/aktualisiert,
+hängt von Version, Plattform und Sicherheitseinstellungen ab. PNG herunterladen
+und als eingebettete Datei einsetzen ist die verlässlichere Alternative.
+
+**Bild-URLs enthalten die Daten im Klartext.** Abrufe senden sie an den Server;
+URL-Verlauf, Dokumente, Proxy-/Hosting-/Fehlerprotokolle können sie speichern.
+`no-store` verhindert weder diese Protokolle noch die Speicherung in Word.
+Für Bankdaten den lokalen Download bevorzugen. Vor Veröffentlichung Access-Logs
+für die API an **allen** beteiligten Proxy-/Hostingebenen deaktivieren bzw.
+Querystrings entfernen. Die Anwendung selbst schreibt keine Nutzdatenprotokolle.
+Die IP-basierten Abrufzähler liegen nur temporär im Arbeitsspeicher.
+
+## Hosting
+
+1. Statischen Build im Document Root von `barcode.jacktools.net` entpacken; DNS/HTTPS
+   wie bei den anderen Tools einrichten.
+2. Aktualisiertes Backend separat installieren/deployen. Die Standard-Bild-URLs
+   funktionieren dann über `backend.jacktools.net`.
+3. Optional für Bild-URLs unter **derselben Barcode-Domain** die Serverweiterleitung
+   aus `hosting/nginx.conf.example` konfigurieren und vor dem Frontend-Build setzen:
+
+   ```sh
+   PUBLIC_BARCODE_API_URL=https://barcode.jacktools.net/api/v1/barcode npm run build
+   ```
+
+4. API-Logging auch auf dem Backend-VHost prüfen. Die Beispieldatei ist nur eine
+   Servervorlage und wird nicht automatisch installiert oder ins ZIP kopiert.
+
+## Abhängigkeiten/Lizenzen
+
+bwip-js (MIT), BWIPP (MIT) und eingebettete Schriften/Drittbestandteile stehen im
+lokalen, buildgenerierten Lizenzinventar unter `/{lang}/licenses/`. ZXing wird nur
+als Entwicklungsabhängigkeit für Scanprüfungen genutzt und nicht im Generator
+gebündelt. Die Toolchain entspricht den anderen Astro-Tools; bestehende transitive
+npm-Audit-Hinweise der Toolchain werden nicht mit einem erzwungenen Downgrade oder
+ungeprüften Major-Upgrade behoben.

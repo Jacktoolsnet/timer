@@ -25,7 +25,12 @@ Technische Lösungsprüfung vorhanden; erneute menschliche Abnahme offen.
 Level 28 besitzt nach weiterem Spieltest eine feste Zwischenablage für die obere
 Lieferung: Früh auslösen bleibt sicher, erst gezieltes Weiterschieben versorgt
 die frei gewordene Platte I. Keine gestapelten Kisten über dem Rangierweg nötig.
-Kapitel 4–10 sind noch nicht überarbeitet; die unten genannten ursprünglichen
+**Kapitel 4 (31–40) ist jetzt ebenfalls neu aufgebaut:** Ein Portalpaar pro Karte,
+drei notwendige Gewichte ab 31, ruhige Rotunde in 35 und vier Gewichte im Finale.
+Inspektion → Fracht → Rücklieferung → geteilte Ankunft → ferne Sprengung.
+Eigenständige Räume und sichere Ablagen bleiben wichtiger als mehr Objekte.
+Technische Lösungen mit langen Pausen vorhanden; menschliche Abnahme offen.
+Kapitel 5–10 sind noch nicht überarbeitet; die unten genannten ursprünglichen
 Levelnummern dokumentieren die Entwicklung der Mechaniken, nicht den neuen Lernpfad.
 Keine neue Board-Version vor Erstveröffentlichung nötig (Betreiberentscheidung).
 

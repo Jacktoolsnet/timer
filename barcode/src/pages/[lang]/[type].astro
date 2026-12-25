@@ -1,0 +1,8 @@
+---
+import BarcodePage from '../../components/BarcodePage.astro';
+import {languages} from '../../lib/i18n';
+import {barcodeFormats} from '../../../../backend/src/barcode-catalog';
+export function getStaticPaths(){return languages.flatMap(lang=>[...barcodeFormats.map(f=>f.id),'epc'].map(type=>({params:{lang,type},props:{lang,type}})));}
+const {lang,type}=Astro.props;
+---
+<BarcodePage lang={lang} type={type} />

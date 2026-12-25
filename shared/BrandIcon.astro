@@ -1,6 +1,6 @@
 ---
 import {companyLogoPaths} from './company-logo';
-export type BrandTool='metronome'|'timer'|'clock'|'stopwatch'|'calculator'|'breathe'|'relax'|'scenescript'|'lava'|'company';
+export type BrandTool='barcode'|'metronome'|'timer'|'clock'|'stopwatch'|'calculator'|'breathe'|'relax'|'scenescript'|'lava'|'company';
 interface Props {tool:BrandTool}
 const {tool}=Astro.props;
 const gradientId='jacktools-header-'+tool;
@@ -17,6 +17,7 @@ const gradientId='jacktools-header-'+tool;
   {tool==='timer'&&<g fill="none" stroke="var(--bg)" stroke-width="4" stroke-linecap="round"><circle cx="32" cy="35" r="19"/><path d="M32 35V24m-6-16h12M32 8v8m16 3 4-4"/></g>}
   {tool==='clock'&&<g fill="none" stroke="var(--bg)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><circle cx="32" cy="32" r="23"/><path d="M32 15v2m17 15h-2M32 49v-2m-17-15h2M32 21v11l10 6"/></g>}
   {tool==='stopwatch'&&<g fill="none" stroke="var(--bg)" stroke-width="3" stroke-linecap="round"><circle cx="32" cy="36" r="20"/><path d="M26 8h12M32 8v8M47 17l4 4M32 23v13l8 5"/></g>}
+  {tool==='barcode'&&<g fill="var(--bg)"><path d="M13 16h3v29h-3zm6 0h2v29h-2zm5 0h5v29h-5zm8 0h2v29h-2zm5 0h3v29h-3zm6 0h2v29h-2zm5 0h3v29h-3zM13 49h38v3H13z"/></g>}
   {tool==='calculator'&&<g fill="none" stroke="var(--bg)" stroke-width="3" stroke-linecap="round"><rect x="17" y="10" width="30" height="44" rx="4"/><path d="M23 20h18M24 30h2m12 0h2m-16 9h2m12 0h2m-16 9h2m12 0h2"/></g>}
   {tool==='breathe'&&<>
    <circle cx="32" cy="32" r="23" fill="none" stroke="var(--bg)" stroke-opacity=".5" stroke-width="2.5"/>

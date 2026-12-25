@@ -28,14 +28,23 @@ Kiste. Erst nach dem Umparken wird sie gezielt in den Schacht zu Platte I
 geschoben; lange Pausen zwischen den Schüben bleiben sicher. Das Rangier- und
 Wiederverwendungsrätsel, beide notwendigen Stromkreise und die normale
 Schwerkraft bleiben erhalten. Hinweise sind in DE/EN/ES/FR angepasst.
-Level 31–100 bleiben vorerst unverändert; sie folgen kapitelweise nach dem neuen
+Kapitel 4 (31–40) ist ebenfalls neu gebaut: ein Portalpaar pro Werkstatt,
+Inspektionsgalerie, zentraler Tresor, Rückfracht, ruhige Rotunde, geteilte Ankunft,
+freigeräumter Ladeplatz, ferne Sprengkammer und mehrstufiges Vier-Gewichte-Finale.
+Drei notwendige Gewichte bleiben ab Level 31 die Basis. Unterschiedliche
+Grundrisse, sichere Zwischenablagen und physische Wartungsrückwege statt
+knapperer Zeitfenster; Level 35 ist eine bewusste Atempause. Hinweise und
+Vorschaubilder sind in vier Sprachen angepasst.
+Level 41–100 bleiben vorerst unverändert; sie folgen kapitelweise nach dem neuen
 [Lernpfad](design/robby-quest/LEARNING-PATH.md). Die früheren Testkarten sind nur
 noch Regressionstestdaten, nicht Teil des spielbaren Einstiegs.
 Das Spiel ist noch nicht veröffentlicht: keine neue Ranglisten-Regelversion.
-Backend-Punktegrenze für Level 01–30 liegt bei 800, nur Level 25 mit zwei
-freiwilligen Blumen erlaubt 1000 Punkte;
-Die aktuelle Layout-Überarbeitung ändert diese Grenzen nicht: kein Backend-Update,
-keine Migration und keine neuen .env-Werte erforderlich.
+Backend-Punktegrenze für Level 01–40 liegt bei 800, nur Level 25 und 35 mit je
+zwei freiwilligen Blumen erlauben 1000 Punkte. Die Grenzen für Kapitel 4 sind
+im Company-Backend synchron angepasst: beim Deployment ebenfalls aktualisieren.
+Keine Migration und keine neuen .env-Werte erforderlich.
+Die historischen Karten 01–40 bleiben als reine Testfixtures erhalten; die
+aktuellen Kapitel haben eigene vollständige Eingabelösungen und Qualitätsprüfungen.
 
 ## Entwicklung
 

@@ -1,0 +1,18 @@
+# OPTIONAL: additional nginx directives for barcode.jacktools.net.
+# Review with the hosting/Plesk configuration before installing. Not auto-deployed.
+# Build with PUBLIC_BARCODE_API_URL=https://barcode.jacktools.net/api/v1/barcode.
+location ^~ /api/v1/barcode/ {
+    access_log off;
+    proxy_pass https://backend.jacktools.net;
+    proxy_ssl_server_name on;
+    proxy_set_header Host backend.jacktools.net;
+    proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+    proxy_set_header X-Forwarded-Proto https;
+    # Public images must never forward admin cookies/credentials.
+    proxy_set_header Cookie "";
+    proxy_set_header Authorization "";
+    proxy_cache off;
+}
+# Also disable/redact API query logging on the backend.jacktools.net vhost.
+# Do not configure permissive trust-proxy settings in the application just for
+# this endpoint. Apply rate limits at the edge for multiple application processes.

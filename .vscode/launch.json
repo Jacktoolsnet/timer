@@ -501,6 +501,20 @@
         "group": "10 · NullTopic – Wartung",
         "order": 2
       }
+    },
+    {
+      "name": "Run: Barcode (Port 4439)",
+      "type": "node-terminal",
+      "request": "launch",
+      "command": "npm exec --yes --package=node@24.17.0 --package=npm@11 -- npm run dev -- --port 4439",
+      "cwd": "${workspaceFolder}/barcode",
+      "env": {
+        "PUBLIC_BARCODE_API_URL": "http://127.0.0.1:4340/api/v1/barcode"
+      },
+      "presentation": {
+        "group": "02 · Einzelstarts",
+        "order": 6
+      }
     }
   ],
   "inputs": [

@@ -4,7 +4,7 @@ import {getDictionary} from '../../lib/i18n';
 export function getStaticPaths(){return (['de','en'] as const).map(lang=>({params:{lang},props:{lang}}));}
 const {lang}=Astro.props; const de=lang==='de'; const t=getDictionary(lang);
 ---
-<Layout lang={lang} title={t.legal} description={de ? 'Impressum für jacktools.net Clock.' : 'Legal notice for jacktools.net Clock.'} route="legal" legal noindex>
+<Layout lang={lang} title={t.legal} description={de ? 'Impressum für barcode.jacktools.net.' : 'Legal notice for barcode.jacktools.net.'} route="legal" legal noindex>
 <article class="legal-page"><p class="eyebrow">JACKTOOLS.NET / {t.legal.toUpperCase()}</p><h1>{t.legal}</h1>
 <nav class="legal-nav"><a href="/de/legal/" lang="de">Deutsch · Original</a><a href="/en/legal/" lang="en">English · Translation</a></nav>
       <h2>{de ? 'Diensteanbieter' : 'Service provider'}</h2>

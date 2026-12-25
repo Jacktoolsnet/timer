@@ -23,8 +23,8 @@ test('build and ZIP failures are isolated, summarized and return failure after a
  },log:message=>logs.push(message)}),error=>error.exitCode===1);
  assert.equal(calls.length,PROJECTS.length*2);
  assert.ok(!calls.some(args=>args[1]==='scripts/package-dist.py'&&args.at(-1)==='scenescript'));
- assert.deepEqual(calls.at(-1),['-u','scripts/package-dist.py','games']);
- assert.ok(logs.some(message=>message.includes('[FEHLERÜBERSICHT] 2/12')&&message.includes('scenescript')&&message.includes('company')));
+ assert.deepEqual(calls.at(-1),['-u','scripts/package-dist.py','barcode']);
+ assert.ok(logs.some(message=>message.includes('[FEHLERÜBERSICHT] 2/'+(PROJECTS.length+1))&&message.includes('scenescript')&&message.includes('company')));
  assert.ok(!logs.some(message=>message.includes('[FERTIG]')));
 });
 test('subprocesses settle on success, exit error and missing executable',async()=>{
@@ -57,7 +57,7 @@ test('backend failure does not block websites and propagates cancellation signal
   if(args[1]==='backend')throw new BuildStepError(label,7);
  },log:message=>logs.push(message)}),error=>error.exitCode===1);
  assert.equal(calls.length,PROJECTS.length*2+1);
- assert.deepEqual(calls.at(-1),['-u','scripts/package-dist.py','games']);
+ assert.deepEqual(calls.at(-1),['-u','scripts/package-dist.py','barcode']);
  assert.ok(!logs.some(message=>message.includes('[FERTIG]')));
 });
 test('cancellation stops the entire build without packaging or starting further projects',async()=>{

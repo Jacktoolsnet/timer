@@ -1,7 +1,7 @@
 # Robby Quest – dramaturgische Überarbeitung
 
 Stand: 25. Dezember 2026. **100 vorhandene Level, aber die dramaturgische
-Überarbeitung ist für Kapitel 1–3 umgesetzt.** Kapitel 4–10 sind noch die bisherigen
+Überarbeitung ist für Kapitel 1–4 umgesetzt.** Kapitel 5–10 sind noch die bisherigen
 Entwürfe und werden nacheinander geprüft. Lösbarkeit ist keine Qualitätsbewertung.
 
 Das Spiel ist laut Betreiber noch nicht veröffentlicht. Bestehende Test-Ranglisten
@@ -20,7 +20,7 @@ Anfängeraufgaben führen; gleichzeitig nicht alle neuen Elemente sofort bündel
 | 1 · 01–10 | Bewegung, Moos, Herzen, Schwerkraft, Rollen, Kisten, eine Druckplatte | Gefahrfrei beginnen, eine Idee pro Lernstufe; erster kleiner Rückblick | Neu gebaut, automatisiert geprüft; positives Feedback aus dem Spieltest |
 | 2 · 11–20 | Kisten und Platten festigen, einfache Förderbänder | Erst kurze horizontale Lieferung, später ein vorbereiteter Fallweg; höchstens zwei klare Etappen | Neu gebaut, automatisiert geprüft; positives Feedback aus dem Spieltest |
 | 3 · 21–30 | Dauerhafte Schalter, Rissstützen, erste gezielte Sprengung | Auf Level 20 aufbauen, aber eigene Raumformen und Lösungswege statt Variationen derselben Förderstrecke | Neu gebaut und automatisiert geprüft; menschlicher Spieltest offen |
-| 4 · 31–40 | Erste Transportportale, Serviceweg versus Fracht | Ein Portalpaar in bekannte Lieferaufgaben einbauen; sichtbare Ankunft und sicherer Rückweg, kein Neustart der Schwierigkeit | Offen |
+| 4 · 31–40 | Erste Transportportale, Serviceweg versus Fracht | Ein Portalpaar in bekannte Lieferaufgaben einbauen; sichtbare Ankunft, feste Zwischenablagen und sicherer Rückweg, kein Neustart der Schwierigkeit | Neu gebaut und automatisiert geprüft; menschlicher Spieltest offen |
 | 5 · 41–50 | Unterstützung erhalten, Zwischenablagen, Reihenfolge | Schwierigkeit durch bewusste Entscheidungen; keine neue Maschine nötig | Offen |
 | 6 · 51–60 | Mehrere Portalpaare und getrennte Arbeitsräume | Räumliche Zusammenhänge statt mehr Laufstrecke; lesbare Empfangsstellen | Offen |
 | 7 · 61–70 | Taktbarrieren und schaltbare Magnetfelder | Getrennte sichere Einführung; großzügige Transportfenster statt Reflexprüfung | Offen |
@@ -228,19 +228,18 @@ vor dem Rückfall auf minimale Änderungen derselben Vorlage. Das ist nur eine
 **Strukturprüfung, keine Messung von Spielspaß oder Schwierigkeit**.
 Die historischen Funktionskarten 01–30 bleiben ausschließlich Testfixtures.
 
-**Nächster Schritt:** 20 → 21 → 22 → 23 menschlich vergleichen und anschließend
+**Damals nächster Schritt:** 20 → 21 → 22 → 23 menschlich vergleichen und anschließend
 24–30 durchspielen. Die technische Lösbarkeit ersetzt diese Abnahme nicht.
 Für Kapitel 4 ebenfalls eigenständige Raumarchitekturen einplanen, Portale in
 bestehende Aufgaben integrieren und nicht auf einfache Tutorials zurückfallen.
-Beim noch alten Level 31 außerdem den gemeinsamen Schalter-/Plattenstromkreis
-auf einen Ausgangs-Bypass prüfen und trennen. Level 31–100 bleiben in dieser
-Änderung ausdrücklich unberührt.
+Der alte gemeinsame Schalter-/Plattenstromkreis von Level 31 ist mit der unten
+beschriebenen Kapitel-4-Fassung entfallen. Level 41–100 bleiben weiterhin unberührt.
 
 Auch freie Bodenflächen werden im entspannten Mauerplan auf Erreichbarkeit
 geprüft: keine vollständig eingemauerten Moosnischen, die einen fehlenden
 Durchgang oder eine zusätzliche Aufgabe suggerieren.
 
-Prüfstand dieser Fassung: **1144 Spiel-Unit-Tests bestanden**, Astro-Prüfung
+Historischer Prüfstand der Kapitel-3-Fassung: **1144 Spiel-Unit-Tests bestanden**, Astro-Prüfung
 und Games-Build mit **104 Seiten** erfolgreich. Desktop-Reise und Hinweise in
 vier Sprachen, Smartphone-Reise sowie beide tatsächlichen Lieferungen von
 Level 21 per Spielfeld-Tipp in Desktop- und Smartphone-Ansicht geprüft.
@@ -249,3 +248,78 @@ keinen Screenshot-Timeout durch laufendes Rendering verursacht. Die vier
 Browserfälle sind erfolgreich (Desktop-Spielablauf nach dieser Testkorrektur
 erneut ausgeführt). Games-Deployment-ZIP aktualisiert. Menschlicher Spieltest
 und Bewertung der Schwierigkeitskurve bleiben ausdrücklich offen.
+
+
+## Kapitel 4 – Die vernetzte Fabrik (31–40), neu aufgebaut
+
+Kein Rückfall zu einer einzelnen Einführungskiste: Level 31–39 haben weiterhin
+**drei notwendige Gewichte**, Level 40 vier. Ein einziges sichtbares Portalpaar A
+pro Karte erweitert bekannte Aufgaben. Erst Servicebesuche, dann Fracht,
+Rücklieferung, geteilte Ankunft und schließlich ein Bombentransport. Keine
+Mehrportal-Netze, Laser, Magnete oder Mäher vorziehen; dafür bleibt Kapitel 6–8.
+
+| Level | Titel | Architektur und nächster Planungsschritt |
+| --- | --- | --- |
+| 31 | Die Inspektionsgalerie | Untere Schiebelieferung, mittlere Rissstützen-Bahn und eigene Kugelgalerie; nur das Portal erschließt den abgetrennten Inspektionsraum |
+| 32 | Fracht durch die Mitte | Zentraler Tresor, äußerer Wartungsweg; zuerst den fernen Empfang vorbereiten, dann Kiste durch Portal A und zwei weitere Gewichte lokal liefern |
+| 33 | Unter der Querhalle | Obere und untere Halle statt paralleler Schienenräume; Kugel rollt ins Portal und nimmt darunter ein links laufendes Band, zwei Kisten ergänzen die Versorgung |
+| 34 | Die Rückfracht | Ausgangskammer liegt bei Robbys Start; die ferne Kiste kommt zur linken Platte zurück, während ein schmaler mittlerer Arbeitsgang eine dritte Lieferung enthält |
+| 35 | Die ruhige Rotunde | Kurze Atempause ohne Rissstütze und Bombe, aber weiterhin drei vertraute Aufgaben; Portal-Innenhof mit Pflicht-Herz, zwei freiwillige Blumen am äußeren Rundweg |
+| 36 | Die geteilte Ankunft | Erst Wartungsweg III öffnen und Schalter II auf Links stellen, dann zwei Kisten durch dieselbe Adresse schicken und die feste Ankunft nach jeder Lieferung räumen; beide Platten I nötig |
+| 37 | Der freie Ladeplatz | Empfangskiste zunächst auf I parken; erst der freie Ladeplatz nimmt die ferne Kiste auf, die anschließend seitlich zu II geliefert wird; Kugel versorgt III |
+| 38 | Die ferne Sprengkammer | Portal liefert die Bombe zur echten Trennwand; Explosion erschließt zwei weitere Arbeitsplätze, ersetzt aber keine der insgesamt drei Gewichtsaufgaben |
+| 39 | Die umlaufende Versorgung | Portalkiste wartet sicher oberhalb der Arbeitsfläche; die andere Kiste wird zunächst auf I gebraucht, hinter dem Tor geparkt und nach dem Neuversorgen von I für II wiederverwendet |
+| 40 | Die vierfache Versorgung | Fabrikrunde mit Portal-Inspektion, zwei gleichzeitig nötigen I-Platten, oberer J-Lieferung, Bomben-Rückgang und letzter Kugel für K; vier Gewichte, lesbare Teilziele |
+
+Die Mauerpläne sind einzeln entworfen, nicht gespiegelt oder nur um weitere
+Steine ergänzt. Ankunftsorte sind sichtbar, Fracht wartet auf festen Ablagen,
+bevor sie bewusst weitergeschoben wird. Der Wartungsweg in 36 muss vor dem ersten
+Versand offen sein: Eine belegte Portalankunft blockiert den Rücktransport.
+Schalter II verändert dort **nur das Band**, nicht die Zielversorgung I/III.
+Eine früh ausgelöste Portalkiste in 39 bleibt auf ihrer eigenen Ablage; sie
+landet ausdrücklich nicht auf der Kiste auf Platte I (Lektion aus Level 28).
+
+Tore haben erreichbare Ein- und Austritte. Fertige Lieferungen dürfen keine
+notwendigen Arbeitsgänge versiegeln; dafür gibt es seitliche Vorbereitungswege,
+Durchlässe und Rückgänge. Auch gewöhnliche Bodenfelder werden im entspannten
+Mauerplan einschließlich Portalverbindungen auf Erreichbarkeit geprüft.
+
+### Prüfung und Wertung
+
+- Vollständige Lösungen mit echten Richtungs-/Warteschritten und unabhängigem
+  Replay, Sackgassenprüfung nach jedem Takt.
+- Lange Startpause, langsames Erkunden, großzügige Pausen nach **jedem** Schub
+  und alle drei Bandphasen. Keine schnellen Mehrfachschübe als Lösungsbedingung.
+- Alle überlebenden Gewichte enden auf wirklichen Platten. Entfernen eines
+  Zielgewichts schließt seinen Stromkreis; ohne Fracht bleibt der Ausgang gesperrt.
+- Beide Bomben öffnen notwendige Trennwände. Inspektionshöfe brauchen das Portal.
+  Zwei unterschiedliche Kisten benutzen in 36 nachweislich dasselbe Portal.
+- Keine isolierten Moosnischen, keine eingemauerten Deko-Tore, kein
+  Schalter-ODER-Platten-Bypass. Mauervergleich schützt vor kopierten Grundrissen,
+  misst aber ausdrücklich weder Spaß noch tatsächliche Schwierigkeit.
+- Die zwei Blumen in 35 lassen sich vollständig sammeln; nach ihrem Verfall ist
+  das Level weiterhin mit 800 Pflichtpunkten lösbar.
+- Titel, Hinweise und Konzeptvignetten in DE/EN/ES/FR. Menü, Countdown,
+  Levelreise, Transportanimation und Touch-Eingabe bleiben die bestehenden Systeme.
+
+Neue Quelle: `robby-network-levels.ts`, Hinweise `robby-network-copy.ts`,
+Eingabe-/Qualitätsprüfungen `robby-network.test.ts`. Alte Funktionskarten 01–40
+liegen ausschließlich in `tests/fixtures/robby-prototype-workshops.json`;
+ihre historischen Mechanik- und Layoutregressionen bleiben erhalten.
+
+Das unveröffentlichte `workshop-v1` und die 100 Level-IDs bleiben bestehen.
+Company-Backend-Wertungsgrenzen für 31–40 passen nun zu den neuen Karten:
+800 Punkte, nur 35 mit zwei freiwilligen Blumen bis 1000. Keine .env- oder
+Schemaänderung; Backend beim gemeinsamen Deployment ebenfalls aktualisieren.
+
+**Nächster Schritt:** 30 → 31 menschlich vergleichen und 31–40 durchspielen.
+Danach Kapitel 5 (41–50) auf diesem Stand neu abstimmen. Technische Lösbarkeit
+ist kein Ersatz für die menschliche Abnahme der Dramaturgie.
+
+Prüfstand: **1195 Games-Unit-Tests**, vier Robby-Backend-Validierungstests,
+Backend-Typprüfung und Games-Build (104 Seiten) erfolgreich. Vier Browserfälle
+prüfen die Levelreise/Hinweise (Desktop DE/EN/ES/FR, Smartphone DE) sowie den
+tatsächlichen ersten Portalbesuch mit Maus und Touch. Layout-Aufnahmen für
+31/35/40 geprüft. Für die Browserprüfung wurde eine eingefrorene Kopie des
+statischen Produktionsbuilds verwendet, ohne HMR oder Änderungen an bestehenden
+Entwicklungsservern. Games-Deployment-ZIP aktualisiert.

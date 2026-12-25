@@ -22,3 +22,10 @@ test('unpublished chapter redesign permits only the new optional flower allowanc
  assert.equal(robbyResult({...result,points:800},'level-01').points,800);
  assert.throws(()=>robbyResult({...result,points:825},'level-01'));
 });
+
+test('revised network chapter only permits the quiet rotunda optional flowers',()=>{
+ assert.deepEqual(ROBBY_MAX_POINTS.slice(30,40),[800,800,800,800,1000,800,800,800,800,800]);
+ assert.equal(robbyResult({...result,points:1000},'level-35').points,1000);
+ assert.throws(()=>robbyResult({...result,points:1025},'level-35'));
+ for(const level of [31,32,33,34,36,37,38,39,40])assert.throws(()=>robbyResult({...result,points:825},'level-'+level));
+});

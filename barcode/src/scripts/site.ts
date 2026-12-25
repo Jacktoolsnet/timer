@@ -9,10 +9,8 @@ document.querySelector('#clear-storage')?.addEventListener('click', e => {
     localStorage.removeItem(CONSENT_KEY);
     remember.checked = false;
     localStorage.removeItem(STORAGE_KEY);
-    localStorage.removeItem('jacktools.barcode.training.v1');
     localStorage.removeItem(APPEARANCE_KEY);
     document.querySelector('#privacy-status')!.textContent = (e.currentTarget as HTMLElement).dataset.message!;
-    document.dispatchEvent(new Event('calculator-clear'));
     document.dispatchEvent(new Event('preferences-cleared'));
   } catch {
     document.querySelector('#privacy-status')!.textContent = (e.currentTarget as HTMLElement).dataset.error!;
@@ -79,16 +77,12 @@ function persistAppearance(language?: string) {
       colorScheme: document.documentElement.dataset.palette || 'green',
       style: document.documentElement.dataset.style || 'technical',
       fontSize: Number(document.documentElement.dataset.fontSize || 0),
-      tapeView: document.documentElement.dataset.tapeView === 'simple' ? 'simple' : 'detailed',
-      calculatorSide: document.documentElement.dataset.calculatorSide === 'right' ? 'right' : 'left',
     }));
   } catch {
     const status = document.querySelector('#settings-status') || document.querySelector('#privacy-status');
     if (status) status.textContent = document.querySelector<HTMLElement>('#clear-storage')?.dataset.error || '';
   }
 }
-document.addEventListener('calculator-tape-view-change', () => persistAppearance());
-document.addEventListener('calculator-side-change', () => persistAppearance());
 languageLinks.forEach(link => link.addEventListener('click', () => persistAppearance(link.lang)));
 const styleInputs = paletteDropdown.querySelectorAll<HTMLInputElement>('[name=visualStyle]');
 styleInputs.forEach(input => {
@@ -127,7 +121,6 @@ remember.addEventListener('change', () => {
     } else {
       localStorage.removeItem(CONSENT_KEY);
       localStorage.removeItem(STORAGE_KEY);
-    localStorage.removeItem('jacktools.barcode.training.v1');
       localStorage.removeItem(APPEARANCE_KEY);
       document.dispatchEvent(new Event('preferences-cleared'));
     }

@@ -22,6 +22,7 @@
     "@astrojs/check": "^0.9.12",
     "@playwright/test": "^1.63.0",
     "@types/node": "^24.19.1",
+    "@zxing/library": "^0.23.0",
     "typescript": "^5.9.3"
   },
   "overrides": {

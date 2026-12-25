@@ -38,3 +38,10 @@ test('supplemental upstream snapshots have verified checksums and pinned version
 test('unknown project names cannot read arbitrary files',()=>{
  assert.throws(()=>licenseInventory('../backend/.env' as LicenseProject),/Unknown/);
 });
+test('barcode frontend and backend include bwip-js and the bundled BWIPP notice',async()=>{
+ for(const project of ['barcode','backend'] as const){
+  const pkg=(await licenseInventory(project)).packages.find(pkg=>pkg.name==='bwip-js');assert.ok(pkg);
+  assert.ok(pkg.texts.some(file=>file.text.includes('Mark Warren')));
+  assert.ok(pkg.texts.some(file=>file.text.includes('Terry Burton')));
+ }
+});

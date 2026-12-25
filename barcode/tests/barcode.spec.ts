@@ -1,0 +1,62 @@
+import {test,expect,type Page} from '@playwright/test';
+import {MultiFormatReader,RGBLuminanceSource,HybridBinarizer,BinaryBitmap,DecodeHintType,BarcodeFormat} from '@zxing/library';
+async function decode(page:Page,format:BarcodeFormat){
+ const pixels=await page.locator('#barcode-image').evaluate(async element=>{
+  const image=element as HTMLImageElement;await image.decode();
+  const svg=await(await fetch(image.src)).text();const size=svg.match(/viewBox="0 0 ([\d.]+) ([\d.]+)"/)!;
+  const canvas=document.createElement('canvas');canvas.width=Number(size[1]);canvas.height=Number(size[2]);
+  const ctx=canvas.getContext('2d')!;ctx.fillStyle='#fff';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.drawImage(image,0,0,canvas.width,canvas.height);
+  const rgba=ctx.getImageData(0,0,canvas.width,canvas.height).data;
+  return {width:canvas.width,height:canvas.height,gray:Array.from({length:canvas.width*canvas.height},(_,i)=>(rgba[4*i]+2*rgba[4*i+1]+rgba[4*i+2])/4)};
+ });
+ const reader=new MultiFormatReader();
+ const hints=new Map();hints.set(DecodeHintType.POSSIBLE_FORMATS,[format]);hints.set(DecodeHintType.CHARACTER_SET,'UTF-8');
+ return reader.decode(new BinaryBitmap(new HybridBinarizer(new RGBLuminanceSource(Uint8ClampedArray.from(pixels.gray),pixels.width,pixels.height))),hints).getText();
+}
+test.beforeEach(async({page})=>{await page.route('https://pagead2.googlesyndication.com/**',route=>route.abort());});
+test('local QR generation, optional caption, PNG/SVG downloads and no payload requests',async({page})=>{
+ const calls:string[]=[];page.on('request',request=>calls.push(request.url()));
+ await page.goto('/de/qrcode/');await page.locator('#barcode-value').fill('https://jacktools.net/?test=Grüße');await page.locator('#barcode-form button[type=submit]').click();
+ await expect(page.locator('#download-png')).toBeEnabled();expect(await decode(page,BarcodeFormat.QR_CODE)).toBe('https://jacktools.net/?test=Grüße');
+ const plain=await page.locator('#barcode-image').evaluate(image=>fetch((image as HTMLImageElement).src).then(r=>r.text()));
+ await page.locator('[name=label]').check();await expect(page.locator('#download-png')).toBeEnabled();
+ const caption=await page.locator('#barcode-image').evaluate(image=>fetch((image as HTMLImageElement).src).then(r=>r.text()));expect(caption.length).toBeGreaterThan(plain.length);
+ expect(await decode(page,BarcodeFormat.QR_CODE)).toBe('https://jacktools.net/?test=Grüße');
+ for(const extension of ['png','svg']){
+  const waiting=page.waitForEvent('download');await page.locator(`#download-${extension}`).click();const download=await waiting;
+  expect(download.suggestedFilename()).toBe(`jacktools-qrcode.${extension}`);expect(await download.failure()).toBeNull();
+ }
+ await page.locator('#build-url').click();await expect(page.locator('#image-urls')).toBeVisible();const url=new URL(await page.locator('#png-url').inputValue());expect(url.searchParams.get('text')).toBe('https://jacktools.net/?test=Grüße');expect(url.searchParams.get('label')).toBe('1');
+ expect(calls.filter(url=>url.includes('/api/v1/barcode/'))).toHaveLength(0);
+ expect(await page.evaluate(()=>Object.keys(localStorage))).toHaveLength(0);
+ await page.locator('#barcode-value').fill('');await expect(page.locator('#download-png')).toBeDisabled();await expect(page.locator('#image-urls')).toBeHidden();
+});
+test('EAN and Code 128 round trips, validation, example and filtering',async({page})=>{
+ for(const [type,format,value] of [['ean13',BarcodeFormat.EAN_13,'9520123456788'],['code128',BarcodeFormat.CODE_128,'JackTools 123']] as const){
+  await page.goto(`/en/${type}/`);await page.locator('#barcode-value').fill(value);await page.locator('#barcode-form button[type=submit]').click();expect(await decode(page,format)).toBe(value);
+ }
+ await page.goto('/de/ean13/');await page.locator('#barcode-value').fill('not digits');await page.locator('#barcode-form button[type=submit]').click();await expect(page.locator('#barcode-status')).toContainText('nicht codiert');await expect(page.locator('#download-png')).toBeDisabled();
+ await page.locator('#use-example').click();await expect(page.locator('#download-png')).toBeEnabled();
+ await page.locator('#format-search').fill('code 128');await expect(page.locator('[data-format]:visible')).toHaveCount(2);
+ await page.locator('#format-category').selectOption('payment');await expect(page.locator('#no-formats')).toBeVisible();
+ await page.locator('#format-search').fill('');await expect(page.locator('[data-format]:visible')).toHaveCount(1);
+});
+test('GiroCode round trip, validation, no third-party scripts and no saved payment values',async({page})=>{
+ const calls:string[]=[];page.on('request',request=>calls.push(request.url()));await page.goto('/de/epc/');
+ await page.locator('#payment-name').fill('Erika Mustermänn');await page.locator('#payment-iban').fill('DE89370400440532013000');await page.locator('#payment-amount').fill('12,50');await page.locator('#payment-message').fill('Rechnung 42');await page.locator('#barcode-form button[type=submit]').click();
+ expect(await decode(page,BarcodeFormat.QR_CODE)).toBe('BCD\n002\n1\nSCT\n\nErika Mustermänn\nDE89370400440532013000\nEUR12.50\n\n\nRechnung 42');
+ expect(calls.some(url=>url.includes('googlesyndication')||url.includes('/api/v1/barcode/'))).toBe(false);
+ await page.locator('#build-url').click();expect(new URL(await page.locator('#png-url').inputValue()).searchParams.get('name')).toBe('Erika Mustermänn');
+ await page.locator('#payment-iban').fill('DE00370400440532013000');await page.locator('#barcode-form button[type=submit]').click();await expect(page.locator('#barcode-status')).toContainText('IBAN');await expect(page.locator('#download-png')).toBeDisabled();await expect(page.locator('#image-urls')).toBeHidden();
+ await page.reload();await expect(page.locator('#payment-name')).toHaveValue('');
+});
+test('four languages, theme defaults, opt-in appearance and mobile layout',async({page})=>{
+ for(const lang of ['en','de','es','fr']){await page.goto(`/${lang}/`);await expect(page.locator('html')).toHaveAttribute('lang',lang);await expect(page.locator('#generator')).toBeVisible();await page.locator('#use-example').click();await expect(page.locator('#download-png')).toBeEnabled();expect(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth)).toBe(true);}
+ await expect(page.locator('html')).toHaveAttribute('data-palette','green');await expect(page.locator('html')).toHaveAttribute('data-style','technical');await expect(page.locator('html')).toHaveAttribute('data-theme-mode','auto');
+ await page.locator('#palette-dropdown summary').click();await page.locator('#theme').click();await page.locator('[name=colorScheme][value=blue]').check({force:true});await page.locator('[name=visualStyle][value=soft]').check({force:true});await page.locator('#remember-preferences').check();await page.locator('#preferences-close').click();await page.reload();await expect(page.locator('html')).toHaveAttribute('data-palette','blue');await expect(page.locator('html')).toHaveAttribute('data-style','soft');await expect(page.locator('html')).toHaveAttribute('data-theme','dark');
+ await page.setViewportSize({width:320,height:800});await page.locator('#palette-dropdown summary').click();await page.locator('#font-size').fill('3');await page.locator('#preferences-close').click();expect(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth)).toBe(true);
+ await page.locator('#privacy-open').click();await page.locator('#clear-storage').click();expect(await page.evaluate(()=>Object.keys(localStorage))).toHaveLength(0);
+});
+test('storage denied leaves generation working',async({page})=>{
+ await page.addInitScript(()=>{Storage.prototype.getItem=()=>{throw new Error('blocked');};Storage.prototype.setItem=()=>{throw new Error('blocked');};});await page.goto('/de/');await page.locator('#use-example').click();await expect(page.locator('#download-png')).toBeEnabled();
+});

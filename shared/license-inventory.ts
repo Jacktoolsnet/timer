@@ -13,7 +13,7 @@ function repositoryRoot(){
  throw new Error('Cannot locate JackTools license inventory sources');
 }
 const root=repositoryRoot();
-export const licenseProjects=['company','timer','clock','metronome','stopwatch','breathe','relax','calculator','scenescript','lava','games','sound','backend','nulltopic'] as const;
+export const licenseProjects=['company','timer','clock','metronome','stopwatch','breathe','relax','calculator','scenescript','lava','games','sound','barcode','backend','nulltopic'] as const;
 export type LicenseProject=typeof licenseProjects[number];
 interface PackageInfo {name?:string;version?:string;license?:string|{type?:string};licenses?:{type?:string}[];homepage?:string;repository?:string|{url?:string}}
 export interface PackageNotice {name:string;version:string;license:string;url:string;development:boolean;texts:{file:string;text:string;source?:string}[]}
@@ -68,6 +68,14 @@ export function licenseInventory(project:LicenseProject){
    const license=typeof pkg.license==='string'?pkg.license:pkg.license?.type||pkg.licenses?.map(x=>x.type).join(' OR ')||'Not declared';
    const repository=typeof pkg.repository==='string'?pkg.repository:pkg.repository?.url;
    const texts=await noticeTexts(packageDir);
+   // bwip-js bundles BWIPP; its original author's notice lives in the PS source,
+   // not in a LICENSE-named file. Preserve it in both frontend/backend inventories.
+   if(pkg.name==='bwip-js'){
+    const source=await readFile(join(packageDir,'barcode.ps'),'utf8');
+    const header=source.split('% --BEGIN TEMPLATE--')[0];
+    if(!header.includes('Terry Burton')||!header.includes('Permission is hereby granted'))throw new Error('Review BWIPP license header after upgrading bwip-js');
+    texts.push({file:'barcode.ps — BWIPP copyright and license',text:header.split('\n').slice(2).map(line=>line.replace(/^% ?/,'')).join('\n').trim()});
+   }
    if(!texts.length){
     for(const sourceKey of reviewed[key]||[]){
      const notice=supplemental[sourceKey];if(!notice||!/^[a-zA-Z0-9@._-]+\.txt$/.test(notice.file))throw new Error('Invalid supplemental notice');

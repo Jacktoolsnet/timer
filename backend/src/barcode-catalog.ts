@@ -579,7 +579,7 @@ export const barcodeFormats:BarcodeFormat[] = [
   {
     "id": "qrcode",
     "name": "QR Code",
-    "example": "http://goo.gl/0bis",
+    "example": "https://jacktools.net",
     "category": "matrix",
     "defaults": {
       "eclevel": "M"

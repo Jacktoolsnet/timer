@@ -21,12 +21,12 @@ export function robbyNetworkRows(level:number):string[]{
  case 31: // First freight warp: inspect its receiver, deliver, then use the opened service doorway.
   col(5);rect(6,2,10,6);put('I',[[5,8],[8,6]]);put('J',[[8,5]]);put('K',[[8,4]]);put('E',[[8,3]]);
   put('p',[[3,3],[12,2]]);source('C',3,1);put('F',[[3,2]]);
-  put('1',[[12,5]]);put('#',[[11,5],[13,5],[12,6]]);
+  put('1',[[12,5]]);put('#',[[13,5],[12,6]]);
   put('C',[[7,8]]);row(9,6,9);put('2',[[9,8]]);
   put('O',[[12,7]]);put('#',[[11,7],[12,8]]);put('3',[[13,9]]);
   put('R',[[2,9]]);put('h',[[1,2],[4,6],[2,8],[8,1],[14,3],[8,7],[10,9],[14,8]]);break;
  case 32: // Horizontal gallery; the sphere crosses the portal and takes a lower leftward railway.
-  row(4,1,14);put('I',[[3,4]]);rect(11,5,14,9);put('I',[[11,7]]);put('J',[[12,7]]);put('K',[[13,7]]);
+  row(4,1,14);put('I',[[6,4]]);rect(11,5,14,9);put('I',[[11,7]]);put('J',[[12,7]]);put('K',[[13,7]]);
   put('E',[[13,8]]);put('m',[[12,8],[14,7],[14,8]]);
   put('C',[[3,2]]);row(3,2,4);put('1',[[5,3]]);
   put('O',[[8,2]]);put('#',[[8,3],[9,2]]);put('p',[[7,3],[4,6]]);
@@ -34,10 +34,10 @@ export function robbyNetworkRows(level:number):string[]{
   put('C',[[7,7]]);row(8,5,9);put('3',[[5,7]]);
   put('R',[[2,1]]);put('h',[[1,2],[6,1],[10,2],[14,2],[1,7],[6,6],[10,9],[14,8]]);break;
  case 33: // Cargo returns to the starting room; a third job lies in the central service spine.
-  col(6);col(10,1,7);put('I',[[6,7]]);put('J',[[10,7]]);
+  col(6);col(10,1,7);put('I',[[6,6]]);put('J',[[10,7]]);
   rect(1,1,4,4);put('I',[[4,3]]);put('J',[[3,3]]);put('K',[[2,3]]);put('E',[[2,2]]);
   put('C',[[3,5]]);row(6,2,4);put('1',[[5,7]]);put('#',[[5,8]]);
-  put('p',[[3,7],[12,3]]);source('C',12,1);put('F',[[12,2]]);put('2',[[3,8]]);put('#',[[2,8],[4,8],[3,9]]);
+  put('p',[[3,7],[12,3]]);source('C',12,1);put('F',[[12,2]]);put('2',[[3,8]]);put('#',[[2,8],[3,9]]);
   source('C',7,2);put('F',[[7,3]]);put('>',[[7,4],[8,4]]);put('#',[[8,5]]);
   put('3',[[9,6]]);put('#',[[9,7]]);
   put('R',[[2,9]]);put('h',[[1,5],[5,2],[1,8],[8,1],[8,8],[14,2],[14,6],[13,9]]);break;
@@ -50,10 +50,10 @@ export function robbyNetworkRows(level:number):string[]{
   put('f',[[4,8],[10,8]]);put('R',[[2,9]]);
   put('h',[[1,2],[5,1],[1,8],[7,5],[10,2],[14,5],[8,8],[14,9]]);break;
  case 35: // Two deliveries share one address. Open the physical service return BEFORE dispatch.
-  col(7);put('K',[[7,8]]);rect(12,5,14,9);put('I',[[12,7]]);put('J',[[13,7]]);put('K',[[14,7]]);
+  col(7);put('K',[[7,8]]);rect(12,5,14,9);put('I',[[12,7]]);put('m',[[13,7]]);put('K',[[14,7]]);
   put('m',[[13,8]]);put('E',[[14,8]]);put('p',[[2,3],[9,3]]);put('#',[[9,4]]);
-  source('C',3,1);source('C',5,1);put('F',[[3,2],[5,2]]);put('<',[[3,3],[4,3],[5,3]]);row(4,4,5);
-  put('1',[[8,5]]);put('2',[[10,6]]);put('#',[[8,6],[10,7]]);
+  source('C',3,1);source('C',5,1);put('F',[[3,2],[5,2]]);put(']',[[3,3],[4,3],[5,3]]);row(4,4,5);put('b',[[6,7]]);
+  put('1',[[8,5],[10,6]]);put('#',[[8,6],[10,7]]);
   put('C',[[9,8]]);row(9,8,11);put('3',[[11,8]]);
   put('R',[[2,9]]);put('h',[[1,2],[6,2],[2,7],[6,9],[10,1],[11,4],[9,6],[13,8]]);break;
  case 36: // Clear the receiving dock by parking its resident crate, then deliver into it.
@@ -69,7 +69,7 @@ export function robbyNetworkRows(level:number):string[]{
   col(4,3,5);put('#',[[3,5],[7,5]]);
   put('C',[[3,7]]);row(8,2,5);put('1',[[5,7]]);
   put('C',[[10,2]]);row(3,10,11);put('2',[[12,4]]);put('#',[[12,5]]);
-  put('O',[[10,7]]);put('#',[[9,7],[10,8],[10,9]]);put('3',[[11,9]]);
+  put('O',[[10,7]]);put('#',[[9,7],[9,8],[9,9],[10,8],[10,9]]);put('3',[[11,9]]);
   rect(13,3,14,7);put('I',[[13,6]]);put('J',[[14,6]]);put('K',[[14,5]]);put('E',[[14,4]]);
   put('R',[[2,9]]);put('h',[[1,2],[6,1],[1,8],[6,7],[9,1],[14,2],[10,6],[14,8]]);break;
  case 38: // The returning freight waits ABOVE the work floor, never on the travelling crate.
@@ -77,7 +77,7 @@ export function robbyNetworkRows(level:number):string[]{
   put('m',[[12,7],[14,6],[14,7]]);put('E',[[13,7]]);
   row(7,2,9);put('C',[[3,6]]);put('1',[[5,6]]);put('2',[[9,6]]);
   source('C',2,1);put('F',[[2,2]]);put('p',[[2,4],[4,2]]);put('#',[[2,5],[3,4],[4,3]]);
-  put('O',[[9,1]]);put('#',[[10,1],[9,2],[7,4],[9,4],[8,4]]);put('3',[[8,3]]);
+  put('O',[[9,1]]);put('#',[[10,2],[9,2],[7,4],[9,4],[8,4]]);put('3',[[8,3]]);
   put('R',[[2,9]]);put('h',[[1,2],[5,1],[1,8],[5,8],[8,1],[10,4],[7,9],[14,7]]);break;
  case 39: // Four deliveries in a clockwise factory tour; service portal, remote freight, blast return.
   col(7);row(5,1,14);put('I',[[7,3]]);put('J',[[13,5]]);put('X',[[7,8]]);

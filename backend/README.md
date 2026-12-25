@@ -852,3 +852,17 @@ beträgt jeweils 800; nur Level 25 bietet zwei optionale Blumen und erlaubt
 `workshop-v1`, Level-IDs und API bleiben unverändert. Games und Backend zusammen
 aktualisieren bzw. das lokale Backend neu starten. Keine Migration und keine
 zusätzlichen .env-Werte erforderlich. Level 31–100 behalten ihre bisherigen Caps.
+
+## Öffentliche Barcode-Bild-API
+
+`GET /api/v1/barcode/{type}.{png|svg}` erzeugt Bilder ohne Anmeldung,
+Datenbankabfragen oder Speicherung der Nutzdaten. `epc` erzeugt einen
+SEPA-Überweisungs-QR-Code. Die Browseroberfläche und PNG-/SVG-Downloads in
+`../barcode` funktionieren auch ohne Backend. API-Parameter, Grenzen,
+Datenschutzhinweise und optionale Proxykonfiguration: `../barcode/README.md`.
+
+Die Route ist bewusst vor der Admin-CORS-/Cookie-Verarbeitung eingebunden:
+öffentliche Bilder können aus Dokumenten und fremden Websites abgerufen werden.
+Sie setzt eigene no-store-/noindex-/Cross-Origin-Resource-Policy-Header und
+validiert sämtliche Eingaben. Keine Nutzdaten in Anwendungsfehlern/-protokollen;
+**Proxy-/VHost-Logs separat deaktivieren oder Querystrings redigieren**.

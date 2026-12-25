@@ -1,7 +1,7 @@
 # Build und Upload-Archive
 
 VS Code → **Ausführen und Debuggen → Build: Alle Projekte** baut das Backend
-und die elf Standard-Websites nacheinander über `scripts/build-all.mjs`.
+und die zwölf Standard-Websites nacheinander über `scripts/build-all.mjs`.
 Jedes Projekt wird vollständig inklusive Deployment-ZIP abgeschlossen, bevor das
 nächste beginnt. Für jede erfolgreich gebaute Website erstellt
 `scripts/package-dist.py <projekt>` das ZIP direkt im jeweiligen `dist/`-Ordner,
@@ -51,7 +51,7 @@ Der Gesamtbuild läuft in VS Code als eigener Node-Prozess statt als dauerhaft
 offene Debug-Terminal-Sitzung. Die Ausgabe bleibt als Protokoll im Terminal stehen;
 der Build-Prozess und seine Debug-Sitzung können regulär enden.
 
-- `[1/12] START Build & ZIP: backend` und danach `OK` zeigen den aktuellen Schritt.
+- `[1/13] START Build & ZIP: backend` und danach `OK` zeigen den aktuellen Schritt.
 - Bei 15 Sekunden ohne Ausgabe erscheint `[AKTIV] … läuft weiterhin …`.
 - Erst nach allen Builds und ZIPs erscheint deutlich `[FERTIG]` mit Dauer und Exit-Code 0.
 - Fehler führen zu `[FEHLER]`; danach werden die übrigen Projekte bearbeitet.
@@ -73,7 +73,7 @@ node --test scripts/build-all.test.mjs
 **Build: MessageDrop** baut die benachbarte öffentliche Astro-Website unter
 `../messagedrop/platform/messagedrop/` und erstellt danach
 `../messagedrop/platform/messagedrop/dist/messagedrop-deploy.zip`.
-Die Angular-App wird nicht gebaut. Der Gesamtbuild der elf Jacktools-Seiten
+Die Angular-App wird nicht gebaut. Der Gesamtbuild der zwölf Jacktools-Seiten
 bleibt unverändert. Auch dieser Einzelbuild meldet `[FERTIG]` oder `[FEHLER]`.
 
 ```sh
@@ -90,7 +90,7 @@ Damit genügt wie bisher das Entpacken des passenden Deployment-ZIPs.
 Die Datei auf der Hauptdomain bleibt maßgeblich; zusätzliche identische Dateien
 auf den Subdomains erfordern keine `subdomain=`-Einträge.
 
-Neben den elf Standard-Builds sind Sound (`sound/public/ads.txt`) und das
+Neben den zwölf Standard-Builds sind Sound (`sound/public/ads.txt`) und das
 NullTopic-Frontend (`nulltopic/frontend/public/ads.txt`) abgedeckt. Sound kann
 separat gebaut und mit `python3 scripts/package-dist.py sound` verpackt werden.
 NullTopic behält seinen separaten Frontend-/Backend-Deploymentablauf; es wird
@@ -152,3 +152,12 @@ other scripts or author CSS and is noindex/nofollow and outside the sitemap. Rem
 it explicitly from the server after investigation; ZIP extraction does not delete
 old files. Old hashed assets may remain on the host but new pages no longer load
 the retired advertising code. Never simulate live ad impressions in testing.
+
+## Barcode
+
+`barcode` ist Teil von **Build: Alle Projekte**, einschließlich
+`barcode/dist/barcode-deploy.zip`. Einzelstart: **Run: Barcode (Port 4439)**.
+Die Bild-API wird mit dem Backend gebaut und ausgeliefert; sie liegt unter
+`/api/v1/barcode/`. Lokale Vorschau und Downloads benötigen die API nicht.
+Hosting und optionale Weiterleitung unter `barcode.jacktools.net`:
+`barcode/README.md` und `barcode/hosting/nginx.conf.example`.

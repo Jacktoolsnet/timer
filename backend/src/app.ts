@@ -1,4 +1,5 @@
 import {fileURLToPath} from 'node:url';
+import {barcodeRouter} from './barcode.js';
 import {join} from 'node:path';
 import {robbyRouter} from './robby.js';
 import {invadersRouter} from './invaders.js';
@@ -18,6 +19,8 @@ import {ApiError,object,text,username,password,email,id,publicUser,auth,type Use
 export async function createApp(config:Config,db:Database,certificates:CertificateMonitor=createCertificateMonitor(config.certificates,db)){
  const app=express();app.disable('x-powered-by');app.set('trust proxy',config.trustProxy);
  app.use(helmet());
+ // Public images may be embedded from Word/other websites; no cookies, auth or database.
+ app.use('/api/v1/barcode',barcodeRouter());
  const cookieName=config.production?'__Host-jt_admin':'jt_admin_dev';
  const cookieOptions={httpOnly:true,secure:config.production,sameSite:'lax' as const,path:'/'};
  const clearCookie=(res:express.Response)=>res.clearCookie(cookieName,cookieOptions);

@@ -1,0 +1,10 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import {languages} from '../../lib/i18n';
+import {barcodeText} from '../../lib/barcode-text';
+export function getStaticPaths(){return languages.map(lang=>({params:{lang},props:{lang}}));}
+const {lang}=Astro.props,t=barcodeText[lang];
+---
+<Layout lang={lang} title={t.usageTitle} description={t.usageIntro} route="usage" legal>
+ <article class="legal-page"><h1>{t.usageTitle}</h1><p>{t.usageIntro}</p><h2>{t.epc}</h2><p>{t.paymentNote}</p><p><a href={`/${lang}/epc/`}>{t.epc}</a></p><h2 id="api">{t.api}</h2><p>{t.usageApi}</p><pre style="white-space:pre-wrap;overflow-wrap:anywhere"><code>https://backend.jacktools.net/api/v1/barcode/qrcode.png?text=https%3A%2F%2Fjacktools.net&amp;scale=3&amp;label=1</code></pre><p>{t.apiWarning}</p><p>{t.usageLimits}</p><p><a href="https://github.com/metafloor/bwip-js" rel="noreferrer">bwip-js</a> · <a href="https://www.europeanpaymentscouncil.eu/document-library/guidance-documents/quick-response-code-guidelines-enable-data-capture-initiation" rel="noreferrer">EPC069-12</a></p><p><a href={`/${lang}/`}>{t.back}</a></p></article>
+</Layout>

@@ -18,6 +18,12 @@ for(const project of socialProjects.filter(p=>!process.argv[2]||process.argv.sli
  if(project==='timer') art=ring+`<path d="M890 132a148 148 0 1 1-140 196" fill="none" stroke="${accent}" stroke-width="10" stroke-linecap="round"/>`+label(795,300,'25:00',68)+label(860,230,'FOCUS',15,700)+label(795,480,'Your time. Your rhythm.',18);
  if(project==='clock') art=ring+`<g stroke="${accent}" stroke-width="3">${Array.from({length:12},(_,i)=>`<path d="M890 145v12" transform="rotate(${i*30} 890 280)"/>`).join('')}</g><path d="M890 280 837 247M890 280 941 191" stroke="${accent}" stroke-width="8" stroke-linecap="round"/><circle cx="890" cy="280" r="7" fill="${accent}"/>`+label(792,485,'10:10:00',46);
  if(project==='stopwatch') art=ring+label(780,295,'00:42.8',57)+label(810,365,'LAP 03',18,700)+`<path d="M890 95v30M870 95h40" stroke="${accent}" stroke-width="8" stroke-linecap="round"/>`+label(765,488,'01   00:14.2     02   00:13.8',19);
+ if(project==='barcode') {
+  const bwip=createRequire(new URL('../barcode/package.json',import.meta.url))('bwip-js');
+  const qr=bwip.toSVG({bcid:'qrcode',text:'https://barcode.jacktools.net',scale:3,padding:12,backgroundcolor:'ffffff'});
+  const bars=bwip.toSVG({bcid:'code128',text:'JACKTOOLS.NET',scale:2,height:12,padding:12,backgroundcolor:'ffffff'});
+  art=qr.replace('<svg ','<svg x="770" y="100" width="250" height="250" ')+bars.replace('<svg ','<svg x="715" y="380" width="350" height="120" ');
+ }
  if(project==='calculator') art=`<rect x="756" y="100" width="268" height="420" rx="24" fill="#fffdf8" stroke="${accent}" stroke-width="2"/><rect x="778" y="122" width="224" height="78" rx="12" fill="${accent}" fill-opacity=".1"/>`+label(868,174,'144',44)+Array.from({length:12},(_,i)=>{const x=778+i%3*77,y=225+Math.floor(i/3)*68;return `<rect x="${x}" y="${y}" width="68" height="54" rx="10" fill="${accent}" fill-opacity=".09"/>`+label(x+25,y+36,['7','8','9','4','5','6','1','2','3','+','0','='][i],25)}).join('');
  if(project==='metronome') art=ring+[0,1,2,3].map(i=>`<circle cx="${890+148*Math.sin(i*Math.PI/2)}" cy="${280-148*Math.cos(i*Math.PI/2)}" r="${i===0?9:5}" fill="${accent}"/>`).join('')+label(866,282,'1',70)+label(855,326,'BAR 01',16,600)+label(830,485,'90 BPM',28);
  if(project==='breathe') art=[170,135,100,65].map((r,i)=>`<circle cx="890" cy="290" r="${r}" fill="${accent}" fill-opacity="${.04+i*.025}" stroke="${accent}" stroke-opacity=".15" stroke-width="2"/>`).join('')+label(839,300,'Breathe',26,600)+label(800,500,'A moment for yourself.',18);
