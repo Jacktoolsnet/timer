@@ -1,69 +1,87 @@
-/** Chapter three continues level 20, rather than restarting the tutorial.
- * Two prepared deliveries are the baseline. Add one planning constraint at a time:
- * direction choice, shared routing, fragile release, extra freight, blast, interlocks.
- * Switches control separate belt circuits and never bypass required plate weights. */
+/** Ten authored spatial puzzles, not parameter variants of one freight template.
+ * Difficulty continues chapter two; architecture and solution style deliberately vary.
+ * Switches route cargo, never replace the weights required by an exit circuit. */
 export function robbyMachinesRows(level:number):string[]{
  if(!Number.isInteger(level)||level<20||level>=30)throw new Error('Unknown machines level');
  const a:string[][]=Array.from({length:11},(_,y)=>Array.from({length:16},(_,x)=>x===0||x===15||y===0||y===10?'#':'m'));
- const put=(symbol:string,cells:number[][])=>{for(const [x,y] of cells)a[y][x]=symbol;};
- const divide=(x:number)=>{for(let y=1;y<10;y++)a[y][x]='#';};
- const shelf=(y:number,from:number,to:number)=>{for(let x=from;x<=to;x++)a[y][x]='#';};
- const source=(symbol:string,x:number,y:number)=>{put(symbol,[[x,y]]);put('#',[[x-1,y],[x+1,y],[x,y-1]]);};
- const hearts=(cells:number[][])=>put('h',cells);
- const shared=(fragile=0,lower=false)=>{
-  divide(11);put('I',[[11,6]]);source('C',5,2);source('C',7,2);
-  if(fragile)put('F',[[5,3]]);if(fragile===2)put('F',[[7,3]]);
-  put('[',[[4,4],[5,4],[6,4],[7,4],[8,4]]);shelf(5,4,8);put('b',[[6,8]]);
-  put('1',[[3,7],lower?[7,7]:[9,7]]);put('#',[[2,7],[4,7],[3,9],lower?[7,8]:[9,8]]); // Preserve moss at (3,8), as learned in level 20.
-  if(lower){put('<',[[9,6],[8,6]]);shelf(7,8,9);}
-  hearts([[2,2],[9,2],[2,8],[5,8],[10,2],[10,8],[13,4],[13,8]]);
- };
- const triple=(blast=false)=>{
-  divide(13);put('I',[[13,5]]);put('E',[[14,2]]);a[2][13]='#';
-  source('C',3,2);source('C',7,2);source('C',9,2);
-  put('>',[[3,blast?5:4]]);put('#',[[3,blast?6:5]]);
-  put('[',[[6,4],[7,4],[8,4],[9,4],[10,4]]);shelf(5,6,10);put('b',[[8,8]]);
-  put('1',[[4,7],blast?[5,5]:[5,7],[11,7]]);put('#',[[4,8],blast?[5,6]:[5,8],[11,8]]);
-  if(blast){
-   source('D',5,2);put('F',[[5,3],[3,3],[7,3]]);put('X',[[4,5],[4,6]]);put('#',[[3,7],[5,7]]);
-  }else put('f',[[2,7],[12,7]]);
-  hearts([[2,3],[5,blast?8:2],[2,8],[6,9],[11,2],[12,8],[14,4],[14,8]]);
- };
- const interlock=(twoRear=false)=>{
-  divide(7);divide(12);put('X',[[7,5]]);put('J',[[12,6]]);
-  source('C',3,2);source('C',5,2);put('F',[[3,3],[5,3]]);
-  put('<',[[3,5],[5,5]]);put('#',[[3,6],[5,6],[2,8],[4,8],[6,6]]);put('1',[[2,7],[4,7]]);
-  // The blast opens the preparation route, not the cargo interlock.
-  put('D',[[6,2]]);put('#',[[6,1],[7,2]]);put('F',[[6,3]]);
-  source('C',9,2);put('I',[[9,3]]);
-  put('{',[[9,5],[10,5]]);put('#',[[9,6],[10,6],[11,8]]);put('c',[[9,8]]);put('2',[[11,7]]);
-  if(twoRear){put('C',[[10,2]]);put('#',[[10,1],[11,2],[8,8]]);put('I',[[10,3]]);put('2',[[8,7]]);}
-  hearts([[1,2],[2,3],[1,8],[5,8],[8,4],[11,3],[13,4],[13,8]]);
- };
- put('R',[[2,9]]);put('E',[[13,2]]);
+ const put=(s:string,cells:number[][])=>{for(const [x,y] of cells)a[y][x]=s;};
+ const row=(y:number,from:number,to:number)=>{for(let x=from;x<=to;x++)a[y][x]='#';};
+ const col=(x:number,from=1,to=9)=>{for(let y=from;y<=to;y++)a[y][x]='#';};
+ const rect=(x1:number,y1:number,x2:number,y2:number)=>{for(let y=y1;y<=y2;y++)row(y,x1,x2);};
+ const source=(s:string,x:number,y:number)=>{put(s,[[x,y]]);put('#',[[x-1,y],[x+1,y],[x,y-1]]);};
  switch(level){
- case 20: // Level 20's two deliveries + ONE new choice: reverse the second belt.
-  divide(11);put('I',[[11,6]]);source('C',3,2);source('C',8,2);
-  put('>',[[3,4]]);put('[',[[7,4],[8,4]]);put('#',[[3,5],[7,5],[8,5],[9,8]]);put('b',[[6,8]]);
-  put('1',[[4,7],[9,7]]);put('#',[[3,7],[5,7],[3,8],[5,8],[4,9]]);
-  hearts([[1,2],[5,2],[2,8],[7,8],[10,2],[10,8],[13,4],[13,8]]);break;
- case 21:shared();break; // Two loads share the same reversible route.
- case 22:shared(1);break; // Change only one release to a fragile support.
- case 23:shared(2,true);break; // Second fragile support + lower receiving belt.
- case 24:triple();break; // Add one familiar delivery; all three weights matter.
- case 25: // Keep two deliveries; a deliberate blast must clear the first outlet.
-  divide(11);put('I',[[11,6]]);source('C',3,2);source('C',8,2);source('D',5,3);
-  put('>',[[3,4],[8,4]]);put('#',[[3,5],[8,5],[5,6],[6,6],[4,8],[9,8]]);
-  put('X',[[4,5]]);put('#',[[3,6],[3,7],[5,7]]);put('1',[[4,7],[9,7]]);
-  hearts([[1,2],[7,2],[2,8],[6,8],[10,2],[10,8],[13,4],[13,8]]);break;
- case 26: // The familiar shared line now has a fragile bomb opening its left outlet.
-  divide(12);put('I',[[12,6]]);source('D',3,2);put('F',[[3,3]]);
-  source('C',6,2);source('C',8,2);put('[',[[5,4],[6,4],[7,4],[8,4],[9,4]]);shelf(5,5,9);
-  put('b',[[8,8]]);put('X',[[4,5]]);put('#',[[2,6],[3,6],[5,6],[3,7],[5,7],[4,8],[10,8]]);put('1',[[4,7],[10,7]]);
-  hearts([[1,2],[1,4],[2,8],[6,8],[10,2],[11,8],[13,4],[13,8]]);break;
- case 27:triple(true);break; // Three weights, shared routing, blast first, two fragile cargo releases.
- case 28:interlock();break; // Two prepared front deliveries release the rear load automatically.
- case 29:interlock(true);break; // Finale adds one rear load: reserve its moss until the line is reversed.
+ case 20: // Two successive workrooms; ledge push first, left-running delivery second.
+  col(7);row(8,8,14);put('I',[[7,6]]);put('J',[[11,8]]);
+  put('C',[[3,3]]);row(4,2,4);put('1',[[5,6]]);put('#',[[4,6],[6,6],[5,7]]);
+  source('C',10,2);put('<',[[10,5],[9,5]]);row(6,9,10);put('2',[[8,7]]);
+  put('R',[[2,9]]);put('E',[[13,9]]);
+  put('h',[[2,2],[6,2],[2,8],[9,2],[13,3],[12,7],[9,9],[14,9]]);break;
+ case 21: // Staggered terraces: an S-shaped crate route and a captured steel sphere.
+  row(4,1,3);a[4][2]='m';row(4,7,9);row(4,13,14);
+  row(7,1,3);a[7][2]='m';row(7,5,7);row(7,10,14);col(10,8,9);put('I',[[10,9]]);
+  source('C',4,2);put('>',[[4,4],[5,4]]);row(5,4,5);
+  put('<',[[6,6],[5,6]]);row(7,5,6);put('1',[[4,8]]);put('#',[[3,8],[5,8],[4,9]]);
+  source('O',12,2);put('<',[[12,4],[11,4]]);row(5,11,12);
+  put('1',[[10,6]]);put('#',[[9,6],[11,6]]);
+  put('R',[[2,2]]);put('E',[[13,9]]);
+  put('h',[[2,1],[7,2],[10,2],[2,6],[8,5],[2,9],[8,9],[14,8]]);break;
+ case 22: // A central vault with two locks; cargo runs around opposite sides of its mass.
+  rect(5,3,10,6);for(let y=3;y<=6;y++)a[y][5]='m';
+  put('E',[[8,4]]);put('J',[[8,5]]);put('I',[[8,6]]);
+  put('C',[[3,3]]);row(4,2,4);put('1',[[5,7]]);put('#',[[5,8]]);
+  source('C',12,2);put('{',[[11,5],[12,5]]);row(6,11,12);put('c',[[3,8]]);
+  put('2',[[13,7]]);put('#',[[13,8]]);put('R',[[2,9]]);
+  put('h',[[2,2],[6,1],[10,1],[14,4],[12,8],[6,8],[2,7],[8,7]]);break;
+ case 23: // A fork: each wing contains necessary hearts, either can be opened first.
+  col(7);row(6,8,14);put('I',[[7,3]]);put('J',[[7,8]]);
+  source('C',3,2);put('F',[[3,3]]);put('>',[[3,4],[4,4]]);row(5,3,4);
+  put('1',[[5,6]]);put('#',[[5,7]]);
+  put('C',[[4,8]]);row(9,2,6);put('2',[[2,8]]);
+  put('R',[[1,9]]);put('E',[[13,8]]);
+  put('h',[[1,2],[5,2],[1,8],[9,2],[13,2],[12,5],[9,8],[13,9]]);break;
+ case 24: // A serpentine tour through three rooms, then back along the lower gallery.
+  col(6,1,5);col(10,1,5);row(6,1,14);put('I',[[6,4]]);put('J',[[10,3]]);put('K',[[14,6]]);
+  put('C',[[3,3]]);row(4,2,4);put('1',[[5,5]]);
+  source('C',8,2);put('F',[[8,3]]);put('2',[[8,5]]);
+  source('C',12,2);put('>',[[12,4]]);put('#',[[12,5]]);put('3',[[13,5]]);
+  put('f',[[2,5],[4,2]]);put('R',[[2,2]]);put('E',[[13,8]]);
+  put('h',[[1,1],[5,2],[9,5],[14,2],[14,4],[2,8],[7,9],[13,9]]);break;
+ case 25: // A horizontal blast opening leads down to two different lower deliveries.
+  row(5,1,14);put('X',[[8,5]]);source('D',8,2);
+  put('C',[[3,6]]);row(7,2,4);put('1',[[5,8]]);put('#',[[5,9]]);
+  put('O',[[9,6]]);row(7,8,10);put('2',[[7,8]]);put('#',[[6,8],[8,8],[7,9]]);
+  rect(11,6,14,9);put('I',[[11,7]]);put('J',[[12,7]]);put('m',[[13,7],[12,8]]);put('E',[[13,8]]);
+  put('R',[[2,2]]);put('h',[[2,1],[5,2],[12,3],[1,8],[4,9],[9,9],[12,8],[13,7]]);break;
+ case 26: // Route the bomb on an upper railway, then supply a separate lower exit bay.
+  col(8);put('X',[[8,6]]);row(8,9,14);col(9,9,9);put('I',[[11,8]]);put('J',[[11,9]]);
+  source('D',4,2);put('F',[[4,3]]);put('[',[[3,5],[4,5],[5,5],[6,5]]);row(6,3,6);
+  put('b',[[6,8]]);put('#',[[7,7],[9,9]]);
+  put('C',[[2,6]]);row(7,1,3);put('1',[[4,8]]);put('#',[[4,9]]);
+  source('C',11,2);put('>',[[11,5]]);put('#',[[11,6]]);put('2',[[12,7]]);
+  put('R',[[2,9]]);put('E',[[13,9]]);
+  put('h',[[1,2],[6,2],[1,8],[5,9],[10,2],[14,4],[10,7],[14,9]]);break;
+ case 27: // A parking-and-return puzzle: reuse the first weight, backfill its old plate.
+  col(6);col(11);put('I',[[6,4],[6,5]]);put('J',[[11,4]]);
+  row(6,2,9);put('C',[[3,5]]);put('1',[[5,5]]);put('2',[[8,5]]);
+  source('C',3,1);put('F',[[3,2]]);put('>',[[3,3],[4,3]]);row(4,3,4);
+  put('R',[[2,9]]);put('E',[[13,5]]);
+  put('h',[[1,2],[5,1],[1,8],[8,2],[10,7],[7,9],[13,2],[13,8]]);break;
+ case 28: // Two upper jobs release a lower load, with a service door and a moss buffer.
+  row(5,1,14);put('I',[[6,5],[11,5]]);rect(5,1,6,2);
+  put('C',[[2,2]]);row(3,1,3);put('1',[[4,4]]);
+  put('C',[[7,3]]);row(4,7,9);put('1',[[9,3]]);
+  source('C',11,4);put('I',[[11,5]]);
+  put('<',[[11,7],[10,7],[9,7]]);row(8,9,11);put('2',[[8,8]]);put('#',[[8,9]]);
+  row(7,12,14);col(12,8,9);put('J',[[12,9]]);put('R',[[2,1]]);put('E',[[14,9]]);
+  put('h',[[1,1],[4,1],[9,1],[13,2],[2,8],[6,9],[10,6],[13,8]]);break;
+ case 29: // Clockwise tour: NW ledge, NE fragile freight, SE blast + sphere, SW vault.
+  col(7);row(5,1,14);put('I',[[7,3]]);put('J',[[14,5]]);put('X',[[7,8]]);
+  put('C',[[2,2]]);row(3,1,3);put('1',[[4,4]]);
+  source('C',10,1);put('F',[[10,2]]);put('>',[[10,3],[11,3]]);row(4,10,11);put('2',[[12,4]]);
+  source('D',8,6);put('#',[[8,9],[9,9]]);
+  source('O',10,6);put('F',[[10,7]]);put('3',[[10,9]]);put('#',[[11,9]]);
+  rect(1,6,4,9);put('K',[[4,8]]);put('m',[[2,7],[3,7],[3,8]]);put('E',[[2,8]]);
+  put('R',[[2,1]]);put('h',[[1,1],[5,2],[8,1],[13,2],[13,7],[12,9],[6,9],[2,7]]);break;
  }
  return a.map(row=>row.join(''));
 }
