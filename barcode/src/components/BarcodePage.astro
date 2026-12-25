@@ -1,5 +1,6 @@
 ---
 import Layout from '../layouts/Layout.astro';
+import Icon from './Icon.astro';
 import FormatCatalog from './FormatCatalog.astro';
 import {discoveryText} from '../lib/discovery-text';
 import {formatUse} from '../lib/format-information';
@@ -20,10 +21,6 @@ const schema={'@context':'https://schema.org','@type':'WebApplication','@id':can
 ---
 <Layout lang={lang} title={title} description={description} route={route}>
  <section class="barcode-intro"><p class="eyebrow">JACKTOOLS.NET / BARCODE</p><h1>{name}</h1><p class="format-purpose" data-format-purpose>{use}</p></section>
- <nav class="quick-formats" aria-label={t.type}>
-  {[['qrcode','QR Code'],['code128','Code 128'],['ean13','EAN-13'],['datamatrix','Data Matrix'],['epc',t.epc]].map(([id,name])=><a href={`/${lang}/${id}/`} aria-current={type===id?'page':undefined}>{name}</a>)}
-  <a href="#formats">{t.back} ({barcodeFormats.length+1})</a>
- </nav>
  <section class="barcode-workspace" id="generator" data-type={type} data-lang={lang} data-api-base={import.meta.env.PUBLIC_BARCODE_API_URL || 'https://backend.jacktools.net/api/v1/barcode'}>
   <form id="barcode-form" class="barcode-panel" autocomplete="off">
    <h2>{t.type}: {epc?t.epc:format!.name}</h2>
@@ -38,16 +35,16 @@ const schema={'@context':'https://schema.org','@type':'WebApplication','@id':can
    </>:<>
     <label for="barcode-value">{t.value}<textarea id="barcode-value" name="text" rows="4" maxlength="2048" required spellcheck="false" aria-describedby="format-hint" placeholder={format!.example}></textarea></label>
     <p class="barcode-hint" id="format-hint">{t.formatHint}</p>
-    <button class="secondary" id="use-example" type="button" data-generator-action disabled data-example={format!.example}>{t.example}</button>
+    <button class="secondary" id="use-example" type="button" data-generator-action disabled data-example={format!.example}><Icon name="example" /><span>{t.example}</span></button>
    </>}
-   <div class="barcode-options"><label class="caption-choice"><input name="label" type="checkbox" checked={epc} />{t.label}</label><label for="barcode-scale">{t.scale}<select id="barcode-scale" name="scale">{[1,2,3,4].map(n=><option value={n} selected={n===3}>{n}×</option>)}</select></label></div>
-   <button class="primary" type="submit" data-generator-action disabled>{t.generate}</button>
+   <div class="barcode-options"><label class="caption-choice"><span class="storage-switch"><input id="barcode-caption" name="label" type="checkbox" role="switch" checked={epc} /><span class="storage-switch-track" aria-hidden="true"></span></span><span>{t.label}</span></label><label for="barcode-scale">{t.scale}<span class="barcode-select"><select id="barcode-scale" name="scale">{[1,2,3,4].map(n=><option value={n} selected={n===3}>{n}×</option>)}</select><Icon name="chevron" /></span></label></div>
+   <button class="primary" type="submit" data-generator-action disabled><Icon name="generate" /><span>{t.generate}</span></button>
    <p class="barcode-status" id="barcode-status" role="status" aria-live="polite"></p>
    <noscript><p>{lang==='de'?'Aktiviere JavaScript für die lokale Erzeugung.':lang==='es'?'Activa JavaScript para generar códigos localmente.':lang==='fr'?'Activez JavaScript pour la génération locale.':'Enable JavaScript for local generation.'}</p></noscript>
   </form>
-  <div class="barcode-panel barcode-result"><h2>{t.preview}</h2><div class="barcode-preview" id="barcode-preview"><p id="preview-placeholder">{t.empty}</p><img id="barcode-image" hidden alt={epc?t.epc:format!.name} /></div><div class="barcode-downloads"><button type="button" class="primary" id="download-png" disabled>{t.png}</button><button type="button" class="secondary" id="download-svg" disabled>{t.svg}</button></div><p class="barcode-hint">{t.local}</p></div>
+  <div class="barcode-panel barcode-result"><h2>{t.preview}</h2><div class="barcode-preview" id="barcode-preview"><p id="preview-placeholder">{t.empty}</p><img id="barcode-image" hidden alt={epc?t.epc:format!.name} /></div><div class="barcode-downloads"><button type="button" class="primary" id="download-png" disabled><Icon name="image" /><span>{t.png}</span></button><button type="button" class="secondary" id="download-svg" disabled><Icon name="vector" /><span>{t.svg}</span></button></div><p class="barcode-hint">{t.local}</p></div>
  </section>
- <section class="barcode-panel barcode-api" aria-labelledby="api-title"><h2 id="api-title">{t.api}</h2><p>{t.apiIntro}</p><p class="notice">{t.apiWarning}</p><button class="secondary" type="button" id="build-url" data-generator-action disabled>{t.buildUrl}</button><div id="image-urls" hidden><label for="png-url">PNG<input id="png-url" readonly spellcheck="false" /></label><label for="svg-url">SVG<input id="svg-url" readonly spellcheck="false" /></label><button class="secondary" type="button" id="copy-url">{t.copy}</button><p id="copy-status" role="status"></p></div><p><a href={`/${lang}/usage/#api`}>{t.usageTitle}</a></p></section>
+ <section class="barcode-panel barcode-api" aria-labelledby="api-title"><h2 id="api-title">{t.api}</h2><p>{t.apiIntro}</p><p class="notice">{t.apiWarning}</p><button class="secondary" type="button" id="build-url" data-generator-action disabled><Icon name="link" /><span>{t.buildUrl}</span></button><div id="image-urls" hidden><label for="png-url">PNG<input id="png-url" readonly spellcheck="false" /></label><label for="svg-url">SVG<input id="svg-url" readonly spellcheck="false" /></label><button class="secondary" type="button" id="copy-url"><Icon name="copy" /><span>{t.copy}</span></button><p id="copy-status" role="status"></p></div><p><a href={`/${lang}/usage/#api`}>{t.usageTitle}</a></p></section>
  <FormatCatalog lang={lang} />
  <section class="barcode-guide" data-tool-information="barcode"><h2>{title}</h2><p>{d.generatorIntro}</p><ul>{features.map(feature=><li>{feature}</li>)}</ul><p>{t.usageIntro}</p><p><a href={`/${lang}/usage/`}>{t.usageTitle}</a> · <a href={`https://calculator.jacktools.net/${lang}/`}>Calculator</a> · <a href={`https://clock.jacktools.net/${lang}/`}>Clock</a></p><p>{t.support}</p></section>
  <script type="application/ld+json" set:html={JSON.stringify(schema).replaceAll('<','\\u003c')} />

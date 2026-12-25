@@ -85,3 +85,55 @@ test('format descriptions explain a use and navigation opens the selected genera
  await expect(page).toHaveTitle('Code 128-Generator · Jacktools');await page.locator('#use-example').click();await expect(page.locator('#download-png')).toBeEnabled();
  await page.goto('/de/epc/');await expect(page.locator('[data-format-purpose]')).toContainText('Rechnungen');
 });
+
+test('styled native dropdowns stay accessible, themed and functional',async({page})=>{
+ await page.goto('/de/');
+ const category=page.getByRole('combobox',{name:'Format',exact:true});
+ // The native control remains visible and associated with its translated label.
+ await expect(category).toHaveAttribute('id','format-category');
+ await expect(category).toHaveCSS('appearance','none');
+ await category.focus();await expect(category).toBeFocused();
+ await expect(category).toHaveCSS('outline-style','solid');
+ await expect(page.locator('.barcode-select [data-action-icon=chevron]')).toHaveAttribute('aria-hidden','true');
+ await category.selectOption('payment');await expect(page.locator('[data-format]:visible')).toHaveCount(1);
+ await page.goto('/de/qrcode/');await page.locator('#use-example').click();
+ const scale=page.locator('#barcode-scale');
+ await expect(scale).toHaveCSS('appearance','none');
+ await scale.selectOption('4');await expect(page.locator('#download-png')).toBeEnabled();
+ await page.locator('#build-url').click();expect(new URL(await page.locator('#png-url').inputValue()).searchParams.get('scale')).toBe('4');
+ await page.setViewportSize({width:320,height:800});
+ await page.evaluate(()=>{document.documentElement.style.setProperty('--font-scale','1.3');document.documentElement.dataset.theme='dark';});
+ await expect(scale).toHaveCSS('color-scheme','dark');
+ expect(await scale.evaluate(element=>element.scrollWidth<=element.clientWidth)).toBe(true);
+ const field=await scale.boundingBox(),arrow=await page.locator('#barcode-scale + svg').boundingBox();
+ expect(arrow!.x+arrow!.width).toBeLessThanOrEqual(field!.x+field!.width);
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth)).toBe(true);
+});
+
+test('slide switches support labels, keyboard, caption generation and preference storage',async({page})=>{
+ await page.goto('/de/qrcode/');await page.locator('#use-example').click();
+ const caption=page.getByRole('switch',{name:'Wert unter dem Code anzeigen',exact:true});
+ await expect(caption).not.toBeChecked();
+ const source=()=>page.locator('#barcode-image').evaluate(image=>fetch((image as HTMLImageElement).src).then(r=>r.text()));
+ const withoutCaption=await source();
+ await caption.focus();await page.keyboard.press('Space');await expect(caption).toBeChecked();
+ await expect(caption.locator('+ .storage-switch-track')).toHaveCSS('outline-style','solid');
+ await expect(page.locator('#download-png')).toBeEnabled();
+ expect((await source()).length).toBeGreaterThan(withoutCaption.length);
+ await page.locator('#build-url').click();expect(new URL(await page.locator('#png-url').inputValue()).searchParams.get('label')).toBe('1');
+ await page.locator('.caption-choice>span:last-child').click();await expect(caption).not.toBeChecked();
+ await expect(page.locator('#download-png')).toBeEnabled();expect(await source()).toBe(withoutCaption);
+ await page.locator('#palette-dropdown summary').click();
+ const remember=page.locator('#remember-preferences');
+ await expect(remember).toHaveAttribute('role','switch');await expect(remember).not.toBeChecked();
+ await remember.focus();await page.keyboard.press('Space');await expect(remember).toBeChecked();
+ await page.locator('#preferences-close').click();await page.reload();
+ await page.locator('#palette-dropdown summary').click();await expect(remember).toBeChecked();
+ await remember.uncheck();await page.locator('#preferences-close').click();
+ await page.goto('/de/epc/');await expect(page.locator('#barcode-caption')).toBeChecked();
+ await page.setViewportSize({width:320,height:800});
+ await page.evaluate(()=>{document.documentElement.style.setProperty('--font-scale','1.3');document.documentElement.dataset.theme='dark';});
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth)).toBe(true);
+ await page.emulateMedia({reducedMotion:'reduce'});
+ await expect(page.locator('#barcode-caption + .storage-switch-track')).toHaveCSS('transition-duration','0s');
+});

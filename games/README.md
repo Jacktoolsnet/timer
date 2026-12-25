@@ -40,6 +40,11 @@ Eine belegte Ankunft von Transporter A ist kein freier Zugang zu ihrem eigenen
 Fallschacht. Robby landet dann ohne künstlichen Unfall im Sackgassenmenü.
 Freier Fall, erreichbare Schiebepositionen, ein separater Wartungszugang und
 später mögliche Toröffnungen bleiben als Rettungswege berücksichtigt.
+In Level 36 liegt die Ankunft von A nach Spieltest höher als die feste
+Empfangsablage. Zwei freie Zellen darunter nehmen auch beide früh abgeschickten
+Kisten auf, ohne den einzigen Portalzugang zu blockieren. Gestapelte Fracht
+wird zuerst oben entladen. Beide Platten I und die lokale Kiste für III bleiben
+notwendig; Hinweise sind in DE/EN/ES/FR angepasst.
 Level 41–100 bleiben vorerst unverändert; sie folgen kapitelweise nach dem neuen
 [Lernpfad](design/robby-quest/LEARNING-PATH.md). Die früheren Testkarten sind nur
 noch Regressionstestdaten, nicht Teil des spielbaren Einstiegs.

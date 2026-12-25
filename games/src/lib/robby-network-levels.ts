@@ -49,9 +49,9 @@ export function robbyNetworkRows(level:number):string[]{
   put('O',[[8,1]]);put('#',[[8,2],[9,1]]);
   put('f',[[4,8],[10,8]]);put('R',[[2,9]]);
   put('h',[[1,2],[5,1],[1,8],[7,5],[10,2],[14,5],[8,8],[14,9]]);break;
- case 35: // Two deliveries share one address. Open the physical service return BEFORE dispatch.
+ case 35: // Two deliveries share one address; a two-load chute keeps its arrival accessible even after early dispatch.
   col(7);put('K',[[7,8]]);rect(12,5,14,9);put('I',[[12,7]]);put('m',[[13,7]]);put('K',[[14,7]]);
-  put('m',[[13,8]]);put('E',[[14,8]]);put('p',[[2,3],[9,3]]);put('#',[[9,4]]);
+  put('m',[[13,8]]);put('E',[[14,8]]);put('p',[[2,3],[9,1]]);put('.',[[9,2],[9,3]]);put('#',[[9,4]]);
   source('C',3,1);source('C',5,1);put('F',[[3,2],[5,2]]);put(']',[[3,3],[4,3],[5,3]]);row(4,4,5);put('b',[[6,7]]);
   put('1',[[8,5],[10,6]]);put('#',[[8,6],[10,7]]);
   put('C',[[9,8]]);row(9,8,11);put('3',[[11,8]]);

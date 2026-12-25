@@ -1,4 +1,5 @@
 ---
+import Icon from '../components/Icon.astro';
 import OpenSourceLink from '../../../shared/OpenSourceLink.astro';
 import ThemeInit from '../../../shared/ThemeInit.astro';
 import AutoThemeButton from '../../../shared/AutoThemeButton.astro';
@@ -139,14 +140,18 @@ const alternateLanguages = legal && route !== 'usage' && route !== 'licenses' ? 
       <main id="main"><slot /></main>
       <footer class="site-footer">
         <div><a class="footer-brand" href={'/' + lang + '/'}>jacktools.net</a><p>{t.footer}</p></div>
-        <nav aria-label={t.legal}><OpenSourceLink lang={lang}/><a href={'/' + (lang === 'de' ? 'de' : 'en') + '/legal/'}>{t.legal}{!['de','en'].includes(lang) && ' (EN)'}</a><a href={'/' + (lang === 'de' ? 'de' : 'en') + '/privacy/'}>{t.privacy}{!['de','en'].includes(lang) && ' (EN)'}</a><a href={'/' + lang + '/usage/'}>{t.usage}</a><button id="privacy-open">{t.preferences}</button></nav>
+        <nav aria-label={t.legal}><OpenSourceLink lang={lang}/><a href={'/' + (lang === 'de' ? 'de' : 'en') + '/legal/'}>{t.legal}{!['de','en'].includes(lang) && ' (EN)'}</a><a href={'/' + (lang === 'de' ? 'de' : 'en') + '/privacy/'}>{t.privacy}{!['de','en'].includes(lang) && ' (EN)'}</a><a href={'/' + lang + '/usage/'}>{t.usage}</a><button id="privacy-open"><Icon name="settings" /><span>{t.preferences}</span></button></nav>
         <p class="footer-credit">{t.creditBefore} ❤️ ☕ {t.creditAnd} 🍫 {t.creditAfter} <a href="https://jacktools.net" rel="noreferrer" referrerpolicy="no-referrer"><strong>jacktools.net</strong></a></p>
       </footer>
     </div>
     <dialog id="privacy-dialog" aria-labelledby="privacy-title">
-      <div class="dialog-inner"><span class="eyebrow">JACKTOOLS / PRIVACY</span><h2 id="privacy-title">{t.privacyTitle}</h2><p>{t.privacyBody}</p><p class="notice">{t.privacyNote}</p><p id="privacy-status" role="status"></p><div class="dialog-actions"><button class="secondary" id="clear-storage" data-message={t.cleared} data-error={t.storageError}><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 6h18M9 6V4h6v2M5 6l1 14h12l1-14M10 10v6M14 10v6" /></svg><span>{t.clear}</span></button><form method="dialog"><button class="primary">{t.close}</button></form></div></div>
+      <div class="dialog-inner"><span class="eyebrow">JACKTOOLS / PRIVACY</span><h2 id="privacy-title">{t.privacyTitle}</h2><p>{t.privacyBody}</p><p class="notice">{t.privacyNote}</p><p id="privacy-status" role="status"></p><div class="dialog-actions"><button class="secondary" id="clear-storage" data-message={t.cleared} data-error={t.storageError}><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 6h18M9 6V4h6v2M5 6l1 14h12l1-14M10 10v6M14 10v6" /></svg><span>{t.clear}</span></button><form method="dialog"><button class="primary"><Icon name="close" /><span>{t.close}</span></button></form></div></div>
     </dialog>
     <script src="../scripts/site.ts"></script>
     <script src="../../../shared/sticky-header.ts"></script>
   </body>
 </html>
+
+<style>
+#privacy-open{display:inline-flex;align-items:center;gap:.5em}
+</style>

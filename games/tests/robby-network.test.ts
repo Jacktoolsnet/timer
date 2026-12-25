@@ -7,7 +7,7 @@ import {robbyCampaignCopy} from '../src/lib/robby-campaign-copy.ts';
 
 /** Human-executable plans. No object/terrain edits and no raising weights by
  * repeated upward pushes. Go merely chooses ordinary cardinal walking inputs. */
-function solve(level:number,delay=0,slow=false,flowers=false){
+function solve(level:number,delay=0,slow=false,flowers=false,earlyFreight=false){
  const g=newRobby(robbyLevelRows(level)),inputs:(Direction|undefined)[]=[];
  let cargoWarps=0,robotWarps=0,blasts=0;const deliveries=new Set<number>();
  const tick=(d?:Direction)=>{
@@ -67,6 +67,18 @@ function solve(level:number,delay=0,slow=false,flowers=false){
   go(7,5); // The quiet inner garden still requires the single portal pair.
   break;
  case 35:
+  if(earlyFreight){
+   // The reported order: send BOTH loads before ever visiting their receiver
+   // or opening the service route. The receiving pad must remain usable.
+   go(6,7);go(6,6);release(3,2,'left',true);release(5,2,'right',true);
+   assert.equal(cargoWarps,2);assert.equal(robotWarps,0);
+   assert.ok(g.objects.some(o=>o.x===9&&o.y===3));assert.ok(g.objects.some(o=>o.x===9&&o.y===2));
+   assert.ok(!g.objects.some(o=>o.x===9&&o.y===1),'both loads wait BELOW the arrival, never on it');
+   wait(100);go(9,1);shaft(8,5,2);shaft(10,6,3);
+   go(10,2);push('left');assert.ok(g.objects.some(o=>o.x===8&&o.y===5),'clear the upper load first');
+   go(8,3);push('right');assert.ok(g.objects.some(o=>o.x===10&&o.y===6));
+   go(10,8);go(11,8);go(8,8);push('right',2);break;
+  }
   go(9,3);shaft(8,5,3);shaft(10,6,3);
   go(10,8);go(11,8);go(8,8);push('right',2);assert.equal(robbyGateOpen(g,7,8),true);
   go(6,7);go(6,6);assert.equal(robbyGateOpen(g,12,7),false,'the routing switch never bypasses the freight plates');
@@ -121,6 +133,10 @@ for(let level=30;level<40;level++){
  test(`network workshop ${level+1}: all conveyor starting phases`,()=>{for(const delay of [1,2,25])solve(level,delay);});
 }
 
+test('workshop 36: early delivery of both loads cannot block the only arrival',()=>{
+ solve(35,0,false,false,true);solve(35,1000,true,false,true);
+});
+
 test('workshop 32: dispatching before inspecting A blocks its only arrival and is a dead end',()=>{
  const g=newRobby(robbyLevelRows(31));
  const tick=(d?:Direction)=>{stepRobby(g,d);assert.equal(g.phase,'playing','the mistake is a blocked route, not a death');};
@@ -158,7 +174,7 @@ test('chapter four retains the level-30 freight baseline and introduces only a s
   assert.equal(g.mowers?.length,0);assert.equal(g.magnets?.length,0);assert.equal(g.barriers?.length,0);
   assert.equal(g.flowers?.length,i===34?2:0);assert.equal(robbyHasPossibleRoute(g),true);
   for(let id=0;id<g.tiles.length;id++)if(g.tiles[id]==='empty'){
-   const x=id%16,y=Math.floor(id/16);assert.ok(g.player.x===x&&g.player.y===y||g.objects.some(o=>o.x===x&&o.y===y),'ordinary floors start covered with moss');
+   const x=id%16,y=Math.floor(id/16);assert.ok(g.player.x===x&&g.player.y===y||g.objects.some(o=>o.x===x&&o.y===y)||i===35&&x===9&&[2,3].includes(y),'ordinary floors start covered with moss; only the two-cell receiving chute is pre-cleared');
   }
   for(const c of g.circuits??[]){
    if(c.switches?.length){assert.equal(c.gates.length,0);assert.equal(c.plates.length,0,'a routing lever cannot bypass a required delivery');}

@@ -97,3 +97,36 @@ test('workshop 32: an early delivery blocking A opens the dead-end menu without 
  await expect(shell).toHaveAttribute('data-state','playing',{timeout:45000});await page.locator('#robby-pause').click();
  await expect(shell).toHaveAttribute('data-state','paused');expect(errors).toEqual([]);
 });
+
+test('workshop 36: both early deliveries leave A accessible and can be unloaded safely',async({page},info)=>{
+ test.setTimeout(300000);const errors:string[]=[];page.on('pageerror',e=>errors.push(e.message));
+ await page.goto('/de/jacktools-robby-quest/');const shell=page.locator('#robby-shell');await expect(shell).toHaveAttribute('data-state','ready',{timeout:45000});
+ for(const i of await page.locator('#robby-entry input').all())await i.check();await page.locator('#robby-entry-confirm').click();
+ await page.locator('#robby-sound').uncheck();await page.locator('#robby-music').uncheck();await page.locator('#robby-level-open').click();
+ await page.locator('[data-robby-level="35"]').click();await expect(shell).toHaveAttribute('data-state','playing',{timeout:45000});
+ const tap=async(x:number,y:number,arrival={x,y})=>{
+  const canvas=page.locator('#robby-canvas');await canvas.scrollIntoViewIfNeeded();
+  const rect=(await canvas.boundingBox())!,box=robbyCellBox(rect.width,rect.height,{width:16,height:11},{x,y});
+  const sx=rect.x+box.left+box.width/2,sy=rect.y+box.top+box.height/2;
+  if(info.project.name==='mobile')await page.touchscreen.tap(sx,sy);else await page.mouse.click(sx,sy);
+  await expect(shell).toHaveAttribute('data-x',String(arrival.x),{timeout:45000});await expect(shell).toHaveAttribute('data-y',String(arrival.y),{timeout:45000});
+  await expect(shell).toHaveAttribute('data-walking','false');await expect(shell).toHaveAttribute('data-state','playing',{timeout:45000});
+ };
+ const settle=async()=>{const tick=Number(await shell.getAttribute('data-tick'));await expect.poll(async()=>Number(await shell.getAttribute('data-tick')),{timeout:60000}).toBeGreaterThan(tick+18);};
+ await tap(6,9);await tap(6,7);await expect(shell).toHaveAttribute('data-belt-directions','-1,-1,-1');
+ await tap(6,2);await tap(2,2); // cross BOTH supports, before inspecting A
+ await expect(shell).toHaveAttribute('data-fragile','0',{timeout:60000});await settle();
+ await expect(shell).toHaveAttribute('data-open-gates','0');await tap(2,3,{x:9,y:1});
+ await expect(shell).toHaveAttribute('data-crates','3');
+ // Prepare both shafts, going around the stacked loads through the lower
+ // cross-passage. Crossing the actual arrival pad again would teleport back.
+ for(const [x,y] of [[10,1],[10,6],[10,5],[8,5],[8,2],[8,5],[10,5],[10,2]])await tap(x,y);
+ await tap(9,2);await settle(); // upper crate goes left, then drops to I
+ await tap(8,2);await tap(8,3);await tap(9,3); // lower crate goes right
+ await expect(shell).toHaveAttribute('data-open-gates','1',{timeout:60000});
+ await expect(shell).toHaveAttribute('data-phase','playing');await page.locator('#robby-pause').click();await expect(shell).toHaveAttribute('data-state','paused');
+ await expect(page.locator('#robby-body')).toHaveText(robbyCampaignCopy('de').bodies[35]);
+ await page.locator('#robby-overlay').evaluate(el=>el.style.visibility='hidden');
+ await page.locator('#robby-stage').screenshot({path:info.outputPath('network-36-early-deliveries.png')});
+ expect(errors).toEqual([]);
+});

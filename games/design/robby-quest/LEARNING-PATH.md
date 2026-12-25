@@ -265,7 +265,7 @@ Mehrportal-Netze, Laser, Magnete oder Mäher vorziehen; dafür bleibt Kapitel 6�
 | 33 | Unter der Querhalle | Obere und untere Halle statt paralleler Schienenräume; Kugel rollt ins Portal und nimmt darunter ein links laufendes Band, zwei Kisten ergänzen die Versorgung |
 | 34 | Die Rückfracht | Ausgangskammer liegt bei Robbys Start; die ferne Kiste kommt zur linken Platte zurück, während ein schmaler mittlerer Arbeitsgang eine dritte Lieferung enthält |
 | 35 | Die ruhige Rotunde | Kurze Atempause ohne Rissstütze und Bombe, aber weiterhin drei vertraute Aufgaben; Portal-Innenhof mit Pflicht-Herz, zwei freiwillige Blumen am äußeren Rundweg |
-| 36 | Die geteilte Ankunft | Erst Wartungsweg III öffnen und Schalter II auf Links stellen, dann zwei Kisten durch dieselbe Adresse schicken und die feste Ankunft nach jeder Lieferung räumen; beide Platten I nötig |
+| 36 | Die geteilte Ankunft | Schalter II stellt das Band nach links. Die Ankunft liegt über einem freien Zwei-Kisten-Schacht mit fester Ablage: Auch beide frühen Lieferungen blockieren A nicht. Zuerst die obere Kiste seitlich entladen; beide Platten I und die lokale Lieferung für III bleiben nötig |
 | 37 | Der freie Ladeplatz | Empfangskiste zunächst auf I parken; erst der freie Ladeplatz nimmt die ferne Kiste auf, die anschließend seitlich zu II geliefert wird; Kugel versorgt III |
 | 38 | Die ferne Sprengkammer | Portal liefert die Bombe zur echten Trennwand; Explosion erschließt zwei weitere Arbeitsplätze, ersetzt aber keine der insgesamt drei Gewichtsaufgaben |
 | 39 | Die umlaufende Versorgung | Portalkiste wartet sicher oberhalb der Arbeitsfläche; die andere Kiste wird zunächst auf I gebraucht, hinter dem Tor geparkt und nach dem Neuversorgen von I für II wiederverwendet |
