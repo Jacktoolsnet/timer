@@ -887,7 +887,8 @@ unabhängig wiederholte Eingabelösungen, einen späten langsamen Durchlauf und
 zusätzlich drei verschobene Startphasen. Die Sicherungstests prüfen auch das
 Wegnehmen der Mäher-Sperrkiste, nicht nur deren Endposition. Vier Browserfälle
 (DE/EN, Desktop/Smartphone) prüfen die echte Auswahl und die Boards 61/67/70;
-diese drei Karten wurden außerdem auf beiden Bildschirmgrößen visuell geprüft.
+repräsentative Spielansichten wurden außerdem auf Desktop und Smartphone
+visuell geprüft.
 Backend-Typechecks und alle 54 Backend-Unit-Tests sind erfolgreich. Astro:
 502 Dateien, 0 Fehler/0 Warnungen, vier bestehende Hinweise; 104 gebaute Seiten.
 Deployment-ZIP und Backend-Build sind aktualisiert. Der menschliche Spieltest
