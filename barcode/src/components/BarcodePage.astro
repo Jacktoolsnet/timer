@@ -29,7 +29,6 @@ const breadcrumbs={'@context':'https://schema.org','@type':'BreadcrumbList',item
   <form id="barcode-form" class="barcode-panel" autocomplete="off">
    <div class="barcode-form-heading">
     <h2>{t.type}: {epc?t.epc:format!.name}</h2>
-    <button class="secondary" id="use-example" type="button" data-generator-action disabled data-example={format?.example}><Icon name="example" /><span>{t.example}</span></button>
    </div>
    {epc?<>
     <label for="payment-name">{t.name}<input id="payment-name" name="name" maxlength="70" required autocomplete="off" /></label>
@@ -48,7 +47,10 @@ const breadcrumbs={'@context':'https://schema.org','@type':'BreadcrumbList',item
     <div class="barcode-options-grid"><label class="caption-choice"><span class="storage-switch"><input id="barcode-caption" name="label" type="checkbox" role="switch" checked={epc} /><span class="storage-switch-track" aria-hidden="true"></span></span><span>{t.label}</span></label><ScaleSlider label={t.scale} /></div>
    </fieldset>
    <div class="barcode-form-actions">
-    <button class="primary" type="submit" data-generator-action disabled><Icon name="generate" /><span>{t.generate}</span></button>
+    <div class="barcode-form-buttons">
+     <button class="secondary" id="use-example" type="button" data-generator-action disabled data-example={format?.example}><Icon name="example" /><span>{t.example}</span></button>
+     <button class="primary" type="submit" data-generator-action disabled><Icon name="generate" /><span>{t.generate}</span></button>
+    </div>
     <p class="barcode-status" id="barcode-status" role="status" aria-live="polite"></p>
    </div>
    <noscript><p>{lang==='de'?'Aktiviere JavaScript, um Codes zu erzeugen.':lang==='es'?'Activa JavaScript para generar códigos.':lang==='fr'?'Activez JavaScript pour générer des codes.':'Enable JavaScript to generate codes.'}</p></noscript>

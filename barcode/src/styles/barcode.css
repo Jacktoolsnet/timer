@@ -47,21 +47,21 @@
 @media(prefers-reduced-motion:no-preference){.barcode-select select{transition:border-color .15s ease,background-color .15s ease,box-shadow .15s ease}}
 @media(forced-colors:active){.barcode-select select{appearance:auto;-webkit-appearance:auto;padding-inline:1rem}.barcode-select>.action-icon{display:none}}
 
-/* Input helpers, appearance settings and the primary action have distinct homes. */
+/* Keep example data and generation together below the appearance settings. */
 .barcode-form-heading{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.8rem 1rem;margin-bottom:1.5rem;padding-bottom:1.2rem;border-bottom:1px solid var(--line)}
 .barcode-form-heading h2{flex:1 1 12rem;min-width:0;margin:0;overflow-wrap:anywhere}
-.barcode-form-heading button{flex:0 1 auto;max-width:100%}
 .barcode-options{min-width:0;margin:1.5rem 0;padding:.8rem 1rem 1rem;border:1px solid var(--line);border-radius:12px;background:color-mix(in srgb,var(--accent-soft) 25%,var(--surface))}
 .barcode-options legend{padding:0 .4rem;font-size:calc(.95rem * var(--font-scale,1));line-height:1.5;font-weight:600;margin:0;color:var(--text);max-width:100%;overflow-wrap:anywhere}
 .barcode-options-grid{display:grid;grid-template-columns:1fr;gap:1rem;align-items:stretch}
 .barcode-options .caption-choice{margin:0}
 .barcode-form-actions{display:flex;flex-direction:column;align-items:flex-end;gap:0;padding-top:1.2rem;border-top:1px solid var(--line)}
+.barcode-form-buttons{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:.75rem 1rem;width:100%}
 .barcode-form-actions button{max-width:100%}
 .barcode-form-actions .barcode-status{align-self:stretch;margin:0;overflow-wrap:anywhere}.barcode-form-actions .barcode-status:not(:empty){margin-top:.7rem}
 :root[data-style=technical] .barcode-options{border-radius:8px}
 :root[data-style=minimal] .barcode-options{border-radius:3px}
 :root[data-style=soft] .barcode-options{border-radius:18px}
-@media(max-width:480px){.barcode-form-heading{align-items:stretch}.barcode-form-heading h2{flex-basis:100%}.barcode-form-heading button,.barcode-form-actions button{width:100%}.barcode-options{padding:.8rem}.barcode-options-grid{grid-template-columns:1fr}}
+@media(max-width:480px){.barcode-form-actions button{width:100%}.barcode-options{padding:.8rem}.barcode-options-grid{grid-template-columns:1fr}}
 
 /* Image links: one clear creation action, with a copy control inside each field. */
 .barcode-api .url-create{width:100%;justify-content:flex-start;gap:.85rem;padding:.75rem 1rem;border-color:color-mix(in srgb,var(--accent) 45%,var(--line));border-radius:14px;background:var(--accent-soft);color:var(--accent);text-align:start;line-height:1.5}

@@ -133,16 +133,19 @@ test('every format has one localized example button including GiroCode',()=>{
  }
 });
 
-test('generator actions are grouped with inputs, appearance settings and a separate submit area',()=>{
+test('example and submit buttons share the bottom action area below appearance settings',()=>{
  for(const lang of ['en','de','es','fr'])for(const format of formats){
   const html=read(`${lang}/${format}/index.html`);
   const heading=html.match(/<div class="barcode-form-heading">([\s\S]*?)<\/div>/)![1];
-  assert.ok(heading.includes('<h2>'));assert.ok(heading.includes('id="use-example"'));
+  assert.ok(heading.includes('<h2>'));assert.ok(!heading.includes('<button'));
   const settings=html.match(/<fieldset class="barcode-options">([\s\S]*?)<\/fieldset>/)![1];
   assert.match(settings,/<legend>[^<]+<\/legend>/);
   assert.ok(settings.includes('id="barcode-caption"'));assert.ok(settings.includes('name="scale"'));
-  const actions=html.match(/<div class="barcode-form-actions">([\s\S]*?)<\/div>/)![1];
+  const actions=html.match(/<div class="barcode-form-actions">([\s\S]*?)<\/p>/)![1];
+  assert.ok(actions.includes('class="barcode-form-buttons"'));assert.ok(actions.includes('id="use-example"'));
   assert.ok(actions.includes('type="submit"'));assert.ok(actions.includes('id="barcode-status"'));
+  assert.ok(actions.indexOf('id="use-example"')<actions.indexOf('type="submit"'));
+  assert.ok(html.indexOf('class="barcode-options"')<html.indexOf('class="barcode-form-actions"'));
  }
 });
 

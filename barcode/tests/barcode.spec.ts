@@ -339,12 +339,32 @@ test('wide captions center the code in both browser SVG and API PNG output',asyn
  }
 });
 
+test('example data sits bottom left beside generation, with stacked actions on mobile',async({page})=>{
+ for(const lang of ['de','en','es','fr'])for(const type of ['qrcode','epc']){
+  await page.goto(`/${lang}/${type}/`);await page.evaluate(()=>document.fonts.ready);
+  const row=page.locator('.barcode-form-buttons');
+  const example=row.locator('#use-example'),generate=row.locator('button[type=submit]');
+  await expect(example).toBeEnabled();await expect(generate).toBeEnabled();
+  await expect(page.locator('.barcode-form-heading button')).toHaveCount(0);
+  const bounds=(await row.boundingBox())!,left=(await example.boundingBox())!,right=(await generate.boundingBox())!;
+  expect(Math.abs(left.x-bounds.x)).toBeLessThan(1);
+  if(page.viewportSize()!.width>480){
+   expect(left.x+left.width).toBeLessThan(right.x);
+   expect(Math.abs(left.y+left.height-right.y-right.height)).toBeLessThan(1);
+  }else{
+   expect(left.y+left.height).toBeLessThan(right.y);
+   expect(Math.abs(right.x-bounds.x)).toBeLessThan(1);
+  }
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth)).toBe(true);
+ }
+});
+
 test('input helpers, appearance settings and generation actions stay grouped on narrow screens',async({page})=>{
  await page.setViewportSize({width:320,height:800});
  for(const lang of ['de','en','es','fr'])for(const type of ['qrcode','epc']){
   await page.goto(`/${lang}/${type}/`);
   await page.evaluate(()=>{document.documentElement.style.setProperty('--font-scale','1.3');document.documentElement.dataset.theme='dark';});
-  const helper=page.locator('.barcode-form-heading #use-example');
+  const helper=page.locator('.barcode-form-actions #use-example');
   await expect(helper).toBeEnabled();
   await page.evaluate(()=>document.fonts.ready);
   const settings=page.locator('#barcode-form fieldset');
@@ -352,10 +372,10 @@ test('input helpers, appearance settings and generation actions stay grouped on 
   await expect(settings.getByRole('switch')).toHaveCount(1);
   await expect(settings.getByRole('slider')).toHaveCount(1);
   await expect(page.locator('.barcode-form-actions button[type=submit]')).toBeEnabled();
-  const helperBox=(await helper.boundingBox())!,inputBox=(await page.locator(type==='epc'?'#payment-name':'#barcode-value').boundingBox())!;
-  expect(helperBox.y+helperBox.height).toBeLessThan(inputBox.y);
+  const helperBox=(await helper.boundingBox())!,settingsBox=(await settings.boundingBox())!;
+  expect(helperBox.y).toBeGreaterThan(settingsBox.y+settingsBox.height);
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth)).toBe(true);
-  for(const button of [helper,page.locator('.barcode-form-actions button')]){
+  for(const button of [helper,page.locator('.barcode-form-actions button[type=submit]')]){
    expect(await button.evaluate(element=>element.scrollWidth<=element.clientWidth)).toBe(true);
   }
   await helper.click();await expect(page.locator('#download-png')).toBeEnabled();
