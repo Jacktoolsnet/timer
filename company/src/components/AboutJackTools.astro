@@ -16,12 +16,6 @@ const support = supportCopy[lang];
       <p class="eyebrow">{t('ÜBER JACKTOOLS')}</p>
       <h2 id="about-title">{t('Was uns antreibt')}</h2>
       <p class="about-motivation">{t('Wir möchten an Projekten arbeiten, die uns Freude machen und Raum für kreative Ideen lassen. KI unterstützt uns dabei, Neues auszuprobieren und eigene Ideen umzusetzen. Daraus sollen Tools und Spiele entstehen, die dir wirklich weiterhelfen oder einfach Spaß machen – mit einem hohen Anspruch an Datenschutz und Qualität.')}</p>
-      <section class="about-support" aria-labelledby="support-title">
-        <h3 id="support-title">{support.heading}</h3>
-        <p>{support.body}</p>
-        <SupportLink lang={lang} personal/>
-        <p class="support-note">{support.newTab}</p>
-      </section>
     </header>
     <aside class="about-contact" aria-labelledby="about-contact-name">
       <p class="eyebrow">{t('VERANTWORTLICH FÜR JACKTOOLS.NET')}</p>
@@ -33,6 +27,11 @@ const support = supportCopy[lang];
     </aside>
   </div>
   <div class="about-details">
+    <section class="about-support" aria-labelledby="support-title">
+      <h3 id="support-title">{support.heading}</h3>
+      <p>{support.body}</p>
+      <SupportLink lang={lang} personal/>
+    </section>
     <div class="about-feedback"><h3>{t('Dein Feedback hilft weiter')}</h3><p>{t('Eine Funktion fehlt oder etwas funktioniert nicht wie erwartet? Schreib uns die betroffene Seite und möglichst Browser und Gerät dazu. Auch Ideen für neue Helfer sind willkommen.')}</p><a class="about-feedback-button" href="mailto:jacktoolsnet@gmail.com" target="_blank" rel="noopener noreferrer">{t('Feedback senden')}</a></div>
   </div>
 
@@ -49,10 +48,8 @@ const support = supportCopy[lang];
   .about-contact h3{font-size:1.5em;margin-bottom:.3rem;color:var(--text)}
   .qualification{font-size:.9em;margin-bottom:1.2rem}
   .provider{color:var(--text);font-weight:550}
-  .about-support{margin-top:1.5rem;padding-top:1.25rem;border-top:1px solid var(--line)}
-  .support-note{font-size:.85em;margin:.5rem 0 0}
-  .about-details{margin-top:2.5rem}
-  .about-details>div{border-top:2px solid var(--accent-soft);padding-top:1.25rem}
+  .about-details{margin-top:2.5rem;display:grid;gap:2rem}
+  .about-details>div,.about-details>section{border-top:2px solid var(--accent-soft);padding-top:1.25rem}
   a{color:var(--accent);text-decoration:underline;text-underline-offset:.2em;display:inline-flex;align-items:center;min-height:44px}
   a:focus-visible{outline:3px solid var(--accent);outline-offset:4px}
   .about-feedback-button{padding:.75rem 1.1rem;background:var(--accent);color:var(--surface);border:1px solid var(--accent);border-radius:var(--radius,8px);text-decoration:none;font-weight:650;line-height:1.5;max-width:100%}

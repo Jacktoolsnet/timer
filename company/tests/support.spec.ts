@@ -14,6 +14,12 @@ for(const [lang,label] of Object.entries(labels))test(`${lang}: support links ar
  await expect(footer.locator('span').first()).toHaveText(label);
  const personal=page.locator('#ueber-jacktools .about-support .jacktools-support');
  await expect(personal).toHaveCount(1);
+ await expect(page.locator('.about-intro .about-support,.support-note')).toHaveCount(0);
+ const support=page.locator('.about-details > .about-support');
+ const feedback=page.locator('.about-details > .about-feedback');
+ const widths=await Promise.all([support,feedback].map(el=>el.evaluate(node=>node.getBoundingClientRect().width)));
+ expect(Math.abs(widths[0]-widths[1])).toBeLessThan(1);
+ expect(await support.evaluate(node=>Boolean(node.nextElementSibling?.classList.contains('about-feedback')))).toBe(true);
  for(const link of [footer,personal]){
   await expect(link).toHaveAttribute('href','https://buymeacoffee.com/jacktoolsnet');
   await expect(link).toHaveAttribute('target','_blank');

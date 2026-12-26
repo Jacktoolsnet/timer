@@ -8,7 +8,7 @@ test.beforeEach(async ({page}) => {
 });
 
 for (const viewport of [{width:1440,height:1000},{width:1920,height:1400},{width:390,height:844}]) {
- test('section navigation at document bottom '+viewport.width+'x'+viewport.height, async ({page}) => {
+ test('catalogue selection stays active while scrolling '+viewport.width+'x'+viewport.height, async ({page}) => {
   await page.setViewportSize(viewport);
   await page.goto('/de/');
   const tools = page.locator('.header-nav a[href$="#tools"]');
@@ -22,10 +22,10 @@ for (const viewport of [{width:1440,height:1000},{width:1920,height:1400},{width
   await expect(tools).toHaveAttribute('aria-current','location');
   await page.evaluate(() => window.scrollTo(0,document.documentElement.scrollHeight));
   await expect(blog).not.toHaveAttribute('aria-current','location');
-  await expect(tools).not.toHaveAttribute('aria-current','location');
-  // Returning to the top must leave the section navigation inactive.
+  await expect(tools).toHaveAttribute('aria-current','location');
+  // Header tabs represent the selected catalogue, not the current scroll section.
   await page.evaluate(() => window.scrollTo(0,0));
   await expect(blog).not.toHaveAttribute('aria-current','location');
-  await expect(tools).not.toHaveAttribute('aria-current','location');
+  await expect(tools).toHaveAttribute('aria-current','location');
  });
 }

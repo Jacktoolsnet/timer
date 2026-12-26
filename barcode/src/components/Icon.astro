@@ -1,5 +1,5 @@
 ---
-export type IconName='example'|'generate'|'image'|'vector'|'link'|'copy'|'settings'|'close'|'grid'|'barcode'|'qr'|'matrix'|'bank'|'post'|'book'|'chevron'|'back'|'check';
+export type IconName='example'|'generate'|'image'|'vector'|'link'|'copy'|'external'|'settings'|'close'|'grid'|'barcode'|'qr'|'matrix'|'bank'|'post'|'book'|'chevron'|'back'|'check';
 interface Props {name:IconName}
 const {name}=Astro.props;
 const paths:Record<IconName,string>={
@@ -12,6 +12,7 @@ const paths:Record<IconName,string>={
  vector:'M5 5h14v14H5ZM3 3h4v4H3Zm14 0h4v4h-4Zm0 14h4v4h-4ZM3 17h4v4H3Zm6-5h6m-3-3v6',
  link:'m10 13 4-4M8 15l-1 1a3.5 3.5 0 0 1-5-5l5-5a3.5 3.5 0 0 1 5 0m0 12a3.5 3.5 0 0 0 5 0l5-5a3.5 3.5 0 0 0-5-5l-1 1',
  copy:'M9 8h11v13H9ZM15 8V3H4v13h5',
+ external:'M14 3h7v7m0-7L10 14M10 3H4a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h16a1 1 0 0 0 1-1v-6',
  settings:'M4 6h7m4 0h5M4 12h2m4 0h10M4 18h10m4 0h2M11 3v6M6 9v6m8 0v6',
  close:'m6 6 12 12M18 6 6 18',
  grid:'M3 3h7v7H3Zm11 0h7v7h-7Zm0 11h7v7h-7ZM3 14h7v7H3Z',

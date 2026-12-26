@@ -519,6 +519,15 @@ test('API documentation links open a localized navigable reference with examples
   await page.evaluate(async()=>{document.documentElement.style.setProperty('--font-scale','1.3');document.documentElement.dataset.theme='dark';await document.fonts.ready;});
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
   const nav=page.getByRole('navigation',{name:d.contents,exact:true});
+  await nav.getByRole('link',{name:d.generator,exact:true}).click();
+  await expect(page).toHaveURL(`/${lang}/usage/#generator-guide`);
+  const helper=page.locator('#generator-guide'),text=barcodeText[lang];
+  await expect(helper.getByRole('heading',{name:d.generator,exact:true})).toBeVisible();
+  await expect(helper.locator('ol li')).toHaveCount(3);
+  await expect(helper).toContainText(d.generatorIntro);await expect(helper).toContainText(text.preview);await expect(helper).toContainText(text.buildUrl);
+  await expect(helper).toContainText(d.generatorAlternative);await expect(helper).not.toContainText(text.usageIntro);
+  await expect(helper.getByRole('link',{name:d.generatorLink,exact:true})).toHaveAttribute('href',`/${lang}/`);
+  await expect(helper).not.toContainText(d.sources);
   await nav.getByRole('link',{name:d.responses,exact:true}).click();
   await expect(page).toHaveURL(`/${lang}/usage/#responses`);
   const heading=page.getByRole('heading',{name:d.responses,exact:true});await expect(heading).toBeVisible();
@@ -530,6 +539,24 @@ test('API documentation links open a localized navigable reference with examples
  }
 });
 
+
+test('the documented no-code workflow builds the same API URLs without making an API request',async({page})=>{
+ const calls:string[]=[];page.on('request',request=>calls.push(request.url()));
+ for(const lang of ['de','en','es','fr'] as const){
+  const d=apiDocs[lang],t=barcodeText[lang];
+  await page.goto(`/${lang}/usage/#generator-guide`);
+  await page.locator('#generator-guide').getByRole('link',{name:d.generatorLink,exact:true}).click();
+  await page.locator('#format-search').fill('qrcode');await page.locator(`[data-format][href="/${lang}/qrcode/"]`).click();
+  await page.locator('#barcode-value').fill('Documentation & QR + test');
+  await page.getByRole('region',{name:t.preview,exact:true}).getByRole('button',{name:t.buildUrl,exact:true}).click();
+  for(const format of ['png','svg']){
+   const url=new URL(await page.locator(`#${format}-url`).inputValue());
+   expect(url.pathname).toBe(`/api/v1/barcode/qrcode.${format}`);expect(url.searchParams.get('text')).toBe('Documentation & QR + test');
+   expect(planBarcode(requestFromQuery('qrcode',url.searchParams)).text).toBe('Documentation & QR + test');
+  }
+ }
+ expect(calls.some(url=>url.includes('/api/v1/barcode/'))).toBe(false);
+});
 
 test('documented API requests pass the shared validator and render every localized example',()=>{
  for(const lang of ['en','de','es','fr'] as const)for(const value of Object.values(apiExamples(lang))){

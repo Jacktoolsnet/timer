@@ -26,10 +26,10 @@ test('balance chapter: localized journey, new layouts and hints on desktop and p
    await page.locator('#robby-pause').click();await expect(shell).toHaveAttribute('data-state','paused');
    await expect(page.locator('#robby-body')).toHaveText(c.bodies[i]);await expect(page.locator('#robby-level-title')).toContainText(c.titles[i]);
    await expect(shell).toHaveAttribute('data-transport-pads',i===41?'0':'2');await expect(shell).toHaveAttribute('data-crates',String(g.objects.filter(o=>o.kind==='crate').length));
-   await expect(shell).toHaveAttribute('data-bombs',String(g.objects.filter(o=>o.kind==='bomb').length));await expect(shell).toHaveAttribute('data-switches',i===45?'1':'0');
+   await expect(shell).toHaveAttribute('data-bombs',String(g.objects.filter(o=>o.kind==='bomb').length));await expect(shell).toHaveAttribute('data-switches',String(g.circuits?.reduce((n,c)=>n+(c.switches?.length??0),0)??0));
    for(const kind of ['mowers','magnets','barriers'])await expect(shell).toHaveAttribute('data-'+kind,'0');
    const tick=await shell.getAttribute('data-tick');await page.waitForTimeout(200);await expect(shell).toHaveAttribute('data-tick',tick!);
-   if(lang==='de'&&[40,44,49].includes(i)){
+   if(lang==='de'&&[43,45,48,49].includes(i)){
     await page.locator('#robby-overlay').evaluate(el=>el.style.visibility='hidden');
     await page.locator('#robby-stage').screenshot({path:info.outputPath(`balance-${i+1}.png`)});
     await page.locator('#robby-overlay').evaluate(el=>el.style.visibility='');
@@ -83,5 +83,30 @@ test('workshop 42: individual lamps explain the shared I gate and a crate plus R
  await page.locator('#robby-stage').screenshot({path:info.outputPath('workshop-42-two-inputs.png')});
  await tap(8,6);await expect(view).toHaveAttribute('data-circuit-inputs','1:1/2');await expect(shell).toHaveAttribute('data-open-gates','0');
  await page.locator('#robby-pause').click();await expect(page.locator('#robby-body')).toContainText('gleichzeitig');
+ expect(errors).toEqual([]);
+});
+
+test('workshop 44: mouse and touch release the left freight, then reverse only the sorting bridge',async({page},info)=>{
+ test.setTimeout(360000);const errors:string[]=[];page.on('pageerror',e=>errors.push(e.message));
+ await page.goto('/de/jacktools-robby-quest/');const shell=page.locator('#robby-shell'),view=page.locator('#robby-view');
+ await expect(shell).toHaveAttribute('data-state','ready',{timeout:45000});
+ for(const i of await page.locator('#robby-entry input').all())await i.check();await page.locator('#robby-entry-confirm').click();
+ await page.locator('#robby-sound').uncheck();await page.locator('#robby-music').uncheck();await page.locator('#robby-level-open').click();
+ await page.locator('[data-robby-level="43"]').click();await expect(shell).toHaveAttribute('data-state','playing',{timeout:45000});
+ const tap=async(x:number,y:number)=>{
+  const canvas=page.locator('#robby-canvas');await canvas.scrollIntoViewIfNeeded();const rect=(await canvas.boundingBox())!,box=robbyCellBox(rect.width,rect.height,{width:16,height:11},{x,y});
+  const sx=rect.x+box.left+box.width/2,sy=rect.y+box.top+box.height/2;
+  if(info.project.name==='mobile')await page.touchscreen.tap(sx,sy);else await page.mouse.click(sx,sy);
+  await expect(shell).toHaveAttribute('data-x',String(x),{timeout:60000});await expect(shell).toHaveAttribute('data-y',String(y),{timeout:60000});
+  await expect(shell).toHaveAttribute('data-walking','false');await expect(shell).toHaveAttribute('data-state','playing');
+ };
+ await expect(shell).toHaveAttribute('data-belt-directions','-1,-1,-1,-1,-1,-1,-1');
+ await tap(1,6);await tap(2,6);await tap(2,5);await tap(1,5);await tap(1,2);await tap(4,2);await tap(5,2);await tap(6,2);
+ await expect(view).toHaveAttribute('data-circuit-inputs','1:1/2,2:0/2',{timeout:60000});
+ await expect(shell).toHaveAttribute('data-latched','0');await expect(shell).toHaveAttribute('data-open-gates','0');
+ await tap(4,2);await tap(1,2);await tap(1,6);await tap(4,6);await tap(4,9);await tap(7,9);await tap(6,9);
+ await expect(shell).toHaveAttribute('data-latched','1');await expect(shell).toHaveAttribute('data-belt-directions','1,1,1,1,1,1,1');
+ await expect(view).toHaveAttribute('data-circuit-inputs','1:1/2,2:0/2');await expect(shell).toHaveAttribute('data-open-gates','0');
+ await page.locator('#robby-pause').click();await expect(page.locator('#robby-level-title')).toContainText('Die sortierende Brücke');
  expect(errors).toEqual([]);
 });

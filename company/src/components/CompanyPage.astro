@@ -16,16 +16,17 @@ const gt = guideTranslator(lang);
 const games = gameCopy[lang];
 const gameCards=gameCatalogue(lang),gc=catalogueCopy(lang);
 const rawSpotlights = [
- {id:'timer',name:'Timer',title:'Zeit für das Wesentliche.',lead:'Countdown, Pomodoro oder automatische Intervalle: Plane konzentrierte Arbeit, Pausen und eigene Routinen mit einem anpassbaren Timer.',url:'https://timer.jacktools.net/de/',action:'Direkt zum Timer',caption:'Fokus und Pausen',value:'25:00',note:'Eine Sache nach der anderen.'},
- {id:'clock',name:'Uhr',title:'Deine Zeit. Auf einen Blick.',lead:'Analog, digital, binär, mit Klappzahlen, als Orbit-Uhr oder Sonnenuhr: Gestalte deine Zeit mit Datum, Zeitzonen und persönlichem Design.',url:'https://clock.jacktools.net/de/',action:'Direkt zur Uhr',caption:'Uhrzeit und Datum',value:'10:24',note:'Deine Uhr. Dein Stil.'},
- {id:'stopwatch',name:'Stoppuhr',title:'Jeder Moment zählt.',lead:'Behalte verstrichene Zeit und Runden im Blick. Eine übersichtliche Stoppuhr für deine kleinen und großen Vorhaben, direkt im Browser.',url:'https://stopwatch.jacktools.net/de/',action:'Direkt zur Stoppuhr',caption:'Zeit im Blick',value:'01:24.36',note:'Starten. Stoppen. Überblick behalten.'},
- {id:'breathe',name:'Breathe',title:'Ein Atemzug. Ein Moment für dich.',lead:'Nimm dir eine ruhige Pause. Breathe begleitet dich mit einstellbaren Atemmustern, einer sanften Kreisanimation und optionalen Atemgeräuschen – ohne Druck.',url:'https://breathe.jacktools.net/de/',action:'Direkt zu Breathe',caption:'Dein Atem. Dein Tempo.',value:'4',note:'Atme sanft und so, wie es angenehm ist.'},
- {id:'relax',name:'Relax',title:'Ruhige Klänge. Dein Moment.',lead:'Gestalte deine eigene Klanglandschaft: sanfte Instrumente, Sommerregen, Wind, Lagerfeuer und Meeresrauschen. Dazu ruhige Animationen – ganz nach deinem Geschmack.',url:'https://relax.jacktools.net/de/',action:'Direkt zu Relax',caption:'Klänge und sanfte Bewegung',value:'relax',note:'Zuhören. Zuschauen. Zur Ruhe kommen.'},
- {id:'message',name:'MessageDrop',title:'Die Welt hat etwas zu erzählen.',lead:'Hinterlasse Nachrichten an realen Orten auf einer globalen Karte und entdecke, was andere dort teilen. Raum für Nachrichten, Bilder und neue Perspektiven.',url:'https://app.messagedrop.de',action:'Direkt zu MessageDrop',caption:'Orte und Nachrichten',value:'MessageDrop',note:'Nachrichten, die ihren Platz finden.'},
- {id:'calculator',name:'Taschenrechner',title:'Jeder Rechenschritt bleibt nachvollziehbar.',lead:'Rechne mit einem editierbaren Rechenstreifen: Prozentwerte, Aufschläge und Steuern lassen sich Schritt für Schritt verfolgen, ändern und als Datei sichern.',url:'https://calculator.jacktools.net/de/',action:'Direkt zum Taschenrechner',caption:'Rechnen mit Überblick',value:'144,00',note:'Deine Zahlen. Dein Rechenweg.'},
- {id:'metronome',name:'Metronom',title:'Finde deinen Rhythmus.',lead:'Übe mit 20–300 BPM, Tap Tempo und eigenen Akzenten. Vier klare Animationen und ein Lückenmodus helfen dir, deinen Rhythmus zu finden und zu halten.',url:'https://metronome.jacktools.net/de/',action:'Direkt zum Metronom',caption:'Dein Rhythmus. Dein Tempo.',value:'90',note:'Höre den Schlag. Sieh den ganzen Takt.'},
+ {id:'timer',heading:"Timer für Countdown, Pomodoro und Intervalle",name:'Timer',title:'Zeit für das Wesentliche.',lead:'Countdown, Pomodoro oder automatische Intervalle: Plane konzentrierte Arbeit, Pausen und eigene Routinen mit einem anpassbaren Timer.',url:'https://timer.jacktools.net/de/',action:'Direkt zum Timer',caption:'Fokus und Pausen',value:'25:00',note:'Eine Sache nach der anderen.'},
+ {id:'clock',heading:"Online-Uhr mit Datum und Zeitzonen",name:'Uhr',title:'Deine Zeit. Auf einen Blick.',lead:'Analog, digital, binär, mit Klappzahlen, als Orbit-Uhr oder Sonnenuhr: Gestalte deine Zeit mit Datum, Zeitzonen und persönlichem Design.',url:'https://clock.jacktools.net/de/',action:'Direkt zur Uhr',caption:'Uhrzeit und Datum',value:'10:24',note:'Deine Uhr. Dein Stil.'},
+ {id:'stopwatch',heading:"Stoppuhr mit Rundenzeiten im Browser",name:'Stoppuhr',title:'Jeder Moment zählt.',lead:'Behalte verstrichene Zeit und Runden im Blick. Eine übersichtliche Stoppuhr für deine kleinen und großen Vorhaben, direkt im Browser.',url:'https://stopwatch.jacktools.net/de/',action:'Direkt zur Stoppuhr',caption:'Zeit im Blick',value:'01:24.36',note:'Starten. Stoppen. Überblick behalten.'},
+ {id:'breathe',heading:"Breathe – geführte Atemübungen für deine Pause",name:'Breathe',title:'Ein Atemzug. Ein Moment für dich.',lead:'Nimm dir eine ruhige Pause. Breathe begleitet dich mit einstellbaren Atemmustern, einer sanften Kreisanimation und optionalen Atemgeräuschen – ohne Druck.',url:'https://breathe.jacktools.net/de/',action:'Direkt zu Breathe',caption:'Dein Atem. Dein Tempo.',value:'4',note:'Atme sanft und so, wie es angenehm ist.'},
+ {id:'relax',heading:"Relax – Naturgeräusche und entspannende Klänge",name:'Relax',title:'Ruhige Klänge. Dein Moment.',lead:'Gestalte deine eigene Klanglandschaft: sanfte Instrumente, Sommerregen, Wind, Lagerfeuer und Meeresrauschen. Dazu ruhige Animationen – ganz nach deinem Geschmack.',url:'https://relax.jacktools.net/de/',action:'Direkt zu Relax',caption:'Klänge und sanfte Bewegung',value:'relax',note:'Zuhören. Zuschauen. Zur Ruhe kommen.'},
+ {id:'message',heading:"MessageDrop – Nachrichten und Bilder auf der Karte",name:'MessageDrop',title:'Die Welt hat etwas zu erzählen.',lead:'Hinterlasse Nachrichten an realen Orten auf einer globalen Karte und entdecke, was andere dort teilen. Raum für Nachrichten, Bilder und neue Perspektiven.',url:'https://app.messagedrop.de',action:'Direkt zu MessageDrop',caption:'Orte und Nachrichten',value:'MessageDrop',note:'Nachrichten, die ihren Platz finden.'},
+ {id:'calculator',heading:"Taschenrechner mit editierbarem Rechenstreifen",name:'Taschenrechner',title:'Jeder Rechenschritt bleibt nachvollziehbar.',lead:'Rechne mit einem editierbaren Rechenstreifen: Prozentwerte, Aufschläge und Steuern lassen sich Schritt für Schritt verfolgen, ändern und als Datei sichern.',url:'https://calculator.jacktools.net/de/',action:'Direkt zum Taschenrechner',caption:'Rechnen mit Überblick',value:'144,00',note:'Deine Zahlen. Dein Rechenweg.'},
+ {id:'metronome',heading:"Metronom mit Tap Tempo und eigenen Akzenten",name:'Metronom',title:'Finde deinen Rhythmus.',lead:'Übe mit 20–300 BPM, Tap Tempo und eigenen Akzenten. Vier klare Animationen und ein Lückenmodus helfen dir, deinen Rhythmus zu finden und zu halten.',url:'https://metronome.jacktools.net/de/',action:'Direkt zum Metronom',caption:'Dein Rhythmus. Dein Tempo.',value:'90',note:'Höre den Schlag. Sieh den ganzen Takt.'},
 ];
-const spotlights = rawSpotlights.map(tool => ({...tool,name:t(tool.name),title:t(tool.title),lead:t(tool.lead),action:t(tool.action),caption:t(tool.caption),note:t(tool.note),url:localizedToolUrl(tool.url,lang)}));
+const gameHeadings:Record<string,string> = {"jacktools-racer": "JackTools Racer – Rennen im Browser", "jackinvaders": "JackInvaders – Arcade-Action im Weltraum", "jacktools-robby-quest": "JackTools Robby Quest – Roboter-Abenteuer im Browser"};
+const spotlights = rawSpotlights.map(tool => ({...tool,heading:t(tool.heading),name:t(tool.name),title:t(tool.title),lead:t(tool.lead),action:t(tool.action),caption:t(tool.caption),note:t(tool.note),url:localizedToolUrl(tool.url,lang)}));
 ---
 <Layout lang={lang} title={t("Online-Tools & Browser-Spiele")} description={t("Selbst entwickelte Browser-Tools und Spiele von JackTools.Net: Timer, Uhr, Taschenrechner und mehr. Mit Anleitungen, Entwicklungsberichten und direktem Kontakt.")} route="">
   <script type="application/ld+json" set:html={JSON.stringify({
@@ -40,12 +41,16 @@ const spotlights = rawSpotlights.map(tool => ({...tool,name:t(tool.name),title:t
     {'@type':'ItemList','@id':'https://jacktools.net/'+lang+'/#games',name:games.collection,itemListElement:gameCards.map((game,i)=>({'@type':'ListItem',position:i+1,name:game.name,url:new URL(gamePath(lang,game.id),Astro.site).href}))}
    ]
   })} />
+  <header class="home-introduction" aria-labelledby="home-title">
+    <h1 id="home-title">{t("Kostenlose Browser-Tools und Spiele von JackTools.Net")}</h1>
+    <p class="home-intro-copy">{t("JackTools.Net ist eine Sammlung selbst entwickelter Browser-Tools und Spiele. Hier findest du praktische Helfer, Anleitungen und Einblicke in die Entwicklung.")}</p>
+  </header>
   <section class="company-hero" id="company-spotlight" data-tool="timer">
-    <div class="hero-copy"><p class="eyebrow">{t("KLEINE TOOLS. GROSSE IDEEN.")}</p><h1>{t("Tools")}<br />{t("für deinen")} <em>{t("Alltag.")}</em></h1><p class="hero-intro">{t("JackTools.Net ist eine Sammlung selbst entwickelter Browser-Tools und Spiele. Hier findest du praktische Helfer, Anleitungen und Einblicke in die Entwicklung.")}</p><p class="hero-slogan">{t("Weniger Ablenkung. Mehr Möglichkeiten.")}</p><div class="hero-actions"><a class="primary" href="#tools">{t("Unsere Tools entdecken")} <span aria-hidden="true">↓</span></a><a class="text-link" href={localizedToolUrl("https://timer.jacktools.net/de/",lang)} rel="noreferrer">{t("Direkt zum Timer ↗")}</a></div></div>
+    <div class="hero-copy"><p class="eyebrow">{t("KLEINE TOOLS. GROSSE IDEEN.")}</p><h2>{spotlights[0].heading}</h2><p class="hero-intro">{spotlights[0].lead}</p><p class="hero-slogan">{t("Weniger Ablenkung. Mehr Möglichkeiten.")}</p><div class="hero-actions"><a class="primary" href="#tools">{t("Unsere Tools entdecken")} <span aria-hidden="true">↓</span></a><a class="text-link" href={localizedToolUrl("https://timer.jacktools.net/de/",lang)} rel="noreferrer">{t("Direkt zum Timer ↗")}</a></div></div>
     <div class="hero-art" aria-label={t("Illustration: Zeit für das Wesentliche")}><span class="orbit orbit-one"></span><span class="orbit orbit-two"></span><div class="art-label">{t("EIN MOMENT FÜR DICH")}</div><div class="preview-clock"><span>{t("FOKUS")}</span><strong>25:00</strong><span>{t("Eine Sache nach der anderen.")}</span></div><span class="floating-label label-focus">{t("◷ Zeit für Fokus")}</span><span class="floating-label label-message">{t("↗ Raum für Ideen")}</span><p class="art-footnote">{t("Weniger ist manchmal genau richtig.")}</p></div>
   </section>
   {spotlights.map(tool=><template data-spotlight={tool.id}>
-    <div class="hero-copy"><p class="eyebrow">{t("IM SPOTLIGHT · ")}{tool.name.toUpperCase()}</p><h1>{t("Tools")}<br />{t("für deinen")} <em>{t("Alltag.")}</em></h1><p class="hero-intro">{t("JackTools.Net ist eine Sammlung selbst entwickelter Browser-Tools und Spiele. Hier findest du praktische Helfer, Anleitungen und Einblicke in die Entwicklung.")}</p><p class="hero-slogan">{tool.title}</p><div class="hero-actions"><a class="primary" href="#tools">{t("Unsere Tools entdecken")} <span aria-hidden="true">↓</span></a><a class="text-link" href={tool.url} rel="noreferrer">{tool.action} ↗</a></div></div>
+    <div class="hero-copy"><p class="eyebrow">{t("IM SPOTLIGHT · ")}{tool.name.toUpperCase()}</p><h2>{tool.heading}</h2><p class="hero-intro">{tool.lead}</p><p class="hero-slogan">{tool.title}</p><div class="hero-actions"><a class="primary" href="#tools">{t("Unsere Tools entdecken")} <span aria-hidden="true">↓</span></a><a class="text-link" href={tool.url} rel="noreferrer">{tool.action} ↗</a></div></div>
     <div class:list={['hero-art','spotlight-art','spotlight-'+tool.id]} role="img" aria-label={t("Statische Vorschau: ")+tool.name}>
       <span class="orbit orbit-one" aria-hidden="true"></span><span class="orbit orbit-two" aria-hidden="true"></span>
       <div class="art-label">{tool.caption}</div>
@@ -54,7 +59,7 @@ const spotlights = rawSpotlights.map(tool => ({...tool,name:t(tool.name),title:t
     </div>
   </template>)}
   {gameCards.map(game=><template data-game-spotlight={game.id}>
-    <div class="hero-copy"><p class="eyebrow">JACKTOOLS / GAMES · {game.name}</p><h1>{game.name}</h1><p class="hero-intro">{game.content?.[1] ?? games.summary}</p><p class="hero-slogan">{game.content?.[0] ?? games.pitch}</p><div class="hero-actions"><a class="primary" href="#games">{gc.discover} ↓</a><a class="text-link" href={game.play}>{gc.play} ↗</a></div></div>
+    <div class="hero-copy"><p class="eyebrow">JACKTOOLS / GAMES · {game.name}</p><h2>{t(gameHeadings[game.id])}</h2><p class="hero-intro">{game.content?.[1] ?? games.summary}</p><p class="hero-slogan">{game.content?.[0] ?? games.pitch}</p><div class="hero-actions"><a class="primary" href="#games">{gc.discover} ↓</a><a class="text-link" href={game.play}>{gc.play} ↗</a></div></div>
     <div class="hero-art game-spotlight-art"><img src={game.image} width={game.width} height={game.height} alt={game.content?.[4] ?? games.concept} /><p class="art-footnote">{game.content?.[4] ?? games.concept}</p></div>
   </template>)}
   <script is:inline>
@@ -155,7 +160,11 @@ const spotlights = rawSpotlights.map(tool => ({...tool,name:t(tool.name),title:t
 .game-preview img{display:block;width:100%;height:100%;object-fit:cover;border-radius:10px}
 #racer-card-title{display:flex;justify-content:center;align-items:center;gap:.5rem}
 
-.company-hero{padding-block:3rem;gap:2rem}
+.home-introduction{padding-top:2.5rem;max-width:960px}
+.home-introduction h1{font-size:calc(clamp(30px,3.8vw,48px) * var(--font-scale,1));line-height:1.2;letter-spacing:-.025em;margin:0 0 1rem;overflow-wrap:anywhere}
+.home-intro-copy{font-size:calc(1rem * var(--font-scale,1));line-height:1.8;color:var(--muted);max-width:800px;margin:0}
+.company-hero{padding-block:2rem 3rem;gap:2rem}
+.company-hero h2{font-size:calc(clamp(26px,3vw,38px) * var(--font-scale,1));line-height:1.2;letter-spacing:-.02em;margin:1rem 0;overflow-wrap:anywhere}
 .tools-section{border-top:0;padding-top:3rem}
 .time-tools-grid{grid-template-columns:repeat(3,minmax(0,1fr));align-items:stretch}
 .compact-tool-card{display:flex;flex-direction:column;min-width:0;background:var(--surface)}
@@ -180,7 +189,7 @@ const spotlights = rawSpotlights.map(tool => ({...tool,name:t(tool.name),title:t
 .compact-tool-card .timer-card-actions{box-sizing:border-box;display:grid;grid-template-columns:minmax(0,1fr);gap:.75rem;width:100%;max-width:360px;padding:0 1.25rem 1.5rem;margin:auto auto 0}
 .compact-tool-card .timer-card-actions a{display:flex;width:100%;justify-content:center;min-height:44px;max-width:100%;font-size:calc(.875rem * var(--font-scale,1));padding:.7rem 1rem;text-align:center;overflow-wrap:anywhere;box-sizing:border-box}
 @media(max-width:1100px){.time-tools-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:760px){.time-tools-grid{grid-template-columns:1fr}.company-hero{padding-block:2rem}.company-hero .hero-art:not(.game-spotlight-art){display:none}}
+@media(max-width:760px){.time-tools-grid{grid-template-columns:1fr}.home-introduction{padding-top:1.5rem}.company-hero{padding-block:1.5rem 2rem}.company-hero .hero-art:not(.game-spotlight-art){display:none}}
 
 .hero-intro{font-size:calc(1rem * var(--font-scale,1));line-height:1.8;max-width:36rem;color:var(--text);margin:0 0 1.5rem}
 

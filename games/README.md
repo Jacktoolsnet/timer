@@ -59,10 +59,13 @@ während alle anderen Tore offen sind, sowie die vollständige Lieferfolge.
 Kapitel 1–4 (01–40) sind nach den letzten Spieltests vom Nutzer positiv abgenommen.
 Kapitel 5 (41–50) ist jetzt als Fortsetzung neu gebaut: vier notwendige Gewichte
 bleiben die Basis, ab 46 sind es fünf. Tragendes Moos, erhaltene Rissablagen,
-Gewichtstausch, ein geteilter Frachtanschluss und ein Finale in drei Transportakten
+Fracht-Sortierung, ein Transport von unten nach oben, Gegenverkehr durch A und
+ein Finale in drei Transportakten
 statt neuer Maschinen oder engerer Zeitfenster. Level 45 ist eine ruhigere
 Vier-Höfe-Runde. Zehn unterschiedliche Grundrisse; Titel und Hinweise in
-DE/EN/ES/FR. Menschlicher Spieltest von 41–50 steht noch aus.
+DE/EN/ES/FR. Nach Spieltest-Hinweis auf die Wiederholung von Level 39 wurden
+44, 46 und 49 nochmals grundlegend neu entworfen; die erneute spielerische
+Abnahme des Kapitels steht noch aus.
 Level 51–100 bleiben vorerst unverändert; sie folgen kapitelweise nach dem neuen
 [Lernpfad](design/robby-quest/LEARNING-PATH.md). Die früheren Testkarten sind nur
 noch Regressionstestdaten, nicht Teil des spielbaren Einstiegs.

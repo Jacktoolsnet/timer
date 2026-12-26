@@ -1,22 +1,54 @@
 import {test,expect} from '@playwright/test';
-test.beforeEach(async({page})=>{
- await page.route('**/*',route=>['127.0.0.1','localhost'].includes(new URL(route.request().url()).hostname)?route.continue():route.abort());
-});
-test('the randomly selected spotlight retains a descriptive main heading',async({page},info)=>{
- await page.goto('/de/');
- await expect(page).toHaveTitle('Online-Tools & Browser-Spiele · Jacktools.net');
- await expect(page.locator('h1')).toHaveCount(1);
- await expect(page.locator('h1')).toContainText('Tools');
- await expect(page.locator('.hero-slogan')).toBeVisible();
-  await page.locator('#company-spotlight').screenshot({path:info.outputPath('home-entry.png')});
- for(const id of ['timer','clock','stopwatch','breathe','relax','message','calculator','metronome']){
-  await page.evaluate(id=>{
-   const template=document.querySelector<HTMLTemplateElement>(`template[data-spotlight="${id}"]`)!;
-   document.getElementById('company-spotlight')!.replaceChildren(template.content.cloneNode(true));
-  },id);
-  await expect(page.locator('h1')).toHaveCount(1);
-  await expect(page.locator('h1')).toContainText('Tools');
- }
- expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBeTruthy();
- await page.screenshot({path:`/tmp/jacktools-company-seo-${info.project.name}.png`,fullPage:true});
-});
+const titles={
+ de:'Kostenlose Browser-Tools und Spiele von JackTools.Net',
+ en:'Free browser tools and games by JackTools.Net',
+ es:'Herramientas y juegos de navegador gratuitos de JackTools.Net',
+ fr:'Outils et jeux gratuits par navigateur de JackTools.Net',
+};
+const localOnly=(route:any)=>['127.0.0.1','localhost'].includes(new URL(route.request().url()).hostname)?route.continue():route.abort();
+test.beforeEach(async({page})=>{await page.route('**/*',localOnly);});
+for(const [lang,title] of Object.entries(titles)){
+ test(lang+': fixed page H1, unique spotlight H2s and one introduction',async({page},info)=>{
+  const response=await page.goto('/'+lang+'/');
+  const html=await response!.text();
+  expect((html.match(/<h1(?:\s|>)/g)||[]).length).toBe(1);
+  await expect(page.locator('h1')).toHaveText(title);
+  await expect(page.locator('.home-intro-copy')).toHaveCount(1);
+  expect(await page.locator('template').evaluateAll(templates=>templates.every(template=>!(template as HTMLTemplateElement).content.querySelector('h1,.home-intro-copy')))).toBe(true);
+  const variants=await page.locator('template[data-spotlight],template[data-game-spotlight]').evaluateAll(templates=>templates.map(template=>{
+   const t=template as HTMLTemplateElement;
+   return {id:t.dataset.spotlight||t.dataset.gameSpotlight!,heading:t.content.querySelector('h2')!.textContent!,game:!!t.dataset.gameSpotlight};
+  }));
+  expect(variants).toHaveLength(11);
+  expect(new Set(variants.map(v=>v.heading)).size).toBe(11);
+  for(const variant of variants){
+   await page.evaluate(({id,game})=>{
+    const template=document.querySelector<HTMLTemplateElement>(`template[${game?'data-game-spotlight':'data-spotlight'}="${id}"]`)!;
+    document.getElementById('company-spotlight')!.replaceChildren(template.content.cloneNode(true));
+   },variant);
+   await expect(page.locator('h1')).toHaveText(title);
+   await expect(page.locator('#company-spotlight h2')).toHaveText(variant.heading);
+   await expect(page.locator('.home-intro-copy')).toHaveCount(1);
+   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+  }
+  await page.goto('/'+lang+'/#games');
+  await expect(page.locator('#company-spotlight')).toHaveAttribute('data-catalogue','games');
+  await expect(page.locator('h1')).toHaveText(title);
+  await page.locator('.header-nav a[href$="#tools"]').click();
+  await expect(page.locator('h1')).toHaveText(title);
+  await page.locator('.home-introduction').screenshot({path:info.outputPath('home-heading.png')});
+  await page.setViewportSize({width:320,height:844});
+  await page.evaluate(()=>document.documentElement.dataset.fontSize='3');
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+ });
+ test(lang+': meaningful headings and introduction without JavaScript',async({browser,baseURL})=>{
+  const context=await browser.newContext({javaScriptEnabled:false});
+  await context.route('**/*',localOnly);
+  try{
+   const page=await context.newPage();await page.goto(baseURL+'/'+lang+'/');
+   await expect(page.locator('h1')).toHaveText(title);
+   await expect(page.locator('#company-spotlight h2')).toBeVisible();
+   await expect(page.locator('.home-intro-copy')).toHaveCount(1);
+  }finally{await context.close();}
+ });
+}

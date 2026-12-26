@@ -1,6 +1,7 @@
 ---
 import Layout from '../../layouts/Layout.astro';
 import ApiParameters from '../../components/ApiParameters.astro';
+import ApiUrlExample from '../../components/ApiUrlExample.astro';
 import {languages} from '../../lib/i18n';
 import {barcodeText} from '../../lib/barcode-text';
 import {apiDocs,apiExamples,DEFAULT_BARCODE_API} from '../../lib/api-docs';
@@ -9,7 +10,7 @@ export function getStaticPaths(){return languages.map(lang=>({params:{lang},prop
 const {lang}=Astro.props,t=barcodeText[lang],d=apiDocs[lang];
 const base=(import.meta.env.PUBLIC_BARCODE_API_URL||DEFAULT_BARCODE_API).replace(/\/$/,'');
 const examples=apiExamples(lang,base);
-const sections=[['api',d.endpoint],['parameters',d.parameters],['examples',d.examples],['epc',d.epc],['responses',d.responses],['limits',d.limits],['generator-guide',d.generator]];
+const sections=[['api',d.endpoint],['parameters',d.parameters],['examples',d.examples],['generator-guide',d.generator],['epc',d.epc],['responses',d.responses],['limits',d.limits],['sources',d.sources]];
 const javascript=`const url = new URL("${base}/qrcode.png");
 url.search = new URLSearchParams({
   text: "Grüße & hello + QR",
@@ -54,8 +55,18 @@ const responses=[
    </section>
    <section id="examples" aria-labelledby="examples-heading">
     <h2 id="examples-heading">{d.examples}</h2><p>{d.examplesIntro}</p>
-    {(['qrPng','qrSvg','linear'] as const).map(key=><figure class="api-code-example" data-api-example={key}><figcaption>{d[key]}</figcaption><pre><code>{examples[key]}</code></pre></figure>)}
+    {(['qrPng','qrSvg','linear'] as const).map(key=><ApiUrlExample lang={lang} example={key} label={d[key]} url={examples[key]} />)}
     <figure class="api-code-example"><figcaption>{d.htmlExample}</figcaption><pre><code>{html}</code></pre></figure>
+   </section>
+   <section id="generator-guide" aria-labelledby="generator-heading">
+    <h2 id="generator-heading">{d.generator}</h2><p>{d.generatorIntro}</p>
+    <ol class="api-steps">
+     <li>{d.generatorSettings}</li>
+     <li>{d.generatorAction.replace('{preview}',t.preview).replace('{action}',t.buildUrl)}</li>
+     <li>{d.generatorCopy}</li>
+    </ol>
+    <p><a href={`/${lang}/`}>{d.generatorLink}</a></p>
+    <p class="api-callout">{d.generatorAlternative}</p>
    </section>
    <section id="epc" aria-labelledby="epc-heading">
     <h2 id="epc-heading">{d.epc}</h2><p>{d.epcIntro}</p>
@@ -68,7 +79,7 @@ const responses=[
      {name:'reference',value:d.optional,description:d.referenceDescription}
     ]} />
     <p>{d.paymentLimits}</p>
-    <figure class="api-code-example" data-api-example="epc"><figcaption>{d.epcExample}</figcaption><pre><code>{examples.epc}</code></pre></figure>
+    <ApiUrlExample lang={lang} example="epc" label={d.epcExample} url={examples.epc} />
     <p>{t.paymentNote}</p><p><a href={`/${lang}/epc/`}>{t.epc}</a></p>
    </section>
    <section id="responses" aria-labelledby="responses-heading">
@@ -80,10 +91,10 @@ const responses=[
     <h2 id="limits-heading">{d.limits}</h2><p>{d.limitsIntro}</p><p>{d.imageLimits}</p><p>{d.cache}</p>
     <p class="api-callout">{t.apiWarning}</p><p>{d.word}</p><p>{t.usageLimits}</p>
    </section>
-   <section id="generator-guide" aria-labelledby="generator-heading">
-    <h2 id="generator-heading">{d.generator}</h2><p>{t.usageIntro}</p><p><a href={`/${lang}/`}>{t.back}</a></p>
-    <h3>{d.sources}</h3><p><a href="https://github.com/metafloor/bwip-js" rel="noreferrer">bwip-js</a> · <a href="https://www.europeanpaymentscouncil.eu/document-library/guidance-documents/quick-response-code-guidelines-enable-data-capture-initiation" rel="noreferrer">EPC069-12</a></p>
+   <section id="sources" aria-labelledby="sources-heading">
+    <h2 id="sources-heading">{d.sources}</h2><p><a href="https://github.com/metafloor/bwip-js" rel="noreferrer">bwip-js</a> · <a href="https://www.europeanpaymentscouncil.eu/document-library/guidance-documents/quick-response-code-guidelines-enable-data-capture-initiation" rel="noreferrer">EPC069-12</a></p>
    </section>
   </article>
  </div>
+ <script src="../../scripts/api-examples.ts"></script>
 </Layout>

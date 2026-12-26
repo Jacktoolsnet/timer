@@ -1,0 +1,22 @@
+---
+import Icon from './Icon.astro';
+import {apiDocs} from '../lib/api-docs';
+import {barcodeText} from '../lib/barcode-text';
+import type {Language} from '../lib/i18n';
+interface Props {lang:Language;example:'qrPng'|'qrSvg'|'linear'|'epc';label:string;url:string}
+const {lang,example,label,url}=Astro.props,d=apiDocs[lang],t=barcodeText[lang];
+const copyLabel=d.copyExample.replace('{example}',label),openLabel=d.openExample.replace('{example}',label);
+let openUrl:string|undefined;
+try{const parsed=new URL(url);if(['https:','http:'].includes(parsed.protocol))openUrl=parsed.href;}catch{}
+---
+<figure class="api-code-example api-url-example" data-api-example={example} data-copy-success={t.copied} data-copy-error={t.copyError}>
+ <figcaption class="api-example-header">
+  <span>{label}</span>
+  <span class="api-example-actions">
+   <button class="api-example-action" type="button" data-copy-example disabled aria-label={copyLabel} title={copyLabel}><Icon name="copy" /><Icon name="check" /></button>
+   <a class="api-example-action icon-link" href={openUrl} target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer" aria-disabled={openUrl?undefined:'true'} tabindex={openUrl?undefined:-1} aria-label={openLabel} title={openLabel}><Icon name="external" /></a>
+  </span>
+ </figcaption>
+ <pre tabindex="-1"><code>{url}</code></pre>
+ <p class="api-example-status sr-only" role="status" aria-live="polite" aria-atomic="true"></p>
+</figure>

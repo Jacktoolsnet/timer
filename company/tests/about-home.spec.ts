@@ -18,7 +18,7 @@ for(const [lang,text] of Object.entries(labels)){
   await page.goto('/'+lang+'/');
   await expect(page.locator('h1')).toHaveCount(1);
   await expect(page.locator('#company-spotlight .hero-note')).toHaveCount(0);
-  await expect(page.locator('#company-spotlight .hero-intro')).toContainText(text.intro);
+  await expect(page.locator('.home-intro-copy')).toContainText(text.intro);
   await expect(page.locator('#company-spotlight').getByRole('link',{name:text.games,exact:true})).toHaveCount(0);
   await expect(page.locator('.header-nav a')).toHaveCount(3);
   const about=page.locator('#ueber-jacktools');
@@ -75,7 +75,7 @@ test('every random spotlight keeps the introduction and Tools link without remov
    const template=document.querySelector<HTMLTemplateElement>(`template[data-spotlight="${id}"]`)!;
    document.getElementById('company-spotlight')!.replaceChildren(template.content.cloneNode(true));
   },id);
-  await expect(page.locator('#company-spotlight .hero-intro')).toContainText(labels.de.intro);
+  await expect(page.locator('.home-intro-copy')).toContainText(labels.de.intro);
   await expect(page.locator('#company-spotlight a[href="#tools"]')).toHaveCount(1);
   await expect(page.locator('#company-spotlight a[href="#ueber-jacktools"]')).toHaveCount(0);
   await expect(page.locator('#company-spotlight .hero-games-link')).toHaveCount(0);
@@ -118,7 +118,7 @@ test('project and contact information is present without JavaScript',async({brow
  await page.route('**/*',route=>['127.0.0.1','localhost'].includes(new URL(route.request().url()).hostname)?route.continue():route.abort());
  await page.goto(baseURL+'/de/#ueber-jacktools');
  await expect(page.locator('#about-contact-name')).toHaveText('Christian Wagner');
- await expect(page.locator('.hero-intro')).toContainText(labels.de.intro);
+ await expect(page.locator('.home-intro-copy')).toContainText(labels.de.intro);
  await expect(page.locator('.hero-games-link')).toHaveCount(0);
  await context.close();
 });

@@ -1,8 +1,9 @@
 # Robby Quest – dramaturgische Überarbeitung
 
-Stand: 25. Dezember 2026. **100 vorhandene Level, aber die dramaturgische
-Überarbeitung ist für Kapitel 1–4 umgesetzt.** Kapitel 5–10 sind noch die bisherigen
-Entwürfe und werden nacheinander geprüft. Lösbarkeit ist keine Qualitätsbewertung.
+Stand: 26. Dezember 2026. **100 vorhandene Level; Kapitel 1–5 sind dramaturgisch
+überarbeitet, 1–4 nach Spieltest positiv abgenommen.** Kapitel 5 wird nach
+Wiederholungs-Feedback weiter verfeinert; 6–10 sind noch die bisherigen Entwürfe.
+Lösbarkeit ist keine Qualitätsbewertung.
 
 Das Spiel ist laut Betreiber noch nicht veröffentlicht. Bestehende Test-Ranglisten
 sind nicht maßgeblich; Layouts dürfen jetzt unter ihren bisherigen Level-IDs geändert
@@ -21,7 +22,7 @@ Anfängeraufgaben führen; gleichzeitig nicht alle neuen Elemente sofort bündel
 | 2 · 11–20 | Kisten und Platten festigen, einfache Förderbänder | Erst kurze horizontale Lieferung, später ein vorbereiteter Fallweg; höchstens zwei klare Etappen | Neu gebaut, automatisiert geprüft; positives Feedback aus dem Spieltest |
 | 3 · 21–30 | Dauerhafte Schalter, Rissstützen, erste gezielte Sprengung | Auf Level 20 aufbauen, aber eigene Raumformen und Lösungswege statt Variationen derselben Förderstrecke | Neu gebaut, nach Korrekturen positives menschliches Feedback bis 40 |
 | 4 · 31–40 | Erste Transportportale, Serviceweg versus Fracht | Ein Portalpaar in bekannte Lieferaufgaben einbauen; sichtbare Ankunft, feste Zwischenablagen und sicherer Rückweg, kein Neustart der Schwierigkeit | Neu gebaut, nach Korrekturen positives menschliches Feedback bis 40 |
-| 5 · 41–50 | Unterstützung erhalten, Zwischenablagen, Reihenfolge | Vier Gewichte als Basis, ab 46 fünf; Aufträge umsetzen, Fundamente erhalten, Fracht nacheinander verteilen | Neu gebaut, menschlicher Spieltest offen |
+| 5 · 41–50 | Unterstützung erhalten, Zwischenablagen, Reihenfolge | Vier Gewichte als Basis, ab 46 fünf; Fundamente erhalten, Fracht sortieren, Höhenwechsel und gegenläufige Transporte | Neu gebaut; 44/46/49 nach Wiederholungs-Feedback erneut überarbeitet, erneuter Spieltest offen |
 | 6 · 51–60 | Mehrere Portalpaare und getrennte Arbeitsräume | Räumliche Zusammenhänge statt mehr Laufstrecke; lesbare Empfangsstellen | Offen |
 | 7 · 61–70 | Taktbarrieren und schaltbare Magnetfelder | Getrennte sichere Einführung; großzügige Transportfenster statt Reflexprüfung | Offen |
 | 8 · 71–80 | Autonome Mäher, optionale Gartenwertungen | Zuerst getrennt beobachten, dann bewusst beeinflussen; keine zufallsabhängige Pflichtlösung | Offen |
@@ -338,12 +339,12 @@ bekannter Lieferwege, nicht aus einer neuen Maschine oder Zeitdruck.
 | 41 | Das tragende Moos | Zwei Werkhallen, Portalempfang und abgewinkelter Ausgang; eine von zwei I-Landungen braucht ihr Moosfundament. Zwei weitere Lieferungen bleiben nötig. |
 | 42 | Die Zwischenetage | Breite Querhalle; obere Fracht landet auf einer unteren Rissablage, die zum seitlichen Schieben erhalten werden muss. Vier getrennte Aufgaben, keine neue Portalregel. |
 | 43 | Der freigesprengte Seitenflügel | Zentraler Tresor und sprengbare Seitenwand; zwei I-Gewichte, Bombenportal, versetzte Kiste und von unten vorbereitete Rollnische. |
-| 44 | Gewicht auf Wanderschaft | Langer Arbeitsboden mit seitlichen Räumen; Kiste öffnet I, wird dahinter geparkt, Portalfracht ersetzt sie und sie fährt zu II weiter. Beide III-Platten ergänzen den Ausgang. |
+| 44 | Die sortierende Brücke | Oberer Verteiler und zentraler Tresor: linke Fracht durch A zu I, Bandumkehr per separatem III-Schalter, rechte Fracht direkt zu II. Zwei untere Schiebearbeiten ergänzen die Versorgung; kein Gewichtstausch. |
 | 45 | Die vier Höfe | Atempause ohne Bombe und Rissfreigabe, aber weiterhin vier Gewichte. Feste Ablagen, kleiner Portal-Innenhof und zwei freiwillige Blumen. |
-| 46 | Fünf Plätze, eine Ankunft | Zwei Kisten teilen sich A; eigenes unteres Servicefenster, Entladen von oben bei Stapelung, drei weitere lokale Gewichte. II lenkt ausschließlich das Band, I/III versorgen den Ausgang. |
+| 46 | Die Fracht steigt auf | Zwei Etagen: I eröffnet den unteren Arbeitsgang; eine bodennahe Kiste seitlich in A schieben, oben auf eigener Ablage empfangen und zu II liefern. Rechte obere Kiste ergänzt II, zwei untere Gewichte III. Kein Wiederholen der geteilten Ankunft aus 36. |
 | 47 | Die geschützten Fundamente | Querwand mit Bombendurchgang; empfindliches Moos unter der oberen Platte, separate Band- und Schiebeaufträge und eine Kugel auf fester oberer Platte. Fünf Zielgewichte. |
 | 48 | Durch drei Werkstätten | Drei schmale Arbeitsräume, gestufte Zugänge und zwei II-/zwei III-Platten. Rissablage und zwei weiche Fundamente dürfen beim Freiräumen der Nachbarwege nicht verschwinden. |
-| 49 | Die Brücke im Wechsel | Obere Gewichtsbrücke und drei unterschiedliche untere Landungen. Geparkte Reisekiste erst nach Ersatz für I weiter zu II schicken; mittlere untere Platte bleibt auf Moos. |
+| 49 | Fracht in Gegenrichtung | Ein Portal für gegenläufige Transporte. Ersten Empfang auf Moos halten, nach rechts zu I entladen, darunter den Serviceweg öffnen. Linke untere III-Lieferung vor dem Besetzen ihres Schiebeplatzes erledigen; rechte obere Fracht kehrt durch A nach links zu II zurück. Zwei weitere lokale Gewichte ergänzen III. |
 | 50 | Die vorbereitete Zentrale | Ein Portal verarbeitet nacheinander Bombe und zwei Kisten. Für die Bombe bleibt das linke Empfangsmoos zunächst stehen; erst nach der Sprengung werden die Frachtschächte vorbereitet. Zwei untere Schiebearbeiten und die obere Kiste vervollständigen die fünf Gewichte. |
 
 ### Technische Qualitätsgrenzen
@@ -358,8 +359,10 @@ bekannter Lieferwege, nicht aus einer neuen Maschine oder Zeitdruck.
 - Vollständige Lösungen ausschließlich aus Richtungs- und Warteschritten,
   unabhängige Replays, Sackgassenprüfung nach jedem Takt, langsame Vorbereitung,
   lange Pausen nach jedem Schub und verschiedene Bandphasen.
-- Separate Regressionen für frühen Versand beider Kisten in 46 und für das
-  verlorene Moosfundament in 41. Blumen in 45 sind optional und vollständig sammelbar.
+- Separate Regressionen für die beiden Bandrichtungen in 44, den aufsteigenden
+  Transport in 46 und unterschiedliche gegenläufige Ladungen in 49. Keine dieser
+  Lösungen versetzt ein bereits belegtes Plattengewicht erneut. Der Fundamentverlust
+  in 41 bleibt geprüft; Blumen in 45 sind optional und vollständig sammelbar.
 - Der konservative Sackgassenprüfer bleibt eine Unmöglichkeitsabschätzung,
   kein vollständiger kombinatorischer Löser. Die echten Eingabelösungen sind
   daher weiterhin nötig; ein positives Prüfergebnis allein beweist kein Rätsel.
@@ -418,3 +421,39 @@ Platte. Vollständige Eingabelösungen mit zwei Kisten, langsamen Schritten und
 verschiedenen Bandphasen bleiben erfolgreich. Games-Build: 104 Seiten, keine
 Fehler oder Warnungen. Deployment-ZIP aktualisiert. Temporäre Produktionskopie
 und eigener Browser-Testserver wurden nach der Prüfung entfernt.
+
+
+### Spieltest-Überarbeitung: eigenständige Frachtaufgaben ab 44 (26. Dezember 2026)
+
+Das Feedback war berechtigt: 44 wiederholte den Gewichtstausch aus 39;
+49 benutzte dieselbe Idee erneut. Auch die geteilte Ankunft von 46 lag zu nah
+an 36. Unterschiedliche Mauer-Hashes allein ergeben keine unterschiedlichen Rätsel.
+Diese drei Karten sind deshalb **komplett neu aufgebaut**, nicht nur umbenannt.
+
+- **44** verteilt zwei obere Kisten über eine umkehrbare Sortierbrücke auf
+  unterschiedliche Ziele; der III-Schalter steuert nur das Band, nie die
+  Ausgangsversorgung I/II. Vier Gewichte bleiben gleichzeitig nötig.
+- **45** bleibt die bewusst ruhigere Vier-Höfe-Runde ohne Rissstütze und Bombe.
+  Die optionale Blumenroute ist keine Pflicht und bestimmt nicht die Lösbarkeit.
+- **46** beginnt die Fünf-Gewichte-Stufe mit einer räumlichen Umkehr: Eine tiefe
+  Kiste gelangt durch A nach oben. Keine gestapelten Ankünfte und kein Plattentausch.
+- **47** behält die Spreng-Querhalle und ihre geschützte obere Moosstütze;
+  **48** die drei gestuft erschlossenen Werkstätten mit erhaltener Rissablage.
+  Diese beiden eigenständigen Planungsaufgaben wurden erneut vollständig geprüft.
+- **49** nutzt A für zwei entgegengesetzte Lieferungen. Eine Lieferung auf I
+  bleibt dort. Der freigewordene Empfang ermöglicht die Rücklieferung; zuvor
+  muss der benachbarte untere III-Auftrag erledigt sein, damit sein Schiebeplatz
+  nicht von der ankommenden II-Kiste belegt wird. Das Moos unter dem ersten Dock
+  bleibt bis zum Entladen erhalten; danach wird dort der Serviceweg geöffnet.
+- **50** behält das andere Finale: drei Transporte in derselben Richtung,
+  zuerst Bombe, dann zwei Kisten, jeweils mit bewusst vorbereitetem Empfang.
+
+01–43 sowie 51–100 sind unverändert. Titel und Hinweise von 44/46/49 sind in
+DE/EN/ES/FR angepasst. Alle Punktegrenzen bleiben gleich (800, in 45 optional 1000);
+keine Backend-, Schema-, .env- oder Speicherstandänderung nötig. Die mehrfachen
+Eingangsleuchten und der Gleichzeitigkeitshinweis von 42 bleiben erhalten.
+
+Die Mauerprüfung bleibt eine technische Strukturwache, keine Schwierigkeitsmetrik.
+Die neuen Transport-Replays prüfen zusätzlich ihre konkreten Richtungen und dass
+bereits versorgte Platten nicht geleert oder mit einer anderen Kiste ersetzt werden.
+Erneuter menschlicher Durchlauf ab 44 bleibt für Dramaturgie und Spielspaß nötig.

@@ -1123,5 +1123,65 @@
     "en": "We want to work on projects that we enjoy and that leave room for creative ideas. AI helps us try new things and bring our own ideas to life. The aim is to create tools and games that genuinely help you or are simply fun – with high standards for privacy and quality.",
     "es": "Queremos trabajar en proyectos que disfrutemos y que dejen espacio para las ideas creativas. La IA nos ayuda a probar cosas nuevas y a dar vida a nuestras propias ideas. El objetivo es crear herramientas y juegos que realmente te ayuden o simplemente te diviertan, con un alto nivel de exigencia en privacidad y calidad.",
     "fr": "Nous souhaitons travailler sur des projets qui nous plaisent et qui laissent de la place aux idées créatives. L’IA nous aide à explorer de nouvelles pistes et à concrétiser nos propres idées. L’objectif est de créer des outils et des jeux qui vous aident vraiment ou vous amusent tout simplement, avec une grande exigence en matière de protection des données et de qualité."
+  },
+  "Kostenlose Browser-Tools und Spiele von JackTools.Net": {
+    "en": "Free browser tools and games by JackTools.Net",
+    "es": "Herramientas y juegos de navegador gratuitos de JackTools.Net",
+    "fr": "Outils et jeux gratuits par navigateur de JackTools.Net"
+  },
+  "Timer für Countdown, Pomodoro und Intervalle": {
+    "en": "Timer for countdowns, Pomodoro and intervals",
+    "es": "Temporizador para cuenta atrás, Pomodoro e intervalos",
+    "fr": "Minuteur pour comptes à rebours, Pomodoro et intervalles"
+  },
+  "Online-Uhr mit Datum und Zeitzonen": {
+    "en": "Online clock with date and time zones",
+    "es": "Reloj online con fecha y zonas horarias",
+    "fr": "Horloge en ligne avec date et fuseaux horaires"
+  },
+  "Stoppuhr mit Rundenzeiten im Browser": {
+    "en": "Browser stopwatch with lap times",
+    "es": "Cronómetro de navegador con tiempos por vuelta",
+    "fr": "Chronomètre par navigateur avec temps au tour"
+  },
+  "Breathe – geführte Atemübungen für deine Pause": {
+    "en": "Breathe – guided breathing exercises for your break",
+    "es": "Breathe – ejercicios de respiración guiados para tu pausa",
+    "fr": "Breathe – exercices de respiration guidés pour ta pause"
+  },
+  "Relax – Naturgeräusche und entspannende Klänge": {
+    "en": "Relax – nature sounds and relaxing soundscapes",
+    "es": "Relax – sonidos de la naturaleza y ambientes relajantes",
+    "fr": "Relax – sons de la nature et ambiances relaxantes"
+  },
+  "MessageDrop – Nachrichten und Bilder auf der Karte": {
+    "en": "MessageDrop – messages and pictures on the map",
+    "es": "MessageDrop – mensajes e imágenes en el mapa",
+    "fr": "MessageDrop – messages et images sur la carte"
+  },
+  "Taschenrechner mit editierbarem Rechenstreifen": {
+    "en": "Calculator with an editable calculation tape",
+    "es": "Calculadora con cinta de cálculo editable",
+    "fr": "Calculatrice avec ruban de calcul modifiable"
+  },
+  "Metronom mit Tap Tempo und eigenen Akzenten": {
+    "en": "Metronome with tap tempo and custom accents",
+    "es": "Metrónomo con tap tempo y acentos personalizados",
+    "fr": "Métronome avec tap tempo et accents personnalisés"
+  },
+  "JackTools Racer – Rennen im Browser": {
+    "en": "JackTools Racer – racing in your browser",
+    "es": "JackTools Racer – carreras en tu navegador",
+    "fr": "JackTools Racer – courses dans ton navigateur"
+  },
+  "JackInvaders – Arcade-Action im Weltraum": {
+    "en": "JackInvaders – space arcade action",
+    "es": "JackInvaders – acción arcade en el espacio",
+    "fr": "JackInvaders – action arcade dans l’espace"
+  },
+  "JackTools Robby Quest – Roboter-Abenteuer im Browser": {
+    "en": "JackTools Robby Quest – a robot adventure in your browser",
+    "es": "JackTools Robby Quest – aventura robótica en tu navegador",
+    "fr": "JackTools Robby Quest – aventure robotique dans ton navigateur"
   }
 }

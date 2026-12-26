@@ -4,6 +4,7 @@ import {readFileSync,existsSync} from 'node:fs';
 import bwipjs from 'bwip-js/node';
 import {barcodeText} from '../src/lib/barcode-text.ts';
 import {backgroundCopy} from '../../shared/background-copy.ts';
+import {apiDocs} from '../src/lib/api-docs.ts';
 const read=(path:string)=>readFileSync(new URL('../dist/'+path,import.meta.url),'utf8');
 const formats=[...bwipjs.symbolList.map(f=>f.bcid).filter(id=>!['raw','symbol','swissqrcode'].includes(id)),'epc'];
 test('all supported formats have four localized canonical pages and sitemap entries',()=>{
@@ -192,7 +193,7 @@ test('every generated image URL has its own accessible inline copy control',()=>
 test('API links and localized reference sections describe the URL contract without loading example images',()=>{
  for(const lang of ['en','de','es','fr'] as const){
   const html=read(`${lang}/usage/index.html`);
-  for(const id of ['api','parameters','examples','epc','responses','limits','generator-guide']){
+  for(const id of ['api','parameters','examples','generator-guide','epc','responses','limits','sources']){
    assert.ok(html.includes(`href="#${id}"`));assert.equal((html.match(new RegExp(`id="${id}"`,'g'))||[]).length,1);
   }
   for(const param of ['type','format','text','scale','label','name','iban','bic','amount','message','reference'])assert.ok(html.includes(`<code>${param}</code>`));
@@ -205,6 +206,38 @@ test('API links and localized reference sections describe the URL contract witho
    assert.match(api,new RegExp(`href="/${lang}/usage/#api"`));
    assert.ok(!api.includes(barcodeText[lang].usageTitle));
   }
+ }
+});
+
+test('each API example URL has icon-only copy and protected new-tab actions in every language',()=>{
+ const decode=(value:string)=>value.replaceAll('&amp;','&').replaceAll('&#39;',"'").replaceAll('&quot;','"');
+ for(const lang of ['en','de','es','fr'] as const){
+  const html=read(`${lang}/usage/index.html`),d=apiDocs[lang];
+  for(const key of ['qrPng','qrSvg','linear','epc'] as const){
+   const example=decode(html.match(new RegExp(`<figure[^>]*data-api-example="${key}"[\\s\\S]*?<\\/figure>`))![0]);
+   const label=key==='epc'?d.epcExample:d[key];
+   assert.ok(example.includes(`aria-label="${d.copyExample.replace('{example}',label)}"`));
+   assert.ok(example.includes(`aria-label="${d.openExample.replace('{example}',label)}"`));
+   assert.ok(example.includes('target="_blank"'));assert.ok(example.includes('rel="noopener noreferrer"'));assert.ok(example.includes('referrerpolicy="no-referrer"'));
+   assert.ok(example.includes('data-action-icon="copy"'));assert.ok(example.includes('data-action-icon="external"'));
+   assert.ok(example.includes('aria-live="polite"'));
+   for(const match of example.matchAll(/<(button|a)\b[^>]*class="api-example-action[^>]*>([\s\S]*?)<\/(?:button|a)>/g)){
+    assert.equal(match[2].replace(/<svg\b[\s\S]*?<\/svg>/g,'').trim(),'','Actions must not contain visible text');
+   }
+  }
+ }
+});
+
+test('the optional generator guide explains the same API URL builder rather than ordinary downloads',()=>{
+ const decode=(value:string)=>value.replaceAll('&amp;','&').replaceAll('&#39;',"'").replaceAll('&quot;','"');
+ for(const lang of ['en','de','es','fr'] as const){
+  const html=read(`${lang}/usage/index.html`),d=apiDocs[lang],t=barcodeText[lang];
+  const guide=decode(html.match(/<section id="generator-guide"[\s\S]*?<\/section>/)![0]);
+  assert.ok(guide.includes(d.generator));assert.ok(guide.includes(d.generatorIntro));
+  assert.equal((guide.match(/<li>/g)||[]).length,3);assert.ok(guide.includes(t.preview));assert.ok(guide.includes(t.buildUrl));
+  assert.ok(guide.includes(d.generatorAlternative));assert.ok(guide.includes(d.generatorLink));assert.ok(guide.includes(`href="/${lang}/"`));
+  assert.ok(!guide.includes(t.usageIntro));assert.ok(!guide.includes('{preview}'));assert.ok(!guide.includes('{action}'));assert.ok(!guide.includes(d.sources));
+  assert.ok(html.indexOf('id="examples"')<html.indexOf('id="generator-guide"'));assert.ok(html.indexOf('id="generator-guide"')<html.indexOf('id="epc"'));
  }
 });
 

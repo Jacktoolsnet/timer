@@ -37,7 +37,7 @@ export function robbyBalanceRows(level:number):string[]{
   put('{',[[4,3],[5,3],[6,3],[7,3],[8,3],[9,3],[10,3]]);put('c',[[7,9]]);
   put('p',[[3,3],[2,4]]);put('#',[[3,4],[2,7],[11,7]]);put('1',[[2,6]]);put('2',[[11,6]]);
   rect(5,5,9,8);put('I',[[5,6]]);put('J',[[6,6]]);put('E',[[7,6]]);
-  put('C',[[4,8],[11,8]]);row(9,2,4);row(9,10,13);put('1',[[3,8]]);put('2',[[13,8]]);
+  put('C',[[3,8],[11,8]]);row(9,1,3);row(9,10,13);put('1',[[2,8]]);put('2',[[13,8]]);
   put('R',[[1,9]]);put('h',[[1,1],[7,1],[14,1],[1,8],[4,6],[12,5],[10,8],[14,9]]);break;
  case 44: // Quiet open courtyards, four familiar jobs on permanent shelves. No fragile release.
   rect(5,2,10,4);rect(6,6,9,8);put('p',[[2,2],[8,3]]);put('h',[[7,3]]); // a calm inspection annex
@@ -50,11 +50,11 @@ export function robbyBalanceRows(level:number):string[]{
  case 45: // Reverse the usual height: push a low load into A to supply an upper receiver.
   row(5,1,14);put('I',[[3,5]]);put('J',[[12,5]]);
   rect(8,6,11,9);put('I',[[8,8]]);put('J',[[9,8]]);put('K',[[10,8]]);put('E',[[10,9]]);
-  put('C',[[3,2]]);put('#',[[3,3]]);put('1',[[5,4]]);
+  put('C',[[3,2]]);row(3,2,4);put('1',[[5,4]]);
   put('C',[[12,2]]);row(3,12,13);put('2',[[14,4]]);
   put('p',[[4,8],[10,1]]);put('#',[[10,4],[9,5]]);put('2',[[9,4]]);
   put('C',[[2,8]]);row(9,1,4);
-  put('C',[[7,7]]);put('#',[[7,8]]);put('3',[[6,9]]);
+  put('C',[[6,7]]);put('#',[[6,8]]);put('3',[[5,9]]);
   put('O',[[12,7]]);put('#',[[11,7],[12,8]]);put('3',[[13,9]]);
   put('R',[[1,1]]);put('h',[[1,2],[6,1],[8,3],[14,2],[1,7],[5,6],[7,9],[14,9]]);break;
  case 46: // A protected moss foundation, a lower belt and a bomb-opened gallery; five loads.
@@ -76,16 +76,16 @@ export function robbyBalanceRows(level:number):string[]{
   put('C',[[12,2]]);row(3,11,12);put('3',[[13,5]]);put('#',[[12,5],[12,6]]);
   put('O',[[12,7]]);put('#',[[11,7],[12,8]]);put('3',[[13,9]]);
   put('R',[[1,9]]);put('h',[[1,5],[4,9],[6,1],[9,4],[6,7],[11,1],[14,3],[14,9]]);break;
- case 48: // Opposing freight through A: clear the arrival, unlock the rear cab and send its load back.
-  col(7);put('I',[[7,6]]);
-  rect(12,1,14,5);put('I',[[12,2]]);put('m',[[13,2],[14,2],[14,3],[12,3]]);put('C',[[13,3]]);
-  source('C',3,1);put('F',[[3,2]]);put('p',[[3,3],[11,3]]);put('#',[[3,4],[11,4]]);
+ case 48: // Opposing freight through A: unload on I before releasing the upper return load.
+  col(7);put('I',[[7,6],[7,8]]);put('m',[[7,4]]); // independent inspection path, not through an occupied pad
+  rect(12,1,14,5);put('I',[[12,2]]);put('m',[[13,2],[14,2],[14,3],[13,3],[12,3],[12,4],[12,5]]);
+  source('C',3,1);source('C',11,1);put('F',[[3,2],[11,2]]);put('#',[[10,2]]);
+  put('p',[[3,3],[11,3]]);put('#',[[3,4]]); // preserve moss under the right dock until its first load is unloaded
   put('1',[[10,5]]);put('#',[[10,6]]);put('2',[[4,6]]);put('#',[[4,7]]);
   rect(8,7,11,9);put('I',[[8,8]]);put('J',[[9,8]]);put('K',[[10,8]]);put('E',[[10,9]]);
-  put('C',[[5,6]]);put('#',[[5,7]]);put('3',[[6,9]]);
-  put('C',[[8,1]]);put('#',[[8,2],[9,4]]);put('3',[[9,3]]);
+  put('C',[[5,6],[8,6]]);put('#',[[5,7]]);put('3',[[6,9],[9,6]]);
   put('O',[[12,7]]);put('#',[[11,7],[12,8]]);put('3',[[13,9]]);
-  put('R',[[1,9]]);put('h',[[1,1],[5,1],[6,4],[1,8],[8,5],[11,1],[14,6],[14,9]]);break;
+  put('R',[[1,9]]);put('h',[[1,1],[5,1],[6,4],[1,8],[8,5],[9,1],[14,6],[14,9]]);break;
  case 49: // Shared address in three acts: blast, first freight, second freight. Five final weights.
   col(8);put('m',[[8,8]]);col(11);put('m',[[11,1]]);put('X',[[11,3]]);
   rect(9,7,12,9);put('I',[[9,8]]);put('J',[[10,8]]);put('K',[[11,8]]);put('E',[[11,9]]);

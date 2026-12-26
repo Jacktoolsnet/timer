@@ -31,10 +31,12 @@ Inspektion → Fracht → Rücklieferung → geteilte Ankunft → ferne Sprengun
 Eigenständige Räume und sichere Ablagen bleiben wichtiger als mehr Objekte.
 Kapitel 1–4 (01–40) sind nach den jüngsten Korrekturen menschlich positiv abgenommen.
 **Kapitel 5 (41–50) ist neu entworfen:** Vier Gewichte als Ausgangsbasis,
-ab 46 fünf. Tragendes Moos, erhaltene Zwischenablagen, Gewichtstausch,
-geteilte Frachtankunft, Bomben und vorbereitete Mehrfachlieferungen in
+ab 46 fünf. Tragendes Moos, erhaltene Zwischenablagen, eine sortierende Brücke,
+aufsteigende Fracht, gegenläufige Portaltransporte und vorbereitete Spreng-/Mehrfachlieferungen in
 zehn eigenen Raumplänen. Level 45 bleibt eine ruhigere Vier-Aufgaben-Runde.
-Keine neuen Maschinen, keine knappere Pflichtzeit; menschlicher Spieltest offen.
+44, 46 und 49 nach Wiederholungs-Feedback erneut neu gebaut: kein erneuter
+Platten-Gewichtstausch aus 39. Keine neuen Maschinen, keine knappere Pflichtzeit;
+erneuter menschlicher Spieltest offen.
 Kapitel 6–10 sind noch nicht überarbeitet; die unten genannten ursprünglichen
 Levelnummern dokumentieren die Entwicklung der Mechaniken, nicht den neuen Lernpfad.
 Keine neue Board-Version vor Erstveröffentlichung nötig (Betreiberentscheidung).

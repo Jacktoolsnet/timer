@@ -1,6 +1,6 @@
 # Robby Quest – Reise zu 100 Werkstätten
 
-Stand: 25. Dezember 2026.
+Stand: 26. Dezember 2026.
 
 **Ziel erreicht: 100 handgebaute Level sind spielbar (01–100).**
 Alle zehn Kapitel sind umgesetzt. Die Erweiterungen wurden als getestete
@@ -28,15 +28,15 @@ Alle veröffentlichten Level bleiben frei anwählbar.
 | 2 – Maschinen in Bewegung | 11–20 | Neu: Kisten und Platten festigen, feste Förderbänder, vorbereitete Landungen und zwei Lieferaufgaben. Positives Spieltest-Feedback. |
 | 3 – Neue Wege durch die Werkstatt | 21–30 | Nach Spieltest erneut neu: zehn eigene Raumarchitekturen, Terrassen, Innenhof, Seitenflügel, Zwischenparken und abhängige Lieferungen statt derselben Fördervorlage. Niveau von Level 20 bleibt die Basis; erneuter Spieltest offen. |
 | 4 – Die vernetzte Fabrik | 31–40 | Neu: zehn eigene Raumpläne, ein Portalpaar, drei nötige Gewichte, Wartungswege, Rückfracht, geteilte Ankunft und vierfache Versorgung als Finale. Technisch geprüft; nach Korrekturen positives Spieltest-Feedback bis 40. |
-| 5 – Zerbrechliches Gleichgewicht | 41–50 | Neu: vier bis fünf notwendige Gewichte, tragendes Moos, Riss-Zwischenablagen, Gewichtstausch und gemeinsame Frachtlinie; eigenes Layout je Level. Technisch geprüft, Spieltest offen. |
+| 5 – Zerbrechliches Gleichgewicht | 41–50 | Neu: vier bis fünf notwendige Gewichte, tragendes Moos, Riss-Zwischenablagen, Frachtsortierung, Höhenwechsel und Gegenverkehr durch A; 44/46/49 nach Wiederholungs-Feedback erneut neu gebaut. Technisch geprüft, Spieltest offen. |
 | 6 – Wege durch den Raum | 51–60 | Portalpaare, getrennte Arbeitsräume und räumliche Abhängigkeiten. Fertig. |
 | 7 – Energie im Takt | 61–70 | Timing beim Transport statt hektischer Reaktionen. Fertig. |
 | 8 – Die autonomen Gärten | 71–80 | Mäher als berechenbarer Mitspieler und Störfaktor; optionale Sammelwege. Fertig. |
 | 9 – Kettenreaktionen | 81–90 | Kontrollierte Wirkungsfolgen mit Zwischenstopps und Sicherungen. Fertig. |
 | 10 – Das Herz der Werkstatt | 91–100 | Meisterprüfungen aus bekannten Regeln; großes, lesbares Finale. Fertig. |
 
-Die ehemaligen Funktions-Testlevel 01–40 wurden durch den neuen Lernpfad ersetzt.
-Level 41–100 bleiben in dieser Runde unverändert und werden kapitelweise geprüft.
+Die ehemaligen Funktions-Testlevel 01–50 wurden durch den neuen Lernpfad ersetzt.
+Level 51–100 bleiben in dieser Runde unverändert und werden kapitelweise geprüft.
 Das Spiel ist noch nicht veröffentlicht; bestehende Test-Boards erfordern keine
 neue Wertungsversion. Der alte Lernpfad ist ausdrücklich nicht mehr verbindlich.
 
