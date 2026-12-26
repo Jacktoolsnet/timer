@@ -3,8 +3,8 @@
 Stand: 26. Dezember 2026. **100 vorhandene Level; Kapitel 1–4 sind nach
 Spieltest positiv abgenommen. Kapitel 5 wurde nach erneutem Feedback zum zu
 leichten Anschluss an 40 nochmals verschärft und muss neu gespielt werden.**
-Mäher bleiben in 45/48. Kapitel 6 (51–60) ist ebenfalls neu gebaut;
-7–10 bleiben alte Entwürfe. Auch Kapitel 6 wartet auf den menschlichen Test. Lösbarkeit ist keine
+Mäher bleiben in 45/48. Kapitel 6 (51–60) und Kapitel 7 (61–70) sind ebenfalls neu gebaut;
+8–10 bleiben alte Entwürfe. Die neue Dramaturgie braucht weiterhin menschliche Abnahme. Lösbarkeit ist keine
 Qualitäts- oder Schwierigkeitsbewertung.
 
 Das Spiel ist laut Betreiber noch nicht veröffentlicht. Bestehende Test-Ranglisten
@@ -26,7 +26,7 @@ Anfängeraufgaben führen; gleichzeitig nicht alle neuen Elemente sofort bündel
 | 4 · 31–40 | Erste Transportportale, Serviceweg versus Fracht | Ein Portalpaar in bekannte Lieferaufgaben einbauen; sichtbare Ankunft, feste Zwischenablagen und sicherer Rückweg, kein Neustart der Schwierigkeit | Neu gebaut, nach Korrekturen positives menschliches Feedback bis 40 |
 | 5 · 41–50 | Voneinander abhängige Lieferungen, tragende Fracht, Zugangsreihenfolge | Fünf Gewichte ab 41, sechs ab 46; Empfangsräumung, I → III → II, Brücke, Sprengrettung und gekoppelter Gegenverkehr | Erneut verschärft; neuer menschlicher Durchlauf 40 → 50 offen |
 | 6 · 51–60 | Anspruchsvollere, gekoppelte Logistik; mehrere Portalpaare, kontrollierte Helfer | Mindestens sechs Gewichte als Basis, drei oder mehr voneinander abhängige Entscheidungen; neue Regel vorher abstimmen | Neu gebaut: sechs bis acht Gewichte, Umladung, tragende Ankünfte, Mäherfreigabe und Sprengrettung; menschlicher Test 50 → 60 offen |
-| 7 · 61–70 | Taktbarrieren in gekoppelter Logistik; Magnetsteuerung aus 58 vertiefen | Auf der räumlichen Planung aus 60 aufbauen; großzügige sichere Wartezonen statt Reflexprüfung oder neuem Tutorial | Offen |
+| 7 · 61–70 | Taktbarrieren in gekoppelter Logistik; Magnetsteuerung aus 58 vertiefen | Acht bis zehn gekoppelte Eingaben; autonome Arbeit und sichere Laserübergaben statt Reflexprüfung | Neu gebaut: Mäher auf jeder Karte, ab 66 überwiegend zwei; 2–5 Laserfelder, tragende Ankünfte und gestufte Rückfracht. Menschlicher Test 60 → 70 offen |
 | 8 · 71–80 | Anspruchsvollere Mäher-/Gartenkombinationen | Mäher bereits in 45/48 vorgestellt; hier vertiefen, keine zufallsabhängige Pflichtlösung | Offen |
 | 9 · 81–90 | Kontrollierte Ketten aus bekannten Regeln | Zwei bis drei erkennbare Etappen, Zwischenhalte und sichere Vorbereitung | Offen |
 | 10 · 91–100 | Meisterschaft und Abschluss | Sinnvolle Gesamträtsel, letzte Gartenpause, Finale in klaren Teilzielen | Offen; insbesondere unnötige/eingemauerte Tore prüfen |
@@ -650,8 +650,9 @@ Strukturprüfung, keine Messung von Spannung oder Schwierigkeit.
 
 **Menschliche Abnahme offen:** Besonders Übergang 50 → 51, Anstieg 56 → 57 und
 Abschluss 59 → 60 testen. Zeit-/Schrittzahlen und Lösbarkeit sind ausdrücklich
-kein Nachweis einer subjektiv nahtlosen Schwierigkeitskurve. Kapitel 7 ist noch
-nicht umgebaut; sein alter Einstieg ist keine neue Referenz für den Anschluss.
+kein Nachweis einer subjektiv nahtlosen Schwierigkeitskurve. Zum damaligen
+Kapitel-6-Prüfstand war Kapitel 7 noch nicht umgebaut; die nachfolgende
+Kapitel-7-Neufassung ersetzt inzwischen diesen alten Einstieg.
 
 Technischer Prüfstand dieser Fassung: **1315 Games-Unit-Tests erfolgreich**, davon
 47 neue Kapitel-6-Fälle. Sechs Robby-Backend-Tests und beide Backend-Typechecks
@@ -826,3 +827,49 @@ sind ebenfalls erfolgreich. Astro: 490 Dateien, 0 Fehler/0 Warnungen, vier
 bestehende Hinweise; 104 Seiten gebaut und Games-Deployment-ZIP erneuert
 (7,85 MiB). Kein neuer Browser-/Renderinglauf, da Darstellung und Menübedienung
 unverändert bleiben.
+
+
+## Kapitel 7 – Energie im Takt: Neufassung 61–70
+
+Der alte Einstieg mit einem einzelnen Laser-Durchgang ist ersetzt. Level 61
+setzt die acht notwendigen Gewichte aus 60 fort; bekannte Portal-/Empfangsplanung
+bleibt Pflicht. Ab 65 folgen neun notwendige Eingaben, in 70 zehn. Ein Mäher
+zählt als Eingabe, wenn er eine benötigte Platte hält. Die Kiste, die ihn dort
+festsetzt, hat einen eigenen Sicherungsauftrag und wird nicht als Plattengewicht
+mitgezählt. Alle Bretter bleiben 16×11 mit acht Herzen.
+
+| Level | Titel | Abhängigkeiten und neue Aufgabe |
+| --- | --- | --- |
+| 61 | Die getaktete Dreifachankunft | Acht Gewichte. Bewohner links durch Laser entladen → manuelle A-Fracht rechts entladen → I gibt den Mäher frei → er öffnet die dritte, mittlere Ankunft. Zwei weitere Portalenden sind Servicewege. |
+| 62 | Die Rückfracht aufs Dach | Acht Gewichte. Beide seitlichen Lieferungen vor dem Helfer; III gibt die Rückfracht durch B frei. Die linke erste I-Kiste trägt später die obere II-Landung. Der Zielkorridor ist nach unten geschlossen. |
+| 63 | Umladen unter Spannung | Acht Gewichte. Beide III-Platten öffnen erst den Startpuffer. Zwei getrennte A/B-Umladungen bauen die rechte Versorgung auf zwei Etagen auf. I gibt dann den Mäher frei, dessen C-Lieferung einen eigenen II-Auftrag hat. |
+| 64 | Ein Helfer als Brücke | Acht Eingaben inklusive mobilem Mäher. II liefert seine Sperrkiste; er bleibt dadurch dauerhaft auf I. I gibt die A-Fracht frei. Deren Entladung benutzt B und trägt später eine obere III-Kiste. |
+| 65 | Die gesprengte Vorratskammer | Neun Gewichte. I lässt den Mäher die Bombe auslösen. Der geöffnete Vorrat enthält zwei gestapelte Kisten für denselben Empfang. Seitliche II-Lieferungen müssen vor der mittleren III-Ankunft erfolgen. |
+| 66 | Zwei Helfer, ein Auftrag | Neun Gewichte, zwei getrennte Helferschächte. I öffnet den zweiten Entladeplatz, II den zweiten Mäher. Vier Laserübergaben, zwei mittlere Ankünfte und zwei anfänglich gestapelte Kisten mit verschiedenen Aufträgen. |
+| 67 | Mähen oder Magnetisieren | Neun Gewichte. III öffnet den Mäher und schaltet gleichzeitig den Magneten aus; vorbereitet wird bei abgeschaltetem Feld. Der Kugel-Empfang muss vorher seitlich entladen sein. Das Wiederumschalten verbindet vier I- mit fünf II-Aufgaben. |
+| 68 | Die gesicherte Sprengkette | Neun Eingaben, zwei Mäher. I sichert den mobilen Helfer auf II. Erst vollständiges II gibt den Sprenghelfer frei. Zwei Vorratslieferungen durch B; ein Zwischengewicht wird vom ersten Arbeitsplatz wegbewegt und durch spätere Fracht ersetzt. |
+| 69 | Rücklieferung auf zwei Etagen | Neun Eingaben. I sichert den mobilen Mäher, II gibt den anderen frei. A wird für Bewohner, manuelle Fracht und Mäher benötigt. Die letzte B-Fracht benutzt A nochmals und landet auf dem tragenden ersten Gewicht. C bewahrt einen Service-Rückweg. |
+| 70 | Die Meisterschicht | Zehn Eingaben. Der mobile Mäher versorgt den Startpuffer; drei einzeln ausgelöste Frachten müssen über A/B zum dreistöckigen rechten Versorgungsturm. I hält den mobilen Helfer fest und gibt den letzten Mäher frei. Fünf Laserfelder, darunter ein Servicezugang unter dem Band, sichern echte Arbeitswege. |
+
+### Technischer Prüfrahmen und Grenzen
+
+- Lösungswege bestehen aus normalen Richtungseingaben und Warten, ohne Änderungen
+  an Terrain/Objekten und ohne Kisten durch wiederholtes Hochschieben anzuheben.
+- Jede Lösung wird unabhängig mit denselben Eingaben wiederholt. Langsames
+  Erkunden und spätes Eintreffen dürfen keine automatische Pflichtfracht vernichten.
+- Verschiedene Start-/Laserphasen, notwendige Ausgangsstromkreise, sichere
+  Ausweichstellen und echte Mäher-/Frachtarbeit werden separat geprüft.
+- Eine Kiste darf nicht auf einem schließenden Laser geparkt werden: Zielschacht
+  vorher freiräumen, erst bei Grün seitlich übergeben. Die Zeitfenster sind nicht
+  gegenüber bisherigen Levels verkürzt.
+- Keine isolierten Ziertore oder optionalen Platten als scheinbare Hauptaufgabe.
+  Stützen und Sicherungskisten haben einen nachvollziehbaren Auftrag.
+- Ehemalige Level 61–70 sind für alte Mechanikregressionen archiviert. Sie gelten
+  nicht als Lösungsnachweis der neuen Karten. IDs und `workshop-v1` bleiben vor
+  Erstveröffentlichung erhalten. Backend-Cap: alle zehn neuen Karten 800 Punkte.
+
+**Menschliche Abnahme offen:** Anschluss 60 → 61 sowie 64 → 65 und 69 → 70
+spielen; Lesbarkeit, Abwechslung und Rätseltiefe bewerten. Mehr Gewichte,
+Lösbarkeit und längere Replays sind allein kein Nachweis eines höheren oder
+nahtlos steigenden subjektiven Schwierigkeitsgrads. Kapitel 8 ist noch der alte,
+leichtere Entwurf und ausdrücklich nicht auf diesen Abschluss abgestimmt.

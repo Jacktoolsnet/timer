@@ -44,3 +44,12 @@ test('revised spatial chapter keeps six to eight required weights and only optio
  assert.throws(()=>robbyResult({...result,points:1025},'level-55'));
  for(const level of [51,52,53,54,56,57,58,59,60])assert.throws(()=>robbyResult({...result,points:825},'level-'+level));
 });
+
+
+test('revised rhythm chapter uses eight hearts without expired prototype bonus allowances',()=>{
+ assert.deepEqual(ROBBY_MAX_POINTS.slice(60,70),Array(10).fill(800));
+ for(let level=61;level<=70;level++){
+  assert.equal(robbyResult(result,'level-'+level).points,800);
+  assert.throws(()=>robbyResult({...result,points:825},'level-'+level));
+ }
+});

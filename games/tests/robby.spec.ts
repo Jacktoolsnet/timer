@@ -4,6 +4,7 @@ import {test,expect} from '@playwright/test';
 import {robbyCellBox} from '../src/lib/robby-tap';
 import {ROBBY_LEVEL_COUNT} from '../src/lib/robby-engine';
 import {robbyCopy} from '../src/lib/robby-copy';
+import {ROBBY_ACK_REVISION} from '../src/lib/robby-storage';
 const route='/de/jacktools-robby-quest/';
 test.beforeEach(async({page},info)=>{
  if(info.title.startsWith('prototype regression:'))await useRobbyPrototype(page);
@@ -112,7 +113,7 @@ test('pause menu keeps document links only in the privacy overlay',async({page})
 test('confirmations persist, are separate from other games, and cannot be bypassed after withdrawal',async({page})=>{
  test.setTimeout(120000);await page.goto(route);await confirm(page);await page.reload();
  await expect(page.locator('#robby-shell')).toHaveAttribute('data-state','ready',{timeout:45000});await expect(page.locator('#robby-entry')).not.toBeVisible();
- expect(await page.evaluate(()=>localStorage.getItem('jacktools.robby-quest.entry.v1'))).toBe('2026-12-26');
+ expect(await page.evaluate(()=>localStorage.getItem('jacktools.robby-quest.entry.v1'))).toBe(ROBBY_ACK_REVISION);
  expect(await page.evaluate(()=>localStorage.getItem('jacktools-invaders-entry-v1'))).toBeNull();
  await page.locator('#robby-review').click();await page.locator('#robby-entry-revoke').click();
  await page.keyboard.press('Escape');await expect(page.locator('#robby-entry')).toBeVisible();await expect(page.locator('#robby-entry-confirm')).toBeDisabled();

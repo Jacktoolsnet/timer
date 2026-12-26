@@ -44,7 +44,7 @@ const schema={'@context':'https://schema.org','@type':'VideoGame',name:'JackTool
      <div id="robby-result" hidden><span>♥ <b id="robby-final-hearts">0 / 8</b></span><span>{c.moves} <b id="robby-final-moves">0</b></span><span>{c.points}<b id="robby-final-points">0</b></span><span>{c.flowers}<b id="robby-final-flowers">0</b></span></div>
      </div>
      <div class="robby-menu-controls">
-      <fieldset class="robby-menu-group robby-play-group"><legend>{c.menuAdventure}</legend>
+      <fieldset class="robby-menu-group robby-play-group" aria-label={c.menuAdventure}>
        <div class="robby-actions"><button id="robby-start" type="button" class="robby-primary" disabled><RaceIcon name="play"/><span>{c.loading}</span></button><button id="robby-cancel" type="button" hidden>{c.cancel}</button></div>
        <div class="robby-level-actions"><button id="robby-level-open" type="button" class="robby-level-picker" aria-controls="robby-journey" aria-expanded="false"><RaceIcon name="map"/><span>{c.chooseLevel}</span></button><button id="robby-restart" type="button"><RaceIcon name="restart"/><span>{c.restart}</span></button></div>
       </fieldset>
@@ -52,7 +52,7 @@ const schema={'@context':'https://schema.org','@type':'VideoGame',name:'JackTool
        <div class="robby-settings"><label><RaceIcon name="sound"/><span>{c.sound}</span><input id="robby-sound" type="checkbox" role="switch" checked/></label><label><RaceIcon name="music"/><span>{c.music}</span><input id="robby-music" type="checkbox" role="switch" checked/></label><button type="button" class="robby-fullscreen race-menu-toggle" aria-pressed="false"><RaceIcon name="fullscreen"/><span>{c.fullscreen}</span><i aria-hidden="true"></i></button></div>
       </fieldset>
      </div>
-     <div class="robby-menu-extras"><details><summary>{b.preference}</summary><RobbyPublishPreference lang={lang}/></details><button type="button" class="robby-board-open" data-robby-board-open><RaceIcon name="trophy"/><span>{b.title}</span><b data-robby-pending hidden></b></button><p id="robby-auto-publish-status" role="status" aria-live="polite" hidden></p></div>
+     <div class="robby-menu-extras"><button type="button" class="robby-board-open" data-robby-board-open><RaceIcon name="trophy"/><span>{b.title}</span><b data-robby-pending hidden></b></button><details><summary class="robby-publication-summary"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m9 6 6 6-6 6"/></svg><span>{b.preference}</span></summary><RobbyPublishPreference lang={lang}/></details><p id="robby-auto-publish-status" role="status" aria-live="polite" hidden></p></div>
      <div class="robby-menu-footer"><button id="robby-review" type="button" aria-controls="robby-entry" aria-haspopup="dialog"><RaceIcon name="privacy"/><span>{c.manage}</span></button><a href={'/'+lang+'/'}><RaceIcon name="modes"/><span>{c.back}</span></a></div>
     </div>
     <section id="robby-journey" class="robby-journey" role="dialog" aria-labelledby="robby-journey-title" aria-describedby="robby-journey-body" hidden>

@@ -267,13 +267,17 @@
  .robby-journey-heading:has(.robby-journey-board){gap:10px}
 }
 
-/* Rankings share the existing utility row, so short laptop menus stay compact. */
-.robby-menu-extras{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:10px;align-items:start;padding:0!important}
-.robby-menu-extras details{min-width:0;padding:13px 0}
-.robby-menu-extras:has(details[open]){grid-template-columns:minmax(0,1fr)}
-.robby-menu-extras:has(details[open]) details{grid-column:1;grid-row:2}
-.robby-menu-extras:has(details[open]) .robby-board-open{width:auto;justify-self:start;grid-row:1}
-@media(max-width:600px){.robby-menu-extras{grid-template-columns:minmax(0,1fr)}.robby-menu-extras .robby-board-open{grid-row:1}}
+/* Stack rankings and publication controls with matching full-width targets. */
+.robby-menu-extras{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;align-items:start;padding:0!important}
+.robby-menu-extras details{min-width:0;width:100%;padding:0;border:0}
+.robby-menu-extras .robby-publication-summary{display:flex;align-items:center;gap:10px;width:100%;min-height:48px;padding:10px 12px;border:1px solid #41616c;border-radius:11px;background:#19323e;list-style:none;font:600 12px/1.5 ui-monospace,monospace;cursor:pointer}
+.robby-publication-summary::-webkit-details-marker{display:none}
+.robby-publication-summary::marker{content:''}
+.robby-publication-summary span{min-width:0;overflow-wrap:anywhere}
+.robby-publication-summary svg{flex:0 0 26px;width:26px;height:26px;padding:5px;border:1px solid #729f8b;border-radius:8px;background:#a2e8c410;color:#baf3d5;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+details[open]>.robby-publication-summary svg{transform:rotate(90deg)}
+@media(hover:hover){.robby-publication-summary:hover svg{border-color:#baf3d5;background:#a2e8c425}}
+@media(prefers-reduced-motion:no-preference){.robby-publication-summary svg{transition:transform .18s ease,background .18s ease,border-color .18s ease}}
 
 .robby-publication-preference{display:grid;gap:8px;margin:14px 0;color:#d4dfca;font-size:12px;line-height:1.6}
 .robby-publication-preference select{width:100%;min-width:0;min-height:44px;padding:8px 10px;border:1px solid #6c805f;border-radius:9px;background:#19382b;color:#edf2dc;font:inherit}
@@ -300,7 +304,6 @@
 .robby-board-settings{margin:12px 0;color:#d6c68b;font-size:12px}
 .robby-board-settings summary{cursor:pointer;min-height:44px;display:flex;align-items:center}
 .robby-publication-preference{min-width:0;margin:12px 0;padding:0;border:0}
-.robby-publication-preference legend{padding:0 0 8px}
 .robby-publication-options{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
 .robby-publication-options button,.robby-menu .robby-publication-options button{min-width:0;min-height:44px;padding:8px;font:600 11px/1.5 "Trebuchet MS",system-ui,sans-serif;justify-content:center;text-align:center;border:1px solid #6c805f;border-radius:9px;background:#19382b;color:#e3e9d1}
 .robby-publication-options button[aria-pressed=true],.robby-menu .robby-publication-options button[aria-pressed=true]{background:#c2d38a;color:#102d22;border-color:#c2d38a}

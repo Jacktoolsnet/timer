@@ -8,6 +8,7 @@ import {ROBBY_CHAPTER_SIZE,ROBBY_LEVEL_COUNT} from '../src/lib/robby-expansion-l
 // The reference and menu markup must not depend on WebGL or JavaScript.
 test.use({javaScriptEnabled:false});
 test.beforeEach(async({page})=>{
+ await page.emulateMedia({reducedMotion:'reduce'});
  await page.route('**/*',r=>['127.0.0.1','localhost'].includes(new URL(r.request().url()).hostname)?r.continue():r.abort());
 });
 
@@ -44,18 +45,41 @@ for(const lang of ['de','en','es','fr'] as const){
   const c=robbyCopy[lang],b=robbyBoardCopy(lang);
   await page.goto(`/${lang}/jacktools-robby-quest/`);
   const menu=page.locator('.robby-menu');
+  await expect(menu.locator('.robby-play-group legend')).toHaveCount(0);
+  await expect(menu.getByText(c.menuAdventure,{exact:true})).toHaveCount(0);
+  await expect(menu.getByRole('group',{name:c.menuAdventure,exact:true})).toBeVisible();
   await expect(menu.getByText(c.help,{exact:true})).toHaveCount(0);
   for(const text of [c.controls,c.rules,c.bonusRules])await expect(menu).not.toContainText(text);
   await expect(menu.locator('summary')).toHaveText(b.preference);
-  await menu.locator('summary').click();
-  await expect(menu.locator('[data-robby-publication]')).toBeVisible();
+  const summary=menu.locator('.robby-publication-summary'),arrow=summary.locator('svg');
+  const checkStack=async()=>{
+   const geometry=await menu.locator('.robby-menu-extras').evaluate(extras=>{
+    const board=extras.querySelector('.robby-board-open')!.getBoundingClientRect(),summary=extras.querySelector('summary')!.getBoundingClientRect();
+    return {width:Math.abs(board.width-summary.width),left:Math.abs(board.left-summary.left),ordered:board.bottom<=summary.top,overflow:extras.scrollWidth>extras.clientWidth+1};
+   });
+   expect(geometry.width).toBeLessThanOrEqual(1);expect(geometry.left).toBeLessThanOrEqual(1);expect(geometry).toMatchObject({ordered:true,overflow:false});
+  };
+  await checkStack();
+  await expect(summary).toHaveCSS('list-style-type','none');await expect(arrow).toHaveAttribute('aria-hidden','true');
+  await expect(arrow).toHaveCSS('transform','none');
+  await summary.focus();await page.keyboard.press('Enter');
+  await expect(menu.getByText(b.preference,{exact:true})).toHaveCount(1);
+  await expect(menu.locator('.robby-publication-preference legend')).toHaveCount(0);
+  await expect(menu.getByRole('group',{name:b.preference,exact:true})).toBeVisible();
+  await expect(arrow).toHaveCSS('transform','matrix(0, 1, -1, 0, 0, 0)');
+  await checkStack();
   await expect(menu.locator('[data-publication-value]')).toHaveCount(3);
   expect(await page.locator('#robby-auto-publish-status').evaluate(el=>el.closest('details'))).toBeNull();
   for(const kind of ['privacy','terms','usage'] as const){
    await expect(menu.locator(`a[href="/${lang}/jacktools-robby-quest-${kind}/"]`)).toHaveCount(0);
    await expect(page.locator(`#robby-entry a[href="/${lang}/jacktools-robby-quest-${kind}/"]`)).toHaveCount(1);
   }
-  await menu.locator('summary').click();
+  if(lang==='de')await menu.screenshot({path:info.outputPath('publication-preferences-expanded.png')});
+  await summary.focus();await page.keyboard.press('Space');await expect(menu.locator('[data-robby-publication]')).toBeHidden();
+  await expect(arrow).toHaveCSS('transform','none');
+  const viewport=page.viewportSize()!;
+  for(const size of [{width:320,height:844},{width:1024,height:600}]){await page.setViewportSize(size);await checkStack();}
+  await page.setViewportSize(viewport);
   if(lang==='de')await menu.screenshot({path:info.outputPath('menu-without-instructions.png')});
  });
 }

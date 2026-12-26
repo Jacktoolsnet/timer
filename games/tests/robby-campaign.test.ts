@@ -432,8 +432,8 @@ function solution(level:number,waitForBonuses=false,collectBonus=false,initialDe
  assert.deepEqual(replay,game);return {game,inputs};
 }
 for(let level=24;level<ROBBY_LEVEL_COUNT;level++){
- test(`${level<60?'archived prototype':'workshop'} ${level+1}: complete reproducible solution with no false dead ends`,()=>{solution(level);});
- test(`${level<60?'archived prototype':'workshop'} ${level+1}: mandatory goals remain solvable after bonus expiry`,()=>{solution(level,true);});
+ test(`${level<70?'archived prototype':'workshop'} ${level+1}: complete reproducible solution with no false dead ends`,()=>{solution(level);});
+ test(`${level<70?'archived prototype':'workshop'} ${level+1}: mandatory goals remain solvable after bonus expiry`,()=>{solution(level,true);});
 }
 
 test('archived original mechanics fixtures 01–24 retain their exact layouts',async()=>{

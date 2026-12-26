@@ -41,7 +41,7 @@ Rissstütze zu verlangen. Mäher in 45/48 bleiben erhalten; keine knappere Pflic
 Alle zehn Level brauchen nach dieser Verschärfung wieder einen menschlichen
 Durchlauf, besonders der Anschluss 40 → 41. Die frühere Abnahme gilt nicht als
 Nachweis für die neue Fassung. Details und Abhängigkeiten im Lernpfad.
-Kapitel 7–10 sind noch nicht überarbeitet; die unten genannten ursprünglichen
+Kapitel 8–10 sind noch nicht überarbeitet; die unten genannten ursprünglichen
 Levelnummern dokumentieren die Entwicklung der Mechaniken, nicht den neuen Lernpfad.
 Keine neue Board-Version vor Erstveröffentlichung nötig (Betreiberentscheidung).
 
@@ -61,9 +61,27 @@ Keine neue Physik, größeren Karten oder engeren Pflichtzeiten. Originale
 Sprachen und Backend-Punktegrenzen sind angepasst. Konkrete Liefergraphen und
 Abnahme: [LEARNING-PATH.md](./LEARNING-PATH.md).
 
-**Als Nächstes:** menschlicher Durchlauf 50 → 60. Kapitel 7 (61–70) danach auf
-die neue Tiefe abstimmen; sein alter, leichter Einstieg ist noch unverändert.
-Neue Regeln weiterhin zuerst gemeinsam abstimmen.
+## Kapitel 7: autonome Arbeit und Laserübergaben umgesetzt
+
+61–70 bauen auf den acht Gewichten aus 60 auf. Acht notwendige Eingaben bleiben
+bis 64 die Basis, ab 65 sind es neun und in 70 zehn. Auf jeder Karte arbeiten
+Mäher: zunächst einer, ab 66 überwiegend zwei. Sie räumen Fracht frei, versorgen selbst eine
+Platte, werden mit einer nachgelieferten Kiste festgesetzt oder lösen eine gezielte
+Sprengung aus. Keine zufällige Fahrt durch die ganze Karte entscheidet die Lösung.
+Zwei bis fünf Laserfelder pro Karte schützen tatsächliche Arbeits- und Lieferwege.
+Ihre unveränderten Phasen lassen Zeit für Vorbereitung und sichere Warteplätze.
+
+Die Steigerung erfolgt über Dreifachankunft, tragende Rückfracht, mehrstufige
+Umladung, Sicherung eines mobilen Helfers, Sprengvorrat, zwei gekoppelte Schächte,
+Magnet-/Mäher-Umschaltung und eine dreistöckige Versorgung im Finale. Kein neuer
+Physiktyp, keine engeren Laserphasen und keine Vergrößerung des Spielfelds.
+Titel/Hinweise in DE/EN/ES/FR und Backend-Punktegrenzen sind aktualisiert.
+Die alten 61–70 bleiben ausschließlich als historische Mechanik-Testkarten erhalten.
+
+**Als Nächstes:** menschlicher Durchlauf 60 → 61 → 70, insbesondere Reihenfolge,
+Lesbarkeit der Frachtwege und empfundene Steigerung bewerten. Technische
+Lösungsreplays ersetzen diesen Spieltest nicht. Anschließend Kapitel 8 auf die
+neue Rätseltiefe abstimmen; neue Regeln weiterhin zuerst gemeinsam besprechen.
 
 ### Neue Spielelemente – Vorschläge, noch nicht implementiert
 

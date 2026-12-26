@@ -1,0 +1,33 @@
+---
+import SupportPrivacy from '../../../shared/SupportPrivacy.astro';
+import {robbyLegalCopy,ROBBY_PRIVACY_TOPICS,ROBBY_TERMS_TOPICS} from '../lib/robby-legal-copy';
+import {ROBBY_ACK_KEY} from '../lib/robby-storage';
+import {ROBBY_LEVEL_COUNT} from '../lib/robby-expansion-levels';
+import type {Language} from '../lib/i18n';
+const {lang,kind}=Astro.props as {lang:Language;kind:'privacy'|'terms'},g=robbyLegalCopy[lang];
+const sections=kind==='privacy'?ROBBY_PRIVACY_TOPICS.map(id=>({id,...g.privacy[id]})):ROBBY_TERMS_TOPICS.map(id=>({id,...g.terms[id]}));
+const storageLabels={de:['Speicherentscheidung','Sprache, Design, Farbschema und Schriftgröße'],en:['Storage choice','Language, appearance, palette and font size'],es:['Decisión de almacenamiento','Idioma, diseño, paleta y tamaño de letra'],fr:['Choix de stockage','Langue, thème, palette et taille du texte']}[lang];
+---
+<div class="robby-legal-content">
+ {sections.map((section,index)=><section id={'robby-'+kind+'-'+section.id} aria-labelledby={'robby-'+kind+'-'+section.id+'-title'}>
+  <h2 id={'robby-'+kind+'-'+section.id+'-title'}>{index+1}. {section.title}</h2>
+  {section.paragraphs.map(paragraph=><p>{paragraph.replaceAll('{levels}',String(ROBBY_LEVEL_COUNT))}</p>)}
+  {kind==='privacy'&&section.id==='controller'&&<address>
+   <strong>JackTools.Net UG (haftungsbeschränkt)</strong><br/>Im Kirchfeld 27<br/>38304 Wolfenbüttel<br/>{({de:'Deutschland',en:'Germany',es:'Alemania',fr:'Allemagne'})[lang]}<br/>
+   <a href="mailto:jacktoolsnet@gmail.com">jacktoolsnet@gmail.com</a><br/><a href="tel:+4917641235774">+49 (0) 176 / 41 23 57 74</a>
+  </address>}
+  {kind==='privacy'&&section.id==='confirmation'&&<p><code>{ROBBY_ACK_KEY}</code></p>}
+  {kind==='privacy'&&section.id==='appearance'&&<ul>
+   <li><code>jacktools.games.storage-consent.v1</code>: {storageLabels[0]}</li>
+   <li><code>jacktools.games.appearance.v1</code>: {storageLabels[1]}</li>
+  </ul>}
+  {kind==='privacy'&&section.id==='bases'&&<p>{g.sources}: <a href={'https://eur-lex.europa.eu/eli/reg/2016/679/oj/'+({de:'deu',en:'eng',es:'spa',fr:'fra'})[lang]} rel="noreferrer">{lang==='de'?'DSGVO':lang==='en'?'GDPR':'RGPD'}</a> · <a href="https://www.gesetze-im-internet.de/ttdsg/__25.html" rel="noreferrer">§ 25 TDDDG (DE)</a></p>}
+  {kind==='privacy'&&section.id==='rights'&&<p><a href="https://www.lfd.niedersachsen.de/beschwerde" rel="noreferrer">{g.complaint}</a></p>}
+  {kind==='privacy'&&section.id==='contact'&&<SupportPrivacy lang={lang}/>}
+ </section>)}
+</div>
+<style>
+ .robby-legal-content{min-width:0;overflow-wrap:anywhere}
+ .robby-legal-content section{scroll-margin-top:8rem}
+ address{font-style:normal;line-height:1.75}
+</style>

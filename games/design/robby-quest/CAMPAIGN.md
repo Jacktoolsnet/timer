@@ -6,14 +6,14 @@ Stand: 26. Dezember 2026.
 Alle zehn Kapitel sind umgesetzt. Die Erweiterungen wurden als getestete
 Pakete gebaut, nicht als zufällige Fülllevel.
 
-> **Aktuelle Qualitätsrunde:** Kapitel 1–6 wurden als zusammenhängender Lernpfad neu aufgebaut.
+> **Aktuelle Qualitätsrunde:** Kapitel 1–7 wurden als zusammenhängender Lernpfad neu aufgebaut.
 > Der verbindliche neue Lernpfad und die Kapitel-Abnahme stehen in
-> [LEARNING-PATH.md](./LEARNING-PATH.md). Kapitel 7–10 sind noch nicht dramaturgisch
+> [LEARNING-PATH.md](./LEARNING-PATH.md). Kapitel 8–10 sind noch nicht dramaturgisch
 > überarbeitet. Die folgenden Paketnachweise dokumentieren überwiegend den
 > ursprünglichen Ausbau, nicht eine bereits abgenommene Schwierigkeitskurve.
 
 Die detaillierten früheren Paketbeschreibungen und Leveltitel weiter unten sind
-historische Entwicklungsnachweise. Für die neu gebauten Level 01–60 gilt
+historische Entwicklungsnachweise. Für die neu gebauten Level 01–70 gilt
 ausschließlich der oben verlinkte Lernpfad.
 
 ## Dramaturgie
@@ -30,13 +30,13 @@ Alle veröffentlichten Level bleiben frei anwählbar.
 | 4 – Die vernetzte Fabrik | 31–40 | Neu: zehn eigene Raumpläne, ein Portalpaar, drei nötige Gewichte, Wartungswege, Rückfracht, geteilte Ankunft und vierfache Versorgung als Finale. Technisch geprüft; nach Korrekturen positives Spieltest-Feedback bis 40. |
 | 5 – Zerbrechliches Gleichgewicht | 41–50 | Erneut verschärft nach Feedback „41 leichter als 40“: fünf, ab 46 sechs notwendige Gewichte; gemeinsame Ladeplätze, echte Zugangsabhängigkeiten, Kiste als Brücke, Rettung vor Sprengung, gekoppelter Gegenverkehr und wartende B-Fracht. Mäher 45/48 bleiben. Neue Fassung noch menschlich prüfen. |
 | 6 – Wege durch den Raum | 51–60 | Neu: sechs bis acht Gewichte, geschaltete Entladung, tragende Ankünfte, doppelte Umladung, kontrollierter Mäher und Rettung vor Sprengung. Anschluss an den neuen 50er gebaut; menschliche Abnahme offen. |
-| 7 – Energie im Takt | 61–70 | Timing beim Transport statt hektischer Reaktionen. Fertig. |
+| 7 – Energie im Takt | 61–70 | Neu gebaut: acht bis zehn gekoppelte Eingaben, Mäher auf jeder Karte, 2–5 gezielt eingesetzte Laserfelder. Menschliche Abnahme offen. |
 | 8 – Die autonomen Gärten | 71–80 | Mäher als berechenbarer Mitspieler und Störfaktor; optionale Sammelwege. Fertig. |
 | 9 – Kettenreaktionen | 81–90 | Kontrollierte Wirkungsfolgen mit Zwischenstopps und Sicherungen. Fertig. |
 | 10 – Das Herz der Werkstatt | 91–100 | Meisterprüfungen aus bekannten Regeln; großes, lesbares Finale. Fertig. |
 
-Die ehemaligen Funktions-Testlevel 01–60 wurden durch den neuen Lernpfad ersetzt.
-Level 61–100 bleiben in dieser Runde unverändert und werden kapitelweise geprüft.
+Die ehemaligen Funktions-Testlevel 01–70 wurden durch den neuen Lernpfad ersetzt.
+Level 71–100 bleiben in dieser Runde unverändert und werden kapitelweise geprüft.
 Das Spiel ist noch nicht veröffentlicht; bestehende Test-Boards erfordern keine
 neue Wertungsversion. Der alte Lernpfad ist ausdrücklich nicht mehr verbindlich.
 
@@ -50,6 +50,21 @@ neue Wertungsversion. Der alte Lernpfad ist ausdrücklich nicht mehr verbindlich
 - Blumen, Pilze, Samen und Sammelgruppen bleiben freiwillige Punkteziele.
 - Kein Pflicht-Perfektlauf; kein allgemeines Zeitlimit. Fehler sollen verständlich sein.
 - Kombinationen sind Entwürfe und dürfen nach Spieltests geändert werden.
+
+## Neufassung Kapitel 7 (61–70)
+
+Maßgeblich sind `robby-rhythm-levels.ts`, die vier Sprachfassungen in
+`robby-rhythm-copy.ts` und der Liefergraph im [Lernpfad](./LEARNING-PATH.md#kapitel-7--energie-im-takt-neufassung-6170).
+Acht Eingaben ab 61, neun ab 65, zehn im Finale; ein Mäher pro Karte, ab 66 überwiegend zwei.
+Die Helfer bedienen Platten, öffnen Frachtstützen oder lösen gezielte Sprengungen
+aus. Laserfelder sind echte Übergaben und Servicewege mit unverändertem Takt.
+Der Schwerpunkt liegt auf Reihenfolge, Empfangsräumung, Sicherung und tragender
+Rückfracht, nicht auf Reaktionsgeschwindigkeit. Alle zehn neuen Levels haben acht
+Herzen und keine Bonusblumen; die Backend-Punktegrenzen betragen daher je 800.
+
+Die **nachfolgenden Pakete dokumentieren die ursprüngliche Entwicklung**.
+Ihre einfachen Laser-/Mäher-Einführungen in 61–70 sind inzwischen nur archivierte
+Mechanikregressionen und beschreiben nicht mehr die spielbaren Karten.
 
 ## Paket 1 – neue Werkstätten 25–34 (umgesetzt)
 

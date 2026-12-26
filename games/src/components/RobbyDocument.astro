@@ -1,16 +1,27 @@
 ---
-import SupportPrivacy from '../../../shared/SupportPrivacy.astro';
 import RobbyGuide from './RobbyGuide.astro';
+import RobbyLegalContent from './RobbyLegalContent.astro';
+import GameDocumentLinks from './GameDocumentLinks.astro';
 import Layout from '../layouts/Layout.astro';
-import {robbyBoardCopy} from '../lib/robby-board-copy';
 import {robbyCopy} from '../lib/robby-copy';
+import {robbyLegalCopy,ROBBY_LEGAL_DATE} from '../lib/robby-legal-copy';
+import {ROBBY_ACK_REVISION} from '../lib/robby-storage';
 import type {Language} from '../lib/i18n';
-const {lang,kind}=Astro.props as {lang:Language;kind:'privacy'|'terms'|'usage'},c=robbyCopy[lang],b=robbyBoardCopy(lang),portalLang=lang==='de'?'de':'en';
+const {lang,kind}=Astro.props as {lang:Language;kind:'privacy'|'terms'|'usage'},c=robbyCopy[lang],g=robbyLegalCopy[lang],portalLang=lang==='de'?'de':'en',fallback=!['de','en'].includes(lang);
 ---
 <Layout lang={lang} title={c[kind]+' · JackTools Robby Quest'} description={c.description} route={'jacktools-robby-quest-'+kind} legal noindex={kind!=='usage'}>
  <article class="legal-page"><p class="eyebrow">JACKTOOLS / ROBBY QUEST</p><h1>{c[kind]}</h1><h2>JackTools Robby Quest · {c.prototype}</h2>
- {kind==='usage'?<RobbyGuide lang={lang}/>:kind==='privacy'?<><p>{c.privacyBody}</p><p>{b.publicationHelp}</p><p>{c.privacySite}</p><p><a href={'/'+portalLang+'/privacy/'}>{c.portalPrivacy}{!['de','en'].includes(lang)&&' (EN)'}</a></p></>:<><p>{c.termsBody}</p><p>{c.safety}</p><p><a href={'/'+portalLang+'/terms/'}>{c.portalTerms}{!['de','en'].includes(lang)&&' (EN)'}</a></p></>}
- {kind==='privacy'&&<SupportPrivacy lang={lang}/>}<nav class="legal-nav">{(['privacy','terms','usage'] as const).filter(k=>k!==kind).map(k=><a href={'/'+lang+'/jacktools-robby-quest-'+k+'/'}>{c[k]}</a>)}</nav>
- <p><a href={'/'+portalLang+'/legal/'}>{c.operator}{!['de','en'].includes(lang)&&' (EN)'}</a></p><p class="legal-back"><a href={'/'+lang+'/jacktools-robby-quest/'}>← JackTools Robby Quest</a></p>
+ <p><time datetime={ROBBY_LEGAL_DATE}>{g.updated}</time><br/>{g.revision}: <code>{ROBBY_ACK_REVISION}</code></p>
+ {kind==='usage'?<RobbyGuide lang={lang}/>:<RobbyLegalContent lang={lang} kind={kind}/>}
+ <footer class="robby-document-footer">
+  <GameDocumentLinks lang={lang} game="robby" showHeading={kind!=='usage'}/>
+  <p class="robby-portal-links"><a href={'/'+portalLang+'/legal/'} hreflang={portalLang}>{c.operator}{fallback&&' (EN)'}</a> · <a href={'/'+portalLang+'/privacy/'} hreflang={portalLang}>{c.portalPrivacy}{fallback&&' (EN)'}</a> · <a href={'/'+portalLang+'/terms/'} hreflang={portalLang}>{c.portalTerms}{fallback&&' (EN)'}</a> · <a href={'/'+lang+'/usage/'}>{g.portalUsage}</a></p>
+  <p class="legal-back"><a href={'/'+lang+'/jacktools-robby-quest-info/'}>← {g.details}</a> · <a href={'/'+lang+'/jacktools-robby-quest/'}>JackTools Robby Quest →</a></p>
+ </footer>
  </article>
 </Layout>
+<style>
+ .robby-document-footer{margin-top:2rem;padding-top:1.5rem;border-top:1px solid var(--line);overflow-wrap:anywhere}
+ .robby-portal-links{line-height:1.9}
+ @media print{.robby-document-footer{display:none}}
+</style>

@@ -89,12 +89,23 @@ weiter. Echte Eingabelösungen, unabhängige Wiederholung, langsames Erkunden,
 Bandphasen, notwendige Ausgangssperren und Verlustfälle werden geprüft.
 Die tatsächliche Schwierigkeitskurve muss im menschlichen Test 50 → 51 → 60
 bewertet werden; technische Lösbarkeit beweist keine nahtlose Steigerung.
-**61–100 bleiben zunächst unverändert** und folgen kapitelweise nach dem
-[Lernpfad](design/robby-quest/LEARNING-PATH.md). Der Anschluss 60 → 61 ist noch
-nicht neu abgestimmt.
+**Kapitel 7 (61–70) ist ebenfalls neu gebaut.** Acht notwendige Eingaben setzen
+60 fort, ab 65 sind es neun und in 70 zehn. Jede Karte nutzt einen Mäher, ab 66
+überwiegend zwei: Fracht freilegen, selbst eine Platte halten, eine Sicherungskiste erwarten
+oder eine gezielte Sprengung auslösen. Zwei bis fünf Laserfelder pro Karte sind
+in Übergaben und Arbeitswege eingebunden, ohne verkürzte Phasen. Dreifachankunft,
+tragende Rückfracht, zweifache Umladung, Magnet-/Mäher-Umschaltung und ein
+Dreistock-Finale verlangen Planung statt schnellerer Eingaben. Normale Replays,
+spätes Eintreffen und langsames Erkunden, verschiedene Phasen und notwendige
+Ausgangssperren werden geprüft. Titel und Hinweise sind in DE/EN/ES/FR angepasst.
+Die ursprünglichen 61–70 sind ausschließlich als Mechanik-Testkarten archiviert.
+**71–100 bleiben vorerst unverändert**; der Übergang zu Kapitel 8 wird später
+überarbeitet. Der menschliche Test 60 → 61 → 70 bleibt erforderlich, um die
+subjektive Steigerung zu bewerten. Details im
+[Lernpfad](design/robby-quest/LEARNING-PATH.md).
 
 Das Spiel ist noch nicht veröffentlicht: keine neue Ranglisten-Regelversion.
-Backend-Punktegrenze für Level 01–60 liegt bei 800, nur Level 25, 35, 45 und 55
+Backend-Punktegrenze für Level 01–70 liegt bei 800, nur Level 25, 35, 45 und 55
 mit je zwei freiwilligen Blumen erlauben 1000 Punkte. Die Grenzen sind im
 Company-Backend synchron angepasst: beim Deployment ebenfalls aktualisieren.
 Keine Migration und keine neuen .env-Werte erforderlich.

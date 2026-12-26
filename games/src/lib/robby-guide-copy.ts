@@ -8,7 +8,7 @@ type GuideCopy={contents:string;campaign:string;campaignBody:string;controls:str
 /** Player-facing reference for the current campaign, separate from the pause menu. */
 export const robbyGuideCopy:Record<Language,GuideCopy>={
  de:{
-  contents:'In dieser Anleitung',campaign:'Die Werkstatt-Reise',campaignBody:'{levels} Level in {chapters} Kapiteln mit jeweils {size} Werkstätten. Alle Level sind über die Levelwahl frei erreichbar. Die ersten Kapitel führen die Mechaniken ein; spätere Werkstätten kombinieren sie zu Lieferketten und Rätseln.',controls:'Steuerung',requirements:'Zum Spielen brauchst Du JavaScript und einen Browser mit WebGL. Bestätige vor dem Start die erforderlichen Angaben im Einstiegsdialog. Die Anleitung selbst ist auch ohne JavaScript lesbar.',
+  contents:'In dieser Anleitung',campaign:'Die Werkstatt-Reise',campaignBody:'{levels} Level in {chapters} Kapiteln mit jeweils {size} Werkstätten. Alle Level sind über die Levelwahl frei erreichbar. Die ersten Kapitel führen die Mechaniken ein; spätere Werkstätten kombinieren sie zu Lieferketten und Rätseln.',controls:'Steuerung',requirements:'Das Spiel richtet sich an Personen ab 18 Jahren. Zum Spielen brauchst Du JavaScript und einen Browser mit WebGL. Bestätige vor dem Start die erforderlichen Angaben im Einstiegsdialog; die Altersangabe ist eine Selbstauskunft. Die Anleitung selbst ist auch ohne JavaScript lesbar.',
   sections:{
    goal:{title:'Ziel und Grundregeln',items:[
     'Sammle in jeder Werkstatt alle acht Energieherzen und betrete danach den grünen Ausgang. Jedes Herz zählt 100 Punkte. Blumen und andere Boni sind freiwillig; verpasste Boni verhindern den Abschluss nicht.',
@@ -61,7 +61,7 @@ export const robbyGuideCopy:Record<Language,GuideCopy>={
   },
  },
  en:{
-  contents:'In this guide',campaign:'The workshop journey',campaignBody:'{levels} levels in {chapters} chapters of {size} workshops each. Every level is freely available in the level selector. Early chapters introduce the mechanics; later workshops combine them into delivery chains and puzzles.',controls:'Controls',requirements:'Playing requires JavaScript and a browser with WebGL. Complete the required confirmations in the entry dialog before starting. This guide is also readable without JavaScript.',
+  contents:'In this guide',campaign:'The workshop journey',campaignBody:'{levels} levels in {chapters} chapters of {size} workshops each. Every level is freely available in the level selector. Early chapters introduce the mechanics; later workshops combine them into delivery chains and puzzles.',controls:'Controls',requirements:'The game is intended for people aged 18 and over. Playing requires JavaScript and a browser with WebGL. Complete the required confirmations in the entry dialog before starting; age is self-declared. This guide is also readable without JavaScript.',
   sections:{
    goal:{title:'Goal and basic rules',items:[
     'Collect all eight energy hearts in each workshop, then enter the green exit. Each heart gives 100 points. Flowers and other bonuses are optional; missing them never prevents completion.',
@@ -114,7 +114,7 @@ export const robbyGuideCopy:Record<Language,GuideCopy>={
   },
  },
  es:{
-  contents:'En esta guía',campaign:'El viaje por los talleres',campaignBody:'{levels} niveles en {chapters} capítulos de {size} talleres cada uno. Todos están disponibles en el selector. Los primeros capítulos presentan las mecánicas; los posteriores las combinan en cadenas de entregas y puzles.',controls:'Controles',requirements:'Para jugar necesitas JavaScript y un navegador con WebGL. Completa las confirmaciones obligatorias del diálogo inicial. Esta guía también se puede leer sin JavaScript.',
+  contents:'En esta guía',campaign:'El viaje por los talleres',campaignBody:'{levels} niveles en {chapters} capítulos de {size} talleres cada uno. Todos están disponibles en el selector. Los primeros capítulos presentan las mecánicas; los posteriores las combinan en cadenas de entregas y puzles.',controls:'Controles',requirements:'El juego se dirige a mayores de 18 años. Para jugar necesitas JavaScript y un navegador con WebGL. Completa las confirmaciones obligatorias del diálogo inicial; la edad es autodeclarada. Esta guía también se puede leer sin JavaScript.',
   sections:{
    goal:{title:'Objetivo y reglas básicas',items:[
     'Recoge los ocho corazones de energía de cada taller y entra en la salida verde. Cada corazón da 100 puntos. Las flores y otros bonos son opcionales; perderlos nunca impide terminar.',
@@ -167,7 +167,7 @@ export const robbyGuideCopy:Record<Language,GuideCopy>={
   },
  },
  fr:{
-  contents:'Dans ce guide',campaign:'Le voyage dans les ateliers',campaignBody:'{levels} niveaux répartis en {chapters} chapitres de {size} ateliers. Tous sont accessibles librement dans le sélecteur. Les premiers chapitres présentent les mécaniques ; les suivants les combinent en chaînes de livraison et énigmes.',controls:'Commandes',requirements:'Pour jouer, activez JavaScript dans un navigateur compatible WebGL. Complétez les confirmations obligatoires du dialogue initial. Ce guide reste lisible sans JavaScript.',
+  contents:'Dans ce guide',campaign:'Le voyage dans les ateliers',campaignBody:'{levels} niveaux répartis en {chapters} chapitres de {size} ateliers. Tous sont accessibles librement dans le sélecteur. Les premiers chapitres présentent les mécaniques ; les suivants les combinent en chaînes de livraison et énigmes.',controls:'Commandes',requirements:'Le jeu s’adresse aux personnes de 18 ans et plus. Pour jouer, activez JavaScript dans un navigateur compatible WebGL. Complétez les confirmations obligatoires du dialogue initial ; l’âge est déclaré par vous-même. Ce guide reste lisible sans JavaScript.',
   sections:{
    goal:{title:'Objectif et règles de base',items:[
     'Récupérez les huit cœurs d’énergie de chaque atelier, puis entrez dans la sortie verte. Chaque cœur rapporte 100 points. Les fleurs et autres bonus sont facultatifs ; les manquer n’empêche jamais de terminer.',
