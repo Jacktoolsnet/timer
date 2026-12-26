@@ -36,3 +36,11 @@ test('revised balance chapter only permits the optional courtyard flowers',()=>{
  assert.throws(()=>robbyResult({...result,points:1025},'level-45'));
  for(const level of [41,42,43,44,46,47,48,49,50])assert.throws(()=>robbyResult({...result,points:825},'level-'+level));
 });
+
+
+test('revised spatial chapter keeps six to eight required weights and only optional flowers score extra',()=>{
+ assert.deepEqual(ROBBY_MAX_POINTS.slice(50,60),[800,800,800,800,1000,800,800,800,800,800]);
+ assert.equal(robbyResult({...result,points:1000},'level-55').points,1000);
+ assert.throws(()=>robbyResult({...result,points:1025},'level-55'));
+ for(const level of [51,52,53,54,56,57,58,59,60])assert.throws(()=>robbyResult({...result,points:825},'level-'+level));
+});
