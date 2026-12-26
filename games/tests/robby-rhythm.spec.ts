@@ -2,8 +2,10 @@ import {test,expect} from '@playwright/test';
 import {robbyCampaignCopy} from '../src/lib/robby-campaign-copy';
 
 for(const lang of ['de','en'] as const)test(`${lang}: revised rhythm workshops load through the real journey and remain playable`,async({page},info)=>{
- test.setTimeout(120000);
+ test.setTimeout(180000);
  const errors:string[]=[];page.on('pageerror',error=>errors.push(error.message));
+ // Keep software-WebGL CI responsive; geometry and CSS dimensions stay unchanged.
+ await page.addInitScript(()=>Object.defineProperty(window,'devicePixelRatio',{get:()=>.5}));
  await page.emulateMedia({reducedMotion:'reduce'});
  await page.route('**/*',r=>['127.0.0.1','localhost'].includes(new URL(r.request().url()).hostname)?r.continue():r.abort());
  await page.route('**/api/v1/games/robby/**',r=>r.fulfill({status:503,body:'{}'}));

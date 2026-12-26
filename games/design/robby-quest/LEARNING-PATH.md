@@ -864,6 +864,13 @@ mitgezählt. Alle Bretter bleiben 16×11 mit acht Herzen.
   gegenüber bisherigen Levels verkürzt.
 - Keine isolierten Ziertore oder optionalen Platten als scheinbare Hauptaufgabe.
   Stützen und Sicherungskisten haben einen nachvollziehbaren Auftrag.
+- Zwischen Förderband und Mäherplatte liegt absichtlich ein freies Feld. Ein Band
+  bis direkt an die Platte würde den Helfer im selben Tick zurückschieben und
+  seine Sicherungskiste überflüssig machen. Zwei vorgelagerte Bandfelder halten
+  den Helfer außerdem vom senkrechten Abwurf fern: Seine Sperrkiste kommt
+  waagrecht an und wartet bei belegtem Ziel, statt auf ihn fallen zu können.
+- Die Prüffälle entfernen jede mobile Sicherung testweise: Ohne die Kiste wird
+  der Stromkreis tatsächlich wieder unterbrochen; mit ihr bleibt er stabil.
 - Ehemalige Level 61–70 sind für alte Mechanikregressionen archiviert. Sie gelten
   nicht als Lösungsnachweis der neuen Karten. IDs und `workshop-v1` bleiben vor
   Erstveröffentlichung erhalten. Backend-Cap: alle zehn neuen Karten 800 Punkte.
