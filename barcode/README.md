@@ -8,6 +8,11 @@ lokal gespeichert. Barcode- und Bankdaten speichert die Anwendung nicht.
 
 ## Enthalten
 
+- Stilabhängige Hintergrundanimationen wie auf der Hauptseite: Funken (Warm),
+  gleitende Linien (Minimal), Zeichenregen (Technisch), Farbnebel (Soft).
+  Über einen Slide-Toggle abschaltbar; bei reduzierter Bewegung, erzwungenen
+  Systemfarben und im Druck ausgeblendet. Canvas und Animationen werden lokal
+  aus `../shared/background*` erzeugt und gehören nie zum exportierten Codebild.
 - 108 bwip-js-Formate mit jeweils eigener lokalisierter Seite, Suche und Kategorien.
 - QR, Data Matrix, Aztec, PDF417, Code 128, EAN/UPC, GS1, HIBC und Postformate.
 - Beispiele und geprüfte Encoder-Vorgaben für Spezialformate; automatische Vorschau.

@@ -1,7 +1,9 @@
 import { initializeTheme } from '../../../shared/theme';
+import { initializeBackgroundAnimation } from '../../../shared/background';
 import { storageAllowed, CONSENT_KEY } from '../lib/storage';
 import { STORAGE_KEY, type ColorScheme } from '../lib/engine';
 initializeTheme(() => persistAppearance());
+initializeBackgroundAnimation();
 const dialog = document.querySelector<HTMLDialogElement>('#privacy-dialog')!;
 document.querySelector('#privacy-open')?.addEventListener('click', () => dialog.showModal());
 document.querySelector('#clear-storage')?.addEventListener('click', e => {

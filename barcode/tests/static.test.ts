@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {readFileSync,existsSync} from 'node:fs';
 import bwipjs from 'bwip-js/node';
 import {barcodeText} from '../src/lib/barcode-text.ts';
+import {backgroundCopy} from '../../shared/background-copy.ts';
 const read=(path:string)=>readFileSync(new URL('../dist/'+path,import.meta.url),'utf8');
 const formats=[...bwipjs.symbolList.map(f=>f.bcid).filter(id=>!['raw','symbol','swissqrcode'].includes(id)),'epc'];
 test('all supported formats have four localized canonical pages and sitemap entries',()=>{
@@ -69,11 +70,22 @@ test('all buttons retain a label and contain decorative SVG icons in every langu
  }
 });
 
+test('all page types include a decorative background and a localized, safe motion control',()=>{
+ for(const lang of ['en','de','es','fr'] as const)for(const route of ['', 'qrcode/', 'epc/', 'usage/','licenses/']){
+  const html=read(`${lang}/${route}index.html`);
+  const canvas=html.match(/<canvas\b[^>]*id="ambient-background"[^>]*>/)![0];
+  assert.ok(canvas.includes('aria-hidden="true"'));assert.match(canvas,/\bhidden\b/);
+  const toggle=html.match(/<input\b[^>]*id="background-motion"[^>]*>/)![0];
+  assert.ok(toggle.includes('role="switch"'));assert.match(toggle,/\bdisabled\b/);
+  assert.ok(html.includes(backgroundCopy[lang].label));assert.ok(html.includes(backgroundCopy[lang].requires));
+ }
+});
+
 test('all checkbox inputs are presented as labelled slide switches',()=>{
  for(const lang of ['en','de','es','fr'])for(const route of ['',...formats,'usage','licenses',...(['en','de'].includes(lang)?['privacy','legal']:[])]){
   const html=read(`${lang}/${route?route+'/':''}index.html`);
   const checkboxes=[...html.matchAll(/<input\b[^>]*type="checkbox"[^>]*>/g)];
-  assert.equal(checkboxes.length,formats.includes(route)?2:1,`${lang}/${route}: switch count`);
+  assert.equal(checkboxes.length,formats.includes(route)?3:2,`${lang}/${route}: switch count`);
   for(const [input] of checkboxes){
    assert.match(input,/role="switch"/,`${lang}/${route}: switch semantics`);
    assert.ok(html.includes(`${input}<span class="storage-switch-track" aria-hidden="true"`),`${lang}/${route}: decorative slide track`);

@@ -10,12 +10,15 @@ import '../styles/global.css';
 import '../../../shared/sticky-header.css';
 import '../../../shared/header-spacing.css';
 import '../../../shared/page-entry.css';
+import '../../../shared/ambient-background.css';
+import {backgroundCopy} from '../../../shared/background-copy';
 import { colorSchemes } from '../lib/engine';
 import { getDictionary, languages, languageNames, type Language } from '../lib/i18n';
 import '../../../shared/content-links.css';
 interface Props { lang: Language; title: string; description: string; route: string; noindex?: boolean; legal?: boolean; backToFormats?: boolean }
 const { lang, title, description, route, noindex = false, legal = false, backToFormats = false } = Astro.props;
 const t = getDictionary(lang);
+const motion = backgroundCopy[lang];
 const canonical = new URL(Astro.url.pathname === '/' ? '/en/' : Astro.url.pathname, Astro.site);
 const alternateLanguages = legal && route !== 'usage' && route !== 'licenses' ? (['en', 'de'] as const) : languages;
 ---
@@ -73,6 +76,7 @@ const alternateLanguages = legal && route !== 'usage' && route !== 'licenses' ? 
     <ThemeInit namespace="jacktools.barcode" />
   </head>
   <body class:list={{ "legal-document": legal }}>
+    <canvas id="ambient-background" class="ambient-background" aria-hidden="true" hidden></canvas>
     <a class="skip-link" href="#main">{lang === 'de' ? 'Zum Inhalt' : lang === 'es' ? 'Ir al contenido' : lang === 'fr' ? 'Aller au contenu' : 'Skip to content'}</a>
     <div class="site-shell">
       <header class:list={['site-header', {'has-back-link':backToFormats}]}>
@@ -129,6 +133,10 @@ const alternateLanguages = legal && route !== 'usage' && route !== 'licenses' ? 
               <label for="font-size">{t.fontSize}<output id="font-size-value" for="font-size">100 %</output></label>
               <input id="font-size" type="range" min="0" max="3" step="1" value="0" aria-valuetext="100 %" />
               <div class="font-size-steps" aria-hidden="true"><span>100 %</span><span>110 %</span><span>120 %</span><span>130 %</span></div>
+            </div>
+            <div class="storage-choice background-motion-choice">
+              <label><span class="storage-switch"><input id="background-motion" type="checkbox" role="switch" checked disabled aria-describedby="background-motion-status" /><span class="storage-switch-track" aria-hidden="true"></span></span><span>{motion.label}</span></label>
+              <p id="background-motion-status" role="status">{motion.requires}</p>
             </div>
             <div class="storage-choice"><label><span class="storage-switch"><input type="checkbox" role="switch" id="remember-preferences" /><span class="storage-switch-track" aria-hidden="true"></span></span> <span>{t.rememberPreferences}</span></label><p id="storage-status" role="status"></p></div>
             </div>
