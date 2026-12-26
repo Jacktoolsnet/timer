@@ -38,9 +38,13 @@ export function robbyRhythmRows(level:number):string[]{
   put('#',[[7,6],[9,6],[5,7]]);put('Z',[[7,3],[10,7]]);put('Y',[[9,3]]);
   rect(5,7,8,9);put('m',[[8,7]]);put('I',[[5,8]]);put('J',[[6,8]]);put('K',[[7,8]]);put('E',[[7,9]]);
   put('R',[[1,9]]);put('h',[[1,1],[7,1],[1,6],[4,7],[10,1],[11,6],[14,7],[14,9]]);break;
+ // The bare tile immediately before each mobile helper's plate is intentional:
+ // a belt there would return it in the same tick, making its blocking crate redundant.
+ // Two feeder belts keep the helper away from the vertical drop: its blocker
+ // arrives horizontally and waits safely instead of ever falling onto it.
  case 63: // A mobile fourth worker becomes a stable I input only after II delivers its conveyor backstop.
-  put('r',[[6,4]]);put('>',[[7,4],[8,4]]);put('1',[[9,4]]);source('C',7,2);put('J',[[7,3]]);
-  put('#',[[5,3],[6,3],[8,3],[9,3],[5,4],[10,4],[6,5],[7,5],[8,5],[9,5]]);
+  put('r',[[8,4]]);put('>',[[6,4],[7,4]]);put('1',[[9,4]]);source('C',6,2);put('J',[[6,3]]);
+  put('#',[[5,3],[7,3],[8,3],[9,3],[5,4],[10,4],[6,5],[7,5],[8,5],[9,5]]);
   source('C',12,1);put('I',[[12,2]]);put('p',[[12,3],[4,3]]);put('C',[[4,4]]);put('#',[[4,5]]);
   put('2',[[3,5],[14,6],[6,9]]);put('3',[[12,7],[10,8]]);put('1',[[3,8],[12,8]]);put('q',[[5,4],[11,6]]);
   put('C',[[13,4],[2,7],[11,7],[9,7],[5,8]]);
@@ -76,8 +80,8 @@ export function robbyRhythmRows(level:number):string[]{
   rect(7,4,10,6);put('I',[[7,5]]);put('J',[[8,5]]);put('E',[[9,5]]);
   put('R',[[1,9]]);put('h',[[4,1],[8,1],[11,1],[1,7],[5,8],[8,8],[11,9],[14,9]]);break;
  case 67: // The first helper is locked onto II; only then does the second helper demolish the two-load return vault.
-  put('r',[[3,3]]);put('>',[[4,3],[5,3]]);put('2',[[6,3]]);source('C',4,1);put('I',[[4,2]]);
-  put('#',[[2,3],[3,2],[5,2],[6,2],[7,3],[3,4],[4,4],[5,4],[6,4]]);
+  put('r',[[5,3]]);put('>',[[3,3],[4,3]]);put('2',[[6,3]]);source('C',3,1);put('I',[[3,2]]);
+  put('#',[[2,3],[4,2],[5,2],[6,2],[7,3],[3,4],[4,4],[5,4],[6,4]]);
   mowerShaft(13,'J','p');put('D',[[13,1]]);put('p',[[11,6]]);put('X',[[12,2]]);
   rect(9,1,11,3);put('m',[[11,2]]);put('C',[[10,1],[10,2]]);put('q',[[9,2],[3,6]]);
   put('C',[[3,7],[8,6],[11,7],[6,7],[6,5],[9,5]]);
@@ -88,21 +92,21 @@ export function robbyRhythmRows(level:number):string[]{
  case 68: // First delivery clears A, II dispatches the helper, then B returns the last load through A onto its new support.
   mowerShaft(2,'J','p');put('m',[[2,6]]);put('p',[[2,7],[5,1]]);put('#',[[1,6]]);
   put('q',[[3,6],[12,6]]);put('t',[[12,3],[11,9]]);put('C',[[5,2],[3,7],[13,6],[6,7],[11,7],[9,7],[13,2]]);
-  put('l',[[11,4]]);put('<',[[10,4],[9,4]]);put('2',[[8,4]]);source('C',10,2);put('I',[[10,3]]);
-  put('#',[[7,4],[8,3],[9,3],[11,3],[12,4],[8,5],[9,5],[10,5],[11,5]]);
+  put('l',[[9,4]]);put('<',[[10,4],[11,4]]);put('2',[[8,4]]);source('C',11,1);put('I',[[11,2],[11,3]]);
+  put('#',[[7,4],[8,3],[9,3],[10,3],[12,4],[8,5],[9,5],[10,5],[11,5]]);
   put('1',[[4,5],[7,9],[12,9]]);put('2',[[6,5],[10,9]]);put('3',[[5,5],[5,4],[14,4]]);
   put('#',[[4,6],[5,6],[6,6],[3,8],[6,8],[11,8],[9,8],[13,7],[13,3],[14,5]]);
   put('Z',[[4,2],[10,7]]);put('Y',[[6,2],[14,2]]);
   rect(1,8,3,9);put('#',[[4,9]]);put('I',[[1,8]]);put('J',[[1,9]]);put('K',[[2,9]]);put('E',[[3,9]]);
-  put('R',[[4,8]]);put('h',[[4,1],[7,1],[12,1],[1,7],[7,6],[8,9],[10,6],[14,9]]);break;
+  put('R',[[4,8]]);put('h',[[4,1],[7,1],[13,1],[1,7],[7,6],[8,9],[10,6],[14,9]]);break;
  case 69: // Ten inputs: a mobile launch supply, three A/B freights, a three-storey tower and the final locked-in helper.
   mowerShaft(13,'I','t');put('t',[[2,5]]);put('#',[[2,6],[3,6]]);put('2',[[3,5]]);
   source('C',3,1);source('C',5,1);put('C',[[4,1]]);put('F',[[3,2],[4,2],[5,2]]);
   put('>',[[3,3],[4,3]]);put('K',[[5,3]]);row(4,3,6);
   put('p',[[6,3],[11,7]]);put('q',[[12,7],[8,2]]);put('#',[[11,8],[8,4]]);
-  put('C',[[8,3],[2,8],[13,8],[6,5],[10,2],[8,7]]);row(9,2,3);put('#',[[13,9],[6,6],[10,3],[11,5]]);
+  put('C',[[8,3],[2,8],[13,8],[6,5],[10,2],[7,7]]);row(9,2,3);put('#',[[13,9],[6,6],[10,3],[11,5]]);
   put('1',[[7,5],[9,5],[4,9]]);put('2',[[9,3],[9,4],[12,9],[11,4]]);put('3',[[5,6],[10,9]]);
-  put('r',[[7,9]]);put('>',[[8,9],[9,9]]);put('I',[[8,8]]);put('#',[[6,9],[7,8],[10,8],[11,9]]);
+  put('r',[[9,9]]);put('>',[[7,9],[8,9]]);put('I',[[7,8]]);put('#',[[6,9],[8,8],[9,8],[10,8],[11,9]]);
   put('#',[[7,6],[9,6],[5,7]]);put('Z',[[7,3],[10,7]]);put('Y',[[12,8],[11,2],[4,4]]);
   rect(1,1,2,4);put('I',[[2,1]]);put('J',[[1,1]]);put('K',[[1,2]]);put('E',[[1,3]]);
   put('R',[[6,7]]);put('h',[[7,1],[9,1],[4,5],[4,7],[10,1],[11,6],[14,7],[14,9]]);break;

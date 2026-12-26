@@ -86,7 +86,7 @@ function solve(level:number,delay=0,slow=false){
   shaft(11,4,2);go(9,2);push('right');
   shaft(7,5,3);go(9,3);push('left');shaft(9,5,3);go(8,3);
   for(const x of [3,4,5]){
-   go(x,2,false);tick(x===5?'left':'down');go(10,7,false);wait(50);go(4,3);push('right');wait(15);go(10,7);push('right');wait(15);go(7,3);push('right');
+   go(x,2,false);tick(x===5?'left':'down');go(10,7,false);wait(50);for(let n=0;!g.objects.some(o=>o.x===5&&o.y===3)&&n<1500;n++)tick();go(4,3);push('right');wait(15);go(10,7);push('right');wait(15);go(7,3);push('right');
   }
   shaft(12,9,8);go(14,8);push('left');
   shaft(4,9,8);go(3,8);go(1,8);push('right',2);wait(260);go(1,5);push('right');break;
@@ -236,7 +236,13 @@ test('mobile helpers are pinned onto required plates, not decorative wandering h
  for(const [level,x,y,bx,by] of [[63,9,4,8,4],[67,6,3,5,3],[68,8,4,9,4],[69,10,9,9,9]]){
   const {g}=completed.get(level)??solve(level);
   assert.ok(g.mowers?.some(m=>m.x===x&&m.y===y));assert.ok(g.objects.some(o=>o.kind==='crate'&&o.x===bx&&o.y===by));
-  assert.ok(g.circuits?.some(c=>c.plates.some(p=>p.x===x&&p.y===y)));
+  const circuit=g.circuits!.find(c=>c.plates.some(p=>p.x===x&&p.y===y))!;
+  for(const remove of [false,true]){
+   const check={...robbySnapshot(g),phase:'playing' as const,events:[]};check.player={...newRobby(robbyLevelRows(level)).player};
+   if(remove)check.objects=check.objects.filter(o=>o.x!==bx||o.y!==by);
+   let lostSupply=false;for(let i=0;i<300;i++){stepRobby(check);lostSupply ||= !robbyCircuitInputs(check,circuit.channel).powered;}
+   assert.equal(lostSupply,remove,'only its delivered blocking crate can keep the helper supply permanent');
+  }
   assert.ok(g.objects.every(o=>o.x===bx&&o.y===by||g.circuits?.some(c=>c.plates.some(p=>p.x===o.x&&p.y===o.y))),'remaining cargo has a plate or trapping job');
  }
 });
