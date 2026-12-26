@@ -11,7 +11,7 @@ test('second Racer diary remains available, fully localized, dated, indexed and 
  const errors:string[]=[];page.on('pageerror',error=>errors.push(error.message));
  for(const lang of languages){
   const post=getBlogPost(lang,'racer-update'),copy=racerUpdateBlogCopy[lang];
-  expect(getBlogPosts(lang)[0].key).toBe('robby');
+  expect(getBlogPosts(lang)[0].key).toBe('barcode');
   await page.goto('/'+lang+'/#games');await expect(page.locator('.blog-home .blog-post-card:visible')).toHaveAttribute('href',getBlogPath(lang,'robby'));
   await page.goto(post.path);
   await expect(page.locator('h1')).toHaveText(post.title);await expect(page.locator('html')).toHaveAttribute('lang',lang);

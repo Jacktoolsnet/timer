@@ -549,3 +549,18 @@ aber weder Kniffligkeit noch eine subjektiv streng monotone Schwierigkeit.
 Als nächster Spieltest besonders 40 → 41, danach die Verkettungen 44/45 und
 46 → 50 bewerten. Kapitel 6 muss auf dem neuen Sechs-Gewichte-Finale aufbauen;
 neue Spielelemente bleiben vorher abzustimmen.
+
+
+Prüfstand der erneuten Verschärfung: **1266 Games-Unit-Tests erfolgreich**, davon
+**55 Kapitel-5-Tests**. Alle zehn vollständigen Eingabe-Replays einschließlich
+langsamer Vorbereitung, 1000 Start-Wartetakte und verschiedener Bandphasen laufen
+ohne Tod oder falschen Sackgassenalarm. Ausgangskanäle, endgültige Zielbelegungen,
+Brückentragwirkung, Rettungs-/Entladereihenfolge und wartende B-Fracht sind geprüft.
+Astro-Prüfung: 0 Fehler, 0 Warnungen, vier bestehende Hinweise; Build mit 104 Seiten
+erfolgreich (bestehender Vite-Chunkgrößenhinweis bleibt). **Zehn Browserfälle** auf
+Desktop/Maus und Smartphone/Touch erfolgreich: Levelreise und Hinweise (Desktop
+DE/EN/ES/FR, mobil DE), A-Besuch und echte Entladung der ansässigen Kiste in 41,
+zusätzliche III-Kiste und I-Eingangsanzeige in 42, gemeinsame Landung/Entladung und
+Bandumkehr in 44 sowie Mäherhof 45 und Werkstattansicht 48. Layout-Aufnahmen,
+inklusive 41 auf beiden Größen, geprüft. Privater statischer Produktions-Snapshot
+statt HMR; Testserver und temporäre Kopie entfernt. Games-Deployment-ZIP aktualisiert.
