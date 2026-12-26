@@ -8,6 +8,8 @@ lokal gespeichert. Barcode- und Bankdaten speichert die Anwendung nicht.
 
 ## Enthalten
 
+- Permanente Header-Navigation „Generieren“ (Formatauswahl) / „Scannen“
+  (Bildleser), mit aktivem Bereich und sichtbaren Beschriftungen auch mobil.
 - Stilabhängige Hintergrundanimationen wie auf der Hauptseite: Funken (Warm),
   gleitende Linien (Minimal), Zeichenregen (Technisch), Farbnebel (Soft).
   Über einen Slide-Toggle abschaltbar; bei reduzierter Bewegung, erzwungenen
@@ -28,10 +30,13 @@ lokal gespeichert. Barcode- und Bankdaten speichert die Anwendung nicht.
   optional Betreff/Nachricht. Telefon: internationale Nummer mit Ländervorwahl.
 - Lokaler Bildleser unter `/{lang}/read/`: Dateiauswahl/Drag-and-drop für PNG,
   JPEG oder WebP bis 10 MiB, 16 Megapixel und 8192 Pixel pro Seite. Skalierung
-  auf höchstens 2048 Pixel pro Seite, ZXing in einem abbrechbaren Worker mit
-  12-Sekunden-Zeitlimit. Ein Code pro Bild, auch invertiert/gedreht; keine
-  Kamera, Uploads, automatische Linkaufrufe oder Speicherung von Inhalten.
-  Ausgelesenen Text kopieren oder als TXT herunterladen.
+  auf höchstens 2048 Pixel pro Seite, ZXing WASM (Reader, vollständig selbst
+  gehostet) in einem abbrechbaren Worker mit
+  12-Sekunden-Zeitlimit. Bis zu 32 Codes pro Bild, auch gemischte Formate und
+  invertierte/gedrehte Symbole. Gleiche Inhalte an verschiedenen Positionen
+  bleiben getrennte Ergebnisse. Pro Code kopieren/TXT herunterladen oder alle
+  Ergebnisse zusammen exportieren. Keine Kamera, Uploads, automatischen
+  Linkaufrufe oder Speicherung von Inhalten. PDFs werden nicht angenommen.
 - EPC/GiroCode unter `/{lang}/epc/`: Empfänger, IBAN, BIC, optional EUR-Betrag,
   Verwendungszweck oder RF-Referenz. Keine Zahlungsausführung, keine Bankanbindung.
   Kein Werbeskript auf dieser Seite. Banking-App-Kompatibilität praktisch testen.

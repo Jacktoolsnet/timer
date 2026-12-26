@@ -1,8 +1,8 @@
 # Robby Quest – dramaturgische Überarbeitung
 
 Stand: 26. Dezember 2026. **100 vorhandene Level; Kapitel 1–5 sind dramaturgisch
-überarbeitet, 1–4 nach Spieltest positiv abgenommen.** Kapitel 5 wird nach
-Wiederholungs-Feedback weiter verfeinert; 6–10 sind noch die bisherigen Entwürfe.
+überarbeitet und nach Spieltest positiv abgenommen.** In Kapitel 5 sind danach
+auf Nutzerwunsch zwei Mäher-Begegnungen ergänzt worden; 6–10 bleiben alte Entwürfe.
 Lösbarkeit ist keine Qualitätsbewertung.
 
 Das Spiel ist laut Betreiber noch nicht veröffentlicht. Bestehende Test-Ranglisten
@@ -22,10 +22,10 @@ Anfängeraufgaben führen; gleichzeitig nicht alle neuen Elemente sofort bündel
 | 2 · 11–20 | Kisten und Platten festigen, einfache Förderbänder | Erst kurze horizontale Lieferung, später ein vorbereiteter Fallweg; höchstens zwei klare Etappen | Neu gebaut, automatisiert geprüft; positives Feedback aus dem Spieltest |
 | 3 · 21–30 | Dauerhafte Schalter, Rissstützen, erste gezielte Sprengung | Auf Level 20 aufbauen, aber eigene Raumformen und Lösungswege statt Variationen derselben Förderstrecke | Neu gebaut, nach Korrekturen positives menschliches Feedback bis 40 |
 | 4 · 31–40 | Erste Transportportale, Serviceweg versus Fracht | Ein Portalpaar in bekannte Lieferaufgaben einbauen; sichtbare Ankunft, feste Zwischenablagen und sicherer Rückweg, kein Neustart der Schwierigkeit | Neu gebaut, nach Korrekturen positives menschliches Feedback bis 40 |
-| 5 · 41–50 | Unterstützung erhalten, Zwischenablagen, Reihenfolge | Vier Gewichte als Basis, ab 46 fünf; Fundamente erhalten, Fracht sortieren, Höhenwechsel und gegenläufige Transporte | Neu gebaut; 44/46/49 nach Wiederholungs-Feedback erneut überarbeitet, erneuter Spieltest offen |
-| 6 · 51–60 | Mehrere Portalpaare und getrennte Arbeitsräume | Räumliche Zusammenhänge statt mehr Laufstrecke; lesbare Empfangsstellen | Offen |
+| 5 · 41–50 | Unterstützung erhalten, Zwischenablagen, Reihenfolge | Vier Gewichte als Basis, ab 46 fünf; Fundamente erhalten, Fracht sortieren, Höhenwechsel und gegenläufige Transporte | Neu gebaut und nach Überarbeitung positiv abgenommen; nachträgliche Mäher-Ergänzungen in 45/48 noch menschlich prüfen |
+| 6 · 51–60 | Anspruchsvollere, gekoppelte Logistik; mehrere Portalpaare, kontrollierte Helfer | Mindestens fünf Gewichte als Basis, drei oder mehr voneinander abhängige Entscheidungen; neue Regel vorher abstimmen | Offen; höhere Rätseltiefe ausdrücklich gewünscht |
 | 7 · 61–70 | Taktbarrieren und schaltbare Magnetfelder | Getrennte sichere Einführung; großzügige Transportfenster statt Reflexprüfung | Offen |
-| 8 · 71–80 | Autonome Mäher, optionale Gartenwertungen | Zuerst getrennt beobachten, dann bewusst beeinflussen; keine zufallsabhängige Pflichtlösung | Offen |
+| 8 · 71–80 | Anspruchsvollere Mäher-/Gartenkombinationen | Mäher bereits in 45/48 vorgestellt; hier vertiefen, keine zufallsabhängige Pflichtlösung | Offen |
 | 9 · 81–90 | Kontrollierte Ketten aus bekannten Regeln | Zwei bis drei erkennbare Etappen, Zwischenhalte und sichere Vorbereitung | Offen |
 | 10 · 91–100 | Meisterschaft und Abschluss | Sinnvolle Gesamträtsel, letzte Gartenpause, Finale in klaren Teilzielen | Offen; insbesondere unnötige/eingemauerte Tore prüfen |
 
@@ -340,10 +340,10 @@ bekannter Lieferwege, nicht aus einer neuen Maschine oder Zeitdruck.
 | 42 | Die Zwischenetage | Breite Querhalle; obere Fracht landet auf einer unteren Rissablage, die zum seitlichen Schieben erhalten werden muss. Vier getrennte Aufgaben, keine neue Portalregel. |
 | 43 | Der freigesprengte Seitenflügel | Zentraler Tresor und sprengbare Seitenwand; zwei I-Gewichte, Bombenportal, versetzte Kiste und von unten vorbereitete Rollnische. |
 | 44 | Die sortierende Brücke | Oberer Verteiler und zentraler Tresor: linke Fracht durch A zu I, Bandumkehr per separatem III-Schalter, rechte Fracht direkt zu II. Zwei untere Schiebearbeiten ergänzen die Versorgung; kein Gewichtstausch. |
-| 45 | Die vier Höfe | Atempause ohne Bombe und Rissfreigabe, aber weiterhin vier Gewichte. Feste Ablagen, kleiner Portal-Innenhof und zwei freiwillige Blumen. |
+| 45 | Die vier Höfe | Atempause ohne Bombe und Rissfreigabe, aber weiterhin vier Gewichte. Feste Ablagen, kleiner Portal-Innenhof mit ungefährlichem Mäher und zwei freiwillige Blumen. |
 | 46 | Die Fracht steigt auf | Zwei Etagen: I eröffnet den unteren Arbeitsgang; eine bodennahe Kiste seitlich in A schieben, oben auf eigener Ablage empfangen und zu II liefern. Rechte obere Kiste ergänzt II, zwei untere Gewichte III. Kein Wiederholen der geteilten Ankunft aus 36. |
 | 47 | Die geschützten Fundamente | Querwand mit Bombendurchgang; empfindliches Moos unter der oberen Platte, separate Band- und Schiebeaufträge und eine Kugel auf fester oberer Platte. Fünf Zielgewichte. |
-| 48 | Durch drei Werkstätten | Drei schmale Arbeitsräume, gestufte Zugänge und zwei II-/zwei III-Platten. Rissablage und zwei weiche Fundamente dürfen beim Freiräumen der Nachbarwege nicht verschwinden. |
+| 48 | Durch drei Werkstätten | Drei schmale Arbeitsräume, zwei II-/zwei III-Platten. Die linke I-Kiste verschließt gleichzeitig den Mäherausgang, bevor II seine Gehegetür öffnet. Rissablage und weiche Fundamente bleiben zu schützen. |
 | 49 | Fracht in Gegenrichtung | Ein Portal für gegenläufige Transporte. Ersten Empfang auf Moos halten, nach rechts zu I entladen, darunter den Serviceweg öffnen. Linke untere III-Lieferung vor dem Besetzen ihres Schiebeplatzes erledigen; rechte obere Fracht kehrt durch A nach links zu II zurück. Zwei weitere lokale Gewichte ergänzen III. |
 | 50 | Die vorbereitete Zentrale | Ein Portal verarbeitet nacheinander Bombe und zwei Kisten. Für die Bombe bleibt das linke Empfangsmoos zunächst stehen; erst nach der Sprengung werden die Frachtschächte vorbereitet. Zwei untere Schiebearbeiten und die obere Kiste vervollständigen die fünf Gewichte. |
 
@@ -477,3 +477,44 @@ und beide Gerätefälle erfolgreich wiederholt. Keine Abschwächung der Spielreg
 Layout-Aufnahmen für 44/46/49/50 auf Desktop geprüft. Tests liefen gegen eine
 eingefrorene Produktionskopie auf eigenem Port; Testserver, temporäre Kopie und
 lokale Hilfskonfigurationen wurden nach der Prüfung entfernt.
+
+
+### Nach Abnahme: erste Mäher in Kapitel 5
+
+Der Betreiber hat 41–50 durchgespielt und positiv bewertet. Für die nächste Stufe
+soll ausdrücklich das Rätseln schwieriger werden; neue Elemente werden separat
+abgestimmt (Vorschläge im aktuellen Abschnitt der ROADMAP).
+
+- **45:** A führt jetzt links in den kleinen Garten. Der Helfer mäht dort sichtbar,
+  kann aber Transportfelder nicht betreten. Robby sammelt das Hofherz und kann
+  jederzeit über A zurückkehren. Keine Fracht, tragende Moosstütze oder Bonusblume
+  liegt in seinem Bewegungsraum. Vier Gewichte und die freiwillige Blumenroute bleiben.
+- **48:** Die linke Kiste steht auf einer festen Ablage. Zuerst den Schiebeweg
+  vorbereiten und von rechts zwei Felder auf I schieben. Dort versorgt sie den
+  Ausgang **und** verschließt das Mähergehege. Erst die beiden II-Lieferungen
+  öffnen die Gehegetür. Der Helfer kann dann mähen, aber nicht an den Gewichten
+  vorbei zu den empfindlichen Fundamenten gelangen. Ohne vorherigen Verschluss
+  kann er das Gehege verlassen. Der Umweg zum Pusher und die sichere Kistenablage
+  sind fest gebaut; keine Moosstütze muss unter dieser Kiste geopfert werden.
+- Keine neue KI-Regel, kein festes Zeitfenster und keine Zufallsentscheidung über
+  die korrekte Lösung. Der bestehende gespeicherte Mäher-Zufallsstrom bleibt erhalten.
+- 01–44, 46–47 und 49–100 unverändert. Die bestehenden vier bzw. fünf Frachtaufgaben bleiben
+  im vorgesehenen Lösungsweg erhalten. Acht Herzen, 800 Pflichtpunkte bzw. optional 1000 in 45 bleiben gleich.
+  Keine Backend-, .env-, Versions- oder Speicherstandänderung.
+- Hinweise in DE/EN/ES/FR erklären sicheren Garten und doppelte Funktion der
+  Verschlusskiste. Die Karten 45 und 48 brauchen nach dieser Ergänzung noch
+  einen menschlichen Durchlauf; die vorherige Kapitel-Abnahme bleibt dokumentiert.
+
+
+Prüfstand der Mäher-Ergänzung: **1259 Games-Unit-Tests erfolgreich**, davon
+**48 Kapitel-5-Tests**. Darunter vollständige Lösungen mit langen Startpausen,
+langsamer Vorbereitung und unterschiedlichen Bandphasen, 2000 weitere sichere
+Takte nach dem Verschließen des Geheges sowie reale Eingaben in umgekehrter
+Reihenfolge, die den Helfer tatsächlich freilassen. Die optionale vollständige
+Blumenroute in 45 bleibt sammelbar. Keine Spielregeln für diese Karten verändert.
+Astro-Prüfung: 0 Fehler, 0 Warnungen (vier bestehende Hinweise); Build mit
+104 Seiten erfolgreich. Zwei Browserfälle (Desktop/Maus und Smartphone/Touch)
+prüfen den bewegten Mäher, echten Portalbesuch mit Hofherz und Rückkehr in 45,
+danach Mähermodell, Hinweis und eingefrorenes Pausenmenü in 48. Layout-Aufnahmen
+geprüft, Games-Deployment-ZIP aktualisiert. Der private statische Testserver,
+seine eingefrorene Produktionskopie und Hilfskonfiguration wurden entfernt.

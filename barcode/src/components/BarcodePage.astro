@@ -31,7 +31,7 @@ const canonical=`https://barcode.jacktools.net/${lang}/${route?route+'/':''}`;
 const schema={'@context':'https://schema.org','@type':'WebApplication','@id':canonical+'#application',name:title,description,url:canonical,mainEntityOfPage:canonical,inLanguage:lang,applicationCategory:'UtilitiesApplication',operatingSystem:'Any',isAccessibleForFree:true,offers:{'@type':'Offer',price:'0',priceCurrency:'EUR'},featureList:features,about:{'@type':'DefinedTerm',name:seoName,termCode:encoderType,description:content.paragraphs.join(' ')}};
 const breadcrumbs={'@context':'https://schema.org','@type':'BreadcrumbList',itemListElement:[{'@type':'ListItem',position:1,name:d.heading,item:`https://barcode.jacktools.net/${lang}/`},{'@type':'ListItem',position:2,name:title,item:canonical}]};
 ---
-<Layout lang={lang} title={title} description={description} route={route} backToFormats>
+<Layout lang={lang} title={title} description={description} route={route}>
  <section class="barcode-intro"><p class="eyebrow">JACKTOOLS.NET / BARCODE</p><h1>{title}</h1><p class="format-purpose" data-format-purpose>{use}</p></section>
  <section class="barcode-workspace" id="generator" data-type={encoderType} data-assistant={assistant} data-lang={lang} data-api-base={import.meta.env.PUBLIC_BARCODE_API_URL || 'https://backend.jacktools.net/api/v1/barcode'}>
   <form id="barcode-form" class="barcode-panel" autocomplete="off">

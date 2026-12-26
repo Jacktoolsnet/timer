@@ -1,5 +1,5 @@
 /** Chapter five: keep foundations, route freight and prepare opposing transfers.
- * Four real deliveries continue level 40; the last act needs five. No new rules. */
+ * Four real deliveries continue level 40; the last act needs five. Mowers enter in 45/48. */
 export function robbyBalanceRows(level:number):string[]{
  if(!Number.isInteger(level)||level<40||level>=50)throw new Error('Unknown balance level');
  const a:string[][]=Array.from({length:11},(_,y)=>Array.from({length:16},(_,x)=>!x||x===15||!y||y===10?'#':'m'));
@@ -40,7 +40,8 @@ export function robbyBalanceRows(level:number):string[]{
   put('C',[[3,8],[11,8]]);row(9,1,3);row(9,10,13);put('1',[[2,8]]);put('2',[[13,8]]);
   put('R',[[1,9]]);put('h',[[1,1],[7,1],[14,1],[1,8],[4,6],[12,5],[10,8],[14,9]]);break;
  case 44: // Quiet open courtyards, four familiar jobs on permanent shelves. No fragile release.
-  rect(5,2,10,4);rect(6,6,9,8);put('p',[[2,2],[8,3]]);put('h',[[7,3]]); // a calm inspection annex
+  rect(5,2,10,4);rect(6,6,9,8);put('p',[[2,2],[6,3]]);put('h',[[7,3]]);
+  put('m',[[9,3]]);put('r',[[8,3]]); // mowers cannot cross A: a harmless garden helper
   rect(11,6,14,9);put('I',[[11,8]]);put('J',[[12,8]]);put('K',[[13,8]]);put('E',[[14,8]]);
   put('C',[[3,4]]);row(5,2,3);put('1',[[4,6]]);put('#',[[4,7]]);
   put('C',[[12,2]]);row(3,12,13);put('1',[[14,4]]);put('#',[[14,5]]);
@@ -68,14 +69,17 @@ export function robbyBalanceRows(level:number):string[]{
   put('R',[[1,1]]);put('h',[[2,1],[6,1],[14,2],[10,4],[1,6],[5,8],[7,9],[14,7]]);break;
 
  case 47: // Three narrow workshops: sequential access, retained fragile staging and two soft foundations.
-  col(5);col(10);put('I',[[5,6]]);put('J',[[10,6],[10,8]]);put('m',[[10,7]]);
+  col(5);col(10);put('m',[[5,7],[5,8],[5,9]]);put('J',[[10,6],[10,8]]);put('m',[[10,7]]);
   rect(1,1,4,4);put('I',[[4,3]]);put('J',[[3,3]]);put('K',[[2,3]]);put('E',[[2,2]]);
-  put('p',[[3,5],[8,2]]);put('C',[[3,7]]);row(8,2,4);put('1',[[2,7]]);
+  put('p',[[3,5],[8,2]]);put('C',[[4,7]]);row(8,2,4);put('1',[[2,7]]);
   source('C',7,1);put('F',[[7,2],[7,5]]);put('#',[[8,5]]);put('2',[[9,5]]);put('#',[[8,6]]);put('m',[[9,8],[5,3]]);
   put('C',[[8,8]]);row(9,6,8);put('2',[[6,8]]);
   put('C',[[12,2]]);row(3,11,12);put('3',[[13,5]]);put('#',[[12,5],[12,6]]);
   put('O',[[12,7]]);put('#',[[11,7],[12,8]]);put('3',[[13,9]]);
-  put('R',[[1,9]]);put('h',[[1,5],[4,9],[6,1],[9,4],[6,7],[11,1],[14,3],[14,9]]);break;
+  // Supply I first: its crate also plugs the only exit from the mower's pen.
+  // II later opens the pen door, but the crate keeps the soft foundations safe.
+  put('r',[[1,5]]);put('J',[[1,6]]);put('#',[[2,5],[2,6],[1,8]]);
+  put('R',[[1,9]]);put('h',[[4,5],[4,9],[6,1],[9,4],[6,7],[11,1],[14,3],[14,9]]);break;
  case 48: // Opposing freight through A: unload on I before releasing the upper return load.
   col(7);put('I',[[7,6],[7,8]]);put('m',[[7,4]]); // independent inspection path, not through an occupied pad
   rect(12,1,14,5);put('I',[[12,2]]);put('m',[[13,2],[14,2],[14,3],[13,3],[12,3],[12,4],[12,5]]);

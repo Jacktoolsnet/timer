@@ -1,6 +1,6 @@
 # JackTools Robby Quest – Gameplay-Roadmap
 
-Stand: 25. Dezember 2026. Die folgenden Ideen wurden vom Nutzer ausdrücklich
+Stand: 26. Dezember 2026. Die folgenden Ideen wurden vom Nutzer ausdrücklich
 begrüßt und sollen bei der Weiterentwicklung erhalten bleiben. Geplant bedeutet
 nicht, dass ein Element bereits im Spiel verfügbar ist.
 
@@ -35,11 +35,47 @@ ab 46 fünf. Tragendes Moos, erhaltene Zwischenablagen, eine sortierende Brücke
 aufsteigende Fracht, gegenläufige Portaltransporte und vorbereitete Spreng-/Mehrfachlieferungen in
 zehn eigenen Raumplänen. Level 45 bleibt eine ruhigere Vier-Aufgaben-Runde.
 44, 46 und 49 nach Wiederholungs-Feedback erneut neu gebaut: kein erneuter
-Platten-Gewichtstausch aus 39. Keine neuen Maschinen, keine knappere Pflichtzeit;
-erneuter menschlicher Spieltest offen.
+Platten-Gewichtstausch aus 39. Der erneute Spieltest von 41–50 war positiv.
+Auf Wunsch sind jetzt Mäher in 45 (sicherer Gartenbesuch) und 48
+(Kiste als Gehegeverschluss vor dem Öffnen von II) integriert; diese Ergänzungen
+brauchen noch einen menschlichen Durchlauf. Keine knappere Pflichtzeit.
 Kapitel 6–10 sind noch nicht überarbeitet; die unten genannten ursprünglichen
 Levelnummern dokumentieren die Entwicklung der Mechaniken, nicht den neuen Lernpfad.
 Keine neue Board-Version vor Erstveröffentlichung nötig (Betreiberentscheidung).
+
+## Nächster Schritt: Kapitel 6 als echte Rätselstufe
+
+**Neue Vorgabe nach Abnahme von 41–50:** merklich anspruchsvoller; Rätseln,
+Vorausdenken und Ressourcenverteilung vor zusätzliche Lieferungen stellen.
+Kapitel 6 ist noch nicht neu gebaut. Die alten 51–60 sind kein freigegebener Entwurf.
+
+- Auf fünf notwendigen Gewichten und der erreichten Tiefe von 50 aufbauen.
+  Keine Rückkehr zu isolierten Ein-Kisten-Tutorials; sechs Gewichte allein sind kein Rätsel.
+- Drei oder mehr gekoppelte Entscheidungen: Welche Zufahrt muss frei bleiben?
+  Welche Lieferung braucht ihren Rangierplatz später noch? Wann darf ein Helfer los?
+- Eine Kiste kann gleichzeitig Versorgung und Wegsperre sein. Gemeinsame Flächen,
+  ungleiche Fallhöhen und begrenzte Rückwege erzeugen Abhängigkeiten.
+- Mehrere Portalpaare schrittweise, mit lesbaren Zielen und getrennten Funktionen
+  für Inspektion, Fracht und Rückweg. Keine identischen Lieferflure mit mehr Kisten.
+- Mäher gezielt durch Gehege und Cargo lenken; richtige Vorbereitung bleibt auch
+  bei langer Pause sicher. Kein zufälliges Freischneiden einer Pflichtlösung.
+- Eine ruhigere Etappe darf bleiben, aber ohne Rückfall auf Anfängerniveau.
+
+### Neue Spielelemente – Vorschläge, noch nicht implementiert
+
+1. **Einweg-Schleusen (Favorit für die nächste Abstimmung):** Sichtbarer Pfeil
+   legt die Durchgangsrichtung für Robby und schwere Fracht fest. So muss ein
+   Rückweg vor der Lieferung geplant werden; kein Timer oder Reflexzwang.
+   Auf einer vertrauten Mehrschritt-Karte vorstellen, nicht als neues Tutorial.
+2. **Versetzbare Brückensegmente:** Eine begrenzte Zahl beweglicher Stützen für
+   Frachtrouten; der Spieler entscheidet, welcher Schacht offen bleibt. Vor Bau
+   Regeln zu Schieben, Tragfähigkeit und Schwerkraft gemeinsam festlegen.
+3. **Drehspiegel und Energieempfänger:** Eine sichtbare Lichtleitung über Spiegel
+   zum Empfänger führen und damit eine Sperre versorgen. Eher eine spätere
+   Energie-Erweiterung als alles gleichzeitig in Level 51 einzuführen.
+
+Erst Regeln und die ersten konkreten Rätsel abstimmen, dann die neue Mechanik
+bauen. Bestehende Level 01–50 dafür nicht nachträglich mit neuen Regeln überladen.
 
 ## Jetzt umgesetzt
 

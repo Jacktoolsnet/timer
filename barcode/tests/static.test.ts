@@ -2,6 +2,7 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync,existsSync} from 'node:fs';
 import bwipjs from 'bwip-js/node';
+import {getDictionary} from '../src/lib/i18n.ts';
 import {barcodeText} from '../src/lib/barcode-text.ts';
 import {backgroundCopy} from '../../shared/background-copy.ts';
 import {qrAssistantIds} from '../src/lib/qr-payload.ts';
@@ -20,7 +21,7 @@ test('all supported formats have four localized canonical pages and sitemap entr
   assert.ok(resultStart>0&&apiStart>resultStart,`${lang}/${format}: URL area follows preview within workspace`);
   assert.ok(!html.includes('id="format-search"'));assert.ok(!html.includes('data-format-catalog'));assert.ok(!html.includes('data-format="'));
   const header=html.match(/<header\b[\s\S]*?<\/header>/)![0];
-  assert.match(header,new RegExp(`<a[^>]*class="header-back"[^>]*href="/${lang}/"`));assert.ok(header.includes('data-action-icon="back"'));
+  assert.match(header,new RegExp(`<a[^>]*href="/${lang}/"[^>]*data-tool-mode="generate"[^>]*aria-current="location"`));assert.ok(header.includes('data-action-icon="generate"'));
   assert.match(html,/<h3 id="api-title"/);assert.ok(!html.includes('class="barcode-panel barcode-api"'));
   assert.equal((html.match(/rel="alternate"/g)||[]).length,5);
   assert.ok(html.includes('data-palette="green"'));assert.ok(html.includes('data-style="technical"'));assert.ok(html.includes('data-theme-mode="auto"'));
@@ -290,6 +291,21 @@ test('QR assistants and image reader have localized SEO, discovery links and can
    assert.equal(schema.url,canonical);assert.equal(schema.inLanguage,lang);
    if(route!=='read')assert.ok(html.includes(`data-assistant="${route}"`));
   }
-  assert.ok(read(`${lang}/licenses/index.html`).includes('@zxing/library'));
+  assert.ok(read(`${lang}/licenses/index.html`).includes('zxing-wasm'));assert.ok(read(`${lang}/licenses/index.html`).includes('ZXING-READER-NOTICES.txt'));
+ }
+});
+
+
+test('all pages expose native generate and scan navigation with localized labels and current section',()=>{
+ for(const lang of ['en','de','es','fr'] as const){
+  const t=getDictionary(lang);
+  for(const route of ['',...formats,...qrAssistantIds,'read','usage','licenses',...(['en','de'].includes(lang)?['privacy','legal']:[])]){
+   const html=read(`${lang}/${route?route+'/':''}index.html`),nav=html.match(/<nav class="tool-navigation"[\s\S]*?<\/nav>/)![0];
+   assert.ok(nav.includes(t.toolsNavigation));assert.ok(nav.includes(t.generateMode));assert.ok(nav.includes(t.scanMode));
+   assert.ok(nav.includes(`href="/${lang}/"`));assert.ok(nav.includes(`href="/${lang}/read/"`));
+   assert.ok(nav.includes('data-action-icon="generate"'));assert.ok(nav.includes('data-action-icon="scan"'));
+   assert.equal((nav.match(/aria-current=/g)||[]).length,['usage','licenses','privacy','legal'].includes(route)?0:1);
+   assert.ok(!html.includes('class="header-back"'));
+  }
  }
 });

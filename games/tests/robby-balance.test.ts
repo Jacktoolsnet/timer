@@ -23,7 +23,7 @@ function walkingArea(g:RobbySnapshot,closedChannel?:number){
 
 /** Human-executable plans. No object/terrain edits and no raising weights by
  * repeated upward pushes. Go merely chooses ordinary cardinal walking inputs. */
-function solve(level:number,delay=0,slow=false,flowers=false,stopBeforeExit=false){
+function solve(level:number,delay=0,slow=false,flowers=false,stopBeforeExit=false,releaseMowerEarly=false){
  const g=newRobby(robbyLevelRows(level)),inputs:(Direction|undefined)[]=[];
  const safeSupports=new Set(({40:['5,6','5,7'],41:['5,5'],44:[],46:['12,4','12,5'],47:['7,5','9,6','13,6'],48:['11,4'],49:['4,9']} as Record<number,string[]>)[level]??[]);
  const rollingEdges=new Set(({42:['13,7'],45:['13,7'],47:['13,7'],48:['13,7'],49:['14,2']} as Record<number,string[]>)[level]??[]);
@@ -52,7 +52,7 @@ function solve(level:number,delay=0,slow=false,flowers=false,stopBeforeExit=fals
     if(p.x===x&&p.y===y){path=p.path;break;}
     for(const [d,[dx,dy]] of Object.entries(ROBBY_DELTAS) as [Direction,readonly[number,number]][]){
      const nx=p.x+dx,ny=p.y+dy,t=robbyTile(g,nx,ny),target=nx===x&&ny===y;
-     if(!target&&rollingEdges.has(nx+','+ny)||safeSupports.has(nx+','+ny)||['wall','brick','magnet'].includes(t)||!target&&(t==='fragile'||t==='switch'||g.flowers?.some(f=>f.x===nx&&f.y===ny&&f.collectedAt===undefined&&f.removedAt===undefined))||t==='gate'&&!robbyGateOpen(g,nx,ny)||t==='exit'&&g.hearts!==g.total||g.objects.some(o=>o.x===nx&&o.y===ny)||!target&&g.objects.some(o=>o.x===nx&&o.y===ny-1))continue;
+     if(!target&&rollingEdges.has(nx+','+ny)||safeSupports.has(nx+','+ny)||['wall','brick','magnet'].includes(t)||!target&&(t==='fragile'||t==='switch'||g.flowers?.some(f=>f.x===nx&&f.y===ny&&f.collectedAt===undefined&&f.removedAt===undefined))||t==='gate'&&!robbyGateOpen(g,nx,ny)||t==='exit'&&g.hearts!==g.total||g.objects.some(o=>o.x===nx&&o.y===ny)||g.mowers?.some(m=>m.x===nx&&m.y===ny)||!target&&g.objects.some(o=>o.x===nx&&o.y===ny-1))continue;
      const warp=robbyTransportTarget(g,nx,ny),to=warp??{x:nx,y:ny};
      if(warp&&(g.objects.some(o=>o.x===to.x&&o.y===to.y)||g.objects.some(o=>o.x===to.x&&o.y===to.y-1)))continue;
      queue.push({...to,path:[...p.path,d]});
@@ -124,9 +124,14 @@ function solve(level:number,delay=0,slow=false,flowers=false,stopBeforeExit=fals
   shaft(9,9,7);go(8,7);go(6,7);push('right',2);break;
 
  case 47:
-  go(2,7);go(4,7);push('left');
+  if(!releaseMowerEarly){go(3,7);go(5,7);push('left',2);}
   shaft(9,5,4);go(7,4);go(7,3);release(7,2,'left',true);go(6,4);push('right',2);
   go(6,8);go(7,8);go(9,8);push('left',2);
+  if(releaseMowerEarly){
+   for(let n=0;n<1400&&g.mowers![0].x<3;n++)wait(1);
+   assert.ok(g.mowers![0].x>=3,`mower release: ${JSON.stringify({m:g.mowers,c:g.circuits,o:g.objects})}`);
+   return {g,inputs,cargoWarps,deliveries,robotWarps,blasts,go,safeSupports,freightTrips,reassigned};
+  }
   shaft(13,5,2);go(11,2);push('right');
   go(14,7);go(14,9);go(13,9);go(14,9);go(14,8);go(13,8);release(13,7,'right');break;
  case 48:
@@ -175,9 +180,9 @@ test('chapter five has ten authored, moss-covered boards and continues the four-
   assert.equal(g.objects.filter(o=>o.kind!=='bomb').length,level<45?4:5);
   assert.equal(g.objects.filter(o=>o.kind==='bomb').length,[42,46,49].includes(level)?1:0);
   assert.equal(g.portals?.length,level===41?0:1);assert.equal(robbyHasPossibleRoute(g),true);
-  assert.equal(g.mowers?.length,0);assert.equal(g.magnets?.length,0);assert.equal(g.barriers?.length,0);
+  assert.equal(g.mowers?.length,[44,47].includes(level)?1:0);assert.equal(g.magnets?.length,0);assert.equal(g.barriers?.length,0);
   for(let id=0;id<g.tiles.length;id++)if(g.tiles[id]==='empty'){
-   const x=id%16,y=Math.floor(id/16);assert.ok(g.player.x===x&&g.player.y===y||g.objects.some(o=>o.x===x&&o.y===y),'ordinary floors start covered with moss');
+   const x=id%16,y=Math.floor(id/16);assert.ok(g.player.x===x&&g.player.y===y||g.objects.some(o=>o.x===x&&o.y===y)||g.mowers?.some(m=>m.x===x&&m.y===y),'ordinary floors start covered with moss');
   }
   for(const c of g.circuits??[]){
    if(c.switches?.length){assert.equal(c.gates.length,0);assert.equal(c.plates.length,0,'routing switches must not bypass freight');}
@@ -315,4 +320,37 @@ test('49 detects the mutual jam if the return load occupies the lower pushing po
  copy.phase='playing';copy.player={x:6,y:6};
  const undone=copy.objects.find(o=>o.x===6&&o.y===9)!;undone.x=5;undone.y=6;undone.moving=false;
  assert.equal(robbyHasPossibleRoute(copy),false);
+});
+
+
+test('45: the introductory helper mows its garden but never crosses A or reaches a cargo foundation',()=>{
+ const g=newRobby(robbyLevelRows(44));let cut=0;
+ for(let tick=0;tick<2000;tick++){
+  stepRobby(g);cut+=g.events.filter(e=>e.kind==='mow').length;
+  const mower=g.mowers![0];assert.equal(mower.y,3);assert.ok(mower.x>=8&&mower.x<=9);
+  assert.equal(robbyHasPossibleRoute(g),true);
+ }
+ assert.ok(cut>=1);assert.equal(robbyTile(g,9,3),'empty');
+ assert.equal(g.hearts,0);assert.equal(g.objects.length,4);assert.equal(g.warps?.length,0);
+});
+
+test('48: supply I before II and the same crate secures both its circuit and the mower pen indefinitely',()=>{
+ const {g}=solve(47,1000,true,false,true);const visited=new Set<string>();
+ assert.ok(g.objects.some(o=>o.kind==='crate'&&o.x===2&&o.y===7));
+ assert.equal(robbyGateOpen(g,1,6),true,'II has opened the pen door, not the crate plug');
+ for(let tick=0;tick<2000;tick++){
+  stepRobby(g);const m=g.mowers![0];visited.add(m.x+','+m.y);
+  assert.equal(m.x,1);assert.ok(m.y>=5&&m.y<=7);
+  assert.equal(robbyTile(g,9,6),'moss');assert.equal(robbyTile(g,13,6),'moss');
+  assert.equal(robbyHasPossibleRoute(g),true);
+ }
+ assert.ok(visited.has('1,7'));assert.equal(g.objects.length,5);
+});
+
+test('48: the opposite real-input order actually releases the helper; the pen is not decorative',()=>{
+ for(const delay of [0,1,2,25,1000]){
+  const {g}=solve(47,delay,false,false,false,true);
+  assert.ok(g.mowers![0].x>=3);assert.ok(g.objects.some(o=>o.x===4&&o.y===7));
+  assert.equal(robbyGateOpen(g,1,6),true);assert.equal(g.phase,'playing');
+ }
 });

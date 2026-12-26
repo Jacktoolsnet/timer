@@ -10,7 +10,7 @@ const {lang}=Astro.props,t=qrToolsText[lang].reader;
 const canonical=`https://barcode.jacktools.net/${lang}/read/`;
 const schema={'@context':'https://schema.org','@type':'WebApplication',name:t.title,description:t.description,url:canonical,inLanguage:lang,applicationCategory:'UtilitiesApplication',operatingSystem:'Any',isAccessibleForFree:true,offers:{'@type':'Offer',price:'0',priceCurrency:'EUR'}};
 ---
-<Layout lang={lang} title={t.title} description={t.description} route="read" backToFormats>
+<Layout lang={lang} title={t.title} description={t.description} route="read">
  <section class="barcode-intro"><p class="eyebrow">JACKTOOLS.NET / BARCODE</p><h1>{t.title}</h1><p>{t.description}</p></section>
  <section id="barcode-reader" class="barcode-workspace" data-lang={lang}>
   <section class="barcode-panel" aria-labelledby="reader-upload-title">
@@ -28,14 +28,20 @@ const schema={'@context':'https://schema.org','@type':'WebApplication',name:t.ti
   <section class="barcode-panel" aria-labelledby="reader-result-title" id="reader-result" aria-busy="false">
    <h2 id="reader-result-title">{t.result}</h2>
    <p id="reader-empty" class="barcode-hint">{t.empty}</p>
-   <p id="reader-format" hidden><span>{t.format}: </span><strong></strong></p>
-   <label class="sr-only" for="reader-text">{t.result}</label><textarea id="reader-text" rows="9" readonly spellcheck="false" hidden></textarea>
-   <div class="barcode-downloads"><button class="primary" id="reader-copy" type="button" disabled><Icon name="copy" /><span>{t.copy}</span></button><button class="secondary" id="reader-download" type="button" disabled><Icon name="example" /><span>{t.download}</span></button></div>
+   <p id="reader-count" class="barcode-hint" role="status" aria-live="polite" hidden></p>
+   <div id="reader-all-actions" class="barcode-downloads" hidden><button class="primary" id="reader-copy-all" type="button"><Icon name="copy" /><span>{t.copyAll}</span></button><button class="secondary" id="reader-download-all" type="button"><Icon name="example" /><span>{t.downloadAll}</span></button></div>
+   <ol id="reader-results" class="reader-results"></ol>
+   <template id="reader-code-template"><li class="reader-code">
+    <h3><span class="reader-code-number" data-result-number></span><strong data-reader-format></strong></h3>
+    <label class="sr-only" data-result-label></label><textarea rows="4" readonly spellcheck="false" data-reader-text></textarea>
+    <div class="barcode-downloads"><button class="primary" type="button" data-copy-result><Icon name="copy" /><span>{t.copy}</span></button><button class="secondary" type="button" data-download-result><Icon name="example" /><span>{t.download}</span></button></div>
+    <p class="reader-copy-status" role="status" aria-live="polite" data-result-copy-status></p>
+   </li></template>
+   <p id="reader-copy-status" class="reader-copy-status" role="status" aria-live="polite"></p>
    <p class="barcode-hint">{t.safety}</p>
-   <p id="reader-copy-status" role="status" aria-live="polite"></p>
   </section>
  </section>
- <section class="barcode-guide" data-tool-information="barcode"><h2>{t.guideTitle}</h2><p>{t.guide}</p><p><a href="https://github.com/zxing-js/library" rel="noreferrer">ZXing JS</a></p></section>
+ <section class="barcode-guide" data-tool-information="barcode"><h2>{t.guideTitle}</h2><p>{t.guide}</p><p><a href="https://github.com/sec-ant/zxing-wasm" rel="noreferrer">ZXing WASM</a></p></section>
  <script type="application/ld+json" set:html={JSON.stringify(schema).replaceAll('<','\\u003c')} />
  <script src="../../scripts/barcode-reader.ts"></script>
 </Layout>

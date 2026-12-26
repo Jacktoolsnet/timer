@@ -15,14 +15,15 @@
     "test:e2e": "playwright test"
   },
   "dependencies": {
-    "@zxing/library": "^0.23.0",
     "astro": "^7.5.1",
-    "bwip-js": "^4.11.0"
+    "bwip-js": "^4.11.0",
+    "zxing-wasm": "^3.1.9"
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
     "@playwright/test": "^1.63.0",
     "@types/node": "^24.19.1",
+    "@zxing/library": "^0.23.0",
     "typescript": "^5.9.3"
   },
   "overrides": {

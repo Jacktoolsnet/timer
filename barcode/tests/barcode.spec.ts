@@ -80,7 +80,7 @@ test('EAN and Code 128 round trips, validation, example and filtering',async({pa
  }
  await page.goto('/de/ean13/');await page.locator('#barcode-value').fill('not digits');await page.locator('#barcode-form button[type=submit]').click();await expect(page.locator('#barcode-status')).toContainText('nicht codiert');await expect(page.locator('#download-png')).toBeDisabled();
  await page.locator('#use-example').click();await expect(page.locator('#download-png')).toBeEnabled();
- await page.locator('.site-header .header-back').click();await expect(page).toHaveURL('/de/');
+ await page.locator('.site-header [data-tool-mode=generate]').click();await expect(page).toHaveURL('/de/');
  await page.locator('#format-search').fill('code128');await expect(page.locator('[data-format]:visible')).toHaveCount(2);
  await selectCategory(page,'payment');await expect(page.locator('#no-formats')).toBeVisible();
  await page.locator('#format-search').fill('');await expect(page.locator('[data-format]:visible')).toHaveCount(1);
@@ -254,7 +254,7 @@ test('slide switches support labels, keyboard, caption generation and preference
 
 
 test('generator pages focus on one format and header navigation returns to localized discovery',async({page})=>{
- for(const [lang,label] of [['de','Zur Formatauswahl'],['en','Back to formats'],['es','Volver a los formatos'],['fr','Retour aux formats']]){
+ for(const [lang,label] of [['de','Generieren'],['en','Generate'],['es','Generar'],['fr','Générer']]){
   // Direct entry must work, without depending on browser history.
   await page.goto(`/${lang}/qrcode/`);
   await expect(page.locator('#generator')).toBeVisible();
@@ -514,7 +514,7 @@ test('API documentation links open a localized navigable reference with examples
   await expect(page.locator('.api-docs')).toHaveAccessibleName(d.link);
   await expect(page.locator('.api-endpoint')).toContainText('GET');
   await expect(page.locator('[data-api-example]')).toHaveCount(4);await expect(page.locator('.api-docs img')).toHaveCount(0);
-  await expect(page.getByRole('banner').locator('.header-back')).toHaveAttribute('href',`/${lang}/`);
+  await expect(page.getByRole('banner').locator('[data-tool-mode=generate]')).toHaveAttribute('href',`/${lang}/`);
   await page.setViewportSize({width:320,height:800});
   await page.evaluate(async()=>{document.documentElement.style.setProperty('--font-scale','1.3');document.documentElement.dataset.theme='dark';await document.fonts.ready;});
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);

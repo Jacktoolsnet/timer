@@ -1,0 +1,26 @@
+/* Equal side columns center navigation independently of the brand/settings widths. */
+body .site-shell>header.site-header{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);column-gap:20px}
+.site-header>.brand{grid-column:1;grid-row:1;justify-self:start;max-width:100%}
+.site-header>.tool-navigation{grid-column:2;grid-row:1;justify-self:center}
+.site-header>.header-tools{grid-column:3;grid-row:1;justify-self:end}
+/* Native links keep both tools discoverable, including without JavaScript. */
+.site-header .tool-navigation{display:flex;align-items:stretch;gap:4px;padding:4px;margin:0;border:1px solid var(--line);border-radius:13px;background:var(--track);min-width:0}
+.site-header .tool-navigation a{display:flex;align-items:center;justify-content:center;gap:.55rem;min-height:44px;padding:.6rem 1rem;border:1px solid transparent;border-radius:9px;color:var(--muted);font-size:calc(.9rem * var(--font-scale,1));line-height:1.4;font-weight:650;white-space:nowrap}
+.site-header .tool-navigation a[aria-current]{background:var(--surface);color:var(--accent);border-color:var(--line);box-shadow:0 2px 6px #0000000a}
+.site-header .tool-navigation a:hover{filter:none;color:var(--accent);background:var(--accent-soft)}
+.site-header .tool-navigation a:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.site-header .tool-navigation .action-icon{width:20px;height:20px;flex:0 0 20px}
+:root[data-style=technical] .tool-navigation{border-radius:8px}:root[data-style=technical] .tool-navigation a{border-radius:5px}
+:root[data-style=minimal] .tool-navigation{border-radius:3px}:root[data-style=minimal] .tool-navigation a{border-radius:2px;box-shadow:none}
+:root[data-style=soft] .tool-navigation{border-radius:20px}:root[data-style=soft] .tool-navigation a{border-radius:15px}
+@media(prefers-reduced-motion:no-preference){.site-header .tool-navigation a{transition:background-color .15s ease,color .15s ease}}
+@media(max-width:1000px){
+ body .site-shell>header.site-header{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:12px;row-gap:12px;height:auto;min-height:80px;padding-block:14px}
+ .site-header>.brand{grid-column:1;grid-row:1}
+ .site-header>.header-tools{grid-column:2;grid-row:1;margin:0}
+ .site-header>.tool-navigation{grid-column:1/-1;grid-row:2;margin:0;width:100%}
+ .site-header .tool-navigation a{flex:1;min-width:0}
+ body .site-header .preferences-panel{position:fixed;top:calc(var(--tool-header-height,170px) + 8px);right:16px;left:auto;width:340px;max-width:calc(100vw - 32px);max-height:calc(100dvh - var(--tool-header-height,170px) - 24px)}
+}
+@media(max-width:680px){body .site-header .preferences-panel{left:16px;right:16px;width:auto;max-width:none}.site-header .tool-navigation a{gap:.4rem;padding:.6rem .5rem;font-size:calc(.85rem * var(--font-scale,1))}}
+@media(max-width:380px){.site-header .tool-navigation a{flex-direction:column;gap:3px;padding:.45rem .4rem;font-size:calc(.85rem * var(--font-scale,1))}}

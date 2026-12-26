@@ -60,12 +60,15 @@ Kapitel 1–4 (01–40) sind nach den letzten Spieltests vom Nutzer positiv abge
 Kapitel 5 (41–50) ist jetzt als Fortsetzung neu gebaut: vier notwendige Gewichte
 bleiben die Basis, ab 46 sind es fünf. Tragendes Moos, erhaltene Rissablagen,
 Fracht-Sortierung, ein Transport von unten nach oben, Gegenverkehr durch A und
-ein Finale in drei Transportakten
-statt neuer Maschinen oder engerer Zeitfenster. Level 45 ist eine ruhigere
+ein Finale in drei Transportakten ohne engere Zeitfenster. Level 45 ist eine ruhigere
 Vier-Höfe-Runde. Zehn unterschiedliche Grundrisse; Titel und Hinweise in
 DE/EN/ES/FR. Nach Spieltest-Hinweis auf die Wiederholung von Level 39 wurden
-44, 46 und 49 nochmals grundlegend neu entworfen; die erneute spielerische
-Abnahme des Kapitels steht noch aus.
+44, 46 und 49 nochmals grundlegend neu entworfen; der anschließende Spieltest
+von 41–50 war positiv. Danach wurden auf Wunsch Mäher in 45 (sicherer Portalhof)
+und 48 (I-Kiste als Gehegeverschluss vor II) ergänzt. Diese beiden Ergänzungen
+brauchen noch einen menschlichen Durchlauf; die gültige Vorbereitung ist ohne
+Zeitdruck sicher. Für 51–60 steht höhere Rätseltiefe statt bloß mehr Lieferungen
+im Vordergrund, neue Elemente werden vor dem Bau abgestimmt.
 Level 51–100 bleiben vorerst unverändert; sie folgen kapitelweise nach dem neuen
 [Lernpfad](design/robby-quest/LEARNING-PATH.md). Die früheren Testkarten sind nur
 noch Regressionstestdaten, nicht Teil des spielbaren Einstiegs.

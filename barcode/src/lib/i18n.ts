@@ -3,6 +3,9 @@ export type Language=typeof languages[number];
 export const languageNames={"en":"English","de":"Deutsch","es":"Español","fr":"Français"};
 const dictionaries={
   "en": {
+    "generateMode": "Generate",
+    "scanMode": "Scan",
+    "toolsNavigation": "Barcode tools",
     "menuSettings": "Settings",
     "backToFormats": "Back to formats",
     "back": "Back",
@@ -43,6 +46,9 @@ const dictionaries={
     "soft": "Soft"
   },
   "de": {
+    "generateMode": "Generieren",
+    "scanMode": "Scannen",
+    "toolsNavigation": "Barcode-Werkzeuge",
     "menuSettings": "Einstellungen",
     "backToFormats": "Zur Formatauswahl",
     "back": "Zurück",
@@ -83,6 +89,9 @@ const dictionaries={
     "soft": "Soft"
   },
   "es": {
+    "generateMode": "Generar",
+    "scanMode": "Escanear",
+    "toolsNavigation": "Herramientas de códigos",
     "menuSettings": "Ajustes",
     "backToFormats": "Volver a los formatos",
     "back": "Volver",
@@ -123,6 +132,9 @@ const dictionaries={
     "soft": "Suave"
   },
   "fr": {
+    "generateMode": "Générer",
+    "scanMode": "Scanner",
+    "toolsNavigation": "Outils de codes",
     "menuSettings": "Réglages",
     "backToFormats": "Retour aux formats",
     "back": "Retour",
