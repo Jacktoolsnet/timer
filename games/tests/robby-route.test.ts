@@ -203,6 +203,15 @@ test('an irrelevant jam does not end a level with an alternative route to its he
  assert.equal(robbyHasPossibleRoute(g),true,'only a jam that prevents completion is a dead end');
 });
 
+test('a pair cannot impose joint cargo supply on a terminal gate that Robby can enter from its own plate',()=>{
+ const g=newRobby(['#############','#R1I...J..E##','#..##########','#..CC#2######','#############']);
+ g.objects.push({id:2,kind:'crate',x:6,y:3,moving:false});
+ for(let i=0;i<9;i++){
+  assert.equal(robbyHasPossibleRoute(g),true);stepRobby(g,'right');assert.notEqual(g.phase,'lost');
+ }
+ assert.equal(g.phase,'won');
+});
+
 function occupiedArrival(kind:'crate'|'rock'|'balloon'='crate'){
  const g=newRobby(['############','#Rp#pmmmhE.#','#mm#mmmmmmm#','#mm#mmmmmmm#','############']);
  g.objects.push({id:0,kind,x:4,y:1,moving:false,portalLock:{x:4,y:1}});return g;

@@ -1,4 +1,5 @@
 import {robbyPushTerrainAllows,robbyTransportTarget,type RobbySnapshot} from './robby-engine.ts';
+import {robbyPairedSupplyPossible} from './robby-paired-supply.ts';
 
 /** Additional lower bound for a sealed, terminal lock corridor. The ordinary
  * route relaxation can spend the same weight independently on I, II and III.
@@ -15,7 +16,8 @@ export function robbyTerminalSupplyPossible(g:RobbySnapshot,possible:readonly Re
  const controls=(g.circuits??[]).filter(c=>!c.switches?.length);
  const allTargets=new Set(controls.flatMap(c=>[...c.plates,...c.gates].map(p=>key(p.x,p.y))));
  const usefulLoads=(targets:ReadonlySet<number>)=>possible.filter(cells=>[...cells].some(id=>targets.has(id))).length;
- if(usefulLoads(allTargets)>=controls.reduce((n,c)=>n+c.plates.length,0))return true;
+ const paired=g.objects.some((o,i)=>o.kind==='crate'&&g.objects.some((p,j)=>j>i&&p.kind==='crate'&&p.y===o.y&&Math.abs(p.x-o.x)===1));
+ if(!paired&&usefulLoads(allTargets)>=controls.reduce((n,c)=>n+c.plates.length,0))return true;
  const neighbors=(id:number)=>{const {x,y}=coords(id);return [[x-1,y],[x+1,y],[x,y-1],[x,y+1]].filter(([x,y])=>x>=0&&y>=0&&x<g.width&&y<g.height).map(([x,y])=>key(x,y));};
  const solid=(id:number)=>id<0||id>=g.tiles.length||['wall','brick','magnet'].includes(g.tiles[id]);
  const walk=(start:number,blocked:(id:number)=>boolean)=>{
@@ -36,9 +38,13 @@ export function robbyTerminalSupplyPossible(g:RobbySnapshot,possible:readonly Re
   const circuits=(g.circuits??[]).filter(c=>c.plates.length&&!c.switches?.length&&c.gates.some(p=>corridor.has(key(p.x,p.y)))&&
    !walk(player,id=>solid(id)||id!==player&&c.gates.some(p=>key(p.x,p.y)===id)).has(goal));
   if(circuits.length<2)continue;
+  // Robby may step directly from a plate into its adjacent door, leave that
+  // door behind and finish without supplying this input with cargo. Neither
+  // a static load count nor the joint cargo proof may reject that alternative.
+  if(circuits.some(c=>c.plates.some(p=>c.gates.some(g=>Math.abs(p.x-g.x)+Math.abs(p.y-g.y)===1))))continue;
   const relevant=new Set(circuits.flatMap(c=>[...c.plates,...c.gates].map(p=>key(p.x,p.y))));
   const loads=usefulLoads(relevant);
-  if(loads>=circuits.reduce((n,c)=>n+c.plates.length,0))continue;
+  if(!paired&&loads>=circuits.reduce((n,c)=>n+c.plates.length,0))continue;
   const entrances=new Set([...corridor].flatMap(id=>neighbors(id).filter(n=>!solid(n)&&!corridor.has(n))));
   if(entrances.size!==1)continue;
   const gates=new Set(circuits.flatMap(c=>c.gates.filter(p=>corridor.has(key(p.x,p.y))).map(p=>key(p.x,p.y))));
@@ -113,6 +119,9 @@ export function robbyTerminalSupplyPossible(g:RobbySnapshot,possible:readonly Re
    minimum+=Math.min(c.plates.length,permanent+1);
   }
   if(loads<minimum)return false;
+  if(paired&&!robbyPairedSupplyPossible(g,possible,circuits.map(c=>[
+   c.plates.map(p=>key(p.x,p.y)),...c.gates.filter(p=>corridor.has(key(p.x,p.y))).map(p=>[key(p.x,p.y)]),
+  ])))return false;
  }
  return true;
 }

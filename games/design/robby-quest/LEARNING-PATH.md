@@ -745,3 +745,46 @@ Astro: 484 Dateien, 0 Fehler/0 Warnungen, vier bestehende Hinweise; 104 Seiten
 gebaut und Games-Deployment-ZIP erneuert (7,85 MiB). Da sich ausschließlich die
 Sackgassenlogik ändert, wurde kein neuer Browser-/Renderinglauf angesetzt; die
 bestehende UI-Verbindung zur Zwei-Icon-Auswahl bleibt unverändert.
+
+### Nachkorrektur: blockierte C-Abfertigung in Level 56
+
+Die gemeldete Stellung ist mit echten Spieleingaben nachgestellt: alle acht
+Herzen eingesammelt, die unteren vier Gewichte abgeliefert und die obere Kiste
+zu früh auf III `(8,7)` fallen gelassen. Sie versperrt die Schubposition für die
+noch rechts daneben wartende C-Fracht auf `(9,7)`. Die alte Einzelbetrachtung
+räumte diese Kiste gedanklich nach unten weg, gab damit den Nachbarn frei und
+plante sie anschließend trotzdem wieder auf ihrer ursprünglichen Höhe ein.
+
+Die Prüfung für einen abgeschlossenen Zielgang berücksichtigt benachbarte Kisten
+nun zusätzlich gemeinsam. Beide Positionen und Robbys erreichbare Schubseiten
+bleiben dabei erhalten. Andere Gewichte, Moos, Tore und mögliche Ruhepositionen
+werden weiterhin bewusst großzügig behandelt. Eine neu betretene Fläche unter
+einer normalen Kiste ermöglicht keinen fiktiven Hebevorgang: Die Fallwarnung ist
+dann bereits aktiv und die bewegte Kiste lässt sich nicht mehr schieben. Echte
+anfängliche Hebevorgänge und Transportplattformen bleiben mögliche Ausnahmen.
+
+Die Zusatzprüfung ist auf 2048 verschiedene Paarzustände begrenzt; ein nicht
+abgeschlossener Beweis bedeutet ausdrücklich **weiter spielbar**, nicht verloren.
+Erreichbare Gehbereiche und wiederholte Prüfstellungen werden zwischengespeichert.
+Förderbänder, instabile Böden, Laser, Bomben, Kugeln, Kapseln, Mäher und Magnete
+werden nicht mit diesem vereinfachten Kistenmodell als Sackgasse eingestuft.
+Automatische Stromübergaben sowie durch Robby selbst von ihrer Platte aus
+betretbare Tore bleiben von der gemeinsamen statischen Versorgung ausgenommen.
+
+Zwei neue 56er-Replays prüfen die gemeldete Sackgasse mit noch lebendem Robby,
+acht Herzen, sechs vorhandenen Kisten und offenen Toren II/III sowie die komplette
+Gewinnlösung mit vorgezogener C-Abfertigung. Jeder tatsächliche Eingabeschritt der
+Gewinnlösung bleibt erlaubt; der abschließende Replay ist deterministisch.
+Weitere Gegenproben betreffen Ersatzgewichte, echte Anfangshebevorgänge,
+automatische Helfer, den Suchabbruch und einen tatsächlichen Gewinnablauf über ein
+von Robby selbst versorgtes Eingangstor. Die vorhandene Zwei-Icon-Auswahl
+Neu starten / Menü bleibt unverändert angebunden. Kein Levelumbau und keine
+Änderung an Backend, Bestenlisten oder Veröffentlichung.
+
+Prüfstand: **1332 Games-Unit-Tests erfolgreich**, einschließlich aller bisherigen
+Kampagnenlösungen und der acht neuen Regressionen. Die 55 gezielten Routen-/
+Paar-/51-/53-/56-Fälle sind ebenfalls erfolgreich. Astro: 487 Dateien,
+0 Fehler/0 Warnungen, vier bestehende Hinweise; 104 Seiten gebaut und
+Games-Deployment-ZIP erneuert (7,85 MiB). Kein neuer Browser-/Renderinglauf:
+Die Änderung betrifft ausschließlich die Prüfung, nicht Darstellung oder
+Menübedienung.
