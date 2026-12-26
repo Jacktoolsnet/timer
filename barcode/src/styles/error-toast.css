@@ -1,0 +1,20 @@
+/* Outside document flow: scan results and form actions never jump when an error appears. */
+.barcode-toast{--toast-tone:#a52527;position:fixed;z-index:10000;right:max(16px,env(safe-area-inset-right));bottom:max(16px,env(safe-area-inset-bottom));display:flex;align-items:flex-start;gap:12px;width:min(460px,calc(100vw - 32px));max-height:calc(100dvh - 32px);overflow:auto;padding:18px;border:1px solid color-mix(in srgb,var(--toast-tone) 30%,var(--line));border-radius:16px;background:var(--surface);color:var(--text);box-shadow:0 16px 48px #0003,0 2px 8px #0001}
+.barcode-toast[hidden]{display:none!important}
+:root[data-theme=dark] .barcode-toast{--toast-tone:#ffb5af}
+.barcode-toast-symbol{display:grid;place-items:center;flex:0 0 40px;height:40px;border-radius:12px;background:color-mix(in srgb,var(--toast-tone) 12%,var(--surface));color:var(--toast-tone)}
+.barcode-toast-content{flex:1;min-width:0}
+.barcode-toast-content>strong{display:block;color:var(--toast-tone);font-size:calc(.85rem * var(--font-scale,1));font-weight:700;line-height:1.5;margin:0 0 4px}
+.barcode-toast-content>p{margin:0;font-size:calc(.9rem * var(--font-scale,1));line-height:1.65;overflow-wrap:anywhere}
+.barcode-toast #barcode-toast-close{display:grid;place-items:center;flex:0 0 44px;width:44px;height:44px;min-height:44px;margin:-8px -8px 0 0;padding:0;border:1px solid transparent;border-radius:9px;background:transparent;color:var(--muted);cursor:pointer}
+.barcode-toast #barcode-toast-close:hover{background:var(--accent-soft);color:var(--text);filter:none}
+.barcode-toast #barcode-toast-close:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.barcode-toast .action-icon{width:20px;height:20px}
+:root[data-style=technical] .barcode-toast{border-radius:8px}:root[data-style=technical] .barcode-toast-symbol{border-radius:5px}
+:root[data-style=minimal] .barcode-toast{border-radius:3px;box-shadow:none}:root[data-style=minimal] .barcode-toast-symbol{border-radius:2px}
+:root[data-style=soft] .barcode-toast{border-radius:24px}:root[data-style=soft] .barcode-toast-symbol{border-radius:16px}
+/* Give long instructions the full card width instead of a narrow text column on phones. */
+@media(max-width:480px){.barcode-toast{display:grid;grid-template-columns:40px minmax(0,1fr) 44px;align-items:center}.barcode-toast-content{display:contents}.barcode-toast-content>strong{margin:0}.barcode-toast-content>p{grid-column:1/-1;grid-row:2}.barcode-toast #barcode-toast-close{grid-column:3;grid-row:1;align-self:start}}
+@media(prefers-reduced-motion:no-preference){.barcode-toast{animation:barcode-toast-in .2s ease-out}@keyframes barcode-toast-in{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}}
+@media(forced-colors:active){.barcode-toast{border:2px solid CanvasText}.barcode-toast-symbol{color:CanvasText}}
+@media print{.barcode-toast{display:none!important}}

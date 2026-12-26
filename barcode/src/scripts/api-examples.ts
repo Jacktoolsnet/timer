@@ -1,4 +1,5 @@
 /** Copy only on request; opening an example uses a normal, protected new-tab link. */
+import {hideErrorToast,showErrorToast} from './error-toast';
 const examples=[...document.querySelectorAll<HTMLElement>('.api-url-example')];
 let copyAttempt=0;
 for(const example of examples){
@@ -7,6 +8,7 @@ for(const example of examples){
  const status=example.querySelector<HTMLElement>('[role=status]')!;
  button.addEventListener('click',async()=>{
   const attempt=++copyAttempt;
+  hideErrorToast();
   for(const other of examples){
    delete other.querySelector<HTMLButtonElement>('[data-copy-example]')!.dataset.copied;
    const message=other.querySelector<HTMLElement>('[role=status]')!;
@@ -21,7 +23,7 @@ for(const example of examples){
    example.querySelector<HTMLElement>('pre')!.focus({preventScroll:true});
    const selection=window.getSelection(),range=document.createRange();range.selectNodeContents(code);
    selection?.removeAllRanges();selection?.addRange(range);
-   status.classList.remove('sr-only');status.dataset.error='true';status.textContent=example.dataset.copyError!;
+   showErrorToast(example.dataset.copyError!);
   }
  });
  button.disabled=false;

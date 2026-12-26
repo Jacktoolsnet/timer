@@ -1,0 +1,13 @@
+---
+import Icon from './Icon.astro';
+import {getDictionary,type Language} from '../lib/i18n';
+interface Props {lang:Language}
+const {lang}=Astro.props;
+const title={de:'Hinweis',en:'Notice',es:'Aviso',fr:'Information'}[lang];
+import '../styles/error-toast.css';
+---
+<aside id="barcode-toast" class="barcode-toast" hidden>
+ <span class="barcode-toast-symbol"><Icon name="warning" /></span>
+ <div class="barcode-toast-content"><strong>{title}</strong><p id="barcode-toast-message" role="alert" aria-live="assertive" aria-atomic="true"></p></div>
+ <button id="barcode-toast-close" type="button" aria-label={getDictionary(lang).close} title={getDictionary(lang).close}><Icon name="close" /></button>
+</aside>

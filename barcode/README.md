@@ -10,6 +10,10 @@ lokal gespeichert. Barcode- und Bankdaten speichert die Anwendung nicht.
 
 - Permanente Header-Navigation „Generieren“ (Formatauswahl) / „Scannen“
   (Bildleser), mit aktivem Bereich und sichtbaren Beschriftungen auch mobil.
+- Fehler beim Generieren, Bildlesen und Kopieren erscheinen als lokalisierte,
+  stilabhängige Toasts mit Warnsymbol und Schließen-Button. Längere Hinweise
+  bleiben bis zum Schließen oder zur nächsten Aktion lesbar; kein Layoutsprung
+  und kein automatischer Fokuswechsel.
 - Stilabhängige Hintergrundanimationen wie auf der Hauptseite: Funken (Warm),
   gleitende Linien (Minimal), Zeichenregen (Technisch), Farbnebel (Soft).
   Über einen Slide-Toggle abschaltbar; bei reduzierter Bewegung, erzwungenen
@@ -35,8 +39,13 @@ lokal gespeichert. Barcode- und Bankdaten speichert die Anwendung nicht.
   12-Sekunden-Zeitlimit. Bis zu 32 Codes pro Bild, auch gemischte Formate und
   invertierte/gedrehte Symbole. Gleiche Inhalte an verschiedenen Positionen
   bleiben getrennte Ergebnisse. Pro Code kopieren/TXT herunterladen oder alle
-  Ergebnisse zusammen exportieren. Keine Kamera, Uploads, automatischen
-  Linkaufrufe oder Speicherung von Inhalten. PDFs werden nicht angenommen.
+  Ergebnisse zusammen exportieren. Optionaler Kamera-Scan nach explizitem Start
+  und Browser-Freigabe (HTTPS/localhost), bevorzugte Rückkamera und Kameraauswahl.
+  Ein erfolgreicher Frame liefert bis zu 32 Codes und stoppt die Kamera. Stopp,
+  Bildauswahl, Tabwechsel und Verlassen beenden alle Tracks und den Worker;
+  verspätete Freigaben werden ebenfalls sofort beendet. Kein Ton, keine
+  Videoaufzeichnung, Uploads, automatischen Linkaufrufe oder Speicherung von
+  Inhalten. PDFs werden nicht angenommen.
 - EPC/GiroCode unter `/{lang}/epc/`: Empfänger, IBAN, BIC, optional EUR-Betrag,
   Verwendungszweck oder RF-Referenz. Keine Zahlungsausführung, keine Bankanbindung.
   Kein Werbeskript auf dieser Seite. Banking-App-Kompatibilität praktisch testen.

@@ -3,10 +3,11 @@ import Layout from '../../layouts/Layout.astro';
 import Icon from '../../components/Icon.astro';
 import {languages} from '../../lib/i18n';
 import {qrToolsText} from '../../lib/qr-tools-text';
+import {cameraText} from '../../lib/camera-text';
 import '../../styles/barcode.css';
 import '../../styles/barcode-reader.css';
 export function getStaticPaths(){return languages.map(lang=>({params:{lang},props:{lang}}));}
-const {lang}=Astro.props,t=qrToolsText[lang].reader;
+const {lang}=Astro.props,t=qrToolsText[lang].reader,c=cameraText[lang];
 const canonical=`https://barcode.jacktools.net/${lang}/read/`;
 const schema={'@context':'https://schema.org','@type':'WebApplication',name:t.title,description:t.description,url:canonical,inLanguage:lang,applicationCategory:'UtilitiesApplication',operatingSystem:'Any',isAccessibleForFree:true,offers:{'@type':'Offer',price:'0',priceCurrency:'EUR'}};
 ---
@@ -14,7 +15,15 @@ const schema={'@context':'https://schema.org','@type':'WebApplication',name:t.ti
  <section class="barcode-intro"><p class="eyebrow">JACKTOOLS.NET / BARCODE</p><h1>{t.title}</h1><p>{t.description}</p></section>
  <section id="barcode-reader" class="barcode-workspace" data-lang={lang}>
   <section class="barcode-panel" aria-labelledby="reader-upload-title">
-   <h2 id="reader-upload-title">{t.choose}</h2>
+   <h2 id="reader-upload-title">{c.sourceTitle}</h2>
+   <section id="reader-camera" class="reader-camera" aria-labelledby="reader-camera-title">
+    <h3 id="reader-camera-title"><Icon name="camera" /><span>{c.title}</span></h3>
+    <div class="reader-camera-actions"><button id="reader-camera-start" class="primary" type="button" aria-describedby="reader-camera-hint" disabled><Icon name="camera" /><span>{c.start}</span></button><button id="reader-camera-stop" class="secondary" type="button" disabled><Icon name="stop" /><span>{c.stop}</span></button></div>
+    <label id="reader-camera-choice" for="reader-camera-device" hidden>{c.device}<select id="reader-camera-device" disabled></select></label>
+    <div class="reader-camera-preview" hidden><video id="reader-video" muted playsinline aria-label={c.preview}></video><span class="reader-camera-reticle" aria-hidden="true"></span></div>
+    <p id="reader-camera-hint" class="barcode-hint">{c.hint}</p>
+    <p id="reader-camera-status" class="reader-camera-status" role="status" aria-live="polite" aria-atomic="true"></p>
+   </section>
    <div class="reader-drop" id="reader-drop">
     <Icon name="scan" /><p>{t.drop}</p>
     <label class="secondary reader-file-choice"><Icon name="upload" /><span>{t.choose}</span><input id="reader-file" class="sr-only" type="file" accept="image/png,image/jpeg,image/webp" aria-describedby="reader-limits" disabled /></label>
@@ -41,7 +50,7 @@ const schema={'@context':'https://schema.org','@type':'WebApplication',name:t.ti
    <p class="barcode-hint">{t.safety}</p>
   </section>
  </section>
- <section class="barcode-guide" data-tool-information="barcode"><h2>{t.guideTitle}</h2><p>{t.guide}</p><p><a href="https://github.com/sec-ant/zxing-wasm" rel="noreferrer">ZXing WASM</a></p></section>
+ <section class="barcode-guide" data-tool-information="barcode"><h2>{t.guideTitle}</h2><p>{t.guide}</p><h3>{c.title}</h3><p>{c.guide}</p><p><a href="https://github.com/sec-ant/zxing-wasm" rel="noreferrer">ZXing WASM</a></p></section>
  <script type="application/ld+json" set:html={JSON.stringify(schema).replaceAll('<','\\u003c')} />
  <script src="../../scripts/barcode-reader.ts"></script>
 </Layout>

@@ -14,7 +14,7 @@ body .site-shell>header.site-header{display:grid;grid-template-columns:minmax(0,
 :root[data-style=minimal] .tool-navigation{border-radius:3px}:root[data-style=minimal] .tool-navigation a{border-radius:2px;box-shadow:none}
 :root[data-style=soft] .tool-navigation{border-radius:20px}:root[data-style=soft] .tool-navigation a{border-radius:15px}
 @media(prefers-reduced-motion:no-preference){.site-header .tool-navigation a{transition:background-color .15s ease,color .15s ease}}
-@media(max-width:1000px){
+@media(max-width:1200px){
  body .site-shell>header.site-header{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:12px;row-gap:12px;height:auto;min-height:80px;padding-block:14px}
  .site-header>.brand{grid-column:1;grid-row:1}
  .site-header>.header-tools{grid-column:2;grid-row:1;margin:0}

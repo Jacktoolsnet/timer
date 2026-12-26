@@ -69,8 +69,8 @@ test('clipboard failure selects the example URL and explains manual copying',asy
  await page.goto('/de/usage/');
  for(const key of keys){
   const example=page.locator(`[data-api-example=${key}]`);await example.getByRole('button').click();
-  await expect(example.getByRole('status')).toHaveText(barcodeText.de.copyError);
-  await expect(example.getByRole('status')).toBeVisible();await expect(example.locator('pre')).toBeFocused();
+  await expect(page.locator('#barcode-toast-message')).toHaveText(barcodeText.de.copyError);
+  await expect(page.locator('#barcode-toast')).toBeVisible();await expect(example.locator('pre')).toBeFocused();
   expect(await page.evaluate(()=>window.getSelection()?.toString())).toBe(apiExamples('de')[key]);
   await expect(page.locator('[data-copy-example][data-copied]')).toHaveCount(0);
  }

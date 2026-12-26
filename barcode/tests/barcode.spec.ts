@@ -78,7 +78,7 @@ test('EAN and Code 128 round trips, validation, example and filtering',async({pa
  for(const [type,format,value] of [['ean13',BarcodeFormat.EAN_13,'9520123456788'],['code128',BarcodeFormat.CODE_128,'JackTools 123']] as const){
   await page.goto(`/en/${type}/`);await page.locator('#barcode-value').fill(value);await page.locator('#barcode-form button[type=submit]').click();expect(await decode(page,format)).toBe(value);
  }
- await page.goto('/de/ean13/');await page.locator('#barcode-value').fill('not digits');await page.locator('#barcode-form button[type=submit]').click();await expect(page.locator('#barcode-status')).toContainText('nicht codiert');await expect(page.locator('#download-png')).toBeDisabled();
+ await page.goto('/de/ean13/');await page.locator('#barcode-value').fill('not digits');await page.locator('#barcode-form button[type=submit]').click();await expect(page.locator('#barcode-toast-message')).toContainText('nicht codiert');await expect(page.locator('#download-png')).toBeDisabled();
  await page.locator('#use-example').click();await expect(page.locator('#download-png')).toBeEnabled();
  await page.locator('.site-header [data-tool-mode=generate]').click();await expect(page).toHaveURL('/de/');
  await page.locator('#format-search').fill('code128');await expect(page.locator('[data-format]:visible')).toHaveCount(2);
@@ -91,7 +91,7 @@ test('GiroCode round trip, validation, no third-party scripts and no saved payme
  expect(await decode(page,BarcodeFormat.QR_CODE)).toBe('BCD\n002\n1\nSCT\n\nErika Mustermänn\nDE89370400440532013000\nEUR12.50\n\n\nRechnung 42');
  expect(calls.some(url=>url.includes('googlesyndication')||url.includes('/api/v1/barcode/'))).toBe(false);
  await page.locator('#build-url').click();expect(new URL(await page.locator('#png-url').inputValue()).searchParams.get('name')).toBe('Erika Mustermänn');
- await page.locator('#payment-iban').fill('DE00370400440532013000');await page.locator('#barcode-form button[type=submit]').click();await expect(page.locator('#barcode-status')).toContainText('IBAN');await expect(page.locator('#download-png')).toBeDisabled();await expect(page.locator('#image-urls')).toBeHidden();
+ await page.locator('#payment-iban').fill('DE00370400440532013000');await page.locator('#barcode-form button[type=submit]').click();await expect(page.locator('#barcode-toast-message')).toContainText('IBAN');await expect(page.locator('#download-png')).toBeDisabled();await expect(page.locator('#image-urls')).toBeHidden();
  await page.reload();await expect(page.locator('#payment-name')).toHaveValue('');
 });
 test('four languages, theme defaults, opt-in appearance and mobile layout',async({page})=>{
@@ -496,7 +496,7 @@ test('unavailable clipboard selects the matching URL for manual copying',async({
  await page.goto('/de/epc/');await page.locator('#use-example').click();await page.locator('#build-url').click();
  for(const format of ['png','svg']){
   await page.getByRole('button',{name:`${format.toUpperCase()}-URL kopieren`,exact:true}).click();
-  await expect(page.locator('#copy-status')).toHaveText(barcodeText.de.copyError);
+  await expect(page.locator('#barcode-toast-message')).toHaveText(barcodeText.de.copyError);
   const field=page.locator(`#${format}-url`);await expect(field).toBeFocused();
   expect(await field.evaluate(element=>{const input=element as HTMLInputElement;return input.selectionStart===0&&input.selectionEnd===input.value.length;})).toBe(true);
   await expect(page.locator('[data-copy-url][data-copied]')).toHaveCount(0);
@@ -590,12 +590,12 @@ test('successful generation stays quiet while input errors remain visible in eve
  for(const lang of ['de','en','es','fr']){
   await page.goto(`/${lang}/ean13/`);
   await page.locator('#barcode-value').fill('invalid');await page.locator('#barcode-form button[type=submit]').click();
-  const status=page.locator('#barcode-status');
-  await expect(status).toHaveAttribute('data-error','true');await expect(status).not.toBeEmpty();
+  const status=page.locator('#barcode-toast-message');
+  await expect(status).toHaveAttribute('role','alert');await expect(status).not.toBeEmpty();
   await expect(status).toBeVisible();await expect(page.locator('#download-png')).toBeDisabled();
   await page.locator('#use-example').click();
   await expect(page.locator('#barcode-image')).toBeVisible();await expect(page.locator('#download-png')).toBeEnabled();
-  await expect(status).toBeEmpty();await expect(status).not.toHaveAttribute('data-error','true');
+  await expect(status).toBeEmpty();await expect(page.locator('#barcode-toast')).toBeHidden();
   expect(await status.evaluate(element=>element.getBoundingClientRect().height)).toBe(0);
   await page.goto(`/${lang}/epc/`);await page.locator('#use-example').click();
   await expect(page.locator('#barcode-image')).toBeVisible();await expect(page.locator('#barcode-status')).toBeEmpty();

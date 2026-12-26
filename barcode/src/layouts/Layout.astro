@@ -1,6 +1,7 @@
 ---
 import SupportLink from '../../../shared/SupportLink.astro';
 import Icon from '../components/Icon.astro';
+import ErrorToast from '../components/ErrorToast.astro';
 import OpenSourceLink from '../../../shared/OpenSourceLink.astro';
 import ThemeInit from '../../../shared/ThemeInit.astro';
 import AutoThemeButton from '../../../shared/AutoThemeButton.astro';
@@ -160,6 +161,7 @@ const alternateLanguages = legal && route !== 'usage' && route !== 'licenses' ? 
     <dialog id="privacy-dialog" aria-labelledby="privacy-title">
       <div class="dialog-inner"><span class="eyebrow">JACKTOOLS / PRIVACY</span><h2 id="privacy-title">{t.privacyTitle}</h2><p>{t.privacyBody}</p><p class="notice">{t.privacyNote}</p><p id="privacy-status" role="status"></p><div class="dialog-actions"><button class="secondary" id="clear-storage" data-message={t.cleared} data-error={t.storageError}><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 6h18M9 6V4h6v2M5 6l1 14h12l1-14M10 10v6M14 10v6" /></svg><span>{t.clear}</span></button><form method="dialog"><button class="primary"><Icon name="close" /><span>{t.close}</span></button></form></div></div>
     </dialog>
+    <ErrorToast lang={lang} />
     <script src="../scripts/site.ts"></script>
     <script src="../../../shared/sticky-header.ts"></script>
   </body>

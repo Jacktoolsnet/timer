@@ -44,6 +44,31 @@ test('mixed codes and duplicate contents in one image produce individual safe re
  await page.locator('#reader-clear').click();await expect(page.locator('.reader-code')).toHaveCount(0);await expect(page.locator('#reader-all-actions')).toBeHidden();
 });
 
+test('combined copy and text-download buttons stay side by side in every language and on narrow screens',async({page})=>{
+ for(const lang of ['de','en','es','fr']){
+  await page.goto(`/${lang}/read/`);await expect(page.locator('#reader-file')).toBeEnabled();
+  await expect(page.locator('#reader-all-actions')).toBeHidden();await composite(page);
+  await expect(page.locator('.reader-code')).toHaveCount(cases.length,{timeout:20_000});
+  for(const style of ['technical','minimal','warm','soft']){
+   await page.evaluate(style=>{document.documentElement.dataset.style=style;document.documentElement.style.setProperty('--font-scale','1.3');},style);
+   for(const width of [1440,1024,820,390,320]){
+    await page.setViewportSize({width,height:900});
+    const copy=page.locator('#reader-copy-all'),download=page.locator('#reader-download-all');
+    await expect(copy).toBeVisible();await expect(download).toBeVisible();
+    const left=(await copy.boundingBox())!,right=(await download.boundingBox())!;
+    expect(Math.abs(left.y-right.y)).toBeLessThan(1);expect(Math.abs(left.height-right.height)).toBeLessThan(1);
+    expect(right.x).toBeGreaterThan(left.x+left.width);expect(Math.abs(left.width-right.width)).toBeLessThan(1);
+    for(const action of [copy,download]){
+     expect(await action.evaluate(el=>el.scrollWidth<=el.clientWidth)).toBe(true);
+     expect((await action.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+    }
+    expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+   }
+  }
+  await page.locator('#reader-clear').click();await expect(page.locator('#reader-all-actions')).toBeHidden();
+ }
+});
+
 test('multiple-result clipboard denial offers exact manual selection, including combined output',async({page})=>{
  await page.addInitScript(()=>{Object.defineProperty(navigator,'clipboard',{configurable:true,value:{writeText:async()=>{throw new Error('denied');}}});});
  await page.goto('/fr/read/');await expect(page.locator('#reader-file')).toBeEnabled();await composite(page);
@@ -51,7 +76,7 @@ test('multiple-result clipboard denial offers exact manual selection, including 
  await page.locator('[data-copy-result]').nth(1).click();const field=page.locator('[data-reader-text]').nth(1);
  await expect(field).toBeFocused();expect(await field.evaluate((element:HTMLTextAreaElement)=>element.value.slice(element.selectionStart,element.selectionEnd))).toBe(await field.inputValue());
  await page.locator('#reader-copy-all').click();await expect(page.locator('#reader-manual-copy')).toBeFocused();
- await expect(page.locator('#reader-copy-status')).toHaveText(qrToolsText.fr.reader.copyError);
+ await expect(page.locator('#barcode-toast-message')).toHaveText(qrToolsText.fr.reader.copyError);
  const combined=await page.locator('#reader-manual-copy').inputValue();expect(combined).toContain('1. ');expect(combined).toContain('6. ');
  await page.locator('#reader-clear').click();await expect(page.locator('#reader-manual-copy')).toHaveCount(0);
 });

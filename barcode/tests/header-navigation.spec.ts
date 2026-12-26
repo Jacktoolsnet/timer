@@ -30,7 +30,7 @@ test('header buttons stay centered and fit all styles at 130% with settings belo
     const navigation=(await page.locator('.tool-navigation').boundingBox())!;
     expect(Math.abs(navigation.x+navigation.width/2-header.x-header.width/2)).toBeLessThan(1);
     const brand=(await page.locator('.site-header>.brand').boundingBox())!,settings=(await page.locator('.site-header>.header-tools').boundingBox())!;
-    if(width>1000){
+    if(width>1200){
      expect(brand.x+brand.width).toBeLessThanOrEqual(navigation.x);
      expect(navigation.x+navigation.width).toBeLessThanOrEqual(settings.x);
     }

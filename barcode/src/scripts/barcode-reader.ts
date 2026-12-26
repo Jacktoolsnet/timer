@@ -1,5 +1,7 @@
 import {qrToolsText} from '../lib/qr-tools-text';
 import type {Language} from '../lib/i18n';
+import {hideErrorToast,showErrorToast} from './error-toast';
+import {createCameraReader} from './camera-reader';
 import {scanResultsText,type ScanDetection,type ScanResponse} from '../lib/scan-results';
 const root=document.querySelector<HTMLElement>('#barcode-reader')!,t=qrToolsText[root.dataset.lang as Language].reader;
 const fileInput=document.querySelector<HTMLInputElement>('#reader-file')!,drop=document.querySelector<HTMLElement>('#reader-drop')!;
@@ -12,10 +14,10 @@ const copyAll=document.querySelector<HTMLButtonElement>('#reader-copy-all')!,dow
 let revision=0,copyAttempt=0,url='',worker:Worker|undefined,timeout:ReturnType<typeof setTimeout>|undefined,results:ScanDetection[]=[];
 function stop(){worker?.terminate();worker=undefined;clearTimeout(timeout);timeout=undefined;resultArea.setAttribute('aria-busy','false');}
 function reset(){
- revision++;copyAttempt++;stop();image.removeAttribute('src');imageArea.hidden=true;filename.textContent='';
+ revision++;copyAttempt++;stop();camera.stop();image.removeAttribute('src');imageArea.hidden=true;filename.textContent='';
  if(url){URL.revokeObjectURL(url);url='';}
  results=[];document.getElementById('reader-manual-copy')?.remove();list.replaceChildren();count.textContent='';count.hidden=true;allActions.hidden=true;empty.hidden=false;
- clearButton.disabled=true;status.textContent='';copyStatus.textContent='';delete status.dataset.error;
+ clearButton.disabled=true;status.textContent='';copyStatus.textContent='';hideErrorToast();
  delete drop.dataset.dragging;
 }
 function downloadText(value:string,name:string){
@@ -25,6 +27,7 @@ function downloadText(value:string,name:string){
 async function copyText(value:string,feedback:HTMLElement,field?:HTMLTextAreaElement){
  const current=revision,attempt=++copyAttempt;
  document.getElementById('reader-manual-copy')?.remove();
+ hideErrorToast();
  copyStatus.textContent='';for(const status of list.querySelectorAll('[data-result-copy-status]'))status.textContent='';
  try{await navigator.clipboard.writeText(value);if(current===revision&&attempt===copyAttempt)feedback.textContent=t.copied;}
  catch{
@@ -32,7 +35,7 @@ async function copyText(value:string,feedback:HTMLElement,field?:HTMLTextAreaEle
   if(field){field.focus();field.select();}else{
    const manual=document.createElement('textarea');manual.id='reader-manual-copy';manual.value=value;manual.readOnly=true;manual.rows=6;manual.setAttribute('aria-label',t.result);copyStatus.before(manual);manual.focus();manual.select();
   }
-  feedback.textContent=t.copyError;
+  showErrorToast(t.copyError);
  }
 }
 function showResults(values:ScanDetection[],limitReached:boolean){
@@ -52,7 +55,7 @@ function showResults(values:ScanDetection[],limitReached:boolean){
   list.append(fragment);
  }
 }
-function error(message:string){stop();status.textContent=message;status.dataset.error='true';}
+function error(message:string){stop();status.textContent='';showErrorToast(message);}
 async function read(file:File){
  reset();fileInput.value='';clearButton.disabled=false;const current=revision;
  if(!['image/png','image/jpeg','image/webp'].includes(file.type)||!file.size||file.size>10*1024*1024){error(t.invalid);return;}
@@ -84,6 +87,7 @@ async function read(file:File){
   worker.postMessage({data:pixels.data,width:pixels.width,height:pixels.height},[pixels.data.buffer]);
  }catch{if(current===revision){if(url){image.removeAttribute('src');URL.revokeObjectURL(url);url='';}error(t.invalid);}}
 }
+const camera=createCameraReader(root.dataset.lang as Language,{onStart:reset,onResults:(values,limitReached)=>{showResults(values,limitReached);clearButton.disabled=false;},onError:error});
 fileInput.addEventListener('change',()=>{const file=fileInput.files?.[0];if(file)void read(file);});
 clearButton.addEventListener('click',()=>{reset();fileInput.value='';fileInput.focus();});
 for(const type of ['dragenter','dragover'])drop.addEventListener(type,event=>{event.preventDefault();drop.dataset.dragging='true';});

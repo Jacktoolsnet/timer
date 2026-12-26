@@ -50,17 +50,17 @@ test('Wi-Fi controls preserve special characters, support open networks and inva
  await page.locator('#barcode-form button[type=submit]').click();expect(await generatedText(page)).not.toContain('P:');
  await page.locator('[name=security][value=WPA]').check();await expect(page.locator('#qr-password')).toBeEnabled();
  await page.locator('#qr-ssid').fill('é'.repeat(17));await page.locator('#barcode-form button[type=submit]').click();
- await expect(page.locator('#barcode-status')).toHaveText(qrToolsText.de.errors.ssid);await expect(page.locator('#download-png')).toBeDisabled();
+ await expect(page.locator('#barcode-toast-message')).toHaveText(qrToolsText.de.errors.ssid);await expect(page.locator('#download-png')).toBeDisabled();
 });
 
 test('assistant validation does not leave a stale generated image',async({page})=>{
  for(const [kind,field,value,error] of [['vcard','qr-phone','030 12345','phone'],['email','qr-email','broken','email'],['phone','qr-phone','+49;ext=123','phone']] as const){
   await page.goto(`/de/${kind}/`);await page.locator('#use-example').click();await page.locator('#build-url').click();
   await page.locator(`#${field}`).fill(value);await expect(page.locator('#download-png')).toBeDisabled();await expect(page.locator('#image-urls')).toBeHidden();
-  if(kind!=='email'){await page.locator('#barcode-form button[type=submit]').click();await expect(page.locator('#barcode-status')).toHaveText(qrToolsText.de.errors[error]);}
+  if(kind!=='email'){await page.locator('#barcode-form button[type=submit]').click();await expect(page.locator('#barcode-toast-message')).toHaveText(qrToolsText.de.errors[error]);}
   await page.reload();await expect(page.locator(`#${field}`)).toHaveValue('');
  }
- await page.goto('/de/vcard/');await page.locator('#barcode-form button[type=submit]').click();await expect(page.locator('#barcode-status')).toHaveText(qrToolsText.de.errors.name);
+ await page.goto('/de/vcard/');await page.locator('#barcode-form button[type=submit]').click();await expect(page.locator('#barcode-toast-message')).toHaveText(qrToolsText.de.errors.name);
 });
 
 test('image reader decodes QR and common barcodes, copies and downloads text without opening contents',async({page})=>{
@@ -99,7 +99,7 @@ test('reader handles drag-and-drop, rotated and inverted codes, Unicode, clipboa
   await expect(page.locator('[data-reader-text]')).toHaveValue(value,{timeout:20_000});
   await expect(page.locator('#reader-result img')).toHaveCount(0);
   await page.locator('[data-copy-result]').click();await expect(page.locator('[data-reader-text]')).toBeFocused();
-  await expect(page.locator('[data-result-copy-status]')).toHaveText(qrToolsText.fr.reader.copyError);
+  await expect(page.locator('#barcode-toast-message')).toHaveText(qrToolsText.fr.reader.copyError);
   expect(await page.locator('[data-reader-text]').evaluate((element:HTMLTextAreaElement)=>element.value.slice(element.selectionStart,element.selectionEnd))).toBe(value);
  }
  expect(requests.some(url=>url.includes('example.com/trap'))).toBe(false);
@@ -117,7 +117,7 @@ test('reader rejects unsafe and oversized files, clears old data and cancels in-
   {name:'broken.png',mimeType:'image/png',buffer:Buffer.from('not an image')},
   {name:'huge.png',mimeType:'image/png',buffer:Buffer.alloc(10*1024*1024+1)}
  ]){
-  await page.locator('#reader-file').setInputFiles(file);await expect(page.locator('#reader-status')).toHaveText(qrToolsText.de.reader.invalid);
+  await page.locator('#reader-file').setInputFiles(file);await expect(page.locator('#barcode-toast-message')).toHaveText(qrToolsText.de.reader.invalid);
   await expect(page.locator('[data-reader-text]')).toBeHidden();await expect(page.locator('[data-copy-result]')).toHaveCount(0);
  }
  await page.evaluate(async()=>{
@@ -126,14 +126,14 @@ test('reader rejects unsafe and oversized files, clears old data and cancels in-
   const transfer=new DataTransfer();transfer.items.add(new File([blob],'wide.png',{type:'image/png'}));
   document.getElementById('reader-drop')!.dispatchEvent(new DragEvent('drop',{dataTransfer:transfer}));
  });
- await expect(page.locator('#reader-status')).toHaveText(qrToolsText.de.reader.invalid);
+ await expect(page.locator('#barcode-toast-message')).toHaveText(qrToolsText.de.reader.invalid);
  await page.evaluate(async()=>{
   const canvas=document.createElement('canvas');canvas.width=400;canvas.height=400;const ctx=canvas.getContext('2d')!;ctx.fillStyle='#fff';ctx.fillRect(0,0,400,400);
   const blob=await new Promise<Blob>(resolve=>canvas.toBlob(blob=>resolve(blob!)));
   const transfer=new DataTransfer();transfer.items.add(new File([blob],'empty.png',{type:'image/png'}));
   document.getElementById('reader-drop')!.dispatchEvent(new DragEvent('drop',{dataTransfer:transfer}));
  });
- await expect(page.locator('#reader-status')).toHaveText(qrToolsText.de.reader.notFound,{timeout:20_000});
+ await expect(page.locator('#barcode-toast-message')).toHaveText(qrToolsText.de.reader.notFound,{timeout:20_000});
  await page.locator('#reader-file').setInputFiles({name:'qr.png',mimeType:'image/png',buffer:await pngFor('qrcode','new result')});
  await page.locator('#reader-clear').click();await expect(page.locator('[data-reader-text]')).toBeHidden();await expect(page.locator('#reader-status')).toBeEmpty();
  await page.waitForTimeout(500);await expect(page.locator('[data-copy-result]')).toHaveCount(0);

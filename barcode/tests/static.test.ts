@@ -309,3 +309,15 @@ test('all pages expose native generate and scan navigation with localized labels
   }
  }
 });
+
+test('camera scanning is opt-in in server-rendered pages and privacy describes local video-only access',()=>{
+ for(const lang of ['en','de','es','fr']){
+  const html=read(`${lang}/read/index.html`);
+  assert.match(html,/<button[^>]*id="reader-camera-start"[^>]*\bdisabled/);
+  assert.match(html,/<button[^>]*id="reader-camera-stop"[^>]*\bdisabled/);
+  const video=html.match(/<video\b[^>]*id="reader-video"[^>]*>/)![0];
+  assert.match(video,/\bmuted/);assert.match(video,/\bplaysinline/);assert.doesNotMatch(video,/\bsrc=/);
+ }
+ assert.ok(read('de/privacy/index.html').includes('erst nach Klick auf „Kamera starten“'));
+ assert.ok(read('en/privacy/index.html').includes('without audio capture, video recording or uploads'));
+});

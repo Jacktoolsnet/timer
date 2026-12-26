@@ -2,6 +2,7 @@ import {buildQrPayload,qrExamples,QrInputError,type QrAssistant} from '../lib/qr
 import {qrToolsText} from '../lib/qr-tools-text';
 import bwipjs from 'bwip-js/browser';
 import {enhanceScaleSlider} from './scale-slider';
+import {hideErrorToast,showErrorToast} from './error-toast';
 import {BarcodeInputError,captionDrawing,planBarcode,type BarcodeRequest,type BarcodePlan} from '../../../backend/src/barcode-core';
 import {barcodeText} from '../lib/barcode-text';
 import {paymentExamples} from '../lib/barcode-examples';
@@ -30,8 +31,7 @@ function input():BarcodeRequest {
  return {type:root.dataset.type!,text:assistant?buildQrPayload(assistant,Object.fromEntries([...data].map(([key,value])=>[key,String(value)]))):value('text'),scale:Number(value('scale')),label:data.has('label'),payment:root.dataset.type==='epc'?{name:value('name'),iban:value('iban'),bic:value('bic'),amount:value('amount'),message:value('message'),reference:value('reference')}:undefined};
 }
 function showError(error:unknown){
- status.textContent=error instanceof QrInputError?qrToolsText[root.dataset.lang as Language].errors[error.code]:error instanceof BarcodeInputError?t.errors[error.code as keyof typeof t.errors]||t.invalid:t.invalid;
- status.dataset.error='true';
+ showErrorToast(error instanceof QrInputError?qrToolsText[root.dataset.lang as Language].errors[error.code]:error instanceof BarcodeInputError?t.errors[error.code as keyof typeof t.errors]||t.invalid:t.invalid);
 }
 function invalidate(){
  revision++;source='';plan=undefined;png.disabled=svg.disabled=true;image.hidden=true;image.removeAttribute('src');placeholder.hidden=false;urls.hidden=true;
@@ -39,7 +39,7 @@ function invalidate(){
  copyAttempt++;copyStatus.textContent='';
  for(const button of copyButtons)delete button.dataset.copied;
  if(previewUrl){URL.revokeObjectURL(previewUrl);previewUrl='';}
- status.textContent='';delete status.dataset.error;
+ status.textContent='';hideErrorToast();
 }
 function generate():boolean {
  clearTimeout(timer);invalidate();
@@ -105,6 +105,7 @@ for(const button of copyButtons)button.addEventListener('click',async()=>{
  const field=document.getElementById(button.dataset.copyUrl!) as HTMLInputElement;
  if(!field.value||urls.hidden)return;
  const attempt=++copyAttempt;
+ hideErrorToast();
  copyStatus.textContent='';
  for(const copyButton of copyButtons)delete copyButton.dataset.copied;
  try{
@@ -114,7 +115,7 @@ for(const button of copyButtons)button.addEventListener('click',async()=>{
   copyStatus.textContent=`${field.id==='png-url'?'PNG':'SVG'}: ${t.copied}`;
  }catch{
   if(attempt!==copyAttempt)return;
-  field.focus();field.select();copyStatus.textContent=t.copyError;
+  field.focus();field.select();showErrorToast(t.copyError);
  }
 });
 window.addEventListener('pagehide',()=>{if(previewUrl)URL.revokeObjectURL(previewUrl);clearTimeout(timer);});

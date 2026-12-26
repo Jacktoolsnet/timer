@@ -1,0 +1,32 @@
+/* Match the Barcode header's centered segmented controls, without changing admin navigation. */
+body:not(.admin-page) .site-shell>.site-header{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);column-gap:20px}
+body:not(.admin-page) .site-header>.brand{justify-self:start;max-width:100%}
+body:not(.admin-page) .site-header>.header-tools{justify-self:end}
+.site-header>.header-nav{justify-self:center}
+.site-header .header-nav-links{display:flex;align-items:stretch;gap:4px;padding:4px;margin:0;border:1px solid var(--line);border-radius:13px;background:var(--track);min-width:0}
+.site-header .header-nav-links>a{display:flex;align-items:center;justify-content:center;gap:.55rem;min-height:44px;padding:.6rem 1rem;border:1px solid transparent;border-radius:9px;color:var(--muted);font-size:calc(.9rem * var(--font-scale,1));line-height:1.4;font-weight:650;white-space:nowrap}
+.site-header .header-nav-links>a[aria-current]{background:var(--surface);color:var(--accent);border-color:var(--line);box-shadow:0 2px 6px #0000000a}
+.site-header .header-nav-links>a:hover{filter:none;color:var(--accent);background:var(--accent-soft)}
+.site-header .header-nav-links>a:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.site-header .header-nav-icon{width:20px;height:20px;flex:0 0 20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+:root[data-style=technical] .header-nav-links{border-radius:8px}:root[data-style=technical] .header-nav-links>a{border-radius:5px}
+:root[data-style=minimal] .header-nav-links{border-radius:3px}:root[data-style=minimal] .header-nav-links>a{border-radius:2px;box-shadow:none}
+:root[data-style=soft] .header-nav-links{border-radius:20px}:root[data-style=soft] .header-nav-links>a{border-radius:15px}
+@media(prefers-reduced-motion:no-preference){.site-header .header-nav-links>a{transition:background-color .15s ease,color .15s ease}}
+@media(max-width:1200px){
+ body:not(.admin-page) .site-shell>.site-header{grid-template-columns:minmax(0,1fr) auto;column-gap:12px;row-gap:12px;padding-block:14px}
+ body:not(.admin-page) .site-header>.header-tools{grid-column:2;grid-row:1;margin:0}
+ .site-header>.header-nav{grid-column:1/-1;grid-row:2;width:100%;margin:0}
+ .site-header .header-nav-links{width:100%;flex-wrap:wrap}
+ .site-header .header-nav-links>[data-header-section]{flex:1 1 auto;min-width:0}
+ .site-header .header-nav-links>:is(.guide-header-action,.timer-header-action){flex:1 0 100%;min-width:0;white-space:normal;overflow-wrap:anywhere}
+ body:not(.admin-page) .site-header .preferences-panel{position:fixed;top:calc(var(--masthead-height,170px) + 8px);right:16px;left:auto;width:340px;max-width:calc(100vw - 32px);max-height:calc(100dvh - var(--masthead-height,170px) - 24px)}
+}
+@media(max-width:680px){
+ body:not(.admin-page) .site-header .preferences-panel{left:16px;right:16px;width:auto;max-width:none}
+ .site-header .header-nav-links>[data-header-section]{flex-direction:column;gap:3px;padding:.45rem .4rem;font-size:calc(.85rem * var(--font-scale,1))}
+}
+@media(max-width:380px){
+ .site-header .header-nav-links>[data-header-section]{padding-inline:.25rem}
+ :lang(es) .site-header .header-nav-links>[data-header-section]{font-size:calc(.75rem * var(--font-scale,1))}
+}
