@@ -104,7 +104,8 @@ test('workshop 44: mouse and touch release the left freight, then reverse only t
  await tap(1,6);await tap(2,6);await tap(2,5);await tap(1,5);await tap(1,2);await tap(4,2);await tap(5,2);await tap(6,2);
  await expect(view).toHaveAttribute('data-circuit-inputs','1:1/2,2:0/2',{timeout:60000});
  await expect(shell).toHaveAttribute('data-latched','0');await expect(shell).toHaveAttribute('data-open-gates','0');
- await tap(4,2);await tap(1,2);await tap(1,6);await tap(4,6);await tap(4,9);await tap(7,9);await tap(6,9);
+ // The I receiver is occupied now: walk above it instead of tapping through the crate.
+ await tap(4,2);await tap(1,2);await tap(1,5);await tap(4,5);await tap(4,6);await tap(4,9);await tap(7,9);await tap(6,9);
  await expect(shell).toHaveAttribute('data-latched','1');await expect(shell).toHaveAttribute('data-belt-directions','1,1,1,1,1,1,1');
  await expect(view).toHaveAttribute('data-circuit-inputs','1:1/2,2:0/2');await expect(shell).toHaveAttribute('data-open-gates','0');
  await page.locator('#robby-pause').click();await expect(page.locator('#robby-level-title')).toContainText('Die sortierende Brücke');

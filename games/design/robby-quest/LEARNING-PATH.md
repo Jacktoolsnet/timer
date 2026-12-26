@@ -457,3 +457,13 @@ Die Mauerprüfung bleibt eine technische Strukturwache, keine Schwierigkeitsmetr
 Die neuen Transport-Replays prüfen zusätzlich ihre konkreten Richtungen und dass
 bereits versorgte Platten nicht geleert oder mit einer anderen Kiste ersetzt werden.
 Erneuter menschlicher Durchlauf ab 44 bleibt für Dramaturgie und Spielspaß nötig.
+
+
+Technischer Prüfstand dieser Qualitätsrunde: **1256 Games-Unit-Tests erfolgreich**,
+darunter **45 Kapitel-5-Tests** mit vollständigen Eingabelösungen, langsamer
+Vorbereitung, Bandphasen, Transport-Richtungsnachweisen und der gezielten
+gegenseitigen Kistenblockade in 49. Astro-Prüfung ohne Fehler/Warnungen
+(vier bestehende Hinweise), Produktionsbuild mit **104 Seiten** erfolgreich.
+Games-Deployment-ZIP aktualisiert. Der Vergleich mit den Karten vor dieser
+Änderung bestätigt: 41–43 sowie die bewusst beibehaltenen 45/47/48/50 sind exakt
+unverändert; 01–40 und 51–100 wurden ebenfalls nicht verändert.

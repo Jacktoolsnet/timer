@@ -37,6 +37,8 @@ test('system motion preferences, forced colours and printing suppress the backgr
  await page.emulateMedia({reducedMotion:'no-preference'});
  await expect(canvas).toBeVisible();await expect(toggle).toBeEnabled();await expect(toggle).toBeChecked();
  await page.emulateMedia({forcedColors:'active'});
+ // Match the Company regression: also verify initialization with forced colours already active.
+ await page.reload();
  await expect(canvas).toBeHidden();await expect(toggle).toBeDisabled();
  await expect(page.locator('#background-motion-status')).toContainText('Systemfarben');
  await page.emulateMedia({forcedColors:'none'});await expect(canvas).toBeVisible();

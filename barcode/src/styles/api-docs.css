@@ -1,4 +1,4 @@
-.api-docs-intro{max-width:850px;margin:3.5rem 0 2.5rem;overflow-wrap:anywhere}
+.api-docs-intro{max-width:850px;margin:3.5rem auto 2.5rem;text-align:center;overflow-wrap:anywhere}
 .api-docs-intro h1{font-size:calc(clamp(2rem,4vw,3rem) * var(--font-scale,1));line-height:1.2;letter-spacing:-.03em;margin:1rem 0}
 .api-docs-intro>p:last-child{font-size:calc(1.05rem * var(--font-scale,1));line-height:1.8;color:var(--muted)}
 .api-docs-layout{display:grid;grid-template-columns:215px minmax(0,1fr);gap:2.5rem;align-items:start;margin-bottom:4rem}
@@ -54,5 +54,5 @@
 :root[data-style=minimal] :is(.api-docs-nav,.api-endpoint,.api-parameter-list,.api-code-example){border-radius:3px}
 :root[data-style=soft] :is(.api-docs-nav,.api-endpoint,.api-parameter-list,.api-code-example){border-radius:18px}
 @media(max-width:850px){.api-docs-layout{grid-template-columns:1fr;gap:2rem}.api-docs-nav{position:static;max-height:none;overflow:visible}.api-docs-nav ol{display:flex;flex-wrap:wrap;gap:.4rem}.api-docs-nav a{padding:.5rem .7rem;background:var(--bg)}}
-@media(max-width:540px){.api-docs-intro{margin:2.5rem 0 1.5rem}.api-parameter-list>div{grid-template-columns:1fr;gap:.5rem;padding:1rem}.api-parameter-list dt{display:flex;flex-wrap:wrap;align-items:baseline;gap:.4rem .8rem}.api-parameter-list dt>span{margin:0}.api-endpoint{flex-direction:column;gap:.6rem;padding:1rem}.api-docs section{margin-bottom:2rem;padding-bottom:1.5rem}.api-code-example pre{padding:.9rem}.api-docs-nav{padding:1rem}}
+@media(max-width:540px){.api-docs-intro{margin:2.5rem auto 1.5rem}.api-parameter-list>div{grid-template-columns:1fr;gap:.5rem;padding:1rem}.api-parameter-list dt{display:flex;flex-wrap:wrap;align-items:baseline;gap:.4rem .8rem}.api-parameter-list dt>span{margin:0}.api-endpoint{flex-direction:column;gap:.6rem;padding:1rem}.api-docs section{margin-bottom:2rem;padding-bottom:1.5rem}.api-code-example pre{padding:.9rem}.api-docs-nav{padding:1rem}}
 @media print{.api-docs-layout{display:block}.api-docs-nav{display:none}.api-docs section{break-inside:avoid}.api-code-example{break-inside:avoid}}
