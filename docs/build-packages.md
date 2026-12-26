@@ -1,7 +1,7 @@
 # Build und Upload-Archive
 
 VS Code → **Ausführen und Debuggen → Build: Alle Projekte** baut das Backend
-und die zwölf Standard-Websites nacheinander über `scripts/build-all.mjs`.
+und die elf Standard-Websites nacheinander über `scripts/build-all.mjs`.
 Jedes Projekt wird vollständig inklusive Deployment-ZIP abgeschlossen, bevor das
 nächste beginnt. Für jede erfolgreich gebaute Website erstellt
 `scripts/package-dist.py <projekt>` das ZIP direkt im jeweiligen `dist/`-Ordner,
@@ -51,14 +51,14 @@ Der Gesamtbuild läuft in VS Code als eigener Node-Prozess statt als dauerhaft
 offene Debug-Terminal-Sitzung. Die Ausgabe bleibt als Protokoll im Terminal stehen;
 der Build-Prozess und seine Debug-Sitzung können regulär enden.
 
-- `[1/13] START Build & ZIP: backend` und danach `OK` zeigen den aktuellen Schritt.
+- `[1/12] START Build & ZIP: backend` und danach `OK` zeigen den aktuellen Schritt.
 - Bei 15 Sekunden ohne Ausgabe erscheint `[AKTIV] … läuft weiterhin …`.
 - Erst nach allen Builds und ZIPs erscheint deutlich `[FERTIG]` mit Dauer und Exit-Code 0.
 - Fehler führen zu `[FEHLER]`; danach werden die übrigen Projekte bearbeitet.
   Am Ende folgen eine Fehlerübersicht und Exit-Code 1 statt einer Erfolgsmeldung.
 - Ein ausdrücklicher Abbruch (SIGINT/SIGTERM) stoppt weiterhin den gesamten Lauf.
 - Bei `astro: not found` fehlen üblicherweise die lokalen Abhängigkeiten. Diese
-  vorher beispielsweise mit `npm --prefix scenescript ci` installieren; der
+  vorher beispielsweise mit `npm --prefix company ci` installieren; der
   Gesamtbuild installiert keine Pakete automatisch.
 
 Auch direkt im Terminal nutzbar:
@@ -73,7 +73,7 @@ node --test scripts/build-all.test.mjs
 **Build: MessageDrop** baut die benachbarte öffentliche Astro-Website unter
 `../messagedrop/platform/messagedrop/` und erstellt danach
 `../messagedrop/platform/messagedrop/dist/messagedrop-deploy.zip`.
-Die Angular-App wird nicht gebaut. Der Gesamtbuild der zwölf Jacktools-Seiten
+Die Angular-App wird nicht gebaut. Der Gesamtbuild der elf Jacktools-Seiten
 bleibt unverändert. Auch dieser Einzelbuild meldet `[FERTIG]` oder `[FEHLER]`.
 
 ```sh
@@ -120,7 +120,7 @@ separate Bewertung; ein erfolgreicher Build ist keine Sicherheitsfreigabe.
 
 ### Werbefreies Deployment
 
-Alle 14 Frontends enthalten weder Werbeskripte noch Publisher-Metadaten oder
+Alle 13 Frontends enthalten weder Werbeskripte noch Publisher-Metadaten oder
 `ads.txt`. Die frühere Diagnose-Seite ist entfernt. Der Packer lehnt Builds mit
 solchen Altdateien ab. Tests blockieren externe Verbindungen und prüfen die
 Abwesenheit von Werbeaufrufen. Details: [AD-FREE.md](AD-FREE.md).

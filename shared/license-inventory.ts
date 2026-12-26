@@ -13,7 +13,7 @@ function repositoryRoot(){
  throw new Error('Cannot locate JackTools license inventory sources');
 }
 const root=repositoryRoot();
-export const licenseProjects=['company','timer','clock','metronome','stopwatch','breathe','relax','calculator','scenescript','lava','games','sound','barcode','backend','nulltopic'] as const;
+export const licenseProjects=['company','timer','clock','metronome','stopwatch','breathe','relax','calculator','lava','games','sound','barcode','backend','nulltopic'] as const;
 export type LicenseProject=typeof licenseProjects[number];
 interface PackageInfo {name?:string;version?:string;license?:string|{type?:string};licenses?:{type?:string}[];homepage?:string;repository?:string|{url?:string}}
 export interface PackageNotice {name:string;version:string;license:string;url:string;development:boolean;texts:{file:string;text:string;source?:string}[]}

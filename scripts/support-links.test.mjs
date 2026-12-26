@@ -2,7 +2,7 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 const read=path=>readFileSync(new URL('../'+path,import.meta.url),'utf8');
-const projects='company timer clock metronome stopwatch breathe relax calculator scenescript lava games barcode sound'.split(' ');
+const projects='company timer clock metronome stopwatch breathe relax calculator lava games barcode sound'.split(' ');
 for(const project of projects)test(`${project}: support stays in the existing footer and privacy notice`,()=>{
  const layout=read(`${project}/src/layouts/Layout.astro`);
  assert.match(layout,/<footer class="site-footer">[\s\S]*?<SupportLink lang=\{lang\}\/>([\s\S]*?)<\/footer>/);

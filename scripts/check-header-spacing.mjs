@@ -7,7 +7,7 @@ import {fileURLToPath} from 'node:url';
 import assert from 'node:assert/strict';
 const require=createRequire(new URL('../company/package.json',import.meta.url));
 const {chromium}=require('@playwright/test');
-const projects=['company','timer','clock','metronome','stopwatch','breathe','relax','calculator','scenescript','lava'];
+const projects=['company','timer','clock','metronome','stopwatch','breathe','relax','calculator','lava'];
 const browser=await chromium.launch({headless:true});
 let checked=0;
 try {

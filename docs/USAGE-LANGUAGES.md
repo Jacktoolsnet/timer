@@ -5,7 +5,7 @@ Spanish and French for every tool. Privacy notices and legal notices remain
 German/English only. Spanish/French legal links explicitly point to English.
 
 Tools: Timer (including Pomodoro and intervals), Clock, Stopwatch, Calculator,
-Breathe, Relax, SceneScript and Lava. Calculator already had four-language
+Breathe, Relax and Lava. Calculator already had four-language
 usage guidance and keeps its existing detailed content.
 
 The existing DE/EN pages are preserved in each tool's

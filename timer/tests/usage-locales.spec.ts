@@ -3,7 +3,7 @@ import {createServer,type Server} from 'node:http';
 import {readFile} from 'node:fs/promises';
 import {resolve} from 'node:path';
 test.skip(process.env.USAGE_LOCALE_TESTS!=='1','Run with playwright.usage.config.ts after building all tools.');
-const tools=['timer','clock','stopwatch','calculator','breathe','relax','scenescript','lava'];
+const tools=['timer','clock','stopwatch','calculator','breathe','relax','lava'];
 const origins=new Map<string,string>(),servers:Server[]=[];
 test.beforeAll(async()=>{
  for(const tool of [...tools,'company']){

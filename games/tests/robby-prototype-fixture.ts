@@ -1,6 +1,6 @@
 import {readFileSync} from 'node:fs';
 /** Former feature-test workshops, deliberately NOT the current campaign.
- * Retain their full physics/dead-end regression coverage after redesigning the first five chapters.
+ * Retain their full physics/dead-end regression coverage after redesigning the first six chapters.
  */
 const rows:string[][]=JSON.parse(readFileSync(new URL('./fixtures/robby-prototype-workshops.json',import.meta.url),'utf8'));
 export const robbyPrototypeRows=(level:number)=>{

@@ -1,6 +1,6 @@
 ---
 import {companyLogoPaths} from './company-logo';
-export type BrandTool='barcode'|'metronome'|'timer'|'clock'|'stopwatch'|'calculator'|'breathe'|'relax'|'scenescript'|'lava'|'company';
+export type BrandTool='barcode'|'metronome'|'timer'|'clock'|'stopwatch'|'calculator'|'breathe'|'relax'|'lava'|'company';
 interface Props {tool:BrandTool}
 const {tool}=Astro.props;
 const gradientId='jacktools-header-'+tool;
@@ -28,10 +28,6 @@ const gradientId='jacktools-header-'+tool;
    <circle cx="43" cy="18" r="5" fill="var(--bg)"/>
    <g fill="none" stroke="var(--bg)" stroke-width="4" stroke-linecap="round"><path d="M12 29c7-9 13-9 20 0s13 9 20 0M12 40c7-9 13-9 20 0s13 9 20 0M12 51c7-9 13-9 20 0s13 9 20 0"/></g>
   </>}
-  {tool==='scenescript'&&<g transform="scale(1.33333)">
-   <rect x="9" y="12" width="30" height="24" rx="4" fill="none" stroke="var(--bg)" stroke-width="2"/>
-   <path d="m21 18 10 6-10 6Z" fill="var(--bg)"/><path d="M14 8h20M14 40h20" fill="none" stroke="var(--bg)" stroke-width="2" stroke-linecap="round"/>
-  </g>}
   {tool==='lava'&&<g fill="var(--bg)">
    <path d="M25 13c-6 0-10 5-9 11 1 5 5 7 5 12 0 5-3 9-1 13 2 5 11 5 14 0 3-5-1-10-3-14-3-5 2-10 2-14 0-5-3-8-8-8Z"/>
    <path d="M44 30c-5 0-8 5-8 11s3 10 8 10 8-4 8-10-3-11-8-11Z"/><circle cx="45" cy="17" r="5"/>

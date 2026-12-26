@@ -16,13 +16,10 @@ test('all project inventories use installed locked versions, safe public links a
   assert.equal(await licenseInventory(project),inventory,'build-time caching');
  }
 });
-test('backend runtime packages and manually credited star data/fonts are present',async()=>{
+test('backend runtime packages and manually credited star data are present',async()=>{
  const backend=await licenseInventory('backend');
  for(const name of ['express','pg','pgpass','pg-types','nodemailer']){const pkg=backend.packages.find(p=>p.name===name);assert.ok(pkg,name);assert.ok(pkg.texts.length,name);}
  assert.ok((await licenseInventory('clock')).assets.some(a=>a.name==='stars.txt'&&a.text.includes('Olaf Frohn')));
- const assets=(await licenseInventory('scenescript')).assets;
- assert.ok(assets.some(a=>a.name==='Allura-OFL.txt'));assert.ok(assets.some(a=>a.name==='MountainsOfChristmas-LICENSE.txt'));
- assert.ok(assets.some(a=>a.name==='Font sources'));
 });
 test('supplemental upstream snapshots have verified checksums and pinned versions',async()=>{
  const sources=JSON.parse(await readFile(new URL('../shared/license-notices/sources.json',import.meta.url),'utf8'));

@@ -22,7 +22,7 @@ const browser=await chromium.launch({headless:true});
 const labels={de:'JackTools unterstützen',en:'Support JackTools',es:'Apoyar a JackTools',fr:'Soutenir JackTools'};
 let count=0;
 try{
- for(const project of (process.env.SUPPORT_PROJECTS||'company timer clock metronome stopwatch breathe relax calculator scenescript lava games barcode sound nulltopic/frontend').split(' ')){
+ for(const project of (process.env.SUPPORT_PROJECTS||'company timer clock metronome stopwatch breathe relax calculator lava games barcode sound nulltopic/frontend').split(' ')){
   dist=resolve(root,project,'dist');
   for(const width of [1440,320]){
    const context=await browser.newContext({viewport:{width,height:1000},reducedMotion:'reduce',colorScheme:process.env.SUPPORT_COLOR_SCHEME||'light'});

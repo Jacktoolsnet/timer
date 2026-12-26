@@ -80,6 +80,26 @@ Backend-Punktegrenze für Level 01–50 liegt bei 800, nur Level 25, 35 und 45 m
 zwei freiwilligen Blumen erlauben 1000 Punkte. Die Grenzen für Kapitel 4 und 5 sind
 im Company-Backend synchron angepasst: beim Deployment ebenfalls aktualisieren.
 Keine Migration und keine neuen .env-Werte erforderlich.
+
+Bei einem verlorenen oder als unlösbar erkannten Versuch erscheint zuerst eine
+leicht transparente Schnellentscheidung über dem eingefrorenen Spielfeld:
+zwei große Icon-Buttons für **aktuelles Level neu starten** (inklusive Countdown)
+und **Spielmenü öffnen**. Das Menü behält den verlorenen/gesperrten Zustand;
+es gibt dort kein Fortsetzen des kaputten Versuchs. Normale Pausen, Todesanimation,
+Verlustton und automatische Levelübergänge bleiben erhalten. Die Icon-Beschriftungen
+für Screenreader/Tooltips sind in DE/EN/ES/FR vorhanden, Tab bleibt bei den beiden
+Aktionen; Escape öffnet das vollständige Menü.
+
+Die Sackgassenprüfung erkennt nach dem Kistenverlust in 47 zusätzlich den
+**gemeinsamen** Mindestbedarf eines abgeschlossenen Ausgangs-Torkorridors.
+Die getrennte optimistische Prüfung von I/II/III durfte vorher dieselben fünf
+Gewichte für sechs erforderliche Lieferungen mehrfach einplanen. Der zusätzliche
+Test bleibt konservativ: wiederverwendbare Gewichte, bereits gehaltene Tore,
+Schalter, Helfer und automatische Stromübergaben dürfen weiter Lösungen erlauben.
+Er verändert weder die Siegbedingung noch die Physik und ist kein vollständiger
+Rätsellöser. Regression: Bombe in 47 vor der Kistenrettung auslösen, Robby bleibt
+am Leben, aber der Versuch stoppt direkt nach der tatsächlichen Sprengung.
+
 Die historischen Karten 01–50 bleiben als reine Testfixtures erhalten; die
 aktuellen Kapitel haben eigene vollständige Eingabelösungen und Qualitätsprüfungen.
 

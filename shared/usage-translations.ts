@@ -1,5 +1,5 @@
 // Spanish and French usage guidance. German/English originals remain in each tool.
-export type UsageTool = 'timer'|'clock'|'stopwatch'|'breathe'|'relax'|'scenescript'|'lava';
+export type UsageTool = 'timer'|'clock'|'stopwatch'|'breathe'|'relax'|'lava';
 export type UsageSection = {title:string;paragraphs:readonly string[]};
 export const usageTranslations:Record<UsageTool,Record<'es'|'fr',readonly UsageSection[]>> = {
   "timer": {
@@ -590,92 +590,6 @@ export const usageTranslations:Record<UsageTool,Record<'es'|'fr',readonly UsageS
         "title": "Stockage et confidentialité",
         "paragraphs": [
           "Les réglages ne persistent qu’avec votre accord explicite. Vous pouvez désactiver ou effacer le stockage local. Sans accord, ils restent seulement sur la page actuelle. Une séance en cours n’est pas enregistrée. Aucun compte ni synchronisation entre appareils ; l’hébergement peut traiter des données techniques d’accès."
-        ]
-      }
-    ]
-  },
-  "scenescript": {
-    "es": [
-      {
-        "title": "Uso y límites",
-        "paragraphs": [
-          "SceneScript crea escenas animadas para exportación de vídeo y grabaciones de pantalla. MP4/WebM se exportan localmente en el navegador; no es un grabador de pantalla."
-        ]
-      },
-      {
-        "title": "Crear y guardar proyectos",
-        "paragraphs": [
-          "Importa un borrador de IA como JSON o edita escenas, textos, imágenes y formas en el editor. «Guardar como» descarga un archivo .scenescript.json completo con imágenes integradas. «Cargar» vuelve a abrirlo. Sin almacenamiento local opcional, cerrar o recargar pierde los cambios no guardados."
-        ]
-      },
-      {
-        "title": "Imágenes y límites",
-        "paragraphs": [
-          "Admite PNG, JPEG y WebP de hasta 8 MiB por imagen rasterizada y 40 megapíxeles, además de SVG con perfil de seguridad restringido de hasta 1 MiB.",
-          "Los proyectos tienen límites de 160 MiB de JSON, 100 imágenes, 100 escenas y 100 elementos por escena. No se importan URL externas de imágenes, HTML arbitrario ni código ejecutable. Usa solo contenido para el que tengas los derechos necesarios."
-        ]
-      },
-      {
-        "title": "Exportar vídeos largos",
-        "paragraphs": [
-          "Cuando esté disponible, elige «Directamente a archivo». Seleccionas el destino antes de renderizar; se escribe por partes en disco. Como alternativa, la descarga se prepara en un archivo temporal del navegador.",
-          "Necesitas espacio libre en disco y navegador; el tamaño es una estimación. Borra los archivos temporales desde el diálogo de exportación solo cuando la descarga haya terminado. Mantén la pestaña abierta. Una exportación interrumpida no se puede reanudar: guarda además el proyecto editable como JSON."
-        ]
-      },
-      {
-        "title": "Grabación",
-        "paragraphs": [
-          "Abre tu grabador de pantalla independiente y la vista de grabación. Tras tres segundos se inicia automáticamente todo el proyecto. Espacio pausa o reanuda; Escape sale. Los controles no quedan permanentemente visibles.",
-          "La pantalla determina la resolución real de grabación. Las áreas seguras de texto son solo orientativas. Las fuentes pueden sustituirse por fuentes locales según el dispositivo.",
-          "Prueba antes de grabar. Pestañas en segundo plano, suspensión o hardware lento pueden afectar a las animaciones. Los movimientos rápidos pueden resultar incómodos: usa la opción sin animación si conviene."
-        ]
-      },
-      {
-        "title": "Guía de formato",
-        "paragraphs": [
-          "La guía de IA explica el formato JSON y está disponible desde el enlace de esta página. Es una guía para tu herramienta de IA, no una solicitud de IA integrada."
-        ]
-      }
-    ],
-    "fr": [
-      {
-        "title": "Utilisation et limites",
-        "paragraphs": [
-          "SceneScript crée des scènes animées pour exporter des vidéos et réaliser des captures d’écran vidéo. L’export MP4/WebM se fait localement dans le navigateur ; l’outil n’enregistre pas lui-même l’écran."
-        ]
-      },
-      {
-        "title": "Créer et sauvegarder",
-        "paragraphs": [
-          "Importez un brouillon IA en JSON ou modifiez scènes, textes, images et formes dans l’éditeur. « Enregistrer sous » télécharge un fichier .scenescript.json complet avec images intégrées. « Charger » le rouvre. Sans stockage local facultatif, fermer ou recharger perd les modifications non sauvegardées."
-        ]
-      },
-      {
-        "title": "Images et limites",
-        "paragraphs": [
-          "PNG, JPEG et WebP sont acceptés jusqu’à 8 MiB par image matricielle et 40 mégapixels, ainsi que SVG dans un profil de sécurité restreint jusqu’à 1 MiB.",
-          "Les projets sont limités à 160 MiB de JSON, 100 images, 100 scènes et 100 éléments par scène. URL d’images externes, HTML arbitraire et code exécutable ne sont pas importés. N’utilisez que des contenus dont vous détenez les droits nécessaires."
-        ]
-      },
-      {
-        "title": "Exporter de longues vidéos",
-        "paragraphs": [
-          "Lorsque possible, choisissez l’écriture directe dans un fichier. Sélectionnez la destination avant le rendu ; la sortie est écrite par morceaux sur le disque. Sinon, le téléchargement utilise un fichier temporaire du navigateur.",
-          "De l’espace disque et navigateur est nécessaire ; la taille est une estimation. Supprimez les exports temporaires dans le dialogue seulement après la fin du téléchargement. Gardez l’onglet ouvert. Un export interrompu ne peut pas reprendre : sauvegardez aussi le projet modifiable en JSON."
-        ]
-      },
-      {
-        "title": "Enregistrement",
-        "paragraphs": [
-          "Lancez votre enregistreur d’écran séparé et ouvrez la vue d’enregistrement. Après trois secondes, tout le projet démarre automatiquement. Espace met en pause ou reprend, Échap quitte. Les commandes ne restent pas visibles en permanence.",
-          "L’écran détermine la résolution réelle. Les zones sûres de texte sont indicatives. Les polices peuvent être remplacées par des polices locales selon l’appareil.",
-          "Testez avant d’enregistrer. Arrière-plan, veille et matériel lent peuvent affecter les animations. Les mouvements rapides peuvent gêner : choisissez sans animation si nécessaire."
-        ]
-      },
-      {
-        "title": "Guide de format",
-        "paragraphs": [
-          "Le guide IA décrit le format JSON et est accessible depuis cette page. C’est un guide pour votre outil IA, pas une requête IA intégrée."
         ]
       }
     ]

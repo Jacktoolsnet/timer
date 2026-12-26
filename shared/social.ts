@@ -1,5 +1,5 @@
 /** Stable social artwork; intentionally independent of saved appearance settings. */
-export const socialProjects = ['barcode','metronome','company','timer','clock','stopwatch','calculator','breathe','relax','lava','scenescript'] as const;
+export const socialProjects = ['barcode','metronome','company','timer','clock','stopwatch','calculator','breathe','relax','lava'] as const;
 export type SocialProject = typeof socialProjects[number];
 type Language = 'de' | 'en' | 'es' | 'fr';
 export const socialArtwork: Record<SocialProject, {name:string; tagline:string; accent:string; descriptions:Record<Language,string>}> = {
@@ -13,5 +13,4 @@ export const socialArtwork: Record<SocialProject, {name:string; tagline:string; 
  breathe:{name:'Breathe',tagline:'Take a moment. Find your rhythm.',accent:'#416b4b',descriptions:{de:'Ruhige Atemkreise als Vorschau der Atemübung',en:'Calm breathing circles illustrating a breathing exercise',es:'Círculos de respiración que ilustran un ejercicio tranquilo',fr:'Des cercles de respiration illustrant un exercice calme'}},
  relax:{name:'Relax',tagline:'A calmer space. Just for you.',accent:'#256f68',descriptions:{de:'Abstrakte Wellen und Sonne als Entspannungsmotiv',en:'Abstract waves and sun in a relaxation illustration',es:'Olas abstractas y sol en una ilustración de relajación',fr:'Des vagues abstraites et un soleil illustrant la détente'}},
  lava:{name:'Lava',tagline:'Slow down. Watch it flow.',accent:'#725098',descriptions:{de:'Stilisierte Lavalampe mit fließenden Formen',en:'A stylized lava lamp with flowing shapes',es:'Una lámpara de lava estilizada con formas fluidas',fr:'Une lampe à lave stylisée aux formes fluides'}},
- scenescript:{name:'SceneScript',tagline:'Your ideas. Set in motion.',accent:'#2b6091',descriptions:{de:'SceneScript-Vorschau mit Szenen und Zeitleiste',en:'SceneScript preview showing scenes and a timeline',es:'Vista de SceneScript con escenas y línea de tiempo',fr:'Aperçu de SceneScript avec scènes et chronologie'}},
 };

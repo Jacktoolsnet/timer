@@ -7,6 +7,23 @@ import {robbyHasPossibleRoute} from '../src/lib/robby-route.ts';
 test('both workshops remain potentially solvable, including the initially sealed bomb gate',()=>{
  for(let level=0;level<2;level++)assert.equal(robbyHasPossibleRoute(newRobby(robbyLevelRows(level))),true);
 });
+test('47: the real early bomb destroys the unrescued crate and immediately makes the terminal supply impossible',()=>{
+ const g=newRobby(robbyLevelRows(46));
+ for(const d of ['down','right','right','left'] as const){stepRobby(g,d);assert.equal(robbyHasPossibleRoute(g),true);}
+ let exploded=false;
+ for(let i=0;i<80;i++){
+  stepRobby(g);assert.equal(g.phase,'playing','Robby escaped: this is a resource loss, not a death');
+  exploded ||= g.events.some(e=>e.kind==='explode');
+  const before=structuredClone(g);assert.equal(robbyHasPossibleRoute(g),!exploded);assert.deepEqual(g,before);
+ }
+ assert.equal(exploded,true);assert.equal(g.objects.length,5);assert.equal(g.objects.some(o=>o.x===5&&o.y===4),false);
+});
+test('one automatically falling weight may power three successive terminal doors as Robby crosses',()=>{
+ const g=newRobby(['#########','#1#######','#2#######','#3#######','#########','#..RIJKE#','#########']);
+ g.objects.push({id:0,kind:'crate',x:1,y:1,moving:false});
+ for(let i=0;i<4;i++){assert.equal(robbyHasPossibleRoute(g),true);stepRobby(g,'right');}
+ assert.equal(g.phase,'won','do not globally require all three plates to stay occupied');
+});
 test('prototype: a spent bomb that missed the sealed gate makes the portal unreachable',()=>{
  const s=newRobby(robbyPrototypeRows(1));s.objects=s.objects.filter(o=>o.kind!=='bomb');
  assert.equal(robbyHasPossibleRoute(s),false);

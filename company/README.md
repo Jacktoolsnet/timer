@@ -66,7 +66,7 @@ die rechtliche Vollständigkeit der bisherigen Website.
 
 `https://jacktools.net/clock` und `/clock/` leiten auf
 `https://clock.jacktools.net/` weiter. Entsprechend existieren Kurzadressen für
-`timer`, `stopwatch`, `breathe`, `relax`, `calculator`, `lava` und `scenescript`.
+`timer`, `stopwatch`, `breathe`, `relax`, `calculator` und `lava`.
 Zusätzlich: `pomodoro`, `interval`, `intervall`, `training` und `messagedrop`.
 Die einzigen Zieladressen stehen in `src/lib/tool-redirects.ts`.
 Noch nicht veröffentlichte Tools sind über ihre vorbereiteten Kurzadressen erst
@@ -160,7 +160,7 @@ Detailseiten unter `/de/tools/{clock,stopwatch,calculator,breathe,relax,metronom
 Die Startseite verlinkt sie als sekundäre Buttons; bestehende Kurzadressen bleiben
 unverändert Weiterleitungen zu den Anwendungen. Auch Englisch, Spanisch und
 Französisch sind unter den entsprechenden Sprachpräfixen verfügbar.
-Lava und SceneScript sind weiterhin nicht Teil der öffentlichen Toolliste.
+Lava ist weiterhin nicht Teil der öffentlichen Toolliste.
 
 - Redaktionelle Inhalte: `src/lib/tool-guides.json`
 - Metadaten/Bilder: `src/lib/tool-guides.ts`

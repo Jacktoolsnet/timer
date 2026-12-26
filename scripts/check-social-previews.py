@@ -7,7 +7,7 @@ import struct
 import xml.etree.ElementTree as ET
 
 ROOT = Path(__file__).resolve().parents[1]
-PROJECTS = ['metronome','company','timer','clock','stopwatch','calculator','breathe','relax','lava','scenescript']
+PROJECTS = ['metronome','company','timer','clock','stopwatch','calculator','breathe','relax','lava']
 class Metadata(HTMLParser):
     def __init__(self, html):
         super().__init__()

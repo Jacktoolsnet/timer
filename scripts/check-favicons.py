@@ -10,7 +10,7 @@ palette=json.loads((ROOT/'shared/favicon-palette.json').read_text())
 parser=argparse.ArgumentParser(description=__doc__)
 parser.add_argument('--built',action='store_true',help='Also check generated dist assets and localized pages')
 args=parser.parse_args()
-projects=['company','timer','clock','stopwatch','calculator','breathe','relax','scenescript','lava','metronome','sound','nulltopic/frontend']
+projects=['company','timer','clock','stopwatch','calculator','breathe','relax','lava','metronome','sound','nulltopic/frontend']
 for project in projects:
     root=ROOT/project
     name='jacktools-icon.svg' if project=='company' else 'favicon.svg'

@@ -564,3 +564,41 @@ zusätzliche III-Kiste und I-Eingangsanzeige in 42, gemeinsame Landung/Entladung
 Bandumkehr in 44 sowie Mäherhof 45 und Werkstattansicht 48. Layout-Aufnahmen,
 inklusive 41 auf beiden Größen, geprüft. Privater statischer Produktions-Snapshot
 statt HMR; Testserver und temporäre Kopie entfernt. Games-Deployment-ZIP aktualisiert.
+
+
+### Level 47: verlorene Fracht und schnelle Fehlversuch-Auswahl
+
+Eine vorzeitig durch A geschickte Bombe zerstört die noch nicht gerettete Kiste.
+Reale Eingaben (von 1/1 nach 1/2, 2/2, 3/2 und zurück nach 2/2) reproduzieren das:
+Robby überlebt, die Bombe öffnet die Trennwand und vernichtet das sechste Gewicht.
+Die bisherige Relaxation konnte dieselben verbleibenden Gewichte für verschiedene
+Stromkreise mehrfach einplanen. Ergänzt ist eine gemeinsame Ressourcen-Untergrenze
+für einen abgeschlossenen terminalen Torkorridor, mit Berücksichtigung irreversibler
+Lieferungen und möglichen Torhaltern. Normale Räume, Schalter, lebende Helfer,
+verbleibende Bomben und automatische Versorgungswechsel bleiben optimistisch.
+Die Siegbedingung wird nicht künstlich um „alle Platten gleichzeitig“ erweitert.
+Ein zusätzlicher echter Eingabe-Test lässt ausdrücklich ein einziges fallendes
+Gewicht drei aufeinanderfolgende Tore versorgen und Robby gewinnen.
+
+Nach Tod oder Sackgasse kommt zuerst eine transparente Zwei-Icon-Auswahl über dem
+unvergrößerten, eingefrorenen Spielbrett. Neustart lädt dasselbe Level mit Countdown;
+Menü öffnet den gewohnten Dialog ohne Fortsetzen eines unlösbaren Versuchs.
+Todesanimation, Verlustton, normale Pause und Levelübergang bleiben unverändert.
+Icon-Buttons mit lokalen Accessible Names/Tooltips in vier Sprachen; Tab-Fokusführung,
+Escape zum Menü und Tastatur-Neustart. Kein neuer Speicher-/Backend-Vertrag.
+
+
+Prüfung: **1268 Games-Unit-Tests erfolgreich**, inklusive der echten frühen
+Sprengung in 47 und eines automatisch durch drei Versorgungen fallenden Gewichts;
+zusätzlich die 38 Route-Regressionsfälle nach dem Ressourcen-Fastpath geprüft.
+Alle vollständigen Kapitel-5-Lösungen bleiben ohne falschen Sackgassenalarm gültig.
+Astro-Prüfung 0 Fehler/0 Warnungen (vier bestehende Hinweise), Build 104 Seiten.
+Vier Browserfälle auf Desktop/Maus und Smartphone/Touch prüfen den echten
+Kistenverlust in 47, eingefrorene Simulation, unveränderte Brettgröße, zwei große
+zentrierte Icon-Hitflächen, Tastaturfokus, Vollbild ohne Scrollfläche, Menüwechsel
+ohne Fortsetzen sowie sichtbaren Quetsch-Impact und direkten Neustart desselben
+Levels mit Countdown. Aufnahmen auf beiden Größen geprüft. Der erste Desktoplauf
+hatte unter Software-WebGL und paralleler Suite die Sprengung noch nicht innerhalb
+von 60 Sekunden erreicht; kleinere Desktop-Testfläche und ausreichend lange
+Zeitgrenze verwendet, keine Simulationsregel verändert. Games-Deployment-ZIP erneuert.
+Privater statischer Produktions-Snapshot statt HMR, Testserver/Kopie anschließend entfernt.

@@ -1,4 +1,5 @@
 import {ROBBY_MAGNET_RANGE,robbyBeltDirection,robbyPushTerrainAllows,robbyTile,robbyTransportTarget,type RobbySnapshot} from './robby-engine.ts';
+import {robbyTerminalSupplyPossible} from './robby-terminal-supply.ts';
 
 /** A conservative impossibility check, not an exhaustive puzzle solver.
  * Assume moss/hearts can be cleared, movable objects can leave, and bombs can
@@ -224,5 +225,5 @@ export function robbyHasPossibleRoute(game:RobbySnapshot):boolean{
   }
  }
  const reachable=flood(game.player.x,game.player.y,walkBlocked);
- return game.tiles.every((tile,id)=>(tile!=='exit'&&tile!=='heart')||reachable.has(id));
+ return game.tiles.every((tile,id)=>(tile!=='exit'&&tile!=='heart')||reachable.has(id))&&robbyTerminalSupplyPossible(game,positions);
 }

@@ -1,7 +1,7 @@
 # Open-source notices
 
 Every Astro site (Company, Timer, Clock, Metronome, Stopwatch, Breathe, Relax,
-Calculator, SceneScript, Lava, Games and Sound) and NullTopic has four static
+Calculator, Barcode, Lava, Games and Sound) and NullTopic has four static
 `/{de,en,fr,es}/licenses/` pages and footer access. Company also includes the
 independent JackTools backend's package notices. NullTopic's inventory covers its
 workspace dependencies, including its backend. These pages are informational,
@@ -22,7 +22,7 @@ No external license scanning service or new runtime request is involved.
 Original LICENSE/LICENCE, COPYING, COPYRIGHT, NOTICE, AUTHORS and LICENSES-folder
 texts are included without translation; complete license sections in READMEs are
 also retained. Packages are deduplicated by name and version. Original public
-`licenses/` and font-license files (including Clock stars and SceneScript fonts)
+`licenses/` and font-license files (including Clock stars)
 are embedded and remain directly downloadable. Own/generated background artwork
 is not arbitrarily assigned a third-party license.
 

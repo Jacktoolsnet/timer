@@ -3,7 +3,7 @@
 from pathlib import Path
 from html.parser import HTMLParser
 ROOT=Path(__file__).resolve().parents[1]
-PROJECTS=['company','timer','clock','metronome','stopwatch','breathe','relax','calculator','scenescript','lava','games','sound','nulltopic/frontend']
+PROJECTS=['company','timer','clock','metronome','stopwatch','breathe','relax','calculator','lava','games','sound','nulltopic/frontend']
 class Page(HTMLParser):
  def __init__(self,text):
   super().__init__();self.links=[];self.notices=0;self.articles=[];self.feed(text)
@@ -22,7 +22,6 @@ for project in PROJECTS:
   assert all(f'/{l}/licenses/' in page.links for l in ['de','en','fr','es'])
   assert any(link.startswith('https://github.com/') for link in page.links)
   if project=='clock':assert '/licenses/stars.txt' in page.links
-  if project=='scenescript':assert '/fonts/Allura-OFL.txt' in page.links
   if project=='company':assert 'licenses-backend' in path.read_text()
  # Ensure a real home-page footer link, not only links on the notices page.
  home=dist/('index.html' if project=='nulltopic/frontend' else 'en/index.html')

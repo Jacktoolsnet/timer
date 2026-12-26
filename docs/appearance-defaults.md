@@ -1,6 +1,6 @@
 # Default appearance and automatic system theme
 
-Company, Timer, Clock, Stopwatch, Calculator, Breathe, Relax, Lava, SceneScript and
+Company, Timer, Clock, Stopwatch, Calculator, Breathe, Relax, Lava and
 the MessageDrop public website default to **green / technical / Auto / 100%**.
 Auto follows `prefers-color-scheme` and listens for OS changes while the page is
 open, including scheduled changes made by the operating system. Explicit Light

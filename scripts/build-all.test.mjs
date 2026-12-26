@@ -18,13 +18,13 @@ test('build and ZIP failures are isolated, summarized and return failure after a
  const calls=[],logs=[];
  await assert.rejects(buildAll({run:async(command,args)=>{
   calls.push(args);
-  if(args[1]==='scenescript')throw new BuildStepError('Build: scenescript',127);
+  if(args[1]==='relax')throw new BuildStepError('Build: relax',127);
   if(command==='python3'&&args.at(-1)==='company')throw new BuildStepError('ZIP: company',2);
  },log:message=>logs.push(message)}),error=>error.exitCode===1);
  assert.equal(calls.length,PROJECTS.length*2);
- assert.ok(!calls.some(args=>args[1]==='scripts/package-dist.py'&&args.at(-1)==='scenescript'));
+ assert.ok(!calls.some(args=>args[1]==='scripts/package-dist.py'&&args.at(-1)==='relax'));
  assert.deepEqual(calls.at(-1),['-u','scripts/package-dist.py','barcode']);
- assert.ok(logs.some(message=>message.includes('[FEHLERÜBERSICHT] 2/'+(PROJECTS.length+1))&&message.includes('scenescript')&&message.includes('company')));
+ assert.ok(logs.some(message=>message.includes('[FEHLERÜBERSICHT] 2/'+(PROJECTS.length+1))&&message.includes('relax')&&message.includes('company')));
  assert.ok(!logs.some(message=>message.includes('[FERTIG]')));
 });
 test('subprocesses settle on success, exit error and missing executable',async()=>{

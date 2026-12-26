@@ -24,7 +24,7 @@ def check(html,location,minimum=1):
   assert a.get('data-astro-prefetch')=='false',location
   assert a.get('title'),location
 
-for project in 'company timer clock metronome stopwatch breathe relax calculator scenescript lava games barcode sound nulltopic/frontend'.split():
+for project in 'company timer clock metronome stopwatch breathe relax calculator lava games barcode sound nulltopic/frontend'.split():
  dist=ROOT/project/'dist'
  paths=['index.html'] if project=='nulltopic/frontend' else [f'{lang}/index.html' for lang in ['de','en','es','fr']]
  for path in paths:

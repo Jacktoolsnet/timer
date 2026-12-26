@@ -3,7 +3,7 @@
 from pathlib import Path
 import zipfile
 ROOT=Path(__file__).resolve().parents[1]
-PROJECTS='company timer clock metronome stopwatch breathe relax calculator scenescript lava games sound barcode nulltopic/frontend'.split()
+PROJECTS='company timer clock metronome stopwatch breathe relax calculator lava games sound barcode nulltopic/frontend'.split()
 FORBIDDEN=('adsbygoogle','googlesyndication','google-adsense-account','ca-pub-5182500947872057','fundingchoicesmessages','adsense')
 def check(content, location):
  lower=content.lower()

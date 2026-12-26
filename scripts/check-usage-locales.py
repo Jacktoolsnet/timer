@@ -6,7 +6,7 @@ from urllib.parse import urlparse
 import xml.etree.ElementTree as ET
 
 ROOT=Path(__file__).resolve().parents[1]
-TOOLS=['timer','clock','stopwatch','calculator','breathe','relax','scenescript','lava']
+TOOLS=['timer','clock','stopwatch','calculator','breathe','relax','lava']
 LANGS=['de','en','es','fr']
 class Page(HTMLParser):
     def __init__(self,text):

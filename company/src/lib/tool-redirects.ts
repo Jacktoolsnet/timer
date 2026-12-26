@@ -9,7 +9,6 @@ export const toolRedirects:Record<string,string>={
  calculator:'https://calculator.jacktools.net/',
  barcode:'https://barcode.jacktools.net/',
  lava:'https://lava.jacktools.net/',
- scenescript:'https://scenescript.jacktools.net/',
  pomodoro:'https://timer.jacktools.net/de/pomodoro/',
  interval:'https://timer.jacktools.net/de/training/',
  intervall:'https://timer.jacktools.net/de/training/',

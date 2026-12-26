@@ -8,7 +8,7 @@ import assert from 'node:assert/strict';
 import {readdir,readFile} from 'node:fs/promises';
 const require=createRequire(new URL('../company/package.json',import.meta.url));
 const {chromium}=require('@playwright/test');
-const projects=['company','timer','clock','stopwatch','calculator','breathe','relax','lava','scenescript'].map(project=>({project,dist:new URL(`../${project}/dist/`,import.meta.url),namespace:'jacktools.'+project}));
+const projects=['company','timer','clock','stopwatch','calculator','breathe','relax','lava'].map(project=>({project,dist:new URL(`../${project}/dist/`,import.meta.url),namespace:'jacktools.'+project}));
 projects.push({project:'messagedrop',dist:new URL('../../messagedrop/platform/messagedrop/dist/',import.meta.url),namespace:'messagedrop.site'});
 let htmlCount=0;
 async function checkHtml(directory) {

@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {readFileSync} from 'node:fs';
+import {readFileSync,existsSync} from 'node:fs';
 import {PROJECTS} from './build-all.mjs';
 const read=path=>readFileSync(new URL('../'+path,import.meta.url),'utf8');
 const launch=JSON.parse(read('.vscode/launch.json'));
@@ -41,4 +41,13 @@ test('full build already includes Games and matching static ZIP packaging, witho
  for(const name of ['Build: Timer','Build: Company','Build: Clock','Build & ZIP: Games'])assert.ok(!byName.has(name));
  // These are intentionally separate: MessageDrop's neighboring website and the NullTopic app.
  assert.ok(byName.has('Build: MessageDrop'));assert.ok(byName.has('Build: NullTopic'));
+});
+
+test('retired SceneScript has no project directory, build target or packaging entry',()=>{
+ assert.equal(existsSync(new URL('../scenescript/',import.meta.url)),false);
+ assert.ok(!PROJECTS.includes('scenescript'));
+ assert.doesNotMatch(read('scripts/package-dist.py'),/scenescript/i);
+ assert.doesNotMatch(JSON.stringify(launch),/scenescript/i);
+ assert.doesNotMatch(read('company/src/lib/tool-redirects.ts'),/scenescript/i);
+ assert.doesNotMatch(read('company/hosting/tool-redirects.nginx.conf'),/scenescript/i);
 });

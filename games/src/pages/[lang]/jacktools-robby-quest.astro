@@ -32,6 +32,11 @@ const schema={'@context':'https://schema.org','@type':'VideoGame',name:'JackTool
    <div id="robby-view"><canvas id="robby-canvas" aria-hidden="true"></canvas><span id="robby-tap-target" hidden aria-hidden="true"></span></div>
    <div id="robby-countdown" hidden role="status" aria-live="polite" aria-atomic="true"><b>3</b><p id="robby-level-summary" hidden></p></div>
    <div id="robby-overlay">
+    <section id="robby-quick" class="robby-quick" role="dialog" aria-labelledby="robby-quick-title" aria-describedby="robby-quick-body" hidden>
+     <h2 id="robby-quick-title" class="robby-sr"></h2><p id="robby-quick-body" class="robby-sr"></p>
+     <button id="robby-quick-restart" type="button" aria-label={c.restart} title={c.restart}><RaceIcon name="restart"/></button>
+     <button id="robby-quick-menu" type="button" aria-label={c.resultMenu} title={c.resultMenu}><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 6h14M5 12h14M5 18h14"/></svg></button>
+    </section>
     <div class="robby-menu" role="dialog" aria-labelledby="robby-title" aria-describedby="robby-body">
      <div class="robby-menu-intro">
      <div class="robby-menu-brand"><img src="/images/robby-quest.svg" width="54" height="54" alt=""/><span>JACKTOOLS<em>ROBBY QUEST</em></span><i aria-hidden="true">///</i></div>

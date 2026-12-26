@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test';
 
-const projects = ['company','timer','clock','stopwatch','breathe','relax','calculator','lava','metronome','sound','scenescript'];
+const projects = ['company','timer','clock','stopwatch','breathe','relax','calculator','lava','metronome','sound'];
 test.beforeEach(async ({page})=>{
  // Never contact live ads, analytics or external resources from these tests.
  await page.route('**/*',route=>['127.0.0.1','localhost'].includes(new URL(route.request().url()).hostname)?route.continue():route.abort());

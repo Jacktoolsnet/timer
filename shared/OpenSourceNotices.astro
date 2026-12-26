@@ -4,7 +4,7 @@ import {licenseText,licenseLanguages,type LicenseLanguage} from './license-text'
 interface Props {lang:LicenseLanguage;project:LicenseProject}
 const {lang,project}=Astro.props;const t=licenseText[lang];
 const sections=await Promise.all((project==='company'?['company','backend']:[project]).map(async id=>({id,inventory:await licenseInventory(id as LicenseProject)})));
-const projects=['company','timer','clock','metronome','stopwatch','breathe','relax','calculator','scenescript','lava','games','sound'];
+const projects=['company','timer','clock','metronome','stopwatch','breathe','relax','calculator','lava','games','sound'];
 ---
 <article class="oss-page" data-oss-page lang={lang} translate="no">
  <p class="oss-eyebrow">{project==='company'?'JACKTOOLS.NET':project.toUpperCase()}</p>

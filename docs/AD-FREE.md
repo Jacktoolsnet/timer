@@ -1,6 +1,6 @@
 # Werbefreier Betrieb — 26. Dezember 2026
 
-Alle 14 Astro-Frontends im Repository sind werbefrei. Es gibt keine Google-
+Alle 13 Astro-Frontends im Repository sind werbefrei. Es gibt keine Google-
 Werbeskripte, Publisher-Metadaten, Anzeigenplätze, CMP-Integration oder `ads.txt`.
 AdSense-Diagnoseseite und gemeinsame Werbe-Datenschutzerklärung sind entfernt.
 Datenschutz-, Nutzungs- und Einstellungstexte beschreiben weiterhin Hosting,
@@ -12,7 +12,7 @@ Das Entfernen der Werbung ist keine allgemeine rechtliche Zertifizierung.
 ```sh
 node --test scripts/no-advertising.test.mjs
 python3 -B -m unittest discover -s scripts -p 'test_package_dist.py'
-# Nach Build und Verpackung aller 14 Frontends:
+# Nach Build und Verpackung aller 13 Frontends:
 python3 scripts/check-no-advertising.py
 # Neun statische Tool-Builds im echten Browser ohne externe Verbindungen:
 cd timer && npx playwright test -c playwright.ad-free.config.ts
@@ -60,7 +60,7 @@ preconnect, storage or click telemetry is added. Existing focus/fullscreen
 footer hiding stays unchanged. Privacy notices explain the external destination.
 Use `node --test scripts/support-links.test.mjs` and
 `python3 scripts/check-support-builds.py` after all builds and ZIP packaging.
-For a real-browser production check of all 14 frontends in four languages at
+For a real-browser production check of all 13 frontends in four languages at
 1440px and 320px, run `node scripts/support-browser.mjs` with Node 24 and the
 Company Playwright/browser dependencies installed. It serves only local `dist`
 files, aborts every external request and verifies hover/focus does not contact

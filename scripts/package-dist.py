@@ -12,7 +12,7 @@ import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
 PROJECTS = ('company', 'timer', 'clock', 'metronome', 'stopwatch', 'breathe',
-            'relax', 'calculator', 'scenescript', 'lava', 'games', 'barcode')
+            'relax', 'calculator', 'lava', 'games', 'barcode')
 PROJECT_DIRS = {project: ROOT / project for project in PROJECTS}
 # Optional Sound website; intentionally not part of the default full build.
 PROJECT_DIRS['sound'] = ROOT / 'sound'

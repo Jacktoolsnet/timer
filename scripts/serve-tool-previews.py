@@ -6,7 +6,7 @@ from pathlib import Path
 from threading import Event, Thread
 
 ROOT = Path(__file__).resolve().parents[1]
-PROJECTS = ['timer', 'clock', 'stopwatch', 'breathe', 'relax', 'calculator', 'scenescript', 'company']
+PROJECTS = ['timer', 'clock', 'stopwatch', 'breathe', 'relax', 'calculator', 'company']
 
 class QuietHandler(SimpleHTTPRequestHandler):
     def log_message(self, *_args):

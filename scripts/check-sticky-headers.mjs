@@ -1,4 +1,4 @@
-// Build all nine tools first. Uses local static servers, not deployed sites.
+// Build all eight tools first. Uses local static servers, not deployed sites.
 import {createRequire} from 'node:module';
 import {spawn} from 'node:child_process';
 import {createServer} from 'node:net';
@@ -7,7 +7,7 @@ import {fileURLToPath} from 'node:url';
 import assert from 'node:assert/strict';
 const require=createRequire(new URL('../company/package.json',import.meta.url));
 const {chromium}=require('@playwright/test');
-const projects=['metronome','timer','clock','stopwatch','calculator','breathe','relax','lava','scenescript'];
+const projects=['metronome','timer','clock','stopwatch','calculator','breathe','relax','lava'];
 const browser=await chromium.launch({headless:true});
 let checked=0;
 try {
@@ -37,13 +37,6 @@ try {
     await page.evaluate(()=>document.body.classList.add('focus-view'));
     assert.equal(await page.locator('.site-header').isVisible(),false,`${project}: focus mode`);
     await page.evaluate(()=>document.body.classList.remove('focus-view'));
-    if(project==='scenescript') {
-     for(const mode of ['editor-fullscreen','recording']) {
-      await page.evaluate(mode=>document.body.classList.add(mode),mode);
-      assert.equal(await page.locator('.site-header').isVisible(),false,project+': '+mode);
-      await page.evaluate(mode=>document.body.classList.remove(mode),mode);
-     }
-    }
     await page.emulateMedia({media:'print'});
     assert.equal(await page.locator('.site-header').isVisible(),false,project+': print view');
     assert.deepEqual(errors,[],project+': browser errors');

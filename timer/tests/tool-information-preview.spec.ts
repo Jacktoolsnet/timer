@@ -1,7 +1,7 @@
 import {test,expect} from '@playwright/test';
 // Uses the multi-site built previews started by playwright.tools.config.ts.
 test.skip(!process.env.TOOL_PREVIEW_TESTS,'Run with TOOL_PREVIEW_TESTS=1 and playwright.tools.config.ts');
-const apps=['timer','clock','stopwatch','breathe','relax','calculator','scenescript'];
+const apps=['timer','clock','stopwatch','breathe','relax','calculator'];
 for(const [index,app] of apps.entries()){
  test(`built ${app} information layout`,async({page},info)=>{
   const errors:string[]=[];page.on('pageerror',e=>errors.push(e.message));

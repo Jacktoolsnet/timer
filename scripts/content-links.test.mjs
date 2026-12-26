@@ -2,7 +2,7 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 const root=new URL('../',import.meta.url);
-const projects=['company','timer','clock','metronome','stopwatch','breathe','relax','calculator','scenescript','lava','games','sound'];
+const projects=['company','timer','clock','metronome','stopwatch','breathe','relax','calculator','lava','games','sound'];
 test('all site layouts import the same shared text-link stylesheet',async()=>{
  for(const project of projects){
   const layout=await readFile(new URL(project+'/src/layouts/Layout.astro',root),'utf8');

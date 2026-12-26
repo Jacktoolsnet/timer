@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {readFileSync,readdirSync,existsSync} from 'node:fs';
 import {resolve,join} from 'node:path';
 const root=resolve(import.meta.dirname,'..');
-export const projects=['company','timer','clock','metronome','stopwatch','breathe','relax','calculator','scenescript','lava','games','sound','barcode','nulltopic/frontend'];
+export const projects=['company','timer','clock','metronome','stopwatch','breathe','relax','calculator','lava','games','sound','barcode','nulltopic/frontend'];
 function files(dir){return readdirSync(dir,{withFileTypes:true}).flatMap(e=>e.isDirectory()?files(join(dir,e.name)):[join(dir,e.name)]);}
 for(const project of projects){
  test(project+': no advertising code, publisher metadata or retired public assets',()=>{

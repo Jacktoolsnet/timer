@@ -17,17 +17,18 @@ async function confirm(page:import('@playwright/test').Page){
  await page.locator('#robby-entry-confirm').click();
 }
 async function start(page:import('@playwright/test').Page){
- await page.locator('#robby-start').click();await expect(page.locator('#robby-shell')).toHaveAttribute('data-state','countdown');
+ await (await page.locator('#robby-quick').isVisible()?page.locator('#robby-quick-restart'):page.locator('#robby-start')).click();await expect(page.locator('#robby-shell')).toHaveAttribute('data-state','countdown');
  await expect(page.locator('#robby-shell')).toHaveAttribute('data-state','playing',{timeout:30000});
 }
 async function restartLevel(page:import('@playwright/test').Page){
- await page.locator('#robby-restart').click();
+ await (await page.locator('#robby-quick').isVisible()?page.locator('#robby-quick-restart'):page.locator('#robby-restart')).click();
  await expect(page.locator('#robby-shell')).toHaveAttribute('data-state','countdown');
  await expect(page.locator('#robby-shell')).toHaveAttribute('data-state','playing',{timeout:30000});
 }
 // Existing board/menu regressions need a frozen selected workshop. Selection now
 // starts immediately, so pause its first countdown frame through the real HUD.
 async function chooseLevel(page:import('@playwright/test').Page,index:string){
+ if(await page.locator('#robby-quick').isVisible())await page.locator('#robby-quick-menu').click();
  await page.locator('#robby-level-open').click();
  await page.evaluate(()=>{
   const shell=document.querySelector<HTMLElement>('#robby-shell')!,observer=new MutationObserver(()=>{
@@ -167,7 +168,7 @@ test('prototype regression: a falling stone visibly crushes Robby before showing
  await expect(shell).toHaveAttribute('data-state','lost',{timeout:30000});
  await view.screenshot({path:info.outputPath('robby-crushed.png')});
  await expect(view).toHaveAttribute('data-impact-pose','crushed');await expect(page.locator('#robby-overlay')).toBeVisible();
- await page.locator('#robby-start').click();await expect(view).toHaveAttribute('data-impact-pose','normal');
+ await page.locator('#robby-quick-restart').click();await expect(view).toHaveAttribute('data-impact-pose','normal');
  await expect(shell).toHaveAttribute('data-x','2');await expect(shell).toHaveAttribute('data-moves','0');
  expect(errors).toEqual([]);
 });
@@ -268,6 +269,7 @@ test('an irreversibly blocked portal opens the menu without a death animation an
  await expect(shell).toHaveAttribute('data-phase','playing');await expect(page.locator('#robby-overlay')).toBeVisible();
  await expect(page.locator('#robby-title')).toHaveText(robbyCopy.de.blockedTitle);
  await expect(page.locator('#robby-body')).toHaveText(robbyCopy.de.blockedBody);
+ await expect(page.locator('#robby-quick')).toBeVisible();await page.locator('#robby-quick-menu').click();
  await expect(page.locator('#robby-start')).toContainText(robbyCopy.de.restart);
  const tick=await shell.getAttribute('data-tick');await page.waitForTimeout(600);await expect(shell).toHaveAttribute('data-tick',tick!);
  await page.locator('#robby-start').click();await expect(shell).toHaveAttribute('data-state','countdown');
@@ -302,6 +304,7 @@ test('energy bomb discharge remains audible when an explosion immediately opens 
  await expect.poll(async()=>(await stats()).starts).toBe(1);
  await expect.poll(async()=>{const s=await stats();return (s.suspensions.at(-1)??0)>=s.end-.025;}).toBe(true);
  expect((await stats()).end).toBeGreaterThan(.7);
+ if(await page.locator('#robby-quick').isVisible())await page.locator('#robby-quick-menu').click();
  await page.locator('#robby-sound').uncheck();await page.locator('#robby-start').click();
  await expect(page.locator('#robby-shell')).toHaveAttribute('data-state','countdown');
  await expect(page.locator('#robby-shell')).toHaveAttribute('data-state','blocked',{timeout:45000});
@@ -543,7 +546,7 @@ test('prototype regression: a dead end gets a gentle cue and frozen fade, mute w
  expect(style).toEqual({name:'robby-result-fade',duration:'0.55s'});
  await expect.poll(async()=>(await stats()).notes).toBe(3);
  await expect.poll(async()=>{const s=await stats();return (s.suspensions.at(-1)??0)>=s.end-.025;}).toBe(true);
- await page.locator('#robby-start').click();await expect(shell).toHaveAttribute('data-state','countdown');await page.keyboard.press('Space');
+ await page.locator('#robby-quick-restart').click();await expect(shell).toHaveAttribute('data-state','countdown');await page.keyboard.press('Space');
  await expect(shell).toHaveAttribute('data-state','paused');await expect(overlay).toHaveAttribute('data-reveal','instant');expect((await stats()).notes).toBe(3);
  await page.locator('#robby-sound').uncheck();await page.emulateMedia({reducedMotion:'reduce'});await start(page);
  await expect(shell).toHaveAttribute('data-state','blocked',{timeout:45000});expect((await stats()).notes).toBe(3);

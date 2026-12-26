@@ -7,7 +7,7 @@ from threading import Event, Thread
 
 ROOT = Path(__file__).resolve().parents[1]
 PROJECTS = ['company', 'timer', 'clock', 'stopwatch', 'breathe', 'relax',
-            'calculator', 'lava', 'metronome', 'sound', 'scenescript']
+            'calculator', 'lava', 'metronome', 'sound']
 
 class QuietHandler(SimpleHTTPRequestHandler):
     def log_message(self, *_args):

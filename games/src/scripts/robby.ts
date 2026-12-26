@@ -29,7 +29,7 @@ let impactElapsed:number|null=null,portalOut:number|null=null,revealElapsed:numb
 const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)');
 type MenuKind='ready'|'paused'|'lost'|'won'|'restart'|'blocked'|'error';
 let resultElapsed:number|null=null,pendingResult:'lost'|'blocked'|null=null;
-let menuKind:MenuKind='ready',beforeRestart:MenuKind='ready';
+let menuKind:MenuKind='ready',beforeRestart:MenuKind='ready',quickResult=false;
 let view:ReturnType<typeof createRobbyScene>|undefined,audio:AudioContext|undefined,music:RobbyMusic|undefined,explosionAudio:RobbyExplosionAudio|undefined,resultAudio:RobbyResultAudio|undefined;
 const held=new Map<string,Direction>();let pending:Direction|undefined,walk:RobbyWalk|undefined;
 let tap:{id:number;x:number;y:number}|undefined;
@@ -62,7 +62,7 @@ function hud(){
 function completePortalSwap(){
  if(portalOut===null)return;portalOut=null;loadLevel(levelIndex+1,true);
 }
-function menu(kind:typeof menuKind,focus=true,reveal=false){
+function menu(kind:typeof menuKind,focus=true,reveal=false,decision=kind==='lost'||kind==='blocked'){
  // Pausing, restarting or reviewing consent during the dissolve must never
  // leave a won old level or a transparent canvas behind the menu.
  if(kind==='error')exitElapsed=null;
@@ -70,9 +70,12 @@ function menu(kind:typeof menuKind,focus=true,reveal=false){
  portalOut=null;revealElapsed=null;canvas.style.opacity='1';canvas.dataset.levelFade='none';
  resultElapsed=null;pendingResult=null;overlay.dataset.reveal=reveal?'result':'instant';
  closeBoard(false);setLevelMap(false,false);
+ quickResult=decision;el('quick').hidden=!decision;shell.querySelector<HTMLElement>('.robby-menu')!.hidden=decision;
+ overlay.dataset.screen=decision?'decision':'menu';
  running=false;transportElapsed=null;impactElapsed=null;countdown=0;accumulator=0;previous=0;clear();menuKind=kind;shell.dataset.state=kind;overlay.hidden=false;el('countdown').hidden=true;
  const title=kind==='ready'?c.ready:kind==='won'?c.won:kind==='lost'?c.lost:kind==='restart'?c.restartTitle:kind==='error'?c.error:kind==='blocked'?c.blockedTitle:c.paused;
  el('title').textContent=title;el('body').textContent=kind==='won'?(levelIndex<ROBBY_LEVEL_COUNT-1?c.wonBody:c.completeBody):kind==='lost'?(game.death==='blast'?c.blastLost:c.lostBody):kind==='restart'?c.restartBody:kind==='blocked'?c.blockedBody:kind==='error'?c.error:levelBodies[levelIndex];
+ el('quick-title').textContent=title;el('quick-body').textContent=el('body').textContent;
  el<HTMLButtonElement>('start').disabled=failed;el('start').querySelector('span')!.textContent=kind==='won'&&levelIndex<ROBBY_LEVEL_COUNT-1?c.nextLevel:kind==='paused'?c.resume:kind==='lost'||kind==='won'||kind==='restart'||kind==='blocked'?c.restart:c.start;
  el('cancel').hidden=kind!=='restart';
  el('result').hidden=!['won','lost'].includes(kind);el('final-hearts').textContent=game.hearts+' / '+game.total;el('final-moves').textContent=String(ownSteps);el('final-points').textContent=String(game.score??0);el('final-flowers').textContent=String(game.flowers?.filter(f=>f.collectedAt!==undefined).length??0);
@@ -81,7 +84,7 @@ function menu(kind:typeof menuKind,focus=true,reveal=false){
  // A failed gate opening can show this menu on the explosion tick. Let its
  // discharge finish instead of suspending the AudioContext before it is heard.
  if(kind!=='blocked'&&kind!=='lost'){explosionAudio?.stop();resultAudio?.stop();}
- suspendIfIdle();if(focus)el('title').focus({preventScroll:true});
+ suspendIfIdle();if(focus)el(decision?'quick-restart':'title').focus({preventScroll:true});
 }
 function result(kind:'lost'|'blocked'){
  clear();accumulator=0;previous=0;transportElapsed=null;impactElapsed=null;countdown=0;
@@ -116,6 +119,7 @@ shell.querySelectorAll<HTMLButtonElement>('[data-robby-level]').forEach(button=>
 }));
 function startCountdown(reveal=false){
  boardMenu.start(levelIndex);
+ quickResult=false;el('quick').hidden=true;
  menuKind='paused';clear();transportElapsed=null;resultElapsed=null;pendingResult=null;resultAudio?.stop();explosionAudio?.stop();unlock();running=true;previous=0;accumulator=0;
  portalOut=null;revealElapsed=reveal?0:null;canvas.style.opacity=reveal?'0':'1';canvas.dataset.levelFade=reveal?'in':'none';
  el('level-summary').textContent=levelSummary;el('level-summary').hidden=!levelSummary;levelSummary='';
@@ -136,6 +140,8 @@ function restart(){
  beforeRestart='paused';menu('restart');
 }
 el('start').addEventListener('click',begin);el('pause').addEventListener('click',pause);el('restart').addEventListener('click',restart);el('cancel').addEventListener('click',()=>menu(beforeRestart));
+el('quick-restart').addEventListener('click',()=>{if(quickResult)restart();});
+el('quick-menu').addEventListener('click',()=>{if(quickResult)menu(menuKind,true,false,false);});
 el('review').addEventListener('click',()=>{pause();entry.review(()=>{el<HTMLButtonElement>('start').disabled=failed;el('start').focus({preventScroll:true});});});
 el('sound').addEventListener('change',()=>{if(el<HTMLInputElement>('sound').checked){unlock();tone(520);}else{resultAudio?.stop();explosionAudio?.stop();if(!running||!el<HTMLInputElement>('music').checked)void audio?.suspend().catch(()=>{});}});
 el('music').addEventListener('change',()=>{music?.setEnabled(el<HTMLInputElement>('music').checked);if(running){unlock();music?.setPlaying(countdown===0&&resultElapsed===null&&impactElapsed===null&&portalOut===null&&game.phase==='playing');}});
@@ -146,6 +152,14 @@ shell.querySelectorAll<HTMLButtonElement>('.robby-fullscreen').forEach(button=>{
 document.addEventListener('fullscreenchange',()=>{const active=document.fullscreenElement===shell;shell.querySelectorAll<HTMLElement>('.robby-fullscreen').forEach(button=>{button.setAttribute('aria-pressed',String(active));button.setAttribute('aria-label',active?c.exitFullscreen:c.fullscreen);button.title=active?c.exitFullscreen:c.fullscreen;const span=button.querySelector('span');if(span)span.textContent=active?c.exitFullscreen:c.fullscreen;});clear();});
 window.addEventListener('keydown',event=>{
  if(entry.open||!entry.accepted||failed||disposed||event.altKey||event.metaKey||event.ctrlKey)return;
+ if(quickResult){
+  if(event.code==='Tab'){
+   event.preventDefault();const buttons=[el('quick-restart'),el('quick-menu')],index=buttons.indexOf(document.activeElement as HTMLElement);
+   buttons[(index+(event.shiftKey?-1:1)+buttons.length)%buttons.length].focus({preventScroll:true});
+  }else if(event.code==='Escape'||event.code==='KeyP'){event.preventDefault();menu(menuKind,true,false,false);}
+  else if(event.code==='KeyR'&&!event.repeat){event.preventDefault();restart();}
+  return; // Space/Enter retain the focused button's native activation.
+ }
  if(boardOpen){
   if(event.target instanceof HTMLElement&&event.target.closest('dialog'))return;
   if(event.code==='Escape'){event.preventDefault();closeBoard();}return;

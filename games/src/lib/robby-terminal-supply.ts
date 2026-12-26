@@ -1,0 +1,87 @@
+import {robbyPushTerrainAllows,robbyTransportTarget,type RobbySnapshot} from './robby-engine.ts';
+
+/** Additional lower bound for a sealed, terminal lock corridor. The ordinary
+ * route relaxation can spend the same weight independently on I, II and III.
+ * Count irreversible deliveries as well as a possible cargo holding each door.
+ * This is deliberately NOT a general solver or a requirement to power every
+ * circuit at once: open rooms, switches, autonomous transfers and doors already
+ * held by cargo retain the optimistic answer. */
+export function robbyTerminalSupplyPossible(g:RobbySnapshot,possible:readonly ReadonlySet<number>[]):boolean{
+ if(g.objects.some(o=>o.kind==='bomb'||o.kind==='balloon')||g.mowers?.length||g.magnets?.length)return true;
+ // This guard only proves a shortage. With enough loads for every input,
+ // leave placement/access analysis to the ordinary route relaxation.
+ if(g.objects.length>=(g.circuits??[]).filter(c=>!c.switches?.length).reduce((n,c)=>n+c.plates.length,0))return true;
+ const key=(x:number,y:number)=>y*g.width+x,coords=(id:number)=>({x:id%g.width,y:Math.floor(id/g.width)});
+ const neighbors=(id:number)=>{const {x,y}=coords(id);return [[x-1,y],[x+1,y],[x,y-1],[x,y+1]].filter(([x,y])=>x>=0&&y>=0&&x<g.width&&y<g.height).map(([x,y])=>key(x,y));};
+ const solid=(id:number)=>id<0||id>=g.tiles.length||['wall','brick','magnet'].includes(g.tiles[id]);
+ const walk=(start:number,blocked:(id:number)=>boolean)=>{
+  const seen=new Set<number>(),q=[start];for(let i=0;i<q.length;i++){
+   const id=q[i];if(seen.has(id)||blocked(id))continue;seen.add(id);q.push(...neighbors(id));
+   const p=coords(id),to=robbyTransportTarget(g,p.x,p.y);if(to)q.push(key(to.x,to.y));
+  }return seen;
+ };
+ const player=key(g.player.x,g.player.y);
+ for(let goal=0;goal<g.tiles.length;goal++){
+  if(g.tiles[goal]!=='exit'&&g.tiles[goal]!=='heart')continue;
+  const corridor=new Set<number>(),q=[goal];
+  for(let i=0;i<q.length;i++){
+   const id=q[i],tile=g.tiles[id];if(corridor.has(id)||!['empty','moss','heart','exit','gate'].includes(tile))continue;
+   if(id!==goal&&tile!=='gate'&&neighbors(id).filter(n=>!solid(n)).length>2)continue;
+   corridor.add(id);q.push(...neighbors(id));
+  }
+  const circuits=(g.circuits??[]).filter(c=>c.plates.length&&!c.switches?.length&&c.gates.some(p=>corridor.has(key(p.x,p.y)))&&
+   !walk(player,id=>solid(id)||id!==player&&c.gates.some(p=>key(p.x,p.y)===id)).has(goal));
+  if(circuits.length<2)continue;
+  if(g.objects.length>=circuits.reduce((n,c)=>n+c.plates.length,0))continue;
+  const entrances=new Set([...corridor].flatMap(id=>neighbors(id).filter(n=>!solid(n)&&!corridor.has(n))));
+  if(entrances.size!==1)continue;
+  const gates=new Set(circuits.flatMap(c=>c.gates.filter(p=>corridor.has(key(p.x,p.y))).map(p=>key(p.x,p.y))));
+  const plates=new Set(circuits.flatMap(c=>c.plates.map(p=>key(p.x,p.y))));
+  if([...plates].some(id=>corridor.has(id))||g.objects.some(o=>gates.has(key(o.x,o.y))))continue;
+  const belts=(id:number)=>{
+   const {x,y}=coords(id),tile=g.tiles[id];if(!tile?.startsWith('belt-'))return [];
+   const controlled=g.circuits?.some(c=>c.switches?.length&&c.belts?.some(b=>b.x===x&&b.y===y));
+   return controlled?[-1,1]:[tile==='belt-left'?-1:1];
+  };
+  // Optimistically clear moss/supports, ignore cargo and open every gate. A
+  // possible unattended transfer of power makes a joint static count unsafe.
+  const cargoReach=(start:number,manual:boolean,crate:boolean)=>{
+   const seen=new Set<number>(),queue=[start];
+   for(let i=0;i<queue.length;i++){
+    const id=queue[i];if(seen.has(id)||solid(id)||g.tiles[id]==='exit')continue;seen.add(id);
+    const {x,y}=coords(id),to=robbyTransportTarget(g,x,y);if(to)queue.push(key(to.x,to.y));
+    if(y+1<g.height)queue.push(id+g.width);
+    for(const d of belts(id))if(x+d>=0&&x+d<g.width)queue.push(id+d);
+    for(const d of [-1,1]){
+     if(x+d<0||x+d>=g.width)continue;
+     if(!crate&&y+1<g.height&&!solid(id+d+g.width))queue.push(id+d);
+     if(manual&&x-d>=0&&x-d<g.width&&!solid(id-d)&&robbyPushTerrainAllows(g,crate?'crate':'rock',x+d,y))queue.push(id+d);
+    }
+    // A one-tick ordinary lift cannot be followed by a manual sideways push.
+    // A belt or pad above can genuinely catch/transport it and must be retained.
+    if(manual&&crate&&y>0&&y+1<g.height&&!solid(id+g.width)&&(belts(id-g.width).length||robbyTransportTarget(g,x,y-1)))queue.push(id-g.width);
+   }return seen;
+  };
+  // If a second load could arrive automatically under an ordinary lifted
+  // crate, avoid reasoning about static commitments altogether.
+  const liftSupport=[...plates].some(id=>[-1,1].some(d=>{
+   const {x,y}=coords(id);if(y+1>=g.height||solid(id+g.width)||x+d<0||x+d>=g.width)return false;
+   return g.objects.some((o,i)=>possible[i]?.has(id+d)&&(o.kind==='rock'&&!solid(id+g.width)||belts(id+d).includes(-d)));
+  }));
+  if(liftSupport)continue;
+  const targets=new Set([...plates,...gates]);
+  if([...plates].some(id=>[...cargoReach(id,false,false)].some(n=>n!==id&&targets.has(n))))continue;
+  let minimum=0;
+  for(const c of circuits){
+   const permanent=c.plates.filter(p=>{
+    const id=key(p.x,p.y);
+    return ![...cargoReach(id,true,true),...cargoReach(id,true,false)].some(n=>n!==id&&targets.has(n));
+   }).length;
+   // Either all inputs remain supplied, OR a separate load holds the door
+   // after its irreversible input deliveries. Permit the cheaper alternative.
+   minimum+=Math.min(c.plates.length,permanent+1);
+  }
+  if(g.objects.length<minimum)return false;
+ }
+ return true;
+}
