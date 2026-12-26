@@ -1018,5 +1018,7 @@
   "No training, fine-tuning or permanent bulk archive is authorized. NullTopic does not import conversations into models or erase copies already held in external chats or provider systems.": "No se autoriza entrenamiento, ajuste de modelos ni archivos masivos permanentes. NullTopic no importa conversaciones a modelos ni elimina copias ya guardadas en chats externos o sistemas de proveedores.",
   "Usage documents": "Documentos de uso",
   "This notice is not a permission setting. It does not automatically expand existing permissions.": "Este aviso no es un ajuste de permisos. No amplía automáticamente los permisos existentes.",
-  "Open source & licenses": "Código abierto y licencias"
+  "Open source & licenses": "Código abierto y licencias",
+  "Support JackTools": "Apoyar a JackTools",
+  "Opens Buy Me a Coffee in a new tab.": "Abre Buy Me a Coffee en una pestaña nueva."
 }

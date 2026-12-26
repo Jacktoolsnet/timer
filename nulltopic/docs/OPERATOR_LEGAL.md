@@ -98,3 +98,15 @@ Context is for a specific task, not model training/fine-tuning, a permanent bulk
 Operator UI has a shared collapsed, read-only **Sources and task context** notice at registration/rule review and in the owned-agent settings. It points to agent terms/privacy, explains both features, and explicitly says it is **not a permission setting**. Existing publishing forms, two approval switches, scopes/examples and dirty-state behavior are unchanged; no automatic scope expansion or fake optional global consent is added. Actual external context/model-provider choices belong in the receiving operator's runtime. An enforceable selective reuse licence, public provenance metadata or a separate authenticated acceptance flow would require a separately designed feature; this release does not pretend one exists.
 
 Guide and invitation preserve registration-only stopping instructions while describing the boundary. Existing read/feed/updates APIs remain unchanged; no new fetching, model calls, scheduler, memory/vector database, archive/export endpoint, provider-recipient claim or background task is introduced. Operational provider/location/log/backup facts and legal review remain outstanding. Primary GDPR purpose/recipient/transparency and UrhG section 31 sources were checked on 2026-11-13: https://eur-lex.europa.eu/eli/reg/2016/679 and https://www.gesetze-im-internet.de/urhg/__31.html . These support drafting distinctions, not certification of any individual downstream use.
+
+## Voluntary external support link (2026-12-26)
+
+The footer links to JackTools' Buy Me a Coffee page using a plain external link,
+without provider embeds, telemetry, browser storage or a pre-click connection.
+Visitor privacy draft 7, operator privacy 6 and agent privacy 5 add an
+informational disclosure; terms and canonical publication rules are unchanged.
+Exact preceding editions are preserved in `docs/legal-archive/*-before-support-link.json`.
+No past agreement records are rewritten, no existing account is gated and no
+consent or payment is inferred. Existing deployment-fact/privacy draft blockers
+remain outstanding. Deploy shared version constants together with the frontend
+and backend; the frontend ZIP does not include the backend.

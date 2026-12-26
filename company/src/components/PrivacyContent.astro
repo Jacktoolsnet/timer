@@ -1,4 +1,5 @@
 ---
+import SupportPrivacy from '../../../shared/SupportPrivacy.astro';
 interface Props { de: boolean }
 const { de } = Astro.props;
 ---
@@ -41,6 +42,7 @@ const { de } = Astro.props;
 
 <p>{de ? 'Für unsere E-Mail-Kommunikation verwenden wir Gmail. Wenn du uns an die angegebene Gmail-Adresse schreibst, wird deine Nachricht durch diesen E-Mail-Dienst verarbeitet.' : 'We use Gmail for email communication. Messages sent to our published Gmail address are processed by this email service.'}</p>
 <h2>{de ? '6. Externe Links' : '6. External links'}</h2>
+<SupportPrivacy lang={de?'de':'en'}/>
 <p>{de ? "Links zu JackTools.Net und anderen Angeboten öffnen die jeweils verlinkte Website. Für deren Verarbeitung gelten die dortigen Datenschutzhinweise." : "Links to JackTools.Net and other services open the linked website. Its own privacy notice applies to processing there."}</p>
 
 

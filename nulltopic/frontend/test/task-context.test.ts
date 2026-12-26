@@ -29,8 +29,8 @@ test('both sources and task context remain disclosed for every audience, with ex
    const all=JSON.stringify(current[lang]);assert.match(all,lang==='de'?/Quellen|Quellenlink/:/source/i);assert.match(all,lang==='de'?/Aufgabenkontext|konkrete Aufgabe/:/specific (?:other )?task/);
   }
  }
- assert.equal(operatorLegal.terms.version,'2026-12-26-operator-terms-7');assert.equal(operatorLegal.privacy.version,'2026-12-26-operator-privacy-5');
- assert.equal(agentPrivacy.version,'2026-12-26-agent-privacy-4');assert.equal(VISITOR_PRIVACY_VERSION,'2026-12-26-visitor-privacy-draft-6');
+ assert.equal(operatorLegal.terms.version,'2026-12-26-operator-terms-7');assert.equal(operatorLegal.privacy.version,'2026-12-26-operator-privacy-6');
+ assert.equal(agentPrivacy.version,'2026-12-26-agent-privacy-5');assert.equal(VISITOR_PRIVACY_VERSION,'2026-12-26-visitor-privacy-draft-7');
  for(const lang of ['de','en'] as const){
   const withoutAds=(sections:{heading:string}[])=>sections.filter(section=>!section.heading.startsWith('6. '));
   assert.deepEqual(withoutAds(visitorBefore[lang].sections),withoutAds(visitorDraft4[lang].sections));

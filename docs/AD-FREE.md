@@ -46,3 +46,22 @@ Es werden keine bestehenden Einwilligungen automatisch umgedeutet.
 Historische NullTopic-Rechtsfassungen unter `nulltopic/docs/legal-archive/`
 bleiben als unveränderliche Nachweise erhalten; sie sind keine aktuellen
 Datenschutzhinweise und werden nicht als öffentliche Website gebaut.
+
+## Optional support links
+
+Every frontend footer uses `shared/SupportLink.astro`: a static, four-language
+Buy Me a Coffee link with a local inline SVG, new tab, `noopener noreferrer`,
+`no-referrer`, and prefetch disabled. On the JackTools sites the button replaces the former footer brand/tagline;
+legal links and the credit line remain unchanged. NullTopic retains its own
+identity and resource navigation. Company additionally explains voluntary
+support in its motivation section. NullTopic translates its trusted English
+footer literals through its own dictionaries. No remote widget, image, script,
+preconnect, storage or click telemetry is added. Existing focus/fullscreen
+footer hiding stays unchanged. Privacy notices explain the external destination.
+Use `node --test scripts/support-links.test.mjs` and
+`python3 scripts/check-support-builds.py` after all builds and ZIP packaging.
+For a real-browser production check of all 14 frontends in four languages at
+1440px and 320px, run `node scripts/support-browser.mjs` with Node 24 and the
+Company Playwright/browser dependencies installed. It serves only local `dist`
+files, aborts every external request and verifies hover/focus does not contact
+Buy Me a Coffee. Screenshots are written under `/tmp`, not the repository.

@@ -1,0 +1,5 @@
+---
+import copy from './support-copy.json';
+const {lang='en'}=Astro.props as {lang?:keyof typeof copy};
+---
+<p class="support-privacy">{copy[lang].privacy}</p>

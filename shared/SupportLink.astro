@@ -1,0 +1,19 @@
+---
+import copy from './support-copy.json';
+interface Props { lang?: keyof typeof copy; personal?: boolean }
+const {lang='en',personal=false}=Astro.props;
+const t=copy[lang];
+---
+<a class="jacktools-support" href="https://buymeacoffee.com/jacktoolsnet" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer" data-astro-prefetch="false" title={t.newTab}>
+  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 8h13v6a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5V8Zm13 1h2a3 3 0 0 1 0 6h-2M3 22h16M8 2v3m5-3v3"/></svg>
+  <span>{personal?t.coffee:t.label}</span><span aria-hidden="true">↗</span>
+</a>
+<style>
+  a.jacktools-support{display:inline-flex;align-items:center;justify-content:center;gap:.5em;max-width:100%;min-height:44px;padding:.5rem .85rem;border:1px solid var(--accent,currentColor);border-radius:var(--radius,8px);background:var(--surface,transparent);color:var(--accent,currentColor);font:inherit;font-weight:600;line-height:1.5;text-decoration:none;box-sizing:border-box;overflow-wrap:anywhere;white-space:normal}
+  :global(.site-footer) a.jacktools-support{margin-block:.65rem .25rem}
+  :global(.footer-support) a.jacktools-support{margin:0}
+  a.jacktools-support:hover{background:var(--accent-soft,transparent)}
+  a.jacktools-support:focus-visible{outline:3px solid var(--accent,currentColor);outline-offset:4px}
+  .jacktools-support svg{flex-shrink:0}
+  @media print{a.jacktools-support{display:none}}
+</style>

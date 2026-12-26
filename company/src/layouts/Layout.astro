@@ -1,4 +1,5 @@
 ---
+import SupportLink from '../../../shared/SupportLink.astro';
 import {gameCatalogue} from '../lib/game-catalogue';
 import OpenSourceLink from '../../../shared/OpenSourceLink.astro';
 import { backgroundCopy } from '../lib/background-copy';
@@ -154,7 +155,7 @@ const canonical = new URL(Astro.props.canonicalPath ?? (Astro.url.pathname === '
       </header>
       <main id="main"><slot /></main>
       <footer class="site-footer">
-        <div><a class="footer-brand" href={home}>jacktools.net</a><p>{t.footer}</p></div>
+        <div class="footer-support"><SupportLink lang={lang}/></div>
         <nav aria-label={t.legal}><OpenSourceLink lang={lang}/><a href={home+'#ueber-jacktools'}>{t.about}</a><a href={`/${lang}/blog/`}>Blog</a><a href={`/${lang}/admin/`}>Admin</a><a href="/impressum/">{t.legal}{lang !== 'de' && ' (DE)'}</a><a href="/datenschutz/">{t.privacy}{lang !== 'de' && ' (DE)'}</a><a href="/nutzungshinweise/">{t.usage}{lang !== 'de' && ' (DE)'}</a><button id="privacy-open">{t.preferences}</button></nav>
         <p class="footer-credit">{t.creditBefore} ❤️ ☕ {t.creditAnd} 🍫 {t.creditAfter} <a href="https://jacktools.net" rel="noreferrer" referrerpolicy="no-referrer"><strong>jacktools.net</strong></a></p>
       </footer>

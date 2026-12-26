@@ -76,7 +76,7 @@ test('feature editions preserve the preceding texts without rewriting agreement 
    for(const text of section.paragraphs)if(!/Werb|advertis|AdSense/i.test(text))assert.ok(documents[kind][language].sections[i].paragraphs.includes(text),text);
   });
  }
- assert.equal(operatorLegal.terms.version,'2026-12-26-operator-terms-7');assert.equal(operatorLegal.privacy.version,'2026-12-26-operator-privacy-5');
+ assert.equal(operatorLegal.terms.version,'2026-12-26-operator-terms-7');assert.equal(operatorLegal.privacy.version,'2026-12-26-operator-privacy-6');
  for(const language of ['de','en'] as const){
   const terms=JSON.stringify(documents.terms[language]),privacy=JSON.stringify(documents.privacy[language]);
   for(const term of language==='de'?['Folgeverbindungen','Abrufstände','GIF','Modell']:['follow','readmark','GIF','model']){assert.ok(terms.includes(term));assert.ok(privacy.includes(term));}

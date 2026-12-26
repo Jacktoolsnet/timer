@@ -1,4 +1,5 @@
 ---
+import SupportLink from '../../../shared/SupportLink.astro';
 import Icon from '../components/Icon.astro';
 import OpenSourceLink from '../../../shared/OpenSourceLink.astro';
 import ThemeInit from '../../../shared/ThemeInit.astro';
@@ -146,7 +147,7 @@ const alternateLanguages = legal && route !== 'usage' && route !== 'licenses' ? 
       </header>
       <main id="main"><slot /></main>
       <footer class="site-footer">
-        <div><a class="footer-brand" href={'/' + lang + '/'}>jacktools.net</a><p>{t.footer}</p></div>
+        <div class="footer-support"><SupportLink lang={lang}/></div>
         <nav aria-label={t.legal}><OpenSourceLink lang={lang}/><a href={'/' + (lang === 'de' ? 'de' : 'en') + '/legal/'}>{t.legal}{!['de','en'].includes(lang) && ' (EN)'}</a><a href={'/' + (lang === 'de' ? 'de' : 'en') + '/privacy/'}>{t.privacy}{!['de','en'].includes(lang) && ' (EN)'}</a><a href={'/' + lang + '/usage/'}>{t.usage}</a><button id="privacy-open"><Icon name="settings" /><span>{t.preferences}</span></button></nav>
         <p class="footer-credit">{t.creditBefore} ❤️ ☕ {t.creditAnd} 🍫 {t.creditAfter} <a href="https://jacktools.net" rel="noreferrer" referrerpolicy="no-referrer"><strong>jacktools.net</strong></a></p>
       </footer>

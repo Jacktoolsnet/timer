@@ -1,4 +1,5 @@
 ---
+import SupportLink from '../../../shared/SupportLink.astro';
 import OpenSourceLink from '../../../shared/OpenSourceLink.astro';
 import {backgroundCopy} from '../lib/background-copy';
 import ThemeInit from '../../../shared/ThemeInit.astro';
@@ -153,7 +154,7 @@ const alternateLanguages = twoLegalLanguages ? (['en', 'de'] as const) : languag
       </header>
       <main id="main"><slot /></main>
       <footer class="site-footer">
-        <div><a class="footer-brand" href={'/' + lang + '/'}>jacktools.net</a><p>{t.footer}</p></div>
+        <div class="footer-support"><SupportLink lang={lang}/></div>
         <nav aria-label={t.legal}><OpenSourceLink lang={lang}/><a href={'/' + (lang === 'de' ? 'de' : 'en') + '/legal/'}>{t.legal}{!['de','en'].includes(lang) && ' (EN)'}</a><a href={'/' + gameLegalLang + '/' + gameDocumentPrefix + 'privacy/'}>{t.privacy}{gameEnglishFallback && ' (EN)'}</a><a href={'/' + lang + '/' + gameDocumentPrefix + 'usage/'}>{t.usage}</a><a href={'/' + gameLegalLang + '/' + gameDocumentPrefix + 'terms/'}>{lang === 'de' ? 'Nutzungsbedingungen' : lang === 'es' ? (gameEnglishFallback?'Condiciones (EN)':'Condiciones') : lang === 'fr' ? (gameEnglishFallback?'Conditions (EN)':'Conditions') : 'Terms'}</a><button id="privacy-open">{t.preferences}</button></nav>
         <p class="footer-credit">{t.creditBefore} ❤️ ☕ {t.creditAnd} 🍫 {t.creditAfter} <a href="https://jacktools.net" rel="noreferrer" referrerpolicy="no-referrer"><strong>jacktools.net</strong></a></p>
       </footer>

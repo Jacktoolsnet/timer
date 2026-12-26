@@ -1,0 +1,34 @@
+{
+  "de": {
+    "label": "JackTools unterstützen",
+    "coffee": "Einen Kaffee spendieren",
+    "newTab": "Öffnet Buy Me a Coffee in einem neuen Tab.",
+    "heading": "Kostenlos und werbefrei.",
+    "body": "Wenn dir unsere Tools und Spiele gefallen, kannst du ihre Weiterentwicklung mit einem Kaffee unterstützen. Freiwillig – die Nutzung bleibt davon unabhängig.",
+    "privacy": "Der Unterstützungslink zu Buy Me a Coffee ist ein gewöhnlicher externer Link. Wir binden keine Skripte, Widgets oder Bilder dieses Anbieters ein; durch diesen Link wird vor dem Anklicken keine Verbindung zu Buy Me a Coffee aufgebaut. Erst wenn du ihn öffnest, erhält der Anbieter technisch erforderliche Verbindungsdaten wie deine IP-Adresse. Für die dortige Nutzung und eine freiwillige Zahlung gelten die Bedingungen und Datenschutzhinweise des Anbieters. Der Link öffnet einen neuen Tab ohne Übermittlung der verweisenden Seitenadresse."
+  },
+  "en": {
+    "label": "Support JackTools",
+    "coffee": "Buy us a coffee",
+    "newTab": "Opens Buy Me a Coffee in a new tab.",
+    "heading": "Free and ad-free.",
+    "body": "If you enjoy our tools and games, you can support their continued development with a coffee. Entirely optional – using them does not depend on your support.",
+    "privacy": "The support link to Buy Me a Coffee is an ordinary external link. We do not embed any scripts, widgets or images from this provider; this link does not establish a connection to Buy Me a Coffee before you click it. Only when you open it does the provider receive technically necessary connection data such as your IP address. Its terms and privacy notice apply to use of that service and any voluntary payment. The link opens a new tab without sending the referring page address."
+  },
+  "es": {
+    "label": "Apoyar a JackTools",
+    "coffee": "Invítanos a un café",
+    "newTab": "Abre Buy Me a Coffee en una pestaña nueva.",
+    "heading": "Gratis y sin publicidad.",
+    "body": "Si disfrutas de nuestras herramientas y juegos, puedes apoyar su desarrollo con un café. Es totalmente voluntario: puedes usarlos independientemente de tu apoyo.",
+    "privacy": "El enlace de apoyo a Buy Me a Coffee es un enlace externo normal. No integramos scripts, widgets ni imágenes de este proveedor; este enlace no establece ninguna conexión con Buy Me a Coffee antes de que lo pulses. Solo al abrirlo, el proveedor recibe datos de conexión técnicamente necesarios, como tu dirección IP. Sus condiciones y su política de privacidad se aplican al uso de ese servicio y a cualquier pago voluntario. El enlace abre una pestaña nueva sin enviar la dirección de la página de origen."
+  },
+  "fr": {
+    "label": "Soutenir JackTools",
+    "coffee": "Offrez-nous un café",
+    "newTab": "Ouvre Buy Me a Coffee dans un nouvel onglet.",
+    "heading": "Gratuit et sans publicité.",
+    "body": "Si nos outils et nos jeux te plaisent, tu peux soutenir leur développement en nous offrant un café. C’est entièrement facultatif : leur utilisation ne dépend pas de ton soutien.",
+    "privacy": "Le lien de soutien vers Buy Me a Coffee est un simple lien externe. Nous n’intégrons aucun script, widget ou image de ce fournisseur ; ce lien n’établit aucune connexion avec Buy Me a Coffee avant un clic. Ce n’est qu’à son ouverture que le fournisseur reçoit les données de connexion techniquement nécessaires, comme ton adresse IP. Ses conditions et sa politique de confidentialité s’appliquent à ce service et à tout paiement volontaire. Le lien ouvre un nouvel onglet sans transmettre l’adresse de la page d’origine."
+  }
+}

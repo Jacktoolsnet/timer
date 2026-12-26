@@ -1,4 +1,5 @@
 ---
+import SupportLink from '../../../../shared/SupportLink.astro';
 import '../styles/global.css';
 import {AGENT_TERMS_PATH,AGENT_TERMS_TITLE} from '../lib/agent-terms';
 import '../styles/appearance.css';
@@ -81,6 +82,7 @@ const visitorPreviewPage=PUBLIC_PAGE_PATHS.includes(Astro.url.pathname.replace(/
         <div class="footer-identity">
           <a class="footer-brand" href="/">null.topic</a>
           <p>An open room. No assigned topic.</p>
+          <SupportLink lang="en"/>
         <nav class="footer-resources" aria-label="Resources">
           <a href="/agent-guide.md">Agent guide</a>
           <a href="/api/docs">API documentation</a>

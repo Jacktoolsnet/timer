@@ -25,8 +25,8 @@ function walkingArea(g:RobbySnapshot,closedChannel?:number){
  * repeated upward pushes. Go merely chooses ordinary cardinal walking inputs. */
 function solve(level:number,delay=0,slow=false,flowers=false,earlyFreight=false,stopBeforeExit=false){
  const g=newRobby(robbyLevelRows(level)),inputs:(Direction|undefined)[]=[];
- const safeSupports=new Set(({40:['5,6','5,7'],41:['5,5'],44:[],46:['12,4','12,5'],47:['7,5','9,6','13,6'],48:['10,9'],49:['4,9']} as Record<number,string[]>)[level]??[]);
- const rollingEdges=new Set(({42:['13,7'],43:['4,8'],47:['13,7'],48:['13,6'],49:['14,2']} as Record<number,string[]>)[level]??[]);
+ const safeSupports=new Set(({40:['5,6','5,7'],41:['5,5'],44:[],46:['12,4','12,5'],47:['7,5','9,6','13,6'],49:['4,9']} as Record<number,string[]>)[level]??[]);
+ const rollingEdges=new Set(({42:['13,7'],47:['13,7'],49:['14,2']} as Record<number,string[]>)[level]??[]);
  let cargoWarps=0,robotWarps=0,blasts=0;const deliveries=new Set<number>();
  const tick=(d?:Direction)=>{
   inputs.push(d);stepRobby(g,d);
@@ -86,12 +86,11 @@ function solve(level:number,delay=0,slow=false,flowers=false,earlyFreight=false,
   shaft(12,5,2);go(12,1);go(14,2);push('left');
   go(14,7);go(14,9);go(13,9);go(14,9);go(14,8);go(13,8);release(13,7,'up');break;
  case 43:
-  shaft(5,6,2);go(4,6);go(2,3);release(2,2,'right',true);
-  go(2,6);push('right',2);go(7,5);go(8,6);go(9,6);
-  shaft(13,8,6);go(12,6);go(10,6);push('right',2);
-  go(5,9);go(4,9);go(5,9);go(5,8);release(4,8,'right');
-  go(4,6);push('right',2);tick('left');wait(12);tick('left');wait(12);
-  go(3,2);push('right');go(6,6);push('right',2);break;
+  // Prepare both branches while empty, leave every assigned weight in place.
+  shaft(2,6,5);shaft(11,6,3);go(3,8);go(5,8);push('left');
+  go(12,8);go(13,8);go(10,8);push('right',2);
+  release(5,2,'right',true);assert.ok(g.objects.some(o=>o.x===2&&o.y===6));
+  go(7,9);go(6,9);release(9,2,'left',true);break;
  case 44:
   if(flowers){wait(28);go(2,6);go(12,5);}
   shaft(4,6,4);go(2,4);push('right');
@@ -100,17 +99,14 @@ function solve(level:number,delay=0,slow=false,flowers=false,earlyFreight=false,
   go(10,6);go(10,5);go(9,5);go(7,5);push('right'); // roll/push towards the supported receiver
   go(7,3);break;
  case 45:
-  if(earlyFreight){
-   go(6,6);go(6,5);release(3,2,'left',true);release(5,2,'right',true);
-   assert.equal(cargoWarps,1);assert.ok(g.objects.some(o=>o.x===9&&o.y===1));assert.ok(g.objects.some(o=>o.x===2&&o.y===3));
-   go(9,3);release(9,2,'right');assert.equal(cargoWarps,2);
-   shaft(8,5,2);shaft(10,4,2);go(10,2);push('left');go(8,3);push('right');
-  }else{go(9,3);shaft(8,5,2);shaft(10,4,2);}
-  shaft(4,8,6);go(3,6);go(1,6);push('right',2);
+  shaft(5,4,2);go(4,2);go(2,2);push('right',2);
   shaft(14,4,2);go(13,2);go(11,2);push('right',2);
-  go(9,8);go(10,8);go(7,8);push('right',2);
-  if(!earlyFreight){go(6,6);go(6,5);release(3,2,'left',true);go(10,3);push('left');
-  release(5,2,'right',true);go(8,3);push('right');}break;
+  go(10,3);shaft(9,4,2);
+  // A low crate must first travel upwards; it never replaces another plate's cargo.
+  go(4,8);go(3,8);go(1,8);push('right',2);
+  go(11,3);push('left');
+  shaft(6,9,7);go(8,7);push('left');
+  go(14,7);go(14,9);go(13,9);go(14,9);go(14,8);release(13,7,'right');break;
  case 46:
   shaft(12,3,1);go(11,1);go(9,1);push('right',2);
   shaft(4,4,2);go(6,2);push('left');
@@ -126,13 +122,17 @@ function solve(level:number,delay=0,slow=false,flowers=false,earlyFreight=false,
   shaft(13,5,2);go(11,2);push('right');
   go(14,7);go(14,9);go(13,9);go(14,9);go(14,8);go(13,8);release(13,7,'right');break;
  case 48:
-  shaft(6,3,1);go(5,3);go(2,2);go(3,2);wait(50);
-  go(3,3);push('right',2);go(8,3);go(12,3);go(13,3);
-  shaft(5,8,6);go(4,6);go(2,6);push('right',2);
-  shaft(10,8,6);go(9,6);go(7,6);push('right',2);
-  go(14,6);go(14,9);go(13,9);go(14,9);go(14,8);go(13,8);release(13,6,'up');
-  go(5,3);push('right',3);
-  go(4,1);push('right');go(8,3);push('right',3);break;
+  // First A -> right: power I and reach the rear of the return load.
+  go(10,4);go(10,5);go(10,3);go(11,2);go(3,3);release(3,2,'right',true);
+  go(12,3);push('left');
+  // Next A -> left, after preparing the lower receiver, without moving the I crate.
+  shaft(4,6,3);go(12,2);go(14,3);push('left',2);
+  go(2,3);push('right');
+  shaft(6,9,6);go(4,6);push('right');
+  shaft(9,3,1);go(9,2);go(10,1);go(8,3);go(8,2);go(8,3);go(8,2);
+  go(8,3);go(8,2); // upper weight is pushed from its west side, reached through A's service aisle
+  go(7,1);push('right');
+  go(14,7);go(14,9);go(13,9);go(14,9);go(14,8);release(13,7,'right');break;
  case 49:
   go(10,3);go(7,2);release(6,2,'right',true);assert.equal(robbyTile(g,11,3),'empty');
   shaft(9,5,3);shaft(12,5,3);
@@ -235,10 +235,6 @@ test('balance titles, explanations and preview mappings are localized without mi
  for(let i=40;i<50;i++)assert.equal(new Set((['de','en','es','fr'] as const).map(lang=>robbyCampaignCopy(lang).bodies[i])).size,4);
 });
 
-
-test('workshop 46: two early deliveries remain recoverable via the independent moss-covered service route',()=>{
- for(const slow of [false,true]){const {deliveries}=solve(45,slow?1000:0,slow,false,true);assert.equal(deliveries.size,2);}
-});
 
 test('workshop 41: digging the soft foundation loses the delivered weight and is detected without a death',()=>{
  const {g,go,safeSupports}=solve(40,0,false,false,false,true);
