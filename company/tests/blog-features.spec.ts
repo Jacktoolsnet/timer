@@ -8,7 +8,7 @@ test.beforeEach(async({page})=>{
 for(const lang of ['de','en','es','fr'] as const){
  test(lang+': newest relevant post follows header selection, reload and history',async({page})=>{
   const tools=getLatestBlogPost(lang,'tools')!,games=getLatestBlogPost(lang,'games')!;
-  expect(tools.key).toBe('stream');expect(games.key).toBe('robby');
+  expect(tools.key).toBe('barcode');expect(games.key).toBe('robby');
   expect(tools).toEqual(getBlogPosts(lang).find(post=>blogTopics[post.key]==='tools'));
   const card=page.locator('.blog-home .blog-post-card:visible');
   await page.goto('/'+lang+'/');

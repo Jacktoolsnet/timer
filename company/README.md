@@ -489,3 +489,26 @@ Nginx-Regeln in `hosting/tool-redirects.nginx.conf`. Die statischen Redirect-Sei
 bieten Meta-Refresh und einen Link als Fallback. Nur die alte Übersicht entfällt
 in der Sitemap; die Racer-Beschreibungsseiten bleiben unter ihren bestehenden URLs.
 Tests: `tests/home-catalogue.spec.ts`, `tests/games.spec.ts`.
+
+## Blogbeitrag zu Barcode
+
+„Barcode: Vom QR-Code bis zum Kamera-Scan“ (26. Dezember 2026) stellt den Generator,
+Formatwahl, PNG-/SVG-Export, GiroCode, QR-Assistenten, Bild-/Kamera-Scanner und die
+Bild-API vor. Vollständig auf DE/EN/ES/FR, mit Inhaltsverzeichnis, Veröffentlichungsdatum,
+BlogPosting-Schema, Sprachalternativen und Sitemap. Neuester Tools-Beitrag auf der
+Startseite und erster Eintrag im Blog; die Games-Empfehlung bleibt davon unabhängig.
+
+Texte: `src/lib/barcode-blog.json`; Darstellung: `components/BarcodeBlog.astro`.
+Das Titelbild ist eine eigene schematische SVG-Grafik in vier Sprachen. Reproduktion:
+`node scripts/generate-barcode-blog-art.mjs` (ohne Netzwerk oder neue Abhängigkeiten).
+Die Grafik verwendet die vorhandenen echten neutralen Beispielcodes aus
+`public/images/barcode/`; sie ist kein Screenshot. Der ergänzende Bildleser-Screenshot
+stammt aus der vorhandenen Galerie und ist auch in Übersetzungen ausdrücklich als
+deutsche Oberfläche gekennzeichnet. Die Social-Vorschau nutzt `/social/barcode.png`.
+
+Der Beitrag trennt lokale Generierung/Scans und serverseitige Bild-API, nennt deren
+URL-Datenschutzgrenzen sowie Kamera-Freigabe, fehlende PDF-Unterstützung und die
+Grenzen der Mehrfacherkennung. Keine Zahlungsausführung, Kontoinhaberprüfung oder
+Vergabe offizieller Produktnummern wird behauptet. Direkte Links führen zum Tool,
+Scanner, zur API-Referenz und zur Company-Anleitung.
+Tests: `tests/barcode-blog.spec.ts` plus Blog-/Sprach-/Startseiten-Regressionsprüfungen.

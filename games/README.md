@@ -57,18 +57,21 @@ seitlich daneben. Damit lässt es sich auch über das Herzfeld unterhalb nicht
 umgehen. Regressionstests prüfen jeden Ausgangsstromkreis einzeln als Sperre,
 während alle anderen Tore offen sind, sowie die vollständige Lieferfolge.
 Kapitel 1–4 (01–40) sind nach den letzten Spieltests vom Nutzer positiv abgenommen.
-Kapitel 5 (41–50) ist jetzt als Fortsetzung neu gebaut: vier notwendige Gewichte
-bleiben die Basis, ab 46 sind es fünf. Tragendes Moos, erhaltene Rissablagen,
-Fracht-Sortierung, ein Transport von unten nach oben, Gegenverkehr durch A und
-ein Finale in drei Transportakten ohne engere Zeitfenster. Level 45 ist eine ruhigere
-Vier-Höfe-Runde. Zehn unterschiedliche Grundrisse; Titel und Hinweise in
-DE/EN/ES/FR. Nach Spieltest-Hinweis auf die Wiederholung von Level 39 wurden
-44, 46 und 49 nochmals grundlegend neu entworfen; der anschließende Spieltest
-von 41–50 war positiv. Danach wurden auf Wunsch Mäher in 45 (sicherer Portalhof)
-und 48 (I-Kiste als Gehegeverschluss vor II) ergänzt. Diese beiden Ergänzungen
-brauchen noch einen menschlichen Durchlauf; die gültige Vorbereitung ist ohne
-Zeitdruck sicher. Für 51–60 steht höhere Rätseltiefe statt bloß mehr Lieferungen
-im Vordergrund, neue Elemente werden vor dem Bau abgestimmt.
+Kapitel 5 (41–50) wurde nach erneutem Feedback zum zu leichten Anschluss an
+Level 40 **nochmals verschärft**. Ab 41 werden fünf, ab 46 sechs notwendige
+Gewichte verwendet. Entscheidend sind neue Abhängigkeiten: belegte Empfangsplätze
+vor der nächsten Ankunft räumen, III als Zugang zur II-Werkstatt, Kiste als
+tragende Brücke, Fracht aus dem Sprengbereich retten, gegenläufiger Versand nach
+Freigabe einer beladenen Querung und eine B-Lieferung, die auf die Versorgung von
+II wartet. 41 beginnt bereits mit zwei Portalpaaren und einer nötigen Bomben-Rücklieferung;
+45 ist kein Rückfall zur Vier-Aufgaben-Pause mehr. Die Mäher bleiben in 45
+(geschützter Portalhof) und 48 (I-Kiste als Gehegeverschluss vor II).
+Keine veränderten Physikregeln, engeren Zeitfenster oder zufallsabhängige Pflichtlösung.
+Alle zehn Grundrisse und Hinweise in DE/EN/ES/FR sind angepasst. Diese neue
+Schwierigkeitskurve muss erneut menschlich gespielt werden; die frühere Abnahme
+bezieht sich auf den vorherigen Entwurf. Technische Replays prüfen Lösbarkeit,
+nicht Spielspaß. Für 51–60 gilt nun die erreichte Sechs-Gewichte-/Planungstiefe
+als Ausgangspunkt; neue Spielelemente werden vor dem Bau abgestimmt.
 Level 51–100 bleiben vorerst unverändert; sie folgen kapitelweise nach dem neuen
 [Lernpfad](design/robby-quest/LEARNING-PATH.md). Die früheren Testkarten sind nur
 noch Regressionstestdaten, nicht Teil des spielbaren Einstiegs.

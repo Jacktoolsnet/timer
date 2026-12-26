@@ -1,9 +1,10 @@
 # Robby Quest – dramaturgische Überarbeitung
 
-Stand: 26. Dezember 2026. **100 vorhandene Level; Kapitel 1–5 sind dramaturgisch
-überarbeitet und nach Spieltest positiv abgenommen.** In Kapitel 5 sind danach
-auf Nutzerwunsch zwei Mäher-Begegnungen ergänzt worden; 6–10 bleiben alte Entwürfe.
-Lösbarkeit ist keine Qualitätsbewertung.
+Stand: 26. Dezember 2026. **100 vorhandene Level; Kapitel 1–4 sind nach
+Spieltest positiv abgenommen. Kapitel 5 wurde nach erneutem Feedback zum zu
+leichten Anschluss an 40 nochmals verschärft und muss neu gespielt werden.**
+Mäher bleiben in 45/48; 6–10 sind weiterhin alte Entwürfe. Lösbarkeit ist keine
+Qualitäts- oder Schwierigkeitsbewertung.
 
 Das Spiel ist laut Betreiber noch nicht veröffentlicht. Bestehende Test-Ranglisten
 sind nicht maßgeblich; Layouts dürfen jetzt unter ihren bisherigen Level-IDs geändert
@@ -22,8 +23,8 @@ Anfängeraufgaben führen; gleichzeitig nicht alle neuen Elemente sofort bündel
 | 2 · 11–20 | Kisten und Platten festigen, einfache Förderbänder | Erst kurze horizontale Lieferung, später ein vorbereiteter Fallweg; höchstens zwei klare Etappen | Neu gebaut, automatisiert geprüft; positives Feedback aus dem Spieltest |
 | 3 · 21–30 | Dauerhafte Schalter, Rissstützen, erste gezielte Sprengung | Auf Level 20 aufbauen, aber eigene Raumformen und Lösungswege statt Variationen derselben Förderstrecke | Neu gebaut, nach Korrekturen positives menschliches Feedback bis 40 |
 | 4 · 31–40 | Erste Transportportale, Serviceweg versus Fracht | Ein Portalpaar in bekannte Lieferaufgaben einbauen; sichtbare Ankunft, feste Zwischenablagen und sicherer Rückweg, kein Neustart der Schwierigkeit | Neu gebaut, nach Korrekturen positives menschliches Feedback bis 40 |
-| 5 · 41–50 | Unterstützung erhalten, Zwischenablagen, Reihenfolge | Vier Gewichte als Basis, ab 46 fünf; Fundamente erhalten, Fracht sortieren, Höhenwechsel und gegenläufige Transporte | Neu gebaut und nach Überarbeitung positiv abgenommen; nachträgliche Mäher-Ergänzungen in 45/48 noch menschlich prüfen |
-| 6 · 51–60 | Anspruchsvollere, gekoppelte Logistik; mehrere Portalpaare, kontrollierte Helfer | Mindestens fünf Gewichte als Basis, drei oder mehr voneinander abhängige Entscheidungen; neue Regel vorher abstimmen | Offen; höhere Rätseltiefe ausdrücklich gewünscht |
+| 5 · 41–50 | Voneinander abhängige Lieferungen, tragende Fracht, Zugangsreihenfolge | Fünf Gewichte ab 41, sechs ab 46; Empfangsräumung, I → III → II, Brücke, Sprengrettung und gekoppelter Gegenverkehr | Erneut verschärft; neuer menschlicher Durchlauf 40 → 50 offen |
+| 6 · 51–60 | Anspruchsvollere, gekoppelte Logistik; mehrere Portalpaare, kontrollierte Helfer | Mindestens sechs Gewichte als Basis, drei oder mehr voneinander abhängige Entscheidungen; neue Regel vorher abstimmen | Offen; höhere Rätseltiefe ausdrücklich gewünscht |
 | 7 · 61–70 | Taktbarrieren und schaltbare Magnetfelder | Getrennte sichere Einführung; großzügige Transportfenster statt Reflexprüfung | Offen |
 | 8 · 71–80 | Anspruchsvollere Mäher-/Gartenkombinationen | Mäher bereits in 45/48 vorgestellt; hier vertiefen, keine zufallsabhängige Pflichtlösung | Offen |
 | 9 · 81–90 | Kontrollierte Ketten aus bekannten Regeln | Zwei bis drei erkennbare Etappen, Zwischenhalte und sichere Vorbereitung | Offen |
@@ -327,25 +328,31 @@ statischen Produktionsbuilds verwendet, ohne HMR oder Änderungen an bestehenden
 Entwicklungsservern. Games-Deployment-ZIP aktualisiert.
 
 
-## Kapitel 5 – Zerbrechliches Gleichgewicht (41–50), neu gebaut
+## Kapitel 5 – Zerbrechliches Gleichgewicht (41–50), erneut verschärft
 
-**Anschluss:** Level 40 bleibt unverändert. Kein Neustart mit einer einzelnen
-Kiste: 41–45 benötigen weiterhin vier Gewichte, 46–50 fünf. Die Steigerung
-entsteht aus Arbeitsreihenfolge, erhaltenen Fundamenten und Wiederverwendung
-bekannter Lieferwege, nicht aus einer neuen Maschine oder Zeitdruck.
+**Anlass:** Der Nutzer findet 41 deutlich leichter als 40. Die vorherige
+Überarbeitung hatte zwar mehrteilige Lieferungen, aber zu viele voneinander
+unabhängige Aufträge. Der Anschluss wird nicht mehr als abgenommen geführt.
+Level 01–40 bleiben unverändert.
 
-| Level | Titel | Architektur und Planungsaufgabe |
+**Neue Basis:** Fünf notwendige Gewichte bereits ab 41, sechs ab 46. Das ist
+nur eine Untergrenze, kein Schwierigkeitsmaß. Jede Überarbeitung muss eine
+Wechselwirkung hinzufügen: Eine Lieferung schafft Platz, trägt eine zweite,
+öffnet deren Zugang oder muss vor einem später versperrten Rangierplatz erfolgen.
+Bekannte Regeln, keine neue Maschine und kein engeres Zeitfenster.
+
+| Level | Titel | Architektur und entscheidende Abhängigkeit |
 | --- | --- | --- |
-| 41 | Das tragende Moos | Zwei Werkhallen, Portalempfang und abgewinkelter Ausgang; eine von zwei I-Landungen braucht ihr Moosfundament. Zwei weitere Lieferungen bleiben nötig. |
-| 42 | Die Zwischenetage | Breite Querhalle; obere Fracht landet auf einer unteren Rissablage, die zum seitlichen Schieben erhalten werden muss. Vier getrennte Aufgaben, keine neue Portalregel. |
-| 43 | Der freigesprengte Seitenflügel | Zentraler Tresor und sprengbare Seitenwand; zwei I-Gewichte, Bombenportal, versetzte Kiste und von unten vorbereitete Rollnische. |
-| 44 | Die sortierende Brücke | Oberer Verteiler und zentraler Tresor: linke Fracht durch A zu I, Bandumkehr per separatem III-Schalter, rechte Fracht direkt zu II. Zwei untere Schiebearbeiten ergänzen die Versorgung; kein Gewichtstausch. |
-| 45 | Die vier Höfe | Atempause ohne Bombe und Rissfreigabe, aber weiterhin vier Gewichte. Feste Ablagen, kleiner Portal-Innenhof mit ungefährlichem Mäher und zwei freiwillige Blumen. |
-| 46 | Die Fracht steigt auf | Zwei Etagen: I eröffnet den unteren Arbeitsgang; eine bodennahe Kiste seitlich in A schieben, oben auf eigener Ablage empfangen und zu II liefern. Rechte obere Kiste ergänzt II, zwei untere Gewichte III. Kein Wiederholen der geteilten Ankunft aus 36. |
-| 47 | Die geschützten Fundamente | Querwand mit Bombendurchgang; empfindliches Moos unter der oberen Platte, separate Band- und Schiebeaufträge und eine Kugel auf fester oberer Platte. Fünf Zielgewichte. |
-| 48 | Durch drei Werkstätten | Drei schmale Arbeitsräume, zwei II-/zwei III-Platten. Die linke I-Kiste verschließt gleichzeitig den Mäherausgang, bevor II seine Gehegetür öffnet. Rissablage und weiche Fundamente bleiben zu schützen. |
-| 49 | Fracht in Gegenrichtung | Ein Portal für gegenläufige Transporte. Ersten Empfang auf Moos halten, nach rechts zu I entladen, darunter den Serviceweg öffnen. Linke untere III-Lieferung vor dem Besetzen ihres Schiebeplatzes erledigen; rechte obere Fracht kehrt durch A nach links zu II zurück. Zwei weitere lokale Gewichte ergänzen III. |
-| 50 | Die vorbereitete Zentrale | Ein Portal verarbeitet nacheinander Bombe und zwei Kisten. Für die Bombe bleibt das linke Empfangsmoos zunächst stehen; erst nach der Sprengung werden die Frachtschächte vorbereitet. Zwei untere Schiebearbeiten und die obere Kiste vervollständigen die fünf Gewichte. |
+| 41 | Die verkettete Werkhalle | A hat eine ansässige Kiste: erst auf II entladen, dann die obere Fracht für I empfangen. Linkes I-Gewicht auf Moos erhalten. B bringt die Bombe an die zwei brüchigen Rückgänge; dahinter liegen letztes Gewicht und Herz. Fünf Gewichte, zwei Portalpaare und Sprengung statt vier unabhängiger Lieferungen. |
+| 42 | Die Zwischenetage | Zuerst die Kiste über dem I-Fallschacht auf III räumen. Zwei I-Platten und erhaltene untere Rissablage liefern den Zugang zur unteren Halle. Beide III-Gewichte öffnen erst die Zugänge der rechten II-Werkstatt. Fünf Gewichte, gemeinsame Schachtvorbereitung und Raumfolge. |
+| 43 | Der freigesprengte Seitenflügel | Neue II-Kiste steht im geplanten I-Lieferweg und muss vor dem Befüllen seitlich weg. Bombe öffnet die Seitenwand; erst beide II-Lieferungen öffnen die untere Seitenkammer mit der letzten III-Kugel. Fünf Gewichte. |
+| 44 | Die sortierende Brücke | Drei obere Frachten, davon zwei links durch denselben Empfang. Erste Landung seitlich auf I abstellen, bevor die zweite dieselbe Landung belegt; dann Richtungswechsel für die rechte Lieferung. Untere Kisten ergänzen drei I- und zwei II-Gewichte. |
+| 45 | Die tragende Brücke | Fünf Gewichte ohne neue Zeitaufgabe: Eine Kiste landet auf III und wird gleichzeitig zum tragenden Zwischenboden für die Kugel auf dem Weg zur dritten I-Platte. Zu frühes Weiterschieben lässt die Kugel unter ihre benötigte Arbeitshöhe fallen. Geschützter Mäherhof und zwei freiwillige Blumen bleiben. Keine Rückkehr zu vier unabhängigen Aufgaben. |
+| 46 | Drei Kreise, zwei Etagen | Sechs Gewichte: beide I öffnen den unteren Arbeitsgang; beide III geben die obere Entladeseite frei; erst danach kann die niedrige A-Fracht gemeinsam mit der rechten Kiste II versorgen. Reihenfolge I → III → II, nicht frei austauschbare Einzelaufträge. |
+| 47 | Räumen vor dem Sprengen | Sechs Gewichte: II-Kiste aus dem Sprengbereich durch den künftigen I-Lieferweg retten. I erst danach fest belegen, bevor die Bombe A nutzt. Bandfracht ergänzt II, zwei weitere Gewichte III. Moosfundament oben rechts erhalten. |
+| 48 | Die gesicherte Werkstatt | Sechs Gewichte und schmale Werkstätten: obere Querkiste auf I, damit ihr Unterbau zum Schiebeplatz werden darf; untere I-Kiste als Mäherverschluss. Dann erst II-Lieferungen und Gehegetür. Riss-Zwischenablage und weiche III-Fundamente bleiben zu schützen. Ausgang so umgelegt, dass die zusätzliche I-Lieferung ihn nicht selbst blockiert. |
+| 49 | Fracht in Gegenrichtung | Sechs Gewichte: erster A-Versand öffnet I und bleibt dort. Drei verschieden angelegte III-Lieferungen öffnen die beladene Querung für die erste II-Kiste. Erst nach der unteren III-Arbeit darf die gegenläufige A-Fracht deren Schiebeplatz auf II belegen. Eigener höherer Inspektionsweg bleibt trotz belegtem Portal frei. |
+| 50 | Die verzahnte Zentrale | Sechs Gewichte und zwei gekoppelte Linien: Bombe und zwei I-Kisten nacheinander durch A, Empfang jedes Mal entladen. Die B-Kiste muss aus einem später benötigten Rangierbereich; am Ziel wartet sie über J, bis beide unteren II-Gewichte den Fall auf III freigeben. Die obere Kiste ergänzt III. |
 
 ### Technische Qualitätsgrenzen
 
@@ -361,7 +368,8 @@ bekannter Lieferwege, nicht aus einer neuen Maschine oder Zeitdruck.
   lange Pausen nach jedem Schub und verschiedene Bandphasen.
 - Separate Regressionen für die beiden Bandrichtungen in 44, den aufsteigenden
   Transport in 46 und unterschiedliche gegenläufige Ladungen in 49. Keine dieser
-  Lösungen versetzt ein bereits belegtes Plattengewicht erneut. Der Fundamentverlust
+  Lösungen verändert beliebig die Physik: 44 entlädt bewusst die temporär belegte
+  gemeinsame I-Landung auf die benachbarte Platte. Der Fundamentverlust
   in 41 bleibt geprüft; Blumen in 45 sind optional und vollständig sammelbar.
 - Der konservative Sackgassenprüfer bleibt eine Unmöglichkeitsabschätzung,
   kein vollständiger kombinatorischer Löser. Die echten Eingabelösungen sind
@@ -382,7 +390,12 @@ Speicherstandformat und Datenbankschema bleiben unverändert. Keine neuen .env-W
 spielen, Verständlichkeit und Schwierigkeit bewerten; danach 51–60 darauf aufbauen.
 Neue Mechaniken waren für dieses Kapitel nicht erforderlich.
 
-Prüfstand dieser Überarbeitung: vollständige Games-Suite **1246 Tests** erfolgreich,
+### Historie der vorherigen Fassung (vor der erneuten Verschärfung)
+
+Die folgenden Prüfzahlen/Abnahmen dokumentieren frühere Karten und ersetzen nicht
+die neue Prüfung von 41–50.
+
+Prüfstand der damaligen Überarbeitung: vollständige Games-Suite **1246 Tests** erfolgreich,
 anschließend zwei weitere Regressionen ergänzt und geprüft (jetzt insgesamt **1248**).
 Die abschließende Kapitel-5-Suite umfasst **41 erfolgreiche Tests**, inklusive
 langsamer Eingabelösungen, Bandphasen, frühem Versand, Fundamentverlust,
@@ -518,3 +531,21 @@ prüfen den bewegten Mäher, echten Portalbesuch mit Hofherz und Rückkehr in 45
 danach Mähermodell, Hinweis und eingefrorenes Pausenmenü in 48. Layout-Aufnahmen
 geprüft, Games-Deployment-ZIP aktualisiert. Der private statische Testserver,
 seine eingefrorene Produktionskopie und Hilfskonfiguration wurden entfernt.
+
+
+### Erneute Verschärfung nach Feedback „41 leichter als 40“
+
+Alle zehn Karten wurden angepasst, nicht nur der Einstieg oder die Objektzahl.
+Die neuen Aufgabenverknüpfungen stehen in der aktuellen Tabelle oben. Eigene
+Regressionen beobachten echte Eingabe-Zwischenstände: gesperrte/geräumte Ankunft,
+III-Zugänge vor und nach Versorgung, gerettete Kiste vor der Sprengung,
+Brückenkiste unter dem Kugelweg, und B-Fracht vor/nach der automatischen II-Freigabe.
+Gewöhnliche Spiellogik, Schubweite, Mäher-KI und Schwerkraft bleiben unverändert.
+
+Die vorherigen positiven Rückmeldungen bleiben in der Historie dokumentiert;
+die **neue** Schwierigkeitskurve ist noch nicht menschlich abgenommen. Automatische
+Lösungen belegen Erreichbarkeit, sichere Vorbereitung und fehlende Fehlalarme,
+aber weder Kniffligkeit noch eine subjektiv streng monotone Schwierigkeit.
+Als nächster Spieltest besonders 40 → 41, danach die Verkettungen 44/45 und
+46 → 50 bewerten. Kapitel 6 muss auf dem neuen Sechs-Gewichte-Finale aufbauen;
+neue Spielelemente bleiben vorher abzustimmen.

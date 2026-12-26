@@ -42,7 +42,8 @@ test('JackTools Robby Quest diary is localized and indexed with working game lin
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
   if(lang==='de')await page.screenshot({path:info.outputPath('robby-blog.png'),fullPage:true});
   await page.goto(getBlogPath(lang));
-  await expect(page.locator('.blog-post-card').first()).toHaveAttribute('href',post.path);
+  await expect(page.locator(`.blog-post-card[href="${post.path}"]`)).toHaveCount(1);
+  await expect(page.locator('.blog-post-card').first()).toHaveAttribute('href',getBlogPath(lang,'barcode'));
   await expect(page.locator(`.blog-post-card[href="${getBlogPath(lang,'racer-update')}"]`)).toHaveCount(1);
   expect(await(await page.request.get('/sitemap.xml')).text()).toContain('https://jacktools.net'+post.path);
  }

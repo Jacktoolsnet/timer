@@ -30,26 +30,28 @@ drei notwendige Gewichte ab 31, ruhige Rotunde in 35 und vier Gewichte im Finale
 Inspektion → Fracht → Rücklieferung → geteilte Ankunft → ferne Sprengung.
 Eigenständige Räume und sichere Ablagen bleiben wichtiger als mehr Objekte.
 Kapitel 1–4 (01–40) sind nach den jüngsten Korrekturen menschlich positiv abgenommen.
-**Kapitel 5 (41–50) ist neu entworfen:** Vier Gewichte als Ausgangsbasis,
-ab 46 fünf. Tragendes Moos, erhaltene Zwischenablagen, eine sortierende Brücke,
-aufsteigende Fracht, gegenläufige Portaltransporte und vorbereitete Spreng-/Mehrfachlieferungen in
-zehn eigenen Raumplänen. Level 45 bleibt eine ruhigere Vier-Aufgaben-Runde.
-44, 46 und 49 nach Wiederholungs-Feedback erneut neu gebaut: kein erneuter
-Platten-Gewichtstausch aus 39. Der erneute Spieltest von 41–50 war positiv.
-Auf Wunsch sind jetzt Mäher in 45 (sicherer Gartenbesuch) und 48
-(Kiste als Gehegeverschluss vor dem Öffnen von II) integriert; diese Ergänzungen
-brauchen noch einen menschlichen Durchlauf. Keine knappere Pflichtzeit.
+**Kapitel 5 (41–50) wurde erneut überarbeitet:** Der frühere Einstieg war laut
+Spieltest leichter als Level 40. Jetzt fünf Gewichte ab 41, sechs ab 46, aber vor
+allem gekoppelte Entscheidungen statt unabhängiger Zusatzaufträge: Empfang
+freimachen, Zugangskreise in der Reihenfolge I → III → II, tragende Kistenbrücke,
+gefährdete Fracht vor der Sprengung retten, beladene Querung vor der Rückfracht
+und automatische Weiterlieferung erst nach II. 41 nutzt bereits zwei Portalpaare
+und eine nötige Bomben-Rückroute. 45 bleibt bei der Rätseltiefe, ohne Bombe oder
+Rissstütze zu verlangen. Mäher in 45/48 bleiben erhalten; keine knappere Pflichtzeit.
+Alle zehn Level brauchen nach dieser Verschärfung wieder einen menschlichen
+Durchlauf, besonders der Anschluss 40 → 41. Die frühere Abnahme gilt nicht als
+Nachweis für die neue Fassung. Details und Abhängigkeiten im Lernpfad.
 Kapitel 6–10 sind noch nicht überarbeitet; die unten genannten ursprünglichen
 Levelnummern dokumentieren die Entwicklung der Mechaniken, nicht den neuen Lernpfad.
 Keine neue Board-Version vor Erstveröffentlichung nötig (Betreiberentscheidung).
 
 ## Nächster Schritt: Kapitel 6 als echte Rätselstufe
 
-**Neue Vorgabe nach Abnahme von 41–50:** merklich anspruchsvoller; Rätseln,
+**Vorgabe aus den Spieltests von 41–50:** merklich anspruchsvoller; Rätseln,
 Vorausdenken und Ressourcenverteilung vor zusätzliche Lieferungen stellen.
 Kapitel 6 ist noch nicht neu gebaut. Die alten 51–60 sind kein freigegebener Entwurf.
 
-- Auf fünf notwendigen Gewichten und der erreichten Tiefe von 50 aufbauen.
+- Auf sechs notwendigen Gewichten und der erreichten Tiefe von 50 aufbauen.
   Keine Rückkehr zu isolierten Ein-Kisten-Tutorials; sechs Gewichte allein sind kein Rätsel.
 - Drei oder mehr gekoppelte Entscheidungen: Welche Zufahrt muss frei bleiben?
   Welche Lieferung braucht ihren Rangierplatz später noch? Wann darf ein Helfer los?
