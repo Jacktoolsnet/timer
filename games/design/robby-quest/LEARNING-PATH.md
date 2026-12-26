@@ -880,3 +880,15 @@ spielen; Lesbarkeit, Abwechslung und Rätseltiefe bewerten. Mehr Gewichte,
 Lösbarkeit und längere Replays sind allein kein Nachweis eines höheren oder
 nahtlos steigenden subjektiven Schwierigkeitsgrads. Kapitel 8 ist noch der alte,
 leichtere Entwurf und ausdrücklich nicht auf diesen Abschluss abgestimmt.
+
+Technischer Abschluss dieser Neufassung: **1383 Games-Unit-Tests erfolgreich**,
+darunter 35 Kapitel-7-Fälle. Für jedes neue Level gibt es vollständige,
+unabhängig wiederholte Eingabelösungen, einen späten langsamen Durchlauf und
+zusätzlich drei verschobene Startphasen. Die Sicherungstests prüfen auch das
+Wegnehmen der Mäher-Sperrkiste, nicht nur deren Endposition. Vier Browserfälle
+(DE/EN, Desktop/Smartphone) prüfen die echte Auswahl und die Boards 61/67/70;
+diese drei Karten wurden außerdem auf beiden Bildschirmgrößen visuell geprüft.
+Backend-Typechecks und alle 54 Backend-Unit-Tests sind erfolgreich. Astro:
+502 Dateien, 0 Fehler/0 Warnungen, vier bestehende Hinweise; 104 gebaute Seiten.
+Deployment-ZIP und Backend-Build sind aktualisiert. Der menschliche Spieltest
+bleibt davon unabhängig offen.

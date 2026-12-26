@@ -1,7 +1,7 @@
 import {test,expect} from '@playwright/test';
 import {robbyCampaignCopy} from '../src/lib/robby-campaign-copy';
 
-for(const lang of ['de','en'] as const)test(`${lang}: revised rhythm workshops load through the real journey and remain playable`,async({page},info)=>{
+for(const lang of ['de','en'] as const)test(`${lang}: revised rhythm workshops load through the real journey, countdown and pause menu`,async({page},info)=>{
  test.setTimeout(180000);
  const errors:string[]=[];page.on('pageerror',error=>errors.push(error.message));
  // Keep software-WebGL CI responsive; geometry and CSS dimensions stay unchanged.
@@ -16,13 +16,26 @@ for(const lang of ['de','en'] as const)test(`${lang}: revised rhythm workshops l
  for(const [index,mowers,barriers] of [[60,1,2],[66,1,4],[69,2,5]]){
   await page.locator('#robby-level-open').click();
   const button=page.locator(`[data-robby-level="${index}"]`);
-  await expect(button).toContainText(robbyCampaignCopy(lang).titles[index]);await button.click();
-  await expect(shell).toHaveAttribute('data-level',String(index+1));await expect(shell).toHaveAttribute('data-state','playing',{timeout:30000});
+  await expect(button).toContainText(robbyCampaignCopy(lang).titles[index]);
+  // Freeze the first real countdown frame through the HUD, as in the other
+  // chooser regressions. Software WebGL must not turn a three-second countdown
+  // into a hardware-dependent, minutes-long test.
+  await page.evaluate(()=>{
+   const shell=document.querySelector<HTMLElement>('#robby-shell')!,observer=new MutationObserver(()=>{
+    if(shell.dataset.state==='countdown'){observer.disconnect();document.querySelector<HTMLButtonElement>('#robby-pause')!.click();}
+   });observer.observe(shell,{attributes:true});
+  });
+  await button.click();
+  await expect(shell).toHaveAttribute('data-level',String(index+1));await expect(shell).toHaveAttribute('data-state','paused',{timeout:30000});
   await expect(shell).toHaveAttribute('data-mowers',String(mowers));await expect(shell).toHaveAttribute('data-barriers',String(barriers));
   await expect(shell).toHaveAttribute('data-phase','playing');await expect(shell).toHaveAttribute('data-board-width','16');
   await expect(shell).toHaveAttribute('data-board-height','11');
-  if(lang==='de'){const clip=await page.locator('#robby-view').boundingBox();if(clip)await page.screenshot({path:info.outputPath(`rhythm-${index+1}.png`),clip});}
-  await page.locator('#robby-pause').click();await expect(shell).toHaveAttribute('data-state','paused');
+  if(lang==='de'){
+   // Snapshot the frozen board, then restore the actual menu for its assertions.
+   const overlay=page.locator('#robby-overlay');await overlay.evaluate(el=>(el as HTMLElement).style.visibility='hidden');
+   const clip=await page.locator('#robby-view').boundingBox();if(clip)await page.screenshot({path:info.outputPath(`rhythm-${index+1}.png`),clip});
+   await overlay.evaluate(el=>(el as HTMLElement).style.visibility='');
+  }
   await expect(page.locator('#robby-level-title')).toContainText(robbyCampaignCopy(lang).titles[index]);
   await expect(page.locator('#robby-body')).toHaveText(robbyCampaignCopy(lang).bodies[index]);
  }
