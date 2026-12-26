@@ -1,0 +1,26 @@
+---
+import type {Language} from '../lib/i18n';
+import type {QrAssistant} from '../lib/qr-payload';
+import {qrToolsText} from '../lib/qr-tools-text';
+interface Props {lang:Language;kind:QrAssistant}
+const {lang,kind}=Astro.props,f=qrToolsText[lang].fields;
+---
+{kind==='wifi'?<>
+ <label for="qr-ssid">{f.ssid}<input id="qr-ssid" name="ssid" maxlength="32" required spellcheck="false" autocomplete="off" /></label>
+ <fieldset class="qr-security"><legend>{f.security}</legend><div class="qr-security-options">
+  <label><input type="radio" name="security" value="WPA" checked /><span>{f.secured}</span></label>
+  <label><input type="radio" name="security" value="nopass" /><span>{f.open}</span></label>
+ </div></fieldset>
+ <label for="qr-password" id="qr-password-field">{f.password}<input id="qr-password" name="password" type="password" maxlength="128" required autocomplete="new-password" spellcheck="false" /></label>
+ <label class="caption-choice"><span class="storage-switch"><input name="hidden" type="checkbox" role="switch" /><span class="storage-switch-track" aria-hidden="true"></span></span><span>{f.hidden}</span></label>
+</>:kind==='vcard'?<>
+ <div class="qr-name-fields"><label for="qr-firstName">{f.firstName}<input id="qr-firstName" name="firstName" maxlength="100" /></label><label for="qr-lastName">{f.lastName}<input id="qr-lastName" name="lastName" maxlength="100" /></label></div>
+ <label for="qr-organization">{f.organization}<input id="qr-organization" name="organization" maxlength="200" /></label>
+ <label for="qr-phone">{f.phone}<input id="qr-phone" name="phone" type="tel" maxlength="40" placeholder="+49 30 1234567" /></label>
+ <label for="qr-email">{f.email}<input id="qr-email" name="email" type="email" maxlength="254" spellcheck="false" /></label>
+ <label for="qr-website">{f.website}<input id="qr-website" name="website" type="url" maxlength="500" placeholder="https://example.com" spellcheck="false" /></label>
+</>:kind==='email'?<>
+ <label for="qr-email">{f.email}<input id="qr-email" name="email" type="email" maxlength="254" required spellcheck="false" /></label>
+ <label for="qr-subject">{f.subject}<input id="qr-subject" name="subject" maxlength="200" /></label>
+ <label for="qr-body">{f.body}<textarea id="qr-body" name="body" rows="5" maxlength="1200"></textarea></label>
+</>:<label for="qr-phone">{f.phone}<input id="qr-phone" name="phone" type="tel" maxlength="40" required placeholder="+49 30 1234567" /></label>}

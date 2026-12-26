@@ -1,0 +1,41 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import Icon from '../../components/Icon.astro';
+import {languages} from '../../lib/i18n';
+import {qrToolsText} from '../../lib/qr-tools-text';
+import '../../styles/barcode.css';
+import '../../styles/barcode-reader.css';
+export function getStaticPaths(){return languages.map(lang=>({params:{lang},props:{lang}}));}
+const {lang}=Astro.props,t=qrToolsText[lang].reader;
+const canonical=`https://barcode.jacktools.net/${lang}/read/`;
+const schema={'@context':'https://schema.org','@type':'WebApplication',name:t.title,description:t.description,url:canonical,inLanguage:lang,applicationCategory:'UtilitiesApplication',operatingSystem:'Any',isAccessibleForFree:true,offers:{'@type':'Offer',price:'0',priceCurrency:'EUR'}};
+---
+<Layout lang={lang} title={t.title} description={t.description} route="read" backToFormats>
+ <section class="barcode-intro"><p class="eyebrow">JACKTOOLS.NET / BARCODE</p><h1>{t.title}</h1><p>{t.description}</p></section>
+ <section id="barcode-reader" class="barcode-workspace" data-lang={lang}>
+  <section class="barcode-panel" aria-labelledby="reader-upload-title">
+   <h2 id="reader-upload-title">{t.choose}</h2>
+   <div class="reader-drop" id="reader-drop">
+    <Icon name="scan" /><p>{t.drop}</p>
+    <label class="secondary reader-file-choice"><Icon name="upload" /><span>{t.choose}</span><input id="reader-file" class="sr-only" type="file" accept="image/png,image/jpeg,image/webp" aria-describedby="reader-limits" disabled /></label>
+    <p id="reader-limits" class="barcode-hint">{t.limits}</p>
+   </div>
+   <div class="reader-image" hidden><img id="reader-image" alt="" /><p id="reader-filename"></p></div>
+   <button class="secondary" id="reader-clear" type="button" disabled><Icon name="trash" /><span>{t.clear}</span></button>
+   <p class="barcode-status" id="reader-status" role="status" aria-live="polite" aria-atomic="true"></p>
+   <noscript><p>{t.noScript}</p></noscript>
+  </section>
+  <section class="barcode-panel" aria-labelledby="reader-result-title" id="reader-result" aria-busy="false">
+   <h2 id="reader-result-title">{t.result}</h2>
+   <p id="reader-empty" class="barcode-hint">{t.empty}</p>
+   <p id="reader-format" hidden><span>{t.format}: </span><strong></strong></p>
+   <label class="sr-only" for="reader-text">{t.result}</label><textarea id="reader-text" rows="9" readonly spellcheck="false" hidden></textarea>
+   <div class="barcode-downloads"><button class="primary" id="reader-copy" type="button" disabled><Icon name="copy" /><span>{t.copy}</span></button><button class="secondary" id="reader-download" type="button" disabled><Icon name="example" /><span>{t.download}</span></button></div>
+   <p class="barcode-hint">{t.safety}</p>
+   <p id="reader-copy-status" role="status" aria-live="polite"></p>
+  </section>
+ </section>
+ <section class="barcode-guide" data-tool-information="barcode"><h2>{t.guideTitle}</h2><p>{t.guide}</p><p><a href="https://github.com/zxing-js/library" rel="noreferrer">ZXing JS</a></p></section>
+ <script type="application/ld+json" set:html={JSON.stringify(schema).replaceAll('<','\\u003c')} />
+ <script src="../../scripts/barcode-reader.ts"></script>
+</Layout>

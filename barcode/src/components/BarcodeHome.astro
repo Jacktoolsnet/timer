@@ -1,5 +1,6 @@
 ---
 import Layout from '../layouts/Layout.astro';
+import QrTools from './QrTools.astro';
 import FormatCatalog from './FormatCatalog.astro';
 import {barcodeText} from '../lib/barcode-text';
 import {popularFormatIds} from '../lib/format-information';
@@ -17,6 +18,7 @@ const schema={'@context':'https://schema.org','@type':'CollectionPage',name:d.ti
 <Layout lang={lang} title={d.title} description={d.description} route="">
  <section class="barcode-intro barcode-home-intro"><p class="eyebrow">JACKTOOLS.NET / BARCODE</p><h1>{d.heading}</h1><p>{d.intro}</p></section>
  <FormatCatalog lang={lang} compact />
+ <QrTools lang={lang} />
  <section class="barcode-guide discovery-guide" data-tool-information="barcode">
   <h2>{d.guideTitle}</h2><p>{d.guideIntro}</p>
   <h2>{d.createTitle}</h2><p>{d.createBody}</p>

@@ -1,0 +1,17 @@
+---
+import Icon from './Icon.astro';
+import {qrToolsText} from '../lib/qr-tools-text';
+import {qrAssistantIds} from '../lib/qr-payload';
+import type {Language} from '../lib/i18n';
+interface Props {lang:Language;compact?:boolean}
+const {lang,compact=false}=Astro.props,t=qrToolsText[lang];
+const icons={wifi:'wifi',vcard:'contact',email:'post',phone:'phone'} as const;
+---
+<section class:list={['qr-tools',{'qr-tools-compact':compact}]} aria-labelledby="qr-tools-title">
+ <h2 id="qr-tools-title">{t.heading}</h2>
+ {!compact&&<p>{t.intro}</p>}
+ <div class="qr-tool-grid">
+  {qrAssistantIds.map(id=><a href={`/${lang}/${id}/`} class="qr-tool-card"><Icon name={icons[id]} /><span><strong>{t.pages[id].name}</strong>{!compact&&<span>{t.pages[id].description}</span>}</span><Icon name="chevron" /></a>)}
+  <a href={`/${lang}/read/`} class="qr-tool-card"><Icon name="scan" /><span><strong>{t.reader.name}</strong>{!compact&&<span>{t.reader.description}</span>}</span><Icon name="chevron" /></a>
+ </div>
+</section>

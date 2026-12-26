@@ -2,6 +2,8 @@
 import Layout from '../../layouts/Layout.astro';
 import ApiParameters from '../../components/ApiParameters.astro';
 import ApiUrlExample from '../../components/ApiUrlExample.astro';
+import {qrToolsText} from '../../lib/qr-tools-text';
+import {qrAssistantIds} from '../../lib/qr-payload';
 import {languages} from '../../lib/i18n';
 import {barcodeText} from '../../lib/barcode-text';
 import {apiDocs,apiExamples,DEFAULT_BARCODE_API} from '../../lib/api-docs';
@@ -60,6 +62,7 @@ const responses=[
    </section>
    <section id="generator-guide" aria-labelledby="generator-heading">
     <h2 id="generator-heading">{d.generator}</h2><p>{d.generatorIntro}</p>
+    <p>{qrToolsText[lang].apiNote}</p><p>{qrAssistantIds.map((id,index)=><>{index>0&&' · '}<a href={`/${lang}/${id}/`}>{qrToolsText[lang].pages[id].name}</a></>)}</p>
     <ol class="api-steps">
      <li>{d.generatorSettings}</li>
      <li>{d.generatorAction.replace('{preview}',t.preview).replace('{action}',t.buildUrl)}</li>

@@ -4,11 +4,13 @@ import {readFileSync,existsSync} from 'node:fs';
 import bwipjs from 'bwip-js/node';
 import {barcodeText} from '../src/lib/barcode-text.ts';
 import {backgroundCopy} from '../../shared/background-copy.ts';
+import {qrAssistantIds} from '../src/lib/qr-payload.ts';
+import {qrToolsText} from '../src/lib/qr-tools-text.ts';
 import {apiDocs} from '../src/lib/api-docs.ts';
 const read=(path:string)=>readFileSync(new URL('../dist/'+path,import.meta.url),'utf8');
 const formats=[...bwipjs.symbolList.map(f=>f.bcid).filter(id=>!['raw','symbol','swissqrcode'].includes(id)),'epc'];
 test('all supported formats have four localized canonical pages and sitemap entries',()=>{
- const sitemap=read('sitemap.xml');assert.equal((sitemap.match(/<loc>/g)||[]).length,(formats.length+2)*4);
+ const sitemap=read('sitemap.xml');assert.equal((sitemap.match(/<loc>/g)||[]).length,(formats.length+3+qrAssistantIds.length)*4);
  for(const lang of ['en','de','es','fr'])for(const format of formats){
   const html=read(`${lang}/${format}/index.html`),canonical=`https://barcode.jacktools.net/${lang}/${format}/`;
   assert.ok(html.includes(`lang="${lang}"`),format);assert.ok(html.includes(`href="${canonical}"`),format);
@@ -268,5 +270,26 @@ test('all format pages replace the generic guide with crawlable format-specific 
    assert.equal(breadcrumbs.itemListElement[1].item,`https://barcode.jacktools.net/${lang}/${format}/`);
   }
   assert.equal(titles.size,109);assert.equal(descriptions.size,109);assert.equal(bodies.size,109);
+ }
+});
+
+
+test('QR assistants and image reader have localized SEO, discovery links and canonical sitemap entries',()=>{
+ const sitemap=read('sitemap.xml');
+ for(const lang of ['en','de','es','fr'] as const){
+  const t=qrToolsText[lang],home=read(`${lang}/index.html`);
+  for(const route of [...qrAssistantIds,'read'] as const){
+   const html=read(`${lang}/${route}/index.html`),copy=route==='read'?t.reader:t.pages[route];
+   const canonical=`https://barcode.jacktools.net/${lang}/${route}/`;
+   assert.ok(home.includes(`href="/${lang}/${route}/"`));assert.ok(sitemap.includes(canonical));
+   assert.ok(html.includes(`href="${canonical}"`));assert.ok(html.includes(copy.title.replaceAll('&','&amp;')));
+   assert.equal((html.match(/rel="alternate"/g)||[]).length,5);
+   assert.ok(html.includes(copy.guide));assert.ok(!html.includes('noindex'));
+   assert.ok(!html.includes('id="format-search"'));
+   const schema=JSON.parse(html.match(/<script type="application\/ld\+json">(.*?)<\/script>/s)![1]);
+   assert.equal(schema.url,canonical);assert.equal(schema.inLanguage,lang);
+   if(route!=='read')assert.ok(html.includes(`data-assistant="${route}"`));
+  }
+  assert.ok(read(`${lang}/licenses/index.html`).includes('@zxing/library'));
  }
 });

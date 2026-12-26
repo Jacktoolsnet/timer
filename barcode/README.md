@@ -20,6 +20,18 @@ lokal gespeichert. Barcode- und Bankdaten speichert die Anwendung nicht.
   Formate, auch QR. Die Modulskalierung ist ein nativer Schieberegler (1×–4×)
   unter dem Beschriftungs-Toggle, mit Tastatur- und Touch-Bedienung. Formatgetreue Codes auf weißem Hintergrund (Ultracode mit
   farbigen Modulen), feste Sicherheitsränder.
+- QR-Assistenten unter `/{lang}/wifi/`, `/vcard/`, `/email/` und `/phone/`:
+  zweckbezogene Formulare, UTF-8/Sonderzeichen-Maskierung, Beispieldaten,
+  PNG-/SVG-Downloads und Bild-URLs über denselben `qrcode`-API-Endpunkt.
+  WLAN: WPA/WPA2 Personal oder offen, optional versteckte SSID.
+  Kontakte: vCard 3.0 mit UTF-8-sicherer Zeilenfaltung. E-Mail: ein Empfänger,
+  optional Betreff/Nachricht. Telefon: internationale Nummer mit Ländervorwahl.
+- Lokaler Bildleser unter `/{lang}/read/`: Dateiauswahl/Drag-and-drop für PNG,
+  JPEG oder WebP bis 10 MiB, 16 Megapixel und 8192 Pixel pro Seite. Skalierung
+  auf höchstens 2048 Pixel pro Seite, ZXing in einem abbrechbaren Worker mit
+  12-Sekunden-Zeitlimit. Ein Code pro Bild, auch invertiert/gedreht; keine
+  Kamera, Uploads, automatische Linkaufrufe oder Speicherung von Inhalten.
+  Ausgelesenen Text kopieren oder als TXT herunterladen.
 - EPC/GiroCode unter `/{lang}/epc/`: Empfänger, IBAN, BIC, optional EUR-Betrag,
   Verwendungszweck oder RF-Referenz. Keine Zahlungsausführung, keine Bankanbindung.
   Kein Werbeskript auf dieser Seite. Banking-App-Kompatibilität praktisch testen.
@@ -35,8 +47,10 @@ der statische Frontend-Build braucht diese beiden Quelldateien.
 
 Die niedrigstufigen Encoder `raw` und `symbol` sind keine normalen Datenformate
 und werden nicht angeboten. Schweizer QR-Rechnungen benötigen eine eigene
-fachliche Validierung und sind noch nicht enthalten. QR-Formulare für WLAN,
-vCard usw. sind spätere Erweiterungen; freier QR-Inhalt ist bereits möglich.
+fachliche Validierung und sind noch nicht enthalten. WLAN-Enterprise-/WPA3-only-
+Konfigurationen, Telefon-Durchwahlen und Empfängerlisten werden von den QR-
+Assistenten nicht angeboten; freier QR-Inhalt ist weiterhin möglich. Der Bildleser
+unterstützt nicht alle 109 Generatorformate und ersetzt keine Sicherheitsprüfung.
 Spezialformate verwenden die dokumentierten Beispiele/Encoder-Vorgaben von
 bwip-js 4.11.4. Produktnummern werden nicht vergeben. Nicht jedes Format ist mit
 jedem Scanner lesbar. Für produktive Druckanwendungen sind fachliche Prüfung,

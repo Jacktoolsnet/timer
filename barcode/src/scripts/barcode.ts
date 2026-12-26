@@ -1,3 +1,5 @@
+import {buildQrPayload,qrExamples,QrInputError,type QrAssistant} from '../lib/qr-payload';
+import {qrToolsText} from '../lib/qr-tools-text';
 import bwipjs from 'bwip-js/browser';
 import {enhanceScaleSlider} from './scale-slider';
 import {BarcodeInputError,captionDrawing,planBarcode,type BarcodeRequest,type BarcodePlan} from '../../../backend/src/barcode-core';
@@ -6,6 +8,13 @@ import {paymentExamples} from '../lib/barcode-examples';
 import type {Language} from '../lib/i18n';
 const root=document.querySelector<HTMLElement>('#generator')!;
 const t=barcodeText[root.dataset.lang as Language];
+const assistant=root.dataset.assistant as QrAssistant|undefined;
+function syncQrFields(){
+ if(assistant!=='wifi')return;
+ const open=(form.elements.namedItem('security') as RadioNodeList).value==='nopass';
+ const password=form.elements.namedItem('password') as HTMLInputElement;
+ password.disabled=open;password.required=!open;document.getElementById('qr-password-field')!.hidden=open;
+}
 const form=document.querySelector<HTMLFormElement>('#barcode-form')!;
 const image=document.querySelector<HTMLImageElement>('#barcode-image')!;
 const placeholder=document.querySelector<HTMLElement>('#preview-placeholder')!;
@@ -18,10 +27,10 @@ let copyAttempt=0;
 let source='',previewUrl='',plan:BarcodePlan|undefined,timer:ReturnType<typeof setTimeout>|undefined,revision=0;
 function input():BarcodeRequest {
  const data=new FormData(form),value=(key:string)=>String(data.get(key)||'');
- return {type:root.dataset.type!,text:value('text'),scale:Number(value('scale')),label:data.has('label'),payment:root.dataset.type==='epc'?{name:value('name'),iban:value('iban'),bic:value('bic'),amount:value('amount'),message:value('message'),reference:value('reference')}:undefined};
+ return {type:root.dataset.type!,text:assistant?buildQrPayload(assistant,Object.fromEntries([...data].map(([key,value])=>[key,String(value)]))):value('text'),scale:Number(value('scale')),label:data.has('label'),payment:root.dataset.type==='epc'?{name:value('name'),iban:value('iban'),bic:value('bic'),amount:value('amount'),message:value('message'),reference:value('reference')}:undefined};
 }
 function showError(error:unknown){
- status.textContent=error instanceof BarcodeInputError?t.errors[error.code as keyof typeof t.errors]||t.invalid:t.invalid;
+ status.textContent=error instanceof QrInputError?qrToolsText[root.dataset.lang as Language].errors[error.code]:error instanceof BarcodeInputError?t.errors[error.code as keyof typeof t.errors]||t.invalid:t.invalid;
  status.dataset.error='true';
 }
 function invalidate(){
@@ -43,9 +52,16 @@ function generate():boolean {
  }catch(error){plan=undefined;source='';showError(error);return false;}
 }
 form.addEventListener('submit',event=>{event.preventDefault();generate();});
-form.addEventListener('input',()=>{clearTimeout(timer);invalidate();timer=setTimeout(()=>{if(form.checkValidity())generate();},350);});
+form.addEventListener('input',()=>{syncQrFields();clearTimeout(timer);invalidate();timer=setTimeout(()=>{if(form.checkValidity())generate();},350);});
 document.querySelector<HTMLButtonElement>('#use-example')?.addEventListener('click',event=>{
- if(root.dataset.type==='epc'){
+ if(assistant){
+  for(const [name,value] of Object.entries(qrExamples[assistant])){
+   const field=form.elements.namedItem(name);
+   if(field instanceof HTMLInputElement&&field.type==='checkbox')field.checked=!!value;
+   else if(field) (field as HTMLInputElement|RadioNodeList).value=value;
+  }
+  syncQrFields();
+ }else if(root.dataset.type==='epc'){
   for(const [name,value] of Object.entries(paymentExamples[root.dataset.lang as Language])){
    (form.elements.namedItem(name) as HTMLInputElement).value=value;
   }
@@ -55,7 +71,7 @@ document.querySelector<HTMLButtonElement>('#use-example')?.addEventListener('cli
  generate();
 });
 function download(blob:Blob,extension:string){
- const url=URL.createObjectURL(blob),link=document.createElement('a');link.href=url;link.download=`jacktools-${root.dataset.type}.${extension}`;
+ const url=URL.createObjectURL(blob),link=document.createElement('a');link.href=url;link.download=`jacktools-${assistant||root.dataset.type}.${extension}`;
  document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),30_000);
 }
 svg.addEventListener('click',()=>{if(source)download(new Blob([source],{type:'image/svg+xml'}),'svg');});

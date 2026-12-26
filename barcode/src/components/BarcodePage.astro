@@ -1,6 +1,10 @@
 ---
 import Layout from '../layouts/Layout.astro';
 import Icon from './Icon.astro';
+import QrAssistantFields from './QrAssistantFields.astro';
+import QrTools from './QrTools.astro';
+import {qrAssistantIds,type QrAssistant} from '../lib/qr-payload';
+import {qrToolsText} from '../lib/qr-tools-text';
 import ScaleSlider from './ScaleSlider.astro';
 import {discoveryText} from '../lib/discovery-text';
 import {formatUse} from '../lib/format-information';
@@ -13,24 +17,28 @@ import {barcodeFormats} from '../../../backend/src/barcode-catalog';
 import '../styles/barcode.css';
 interface Props {lang:Language;type:string}
 const {lang,type}=Astro.props;
-const t=barcodeText[lang],format=barcodeFormats.find(f=>f.id===type),epc=type==='epc';
-const route=type,name=epc?t.epc:format!.name,d=discoveryText[lang];
-const use=formatUse(epc?'epc':format!,lang);
-const {title,description,content,name:seoName}=barcodeSeo(type,name,lang);
+const assistant=qrAssistantIds.includes(type as QrAssistant)?type as QrAssistant:undefined;
+const assistantCopy=assistant?qrToolsText[lang].pages[assistant]:undefined;
+const encoderType=assistant?'qrcode':type;
+const t=barcodeText[lang],format=barcodeFormats.find(f=>f.id===encoderType),epc=type==='epc';
+const route=type,name=assistantCopy?.name||(epc?t.epc:format!.name),d=discoveryText[lang];
+const use=assistantCopy?.description||formatUse(epc?'epc':format!,lang);
+const standardSeo=barcodeSeo(encoderType,name,lang);
+const {title,description,content,name:seoName}=assistantCopy?{title:assistantCopy.title,description:assistantCopy.description,name:assistantCopy.name,content:{paragraphs:[assistantCopy.guide,assistantCopy.note],reference:assistant==='wifi'?'https://github.com/zxing/zxing/wiki/Barcode-Contents':assistant==='vcard'?'https://www.rfc-editor.org/rfc/rfc2426':assistant==='email'?'https://www.rfc-editor.org/rfc/rfc6068':'https://www.rfc-editor.org/rfc/rfc3966',referenceLabel:assistant==='wifi'?'ZXing · WIFI':assistant==='vcard'?'RFC 2426 · vCard 3.0':assistant==='email'?'RFC 6068 · mailto':'RFC 3966 · tel'}}:standardSeo;
 const detailText=formatDescriptionText[lang];
 const features=[t.feature2,t.api,...(epc?[t.epc]:[])];
 const canonical=`https://barcode.jacktools.net/${lang}/${route?route+'/':''}`;
-const schema={'@context':'https://schema.org','@type':'WebApplication','@id':canonical+'#application',name:title,description,url:canonical,mainEntityOfPage:canonical,inLanguage:lang,applicationCategory:'UtilitiesApplication',operatingSystem:'Any',isAccessibleForFree:true,offers:{'@type':'Offer',price:'0',priceCurrency:'EUR'},featureList:features,about:{'@type':'DefinedTerm',name:seoName,termCode:type,description:content.paragraphs.join(' ')}};
+const schema={'@context':'https://schema.org','@type':'WebApplication','@id':canonical+'#application',name:title,description,url:canonical,mainEntityOfPage:canonical,inLanguage:lang,applicationCategory:'UtilitiesApplication',operatingSystem:'Any',isAccessibleForFree:true,offers:{'@type':'Offer',price:'0',priceCurrency:'EUR'},featureList:features,about:{'@type':'DefinedTerm',name:seoName,termCode:encoderType,description:content.paragraphs.join(' ')}};
 const breadcrumbs={'@context':'https://schema.org','@type':'BreadcrumbList',itemListElement:[{'@type':'ListItem',position:1,name:d.heading,item:`https://barcode.jacktools.net/${lang}/`},{'@type':'ListItem',position:2,name:title,item:canonical}]};
 ---
 <Layout lang={lang} title={title} description={description} route={route} backToFormats>
  <section class="barcode-intro"><p class="eyebrow">JACKTOOLS.NET / BARCODE</p><h1>{title}</h1><p class="format-purpose" data-format-purpose>{use}</p></section>
- <section class="barcode-workspace" id="generator" data-type={type} data-lang={lang} data-api-base={import.meta.env.PUBLIC_BARCODE_API_URL || 'https://backend.jacktools.net/api/v1/barcode'}>
+ <section class="barcode-workspace" id="generator" data-type={encoderType} data-assistant={assistant} data-lang={lang} data-api-base={import.meta.env.PUBLIC_BARCODE_API_URL || 'https://backend.jacktools.net/api/v1/barcode'}>
   <form id="barcode-form" class="barcode-panel" autocomplete="off">
    <div class="barcode-form-heading">
-    <h2>{t.type}: {epc?t.epc:format!.name}</h2>
+    <h2>{t.type}: {name}</h2>
    </div>
-   {epc?<>
+   {assistant?<QrAssistantFields lang={lang} kind={assistant} />:epc?<>
     <label for="payment-name">{t.name}<input id="payment-name" name="name" maxlength="70" required autocomplete="off" /></label>
     <label for="payment-iban">{t.iban}<input id="payment-iban" name="iban" maxlength="42" required autocomplete="off" spellcheck="false" autocapitalize="characters" /></label>
     <label for="payment-bic">{t.bic}<input id="payment-bic" name="bic" maxlength="11" autocomplete="off" spellcheck="false" autocapitalize="characters" /></label>
@@ -57,7 +65,7 @@ const breadcrumbs={'@context':'https://schema.org','@type':'BreadcrumbList',item
   </form>
   <section class="barcode-panel barcode-result" aria-labelledby="preview-title">
    <h2 id="preview-title">{t.preview}</h2>
-   <div class="barcode-preview" id="barcode-preview"><p id="preview-placeholder">{t.empty}</p><img id="barcode-image" hidden alt={epc?t.epc:format!.name} /></div>
+   <div class="barcode-preview" id="barcode-preview"><p id="preview-placeholder">{t.empty}</p><img id="barcode-image" hidden alt={name} /></div>
    <div class="barcode-downloads"><button type="button" class="primary" id="download-png" disabled><Icon name="image" /><span>{t.png}</span></button><button type="button" class="secondary" id="download-svg" disabled><Icon name="vector" /><span>{t.svg}</span></button></div>
    <section class="barcode-api" aria-labelledby="api-title">
     <h3 id="api-title">{t.api}</h3>
@@ -81,10 +89,11 @@ const breadcrumbs={'@context':'https://schema.org','@type':'BreadcrumbList',item
   </section>
  </section>
  <section class="barcode-guide format-guide" data-tool-information="barcode" data-format-description={type} aria-labelledby="format-description-title">
-  <h2 id="format-description-title">{detailText.heading.replace('{name}',seoName)}</h2>
+  <h2 id="format-description-title">{assistantCopy?.guideTitle||detailText.heading.replace('{name}',seoName)}</h2>
   {content.paragraphs.map(paragraph=><p>{paragraph}</p>)}
   <p class="format-reference">{detailText.reference}: <a href={content.reference} rel="noreferrer">{content.referenceLabel}</a></p>
  </section>
+ {type==='qrcode'&&<QrTools lang={lang} compact />}
  <script type="application/ld+json" set:html={JSON.stringify(schema).replaceAll('<','\\u003c')} />
  <script type="application/ld+json" set:html={JSON.stringify(breadcrumbs).replaceAll('<','\\u003c')} />
  <script src="../scripts/barcode.ts"></script>

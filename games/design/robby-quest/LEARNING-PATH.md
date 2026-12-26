@@ -467,3 +467,13 @@ gegenseitigen Kistenblockade in 49. Astro-Prüfung ohne Fehler/Warnungen
 Games-Deployment-ZIP aktualisiert. Der Vergleich mit den Karten vor dieser
 Änderung bestätigt: 41–43 sowie die bewusst beibehaltenen 45/47/48/50 sind exakt
 unverändert; 01–40 und 51–100 wurden ebenfalls nicht verändert.
+
+Vier Browserfälle sind ebenfalls erfolgreich: Levelreise/Hinweise auf Desktop
+(DE/EN/ES/FR) und Smartphone (DE), außerdem echte Maus- und Touch-Eingaben in 44
+mit linker Portallieferung, unverändert belegter I-Platte und anschließender
+Bandumkehr ohne Ausgangs-Override. Der erste Eingabetest versuchte noch, durch
+die inzwischen belegte Platte zu laufen; der Testweg wurde oberhalb vorbeigeführt
+und beide Gerätefälle erfolgreich wiederholt. Keine Abschwächung der Spielregeln.
+Layout-Aufnahmen für 44/46/49/50 auf Desktop geprüft. Tests liefen gegen eine
+eingefrorene Produktionskopie auf eigenem Port; Testserver, temporäre Kopie und
+lokale Hilfskonfigurationen wurden nach der Prüfung entfernt.
