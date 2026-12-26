@@ -1,0 +1,61 @@
+import {test,expect} from '@playwright/test';
+import {robbyGuideCopy,ROBBY_GUIDE_TOPICS} from '../src/lib/robby-guide-copy';
+import {robbyCopy} from '../src/lib/robby-copy';
+import {robbyBoardCopy} from '../src/lib/robby-board-copy';
+import {robbyCampaignCopy} from '../src/lib/robby-campaign-copy';
+import {ROBBY_CHAPTER_SIZE,ROBBY_LEVEL_COUNT} from '../src/lib/robby-expansion-levels';
+
+// The reference and menu markup must not depend on WebGL or JavaScript.
+test.use({javaScriptEnabled:false});
+test.beforeEach(async({page})=>{
+ await page.route('**/*',r=>['127.0.0.1','localhost'].includes(new URL(r.request().url()).hostname)?r.continue():r.abort());
+});
+
+for(const lang of ['de','en','es','fr'] as const){
+ test(`${lang}: current guide is structured, localized, printable and readable without scripts`,async({page},info)=>{
+  const c=robbyCopy[lang],g=robbyGuideCopy[lang],{chapters}=robbyCampaignCopy(lang);
+  await page.goto(`/${lang}/jacktools-robby-quest-usage/`);
+  await expect(page.locator('h1')).toHaveText(c.usage);
+  await expect(page.locator('html')).toHaveAttribute('lang',lang);
+  await expect(page.locator('.robby-guide section')).toHaveCount(ROBBY_GUIDE_TOPICS.length+3);
+  await expect(page.locator('#robby-guide-campaign')).toContainText(g.campaignBody.replace('{levels}',String(ROBBY_LEVEL_COUNT)).replace('{chapters}',String(chapters.length)).replace('{size}',String(ROBBY_CHAPTER_SIZE)));
+  await expect(page.locator('.robby-guide-chapters li')).toHaveCount(chapters.length);
+  for(const chapter of chapters)await expect(page.locator('.robby-guide-chapters')).toContainText(chapter);
+  await expect(page.locator('#robby-guide-controls')).toContainText(c.controls);
+  await expect(page.locator('#robby-guide-bonuses')).toContainText(c.bonusRules);
+  await expect(page.locator('#robby-guide-leaderboard')).toContainText(robbyBoardCopy(lang).publicationHelp);
+  await expect(page.locator('article')).not.toContainText(c.nextBody);
+  const contents=page.getByRole('navigation',{name:g.contents});
+  for(const link of await contents.getByRole('link').all()){
+   const href=(await link.getAttribute('href'))!;await expect(page.locator(href)).toHaveCount(1);
+  }
+  await contents.locator('a[href="#robby-guide-barriers"]').click();
+  await expect(page).toHaveURL(/#robby-guide-barriers$/);
+  for(const style of ['technical','minimal','soft','warm'])for(const theme of ['light','dark']){
+   await page.locator('html').evaluate((el,{style,theme})=>Object.assign(el.dataset,{style,theme,fontSize:'3'}),{style,theme});
+   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),`${lang} ${style} ${theme}`).toBe(true);
+  }
+  if(lang==='de')await page.screenshot({path:info.outputPath('current-guide.png'),fullPage:true});
+  await page.emulateMedia({media:'print'});await expect(contents).toBeHidden();await expect(page.locator('.site-header')).toBeHidden();
+  await expect(page.locator('#robby-guide-bonuses')).toBeVisible();
+ });
+
+ test(`${lang}: pause menu omits inline instructions but keeps publication preferences`,async({page},info)=>{
+  const c=robbyCopy[lang],b=robbyBoardCopy(lang);
+  await page.goto(`/${lang}/jacktools-robby-quest/`);
+  const menu=page.locator('.robby-menu');
+  await expect(menu.getByText(c.help,{exact:true})).toHaveCount(0);
+  for(const text of [c.controls,c.rules,c.bonusRules])await expect(menu).not.toContainText(text);
+  await expect(menu.locator('summary')).toHaveText(b.preference);
+  await menu.locator('summary').click();
+  await expect(menu.locator('[data-robby-publication]')).toBeVisible();
+  await expect(menu.locator('[data-publication-value]')).toHaveCount(3);
+  expect(await page.locator('#robby-auto-publish-status').evaluate(el=>el.closest('details'))).toBeNull();
+  for(const kind of ['privacy','terms','usage'] as const){
+   await expect(menu.locator(`a[href="/${lang}/jacktools-robby-quest-${kind}/"]`)).toHaveCount(0);
+   await expect(page.locator(`#robby-entry a[href="/${lang}/jacktools-robby-quest-${kind}/"]`)).toHaveCount(1);
+  }
+  await menu.locator('summary').click();
+  if(lang==='de')await menu.screenshot({path:info.outputPath('menu-without-instructions.png')});
+ });
+}

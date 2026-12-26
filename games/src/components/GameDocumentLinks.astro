@@ -1,12 +1,12 @@
 ---
 import {entryCopy} from '../lib/entry-copy';
 import type {Language} from '../lib/i18n';
-const {lang,showHeading=true,game='racer'}=Astro.props as {lang:Language;showHeading?:boolean;game?:'racer'|'invaders'};const t=entryCopy[lang],legalLang=lang==='de'?'de':'en';
-const prefix=game==='invaders'?'jackinvaders':'jacktools-racer',docLang=game==='invaders'?lang:legalLang;
+const {lang,showHeading=true,game='racer'}=Astro.props as {lang:Language;showHeading?:boolean;game?:'racer'|'invaders'|'robby'};const t=entryCopy[lang],legalLang=lang==='de'?'de':'en';
+const {prefix,name}={racer:{prefix:'jacktools-racer',name:'JackTools Racer'},invaders:{prefix:'jackinvaders',name:'JackInvaders'},robby:{prefix:'jacktools-robby-quest',name:'JackTools Robby Quest'}}[game],docLang=game==='racer'?legalLang:lang;
 const title={de:'Dokumente zum Spiel',en:'Game-specific documents',es:'Documentos del juego',fr:'Documents du jeu'}[lang];
 ---
 <div class="game-document-links" aria-label={title}>
- {showHeading&&<h2>{title}: {game==='invaders'?'JackInvaders':'JackTools Racer'}</h2>}
+ {showHeading&&<h2>{title}: {name}</h2>}
  <ul><li><a href={'/'+docLang+'/'+prefix+'-privacy/'}>{t.privacyLink}{game==='racer'&&!['de','en'].includes(lang)&&' (EN)'}</a></li>
  <li><a href={'/'+docLang+'/'+prefix+'-terms/'}>{t.terms}{game==='racer'&&!['de','en'].includes(lang)&&' (EN)'}</a></li>
  <li><a href={'/'+lang+'/'+prefix+'-usage/'}>{t.usage}</a></li></ul>

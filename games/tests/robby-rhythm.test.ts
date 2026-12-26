@@ -26,13 +26,13 @@ function walkingArea(g:RobbySnapshot,closedChannel?:number){
  * repeated upward pushes. Go merely chooses ordinary cardinal walking inputs. */
 function solve(level:number,delay=0,slow=false,flowers=false,stopBeforeExit=false){
  const g=newRobby(robbyLevelRows(level)),inputs:(Direction|undefined)[]=[];
- const safeSupports=new Set(({60:['11,4'],61:['5,5']} as Record<number,string[]>)[level]??[]);
+ const safeSupports=new Set(({60:['11,4'],61:['5,5'],62:[],64:['10,4','3,8'],65:['6,4','10,4','13,7'],66:['12,4','5,2'],67:['3,8'],68:['5,3']} as Record<number,string[]>)[level]??[]);
  const rollingEdges=new Set<string>();
  let cargoWarps=0,robotWarps=0,blasts=0,mowerStops=0;const deliveries=new Set<number>();
  const freightTrips:{id:number;from:{x:number;y:number};to:{x:number;y:number}}[]=[];
  const stages=new Map<string,RobbySnapshot>(),mark=(name:string)=>stages.set(name,robbySnapshot(g));
  const assigned=new Map<string,number>();let reassigned=0;
- const plates=g.circuits!.flatMap(c=>c.plates);
+ const plates=g.circuits!.flatMap(c=>c.plates),checkedRoutes=new Set<string>();
  const tick=(d?:Direction)=>{
   inputs.push(d);stepRobby(g,d);
   for(const w of g.warps??[])if(w.tick===g.tick){if(w.entity==='robot')robotWarps++;else{cargoWarps++;deliveries.add(w.entity);freightTrips.push({id:w.entity,from:{...w.from},to:{...w.to}});}}
@@ -42,7 +42,9 @@ function solve(level:number,delay=0,slow=false,flowers=false,stopBeforeExit=fals
    if(o&&!assigned.has(key))assigned.set(key,o.id);
   }
   assert.notEqual(g.phase,'lost',`crushed in ${level+1}, tick ${g.tick}: ${JSON.stringify({p:g.player,o:g.objects})}`);
-  assert.equal(robbyHasPossibleRoute(g),true,`false dead end in ${level+1}, tick ${g.tick}: ${JSON.stringify({p:g.player,o:g.objects,b:g.blasts,rows:g.tiles.map((t,i)=>t==='brick'?[i%16,Math.floor(i/16)]:null).filter(Boolean)})}`);
+  const routeKey=JSON.stringify([g.player,g.tiles,g.objects.map(o=>[o.id,o.x,o.y,o.moving]),g.mowers?.map(m=>[m.x,m.y]),g.circuits]);
+  if(!checkedRoutes.has(routeKey))assert.equal(robbyHasPossibleRoute(g),true,`false dead end in ${level+1}, tick ${g.tick}: ${JSON.stringify({p:g.player,o:g.objects,b:g.blasts,rows:g.tiles.map((t,i)=>t==='brick'?[i%16,Math.floor(i/16)]:null).filter(Boolean)})}`);
+  checkedRoutes.add(routeKey);
  };
  const wait=(n:number)=>{for(let i=0;i<n;i++)tick();};
  const go=(x:number,y:number,settle=true)=>{
@@ -71,20 +73,93 @@ function solve(level:number,delay=0,slow=false,flowers=false,stopBeforeExit=fals
  const shaft=(x:number,bottom:number,top:number)=>{for(let y=bottom;y>=top;y--)go(x,y);};
  const push=(d:Direction,n=1)=>{for(let i=0;i<n;i++){
   const [dx,dy]=ROBBY_DELTAS[d],o=g.objects.find(o=>o.x===g.player.x+dx&&o.y===g.player.y+dy);
-  assert.ok(o,`nothing to push ${d} from ${g.player.x},${g.player.y}`);
+  assert.ok(o,`nothing to push ${d} from ${g.player.x},${g.player.y}: ${JSON.stringify({objects:g.objects,mowers:g.mowers,circuits:g.circuits})}`);
   for(let n=0;robbyTile(g,o.x+dx,o.y+dy)==='barrier'&&!robbyBarrierOpen(g,o.x+dx,o.y+dy)&&n<100;n++)tick();
-  tick(d);wait(12);
+  tick(d);assert.ok(g.events.some(e=>e.kind==='push'),`blocked push ${d} from ${g.player.x},${g.player.y}`);wait(12);
  }};
  const release=(x:number,y:number,d:Direction,fragile=false)=>{go(x,y,false);tick(d);wait(fragile?50:35);};
  wait(delay);
  if(flowers){assert.equal(level,54);wait(28);go(1,4);go(9,2);}
  switch(level){
+ case 69:
+  shaft(5,6,5);go(7,5);push('left');wait(80);
+  shaft(11,4,2);go(9,2);push('right');
+  shaft(7,5,3);go(9,3);push('left');shaft(9,5,3);go(8,3);
+  for(const x of [3,4,5]){
+   go(x,2,false);tick(x===5?'left':'down');go(10,7,false);wait(50);go(4,3);push('right');wait(15);go(10,7);push('right');wait(15);go(7,3);push('right');
+  }
+  shaft(12,9,8);go(14,8);push('left');
+  shaft(4,9,8);go(3,8);go(1,8);push('right',2);wait(260);go(1,5);push('right');break;
+ case 68:
+  shaft(4,5,2);shaft(6,5,2);go(6,2);push('left');
+  go(4,7);push('left');wait(25);go(4,2);push('right');
+  safeSupports.delete('5,3');go(5,3);
+  shaft(14,4,2);go(12,2);push('right');
+  shaft(7,9,7);go(5,7);push('right');
+  shaft(12,9,7);go(10,7);push('right');wait(180);
+  shaft(10,9,7);go(8,7);push('right');wait(260);
+  go(14,6);push('left');wait(25);go(4,7);push('left');wait(40);break;
+ case 67:
+  shaft(2,9,7);shaft(4,9,7);go(4,7);push('left');
+  shaft(9,9,7);go(7,7);push('right');
+  shaft(12,9,7);go(10,7);push('right');wait(180);
+  shaft(7,9,7);go(5,7);push('right');
+  shaft(5,7,5);go(7,5);push('left');wait(260);assert.equal(robbyTile(g,12,2),'empty');
+  go(11,2);tick('left');tick('right');wait(25);go(2,7);push('right');
+  safeSupports.delete('3,8');shaft(3,9,8);go(11,2);push('left');wait(30);
+  shaft(8,7,5);go(10,5);push('left');break;
+ case 66:
+  shaft(11,5,4);go(13,3);push('left');safeSupports.delete('12,4');shaft(12,5,4);
+  shaft(5,6,5);go(3,4);push('right');shaft(4,6,4);
+  go(6,9);wait(260);go(1,8); // switch III: helper on, magnetic field off
+  for(const x of [7,8,9])go(x,2);go(8,1);go(6,9);go(7,9);wait(60);
+  shaft(14,6,4);go(12,4);push('right');
+  shaft(10,9,7);go(8,7);push('right');
+  shaft(4,9,8);go(2,8);push('right');
+  shaft(8,9,7);go(6,7);push('right');
+  shaft(13,9,7);go(11,7);push('right');break;
+ case 65:
+  shaft(5,5,4);shaft(7,5,4);go(7,3);push('left');
+  go(4,6);push('left');wait(25);go(5,3);push('right');
+  safeSupports.delete('6,4');shaft(6,5,4);
+  go(12,6);push('right');safeSupports.delete('13,7');
+  shaft(6,9,8);go(4,8);tick('right');tick('right');wait(15);push('left');
+  shaft(11,9,7);go(13,7);push('left');wait(260);
+  shaft(9,5,4);shaft(11,5,4);go(11,3);tick('left');tick('left');wait(25);push('right');
+  safeSupports.delete('10,4');go(10,5);go(10,4,false);tick('left');wait(260);break;
+ case 64:
+  shaft(9,5,4);shaft(11,5,4);go(11,3);push('left');
+  shaft(4,9,7);go(2,7);push('right');safeSupports.delete('3,8');
+  shaft(1,9,8);go(3,8);push('left');
+  shaft(14,4,2);go(12,2);push('right');
+  shaft(13,9,7);go(11,7);push('right');
+  shaft(6,9,7);go(4,7);push('right');
+  shaft(9,9,7);go(7,7);push('right');wait(260);assert.equal(robbyTile(g,3,2),'empty');
+  go(4,2);tick('right');tick('left');wait(25);go(9,3);push('right');
+  safeSupports.delete('10,4');shaft(10,5,4);go(4,2);push('right');wait(30);break;
+ case 63:
+  go(5,4);push('left');
+  shaft(14,6,4);go(12,4);push('right');
+  shaft(6,9,8);go(4,8);push('right');wait(180);
+  shaft(3,8,7);go(1,7);push('right');
+  shaft(12,8,7);go(10,7);push('right');wait(35);go(3,4);push('right');wait(25);go(10,7);push('right');
+  shaft(10,8,7);go(8,7);push('right');break;
+ case 62:
+  shaft(5,6,5);go(7,5);push('left');
+  shaft(10,9,7);go(8,7);push('right');
+  shaft(7,5,3);go(9,3);push('left');
+  shaft(9,5,3);go(8,3);
+  for(const x of [3,5]){
+   release(x,2,'right',true);go(4,3);push('right');wait(15);go(10,7);push('right');wait(15);go(7,3);push('right');
+  }
+  shaft(12,9,8);go(14,8);push('left');
+  shaft(4,9,8);go(3,8);go(1,8);push('right',2);wait(260);for(let n=0;!g.objects.some(o=>o.x===2&&o.y===5)&&n<1200;n++)tick();go(1,5);push('right');break;
  case 61:
   shaft(4,6,5);shaft(6,6,5);go(6,4);push('left');
   go(11,6);push('right');wait(25);go(4,4);push('right');
   safeSupports.delete('5,5');shaft(5,6,5);
-  shaft(10,5,3);go(12,3);push('left');
-  shaft(11,9,7);go(9,7);push('right');
+  shaft(10,6,4);go(8,4);push('right');
+  shaft(11,9,8);go(9,8);push('right');
   shaft(3,9,8);go(1,8);push('right');
   shaft(6,9,8);go(4,8);push('right');wait(260);go(2,4);push('right');break;
  case 60:
@@ -97,11 +172,13 @@ function solve(level:number,delay=0,slow=false,flowers=false,stopBeforeExit=fals
   shaft(6,9,7);go(4,7);push('right');
   shaft(9,9,7);go(7,7);push('right');wait(260);break;
  }
- for(const c of g.circuits??[])for(const gate of c.gates)assert.equal(robbyGateOpen(g,gate.x,gate.y),true,`closed gate ${gate.x},${gate.y}: ${JSON.stringify(g.objects)}`);
+ for(const c of g.circuits??[])if(!(level===66&&c.channel===3))for(const gate of c.gates)assert.equal(robbyGateOpen(g,gate.x,gate.y),true,`closed gate ${gate.x},${gate.y}: ${JSON.stringify(g.objects)}`);
  for(let i=0;i<g.tiles.length;i++)if(g.tiles[i]==='heart')go(i%g.width,Math.floor(i/g.width));
  const exit=g.tiles.indexOf('exit');go(exit%g.width,Math.floor(exit/g.width));
  assert.equal(g.phase,'won');assert.equal(g.hearts,8);
  const replay=newRobby(robbyLevelRows(level));for(const d of inputs)stepRobby(replay,d);assert.deepEqual(robbySnapshot(replay),robbySnapshot(g));
  return {g,inputs,cargoWarps,deliveries,robotWarps,blasts,mowerStops,stages};
 }
-for(let level=60;level<62;level++)test(`rhythm ${level+1}: complete real-input solution`,()=>{solve(level);});
+for(let level=60;level<70;level++)test(`rhythm ${level+1}: complete real-input solution`,()=>{solve(level);});
+
+for(let level=60;level<70;level++)test(`rhythm ${level+1}: patient play and late arrival`,()=>{solve(level,1000,true);});

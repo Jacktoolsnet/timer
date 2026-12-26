@@ -1,0 +1,43 @@
+---
+import {robbyGuideCopy,ROBBY_GUIDE_TOPICS} from '../lib/robby-guide-copy';
+import {robbyCampaignCopy} from '../lib/robby-campaign-copy';
+import {ROBBY_CHAPTER_SIZE,ROBBY_LEVEL_COUNT} from '../lib/robby-expansion-levels';
+import {robbyCopy} from '../lib/robby-copy';
+import {robbyBoardCopy} from '../lib/robby-board-copy';
+import type {Language} from '../lib/i18n';
+const {lang}=Astro.props as {lang:Language},g=robbyGuideCopy[lang],c=robbyCopy[lang],b=robbyBoardCopy(lang);
+const {chapters}=robbyCampaignCopy(lang);
+const campaignBody=g.campaignBody.replace('{levels}',String(ROBBY_LEVEL_COUNT)).replace('{chapters}',String(chapters.length)).replace('{size}',String(ROBBY_CHAPTER_SIZE));
+const contents=[{id:'campaign',title:g.campaign},{id:'controls',title:g.controls},...ROBBY_GUIDE_TOPICS.map(id=>({id,title:g.sections[id].title})),{id:'leaderboard',title:b.title}];
+---
+<div class="robby-guide">
+ <p>{c.description}</p><p>{g.requirements}</p>
+ <nav class="robby-guide-contents" aria-label={g.contents} data-print-hide>
+  <h2>{g.contents}</h2><ul>{contents.map(({id,title})=><li><a href={'#robby-guide-'+id}>{title}</a></li>)}</ul>
+ </nav>
+ <section id="robby-guide-campaign" aria-labelledby="robby-guide-campaign-title">
+  <h2 id="robby-guide-campaign-title">{g.campaign}</h2><p>{campaignBody}</p>
+  <ol class="robby-guide-chapters">{chapters.map((chapter,index)=><li><span>{String(index*ROBBY_CHAPTER_SIZE+1).padStart(2,'0')}–{String(Math.min((index+1)*ROBBY_CHAPTER_SIZE,ROBBY_LEVEL_COUNT)).padStart(2,'0')}</span> {chapter}</li>)}</ol>
+ </section>
+ <section id="robby-guide-controls" aria-labelledby="robby-guide-controls-title">
+  <h2 id="robby-guide-controls-title">{g.controls}</h2><p>{c.controls}</p>
+ </section>
+ {ROBBY_GUIDE_TOPICS.map(id=><section id={'robby-guide-'+id} aria-labelledby={'robby-guide-'+id+'-title'}>
+  <h2 id={'robby-guide-'+id+'-title'}>{g.sections[id].title}</h2>
+  <ul>{g.sections[id].items.map(item=><li>{item}</li>)}</ul>
+  {id==='bonuses'&&<p>{c.bonusRules}</p>}
+ </section>)}
+ <section id="robby-guide-leaderboard" aria-labelledby="robby-guide-leaderboard-title">
+  <h2 id="robby-guide-leaderboard-title">{b.title}</h2><p><strong>{b.ranking}</strong></p><p>{b.help}</p><p>{b.publicationHelp}</p>
+ </section>
+ <p>{c.safety}</p>
+</div>
+<style>
+ .robby-guide{min-width:0;overflow-wrap:anywhere}
+ .robby-guide section{scroll-margin-top:8rem}
+ .robby-guide li{line-height:1.75;margin-block:.6rem}
+ .robby-guide-contents ul{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:.5rem 1.5rem;padding-left:1.25rem}
+ .robby-guide-contents li{margin:0}
+ .robby-guide-contents a{display:block;padding-block:.3rem}
+ .robby-guide-chapters span{font-variant-numeric:tabular-nums;font-weight:650}
+</style>

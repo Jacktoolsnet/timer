@@ -2,7 +2,7 @@ import {robbySpatialRows} from './robby-spatial-levels.ts';
 import {robbyRhythmRows} from './robby-rhythm-levels.ts';
 import {robbyBalanceRows} from './robby-balance-levels.ts';
 import {robbyNetworkRows} from './robby-network-levels.ts';
-/** Authored workshop puzzles. Chapters 7–10 await revision; 01–60 use dedicated modules. */
+/** Authored workshop puzzles. Chapters 8–10 await revision; 01–70 use dedicated modules. */
 export const ROBBY_LEVEL_COUNT=100;
 export const ROBBY_CAMPAIGN_TARGET=100;
 export const ROBBY_CHAPTER_SIZE=10;
@@ -18,64 +18,6 @@ export function robbyExpansionRows(level:number):string[]{
  const hearts=(cells:number[][])=>put('h',cells);
  a[9][1]='R';a[1][14]='E';
  switch(level){
- case 60: // A generous timed crossing and a permanent return switch beyond the waiting bay.
-  divide(6);divide(11);put('Z',[[6,6]]);put('I',[[11,4]]);put('a',[[9,2]]);
-  put('#',[[7,4],[8,4],[8,8]]);
-  hearts([[2,2],[4,2],[2,8],[5,8],[8,2],[9,7],[13,3],[14,8]]);
-  put('f',[[4,6],[12,6]]);break;
- case 61: // Clear the receiver first; the supported crate then waits above the timed field safely.
-  divide(9);put('I',[[9,5]]);put('C',[[4,2]]);put('Z',[[4,4]]);put('1',[[4,6]]);
-  put('#',[[3,6],[5,6],[4,7]]);
-  hearts([[2,2],[6,2],[2,8],[7,8],[11,2],[13,3],[11,7],[14,8]]);
-  put('i',[[2,6],[12,6]]);break;
- case 62: // Staggered fields with a full-width safe room between them, never a two-door trap.
-  divide(5);divide(10);divide(13);put('Z',[[5,7]]);put('Y',[[10,3]]);put('J',[[13,5]]);put('b',[[12,7]]);
-  put('#',[[7,4],[8,4],[7,6]]);
-  hearts([[2,2],[3,8],[6,2],[9,8],[11,2],[12,8],[14,3],[14,8]]);
-  put('s',[[3,5],[11,6]]);break;
- case 63: // A crate passes the timed inlet into a safe buffer; a deliberate push over the lip drops it onto the lower outgoing belt.
-  divide(10);put('I',[[10,5]]);put('C',[[3,2]]);put('F',[[3,3]]);
-  put('>',[[3,5],[4,5]]);put('Z',[[3,4]]);put('.',[[5,5]]);put('1',[[7,6]]);
-  put('#',[[3,6],[4,6],[5,6],[6,6],[7,7]]);
-  put('>',[[6,6]]);
-  hearts([[1,2],[6,2],[2,8],[8,8],[12,2],[13,3],[12,7],[14,8]]);
-  put('i',[[2,6],[13,6]]);break;
- case 64: // Respite: one safe timed passage, a short switch walk and an optional golden garden.
-  divide(7);divide(12);put('Y',[[7,5]]);put('I',[[12,5]]);put('a',[[10,3]]);
-  put('#',[[9,6],[10,6],[10,8]]);
-  hearts([[2,2],[5,2],[2,8],[6,8],[8,2],[11,8],[13,3],[14,8]]);
-  put('G',[[9,7]]);put('f',[[3,6]]);break;
- case 65: // Crack release and timed reception are independent of Robby's generous escape route.
-  divide(8);divide(12);put('Y',[[8,7]]);put('I',[[12,5]]);
-  put('C',[[5,2]]);put('F',[[5,3]]);put('Z',[[5,4]]);put('1',[[5,6]]);
-  put('#',[[4,6],[6,6],[5,7]]);
-  hearts([[2,2],[6,2],[2,8],[7,8],[10,2],[11,8],[13,3],[14,8]]);
-  put('s',[[3,6],[13,6]]);break;
- case 66: // Park the receiving crate on its own plate before sending freight through the timed shaft.
-  divide(7);divide(12);put('I',[[12,5]]);
-  put('p',[[3,4],[9,3]]);put('q',[[4,8],[10,8]]);put('C',[[3,2],[9,5]]);
-  put('Y',[[9,4]]);put('F',[[9,6]]);put('1',[[9,7],[10,5]]);put('#',[[9,8],[10,6]]);
-  hearts([[1,2],[5,2],[2,8],[6,8],[8,2],[11,2],[13,3],[14,8]]);
-  put('G',[[5,6]]);put('i',[[13,6]]);break;
- case 67: // Optional two-group garden: safe waiting rooms, no compulsory flower deadlines.
-  divide(5);divide(10);put('Z',[[5,5]]);put('Y',[[10,5]]);
-  put('#',[[2,4],[3,4],[7,5],[8,5],[12,5]]);
-  hearts([[1,2],[4,2],[2,8],[6,2],[9,8],[11,2],[14,3],[14,8]]);
-  put('e',[[2,2],[4,7],[7,3]]);put('j',[[8,7],[12,3],[13,8]]);put('G',[[13,5]]);break;
- case 68: // Two independently prepared freight windows open successive workrooms.
-  divide(6);divide(11);put('I',[[6,5]]);put('J',[[11,5]]);
-  put('C',[[3,2],[8,2]]);put('Z',[[3,4]]);put('Y',[[8,4]]);put('1',[[3,6]]);put('2',[[8,6]]);
-  put('#',[[2,6],[4,6],[3,7],[7,6],[9,6],[8,7]]);
-  hearts([[1,2],[4,2],[2,8],[5,8],[7,2],[10,8],[13,3],[14,8]]);
-  put('f',[[4,8]]);put('i',[[13,6]]);break;
- case 69: // Finale: parked belt load, portal receiver, two staggered clocks and a second cracked delivery.
-  divide(6);divide(12);put('Z',[[6,7],[3,4]]);put('.',[[5,5]]);put('I',[[12,5]]);
-  put('p',[[6,5],[9,3]]);put('Y',[[9,4]]);put('C',[[3,2],[10,2]]);put('F',[[3,3],[10,3]]);
-  put('>',[[3,5],[4,5]]);put('1',[[9,6],[10,6]]);
-  put('#',[[3,6],[4,6],[5,6],[6,6],[8,6],[11,6],[9,7],[10,7]]);
-  hearts([[1,2],[5,2],[2,8],[5,7],[8,2],[11,8],[13,3],[14,8]]);
-  put('G',[[13,6]]);put('i',[[7,8]]);put('e',[[2,2],[5,8],[10,8]]);break;
-
  case 70: // A portal-only garden keeps its helper out of the outside routes; Robby can also reach the switch.
   divide(12);put('I',[[12,8]]);
   for(let y=1;y<=6;y++){a[y][6]='#';a[y][11]='#';}

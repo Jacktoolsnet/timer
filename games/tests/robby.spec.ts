@@ -89,6 +89,26 @@ test('robot puzzle: entry, movement, final moves, pause, countdown, restart and 
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
  expect(errors).toEqual([]);
 });
+test('pause menu keeps document links only in the privacy overlay',async({page})=>{
+ test.setTimeout(180000);
+ for(const lang of ['de','en','es','fr'] as const){
+  await page.goto(`/${lang}/jacktools-robby-quest/`);
+  if(lang==='de')await confirm(page);
+  else await expect(page.locator('#robby-shell')).toHaveAttribute('data-state','ready',{timeout:45000});
+  await page.locator('#robby-sound').uncheck();await page.locator('#robby-music').uncheck();
+  await start(page);await page.locator('#robby-pause').click();
+  await expect(page.locator('#robby-shell')).toHaveAttribute('data-state','paused');
+  for(const kind of ['privacy','terms','usage'] as const){
+   await expect(page.locator(`.robby-menu a[href="/${lang}/jacktools-robby-quest-${kind}/"]`)).toHaveCount(0);
+  }
+  await page.locator('#robby-review').click();await expect(page.locator('#robby-entry')).toBeVisible();
+  for(const kind of ['privacy','terms','usage'] as const){
+   const link=page.locator(`#robby-entry a[href="/${lang}/jacktools-robby-quest-${kind}/"]`);
+   await expect(link).toBeVisible();await expect(link).toContainText(robbyCopy[lang][kind]);
+  }
+  await page.locator('#robby-entry-confirm').click();
+ }
+});
 test('confirmations persist, are separate from other games, and cannot be bypassed after withdrawal',async({page})=>{
  test.setTimeout(120000);await page.goto(route);await confirm(page);await page.reload();
  await expect(page.locator('#robby-shell')).toHaveAttribute('data-state','ready',{timeout:45000});await expect(page.locator('#robby-entry')).not.toBeVisible();
@@ -322,7 +342,7 @@ test('portal dissolves the old workshop, reveals the next during a frozen countd
   const renamed=source.replace(/export function robbyLevelRows\(/,'function fixtureOriginalLevelRows(');expect(renamed).not.toBe(source);
   await route.fulfill({response,body:renamed+`\nexport function robbyLevelRows(level=0){return ${JSON.stringify(fixtures)}[level] ?? fixtureOriginalLevelRows(level);}\n`});
  });
- await page.goto(route);await confirm(page);await page.locator('.robby-menu-help summary').click();await page.locator('.robby-menu [data-publication-value="never"]').click();await page.locator('.robby-menu-help summary').click();await page.locator('#robby-sound').uncheck();await page.locator('#robby-music').uncheck();await start(page);
+ await page.goto(route);await confirm(page);await page.locator('.robby-menu-extras summary').click();await page.locator('.robby-menu [data-publication-value="never"]').click();await page.locator('.robby-menu-extras summary').click();await page.locator('#robby-sound').uncheck();await page.locator('#robby-music').uncheck();await start(page);
  const shell=page.locator('#robby-shell'),overlay=page.locator('#robby-overlay');
  await page.keyboard.press('ArrowRight');await expect(shell).toHaveAttribute('data-hearts','1');
  await page.evaluate(()=>{
@@ -421,7 +441,7 @@ test('pausing a portal fade or new-level countdown never leaves an invisible boa
   const renamed=source.replace(/export function robbyLevelRows\(/,'function fixtureOriginalLevelRows(');expect(renamed).not.toBe(source);
   await route.fulfill({response,body:renamed+'\nexport function robbyLevelRows(){return ["#####","#RhE#","#####"];}\n'});
  });
- await page.goto(route);await confirm(page);await page.locator('.robby-menu-help summary').click();await page.locator('.robby-menu [data-publication-value="never"]').click();await page.locator('.robby-menu-help summary').click();await page.locator('#robby-sound').uncheck();await page.locator('#robby-music').uncheck();await start(page);
+ await page.goto(route);await confirm(page);await page.locator('.robby-menu-extras summary').click();await page.locator('.robby-menu [data-publication-value="never"]').click();await page.locator('.robby-menu-extras summary').click();await page.locator('#robby-sound').uncheck();await page.locator('#robby-music').uncheck();await start(page);
  const shell=page.locator('#robby-shell'),canvas=page.locator('#robby-canvas');
  await page.keyboard.press('ArrowRight');await expect(shell).toHaveAttribute('data-hearts','1');await page.keyboard.press('ArrowRight');
  await expect(shell).toHaveAttribute('data-state','transition');await expect(canvas).toHaveAttribute('data-level-fade','out');
@@ -735,9 +755,9 @@ test('narrow pause menus keep every control within the frame in all languages',a
     const sizes=await page.locator(selector).evaluateAll(els=>els.map(el=>el.getBoundingClientRect().height));for(const height of sizes)expect(height).toBeGreaterThanOrEqual(44);
    }
   }
-  await page.setViewportSize({width:320,height:844});await page.locator('.robby-menu-help summary').click();
+  await page.setViewportSize({width:320,height:844});await page.locator('.robby-menu-extras summary').click();
   const help=await page.locator('.robby-menu').evaluate(el=>({scroll:el.scrollWidth,client:el.clientWidth}));expect(help.scroll).toBeLessThanOrEqual(help.client+2);
-  await page.locator('.robby-menu-help summary').click();
+  await page.locator('.robby-menu-extras summary').click();
   if(lang==='de')await page.locator('#robby-shell').screenshot({path:info.outputPath('narrow-pause-menu-320.png')});
  }
 });
@@ -1055,7 +1075,7 @@ test('prototype regression: new discovery workshops render distinct mushrooms, s
  await page.locator('#robby-overlay').evaluate(el=>{el.style.visibility='hidden';});await view.evaluate(el=>{el.style.opacity='1';});
  await view.screenshot({path:info.outputPath('discovery-workshop.png')});
  await page.locator('#robby-overlay').evaluate(el=>{el.style.visibility='';});await view.evaluate(el=>{el.style.opacity='';});
- await page.locator('.robby-menu-help summary').click();await expect(page.locator('.robby-menu-help')).toContainText('Leuchtpilze');await expect(page.locator('.robby-menu-help')).toContainText('200');
+ await page.goto('/de/jacktools-robby-quest-usage/');await expect(page.locator('#robby-guide-bonuses')).toContainText('Leuchtpilze');await expect(page.locator('#robby-guide-bonuses')).toContainText('200');
  expect(errors).toEqual([]);
 });
 
