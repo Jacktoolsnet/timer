@@ -49,7 +49,7 @@ test('a permanently wedged stone or ceiling balloon blocks a required passage',(
 });
 test('pushable stones, diggable supports and moving objects are not mistaken for permanent barriers',()=>{
  for(const rows of [
-  ['#######','#R.OhE#','#######'],
+  ['#######','#R.OhE#','#.....#','#######'],
   ['#######','#R.OhE#','#mmmmm#','#######']
  ])assert.equal(robbyHasPossibleRoute(newRobby(rows)),true);
  const s=newRobby(['#######','#R#hE.#','#..O#.#','#######']);s.objects[0].moving=true;assert.equal(robbyHasPossibleRoute(s),true);
@@ -160,7 +160,9 @@ test('a jammed pair cannot be treated as freely available weights for remote pre
 });
 
 test('a neighbouring object that can fall still frees the whole cargo group',()=>{
- const g=newRobby(['##########','#R.CC.hE.#','####mmmmm#','##########']);
+ // The free end must be an actual cleared shaft, not moss accessible only
+ // through the jam itself. Robby can subsequently walk around the fallen crate.
+ const g=newRobby(['##########','#R.CC.hE.#','####.mmmm#','##########']);
  assert.equal(robbyHasPossibleRoute(g),true,'grow possible moves from the free end, not from an imaginary simultaneous shove');
 });
 
@@ -262,4 +264,47 @@ test('a different weight may open a service gate and make an occupied arrival re
  }
  assert.deepEqual(g.player,{x:6,y:3});assert.equal(robbyHasPossibleRoute(g),true);
  assert.equal(g.objects[0].x,3);assert.equal(g.objects[1].x,6);assert.equal(g.objects[1].y,1);
+});
+
+test('ordinary cargo above inaccessible moss cannot grant access to clear its own support',()=>{
+ const g=newRobby(['##########','#R..C#..E#','####mmmmm#','####.#####','##########']);
+ const before=structuredClone(g);assert.equal(robbyHasPossibleRoute(g),false);assert.deepEqual(g,before);
+ g.tiles[2*g.width+4]='empty';assert.equal(robbyHasPossibleRoute(g),true,'an actually cleared shaft permits automatic falling');
+ for(const d of ['right','right','right','down','right','right','right','up','right'] as const){
+  stepRobby(g,d);assert.equal(robbyHasPossibleRoute(g),true);
+ }
+ assert.equal(g.phase,'won','the falling crate genuinely opens the passage');
+});
+
+test('a jammed pair cannot be rescued by moss accessible only through the pair itself',()=>{
+ const g=newRobby(['##########','#R.CC.hE.#','####mmmmm#','##########']);
+ assert.equal(robbyHasPossibleRoute(g),false);
+ g.tiles[2*g.width+2]=g.tiles[2*g.width+3]='moss';assert.equal(robbyHasPossibleRoute(g),true,'an independent walking entrance really does allow digging');
+});
+
+
+test('Robby may hold a remote plate while a bomb drops through its gate and frees an inaccessible crate',()=>{
+ const g=newRobby(['########','####D###','#R1#I###','#..CmmE#','###mmm##','########']);
+ assert.equal(robbyHasPossibleRoute(g),true);
+ stepRobby(g,'right');
+ for(let i=0;i<30;i++){assert.equal(robbyHasPossibleRoute(g),true);stepRobby(g);assert.equal(g.phase,'playing');}
+ assert.equal(g.objects.length,0,'the real remote-held gate releases the bomb and its blast destroys the crate');
+ for(const d of ['down','right','right','right','right'] as const){assert.equal(robbyHasPossibleRoute(g),true);stepRobby(g,d);}
+ assert.equal(g.phase,'won');
+});
+
+test('a sphere may really transfer power into a sealed socket after a fall, belt delivery or already resting on its plate',()=>{
+ for(const arrival of ['fall','belt','landed']){
+  const rows=['##########','####O#####','####1.####','#####2####','#1########','#2########','#mm#######','#m########','#RI.JE####','##########'];
+  if(arrival==='belt'){rows[1]='##########';rows[2]='###>1.####';}
+  const g=newRobby(rows);
+  if(arrival==='belt')g.objects.push({id:0,kind:'rock',x:3,y:2,moving:false});
+  g.objects.push({id:1,kind:'crate',x:1,y:4,moving:false},{id:2,kind:'crate',x:1,y:5,moving:false});
+  assert.equal(robbyHasPossibleRoute(g),true,'three loads can power four inputs in sequence, not simultaneously');
+  if(arrival==='landed'){stepRobby(g);assert.ok(g.objects.some(o=>o.kind==='rock'&&o.x===4&&o.y===2));}
+  for(let i=0;i<10&&g.phase==='playing';i++){
+   assert.equal(robbyHasPossibleRoute(g),true);stepRobby(g,'right');
+  }
+  assert.equal(g.phase,'won','Robby really crosses I before the sphere rolls into II');
+ }
 });

@@ -70,15 +70,33 @@ Keine veränderten Physikregeln, engeren Zeitfenster oder zufallsabhängige Pfli
 Alle zehn Grundrisse und Hinweise in DE/EN/ES/FR sind angepasst. Diese neue
 Schwierigkeitskurve muss erneut menschlich gespielt werden; die frühere Abnahme
 bezieht sich auf den vorherigen Entwurf. Technische Replays prüfen Lösbarkeit,
-nicht Spielspaß. Für 51–60 gilt nun die erreichte Sechs-Gewichte-/Planungstiefe
-als Ausgangspunkt; neue Spielelemente werden vor dem Bau abgestimmt.
-Level 51–100 bleiben vorerst unverändert; sie folgen kapitelweise nach dem neuen
-[Lernpfad](design/robby-quest/LEARNING-PATH.md). Die früheren Testkarten sind nur
-noch Regressionstestdaten, nicht Teil des spielbaren Einstiegs.
+nicht Spielspaß.
+
+**Kapitel 6 (51–60) ist jetzt ebenfalls neu aufgebaut.** Sechs Gewichte bleiben
+ab 51 die Grundlage, ab 57 sind es sieben, im Finale acht. Mehr Tiefe entsteht
+vor allem durch belegte Empfangsplätze, circuit-abhängige Entladung, tragende
+Kisten, zweifache Umladung und wieder benötigte Rangierflächen. 51 setzt die
+Zentrale aus 50 mit einer vorab zu räumenden Ankunft und einer automatisch von II
+freigegebenen Bombenlieferung fort. 55 enthält einen kontrolliert freigegebenen
+Mäher, 58 eine vorhandene Magnetmechanik. 60 greift die Umladung aus 54 bewusst
+als verschärfte Abschlussprüfung auf: III muss vor der späteren I-Belegung
+versorgt werden; auch rechts hat die untere Fracht Vorrang vor der oberen.
+Kein neuer Physiktyp, kein größeres Brett und keine kürzere Pflichtzeit.
+Alle Level bleiben 16×11 mit acht Herzen. Titel und konkrete Hinweise in
+DE/EN/ES/FR; bestehende thematische Vorschauillustrationen werden wiederverwendet.
+Die frühere einfache Portal-Einführung 51–60 lebt ausschließlich als Test-Fixture
+weiter. Echte Eingabelösungen, unabhängige Wiederholung, langsames Erkunden,
+Bandphasen, notwendige Ausgangssperren und Verlustfälle werden geprüft.
+Die tatsächliche Schwierigkeitskurve muss im menschlichen Test 50 → 51 → 60
+bewertet werden; technische Lösbarkeit beweist keine nahtlose Steigerung.
+**61–100 bleiben zunächst unverändert** und folgen kapitelweise nach dem
+[Lernpfad](design/robby-quest/LEARNING-PATH.md). Der Anschluss 60 → 61 ist noch
+nicht neu abgestimmt.
+
 Das Spiel ist noch nicht veröffentlicht: keine neue Ranglisten-Regelversion.
-Backend-Punktegrenze für Level 01–50 liegt bei 800, nur Level 25, 35 und 45 mit je
-zwei freiwilligen Blumen erlauben 1000 Punkte. Die Grenzen für Kapitel 4 und 5 sind
-im Company-Backend synchron angepasst: beim Deployment ebenfalls aktualisieren.
+Backend-Punktegrenze für Level 01–60 liegt bei 800, nur Level 25, 35, 45 und 55
+mit je zwei freiwilligen Blumen erlauben 1000 Punkte. Die Grenzen sind im
+Company-Backend synchron angepasst: beim Deployment ebenfalls aktualisieren.
 Keine Migration und keine neuen .env-Werte erforderlich.
 
 Bei einem verlorenen oder als unlösbar erkannten Versuch erscheint zuerst eine

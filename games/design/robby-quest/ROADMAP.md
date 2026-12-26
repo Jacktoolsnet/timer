@@ -41,27 +41,29 @@ Rissstütze zu verlangen. Mäher in 45/48 bleiben erhalten; keine knappere Pflic
 Alle zehn Level brauchen nach dieser Verschärfung wieder einen menschlichen
 Durchlauf, besonders der Anschluss 40 → 41. Die frühere Abnahme gilt nicht als
 Nachweis für die neue Fassung. Details und Abhängigkeiten im Lernpfad.
-Kapitel 6–10 sind noch nicht überarbeitet; die unten genannten ursprünglichen
+Kapitel 7–10 sind noch nicht überarbeitet; die unten genannten ursprünglichen
 Levelnummern dokumentieren die Entwicklung der Mechaniken, nicht den neuen Lernpfad.
 Keine neue Board-Version vor Erstveröffentlichung nötig (Betreiberentscheidung).
 
-## Nächster Schritt: Kapitel 6 als echte Rätselstufe
+## Kapitel 6: gekoppelte Rätselstufe umgesetzt
 
-**Vorgabe aus den Spieltests von 41–50:** merklich anspruchsvoller; Rätseln,
-Vorausdenken und Ressourcenverteilung vor zusätzliche Lieferungen stellen.
-Kapitel 6 ist noch nicht neu gebaut. Die alten 51–60 sind kein freigegebener Entwurf.
+51–60 sind neu aufgebaut: sechs notwendige Gewichte ab 51, sieben ab 57 und
+acht im Finale. Es zählen vor allem gekoppelte Entscheidungen: Bewohner vor
+Ankunft entladen, Rangierplätze vor ihrer späteren Belegung benutzen, tragende
+Lieferungen erhalten, Fracht durch zwei verschiedene Portalpaare umladen und
+Folgen durch Stromkreise kontrollieren. 55 setzt einen Mäher funktional ein;
+58 kombiniert die vorhandene Magnetmechanik mit einem geretteten Stützgewicht.
+60 greift die Umladung aus 54 mit zwei zusätzlichen vorgelagerten Abhängigkeiten
+und einem anderen Ausgangszugang bewusst als Kapitelprüfung auf.
 
-- Auf sechs notwendigen Gewichten und der erreichten Tiefe von 50 aufbauen.
-  Keine Rückkehr zu isolierten Ein-Kisten-Tutorials; sechs Gewichte allein sind kein Rätsel.
-- Drei oder mehr gekoppelte Entscheidungen: Welche Zufahrt muss frei bleiben?
-  Welche Lieferung braucht ihren Rangierplatz später noch? Wann darf ein Helfer los?
-- Eine Kiste kann gleichzeitig Versorgung und Wegsperre sein. Gemeinsame Flächen,
-  ungleiche Fallhöhen und begrenzte Rückwege erzeugen Abhängigkeiten.
-- Mehrere Portalpaare schrittweise, mit lesbaren Zielen und getrennten Funktionen
-  für Inspektion, Fracht und Rückweg. Keine identischen Lieferflure mit mehr Kisten.
-- Mäher gezielt durch Gehege und Cargo lenken; richtige Vorbereitung bleibt auch
-  bei langer Pause sicher. Kein zufälliges Freischneiden einer Pflichtlösung.
-- Eine ruhigere Etappe darf bleiben, aber ohne Rückfall auf Anfängerniveau.
+Keine neue Physik, größeren Karten oder engeren Pflichtzeiten. Originale
+51–60 bleiben als historische Regressionstests archiviert. Hinweise in vier
+Sprachen und Backend-Punktegrenzen sind angepasst. Konkrete Liefergraphen und
+Abnahme: [LEARNING-PATH.md](./LEARNING-PATH.md).
+
+**Als Nächstes:** menschlicher Durchlauf 50 → 60. Kapitel 7 (61–70) danach auf
+die neue Tiefe abstimmen; sein alter, leichter Einstieg ist noch unverändert.
+Neue Regeln weiterhin zuerst gemeinsam abstimmen.
 
 ### Neue Spielelemente – Vorschläge, noch nicht implementiert
 
@@ -77,7 +79,7 @@ Kapitel 6 ist noch nicht neu gebaut. Die alten 51–60 sind kein freigegebener E
    Energie-Erweiterung als alles gleichzeitig in Level 51 einzuführen.
 
 Erst Regeln und die ersten konkreten Rätsel abstimmen, dann die neue Mechanik
-bauen. Bestehende Level 01–50 dafür nicht nachträglich mit neuen Regeln überladen.
+bauen. Bestehende Level 01–60 dafür nicht nachträglich mit neuen Regeln überladen.
 
 ## Jetzt umgesetzt
 

@@ -6,14 +6,14 @@ Stand: 26. Dezember 2026.
 Alle zehn Kapitel sind umgesetzt. Die Erweiterungen wurden als getestete
 Pakete gebaut, nicht als zufällige Fülllevel.
 
-> **Aktuelle Qualitätsrunde:** Kapitel 1–5 wurden als zusammenhängender Lernpfad neu aufgebaut.
+> **Aktuelle Qualitätsrunde:** Kapitel 1–6 wurden als zusammenhängender Lernpfad neu aufgebaut.
 > Der verbindliche neue Lernpfad und die Kapitel-Abnahme stehen in
-> [LEARNING-PATH.md](./LEARNING-PATH.md). Kapitel 6–10 sind noch nicht dramaturgisch
+> [LEARNING-PATH.md](./LEARNING-PATH.md). Kapitel 7–10 sind noch nicht dramaturgisch
 > überarbeitet. Die folgenden Paketnachweise dokumentieren überwiegend den
 > ursprünglichen Ausbau, nicht eine bereits abgenommene Schwierigkeitskurve.
 
 Die detaillierten früheren Paketbeschreibungen und Leveltitel weiter unten sind
-historische Entwicklungsnachweise. Für die neu gebauten Level 01–50 gilt
+historische Entwicklungsnachweise. Für die neu gebauten Level 01–60 gilt
 ausschließlich der oben verlinkte Lernpfad.
 
 ## Dramaturgie
@@ -29,14 +29,14 @@ Alle veröffentlichten Level bleiben frei anwählbar.
 | 3 – Neue Wege durch die Werkstatt | 21–30 | Nach Spieltest erneut neu: zehn eigene Raumarchitekturen, Terrassen, Innenhof, Seitenflügel, Zwischenparken und abhängige Lieferungen statt derselben Fördervorlage. Niveau von Level 20 bleibt die Basis; erneuter Spieltest offen. |
 | 4 – Die vernetzte Fabrik | 31–40 | Neu: zehn eigene Raumpläne, ein Portalpaar, drei nötige Gewichte, Wartungswege, Rückfracht, geteilte Ankunft und vierfache Versorgung als Finale. Technisch geprüft; nach Korrekturen positives Spieltest-Feedback bis 40. |
 | 5 – Zerbrechliches Gleichgewicht | 41–50 | Erneut verschärft nach Feedback „41 leichter als 40“: fünf, ab 46 sechs notwendige Gewichte; gemeinsame Ladeplätze, echte Zugangsabhängigkeiten, Kiste als Brücke, Rettung vor Sprengung, gekoppelter Gegenverkehr und wartende B-Fracht. Mäher 45/48 bleiben. Neue Fassung noch menschlich prüfen. |
-| 6 – Wege durch den Raum | 51–60 | Portalpaare, getrennte Arbeitsräume und räumliche Abhängigkeiten. Fertig. |
+| 6 – Wege durch den Raum | 51–60 | Neu: sechs bis acht Gewichte, geschaltete Entladung, tragende Ankünfte, doppelte Umladung, kontrollierter Mäher und Rettung vor Sprengung. Anschluss an den neuen 50er gebaut; menschliche Abnahme offen. |
 | 7 – Energie im Takt | 61–70 | Timing beim Transport statt hektischer Reaktionen. Fertig. |
 | 8 – Die autonomen Gärten | 71–80 | Mäher als berechenbarer Mitspieler und Störfaktor; optionale Sammelwege. Fertig. |
 | 9 – Kettenreaktionen | 81–90 | Kontrollierte Wirkungsfolgen mit Zwischenstopps und Sicherungen. Fertig. |
 | 10 – Das Herz der Werkstatt | 91–100 | Meisterprüfungen aus bekannten Regeln; großes, lesbares Finale. Fertig. |
 
-Die ehemaligen Funktions-Testlevel 01–50 wurden durch den neuen Lernpfad ersetzt.
-Level 51–100 bleiben in dieser Runde unverändert und werden kapitelweise geprüft.
+Die ehemaligen Funktions-Testlevel 01–60 wurden durch den neuen Lernpfad ersetzt.
+Level 61–100 bleiben in dieser Runde unverändert und werden kapitelweise geprüft.
 Das Spiel ist noch nicht veröffentlicht; bestehende Test-Boards erfordern keine
 neue Wertungsversion. Der alte Lernpfad ist ausdrücklich nicht mehr verbindlich.
 

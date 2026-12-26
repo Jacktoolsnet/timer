@@ -8,10 +8,14 @@ import {robbyPushTerrainAllows,robbyTransportTarget,type RobbySnapshot} from './
  * held by cargo retain the optimistic answer. */
 export function robbyTerminalSupplyPossible(g:RobbySnapshot,possible:readonly ReadonlySet<number>[]):boolean{
  if(g.objects.some(o=>o.kind==='bomb'||o.kind==='balloon')||g.mowers?.length||g.magnets?.length)return true;
- // This guard only proves a shortage. With enough loads for every input,
- // leave placement/access analysis to the ordinary route relaxation.
- if(g.objects.length>=(g.circuits??[]).filter(c=>!c.switches?.length).reduce((n,c)=>n+c.plates.length,0))return true;
  const key=(x:number,y:number)=>y*g.width+x,coords=(id:number)=>({x:id%g.width,y:Math.floor(id/g.width)});
+ // A load permanently stranded outside every plate/door is no longer supply,
+ // even though it still exists in the snapshot. Keep the route relaxation's
+ // deliberately generous future positions; never require a particular solution.
+ const controls=(g.circuits??[]).filter(c=>!c.switches?.length);
+ const allTargets=new Set(controls.flatMap(c=>[...c.plates,...c.gates].map(p=>key(p.x,p.y))));
+ const usefulLoads=(targets:ReadonlySet<number>)=>possible.filter(cells=>[...cells].some(id=>targets.has(id))).length;
+ if(usefulLoads(allTargets)>=controls.reduce((n,c)=>n+c.plates.length,0))return true;
  const neighbors=(id:number)=>{const {x,y}=coords(id);return [[x-1,y],[x+1,y],[x,y-1],[x,y+1]].filter(([x,y])=>x>=0&&y>=0&&x<g.width&&y<g.height).map(([x,y])=>key(x,y));};
  const solid=(id:number)=>id<0||id>=g.tiles.length||['wall','brick','magnet'].includes(g.tiles[id]);
  const walk=(start:number,blocked:(id:number)=>boolean)=>{
@@ -32,7 +36,9 @@ export function robbyTerminalSupplyPossible(g:RobbySnapshot,possible:readonly Re
   const circuits=(g.circuits??[]).filter(c=>c.plates.length&&!c.switches?.length&&c.gates.some(p=>corridor.has(key(p.x,p.y)))&&
    !walk(player,id=>solid(id)||id!==player&&c.gates.some(p=>key(p.x,p.y)===id)).has(goal));
   if(circuits.length<2)continue;
-  if(g.objects.length>=circuits.reduce((n,c)=>n+c.plates.length,0))continue;
+  const relevant=new Set(circuits.flatMap(c=>[...c.plates,...c.gates].map(p=>key(p.x,p.y))));
+  const loads=usefulLoads(relevant);
+  if(loads>=circuits.reduce((n,c)=>n+c.plates.length,0))continue;
   const entrances=new Set([...corridor].flatMap(id=>neighbors(id).filter(n=>!solid(n)&&!corridor.has(n))));
   if(entrances.size!==1)continue;
   const gates=new Set(circuits.flatMap(c=>c.gates.filter(p=>corridor.has(key(p.x,p.y))).map(p=>key(p.x,p.y))));
@@ -45,7 +51,7 @@ export function robbyTerminalSupplyPossible(g:RobbySnapshot,possible:readonly Re
   };
   // Optimistically clear moss/supports, ignore cargo and open every gate. A
   // possible unattended transfer of power makes a joint static count unsafe.
-  const cargoReach=(start:number,manual:boolean,crate:boolean)=>{
+  const cargoReach=(start:number,manual:boolean,crate:boolean,allowRoll:(id:number,d:number)=>boolean=()=>true)=>{
    const seen=new Set<number>(),queue=[start];
    for(let i=0;i<queue.length;i++){
     const id=queue[i];if(seen.has(id)||solid(id)||g.tiles[id]==='exit')continue;seen.add(id);
@@ -54,7 +60,7 @@ export function robbyTerminalSupplyPossible(g:RobbySnapshot,possible:readonly Re
     for(const d of belts(id))if(x+d>=0&&x+d<g.width)queue.push(id+d);
     for(const d of [-1,1]){
      if(x+d<0||x+d>=g.width)continue;
-     if(!crate&&y+1<g.height&&!solid(id+d+g.width))queue.push(id+d);
+     if(!crate&&y+1<g.height&&!solid(id+d+g.width)&&allowRoll(id,d))queue.push(id+d);
      if(manual&&x-d>=0&&x-d<g.width&&!solid(id-d)&&robbyPushTerrainAllows(g,crate?'crate':'rock',x+d,y))queue.push(id+d);
     }
     // A one-tick ordinary lift cannot be followed by a manual sideways push.
@@ -70,7 +76,32 @@ export function robbyTerminalSupplyPossible(g:RobbySnapshot,possible:readonly Re
   }));
   if(liftSupport)continue;
   const targets=new Set([...plates,...gates]);
-  if([...plates].some(id=>[...cargoReach(id,false,false)].some(n=>n!==id&&targets.has(n))))continue;
+  // A sphere cannot supply a high plate and later roll into the sealed socket
+  // that was indispensable as its delivery bridge. Once filled, that socket's
+  // weight can never leave. Do not invent an automatic reuse of its occupant.
+  // Retain every other possible arrival (above, another side, portal or belt),
+  // and a sphere ALREADY on the plate: its history may have freed the socket.
+  const arrivals=new Map<number,Set<number>>();
+  const canArriveWithoutSocket=(index:number,plate:number,socket:number)=>{
+   const o=g.objects[index];if(key(o.x,o.y)===plate)return true;
+   let reach=arrivals.get(index);
+   if(!reach){reach=cargoReach(key(o.x,o.y),true,false);arrivals.set(index,reach);}
+   const {x,y}=coords(plate),portal=robbyTransportTarget(g,x,y);
+   if(y>0&&reach.has(plate-g.width)||portal&&reach.has(key(portal.x,portal.y)))return true;
+   return [-1,1].some(d=>{
+    const from=plate+d;if(x+d<0||x+d>=g.width||!reach!.has(from))return false;
+    if(belts(from).includes(-d))return true;
+    return from+g.width!==socket&&x+2*d>=0&&x+2*d<g.width&&!solid(plate+2*d);
+   });
+  };
+  const automaticReuse=[...plates].some(plate=>g.objects.some((o,i)=>possible[i]?.has(plate)&&
+   [...cargoReach(plate,false,o.kind==='crate',(id,d)=>{
+    const {x,y}=coords(id),socket=id+d+g.width;
+    if(x+d<0||x+d>=g.width||y+1>=g.height||!plates.has(socket)||!solid(id+g.width))return true;
+    const sealed=solid(socket-1)&&solid(socket+1)&&solid(socket+g.width);
+    return !sealed||canArriveWithoutSocket(i,id,socket);
+   })].some(n=>n!==plate&&targets.has(n))));
+  if(automaticReuse)continue;
   let minimum=0;
   for(const c of circuits){
    const permanent=c.plates.filter(p=>{
@@ -81,7 +112,7 @@ export function robbyTerminalSupplyPossible(g:RobbySnapshot,possible:readonly Re
    // after its irreversible input deliveries. Permit the cheaper alternative.
    minimum+=Math.min(c.plates.length,permanent+1);
   }
-  if(g.objects.length<minimum)return false;
+  if(loads<minimum)return false;
  }
  return true;
 }

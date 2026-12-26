@@ -2,9 +2,9 @@ import {ROBBY_MAGNET_RANGE,robbyBeltDirection,robbyPushTerrainAllows,robbyTile,r
 import {robbyTerminalSupplyPossible} from './robby-terminal-supply.ts';
 
 /** A conservative impossibility check, not an exhaustive puzzle solver.
- * Assume moss/hearts can be cleared, movable objects can leave, and bombs can
- * reach even physically optimistic positions. Only stop a run when even this
- * relaxed world has no route to the exit or a required heart. */
+ * Relax future cargo/bomb positions, but do not assume access THROUGH current
+ * cargo to clear its own support or pushing position. Only stop a run when
+ * even this relaxed world has no route to the exit or a required heart. */
 export function robbyHasPossibleRoute(game:RobbySnapshot):boolean{
  const key=(x:number,y:number)=>y*game.width+x;
  const inside=(x:number,y:number)=>x>=0&&y>=0&&x<game.width&&y<game.height;
@@ -100,12 +100,15 @@ export function robbyHasPossibleRoute(game:RobbySnapshot):boolean{
  const weights=[...game.objects.filter(o=>o.kind!=='balloon'),...(game.mowers??[]).map(m=>({...m,kind:'mower' as const}))];
  const positions=weights.map(o=>new Set([key(o.x,o.y)]));
  const stablePositions=weights.map(o=>new Set([key(o.x,o.y)]));
- // Occupied arrival pads are not walking edges. In particular, do not reach
- // the pusher/diggable support THROUGH the very cargo that needs clearing.
- // Grow clearable pads alongside gate power instead of assuming that circular
- // access. Other movable cargo retains the deliberately relaxed treatment.
- const heldPads=new Set(game.objects.filter(o=>robbyTransportTarget(game,o.x,o.y)).map(o=>key(o.x,o.y)));
- const walkBlocked=(x:number,y:number)=>blocked(x,y)||heldPads.has(key(x,y))&&!(game.player.x===x&&game.player.y===y);
+ // No stationary cargo is a walking edge until there is an independently
+ // possible way to clear it. Otherwise a crate above inaccessible moss could
+ // grant the very access needed to dig its support or stand behind it.
+ const heldCargo=new Set(game.objects.map(o=>key(o.x,o.y)));
+ const walkBlocked=(x:number,y:number)=>blocked(x,y)||heldCargo.has(key(x,y))&&!(game.player.x===x&&game.player.y===y);
+ // The broad blast relaxation above keeps future cracked passages possible.
+ // It must not also free current cargo THROUGH a still-unpowered gate: that
+ // can invent a circular rescue by the bomb whose release needs this cargo.
+ const accessBlast=new Set<number>();
  // Bipartite matching: a weight cannot press two plates simultaneously.
  const canPower=(plates:{x:number;y:number}[],robotPlate:(x:number,y:number)=>boolean,excluded=-1,transientPlate:(x:number,y:number)=>boolean=()=>false,origin?:{x:number;y:number})=>{
   if(!plates.length)return false;
@@ -134,33 +137,52 @@ export function robbyHasPossibleRoute(game:RobbySnapshot):boolean{
   const accessible=flood(game.player.x,game.player.y,walkBlocked);
   // A mower can clear a remote support even when Robby cannot reach that room.
   // It cannot use transport pads, but its possible ordinary routes still count.
-  const mowerReach=(game.mowers??[]).map(m=>flood(m.x,m.y,(x,y)=>blocked(x,y)||['heart','exit','transport'].includes(robbyTile(game,x,y))));
+  const mowerReach=(game.mowers??[]).map(m=>flood(m.x,m.y,(x,y)=>walkBlocked(x,y)||['heart','exit','transport'].includes(robbyTile(game,x,y))));
+  for(const bomb of bombs)for(const id of flood(bomb.x,bomb.y,(x,y)=>{
+   const t=robbyTile(game,x,y);if(!inside(x,y)||t==='wall'||t==='magnet'||t==='brick'&&!accessBlast.has(key(x,y)))return true;
+   if(!closed.has(key(x,y)))return false;
+   const c=game.circuits?.find(c=>c.gates.some(g=>g.x===x&&g.y===y));
+   // Robby may hold a remote plate while a bomb moves automatically. Do not
+   // require that he can walk through that gate after leaving the plate.
+   const index=weights.findIndex(w=>w.id===bomb.id&&w.kind==='bomb');
+   return !c||!switchable.has(c.channel)&&!canPower(c.plates,(px,py)=>accessible.has(key(px,py)),index,()=>false,bomb);
+  })){
+   const x=id%game.width,y=Math.floor(id/game.width);
+   for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++)if(inside(x+dx,y+dy)&&!accessBlast.has(key(x+dx,y+dy))){accessBlast.add(key(x+dx,y+dy));changed=true;}
+  }
   for(const o of game.objects){
-   const {x,y}=o,id=key(x,y);if(!heldPads.has(id))continue;
+   const {x,y}=o,id=key(x,y);if(!heldCargo.has(id))continue;
    // Cleared floors allow automatic motion without Robby. Moss/hearts and
    // fragile supports, however, cannot be removed from an inaccessible room.
-   // Gates/other cargo stay optimistic here; the weight analysis below still
-   // checks power and stable support before using a possible delivery.
-   const free=(nx:number,ny:number)=>{
-    if(objectBlocked(nx,ny)||heldPads.has(key(nx,ny)))return false;
-    return !['moss','heart','fragile'].includes(robbyTile(game,nx,ny))||accessible.has(key(nx,ny))||mowerReach.some(cells=>cells.has(key(nx,ny)))||blastable.has(key(nx,ny))||game.floors?.some(f=>f.x===nx&&f.y===ny&&f.breakAt!==undefined);
+   // Gate power, independent cargo moves and remote helpers grow together;
+   // none may justify the access needed for its own first move.
+   const free=(nx:number,ny:number,standing?:{x:number;y:number})=>{
+    if(objectBlocked(nx,ny)||heldCargo.has(key(nx,ny)))return false;
+    if(closed.has(key(nx,ny))){
+     const c=game.circuits?.find(c=>c.gates.some(g=>g.x===nx&&g.y===ny));
+     const index=weights.findIndex(w=>w.id===o.id&&w.kind===o.kind);
+     if(!c||!switchable.has(c.channel)&&!canPower(c.plates,(px,py)=>accessible.has(key(px,py))&&(!standing||standing.x===px&&standing.y===py),index,()=>false,{x,y}))return false;
+    }
+    return !['moss','heart','fragile'].includes(robbyTile(game,nx,ny))||accessible.has(key(nx,ny))||mowerReach.some(cells=>cells.has(key(nx,ny)))||accessBlast.has(key(nx,ny))||game.floors?.some(f=>f.x===nx&&f.y===ny&&f.breakAt!==undefined);
    };
-   const target=robbyTransportTarget(game,x,y)!;
+   const target=robbyTransportTarget(game,x,y);
    const arrival=o.portalLock?.x===x&&o.portalLock.y===y;
-   const transfer=!arrival&&free(target.x,target.y);
-   const fall=arrival&&free(x,y+(o.kind==='balloon'?-1:1));
-   const roll=arrival&&o.kind!=='crate'&&o.kind!=='balloon'&&[-1,1].some(dx=>free(x+dx,y)&&free(x+dx,y+1));
+   const transfer=!!target&&!arrival&&free(target.x,target.y);
+   const automatic=!target||arrival;
+   const fall=automatic&&free(x,y+(o.kind==='balloon'?-1:1));
+   const roll=automatic&&o.kind!=='crate'&&o.kind!=='balloon'&&[-1,1].some(dx=>free(x+dx,y)&&free(x+dx,y+1));
    const push=o.kind!=='balloon'&&(o.kind==='crate'?neighbors:[[-1,0],[1,0]]).some(([dx,dy])=>
-    accessible.has(key(x-dx,y-dy))&&free(x+dx,y+dy)&&robbyPushTerrainAllows(game,o.kind,x+dx,y+dy));
-   const pulled=arrival&&o.kind==='rock'&&magnetic(x,y).some(dx=>free(x+dx,y));
-   if(o.kind==='bomb'||o.moving||blastable.has(id)||transfer||fall||roll||push||pulled){heldPads.delete(id);changed=true;}
+    accessible.has(key(x-dx,y-dy))&&free(x+dx,y+dy,{x:x-dx,y:y-dy})&&robbyPushTerrainAllows(game,o.kind,x+dx,y+dy));
+   const pulled=automatic&&o.kind==='rock'&&magnetic(x,y).some(dx=>free(x+dx,y));
+   const carried=o.kind!=='balloon'&&beltDirections(x,y).some(dx=>free(x+dx,y));
+   if(o.moving||accessBlast.has(id)||o.kind==='crate'&&robbyTile(game,x,y)==='barrier'||transfer||fall||roll||push||pulled||carried){heldCargo.delete(id);changed=true;}
   }
   // Mowers can still reach switches/plates when Robby is cut off. Deliberately
   // relax their deterministic headings (never assume a potential helper dead).
   for(const c of game.circuits??[])if(!switchable.has(c.channel)&&c.switches?.some(p=>accessible.has(key(p.x,p.y))||mowerReach.some(cells=>cells.has(key(p.x,p.y))))){switchable.add(c.channel);changed=true;}
   for(const [index,o] of weights.entries()){
    if(o.kind!=='mower'&&fixed.has(key(o.x,o.y)))continue;
-   if(heldPads.has(key(o.x,o.y)))continue;
+   if(heldCargo.has(key(o.x,o.y)))continue;
    if(o.kind==='mower'){
     const cells=mowerReach[(game.mowers??[]).findIndex(m=>m.id===o.id)];
     for(const id of cells??[])if(!positions[index].has(id)){positions[index].add(id);stablePositions[index].add(id);changed=true;}
@@ -177,7 +199,7 @@ export function robbyHasPossibleRoute(game:RobbySnapshot):boolean{
    // Moving directly from a plate into its adjacent gate is legal: the gate
    // is powered before the move and remains open once occupied by the cargo.
    const canEnter=(x:number,y:number,standing?:{x:number;y:number},origin?:{x:number;y:number})=>{
-    if(!inside(x,y)||hard(x,y)||heldPads.has(key(x,y))||robbyTile(game,x,y)==='exit')return false;
+    if(!inside(x,y)||hard(x,y)||heldCargo.has(key(x,y))||robbyTile(game,x,y)==='exit')return false;
     if(standing&&!robbyPushTerrainAllows(game,o.kind,x,y))return false;
     if(robbyTile(game,x,y)!=='gate'||occupiedGates.has(key(x,y)))return true;
     const circuit=game.circuits?.find(c=>c.gates.some(g=>g.x===x&&g.y===y));

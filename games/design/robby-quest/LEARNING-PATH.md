@@ -3,7 +3,8 @@
 Stand: 26. Dezember 2026. **100 vorhandene Level; Kapitel 1–4 sind nach
 Spieltest positiv abgenommen. Kapitel 5 wurde nach erneutem Feedback zum zu
 leichten Anschluss an 40 nochmals verschärft und muss neu gespielt werden.**
-Mäher bleiben in 45/48; 6–10 sind weiterhin alte Entwürfe. Lösbarkeit ist keine
+Mäher bleiben in 45/48. Kapitel 6 (51–60) ist ebenfalls neu gebaut;
+7–10 bleiben alte Entwürfe. Auch Kapitel 6 wartet auf den menschlichen Test. Lösbarkeit ist keine
 Qualitäts- oder Schwierigkeitsbewertung.
 
 Das Spiel ist laut Betreiber noch nicht veröffentlicht. Bestehende Test-Ranglisten
@@ -24,8 +25,8 @@ Anfängeraufgaben führen; gleichzeitig nicht alle neuen Elemente sofort bündel
 | 3 · 21–30 | Dauerhafte Schalter, Rissstützen, erste gezielte Sprengung | Auf Level 20 aufbauen, aber eigene Raumformen und Lösungswege statt Variationen derselben Förderstrecke | Neu gebaut, nach Korrekturen positives menschliches Feedback bis 40 |
 | 4 · 31–40 | Erste Transportportale, Serviceweg versus Fracht | Ein Portalpaar in bekannte Lieferaufgaben einbauen; sichtbare Ankunft, feste Zwischenablagen und sicherer Rückweg, kein Neustart der Schwierigkeit | Neu gebaut, nach Korrekturen positives menschliches Feedback bis 40 |
 | 5 · 41–50 | Voneinander abhängige Lieferungen, tragende Fracht, Zugangsreihenfolge | Fünf Gewichte ab 41, sechs ab 46; Empfangsräumung, I → III → II, Brücke, Sprengrettung und gekoppelter Gegenverkehr | Erneut verschärft; neuer menschlicher Durchlauf 40 → 50 offen |
-| 6 · 51–60 | Anspruchsvollere, gekoppelte Logistik; mehrere Portalpaare, kontrollierte Helfer | Mindestens sechs Gewichte als Basis, drei oder mehr voneinander abhängige Entscheidungen; neue Regel vorher abstimmen | Offen; höhere Rätseltiefe ausdrücklich gewünscht |
-| 7 · 61–70 | Taktbarrieren und schaltbare Magnetfelder | Getrennte sichere Einführung; großzügige Transportfenster statt Reflexprüfung | Offen |
+| 6 · 51–60 | Anspruchsvollere, gekoppelte Logistik; mehrere Portalpaare, kontrollierte Helfer | Mindestens sechs Gewichte als Basis, drei oder mehr voneinander abhängige Entscheidungen; neue Regel vorher abstimmen | Neu gebaut: sechs bis acht Gewichte, Umladung, tragende Ankünfte, Mäherfreigabe und Sprengrettung; menschlicher Test 50 → 60 offen |
+| 7 · 61–70 | Taktbarrieren in gekoppelter Logistik; Magnetsteuerung aus 58 vertiefen | Auf der räumlichen Planung aus 60 aufbauen; großzügige sichere Wartezonen statt Reflexprüfung oder neuem Tutorial | Offen |
 | 8 · 71–80 | Anspruchsvollere Mäher-/Gartenkombinationen | Mäher bereits in 45/48 vorgestellt; hier vertiefen, keine zufallsabhängige Pflichtlösung | Offen |
 | 9 · 81–90 | Kontrollierte Ketten aus bekannten Regeln | Zwei bis drei erkennbare Etappen, Zwischenhalte und sichere Vorbereitung | Offen |
 | 10 · 91–100 | Meisterschaft und Abschluss | Sinnvolle Gesamträtsel, letzte Gartenpause, Finale in klaren Teilzielen | Offen; insbesondere unnötige/eingemauerte Tore prüfen |
@@ -602,3 +603,145 @@ hatte unter Software-WebGL und paralleler Suite die Sprengung noch nicht innerha
 von 60 Sekunden erreicht; kleinere Desktop-Testfläche und ausreichend lange
 Zeitgrenze verwendet, keine Simulationsregel verändert. Games-Deployment-ZIP erneuert.
 Privater statischer Produktions-Snapshot statt HMR, Testserver/Kopie anschließend entfernt.
+
+
+## Kapitel 6 – Wege durch den Raum, neu aufgebaut
+
+51 übernimmt die Sechs-Gewichte-Planung aus dem neuen Level 50. Keine neue
+Einführung von Portalen und kein Rückfall auf einzelne Schalter-Aufgaben.
+Alle Karten behalten acht Herzen, 16×11 Felder und die unveränderten Physikregeln.
+
+| Level | Titel | Verknüpfte Entscheidungen / Steigerung |
+| --- | --- | --- |
+| 51 | Die gekoppelte Empfangshalle | Belegtes A entladen → I-Fracht vorbereiten → beide II-Gewichte geben B-Bombe automatisch frei → untere III-Versorgung. Weiches I-Fundament erhalten. Sechs Gewichte wie 50, aber bereits belegte Ankunft und automatische Folge. |
+| 52 | Die gesperrte Sortieretage | Erste linke Ankunft seitlich räumen → zweite linke Fracht plus lokales Gewicht versorgen drei I-Platten → untere Entladeetage wird erreichbar → Bewohner aus rechtem Schacht nehmen → Bandumkehr und dritte obere Fracht. III ist nur Bandsteuerung. |
+| 53 | Die gestapelte Brücke | Obere von zwei gestapelten Kisten zuerst versorgen → untere durch A heben; dessen Bewohner zuvor entladen. III-Kiste bildet Brücke unter der I-Kugel. Erst I öffnet den unteren rechten II-Auftrag. |
+| 54 | Die doppelte Umladung | Oberen B-Empfang räumen → A-Fracht nach unten → einzeln über B wieder nach oben → erste rechte I-Kiste trägt die nächste II-Ankunft. Drei Paare: Fracht, Umladung, Inspektion; sechs Endgewichte. |
+| 55 | Der freigegebene Helfer | Empfang vorab entladen → zwei II-Lieferungen öffnen das Mähergehege → Mäher gräbt seine eigene Fracht frei und wird von ihr gestoppt → I öffnet den rechten unteren III-Auftrag. Keine zufällige Pflicht-Rennsituation; zwei optionale Blumen. |
+| 56 | Fracht aus der Tiefe | Bombe öffnet vertikalen Frachtschacht; separater Serviceweg bleibt bestehen. B-Bewohner auf II räumen → obere B-Fracht auf I → tiefe C-Fracht hochschicken, über II warten lassen → II vervollständigen und hoch entladen. C muss den späteren unteren Schiebeplatz vor der letzten III-Lieferung freigeben. |
+| 57 | Das tragende Empfangsgewicht | Sieben Endgewichte. A-Bewohner weit genug entladen → erste A-Lieferung auf I → erst danach weichen Empfangsboden öffnen. B muss vor dem darunterliegenden I-Schacht versandt werden; wartet auf drei I-Gewichte. Erste I-Fracht trägt B-Ankunft. Linken Bandsockel erst nach Hinfracht für A-Rücklieferung öffnen. |
+| 58 | Die magnetische Spedition | Sieben Gewichte. Feld sichern → Bewohner retten → Zuglinie vorbereiten → erster Schubs in Magnetreichweite. Kugel landet auf geretteter Kiste, zwei II-Etagen entstehen. Drei II-Gewichte geben C frei; insgesamt vier I-Aufträge. III schaltet nur Magneten und umgeht keine Ausgangsversorgung. |
+| 59 | Der gesicherte Sprenghof | Sieben Gewichte. Zwei III-Aufträge öffnen erst die Rettungsposition → Bewohner zwei Felder aus Sprengbereich schieben → Bombe über A öffnet unteren Frachtquergang → nächste A-Fracht nach I. Linker Bandsockel wird erst nach der Hinfracht für die lokale II-Lieferung entfernt. Oberer Rettungsdurchgang ist kein Cargo-Bypass zum unteren Ziel. |
+| 60 | Die dreifache Raumprüfung | Acht Gewichte. Bewusster Rückgriff auf 54, aber neue Voraussetzungen: linke III-Kiste vor I-Bewohner, rechte II-Kiste vor oberer III-Fracht → beide III-Gewichte öffnen erst die Schiebeposition der Umladung. Zwei einzelne Lieferungen A → B, tragende I/II-Etagen und rückwärts angeordneter abgeschlossener I/J/K-Ausgang. |
+
+Die Schlussprüfung erinnert absichtlich an 54, statt eine unangekündigte neue
+Regel einzuführen. Die übrigen Raumpläne sind weder gespiegelte Varianten einer
+Vorlage noch bloß ein zusätzlicher Rissboden. Mauer-Unterschiede sind nur eine
+Strukturprüfung, keine Messung von Spannung oder Schwierigkeit.
+
+### Prüfung und Abnahme
+
+- Vollständige Lösungen mit echten Richtungs-/Warte-Eingaben, danach unabhängiger
+  Replay mit identischem Snapshot. Keine nachträglichen Objekt-/Terrainkorrekturen.
+- Lange Anfangspause und langsames Erkunden, verschiedene Bandstartphasen; auf
+  jedem Simulationsschritt Prüfung gegen fälschliche Sackgassen.
+- Jeder Endstromkreis einzeln als Ausgangssperre geprüft, während alle anderen
+  Tore offen und Sprengwände bereits entfernt sind. Alle Endgewichte schließen
+  bei Wegnahme ihre wirkliche Ausgangsversorgung, keine Deko-Aufträge.
+- Alle nichtfesten Räume erreichbar, keine eingemauerten Tore; neue gezielte
+  Prüfungen für automatische Bombenfreigabe, Stützbrücke, Mäherstopp, wartende
+  Fracht, magnetische gestapelte Ankunft und Rettung vor Sprengung.
+- Echte vorzeitige Bombe in 59 zerstört den ungeretteten Bewohner und wird als
+  Sackgasse erkannt. Entferntes I-Fundament in 51 wird ohne erzwungenen Tod erkannt.
+- Historische 51–60 vollständig zu den alten Testkarten archiviert; ihre bisherigen
+  Mechanik-/Hash-Regressionsprüfungen bleiben erhalten. IDs und workshop-v1 bleiben
+  wegen fehlender Veröffentlichung bestehen. Backend-Caps für 51–60 synchron:
+  800 Punkte, nur die beiden freiwilligen Blumen in 55 erlauben insgesamt 1000.
+
+**Menschliche Abnahme offen:** Besonders Übergang 50 → 51, Anstieg 56 → 57 und
+Abschluss 59 → 60 testen. Zeit-/Schrittzahlen und Lösbarkeit sind ausdrücklich
+kein Nachweis einer subjektiv nahtlosen Schwierigkeitskurve. Kapitel 7 ist noch
+nicht umgebaut; sein alter Einstieg ist keine neue Referenz für den Anschluss.
+
+Technischer Prüfstand dieser Fassung: **1315 Games-Unit-Tests erfolgreich**, davon
+47 neue Kapitel-6-Fälle. Sechs Robby-Backend-Tests und beide Backend-Typechecks
+sind erfolgreich. Astro-Prüfung: 480 Dateien, 0 Fehler/0 Warnungen, vier bereits
+vorhandene Hinweise; Produktionsbuild mit 104 Seiten. Vier gezielte Browserfälle
+auf Desktop/Tastatur und Smartphone/Touch prüfen die reale Empfangsräumung in 51,
+direkte Levelwahl mit Countdown, aktuelle deutsche/englische Hinweise, acht
+Gewichte im Finale und das Desktop-Vollbildmenü ohne innere Scrollfläche.
+Menüaufnahmen auf beiden Größen und das laufende Spielfeld von 60 visuell geprüft.
+Getestet wurde eine eingefrorene Produktionskopie, nicht eine sich per HMR ändernde
+Entwicklungsversion. Private Testserver und Kopie danach entfernt.
+
+Die Zusatzprüfungen deckten während des Baus unter anderem ein eingemauertes
+Servicetor in 53, ein von einem Herz überschriebenes Servicetor in 52 und einen
+seitlichen Ausgangs-Bypass in 60 auf; diese Stellen wurden korrigiert, bevor die
+obigen Prüfungen erfolgreich liefen. Der Sprenghof 59 besitzt außerdem keinen
+oberen Cargo-Umweg durch die Rettungsposition. Games-Deployment-ZIP erneuert
+(7,85 MiB); geänderte Backend-Punktegrenzen beim Deployment mitnehmen.
+
+### Nachkorrektur: blockierter Mooszugang in Level 51
+
+Die gemeldete Stellung mit Kisten auf `(9,5)`, `(11,3)` und `(14,4)` ist jetzt
+mit echten Lauf-, Schiebe- und Transportereingaben reproduziert. Die obere Kiste
+steht nicht mehr auf einem Transporter, sondern über noch ungeräumtem Moos.
+Der bisher nur für belegte Transporter geschützte Zugang wurde deshalb zu
+optimistisch behandelt: Robby durfte in der Prüfung durch die Kiste gehen, um
+unter genau dieser Kiste zu graben. Zusätzlich versprach die hinter II wartende
+Bombe eine Rettung, obwohl ihre Freigabe gerade von der blockierten Lieferung
+abhängt.
+
+Die Zugangsprüfung schützt jetzt sämtliche aktuellen Frachtpositionen, bis eine
+unabhängig mögliche Bewegung, erreichbare Freiräumung oder automatische Hilfe
+sie freigeben kann. Bombenrettungen berücksichtigen dabei die mögliche Versorgung
+ihrer Durchgangstore. Robby darf weiterhin auf einer entfernten Platte bleiben,
+während eine Bombe automatisch durch das versorgte Tor fällt. Das Level selbst
+und seine vorgesehenen Lösungswege wurden nicht verändert.
+
+Die fotografierte Sackgasse wird bereits beim versperrenden Schub erkannt und
+führt zur vorhandenen Auswahl **Neu starten / Menü**, ohne dass Robby erst sterben
+muss. Gegenproben bewahren einen noch offenen rechten Zugang, ein tatsächlich
+freies Fallfeld, Förderbandlieferungen, Transporter, Magnetzug, Mäherhilfe und
+bereits brechende Untergründe. Zwei alte Kurzfixtures wurden präzisiert: Ein
+angeblich freies Fallfeld war noch von unerreichbarem Moos bedeckt; ein schmaler
+Gang hatte hinter der Kugel keine tatsächliche Umgehung zu Herz und Ausgang.
+
+Prüfstand der Nachkorrektur: **1320 Games-Unit-Tests erfolgreich**, inklusive fünf
+neuer Fälle für die echte 51er-Sackgasse, deren noch rettbare Gegenprobe und die
+Zugangs-/Bombenregeln. Die vollständigen Kampagnen-Replays bleiben erfolgreich.
+Zwei zusätzliche Browserfälle in einer eingefrorenen Produktionskopie spielen die
+Sackgasse mit echten Tastatur- bzw. Touch-Eingaben nach, prüfen die Zwei-Icon-Auswahl
+bei noch lebendem Robby und starten Level 51 mit Countdown und null Schritten neu.
+Desktop- und Smartphone-Aufnahmen visuell geprüft. Lange künstliche Wartepausen
+des Unit-Fixtures wurden im Software-WebGL-Browser auf das tatsächliche Absetzen
+bzw. Brechen/Transportieren begrenzt; Spiellogik und Eingaben bleiben unverändert.
+Astro: 483 Dateien, 0 Fehler/0 Warnungen, vier bestehende Hinweise; 104 Seiten
+gebaut und Games-Deployment-ZIP erneuert (7,85 MiB). Keine Änderung am Levelplan,
+an Bestenlisten-IDs oder am Backend erforderlich.
+
+### Nachkorrektur: doppelte linke Ablage in Level 53
+
+Die gemeldete Stellung ist mit echten Eingaben nachgestellt: zuerst die obere
+Vorratskiste aus dem Stapel trennen, dann den Bewohner des A-Empfangs links auf I
+abladen und auch die nachgelieferte Kiste nach links schieben. Sie landet auf
+`(11,4)` über der nicht mehr verschiebbaren Kiste auf `(11,5)`. Es existieren
+weiter sechs Frachtobjekte, aber nur fünf können noch eine notwendige Platte oder
+ein Tor versorgen. Der vorherige Ressourcen-Schnellpfad zählte auch das dauerhaft
+verlorene Objekt mit.
+
+Die Mengenprüfung zählt jetzt nur noch potenziell nutzbare Gewichte für die
+jeweils benötigten Stromkreise. Eine zweite optimistische Annahme wurde ebenfalls
+begrenzt: Eine Kugel darf nicht als automatischer Gewichtstausch zwischen einer
+höheren Platte und einer dreiwandigen unteren Tasche dienen, wenn gerade diese
+unverlassbare Tasche schon als dauerhafter Unterbau für ihre Anlieferung benötigt
+wird. Kisten erhalten dabei keine fiktiven Rollbewegungen. Andere mögliche
+Anlieferungen und echte automatische Stromübergaben bleiben berücksichtigt.
+
+Drei neue reale 53er-Replays prüfen die frühe Sackgasse, dieselbe Stellung mit
+allen fünf anderen Gewichten bereits auf ihren Platten (einschließlich Kiste auf
+`(8,5)`) und die vollständige gültige Lösung mit umgekehrter Entladereihenfolge.
+Die **erste** linke Ablage ist ausdrücklich kein Fehler. Eine weitere Gegenprobe
+gewinnt ein kleines Level mit echter automatischer Kugelübergabe und weniger
+Gewichten als Platten: Anlieferung von oben, per Förderband oder bereits abgelegt.
+Levelplan, Spielphysik und die vorhandene Auswahl Neu starten / Menü bleiben
+unverändert. Kein Eingriff in Backend oder Bestenlisten-IDs.
+
+Prüfstand: **1324 Games-Unit-Tests erfolgreich**, inklusive der drei neuen
+53er-Replays, aller bisherigen Kampagnenlösungen und der 51er-Sackgassen.
+Die 47 gezielten Routen-/51-/53-Regressionsfälle sind zusätzlich erfolgreich;
+die Kugel-Gegenprobe prüft alle drei Anlieferungsarten mit echten Gewinnabläufen.
+Astro: 484 Dateien, 0 Fehler/0 Warnungen, vier bestehende Hinweise; 104 Seiten
+gebaut und Games-Deployment-ZIP erneuert (7,85 MiB). Da sich ausschließlich die
+Sackgassenlogik ändert, wurde kein neuer Browser-/Renderinglauf angesetzt; die
+bestehende UI-Verbindung zur Zwei-Icon-Auswahl bleibt unverändert.
