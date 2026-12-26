@@ -777,7 +777,7 @@
     "slug": "barcode",
     "name": "Barcode",
     "tag": "CODES ERZEUGEN & LESEN",
-    "title": "Barcode: QR-Codes erzeugen und sicher auslesen",
+    "title": "Barcode: QR-Codes erzeugen und auslesen",
     "seoTitle": "Barcode-Anleitung: QR, GiroCode, Scanner & Bild-API",
     "description": "Anleitung für JackTools Barcode: QR-Codes und Barcodes als PNG oder SVG erzeugen, GiroCode vorbereiten, Bilder und Kamera scannen und die Bild-API verwenden.",
     "lead": "Barcode verbindet einen Generator für viele Codeformate mit einem Bild- und Kameraleser. Wähle das passende Format, erzeuge ein Beispiel und lade deinen Code als PNG oder SVG herunter. Für WLAN, Kontakte und SEPA-Zahlungsdaten gibt es eigene Formulare; direkte Bild-URLs ergänzen den Einsatz in Dokumenten.",
@@ -818,7 +818,7 @@
         ],
         "steps": [
           "Suche nach einem Format und öffne seine Generatorseite.",
-          "Nutze zuerst „Beispieldaten“ und ersetze den Wert anschließend durch deine eigenen Daten.",
+          "Nutze zuerst „Beispiel verwenden“ und ersetze den Wert anschließend durch deine eigenen Daten.",
           "Stelle Beschriftung und Modulskalierung ein, erzeuge den Code und lade PNG oder SVG herunter."
         ],
         "example": null

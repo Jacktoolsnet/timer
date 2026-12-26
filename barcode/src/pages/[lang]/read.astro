@@ -12,7 +12,7 @@ const canonical=`https://barcode.jacktools.net/${lang}/read/`;
 const schema={'@context':'https://schema.org','@type':'WebApplication',name:t.title,description:t.description,url:canonical,inLanguage:lang,applicationCategory:'UtilitiesApplication',operatingSystem:'Any',isAccessibleForFree:true,offers:{'@type':'Offer',price:'0',priceCurrency:'EUR'}};
 ---
 <Layout lang={lang} title={t.title} description={t.description} route="read">
- <section class="barcode-intro"><p class="eyebrow">JACKTOOLS.NET / BARCODE</p><h1>{t.title}</h1><p>{t.description}</p></section>
+ <section class="barcode-intro"><h1>{t.title}</h1><p>{t.description}</p></section>
  <section id="barcode-reader" class="barcode-workspace" data-lang={lang}>
   <section class="barcode-panel" aria-labelledby="reader-upload-title">
    <h2 id="reader-upload-title">{c.sourceTitle}</h2>

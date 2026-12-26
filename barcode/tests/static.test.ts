@@ -45,6 +45,8 @@ test('homepages are localized discovery pages with visible SEO copy, not generat
   const html=read(`${lang}/index.html`);
   assert.ok(!html.includes('class="header-back"'));
   assert.ok(!html.includes('id="generator"'));assert.ok(!html.includes('id="build-url"'));assert.ok(html.includes('id="format-search"'));
+  assert.ok(html.indexOf('id="qr-tools-title"')>html.indexOf('<h1'));
+  assert.ok(html.indexOf('id="qr-tools-title"')<html.indexOf('id="format-search"'));
   assert.ok(html.includes('id="more-formats"'));assert.equal((html.match(/data-format="/g)||[]).length,formats.length);
   assert.ok(html.includes('class="format-use"'));assert.ok(html.includes('class="barcode-guide discovery-guide"'));
   const schema=JSON.parse(html.match(/<script type="application\/ld\+json">(.*?)<\/script>/s)![1]);
@@ -320,4 +322,22 @@ test('camera scanning is opt-in in server-rendered pages and privacy describes l
  }
  assert.ok(read('de/privacy/index.html').includes('erst nach Klick auf „Kamera starten“'));
  assert.ok(read('en/privacy/index.html').includes('without audio capture, video recording or uploads'));
+});
+
+test('QR assistants expose GiroCode as a native bank-icon link on discovery and QR generator pages',()=>{
+ for(const lang of ['en','de','es','fr'])for(const route of ['','qrcode/']){
+  const html=read(`${lang}/${route}index.html`);
+  const section=html.match(/<section\b[^>]*aria-labelledby="qr-tools-title"[^>]*>[\s\S]*?<\/section>/)![0];
+  assert.equal((section.match(/class="qr-tool-card"/g)||[]).length,6);
+  const card=section.match(new RegExp(`<a href="/${lang}/epc/"[^>]*>[\\s\\S]*?</a>`))![0];
+  assert.ok(card.includes('data-action-icon="bank"'));assert.ok(card.includes('GiroCode'));
+ }
+});
+
+test('all Barcode introductions omit the redundant brand eyebrow and retain one descriptive H1',()=>{
+ for(const lang of ['en','de','es','fr'])for(const route of ['',...formats,...qrAssistantIds,'read','usage']){
+  const html=read(`${lang}/${route?route+'/':''}index.html`);
+  assert.ok(!html.includes('JACKTOOLS.NET / BARCODE'),`${lang}/${route}: no repeated brand heading`);
+  assert.equal((html.match(/<h1(?:\s|>)/g)||[]).length,1,`${lang}/${route}: one H1`);
+ }
 });

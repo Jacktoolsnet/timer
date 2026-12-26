@@ -25,10 +25,11 @@ function walkingArea(g:RobbySnapshot,closedChannel?:number){
  * repeated upward pushes. Go merely chooses ordinary cardinal walking inputs. */
 function solve(level:number,delay=0,slow=false,flowers=false,stopBeforeExit=false,releaseMowerEarly=false){
  const g=newRobby(robbyLevelRows(level)),inputs:(Direction|undefined)[]=[];
- const safeSupports=new Set(({40:['5,6','5,7'],41:['5,5'],44:[],46:['12,4','12,5'],47:['7,5','9,6','13,6'],48:['11,4'],49:['4,9']} as Record<number,string[]>)[level]??[]);
- const rollingEdges=new Set(({42:['13,7'],45:['13,7'],47:['13,7'],48:['13,7'],49:['14,2']} as Record<number,string[]>)[level]??[]);
+ const safeSupports=new Set(({40:['5,5'],41:['5,5'],44:[],42:['5,8'],45:['7,5'],46:['12,4','12,5'],47:['6,4','7,5','9,6','13,6'],48:['6,5','11,4'],49:['4,9','6,7']} as Record<number,string[]>)[level]??[]);
+ const rollingEdges=new Set(({41:['3,7'],42:['13,7'],45:['13,7'],47:['13,7'],48:['13,7'],49:['14,2']} as Record<number,string[]>)[level]??[]);
  let cargoWarps=0,robotWarps=0,blasts=0;const deliveries=new Set<number>();
  const freightTrips:{id:number;from:{x:number;y:number};to:{x:number;y:number}}[]=[];
+ const stages=new Map<string,RobbySnapshot>(),mark=(name:string)=>stages.set(name,robbySnapshot(g));
  const assigned=new Map<string,number>();let reassigned=0;
  const plates=g.circuits!.flatMap(c=>c.plates);
  const tick=(d?:Direction)=>{
@@ -36,7 +37,7 @@ function solve(level:number,delay=0,slow=false,flowers=false,stopBeforeExit=fals
   for(const w of g.warps??[])if(w.tick===g.tick){if(w.entity==='robot')robotWarps++;else{cargoWarps++;deliveries.add(w.entity);freightTrips.push({id:w.entity,from:{...w.from},to:{...w.to}});}}
   blasts+=g.events.filter(e=>e.kind==='explode').length;
   for(const p of plates){const key=p.x+','+p.y,o=g.objects.find(o=>o.x===p.x&&o.y===p.y);
-   if(assigned.has(key)&&assigned.get(key)!==o?.id)reassigned++;
+   if(assigned.has(key)&&assigned.get(key)!==o?.id){reassigned++;assigned.delete(key);}
    if(o&&!assigned.has(key))assigned.set(key,o.id);
   }
   assert.notEqual(g.phase,'lost',`crushed in ${level+1}, tick ${g.tick}: ${JSON.stringify({p:g.player,o:g.objects})}`);
@@ -69,11 +70,14 @@ function solve(level:number,delay=0,slow=false,flowers=false,stopBeforeExit=fals
  wait(delay);
  switch(level){
  case 40:
-  shaft(5,5,2);go(4,2);go(2,2);push('right',2);
+  shaft(5,4,2);go(4,2);go(2,2);push('right',2);
+  mark('resident-blocks-dock');shaft(11,5,3);go(9,3);push('right');mark('dock-cleared'); // resident crate clears A and opens the service door
   go(10,3);shaft(9,5,3);release(6,2,'right',true);go(11,3);push('left');
-  go(3,8);go(4,8);go(1,8);push('right',2);
+  mark('before-return-blast');release(10,7,'right',true);mark('after-return-blast');assert.equal(robbyTile(g,4,6),'empty');assert.equal(robbyTile(g,3,7),'empty');
+  go(3,8);go(1,8);push('right');
   shaft(14,4,3);release(14,2,'up');break;
  case 41:
+  go(9,4);go(9,3);go(7,3);push('right');
   go(1,4);assert.deepEqual(robbyCircuitInputs(g,1),{pressed:[true,false],active:1,required:2,powered:false});
   assert.equal(robbyGateOpen(g,3,5),false,'Robby alone presses only the first of two inputs');
   shaft(1,4,2);go(3,2);push('left');
@@ -84,38 +88,43 @@ function solve(level:number,delay=0,slow=false,flowers=false,stopBeforeExit=fals
   shaft(8,7,4);go(5,4);go(5,3);release(5,2,'right',true);go(4,4);push('right',3);
   assert.deepEqual(robbyCircuitInputs(g,1),{pressed:[true,true],active:2,required:2,powered:true});
   assert.ok(g.circuits!.find(c=>c.channel===1)!.plates.every(p=>g.objects.some(o=>o.kind==='crate'&&o.x===p.x&&o.y===p.y)));
-  go(10,7);go(11,7);go(13,7);push('left',2);
-  shaft(3,9,8);release(3,7,'right');break;
+  mark('III-still-locked');shaft(3,9,8);release(3,7,'right');mark('III-service-open');
+  go(10,7);go(11,7);go(13,7);push('left',2);break;
  case 42:
+  mark('shaft-occupied');go(6,7);go(4,7);push('right');mark('shaft-cleared');safeSupports.delete('5,8');
   shaft(5,9,7);go(4,7);go(2,7);push('right',2);
   go(6,2);go(6,1);go(7,1);go(9,1);push('left',2);
   go(10,4);go(3,3);release(3,2,'left',true);assert.equal(robbyTile(g,11,4),'empty');
   shaft(12,5,2);go(12,1);go(14,2);push('left');
-  go(14,7);go(14,9);go(13,9);go(14,9);go(14,8);go(13,8);release(13,7,'up');break;
+  go(14,7);go(14,9);go(13,9);go(14,9);go(14,8);go(13,8);release(13,7,'right');break;
  case 43:
   // Prepare both branches while empty, leave every assigned weight in place.
-  shaft(2,6,5);shaft(11,6,3);go(2,8);go(4,8);push('left');
+  go(1,5);go(2,5);shaft(11,6,3);go(2,8);go(4,8);push('left');
   go(12,8);go(13,8);go(10,8);push('right',2);
-  release(5,2,'right',true);assert.ok(g.objects.some(o=>o.x===2&&o.y===6));
-  assert.equal(robbyBeltDirection(g,7,3),-1);assert.equal(cargoWarps,1);
+  release(5,2,'right',true);mark('first-on-shared-dock');go(3,5);push('left');mark('first-unloaded');
+  release(7,2,'right',true);assert.ok(g.objects.some(o=>o.x===2&&o.y===5));
+  assert.equal(robbyBeltDirection(g,7,3),-1);assert.equal(cargoWarps,2);mark('second-on-shared-dock');
   go(7,9);go(6,9);assert.equal(robbyBeltDirection(g,7,3),1);release(9,2,'left',true);break;
  case 44:
   if(flowers){wait(28);go(2,6);go(12,5);}
   shaft(4,6,4);go(2,4);push('right');
   shaft(14,4,2);go(13,2);go(11,2);push('right',2);
   go(4,8);go(2,8);push('right');
-  go(10,6);go(10,5);go(9,5);go(7,5);push('right'); // roll/push towards the supported receiver
+  mark('bridge-not-built');go(11,5);release(10,5,'left');mark('bridge-built'); // first build the load-bearing bridge on III
+  go(9,5);go(7,5);push('right',3); // the sphere crosses above that crate to the third I input
   go(7,3);break;
  case 45:
   shaft(5,4,2);go(4,2);go(2,2);push('right',2);
-  shaft(14,4,2);go(13,2);go(11,2);push('right',2);
+  go(6,3);shaft(7,4,3);release(6,2,'left',true);go(5,3);push('right');
+  mark('I-supplied');shaft(5,9,7);go(7,7);push('left');
+  go(14,7);go(14,9);go(13,9);go(14,9);go(14,8);go(13,8);release(13,7,'right');
+  mark('III-unloading-open');shaft(14,4,2);go(13,2);go(11,2);push('right',2);
   go(10,3);go(10,2);shaft(9,4,2);
   // A low crate must first travel upwards; it never replaces another plate's cargo.
   go(4,8);go(3,8);go(1,8);push('right',2);
-  go(11,3);push('left');
-  shaft(5,9,7);go(7,7);push('left');
-  go(14,7);go(14,9);go(13,9);go(14,9);go(14,8);go(13,8);release(13,7,'right');break;
+  go(11,3);push('left');break;
  case 46:
+  go(6,4);push('left',2);mark('blast-zone-cleared'); // save the exposed crate and clear the first I delivery's path
   shaft(12,3,1);go(11,1);go(9,1);push('right',2);
   shaft(4,4,2);go(6,2);push('left');
   go(6,4);go(3,3);release(3,2,'left',true);assert.equal(robbyTile(g,6,5),'empty'); // bomb arrives above the cracked divider
@@ -124,13 +133,14 @@ function solve(level:number,delay=0,slow=false,flowers=false,stopBeforeExit=fals
   shaft(9,9,7);go(8,7);go(6,7);push('right',2);break;
 
  case 47:
+  go(7,3);push('left');mark('overhead-cleared');safeSupports.delete('6,4');
   if(!releaseMowerEarly){go(3,7);go(5,7);push('left',2);}
   shaft(9,5,4);go(7,4);go(7,3);release(7,2,'left',true);go(6,4);push('right',2);
   go(6,8);go(7,8);go(9,8);push('left',2);
   if(releaseMowerEarly){
    for(let n=0;n<1400&&g.mowers![0].x<3;n++)wait(1);
    assert.ok(g.mowers![0].x>=3,`mower release: ${JSON.stringify({m:g.mowers,c:g.circuits,o:g.objects})}`);
-   return {g,inputs,cargoWarps,deliveries,robotWarps,blasts,go,safeSupports,freightTrips,reassigned};
+   return {g,inputs,cargoWarps,deliveries,robotWarps,blasts,go,safeSupports,freightTrips,reassigned,stages};
   }
   shaft(13,5,2);go(11,2);push('right');
   go(14,7);go(14,9);go(13,9);go(14,9);go(14,8);go(13,8);release(13,7,'right');break;
@@ -140,30 +150,33 @@ function solve(level:number,delay=0,slow=false,flowers=false,stopBeforeExit=fals
   go(12,3);push('left');safeSupports.delete('11,4');go(11,4);
   // Supply the adjacent III job before the return crate occupies its pushing position.
   shaft(6,9,6);go(4,6);push('right');
-  // Next A -> left, without moving the first plate's crate again.
-  go(12,2);release(11,2,'right',true);go(2,3);push('right');
-  go(9,6);go(7,6);push('right');
-  go(14,7);go(14,9);go(13,9);go(14,9);go(14,8);go(13,8);release(13,7,'right');break;
+  shaft(9,6,2);go(7,2);push('right');
+  go(14,7);go(14,9);go(13,9);go(14,9);go(14,8);go(13,8);release(13,7,'right');
+  mark('III-cargo-crossing-open');
+  // III reopens the loaded crossing; its II delivery must precede the return crate.
+  go(8,5);go(8,4);go(5,4);push('right',2);mark('crossing-delivered');
+  go(12,2);release(11,2,'right',true);go(2,3);push('right');break;
  case 49:
   go(10,3);go(7,2);release(6,2,'right',true);assert.equal(robbyTile(g,11,3),'empty');
   shaft(9,5,3);shaft(12,5,3);
   release(4,2,'left',true);go(11,3);push('left');
   release(2,2,'left',true);go(9,3);push('right',2);
+  go(13,8);go(14,7);go(5,6);push('right');mark('B-waits-above-gate');safeSupports.delete('6,7');
   shaft(4,8,6);go(3,6);go(1,6);push('right',2);
   shaft(7,9,7);go(6,7);go(4,7);push('right',2);
-  shaft(14,4,2);go(12,2);push('right');break;
+  mark('B-released-by-II');shaft(14,4,2);go(12,2);push('right');break;
 
  }
  for(const c of g.circuits??[])for(const gate of c.gates)assert.equal(robbyGateOpen(g,gate.x,gate.y),true,`gate ${level+1} at ${gate.x},${gate.y}: ${JSON.stringify(g.objects)}`);
  wait(100);
- if(stopBeforeExit)return {g,inputs,cargoWarps,deliveries,robotWarps,blasts,go,safeSupports,freightTrips,reassigned};
+ if(stopBeforeExit)return {g,inputs,cargoWarps,deliveries,robotWarps,blasts,go,safeSupports,freightTrips,reassigned,stages};
  for(let i=0;i<g.tiles.length;i++)if(g.tiles[i]==='heart')go(i%g.width,Math.floor(i/g.width));
  const exit=g.tiles.indexOf('exit');go(exit%g.width,Math.floor(exit/g.width));
  assert.equal(g.phase,'won');assert.equal(g.hearts,8);assert.equal(g.score,flowers?1000:800);
- assert.equal(g.objects.length,level>=45?5:4);
+ assert.equal(g.objects.length,level>=45?6:5);
  assert.ok(g.objects.every(o=>g.circuits?.some(c=>c.plates.some(p=>o.x===p.x&&o.y===p.y))),'every surviving weight has a real job');
  const replay=newRobby(robbyLevelRows(level));for(const d of inputs)stepRobby(replay,d);
- assert.deepEqual(robbySnapshot(replay),robbySnapshot(g));return {g,inputs,cargoWarps,deliveries,robotWarps,blasts,go,safeSupports,freightTrips,reassigned};
+ assert.deepEqual(robbySnapshot(replay),robbySnapshot(g));return {g,inputs,cargoWarps,deliveries,robotWarps,blasts,go,safeSupports,freightTrips,reassigned,stages};
 }
 for(let level=40;level<50;level++){
  test(`balance workshop ${level+1}: complete real-input solution without false dead ends`,()=>{solve(level);});
@@ -171,15 +184,15 @@ for(let level=40;level<50;level++){
  test(`balance workshop ${level+1}: all conveyor starting phases`,()=>{for(const delay of [1,2,25])solve(level,delay);});
 }
 
-test('chapter five has ten authored, moss-covered boards and continues the four-weight baseline',()=>{
+test('chapter five has ten authored, moss-covered boards and continues beyond the four-weight finale',()=>{
  assert.throws(()=>robbyBalanceRows(39));assert.throws(()=>robbyBalanceRows(50));assert.throws(()=>robbyBalanceRows(40.5));
  const layouts=[];
  for(let level=40;level<50;level++){
   const rows=robbyLevelRows(level),g=newRobby(rows);layouts.push(rows.join('\n'));
   assert.deepEqual(rows,robbyBalanceRows(level));assert.equal(g.width,16);assert.equal(g.height,11);assert.equal(g.total,8);
-  assert.equal(g.objects.filter(o=>o.kind!=='bomb').length,level<45?4:5);
-  assert.equal(g.objects.filter(o=>o.kind==='bomb').length,[42,46,49].includes(level)?1:0);
-  assert.equal(g.portals?.length,level===41?0:1);assert.equal(robbyHasPossibleRoute(g),true);
+  assert.equal(g.objects.filter(o=>o.kind!=='bomb').length,level<45?5:6);
+  assert.equal(g.objects.filter(o=>o.kind==='bomb').length,[40,42,46,49].includes(level)?1:0);
+  assert.equal(g.portals?.length,[40,49].includes(level)?2:level===41?0:1);assert.equal(robbyHasPossibleRoute(g),true);
   assert.equal(g.mowers?.length,[44,47].includes(level)?1:0);assert.equal(g.magnets?.length,0);assert.equal(g.barriers?.length,0);
   for(let id=0;id<g.tiles.length;id++)if(g.tiles[id]==='empty'){
    const x=id%16,y=Math.floor(id/16);assert.ok(g.player.x===x&&g.player.y===y||g.objects.some(o=>o.x===x&&o.y===y)||g.mowers?.some(m=>m.x===x&&m.y===y),'ordinary floors start covered with moss');
@@ -216,7 +229,7 @@ test('balance architecture changes between levels rather than mirroring a common
 });
 
 test('partition bombs block all access when omitted',()=>{
- for(const i of [42,46]){const g=newRobby(robbyLevelRows(i));g.objects=g.objects.filter(o=>o.kind!=='bomb');assert.equal(robbyHasPossibleRoute(g),false,`optional bomb in ${i+1}`);}
+ for(const i of [40,42,46]){const g=newRobby(robbyLevelRows(i));g.objects=g.objects.filter(o=>o.kind!=='bomb');assert.equal(robbyHasPossibleRoute(g),false,`optional bomb in ${i+1}`);}
 });
 
 test('every delivered weight is necessary at the exit, not merely a decorative side job',()=>{
@@ -231,7 +244,7 @@ test('every delivered weight is necessary at the exit, not merely a decorative s
  }
 });
 
-test('the quiet four courtyards keep both a collectible optional flower route and an untimed solution',()=>{
+test('the load-bearing courtyard keeps its optional flower route and an untimed five-weight solution',()=>{
  const {g}=solve(44,0,false,true);assert.equal(g.flowers?.filter(f=>f.collectedAt!==undefined).length,2);
  solve(44,1000,true);
 });
@@ -249,17 +262,18 @@ test('balance titles, explanations and preview mappings are localized without mi
 
 test('workshop 41: digging the soft foundation loses the delivered weight and is detected without a death',()=>{
  const {g,go,safeSupports}=solve(40,0,false,false,true);
- safeSupports.delete('5,7');go(5,7);
- for(const d of ['up','down','left'] as const)stepRobby(g,d);
+ safeSupports.delete('5,5');go(4,5);go(5,5,false);
+ stepRobby(g,'left');
  for(let i=0;i<30;i++)stepRobby(g);
- assert.equal(g.phase,'playing');assert.ok(g.objects.some(o=>o.x===5&&o.y===7));assert.equal(robbyHasPossibleRoute(g),false);
+ assert.equal(g.phase,'playing');assert.ok(g.objects.some(o=>o.x===5&&o.y===5));assert.equal(robbyHasPossibleRoute(g),false);
 });
 
 test('staging ledges survive their upper releases; the shared final address carries three different loads',()=>{
  for(const [level,x,y] of [[41,5,5],[47,7,5]]){
   const {g}=solve(level);assert.equal(robbyTile(g,x,y),'fragile');assert.equal(g.floors?.find(f=>f.x===x&&f.y===y)?.breakAt,undefined);
  }
- const {cargoWarps,deliveries,blasts}=solve(49);assert.equal(cargoWarps,3);assert.equal(deliveries.size,3);assert.equal(blasts,1);
+ const {cargoWarps,deliveries,blasts,freightTrips}=solve(49);assert.equal(cargoWarps,4);assert.equal(deliveries.size,4);assert.equal(blasts,1);
+ assert.equal(freightTrips.filter(t=>t.from.x===7&&t.from.y===3).length,3);assert.equal(freightTrips.filter(t=>t.from.x===7&&t.from.y===6).length,1);
 });
 
 test('the final freight cannot finish its remaining receiver through an unblasted cargo partition',()=>{
@@ -290,12 +304,15 @@ test('workshop 42: both I inputs give independent feedback for Robby, a crate, a
 });
 
 
-test('44 sorts two cargos in opposite belt directions without replacing any plate weight',()=>{
- const {g,freightTrips,reassigned}=solve(43);
- assert.equal(reassigned,0);assert.equal(freightTrips.length,1);
+test('44 unloads its first I receiver before the second left delivery and the final right delivery',()=>{
+ const {g,freightTrips,reassigned,stages}=solve(43);
+ assert.equal(reassigned,1);
+ assert.ok(stages.get('first-on-shared-dock')!.objects.some(o=>o.x===2&&o.y===5));
+ assert.ok(stages.get('first-unloaded')!.objects.some(o=>o.x===1&&o.y===5));
+ assert.ok(stages.get('second-on-shared-dock')!.objects.some(o=>o.x===2&&o.y===5));assert.equal(freightTrips.length,2);
  assert.deepEqual(freightTrips[0].from,{x:3,y:3});assert.deepEqual(freightTrips[0].to,{x:2,y:4});
  assert.ok(g.circuits!.find(c=>c.channel===3)!.latched);
- assert.deepEqual(g.circuits!.filter(c=>c.plates.length).map(c=>c.plates.length),[2,2]);
+ assert.deepEqual(g.circuits!.filter(c=>c.plates.length).map(c=>c.plates.length),[3,2]);
 });
 
 test('46 raises a floor-level crate through A; no stacking or weight substitution is needed',()=>{
@@ -331,7 +348,7 @@ test('45: the introductory helper mows its garden but never crosses A or reaches
   assert.equal(robbyHasPossibleRoute(g),true);
  }
  assert.ok(cut>=1);assert.equal(robbyTile(g,9,3),'empty');
- assert.equal(g.hearts,0);assert.equal(g.objects.length,4);assert.equal(g.warps?.length,0);
+ assert.equal(g.hearts,0);assert.equal(g.objects.length,5);assert.equal(g.warps?.length,0);
 });
 
 test('48: supply I before II and the same crate secures both its circuit and the mower pen indefinitely',()=>{
@@ -344,7 +361,7 @@ test('48: supply I before II and the same crate secures both its circuit and the
   assert.equal(robbyTile(g,9,6),'moss');assert.equal(robbyTile(g,13,6),'moss');
   assert.equal(robbyHasPossibleRoute(g),true);
  }
- assert.ok(visited.has('1,7'));assert.equal(g.objects.length,5);
+ assert.ok(visited.has('1,7'));assert.equal(g.objects.length,6);
 });
 
 test('48: the opposite real-input order actually releases the helper; the pen is not decorative',()=>{
@@ -353,4 +370,70 @@ test('48: the opposite real-input order actually releases the helper; the pen is
   assert.ok(g.mowers![0].x>=3);assert.ok(g.objects.some(o=>o.x===4&&o.y===7));
   assert.equal(robbyGateOpen(g,1,6),true);assert.equal(g.phase,'playing');
  }
+});
+
+
+// Dependency regressions, not a numerical "difficulty score": the new work
+// must alter another delivery's access, support or receiving space.
+test('41 starts beyond 40: five weights, an occupied A dock and a necessary remote return blast',()=>{
+ const prior=newRobby(robbyLevelRows(39)),initial=newRobby(robbyLevelRows(40));
+ assert.equal(prior.objects.filter(o=>o.kind!=='bomb').length,4);
+ assert.equal(initial.objects.filter(o=>o.kind!=='bomb').length,5);
+ assert.equal(initial.portals!.length,2);assert.equal(initial.objects.filter(o=>o.kind==='bomb').length,1);
+ const {stages,freightTrips,g}=solve(40),resident=stages.get('resident-blocks-dock')!,cleared=stages.get('dock-cleared')!;
+ assert.ok(resident.objects.some(o=>o.x===10&&o.y===3));assert.equal(robbyGateOpen(resident,8,3),false);
+ assert.ok(cleared.objects.some(o=>o.x===11&&o.y===5));assert.equal(robbyGateOpen(cleared,8,3),true);
+ assert.equal(walkingArea(stages.get('before-return-blast')!).has(7*16+1),false);
+ assert.equal(walkingArea(stages.get('after-return-blast')!).has(7*16+1),true);
+ assert.equal(freightTrips.length,2);assert.equal(robbyTile(g,5,5),'moss');
+});
+
+test('42: completing I alone cannot reach II; both III weights unlock the work routes',()=>{
+ const {stages}=solve(41),before=stages.get('III-still-locked')!,after=stages.get('III-service-open')!;
+ assert.equal(robbyCircuitInputs(before,1).powered,true);assert.equal(robbyCircuitInputs(before,3).active,1);
+ for(const [x,y] of [[9,7],[10,5]]){assert.equal(robbyGateOpen(before,x,y),false);assert.equal(robbyGateOpen(after,x,y),true);}
+ assert.equal(walkingArea(before).has(7*16+12),false);assert.equal(walkingArea(after).has(7*16+12),true);
+});
+
+test('43 and 47: clearance cargo is rescued before another delivery can use its work site',()=>{
+ const a=solve(42).stages,b=solve(46).stages;
+ assert.ok(a.get('shaft-occupied')!.objects.some(o=>o.x===5&&o.y===7));
+ assert.ok(a.get('shaft-cleared')!.objects.some(o=>o.x===6&&o.y===7));
+ assert.equal(a.get('shaft-cleared')!.objects.some(o=>o.x===5&&o.y===7),false);
+ const rescued=b.get('blast-zone-cleared')!;assert.ok(rescued.objects.some(o=>o.x===3&&o.y===4));
+ assert.equal(rescued.objects.some(o=>o.x===5&&o.y===4),false);
+});
+
+test('45: the III delivery forms the actual support needed to carry the sphere to its I receiver',()=>{
+ const {stages,g}=solve(44),before=stages.get('bridge-not-built')!,bridge=stages.get('bridge-built')!;
+ assert.equal(before.objects.some(o=>o.x===10&&o.y===6),false);
+ assert.ok(bridge.objects.some(o=>o.kind==='crate'&&o.x===10&&o.y===6));
+ assert.ok(bridge.objects.some(o=>o.kind==='rock'&&o.x===8&&o.y===5));
+ assert.ok(g.objects.some(o=>o.kind==='rock'&&o.x===11&&o.y===5));
+ assert.equal(robbyTile(g,10,7),'wall','the supporting crate cannot be lifted out from below');
+});
+
+test('46: I opens the lower jobs, III unlocks unloading, and only then can II finish',()=>{
+ const {stages}=solve(45),first=stages.get('I-supplied')!,next=stages.get('III-unloading-open')!;
+ assert.equal(robbyCircuitInputs(first,1).powered,true);assert.equal(robbyGateOpen(first,8,6),true);
+ assert.equal(robbyGateOpen(first,11,3),false);assert.equal(walkingArea(first).has(2*16+14),false);
+ assert.equal(robbyCircuitInputs(next,3).powered,true);assert.equal(robbyGateOpen(next,11,3),true);
+ assert.equal(walkingArea(next).has(2*16+14),true);assert.equal(robbyCircuitInputs(next,2).powered,false);
+});
+
+test('49: all three III deliveries precede the loaded crossing, and the crossing precedes the A return',()=>{
+ const {stages,freightTrips}=solve(48),before=stages.get('III-cargo-crossing-open')!,after=stages.get('crossing-delivered')!;
+ assert.equal(robbyCircuitInputs(before,3).active,3);assert.equal(robbyGateOpen(before,7,4),true);
+ assert.ok(before.objects.some(o=>o.x===6&&o.y===4));assert.ok(after.objects.some(o=>o.x===8&&o.y===5));
+ assert.equal(robbyCircuitInputs(after,2).active,1);assert.equal(after.objects.some(o=>o.x===4&&o.y===6),false);
+ assert.equal(freightTrips.length,2);
+});
+
+test('50: B clears the lower work route but its freight waits until both II deliveries open the gravity gate',()=>{
+ const {stages}=solve(49),waiting=stages.get('B-waits-above-gate')!,released=stages.get('B-released-by-II')!;
+ assert.equal(waiting.objects.some(o=>o.x===6&&o.y===6),false);
+ const cargo=waiting.objects.find(o=>o.x===13&&o.y===6)!;assert.ok(cargo);
+ assert.equal(robbyGateOpen(waiting,13,7),false);assert.equal(robbyCircuitInputs(waiting,2).powered,false);
+ assert.equal(robbyGateOpen(released,13,7),true);assert.equal(robbyCircuitInputs(released,2).active,2);
+ assert.ok(released.objects.some(o=>o.id===cargo.id&&o.x===13&&o.y===8));
 });

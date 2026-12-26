@@ -3634,11 +3634,6 @@
     "es": "GENERAR Y LEER CÓDIGOS",
     "fr": "CRÉER ET LIRE DES CODES"
   },
-  "Barcode: QR-Codes erzeugen und sicher auslesen": {
-    "en": "Barcode: generate QR codes and read their contents safely",
-    "es": "Barcode: genera códigos QR y lee su contenido con cuidado",
-    "fr": "Barcode : créer des QR codes et lire leur contenu avec précaution"
-  },
   "Barcode-Anleitung: QR, GiroCode, Scanner & Bild-API": {
     "en": "Barcode guide: QR, GiroCode, scanner & image API",
     "es": "Guía de Barcode: QR, GiroCode, lector y API de imágenes",
@@ -3733,11 +3728,6 @@
     "en": "Search for a format and open its generator page.",
     "es": "Busca un formato y abre su página de generación.",
     "fr": "Recherchez un format et ouvrez sa page de génération."
-  },
-  "Nutze zuerst „Beispieldaten“ und ersetze den Wert anschließend durch deine eigenen Daten.": {
-    "en": "Try the example data first, then replace the value with your own data.",
-    "es": "Prueba primero los datos de ejemplo y sustituye después el valor por tus datos.",
-    "fr": "Essayez les données d’exemple, puis remplacez-les par vos propres données."
   },
   "Stelle Beschriftung und Modulskalierung ein, erzeuge den Code und lade PNG oder SVG herunter.": {
     "en": "Choose the caption and module scale, generate the code and download PNG or SVG.",
@@ -4028,5 +4018,15 @@
     "en": "Format selection with search and usage descriptions.",
     "es": "Selección de formatos con búsqueda y descripciones de uso.",
     "fr": "Choix des formats avec recherche et descriptions d’utilisation."
+  },
+  "Barcode: QR-Codes erzeugen und auslesen": {
+    "en": "Barcode: generate QR codes and read their contents",
+    "es": "Barcode: genera códigos QR y lee su contenido",
+    "fr": "Barcode : créer des QR codes et lire leur contenu"
+  },
+  "Nutze zuerst „Beispiel verwenden“ und ersetze den Wert anschließend durch deine eigenen Daten.": {
+    "en": "Try the example data first, then replace the value with your own data.",
+    "es": "Prueba primero los datos de ejemplo y sustituye después el valor por tus datos.",
+    "fr": "Essayez les données d’exemple, puis remplacez-les par vos propres données."
   }
 }

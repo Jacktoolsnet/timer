@@ -5,6 +5,8 @@ import {planBarcode,captionDrawing} from '../../backend/src/barcode-core.ts';
 import {buildQrPayload,qrAssistantIds,qrExamples} from '../src/lib/qr-payload.ts';
 import {decodeBarcodePixels} from '../src/lib/barcode-reader.ts';
 import {qrToolsText} from '../src/lib/qr-tools-text.ts';
+import {barcodeText} from '../src/lib/barcode-text.ts';
+import {formatUse} from '../src/lib/format-information.ts';
 const pngFor=(type:string,text:string)=>{const plan=planBarcode({type,text,scale:3});return bwipNode.render(plan.options,captionDrawing(bwipNode.drawingZlibPng(),plan,bwipNode));};
 async function generatedText(page:Page){
  await expect(page.locator('#barcode-image')).toBeVisible();
@@ -144,7 +146,7 @@ test('reader rejects unsafe and oversized files, clears old data and cancels in-
 test('home discovery and reader remain localized, keyboard-accessible and usable on narrow screens',async({page,browser})=>{
  for(const lang of ['en','de','es','fr'] as const){
   await page.goto(`/${lang}/`);
-  await expect(page.locator('.qr-tool-card')).toHaveCount(5);
+  await expect(page.locator('.qr-tool-card')).toHaveCount(6);
   await page.locator(`.qr-tool-card[href="/${lang}/read/"]`).focus();await page.keyboard.press('Enter');
   await expect(page).toHaveURL(`/${lang}/read/`);await expect(page.locator('h1')).toHaveText(qrToolsText[lang].reader.title);
   await page.setViewportSize({width:320,height:900});await page.evaluate(()=>{document.documentElement.style.setProperty('--font-scale','1.3');document.documentElement.dataset.style='minimal';document.documentElement.dataset.theme='dark';});
@@ -157,4 +159,36 @@ test('home discovery and reader remain localized, keyboard-accessible and usable
   const noScript=await context.newPage();await noScript.goto('http://127.0.0.1:4439/de/read/');
   await expect(noScript.locator('#reader-file')).toBeDisabled();await expect(noScript.locator('noscript p')).toBeVisible();await expect(noScript.locator('noscript p')).toHaveJSProperty('textContent',qrToolsText.de.reader.noScript);
  }finally{await context.close();}
+});
+
+test('GiroCode is discoverable in the localized QR assistants and their compact version',async({page})=>{
+ for(const lang of ['de','en','es','fr'] as const){
+  await page.goto(`/${lang}/`);
+  const card=page.locator(`.qr-tool-card[href="/${lang}/epc/"]`);
+  await expect(card).toBeVisible();await expect(card.locator('strong')).toHaveText(barcodeText[lang].epc);
+  await expect(card.locator('span>span')).toHaveText(formatUse('epc',lang));
+  await expect(card.locator('[data-action-icon=bank]')).toHaveAttribute('aria-hidden','true');
+  await page.setViewportSize({width:320,height:900});await page.evaluate(()=>document.documentElement.style.setProperty('--font-scale','1.3'));
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+  await card.focus();await page.keyboard.press('Enter');await expect(page).toHaveURL(`/${lang}/epc/`);
+  await expect(page.locator('#payment-iban')).toBeVisible();await page.locator('#use-example').click();await expect(page.locator('#barcode-image')).toBeVisible();
+  await page.goto(`/${lang}/qrcode/`);
+  const compact=page.locator(`.qr-tools-compact .qr-tool-card[href="/${lang}/epc/"]`);
+  await expect(compact).toBeVisible();await expect(compact.locator('strong')).toHaveText(barcodeText[lang].epc);
+  await expect(compact.locator('span>span')).toHaveCount(0);await compact.click();await expect(page).toHaveURL(`/${lang}/epc/`);
+ }
+});
+
+test('QR assistants precede the format search on the generate homepage in every language and viewport',async({page})=>{
+ for(const lang of ['de','en','es','fr']){
+  await page.goto(`/${lang}/`);
+  await page.evaluate(()=>document.documentElement.style.setProperty('--font-scale','1.3'));
+  for(const width of [1440,390,320]){
+   await page.setViewportSize({width,height:900});
+   const intro=(await page.locator('.barcode-home-intro').boundingBox())!,assistants=(await page.locator('.qr-tools').boundingBox())!,catalogue=(await page.locator('.catalog-discovery').boundingBox())!;
+   expect(assistants.y).toBeGreaterThanOrEqual(intro.y+intro.height);
+   expect(catalogue.y).toBeGreaterThanOrEqual(assistants.y+assistants.height);
+   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+  }
+ }
 });
