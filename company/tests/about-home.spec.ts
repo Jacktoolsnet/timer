@@ -127,8 +127,8 @@ for(const lang of Object.keys(labels)){
  test(lang+': compact tool cards retain previews and both localized destinations',async({page},info)=>{
   await page.goto('/'+lang+'/');
   const cards=page.locator('#tools .product-card');
-  await expect(cards).toHaveCount(8);
-  for(const [index,slug] of ['timer','clock','stopwatch','calculator','breathe','relax','metronome','messagedrop'].entries()){
+  await expect(cards).toHaveCount(9);
+  for(const [index,slug] of ['timer','clock','stopwatch','calculator','breathe','relax','metronome','barcode','messagedrop'].entries()){
    const card=cards.nth(index);
    await expect(card.locator('h3')).toHaveCount(1);
    await expect(card.locator('.timer-preview')).toBeVisible();

@@ -592,5 +592,87 @@
       "width": 1280,
       "height": 900
     }
+  ],
+  "barcode": [
+    {
+      "id": "barcode-qr",
+      "title": "QR-Code erzeugen",
+      "caption": "QR-Generator mit Beispielwert, Vorschau und PNG-/SVG-Download.",
+      "alt": "QR-Generator mit Beispielwert, Vorschau und PNG-/SVG-Download.",
+      "src": "/images/galleries/barcode/1.png",
+      "thumb": "/images/galleries/barcode/1.png",
+      "width": 1072,
+      "height": 1095
+    },
+    {
+      "id": "barcode-code128",
+      "title": "Code 128 · Dunkel",
+      "caption": "Code-128-Beispiel in dunkler Darstellung mit optionaler Beschriftung.",
+      "alt": "Code-128-Beispiel in dunkler Darstellung mit optionaler Beschriftung.",
+      "src": "/images/galleries/barcode/2.png",
+      "thumb": "/images/galleries/barcode/2.png",
+      "width": 1072,
+      "height": 903
+    },
+    {
+      "id": "barcode-ean13",
+      "title": "EAN-13 für Produktdaten",
+      "caption": "EAN-13 mit Beispieldaten. Die Darstellung vergibt keine offizielle Produktnummer.",
+      "alt": "EAN-13 mit Beispieldaten. Die Darstellung vergibt keine offizielle Produktnummer.",
+      "src": "/images/galleries/barcode/3.png",
+      "thumb": "/images/galleries/barcode/3.png",
+      "width": 1072,
+      "height": 1021
+    },
+    {
+      "id": "barcode-epc",
+      "title": "GiroCode vorbereiten",
+      "caption": "GiroCode-Formular mit fiktiven Beispieldaten, keine echte Zahlungsaufforderung.",
+      "alt": "GiroCode-Formular mit fiktiven Beispieldaten, keine echte Zahlungsaufforderung.",
+      "src": "/images/galleries/barcode/4.png",
+      "thumb": "/images/galleries/barcode/4.png",
+      "width": 1072,
+      "height": 1178
+    },
+    {
+      "id": "barcode-wifi",
+      "title": "WLAN per QR teilen",
+      "caption": "WLAN-Assistent mit erfundenem Gastnetz und Beispielpasswort.",
+      "alt": "WLAN-Assistent mit erfundenem Gastnetz und Beispielpasswort.",
+      "src": "/images/galleries/barcode/5.png",
+      "thumb": "/images/galleries/barcode/5.png",
+      "width": 1072,
+      "height": 1095
+    },
+    {
+      "id": "barcode-read",
+      "title": "Code aus einem Bild lesen",
+      "caption": "Bildleser mit einem selbst erzeugten QR-Beispiel. Die Kamera ist nicht eingeschaltet.",
+      "alt": "Bildleser mit einem selbst erzeugten QR-Beispiel. Die Kamera ist nicht eingeschaltet.",
+      "src": "/images/galleries/barcode/6.png",
+      "thumb": "/images/galleries/barcode/6.png",
+      "width": 1072,
+      "height": 920
+    },
+    {
+      "id": "barcode-api",
+      "title": "Beispiel-URLs der Bild-API",
+      "caption": "API-Referenz mit direkt kopierbaren Bild-URLs für PNG, SVG und GiroCode.",
+      "alt": "API-Referenz mit direkt kopierbaren Bild-URLs für PNG, SVG und GiroCode.",
+      "src": "/images/galleries/barcode/7.png",
+      "thumb": "/images/galleries/barcode/7.png",
+      "width": 817,
+      "height": 968
+    },
+    {
+      "id": "barcode-search",
+      "title": "Das passende Format suchen",
+      "caption": "Formatauswahl mit Suche und Verwendungsbeschreibungen.",
+      "alt": "Formatauswahl mit Suche und Verwendungsbeschreibungen.",
+      "src": "/images/galleries/barcode/8.png",
+      "thumb": "/images/galleries/barcode/8.png",
+      "width": 1072,
+      "height": 961
+    }
   ]
 }

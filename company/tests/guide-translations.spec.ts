@@ -2,7 +2,7 @@ import {test,expect} from '@playwright/test';
 import {localizedGuides,guideTranslator} from '../src/lib/guide-copy';
 import {languages} from '../src/lib/i18n';
 import copy from '../src/lib/guide-copy.json' with { type: 'json' };
-const slugs=['timer','clock','stopwatch','calculator','breathe','relax','metronome','messagedrop'];
+const slugs=['timer','clock','stopwatch','calculator','breathe','relax','metronome','messagedrop','barcode'];
 test.beforeEach(async({page})=>{
  await page.route(/googlesyndication\.com|doubleclick\.net|googleadservices\.com/,r=>r.fulfill({body:''}));
 });
@@ -16,9 +16,9 @@ test('all copy is complete and preserves interpolation placeholders',()=>{
  expect(()=>guideTranslator('fr')('Unbekannter Text')).toThrow('Missing guide translation');
 });
 for(const lang of ['en','es','fr'] as const){
- test(`${lang}: homepage links to all eight localized guides`,async({page})=>{
+ test(`${lang}: homepage links to all nine localized guides`,async({page})=>{
   await page.goto(`/${lang}/`);
-  await expect(page.locator('.timer-guide-link')).toHaveCount(8);
+  await expect(page.locator('.timer-guide-link')).toHaveCount(slugs.length);
   for(const slug of slugs) await expect(page.locator(`.timer-guide-link[href="/${lang}/tools/${slug}/"]`)).toHaveCount(1);
  });
  for(const slug of slugs){
@@ -38,7 +38,7 @@ for(const lang of ['en','es','fr'] as const){
    const article=page.locator('article.timer-guide, article.tool-guide');
    await expect(article).not.toContainText(/Weitere Tools kennenlernen|Häufige Fragen und wichtige Grenzen|Die Screenshots zeigen|Eigene Werte sind möglich/);
    await expect(page.locator('.related-guides h2')).toHaveText(t('Weitere Tools kennenlernen'));
-   await expect(page.locator(`.related-guides a[href^="/${lang}/tools/"]`)).toHaveCount(7);
+   await expect(page.locator(`.related-guides a[href^="/${lang}/tools/"]`)).toHaveCount(slugs.length-1);
    await expect(article.locator('a[href^="/de/"]')).toHaveCount(0);
    await expect(article.locator('a[href*="jacktools.net/de/"]')).toHaveCount(0);
    const graph=await page.locator('script[type="application/ld+json"]').evaluateAll(els=>els.flatMap(el=>JSON.parse(el.textContent!)['@graph']||[]));
@@ -78,7 +78,7 @@ test.describe('translated articles without JavaScript',()=>{
    await page.goto(`/${lang}/tools/${slug}/`);
    await expect(page.locator('h1')).toBeVisible();
    await expect(page.locator('article details')).toHaveCount(slug==='timer'?5:localizedGuides(lang).find(g=>g.slug===slug)!.faq.length);
-   await expect(page.locator('.related-guides a')).toHaveCount(8);
+   await expect(page.locator('.related-guides a')).toHaveCount(slugs.length);
    await expect(page.locator('.showcase-open')).toHaveAttribute('href',/\.(png|svg)$/);
   }
  });

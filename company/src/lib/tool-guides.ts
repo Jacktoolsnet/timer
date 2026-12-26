@@ -3,7 +3,7 @@ export const toolGuides = content;
 export type ToolGuide = (typeof toolGuides)[number];
 export const guideCards: Record<string, string> = {
  clock: 'online-uhr', stopwatch: 'online-stoppuhr', calculator: 'taschenrechner',
- breathe: 'atemuebungen', relax: 'naturgeraeusche', metronome: 'online-metronom', messagedrop: 'messagedrop',
+ breathe: 'atemuebungen', relax: 'naturgeraeusche', metronome: 'online-metronom', messagedrop: 'messagedrop', barcode:'barcode',
 };
 export const guideImages: Record<string, {width:number; height:number; alt:string; caption:string}> = {
  clock:{width:1000,height:679,alt:'Analoge Jacktools Uhr mit Datumsanzeige und Zeitzone.',caption:'Die analoge Uhr in heller Darstellung. Andere Ansichten, Datum und Zeitzone wählst du im Tool.'},

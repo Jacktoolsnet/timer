@@ -772,5 +772,145 @@
     ],
     "end": "Erkunde zuerst einen bekannten Kartenausschnitt. Wenn du selbst etwas veröffentlichen möchtest, prüfe Position, Inhalt und Sichtbarkeit vor dem Absenden.",
     "seoTitle": "MessageDrop: Orte und Nachrichten entdecken"
+  },
+  {
+    "slug": "barcode",
+    "name": "Barcode",
+    "tag": "CODES ERZEUGEN & LESEN",
+    "title": "Barcode: QR-Codes erzeugen und sicher auslesen",
+    "seoTitle": "Barcode-Anleitung: QR, GiroCode, Scanner & Bild-API",
+    "description": "Anleitung für JackTools Barcode: QR-Codes und Barcodes als PNG oder SVG erzeugen, GiroCode vorbereiten, Bilder und Kamera scannen und die Bild-API verwenden.",
+    "lead": "Barcode verbindet einen Generator für viele Codeformate mit einem Bild- und Kameraleser. Wähle das passende Format, erzeuge ein Beispiel und lade deinen Code als PNG oder SVG herunter. Für WLAN, Kontakte und SEPA-Zahlungsdaten gibt es eigene Formulare; direkte Bild-URLs ergänzen den Einsatz in Dokumenten.",
+    "url": "https://barcode.jacktools.net/de/",
+    "features": [
+      {
+        "title": "QR und lineare Barcodes",
+        "text": "Erzeuge unter anderem QR, Code 128, EAN-13, Data Matrix, Aztec und PDF417. Jedes Format hat eine eigene Eingabeseite."
+      },
+      {
+        "title": "PNG, SVG und Beschriftung",
+        "text": "Wähle die Modulskalierung und ob der eingegebene Wert im Bild erscheint. PNG eignet sich für Dokumente, SVG für skalierbare Grafiken."
+      },
+      {
+        "title": "GiroCode für SEPA-Daten",
+        "text": "Bereite Empfänger, IBAN, Betrag und Verwendungszweck für eine unterstützende Banking-App vor. Das Tool führt keine Zahlung aus."
+      },
+      {
+        "title": "QR-Assistenten",
+        "text": "Erstelle WLAN-, Kontakt-, E-Mail- und Telefon-QR-Codes mit passenden Formularen statt selbst zusammengesetzten Spezialtexten."
+      },
+      {
+        "title": "Bilder und Kamera lesen",
+        "text": "Lies bis zu 32 Codes aus einem Bild. Die Kamera startet nur auf Wunsch und stoppt nach einem erfolgreichen Scan."
+      },
+      {
+        "title": "Bild-URLs und API",
+        "text": "Erzeuge direkte PNG- oder SVG-URLs für Dokumente und Anwendungen. Die API-Referenz erklärt Endpunkte, Parameter und Grenzen."
+      }
+    ],
+    "sections": [
+      {
+        "id": "erzeugen",
+        "title": "Das passende Format wählen und einen Code erzeugen",
+        "summary": "Vom Wert zum Download",
+        "paragraphs": [
+          "Die Suche unter „Generieren“ führt zur Eingabeseite eines Formats. QR eignet sich beispielsweise für Links und Texte, Code 128 für viele interne Kennzeichnungen. EAN-13 benötigt passende Produktdaten; das Erzeugen eines Bilds vergibt keine offizielle Produktnummer."
+        ],
+        "steps": [
+          "Suche nach einem Format und öffne seine Generatorseite.",
+          "Nutze zuerst „Beispieldaten“ und ersetze den Wert anschließend durch deine eigenen Daten.",
+          "Stelle Beschriftung und Modulskalierung ein, erzeuge den Code und lade PNG oder SVG herunter."
+        ],
+        "example": null
+      },
+      {
+        "id": "druck",
+        "title": "Codes lesbar in Dokumente und Druck übernehmen",
+        "summary": "Rand, Größe und Prüfung",
+        "paragraphs": [
+          "Lass den weißen Sicherheitsrand vollständig stehen und verzerre den Code nicht. Die Modulskalierung verändert die Pixelgröße, nicht den Inhalt. Bei sehr langen Werten entstehen größere oder dichtere Codes. Ein korrekt erzeugtes Bild ist noch keine Garantie für jede Druckgröße, Kamera oder Banking-App."
+        ],
+        "steps": [
+          "Füge die Datei proportional ein und vermeide einen knappen Zuschnitt.",
+          "Teste den fertigen Ausdruck mit dem später verwendeten Scanner oder Gerät."
+        ],
+        "example": null
+      },
+      {
+        "id": "girocode",
+        "title": "Eine SEPA-Überweisung als GiroCode vorbereiten",
+        "summary": "Zahlungsdaten statt Zahlungsausführung",
+        "paragraphs": [
+          "Der EPC-/GiroCode enthält Zahlungsdaten zum Einlesen in eine kompatible Banking-App. Das Formular prüft unter anderem die IBAN. Eine formal gültige IBAN bestätigt aber weder Kontoinhaberschaft noch Bankverfügbarkeit. Bankdaten im Code sind lesbar und nicht verschlüsselt."
+        ],
+        "steps": [
+          "Öffne „SEPA-Überweisung · GiroCode“ und trage Empfänger und IBAN ein.",
+          "Ergänze bei Bedarf EUR-Betrag und Verwendungszweck oder RF-Referenz.",
+          "Prüfe den Code in der Banking-App. Kontrolliere Empfänger, IBAN und Betrag vor einer Freigabe."
+        ],
+        "example": null
+      },
+      {
+        "id": "qr-assistenten",
+        "title": "WLAN, Kontakte, E-Mail und Telefon teilen",
+        "summary": "Passende Formulare für QR-Inhalte",
+        "paragraphs": [
+          "Die Assistenten erstellen normale QR-Codes mit zweckbezogenen Inhalten. WLAN unterstützt WPA/WPA2 Personal und offene Netze; Kontakte werden als vCard 3.0 erzeugt. E-Mail und Telefon öffnen auf unterstützenden Geräten einen Entwurf oder die Wählansicht, senden aber keine Nachricht und starten keinen Anruf automatisch."
+        ],
+        "steps": [
+          "Wähle den passenden Assistenten und fülle nur die benötigten Felder aus.",
+          "Teile WLAN-Zugangsdaten und Kontaktdaten nur mit dem vorgesehenen Personenkreis."
+        ],
+        "example": null
+      },
+      {
+        "id": "scannen",
+        "title": "Codes aus Bildern oder mit der Kamera lesen",
+        "summary": "Einzelergebnisse und gemeinsamer Export",
+        "paragraphs": [
+          "Unter „Scannen“ kannst du PNG-, JPEG- oder WebP-Bilder bis 10 MB, 16 Megapixel und 8192 Pixel pro Seite auswählen. Bis zu 32 erkannte Codes werden einzeln aufgeführt; gleiche Inhalte an verschiedenen Positionen bleiben getrennt. PDFs werden nicht angenommen und nicht jedes Generatorformat wird erkannt.",
+          "Die Kamera benötigt HTTPS oder localhost und eine Browser-Freigabe nach Klick auf „Kamera starten“. Bei mehreren Kameras kannst du wechseln. Ein erfolgreicher Kamerablick beendet den Zugriff automatisch; auch Stopp, Bildauswahl, Tabwechsel und Verlassen der Seite schalten die Kamera aus. Es werden weder Ton noch Videos aufgezeichnet."
+        ],
+        "steps": [
+          "Wähle ein scharfes Bild mit vollständigem Code und weißem Rand oder starte die Kamera.",
+          "Prüfe die Ergebnisse und kopiere oder exportiere einzelne Inhalte oder alle als Text."
+        ],
+        "example": null
+      },
+      {
+        "id": "bild-api",
+        "title": "Bild-URLs in Dokumenten und Anwendungen verwenden",
+        "summary": "Direkte Bilder und API-Referenz",
+        "paragraphs": [
+          "Erzeuge im Bereich „Dein Code“ eine Bild-URL und kopiere die PNG- oder SVG-Adresse. Das Erstellen allein ruft die API nicht auf. Erst wenn ein Browser, Word oder eine andere Anwendung diese Adresse abruft, werden die URL-Werte an das Backend übertragen. Externe Bilder können im Dokumentprogramm eine eigene Freigabe benötigen.",
+          "Für vertrauliche Daten ist der lokale Download die bessere Wahl. Bild-URLs können in Browserverlauf, Dokumenten und Serverprotokollen auftauchen. Die API-Referenz beschreibt die tatsächlichen Endpunkte, Parameter, Zahlungs-QR-Codes und Fehlerantworten; diese Anleitung ersetzt sie nicht."
+        ],
+        "steps": [],
+        "example": null
+      }
+    ],
+    "faq": [
+      {
+        "question": "Werden meine Bilder oder Kamerabilder hochgeladen?",
+        "answer": "Nein. Generator, Bildleser und Kamera verarbeiten die Inhalte lokal. Nur das Abrufen einer Bild-API-URL überträgt deren Werte an das Backend. Die Kamera startet nicht automatisch."
+      },
+      {
+        "question": "Kann ich jeden Barcode mit dem Scanner lesen?",
+        "answer": "Nein. Der Generator bietet mehr Formate als der Leser. Unschärfe, Spiegelungen, fehlender Rand, kleine Druckgrößen und sehr dichte Codes können die Erkennung verhindern. Teste mit dem vorgesehenen Gerät."
+      },
+      {
+        "question": "Bestätigt ein GiroCode eine Überweisung?",
+        "answer": "Nein. Er enthält nur vorbereitete Zahlungsdaten. Die Überweisung und ihre Freigabe erfolgen in deiner Banking-App. Kontrolliere alle Angaben dort selbst."
+      },
+      {
+        "question": "Warum startet die Kamera nicht?",
+        "answer": "Prüfe HTTPS, Browser-Berechtigung und ob eine andere Anwendung die Kamera verwendet. Ohne verfügbare Kamera kannst du weiterhin ein Bild auswählen. Eine verweigerte Freigabe wird nicht automatisch erneut angefragt."
+      },
+      {
+        "question": "Sind ausgelesene Links und Inhalte sicher?",
+        "answer": "Das Auslesen ist keine Sicherheitsprüfung. Links werden nicht automatisch geöffnet. Prüfe Zieladresse, Zahlungsdaten und andere Inhalte, bevor du sie verwendest oder weitergibst."
+      }
+    ],
+    "end": "Beginne mit einem QR-Beispiel, lade das Bild herunter und lies es anschließend im Scanner wieder ein. Wenn Inhalt und Darstellung stimmen, nutze dieselben Schritte mit deinen eigenen Daten."
   }
 ]

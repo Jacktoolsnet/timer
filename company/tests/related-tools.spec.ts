@@ -1,5 +1,5 @@
 import {test,expect} from '@playwright/test';
-const slugs=['timer','clock','stopwatch','calculator','breathe','relax','metronome','messagedrop'];
+const slugs=['timer','clock','stopwatch','calculator','breathe','relax','metronome','messagedrop','barcode'];
 test.beforeEach(async({page})=>{
  await page.route(/googlesyndication\.com|doubleclick\.net|googleadservices\.com/,route=>route.fulfill({body:''}));
 });
@@ -8,7 +8,7 @@ for(const slug of slugs){
   await page.goto(`/de/tools/${slug}/`);
   const nav=page.getByRole('navigation',{name:'Weitere Tools kennenlernen'});
   await expect(nav).toBeVisible();
-  await expect(nav.locator('.related-card')).toHaveCount(8);
+  await expect(nav.locator('.related-card')).toHaveCount(slugs.length);
   await expect(nav.locator(`a[href="/de/tools/${slug}/"]`)).toHaveCount(0);
   for(const other of slugs.filter(s=>s!==slug)){
    const card=nav.locator(`a[href="/de/tools/${other}/"]`);

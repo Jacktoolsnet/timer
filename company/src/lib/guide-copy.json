@@ -3623,5 +3623,410 @@
     "en": "Clock: binary, orbit, sundial & streaming – guide",
     "es": "Reloj: binario, orbital, solar y transmisión – guía",
     "fr": "Horloge : binaire, orbitale, solaire et diffusion – guide"
+  },
+  "Barcode": {
+    "en": "Barcode",
+    "es": "Barcode",
+    "fr": "Barcode"
+  },
+  "CODES ERZEUGEN & LESEN": {
+    "en": "GENERATE & READ CODES",
+    "es": "GENERAR Y LEER CÓDIGOS",
+    "fr": "CRÉER ET LIRE DES CODES"
+  },
+  "Barcode: QR-Codes erzeugen und sicher auslesen": {
+    "en": "Barcode: generate QR codes and read their contents safely",
+    "es": "Barcode: genera códigos QR y lee su contenido con cuidado",
+    "fr": "Barcode : créer des QR codes et lire leur contenu avec précaution"
+  },
+  "Barcode-Anleitung: QR, GiroCode, Scanner & Bild-API": {
+    "en": "Barcode guide: QR, GiroCode, scanner & image API",
+    "es": "Guía de Barcode: QR, GiroCode, lector y API de imágenes",
+    "fr": "Guide Barcode : QR, GiroCode, lecteur et API d’images"
+  },
+  "Anleitung für JackTools Barcode: QR-Codes und Barcodes als PNG oder SVG erzeugen, GiroCode vorbereiten, Bilder und Kamera scannen und die Bild-API verwenden.": {
+    "en": "Learn to generate QR codes and barcodes as PNG or SVG with JackTools Barcode, prepare GiroCodes, scan images or a camera and use the image API.",
+    "es": "Aprende a generar QR y códigos de barras en PNG o SVG con JackTools Barcode, preparar GiroCodes, leer imágenes o cámara y usar la API de imágenes.",
+    "fr": "Apprenez à créer des QR codes et codes-barres en PNG ou SVG avec JackTools Barcode, préparer des GiroCodes, scanner des images ou la caméra et utiliser l’API d’images."
+  },
+  "Barcode verbindet einen Generator für viele Codeformate mit einem Bild- und Kameraleser. Wähle das passende Format, erzeuge ein Beispiel und lade deinen Code als PNG oder SVG herunter. Für WLAN, Kontakte und SEPA-Zahlungsdaten gibt es eigene Formulare; direkte Bild-URLs ergänzen den Einsatz in Dokumenten.": {
+    "en": "Barcode combines a generator for many code formats with an image and camera reader. Choose a format, try an example and download your code as PNG or SVG. Dedicated forms help with Wi-Fi, contacts and SEPA payment details; direct image URLs support use in documents.",
+    "es": "Barcode combina un generador de muchos formatos con un lector de imágenes y cámara. Elige un formato, prueba un ejemplo y descarga el código en PNG o SVG. Hay formularios para Wi-Fi, contactos y datos de pago SEPA; las URL de imagen facilitan su uso en documentos.",
+    "fr": "Barcode réunit un générateur de nombreux formats et un lecteur d’images et de caméra. Choisissez un format, essayez un exemple et téléchargez le code en PNG ou SVG. Des formulaires dédiés existent pour le Wi-Fi, les contacts et les données de paiement SEPA ; les URL d’images facilitent l’utilisation dans des documents."
+  },
+  "QR und lineare Barcodes": {
+    "en": "QR and linear barcodes",
+    "es": "QR y códigos de barras lineales",
+    "fr": "QR et codes-barres linéaires"
+  },
+  "Erzeuge unter anderem QR, Code 128, EAN-13, Data Matrix, Aztec und PDF417. Jedes Format hat eine eigene Eingabeseite.": {
+    "en": "Generate QR, Code 128, EAN-13, Data Matrix, Aztec and PDF417, among others. Each format has its own input page.",
+    "es": "Genera QR, Code 128, EAN-13, Data Matrix, Aztec y PDF417, entre otros. Cada formato tiene su página de entrada.",
+    "fr": "Créez notamment des QR, Code 128, EAN-13, Data Matrix, Aztec et PDF417. Chaque format possède sa page de saisie."
+  },
+  "PNG, SVG und Beschriftung": {
+    "en": "PNG, SVG and captions",
+    "es": "PNG, SVG y etiquetas",
+    "fr": "PNG, SVG et légendes"
+  },
+  "Wähle die Modulskalierung und ob der eingegebene Wert im Bild erscheint. PNG eignet sich für Dokumente, SVG für skalierbare Grafiken.": {
+    "en": "Choose the module scale and whether the entered value appears in the image. Use PNG in documents and SVG for scalable graphics.",
+    "es": "Elige la escala del módulo y si el valor aparece en la imagen. Usa PNG en documentos y SVG para gráficos escalables.",
+    "fr": "Choisissez l’échelle des modules et l’affichage du contenu dans l’image. Utilisez PNG dans les documents et SVG pour les graphiques redimensionnables."
+  },
+  "GiroCode für SEPA-Daten": {
+    "en": "GiroCode for SEPA details",
+    "es": "GiroCode para datos SEPA",
+    "fr": "GiroCode pour les données SEPA"
+  },
+  "Bereite Empfänger, IBAN, Betrag und Verwendungszweck für eine unterstützende Banking-App vor. Das Tool führt keine Zahlung aus.": {
+    "en": "Prepare recipient, IBAN, amount and payment message for a compatible banking app. The tool does not execute payments.",
+    "es": "Prepara destinatario, IBAN, importe y concepto para una aplicación bancaria compatible. La herramienta no ejecuta pagos.",
+    "fr": "Préparez le bénéficiaire, l’IBAN, le montant et le motif pour une application bancaire compatible. L’outil n’exécute aucun paiement."
+  },
+  "QR-Assistenten": {
+    "en": "QR assistants",
+    "es": "Asistentes QR",
+    "fr": "Assistants QR"
+  },
+  "Erstelle WLAN-, Kontakt-, E-Mail- und Telefon-QR-Codes mit passenden Formularen statt selbst zusammengesetzten Spezialtexten.": {
+    "en": "Create Wi-Fi, contact, email and phone QR codes with dedicated forms instead of assembling special payloads yourself.",
+    "es": "Crea QR de Wi-Fi, contacto, correo y teléfono con formularios, sin componer manualmente contenidos especiales.",
+    "fr": "Créez des QR de Wi-Fi, de contact, d’e-mail et de téléphone avec des formulaires dédiés, sans assembler vous-même un contenu spécial."
+  },
+  "Bilder und Kamera lesen": {
+    "en": "Read images and camera frames",
+    "es": "Leer imágenes y cámara",
+    "fr": "Lire les images et la caméra"
+  },
+  "Lies bis zu 32 Codes aus einem Bild. Die Kamera startet nur auf Wunsch und stoppt nach einem erfolgreichen Scan.": {
+    "en": "Read up to 32 codes from an image. The camera starts only on request and stops after a successful scan.",
+    "es": "Lee hasta 32 códigos de una imagen. La cámara solo se inicia a petición y se detiene tras un escaneo correcto.",
+    "fr": "Lisez jusqu’à 32 codes dans une image. La caméra démarre uniquement sur demande et s’arrête après un scan réussi."
+  },
+  "Bild-URLs und API": {
+    "en": "Image URLs and API",
+    "es": "URL de imágenes y API",
+    "fr": "URL d’images et API"
+  },
+  "Erzeuge direkte PNG- oder SVG-URLs für Dokumente und Anwendungen. Die API-Referenz erklärt Endpunkte, Parameter und Grenzen.": {
+    "en": "Build direct PNG or SVG URLs for documents and applications. The API reference explains endpoints, parameters and limits.",
+    "es": "Crea URL directas de PNG o SVG para documentos y aplicaciones. La referencia API explica endpoints, parámetros y límites.",
+    "fr": "Créez des URL directes de PNG ou SVG pour les documents et applications. La référence API explique les endpoints, paramètres et limites."
+  },
+  "Das passende Format wählen und einen Code erzeugen": {
+    "en": "Choose a format and generate a code",
+    "es": "Elegir un formato y generar un código",
+    "fr": "Choisir un format et créer un code"
+  },
+  "Vom Wert zum Download": {
+    "en": "From value to download",
+    "es": "Del valor a la descarga",
+    "fr": "De la saisie au téléchargement"
+  },
+  "Die Suche unter „Generieren“ führt zur Eingabeseite eines Formats. QR eignet sich beispielsweise für Links und Texte, Code 128 für viele interne Kennzeichnungen. EAN-13 benötigt passende Produktdaten; das Erzeugen eines Bilds vergibt keine offizielle Produktnummer.": {
+    "en": "The search under Generate opens a format’s input page. QR suits links and text, while Code 128 works for many internal labels. EAN-13 needs suitable product data; generating an image does not assign an official product number.",
+    "es": "La búsqueda en Generar abre la página del formato. QR sirve para enlaces y texto; Code 128, para muchas etiquetas internas. EAN-13 necesita datos de producto adecuados; generar una imagen no asigna un número de producto oficial.",
+    "fr": "La recherche dans Générer ouvre la page d’un format. QR convient aux liens et textes, Code 128 à de nombreuses étiquettes internes. EAN-13 nécessite des données produit adaptées ; créer une image n’attribue pas de numéro produit officiel."
+  },
+  "Suche nach einem Format und öffne seine Generatorseite.": {
+    "en": "Search for a format and open its generator page.",
+    "es": "Busca un formato y abre su página de generación.",
+    "fr": "Recherchez un format et ouvrez sa page de génération."
+  },
+  "Nutze zuerst „Beispieldaten“ und ersetze den Wert anschließend durch deine eigenen Daten.": {
+    "en": "Try the example data first, then replace the value with your own data.",
+    "es": "Prueba primero los datos de ejemplo y sustituye después el valor por tus datos.",
+    "fr": "Essayez les données d’exemple, puis remplacez-les par vos propres données."
+  },
+  "Stelle Beschriftung und Modulskalierung ein, erzeuge den Code und lade PNG oder SVG herunter.": {
+    "en": "Choose the caption and module scale, generate the code and download PNG or SVG.",
+    "es": "Elige la etiqueta y escala del módulo, genera el código y descarga PNG o SVG.",
+    "fr": "Réglez la légende et l’échelle des modules, générez le code et téléchargez PNG ou SVG."
+  },
+  "Codes lesbar in Dokumente und Druck übernehmen": {
+    "en": "Keep codes readable in documents and print",
+    "es": "Mantener la legibilidad en documentos e impresión",
+    "fr": "Préserver la lisibilité dans les documents et à l’impression"
+  },
+  "Rand, Größe und Prüfung": {
+    "en": "Margin, size and testing",
+    "es": "Margen, tamaño y prueba",
+    "fr": "Marge, taille et test"
+  },
+  "Lass den weißen Sicherheitsrand vollständig stehen und verzerre den Code nicht. Die Modulskalierung verändert die Pixelgröße, nicht den Inhalt. Bei sehr langen Werten entstehen größere oder dichtere Codes. Ein korrekt erzeugtes Bild ist noch keine Garantie für jede Druckgröße, Kamera oder Banking-App.": {
+    "en": "Keep the entire white quiet zone and do not distort the code. Module scaling changes pixel size, not the contents. Very long values produce larger or denser codes. A correctly generated image does not guarantee readability at every print size or with every camera or banking app.",
+    "es": "Conserva todo el margen blanco y no deformes el código. La escala cambia los píxeles, no el contenido. Los valores largos producen códigos más grandes o densos. Una imagen correcta no garantiza su lectura en cualquier tamaño de impresión, cámara o aplicación bancaria.",
+    "fr": "Conservez toute la marge blanche et ne déformez pas le code. L’échelle des modules change la taille en pixels, pas le contenu. Les valeurs longues produisent des codes plus grands ou denses. Une image correcte ne garantit pas la lecture à toute taille d’impression ou avec toute caméra ou application bancaire."
+  },
+  "Füge die Datei proportional ein und vermeide einen knappen Zuschnitt.": {
+    "en": "Insert the file proportionally and avoid tight cropping.",
+    "es": "Inserta el archivo manteniendo las proporciones y sin recortarlo en exceso.",
+    "fr": "Insérez le fichier en conservant ses proportions et évitez un recadrage trop serré."
+  },
+  "Teste den fertigen Ausdruck mit dem später verwendeten Scanner oder Gerät.": {
+    "en": "Test the final print with the scanner or device that will be used.",
+    "es": "Prueba la impresión final con el lector o dispositivo previsto.",
+    "fr": "Testez l’impression finale avec le lecteur ou l’appareil prévu."
+  },
+  "Eine SEPA-Überweisung als GiroCode vorbereiten": {
+    "en": "Prepare a SEPA transfer as a GiroCode",
+    "es": "Preparar una transferencia SEPA con GiroCode",
+    "fr": "Préparer un virement SEPA avec un GiroCode"
+  },
+  "Zahlungsdaten statt Zahlungsausführung": {
+    "en": "Payment details, not payment execution",
+    "es": "Datos de pago, no ejecución del pago",
+    "fr": "Données de paiement, sans exécution"
+  },
+  "Der EPC-/GiroCode enthält Zahlungsdaten zum Einlesen in eine kompatible Banking-App. Das Formular prüft unter anderem die IBAN. Eine formal gültige IBAN bestätigt aber weder Kontoinhaberschaft noch Bankverfügbarkeit. Bankdaten im Code sind lesbar und nicht verschlüsselt.": {
+    "en": "An EPC/GiroCode contains payment details for a compatible banking app. The form checks the IBAN, among other fields. A formally valid IBAN does not confirm account ownership or bank availability. Banking details in the code are readable and not encrypted.",
+    "es": "Un EPC/GiroCode contiene datos de pago para una aplicación bancaria compatible. El formulario comprueba, entre otros campos, el IBAN. Un IBAN formalmente válido no confirma la titularidad ni disponibilidad bancaria. Los datos del código son legibles y no están cifrados.",
+    "fr": "Un EPC/GiroCode contient des données de paiement pour une application bancaire compatible. Le formulaire vérifie notamment l’IBAN. Un IBAN formellement valide ne confirme ni le titulaire ni la disponibilité bancaire. Les données du code sont lisibles et non chiffrées."
+  },
+  "Öffne „SEPA-Überweisung · GiroCode“ und trage Empfänger und IBAN ein.": {
+    "en": "Open SEPA transfer / GiroCode and enter the recipient and IBAN.",
+    "es": "Abre Transferencia SEPA / GiroCode e introduce destinatario e IBAN.",
+    "fr": "Ouvrez Virement SEPA / GiroCode et saisissez le bénéficiaire et l’IBAN."
+  },
+  "Ergänze bei Bedarf EUR-Betrag und Verwendungszweck oder RF-Referenz.": {
+    "en": "Optionally add a EUR amount and payment message or RF reference.",
+    "es": "Añade, si quieres, un importe en EUR y un concepto o referencia RF.",
+    "fr": "Ajoutez si besoin un montant en EUR et un motif ou une référence RF."
+  },
+  "Prüfe den Code in der Banking-App. Kontrolliere Empfänger, IBAN und Betrag vor einer Freigabe.": {
+    "en": "Test the code in the banking app. Check the recipient, IBAN and amount before authorizing a payment.",
+    "es": "Prueba el código en la aplicación bancaria. Comprueba destinatario, IBAN e importe antes de autorizar un pago.",
+    "fr": "Testez le code dans l’application bancaire. Vérifiez le bénéficiaire, l’IBAN et le montant avant d’autoriser un paiement."
+  },
+  "WLAN, Kontakte, E-Mail und Telefon teilen": {
+    "en": "Share Wi-Fi, contacts, email and phone details",
+    "es": "Compartir Wi-Fi, contactos, correo y teléfono",
+    "fr": "Partager le Wi-Fi, les contacts, l’e-mail et le téléphone"
+  },
+  "Passende Formulare für QR-Inhalte": {
+    "en": "Dedicated forms for QR contents",
+    "es": "Formularios para contenidos QR",
+    "fr": "Des formulaires adaptés au contenu QR"
+  },
+  "Die Assistenten erstellen normale QR-Codes mit zweckbezogenen Inhalten. WLAN unterstützt WPA/WPA2 Personal und offene Netze; Kontakte werden als vCard 3.0 erzeugt. E-Mail und Telefon öffnen auf unterstützenden Geräten einen Entwurf oder die Wählansicht, senden aber keine Nachricht und starten keinen Anruf automatisch.": {
+    "en": "The assistants create ordinary QR codes with purpose-specific contents. Wi-Fi supports WPA/WPA2 Personal and open networks; contacts use vCard 3.0. Email and phone codes can open a draft or dialer on compatible devices, but do not send messages or start calls automatically.",
+    "es": "Los asistentes crean QR normales con contenidos específicos. Wi-Fi admite WPA/WPA2 Personal y redes abiertas; los contactos usan vCard 3.0. Los QR de correo y teléfono pueden abrir un borrador o marcador en dispositivos compatibles, pero no envían mensajes ni llaman automáticamente.",
+    "fr": "Les assistants créent des QR ordinaires avec un contenu dédié. Le Wi-Fi prend en charge WPA/WPA2 Personal et les réseaux ouverts ; les contacts utilisent vCard 3.0. Les QR d’e-mail et de téléphone peuvent ouvrir un brouillon ou un composeur sur un appareil compatible, sans envoyer de message ni lancer d’appel automatiquement."
+  },
+  "Wähle den passenden Assistenten und fülle nur die benötigten Felder aus.": {
+    "en": "Choose an assistant and fill in only the fields you need.",
+    "es": "Elige un asistente y rellena solo los campos necesarios.",
+    "fr": "Choisissez un assistant et renseignez uniquement les champs nécessaires."
+  },
+  "Teile WLAN-Zugangsdaten und Kontaktdaten nur mit dem vorgesehenen Personenkreis.": {
+    "en": "Share Wi-Fi credentials and contact details only with the intended people.",
+    "es": "Comparte credenciales Wi-Fi y datos de contacto solo con las personas previstas.",
+    "fr": "Partagez les identifiants Wi-Fi et coordonnées uniquement avec les personnes prévues."
+  },
+  "Codes aus Bildern oder mit der Kamera lesen": {
+    "en": "Read codes from images or with the camera",
+    "es": "Leer códigos de imágenes o con la cámara",
+    "fr": "Lire des codes depuis une image ou avec la caméra"
+  },
+  "Einzelergebnisse und gemeinsamer Export": {
+    "en": "Individual results and combined export",
+    "es": "Resultados individuales y exportación conjunta",
+    "fr": "Résultats individuels et export groupé"
+  },
+  "Unter „Scannen“ kannst du PNG-, JPEG- oder WebP-Bilder bis 10 MB, 16 Megapixel und 8192 Pixel pro Seite auswählen. Bis zu 32 erkannte Codes werden einzeln aufgeführt; gleiche Inhalte an verschiedenen Positionen bleiben getrennt. PDFs werden nicht angenommen und nicht jedes Generatorformat wird erkannt.": {
+    "en": "Under Scan, choose PNG, JPEG or WebP images up to 10 MB, 16 megapixels and 8192 pixels per side. Up to 32 detected codes are listed individually; identical contents at different positions remain separate. PDFs are not accepted and not every generator format can be read.",
+    "es": "En Escanear, elige imágenes PNG, JPEG o WebP de hasta 10 MB, 16 megapíxeles y 8192 píxeles por lado. Se muestran hasta 32 códigos por separado; contenidos iguales en distintas posiciones siguen siendo resultados distintos. No se admiten PDF ni se leen todos los formatos del generador.",
+    "fr": "Dans Scanner, choisissez des images PNG, JPEG ou WebP jusqu’à 10 Mo, 16 mégapixels et 8192 pixels par côté. Jusqu’à 32 codes sont listés séparément ; les contenus identiques à des positions différentes restent distincts. Les PDF ne sont pas acceptés et tous les formats du générateur ne sont pas lus."
+  },
+  "Die Kamera benötigt HTTPS oder localhost und eine Browser-Freigabe nach Klick auf „Kamera starten“. Bei mehreren Kameras kannst du wechseln. Ein erfolgreicher Kamerablick beendet den Zugriff automatisch; auch Stopp, Bildauswahl, Tabwechsel und Verlassen der Seite schalten die Kamera aus. Es werden weder Ton noch Videos aufgezeichnet.": {
+    "en": "The camera requires HTTPS or localhost and browser permission after clicking Start camera. You can switch between available cameras. A successful frame ends camera access automatically; Stop, image selection, switching tabs and leaving the page also turn it off. No audio or video is recorded.",
+    "es": "La cámara requiere HTTPS o localhost y permiso del navegador tras pulsar Iniciar cámara. Puedes cambiar entre cámaras disponibles. Un fotograma correcto finaliza el acceso; Detener, elegir una imagen, cambiar de pestaña o salir también apaga la cámara. No se graban audio ni vídeos.",
+    "fr": "La caméra nécessite HTTPS ou localhost et l’autorisation du navigateur après un clic sur Démarrer la caméra. Vous pouvez choisir parmi les caméras disponibles. Une image réussie coupe automatiquement l’accès ; Arrêter, choisir une image, changer d’onglet ou quitter la page l’éteint aussi. Aucun son ni vidéo n’est enregistré."
+  },
+  "Wähle ein scharfes Bild mit vollständigem Code und weißem Rand oder starte die Kamera.": {
+    "en": "Choose a sharp image with the entire code and white margin, or start the camera.",
+    "es": "Elige una imagen nítida con el código entero y su margen blanco, o inicia la cámara.",
+    "fr": "Choisissez une image nette avec le code entier et sa marge blanche, ou démarrez la caméra."
+  },
+  "Prüfe die Ergebnisse und kopiere oder exportiere einzelne Inhalte oder alle als Text.": {
+    "en": "Review the results and copy or export individual contents or all results as text.",
+    "es": "Revisa los resultados y copia o exporta contenidos individuales o todos como texto.",
+    "fr": "Vérifiez les résultats puis copiez ou exportez un contenu ou tous les résultats en texte."
+  },
+  "Bild-URLs in Dokumenten und Anwendungen verwenden": {
+    "en": "Use image URLs in documents and applications",
+    "es": "Usar URL de imágenes en documentos y aplicaciones",
+    "fr": "Utiliser les URL d’images dans les documents et applications"
+  },
+  "Direkte Bilder und API-Referenz": {
+    "en": "Direct images and API reference",
+    "es": "Imágenes directas y referencia API",
+    "fr": "Images directes et référence API"
+  },
+  "Erzeuge im Bereich „Dein Code“ eine Bild-URL und kopiere die PNG- oder SVG-Adresse. Das Erstellen allein ruft die API nicht auf. Erst wenn ein Browser, Word oder eine andere Anwendung diese Adresse abruft, werden die URL-Werte an das Backend übertragen. Externe Bilder können im Dokumentprogramm eine eigene Freigabe benötigen.": {
+    "en": "Build an image URL in Your code and copy the PNG or SVG address. Building the URL does not call the API. Only when a browser, Word or another application requests it are the URL values transmitted to the backend. Document software may require separate permission for external images.",
+    "es": "Crea una URL de imagen en Tu código y copia la dirección PNG o SVG. Crear la URL no llama a la API. Los valores solo se envían al backend cuando un navegador, Word u otra aplicación solicita esa dirección. El programa de documentos puede pedir permiso para imágenes externas.",
+    "fr": "Créez une URL d’image dans Votre code et copiez l’adresse PNG ou SVG. Créer l’URL n’appelle pas l’API. Les valeurs sont transmises au backend uniquement lorsqu’un navigateur, Word ou une autre application demande cette adresse. Le logiciel de documents peut exiger une autorisation pour les images externes."
+  },
+  "Für vertrauliche Daten ist der lokale Download die bessere Wahl. Bild-URLs können in Browserverlauf, Dokumenten und Serverprotokollen auftauchen. Die API-Referenz beschreibt die tatsächlichen Endpunkte, Parameter, Zahlungs-QR-Codes und Fehlerantworten; diese Anleitung ersetzt sie nicht.": {
+    "en": "Prefer local downloads for confidential data. Image URLs can appear in browser history, documents and server logs. The API reference documents the actual endpoints, parameters, payment QR codes and error responses; this guide does not replace it.",
+    "es": "Para datos confidenciales, prefiere la descarga local. Las URL pueden aparecer en el historial, documentos y registros del servidor. La referencia API documenta endpoints, parámetros, QR de pago y errores; esta guía no la sustituye.",
+    "fr": "Pour les données confidentielles, privilégiez le téléchargement local. Les URL peuvent figurer dans l’historique, les documents et journaux serveur. La référence API décrit les endpoints, paramètres, QR de paiement et erreurs ; ce guide ne la remplace pas."
+  },
+  "Werden meine Bilder oder Kamerabilder hochgeladen?": {
+    "en": "Are my images or camera frames uploaded?",
+    "es": "¿Se suben mis imágenes o fotogramas?",
+    "fr": "Mes images ou images caméra sont-elles envoyées ?"
+  },
+  "Nein. Generator, Bildleser und Kamera verarbeiten die Inhalte lokal. Nur das Abrufen einer Bild-API-URL überträgt deren Werte an das Backend. Die Kamera startet nicht automatisch.": {
+    "en": "No. The generator, image reader and camera process contents locally. Only requesting an image API URL transmits its values to the backend. The camera does not start automatically.",
+    "es": "No. El generador, lector y cámara procesan el contenido localmente. Solo solicitar una URL de la API envía sus valores al backend. La cámara no se inicia automáticamente.",
+    "fr": "Non. Le générateur, lecteur et caméra traitent le contenu localement. Seule la demande d’une URL d’API d’image transmet ses valeurs au backend. La caméra ne démarre pas automatiquement."
+  },
+  "Kann ich jeden Barcode mit dem Scanner lesen?": {
+    "en": "Can the scanner read every barcode?",
+    "es": "¿El lector puede leer cualquier código?",
+    "fr": "Le lecteur peut-il lire tous les codes ?"
+  },
+  "Nein. Der Generator bietet mehr Formate als der Leser. Unschärfe, Spiegelungen, fehlender Rand, kleine Druckgrößen und sehr dichte Codes können die Erkennung verhindern. Teste mit dem vorgesehenen Gerät.": {
+    "en": "No. The generator offers more formats than the reader. Blur, reflections, missing margins, small print and very dense codes can prevent recognition. Test with the intended device.",
+    "es": "No. El generador ofrece más formatos que el lector. La falta de nitidez, reflejos, márgenes ausentes, impresión pequeña y códigos densos pueden impedir la lectura. Prueba con el dispositivo previsto.",
+    "fr": "Non. Le générateur propose plus de formats que le lecteur. Le flou, les reflets, les marges absentes, les petites impressions et les codes denses peuvent empêcher la lecture. Testez avec l’appareil prévu."
+  },
+  "Bestätigt ein GiroCode eine Überweisung?": {
+    "en": "Does a GiroCode confirm a transfer?",
+    "es": "¿Un GiroCode confirma una transferencia?",
+    "fr": "Un GiroCode confirme-t-il un virement ?"
+  },
+  "Nein. Er enthält nur vorbereitete Zahlungsdaten. Die Überweisung und ihre Freigabe erfolgen in deiner Banking-App. Kontrolliere alle Angaben dort selbst.": {
+    "en": "No. It contains only prepared payment details. The transfer and authorization take place in your banking app. Check every detail there yourself.",
+    "es": "No. Solo contiene datos de pago preparados. La transferencia y autorización se hacen en tu aplicación bancaria. Comprueba allí todos los datos.",
+    "fr": "Non. Il contient seulement des données de paiement préparées. Le virement et son autorisation ont lieu dans votre application bancaire. Vérifiez-y vous-même tous les détails."
+  },
+  "Warum startet die Kamera nicht?": {
+    "en": "Why does the camera not start?",
+    "es": "¿Por qué no se inicia la cámara?",
+    "fr": "Pourquoi la caméra ne démarre-t-elle pas ?"
+  },
+  "Prüfe HTTPS, Browser-Berechtigung und ob eine andere Anwendung die Kamera verwendet. Ohne verfügbare Kamera kannst du weiterhin ein Bild auswählen. Eine verweigerte Freigabe wird nicht automatisch erneut angefragt.": {
+    "en": "Check HTTPS, browser permission and whether another application is using the camera. Without an available camera, you can still choose an image. A denied permission is not retried automatically.",
+    "es": "Comprueba HTTPS, los permisos y si otra aplicación usa la cámara. Sin cámara disponible puedes seguir eligiendo una imagen. Un permiso denegado no se vuelve a pedir automáticamente.",
+    "fr": "Vérifiez HTTPS, l’autorisation du navigateur et si une autre application utilise la caméra. Sans caméra disponible, vous pouvez toujours choisir une image. Une autorisation refusée n’est pas redemandée automatiquement."
+  },
+  "Sind ausgelesene Links und Inhalte sicher?": {
+    "en": "Are decoded links and contents safe?",
+    "es": "¿Los enlaces y contenidos leídos son seguros?",
+    "fr": "Les liens et contenus lus sont-ils sûrs ?"
+  },
+  "Das Auslesen ist keine Sicherheitsprüfung. Links werden nicht automatisch geöffnet. Prüfe Zieladresse, Zahlungsdaten und andere Inhalte, bevor du sie verwendest oder weitergibst.": {
+    "en": "Decoding is not a safety check. Links are not opened automatically. Review destinations, payment details and other contents before using or sharing them.",
+    "es": "Leer un código no es una comprobación de seguridad. Los enlaces no se abren automáticamente. Revisa destinos, datos de pago y otros contenidos antes de usarlos o compartirlos.",
+    "fr": "La lecture n’est pas un contrôle de sécurité. Les liens ne s’ouvrent pas automatiquement. Vérifiez les destinations, données de paiement et autres contenus avant de les utiliser ou partager."
+  },
+  "Beginne mit einem QR-Beispiel, lade das Bild herunter und lies es anschließend im Scanner wieder ein. Wenn Inhalt und Darstellung stimmen, nutze dieselben Schritte mit deinen eigenen Daten.": {
+    "en": "Start with a QR example, download the image and read it back in the scanner. Once the contents and appearance are correct, repeat those steps with your own data.",
+    "es": "Empieza con un ejemplo QR, descarga la imagen y vuelve a leerla con el lector. Cuando el contenido y aspecto sean correctos, repite los pasos con tus datos.",
+    "fr": "Commencez par un exemple QR, téléchargez l’image puis relisez-la avec le lecteur. Une fois le contenu et l’apparence vérifiés, répétez ces étapes avec vos données."
+  },
+  "Barcode kennenlernen: Anleitung & Beispiele": {
+    "en": "Get to know Barcode: guide & examples",
+    "es": "Conoce Barcode: guía y ejemplos",
+    "fr": "Découvrir Barcode : guide et exemples"
+  },
+  "Barcodes und QR-Codes erzeugen, herunterladen und auslesen.": {
+    "en": "Generate, download and read barcodes and QR codes.",
+    "es": "Genera, descarga y lee códigos de barras y QR.",
+    "fr": "Créez, téléchargez et lisez des codes-barres et QR."
+  },
+  "Scanner öffnen": {
+    "en": "Open scanner",
+    "es": "Abrir el lector",
+    "fr": "Ouvrir le lecteur"
+  },
+  "Bild-API-Referenz öffnen": {
+    "en": "Open image API reference",
+    "es": "Abrir la referencia de la API de imágenes",
+    "fr": "Ouvrir la référence de l’API d’images"
+  },
+  "QR-Code erzeugen": {
+    "en": "Generate a QR code",
+    "es": "Generar un código QR",
+    "fr": "Créer un QR code"
+  },
+  "QR-Generator mit Beispielwert, Vorschau und PNG-/SVG-Download.": {
+    "en": "QR generator with an example value, preview and PNG/SVG download.",
+    "es": "Generador QR con valor de ejemplo, vista previa y descarga PNG/SVG.",
+    "fr": "Générateur QR avec exemple, aperçu et téléchargement PNG/SVG."
+  },
+  "Code 128 · Dunkel": {
+    "en": "Code 128 · Dark",
+    "es": "Code 128 · Oscuro",
+    "fr": "Code 128 · Sombre"
+  },
+  "Code-128-Beispiel in dunkler Darstellung mit optionaler Beschriftung.": {
+    "en": "Code 128 example in dark appearance with optional caption.",
+    "es": "Ejemplo Code 128 en modo oscuro con etiqueta opcional.",
+    "fr": "Exemple Code 128 en mode sombre avec légende facultative."
+  },
+  "EAN-13 für Produktdaten": {
+    "en": "EAN-13 for product data",
+    "es": "EAN-13 para datos de producto",
+    "fr": "EAN-13 pour les données produit"
+  },
+  "EAN-13 mit Beispieldaten. Die Darstellung vergibt keine offizielle Produktnummer.": {
+    "en": "EAN-13 with example data. The image does not assign an official product number.",
+    "es": "EAN-13 con datos de ejemplo. La imagen no asigna un número de producto oficial.",
+    "fr": "EAN-13 avec des données d’exemple. L’image n’attribue aucun numéro produit officiel."
+  },
+  "GiroCode vorbereiten": {
+    "en": "Prepare a GiroCode",
+    "es": "Preparar un GiroCode",
+    "fr": "Préparer un GiroCode"
+  },
+  "GiroCode-Formular mit fiktiven Beispieldaten, keine echte Zahlungsaufforderung.": {
+    "en": "GiroCode form with fictional example data, not a real payment request.",
+    "es": "Formulario GiroCode con datos ficticios, no es una solicitud de pago real.",
+    "fr": "Formulaire GiroCode avec données fictives, sans demande de paiement réelle."
+  },
+  "WLAN per QR teilen": {
+    "en": "Share Wi-Fi by QR",
+    "es": "Compartir Wi-Fi mediante QR",
+    "fr": "Partager le Wi-Fi par QR"
+  },
+  "WLAN-Assistent mit erfundenem Gastnetz und Beispielpasswort.": {
+    "en": "Wi-Fi assistant with a fictional guest network and example password.",
+    "es": "Asistente Wi-Fi con red de invitados ficticia y contraseña de ejemplo.",
+    "fr": "Assistant Wi-Fi avec réseau invité fictif et mot de passe d’exemple."
+  },
+  "Code aus einem Bild lesen": {
+    "en": "Read a code from an image",
+    "es": "Leer un código de una imagen",
+    "fr": "Lire un code dans une image"
+  },
+  "Bildleser mit einem selbst erzeugten QR-Beispiel. Die Kamera ist nicht eingeschaltet.": {
+    "en": "Image reader with a locally generated QR example. The camera is not switched on.",
+    "es": "Lector de imágenes con un QR generado localmente. La cámara está apagada.",
+    "fr": "Lecteur d’images avec un exemple QR généré localement. La caméra est éteinte."
+  },
+  "Beispiel-URLs der Bild-API": {
+    "en": "Image API example URLs",
+    "es": "URL de ejemplo de la API de imágenes",
+    "fr": "Exemples d’URL de l’API d’images"
+  },
+  "API-Referenz mit direkt kopierbaren Bild-URLs für PNG, SVG und GiroCode.": {
+    "en": "API reference with directly copyable image URLs for PNG, SVG and GiroCode.",
+    "es": "Referencia API con URL copiables para PNG, SVG y GiroCode.",
+    "fr": "Référence API avec URL copiables pour PNG, SVG et GiroCode."
+  },
+  "Das passende Format suchen": {
+    "en": "Find the right format",
+    "es": "Buscar el formato adecuado",
+    "fr": "Trouver le bon format"
+  },
+  "Formatauswahl mit Suche und Verwendungsbeschreibungen.": {
+    "en": "Format selection with search and usage descriptions.",
+    "es": "Selección de formatos con búsqueda y descripciones de uso.",
+    "fr": "Choix des formats avec recherche et descriptions d’utilisation."
   }
 }

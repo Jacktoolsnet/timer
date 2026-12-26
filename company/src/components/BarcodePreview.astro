@@ -1,0 +1,18 @@
+<!-- Real, pre-rendered bwip-js symbols; the Company site needs no encoder bundle. -->
+<div class="company-barcode-scene" aria-hidden="true">
+ <span class="barcode-preview-brand">jacktools.net<span>/barcode</span></span>
+ <div class="barcode-preview-qr"><img src="/images/barcode/qrcode.svg" width="360" height="360" alt="" decoding="async" /></div>
+ <div class="barcode-preview-linear"><img src="/images/barcode/code128.svg" width="316" height="106" alt="" decoding="async" /></div>
+ <span class="barcode-preview-types">QR · CODE 128 · GIROCODE</span>
+</div>
+<style>
+.company-barcode-scene{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;gap:12px;width:min(100%,260px);margin:auto;padding:18px;border:1px solid var(--line);border-radius:18px;box-sizing:border-box;background:var(--surface);box-shadow:var(--shadow)}
+.barcode-preview-brand{font-size:13px;font-weight:700;line-height:1.5;color:var(--text);white-space:nowrap;letter-spacing:-.02em}.barcode-preview-brand>span{font-size:11px;font-weight:450;color:var(--accent);margin-left:3px}
+.barcode-preview-qr,.barcode-preview-linear{background:#fff;border:1px solid var(--line);border-radius:8px;overflow:hidden;flex-shrink:0}
+.barcode-preview-qr{width:136px;max-width:100%;aspect-ratio:1}.barcode-preview-linear{width:100%;max-width:200px}
+.company-barcode-scene img{display:block;width:100%;height:auto;object-fit:contain;image-rendering:pixelated}
+.barcode-preview-types{font:9px/1.5 ui-monospace,Consolas,monospace;letter-spacing:.03em;color:var(--muted);text-align:center;overflow-wrap:anywhere;max-width:100%}
+:root[data-style=technical] .company-barcode-scene{border-radius:6px;box-shadow:none}:root[data-style=technical] :is(.barcode-preview-qr,.barcode-preview-linear){border-radius:3px}
+:root[data-style=minimal] .company-barcode-scene{border-radius:3px;box-shadow:none}:root[data-style=minimal] :is(.barcode-preview-qr,.barcode-preview-linear){border-radius:2px}
+:root[data-style=soft] .company-barcode-scene{border-radius:24px}
+</style>

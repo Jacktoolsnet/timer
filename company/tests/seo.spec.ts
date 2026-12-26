@@ -19,8 +19,8 @@ for(const [lang,title] of Object.entries(titles)){
    const t=template as HTMLTemplateElement;
    return {id:t.dataset.spotlight||t.dataset.gameSpotlight!,heading:t.content.querySelector('h2')!.textContent!,game:!!t.dataset.gameSpotlight};
   }));
-  expect(variants).toHaveLength(11);
-  expect(new Set(variants.map(v=>v.heading)).size).toBe(11);
+  expect(variants).toHaveLength(12);
+  expect(new Set(variants.map(v=>v.heading)).size).toBe(12);
   for(const variant of variants){
    await page.evaluate(({id,game})=>{
     const template=document.querySelector<HTMLTemplateElement>(`template[${game?'data-game-spotlight':'data-spotlight'}="${id}"]`)!;

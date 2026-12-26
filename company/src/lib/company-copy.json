@@ -1183,5 +1183,70 @@
     "en": "JackTools Robby Quest – a robot adventure in your browser",
     "es": "JackTools Robby Quest – aventura robótica en tu navegador",
     "fr": "JackTools Robby Quest – aventure robotique dans ton navigateur"
+  },
+  "Barcode": {
+    "en": "Barcode",
+    "es": "Barcode",
+    "fr": "Barcode"
+  },
+  "Barcodes & QR-Codes erzeugen und scannen": {
+    "en": "Generate and scan barcodes & QR codes",
+    "es": "Genera y escanea códigos de barras y QR",
+    "fr": "Créer et scanner des codes-barres et QR"
+  },
+  "Ein Code. Viele Möglichkeiten.": {
+    "en": "One code. Many possibilities.",
+    "es": "Un código. Muchas posibilidades.",
+    "fr": "Un code. De nombreuses possibilités."
+  },
+  "Erstelle QR-Codes, Barcodes und GiroCodes als PNG oder SVG. Lies Codes aus Bildern oder per Kamera und nutze die Bild-API für Dokumente und Anwendungen.": {
+    "en": "Create QR codes, barcodes and GiroCodes as PNG or SVG. Read codes from images or your camera and use the image API in documents and applications.",
+    "es": "Crea códigos QR, códigos de barras y GiroCodes en PNG o SVG. Lee códigos desde imágenes o con la cámara y usa la API de imágenes en documentos y aplicaciones.",
+    "fr": "Créez des QR codes, codes-barres et GiroCodes en PNG ou SVG. Lisez des codes depuis une image ou avec la caméra et utilisez l’API d’images dans vos documents et applications."
+  },
+  "Direkt zu Barcode": {
+    "en": "Open Barcode",
+    "es": "Ir a Barcode",
+    "fr": "Ouvrir Barcode"
+  },
+  "QR-Codes, Barcodes und GiroCode": {
+    "en": "QR codes, barcodes and GiroCode",
+    "es": "Códigos QR, códigos de barras y GiroCode",
+    "fr": "QR codes, codes-barres et GiroCode"
+  },
+  "Erzeugen. Herunterladen. Scannen.": {
+    "en": "Generate. Download. Scan.",
+    "es": "Genera. Descarga. Escanea.",
+    "fr": "Créer. Télécharger. Scanner."
+  },
+  "Barcode- und QR-Code-Generator": {
+    "en": "Barcode and QR code generator",
+    "es": "Generador de códigos de barras y QR",
+    "fr": "Générateur de codes-barres et QR"
+  },
+  "Barcode & QR-Codes": {
+    "en": "Barcodes & QR codes",
+    "es": "Códigos de barras y QR",
+    "fr": "Codes-barres et QR"
+  },
+  "Statische Vorschau von Barcode: QR-Code und Code 128": {
+    "en": "Static Barcode preview: QR code and Code 128",
+    "es": "Vista previa estática de Barcode: código QR y Code 128",
+    "fr": "Aperçu statique de Barcode : QR code et Code 128"
+  },
+  "Codes scannen": {
+    "en": "Scan codes",
+    "es": "Escanear códigos",
+    "fr": "Scanner des codes"
+  },
+  "Generator öffnen": {
+    "en": "Open generator",
+    "es": "Abrir el generador",
+    "fr": "Ouvrir le générateur"
+  },
+  "Barcode öffnen": {
+    "en": "Open Barcode",
+    "es": "Abrir Barcode",
+    "fr": "Ouvrir Barcode"
   }
 }

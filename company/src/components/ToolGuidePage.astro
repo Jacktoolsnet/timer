@@ -5,6 +5,7 @@ import galleries from '../lib/tool-galleries.json';
 import GuideSeo from './GuideSeo.astro';
 import type { SocialProject } from '../../../shared/social';
 import BrandIcon from '../../../shared/BrandIcon.astro';
+import type {BrandTool} from '../../../shared/BrandIcon.astro';
 import RelatedTools from './RelatedTools.astro';
 import { guideCards, type ToolGuide } from '../lib/tool-guides';
 import { guideTranslator } from '../lib/guide-copy';
@@ -20,7 +21,7 @@ const pictures = (galleries as Record<string,{id:string;title:string;caption:str
   <article class="tool-guide">
     <header class="tool-guide-hero" data-print-title={"Jacktools.net · "+t("ANLEITUNG")}>
       <div><p class="eyebrow">{g.tag} · {t("ANLEITUNG")}</p><h1>{g.title}</h1><p class="guide-lead">{g.lead}</p><a class="guide-primary" href={g.url}>{t("{name} öffnen").replace("{name}",g.name)}</a></div>
-      <div class="tool-identity" aria-hidden="true"><span class="identity-icon">{g.slug === 'messagedrop' ? <img src="/markers/message-marker.svg" width="96" height="120" alt=""/> : <BrandIcon tool={g.slug as 'clock'|'stopwatch'|'calculator'|'breathe'|'relax'|'metronome'} />}</span><strong>{g.name}</strong><span>{g.tag}</span></div>
+      <div class="tool-identity" aria-hidden="true"><span class="identity-icon">{g.slug === 'messagedrop' ? <img src="/markers/message-marker.svg" width="96" height="120" alt=""/> : <BrandIcon tool={g.slug as BrandTool} />}</span><strong>{g.name}</strong><span>{g.tag}</span></div>
     </header>
     <ToolShowcase pictures={pictures} name={g.name} lang={lang} intro={g.slug === 'messagedrop' ? t("Einblicke in die öffentliche Einrichtung und ergänzende Schaubilder zu Karte, Beiträgen und Sichtbarkeit. Keine privaten Nutzerinhalte. Zum Vergrößern ein Bild anklicken.") : t("Entdecke verschiedene Ansichten und Farbstile von {name}. Die Screenshots stammen aus der Online-Anwendung. Jedes Bild lässt sich vergrößern.").replace("{name}",g.name)} />
     <nav class="guide-toc" aria-labelledby="toc-heading"><strong id="toc-heading">{t("In dieser Anleitung")}</strong><div class="toc-grid"><a href="#ueberblick"><span>{t("Funktionen im Überblick")}</span><small>{t("Was das Tool für dich bereithält")}</small></a>{g.sections.map(section=><a href={'#'+section.id}><span>{section.title}</span><small>{section.summary}</small></a>)}<a href="#fragen"><span>{t("Fragen & Grenzen")}</span><small>{t("Wichtige Antworten vor dem Start")}</small></a></div></nav>
@@ -30,6 +31,8 @@ const pictures = (galleries as Record<string,{id:string;title:string;caption:str
       <h2>{section.title}</h2>
       {section.paragraphs.map(paragraph=><p>{paragraph}</p>)}
       {g.slug === 'clock' && section.id === 'streamen' && <p><a href={'https://clock.jacktools.net/'+lang+'/stream/'}>{t('Empfängeransicht öffnen')} ↗</a></p>}
+      {g.slug === 'barcode' && section.id === 'scannen' && <p><a href={g.url+'read/'}>{t('Scanner öffnen')} ↗</a></p>}
+      {g.slug === 'barcode' && section.id === 'bild-api' && <p><a href={g.url+'usage/'}>{t('Bild-API-Referenz öffnen')} ↗</a></p>}
       {section.steps.length > 0 && <ol>{section.steps.map(step=><li>{step}</li>)}</ol>}
       {section.example && <aside class="guide-example"><h3>{section.example.title}</h3><p>{section.example.text}</p></aside>}
     </section>)}

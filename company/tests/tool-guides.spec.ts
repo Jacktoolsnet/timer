@@ -68,7 +68,7 @@ test.describe('static content without JavaScript',()=>{
     }
     await page.goto('/en/');
     await expect(page.locator('a[href^="/de/tools/"]')).toHaveCount(0);
-    await expect(page.locator('.timer-guide-link[href^="/en/tools/"]')).toHaveCount(8);
+    await expect(page.locator('.timer-guide-link[href^="/en/tools/"]')).toHaveCount(toolGuides.length+1);
   });
 });
 

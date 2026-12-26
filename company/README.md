@@ -24,7 +24,17 @@ npm run dev
 
 ## Inhalt und Design
 
-- Deutschsprachige Startseite mit Timer, MessageDrop und einem Platzhalter für weitere Tools.
+- Startseite auf Deutsch, Englisch, Spanisch und Französisch mit Tool- und Games-Katalog.
+- Barcode mit eigener Katalogkarte („Anleitung“ und „Barcode öffnen“),
+  viersprachiger Anleitung mit acht echten UI-Screenshots, zufälligem Spotlight
+  und strukturierten SEO-Daten. Scanner und Bild-API sind in der Anleitung verlinkt. Die QR-/Code-128-Vorschau
+  besteht aus echten, statischen SVG-Codes; kein Encoder wird im Company-Browser
+  geladen. Bei Bedarf mit `node scripts/generate-barcode-preview.mjs` neu erzeugen
+  (verwendet die installierte bwip-js-Abhängigkeit des Barcode-Projekts).
+  Die Screenshot-Galerie aktualisiert `node scripts/capture-barcode-gallery.mjs`;
+  dafür den Barcode-Build auf localhost:4440 bereitstellen oder
+  `BARCODE_PREVIEW_URL` setzen. Es werden nur fiktive Beispiele verwendet und
+  keine Kamera-Berechtigung angefordert.
 - Acht Farben, vier Stile, Hell/Dunkel und Schriftgröße 100–130 %.
 - Standard: Grün, Technisch und Auto (Systemdarstellung); gespeicherte Benutzereinstellungen haben Vorrang.
 - Stilisierte SVG-Karte mit Designfarben und drei Original-Markern aus dem MessageDrop-Frontend (`public/markers/`).
