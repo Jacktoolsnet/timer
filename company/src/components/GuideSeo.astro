@@ -1,9 +1,9 @@
 ---
+import { organization } from '../lib/organization';
 import type { Language } from '../lib/i18n';
 interface Props { lang?:Language; name:string; headline:string; description:string; path:string; toolUrl:string; image:string }
 const {name,headline,description,path,toolUrl,image,lang='de'} = Astro.props;
 const url = new URL(path,Astro.site).href;
-const organization = {'@type':'Organization','@id':new URL('/#organization',Astro.site).href,name:'JackTools.Net',url:new URL('/',Astro.site).href};
 const articleId = url+'#anleitung';
 const graph = {
   '@context':'https://schema.org',

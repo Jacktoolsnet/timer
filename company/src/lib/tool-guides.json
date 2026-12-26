@@ -276,8 +276,8 @@
     "slug": "calculator",
     "name": "Taschenrechner",
     "tag": "RECHNEN & NACHVOLLZIEHEN",
-    "title": "Nicht nur das Ergebnis. Auch der Rechenweg.",
-    "description": "Jacktools Taschenrechner mit Rechenstreifen: Rechenschritte bearbeiten, Prozente und Steuern berechnen, Rundung verstehen und Berechnungen exportieren.",
+    "title": "Taschenrechner mit editierbarem Rechenstreifen",
+    "description": "Kostenloser Online-Taschenrechner mit editierbarem Rechenstreifen: Prozent, Aufschlag und Steuern schrittweise berechnen. JSON, CSV und Druck/PDF.",
     "lead": "Ein Betrag ändert sich, ein Aufschlag kommt hinzu oder ein Rechenschritt war falsch: Der Jacktools Taschenrechner hält den Rechenweg als bearbeitbaren Streifen fest. Du kannst Werte korrigieren und sehen, wie sich die nachfolgenden Ergebnisse ändern.",
     "url": "https://calculator.jacktools.net/de/",
     "features": [
@@ -369,7 +369,26 @@
       }
     ],
     "end": "Beginne mit einem benannten Startwert und zwei oder drei Schritten. Prüfe anschließend Reihenfolge und Rundung, bevor du weitere Beträge ergänzt.",
-    "seoTitle": "Taschenrechner mit Rechenstreifen: Anleitung"
+    "seoTitle": "Taschenrechner mit Rechenstreifen: Anleitung",
+    "tagline": "Nicht nur das Ergebnis. Auch der Rechenweg.",
+    "facts": [
+      {
+        "label": "Funktionen",
+        "value": "Editierbarer Rechenstreifen für Prozentrechnung, Aufschläge und Steuern. Jeder Schritt verarbeitet das vorherige Ergebnis."
+      },
+      {
+        "label": "Dateien & Export",
+        "value": "JSON zum erneuten Bearbeiten, CSV zur Weiterverarbeitung und Druck/PDF zur Darstellung."
+      },
+      {
+        "label": "Konto & Kosten",
+        "value": "Kostenlos und ohne Konto nutzbar."
+      },
+      {
+        "label": "Verarbeitung & Speicherung",
+        "value": "Die Rechnung bleibt im Browser. Das dauerhafte Speichern der Berechnung ist freiwillig und standardmäßig ausgeschaltet; sichere wichtige Arbeiten zusätzlich als JSON."
+      }
+    ]
   },
   {
     "slug": "breathe",
@@ -574,8 +593,8 @@
     "slug": "metronome",
     "name": "Metronom",
     "tag": "MUSIK & RHYTHMUS",
-    "title": "Höre den Puls. Sieh den ganzen Takt.",
-    "description": "Metronom-Anleitung: BPM, Tap Tempo, Akzente, Unterteilungen und Lückenmodus. Mit konkreten Rhythmusbeispielen und Hinweisen zum Browser-Audio.",
+    "title": "Online-Metronom mit Tap Tempo und Lückenmodus",
+    "description": "Kostenloses Online-Metronom mit 20–300 BPM, Tap Tempo, Akzenten und Lückenmodus. Ohne Konto oder Mikrofon – mit Anleitung und Rhythmusbeispielen.",
     "lead": "Das Jacktools Metronom verbindet hörbare Schläge mit vier visuellen Ansichten. Du stellst Tempo, Taktakzente und Unterteilungen ein und kannst mit stummen Takten üben. Dafür braucht das Tool weder ein Mikrofon noch eine Aufnahme deines Spiels.",
     "url": "https://metronome.jacktools.net/de/",
     "features": [
@@ -664,10 +683,33 @@
       {
         "question": "Was ändert sich durch Unterteilungen?",
         "answer": "Zwischen den Grundschlägen kommen gleichmäßig verteilte Impulse hinzu. Der eingestellte BPM-Grundpuls wird dadurch nicht schneller."
+      },
+      {
+        "question": "Was bedeutet Gap Practice beziehungsweise Lückenmodus?",
+        "answer": "Der Lückenmodus wechselt zwischen hörbaren und stummen Takten. Halte den Puls in der stillen Phase selbst und prüfe beim Wiedereinsetzen, ob du im Tempo geblieben bist. Auf Wunsch werden auch die visuellen Timing-Hinweise in den stummen Takten ausgeblendet."
       }
     ],
     "end": "Wähle zuerst Tempo und Takt, bevor du Unterteilungen oder Lücken hinzunimmst. Eine klare, einfache Einstellung ist zum Einstieg oft leichter zu kontrollieren.",
-    "seoTitle": "Metronom: BPM, Tap Tempo und Takt einstellen"
+    "seoTitle": "Online-Metronom: 20–300 BPM, Tap Tempo & Lückenmodus",
+    "tagline": "Höre den Puls. Sieh den ganzen Takt.",
+    "facts": [
+      {
+        "label": "Tempo",
+        "value": "20–300 BPM mit direkter Eingabe und Tap Tempo."
+      },
+      {
+        "label": "Timing üben",
+        "value": "Eigene Akzente, Unterteilungen und hörbare sowie stumme Takte im Lückenmodus."
+      },
+      {
+        "label": "Konto & Kosten",
+        "value": "Kostenlos und ohne Konto nutzbar."
+      },
+      {
+        "label": "Audio & Mikrofon",
+        "value": "Klicks entstehen lokal im Browser. Es wird kein Mikrofon verwendet und nichts aufgenommen. Beim Tabwechsel stoppt die Wiedergabe."
+      }
+    ]
   },
   {
     "slug": "messagedrop",
@@ -777,7 +819,7 @@
     "slug": "barcode",
     "name": "Barcode",
     "tag": "CODES ERZEUGEN & LESEN",
-    "title": "Barcode: QR-Codes erzeugen und auslesen",
+    "title": "Barcode, QR-Codes und GiroCode erstellen",
     "seoTitle": "Barcode-Anleitung: QR, GiroCode, Scanner & Bild-API",
     "description": "Anleitung für JackTools Barcode: QR-Codes und Barcodes als PNG oder SVG erzeugen, GiroCode vorbereiten, Bilder und Kamera scannen und die Bild-API verwenden.",
     "lead": "Barcode verbindet einen Generator für viele Codeformate mit einem Bild- und Kameraleser. Wähle das passende Format, erzeuge ein Beispiel und lade deinen Code als PNG oder SVG herunter. Für WLAN, Kontakte und SEPA-Zahlungsdaten gibt es eigene Formulare; direkte Bild-URLs ergänzen den Einsatz in Dokumenten.",
@@ -909,8 +951,30 @@
       {
         "question": "Sind ausgelesene Links und Inhalte sicher?",
         "answer": "Das Auslesen ist keine Sicherheitsprüfung. Links werden nicht automatisch geöffnet. Prüfe Zieladresse, Zahlungsdaten und andere Inhalte, bevor du sie verwendest oder weitergibst."
+      },
+      {
+        "question": "Ist eine Bild-URL genauso privat wie ein lokaler Download?",
+        "answer": "Nein. Die URL enthält die codierten Werte und überträgt sie beim Abruf ans Backend. Sie kann in Dokumenten, im Browserverlauf und in Serverprotokollen auftauchen. Nutze für vertrauliche Eingaben einen lokalen PNG- oder SVG-Download."
       }
     ],
-    "end": "Beginne mit einem QR-Beispiel, lade das Bild herunter und lies es anschließend im Scanner wieder ein. Wenn Inhalt und Darstellung stimmen, nutze dieselben Schritte mit deinen eigenen Daten."
+    "end": "Beginne mit einem QR-Beispiel, lade das Bild herunter und lies es anschließend im Scanner wieder ein. Wenn Inhalt und Darstellung stimmen, nutze dieselben Schritte mit deinen eigenen Daten.",
+    "facts": [
+      {
+        "label": "Funktionen",
+        "value": "QR-Codes, Barcodes und GiroCodes erstellen; als PNG oder SVG herunterladen."
+      },
+      {
+        "label": "Konto & Kosten",
+        "value": "Kostenlos und ohne Konto nutzbar."
+      },
+      {
+        "label": "Lokale Verarbeitung",
+        "value": "Generator, Bildleser und Kamera verarbeiten Inhalte lokal im Browser. Die Kamera startet nur nach deiner Freigabe."
+      },
+      {
+        "label": "Bild-API",
+        "value": "Erst der Abruf einer Bild-URL sendet ihre Werte ans Backend. Die URL enthält deine Eingaben; nutze für vertrauliche Daten lokale Downloads."
+      }
+    ]
   }
 ]

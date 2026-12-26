@@ -788,3 +788,41 @@ Paar-/51-/53-/56-Fälle sind ebenfalls erfolgreich. Astro: 487 Dateien,
 Games-Deployment-ZIP erneuert (7,85 MiB). Kein neuer Browser-/Renderinglauf:
 Die Änderung betrifft ausschließlich die Prüfung, nicht Darstellung oder
 Menübedienung.
+
+### Nachkorrektur: fehlende obere Versorgung in Level 57
+
+Die nächste gemeldete Stellung ist ebenfalls mit echten Eingaben nachgestellt:
+Der Bewohner des A-Empfangs geht zuerst rechts auf I, die nächste A-Kiste wird
+durch den geöffneten Schacht bis `(9,9)` fallen gelassen. Die spätere normale
+Anlieferung nach I `(8,9)` verkeilt die beiden unteren Kisten dauerhaft. Am Ende
+sind alle acht Herzen gesammelt, I und III offen und II `(7,5)` weiterhin leer.
+Es existieren sieben Kisten, aber nicht mehr genug davon können die benötigten
+oberen Eingänge erreichen. Die bloße Zahl nutzbarer Gewichte und eine unabhängige
+Zuordnung pro Stromkreis unterschätzten diesen regionalen Mangel.
+
+Die abschließende Versorgung prüft jetzt zusätzlich eine gemeinsame Zuordnung
+über alle benötigten Stromkreise: Jede echte Kiste kann nur einen Platz belegen.
+Als Alternative bleiben Kisten erlaubt, die eines der Tore des Zielgangs offen
+halten. Automatische Weitergaben, alternative Eingänge und Tore, die Robby selbst
+von ihrer Druckplatte aus betreten kann, behalten die bisherigen großzügigen
+Ausnahmen. Die einfache Zuordnung ist unabhängig von der aufwendigen
+Kistenpaar-Prüfung: Die Förderbänder der schon abgewickelten oberen Quelle dürfen
+sie nicht pauschal deaktivieren. Die frühere optimistische Mengen-Abkürzung prüft
+nun ebenfalls erreichbare Eingänge statt nur vorhandene Fracht zu zählen.
+
+Die bestehende Paar-Prüfung verwendet denselben kleinen Zuordnungsbaustein;
+Suchlimit und Cache bleiben unverändert. Zwei neue 57er-Replays prüfen die
+Sackgasse nach der zweiten unteren Anlieferung und alle späteren Schritte bis
+zur Screenshot-Stellung sowie die vollständige gültige Gewinnlösung. Vor der
+Verkeilung wird die einzelne untere Kiste ausdrücklich noch als potenzielles
+Ersatzgewicht behalten. Fünf weitere Tests prüfen den regionalen Mangel trotz
+sieben nutzbarer Gewichte, ausreichende obere Anlieferungen, Umzuordnungen und
+Tore als Versorgungsalternative. Keine Änderung an Levelplan, Spielphysik,
+Bestenlisten, Backend oder der vorhandenen Zwei-Icon-Auswahl Neu starten / Menü.
+
+Prüfstand: **1339 Games-Unit-Tests erfolgreich**, inklusive aller bisherigen
+Kampagnenlösungen. Die 62 gezielten Zuordnungs-/Routen-/Paar-/51-/53-/56-/57-Fälle
+sind ebenfalls erfolgreich. Astro: 490 Dateien, 0 Fehler/0 Warnungen, vier
+bestehende Hinweise; 104 Seiten gebaut und Games-Deployment-ZIP erneuert
+(7,85 MiB). Kein neuer Browser-/Renderinglauf, da Darstellung und Menübedienung
+unverändert bleiben.

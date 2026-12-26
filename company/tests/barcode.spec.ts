@@ -1,4 +1,5 @@
 import {test,expect} from '@playwright/test';
+import {localizedGuides} from '../src/lib/guide-copy';
 import {companyTranslator} from '../src/lib/company-copy';
 
 test.beforeEach(async({page})=>{
@@ -53,7 +54,7 @@ test('Barcode remains a complete, localized catalogue entry without JavaScript',
  const context=await browser.newContext({javaScriptEnabled:false,viewport:{width:320,height:900}});
  try{
   const page=await context.newPage();
-  for(const lang of ['de','en','es','fr']){
+  for(const lang of ['de','en','es','fr'] as const){
    await page.goto(`${baseURL}/${lang}/`);const card=page.locator('#barcode');await expect(card).toBeVisible();
    await expect(card.locator('a')).toHaveCount(2);await expect(card.locator('img')).toHaveCount(2);
    await expect(card.locator('a.tool-open')).toHaveAttribute('href',`https://barcode.jacktools.net/${lang}/`);
@@ -63,7 +64,7 @@ test('Barcode remains a complete, localized catalogue entry without JavaScript',
 });
 
 test('Barcode guide matches the other guides, links to scanner and API, and has localized screenshots and SEO',async({page})=>{
- for(const lang of ['de','en','es','fr']){
+ for(const lang of ['de','en','es','fr'] as const){
   await page.goto(`/${lang}/`);await page.locator('#barcode .timer-guide-link').click();
   await expect(page).toHaveURL(`/${lang}/tools/barcode/`);
   await expect(page.locator('h1')).toHaveCount(1);
@@ -73,7 +74,7 @@ test('Barcode guide matches the other guides, links to scanner and API, and has 
   await expect(page.locator('#bild-api a')).toHaveAttribute('href',`https://barcode.jacktools.net/${lang}/usage/`);
   await expect(page.locator('.timer-gallery-thumb')).toHaveCount(8);
   await expect(page.locator('.guide-toc a')).toHaveCount(8);
-  await expect(page.locator('#fragen details')).toHaveCount(5);
+  await expect(page.locator('#fragen details')).toHaveCount(localizedGuides(lang).find(guide=>guide.slug==='barcode')!.faq.length);
   await expect(page.locator('.guide-end .end-links a').first()).toHaveAttribute('href',`/${lang}/#barcode`);
   await page.setViewportSize({width:320,height:900});await page.evaluate(()=>document.documentElement.style.setProperty('--font-scale','1.3'));
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);

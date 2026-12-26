@@ -4028,5 +4028,155 @@
     "en": "Try the example data first, then replace the value with your own data.",
     "es": "Prueba primero los datos de ejemplo y sustituye después el valor por tus datos.",
     "fr": "Essayez les données d’exemple, puis remplacez-les par vos propres données."
+  },
+  "Auf einen Blick": {
+    "en": "At a glance",
+    "es": "De un vistazo",
+    "fr": "En bref"
+  },
+  "Funktionen": {
+    "en": "Features",
+    "es": "Funciones",
+    "fr": "Fonctions"
+  },
+  "Konto & Kosten": {
+    "en": "Account & cost",
+    "es": "Cuenta y coste",
+    "fr": "Compte et coût"
+  },
+  "Lokale Verarbeitung": {
+    "en": "Local processing",
+    "es": "Procesamiento local",
+    "fr": "Traitement local"
+  },
+  "Bild-API": {
+    "en": "Image API",
+    "es": "API de imágenes",
+    "fr": "API d’images"
+  },
+  "Dateien & Export": {
+    "en": "Files & export",
+    "es": "Archivos y exportación",
+    "fr": "Fichiers et export"
+  },
+  "Verarbeitung & Speicherung": {
+    "en": "Processing & storage",
+    "es": "Procesamiento y almacenamiento",
+    "fr": "Traitement et stockage"
+  },
+  "Tempo": {
+    "en": "Tempo",
+    "es": "Tempo",
+    "fr": "Tempo"
+  },
+  "Timing üben": {
+    "en": "Timing practice",
+    "es": "Practicar el pulso",
+    "fr": "Travailler le rythme"
+  },
+  "Audio & Mikrofon": {
+    "en": "Audio & microphone",
+    "es": "Audio y micrófono",
+    "fr": "Audio et microphone"
+  },
+  "Kostenlos und ohne Konto nutzbar.": {
+    "en": "Free to use, with no account required.",
+    "es": "Gratis y sin necesidad de cuenta.",
+    "fr": "Gratuit, sans compte requis."
+  },
+  "QR-Codes, Barcodes und GiroCodes erstellen; als PNG oder SVG herunterladen.": {
+    "en": "Create QR codes, barcodes and GiroCodes; download PNG or SVG.",
+    "es": "Crea códigos QR, códigos de barras y GiroCodes; descarga PNG o SVG.",
+    "fr": "Créez des codes QR, des codes-barres et des GiroCodes ; téléchargez en PNG ou SVG."
+  },
+  "Generator, Bildleser und Kamera verarbeiten Inhalte lokal im Browser. Die Kamera startet nur nach deiner Freigabe.": {
+    "en": "The generator, image reader and camera process content locally in your browser. The camera starts only with your permission.",
+    "es": "El generador, el lector de imágenes y la cámara procesan el contenido localmente en tu navegador. La cámara solo se inicia con tu permiso.",
+    "fr": "Le générateur, le lecteur d’images et la caméra traitent les contenus localement dans votre navigateur. La caméra ne démarre qu’avec votre autorisation."
+  },
+  "Erst der Abruf einer Bild-URL sendet ihre Werte ans Backend. Die URL enthält deine Eingaben; nutze für vertrauliche Daten lokale Downloads.": {
+    "en": "Only requesting an image URL sends its values to the backend. The URL contains your input; use local downloads for confidential data.",
+    "es": "Solo al solicitar una URL de imagen se envían sus valores al servidor. La URL contiene tus datos; utiliza descargas locales para información confidencial.",
+    "fr": "Seule la consultation d’une URL d’image envoie ses valeurs au serveur. L’URL contient vos données ; privilégiez les téléchargements locaux pour les données confidentielles."
+  },
+  "Editierbarer Rechenstreifen für Prozentrechnung, Aufschläge und Steuern. Jeder Schritt verarbeitet das vorherige Ergebnis.": {
+    "en": "An editable calculation tape for percentages, markups and tax. Each step uses the previous result.",
+    "es": "Cinta de cálculo editable para porcentajes, recargos e impuestos. Cada paso utiliza el resultado anterior.",
+    "fr": "Ruban de calcul modifiable pour les pourcentages, majorations et taxes. Chaque étape utilise le résultat précédent."
+  },
+  "JSON zum erneuten Bearbeiten, CSV zur Weiterverarbeitung und Druck/PDF zur Darstellung.": {
+    "en": "JSON for editing again, CSV for further processing and print/PDF for presentation.",
+    "es": "JSON para volver a editar, CSV para procesar los datos e impresión/PDF para presentarlos.",
+    "fr": "JSON pour reprendre les modifications, CSV pour exploiter les données et impression/PDF pour la présentation."
+  },
+  "Die Rechnung bleibt im Browser. Das dauerhafte Speichern der Berechnung ist freiwillig und standardmäßig ausgeschaltet; sichere wichtige Arbeiten zusätzlich als JSON.": {
+    "en": "Calculations stay in your browser. Persisting a calculation is optional and disabled by default; also export important work as JSON.",
+    "es": "Los cálculos permanecen en tu navegador. Guardarlos de forma persistente es opcional y está desactivado por defecto; exporta también los trabajos importantes como JSON.",
+    "fr": "Les calculs restent dans votre navigateur. Leur conservation est facultative et désactivée par défaut ; exportez aussi les travaux importants en JSON."
+  },
+  "20–300 BPM mit direkter Eingabe und Tap Tempo.": {
+    "en": "20–300 BPM with direct input and tap tempo.",
+    "es": "20–300 BPM con entrada directa y tap tempo.",
+    "fr": "20–300 BPM avec saisie directe et tap tempo."
+  },
+  "Eigene Akzente, Unterteilungen und hörbare sowie stumme Takte im Lückenmodus.": {
+    "en": "Custom accents, subdivisions and audible or silent bars in gap-practice mode.",
+    "es": "Acentos personalizados, subdivisiones y compases audibles o silenciosos en el modo de práctica con silencios.",
+    "fr": "Accents personnalisés, subdivisions et mesures audibles ou silencieuses en mode de travail avec silences."
+  },
+  "Klicks entstehen lokal im Browser. Es wird kein Mikrofon verwendet und nichts aufgenommen. Beim Tabwechsel stoppt die Wiedergabe.": {
+    "en": "Clicks are generated locally in your browser. No microphone is used and nothing is recorded. Playback stops when you switch tabs.",
+    "es": "Los clics se generan localmente en tu navegador. No se utiliza el micrófono ni se graba nada. La reproducción se detiene al cambiar de pestaña.",
+    "fr": "Les clics sont générés localement dans votre navigateur. Aucun microphone n’est utilisé et rien n’est enregistré. La lecture s’arrête lorsque vous changez d’onglet."
+  },
+  "Taschenrechner mit editierbarem Rechenstreifen": {
+    "en": "Calculator with an editable calculation tape",
+    "es": "Calculadora con cinta de cálculo editable",
+    "fr": "Calculatrice avec ruban de calcul modifiable"
+  },
+  "Online-Metronom mit Tap Tempo und Lückenmodus": {
+    "en": "Online metronome with tap tempo and gap practice",
+    "es": "Metrónomo online con tap tempo y práctica con silencios",
+    "fr": "Métronome en ligne avec tap tempo et travail avec silences"
+  },
+  "Barcode, QR-Codes und GiroCode erstellen": {
+    "en": "Create barcodes, QR codes and GiroCodes",
+    "es": "Crear códigos de barras, QR y GiroCode",
+    "fr": "Créer des codes-barres, QR et GiroCode"
+  },
+  "Online-Metronom: 20–300 BPM, Tap Tempo & Lückenmodus": {
+    "en": "Online metronome: 20–300 BPM, tap tempo & gap practice",
+    "es": "Metrónomo online: 20–300 BPM, tap tempo y silencios",
+    "fr": "Métronome en ligne : 20–300 BPM, tap tempo et silences"
+  },
+  "Kostenloses Online-Metronom mit 20–300 BPM, Tap Tempo, Akzenten und Lückenmodus. Ohne Konto oder Mikrofon – mit Anleitung und Rhythmusbeispielen.": {
+    "en": "Free online metronome with 20–300 BPM, tap tempo, accents and gap practice. No account or microphone required, with a guide and rhythm examples.",
+    "es": "Metrónomo online gratuito con 20–300 BPM, tap tempo, acentos y práctica con silencios. Sin cuenta ni micrófono, con guía y ejemplos rítmicos.",
+    "fr": "Métronome en ligne gratuit avec 20–300 BPM, tap tempo, accents et mesures silencieuses. Sans compte ni microphone, avec guide et exemples rythmiques."
+  },
+  "Kostenloser Online-Taschenrechner mit editierbarem Rechenstreifen: Prozent, Aufschlag und Steuern schrittweise berechnen. JSON, CSV und Druck/PDF.": {
+    "en": "Free online calculator with an editable tape: work through percentages, markups and tax step by step. Export JSON, CSV or print/PDF.",
+    "es": "Calculadora online gratuita con cinta editable: calcula porcentajes, recargos e impuestos paso a paso. Exporta JSON, CSV o impresión/PDF.",
+    "fr": "Calculatrice en ligne gratuite avec ruban modifiable : pourcentages, majorations et taxes étape par étape. Export JSON, CSV ou impression/PDF."
+  },
+  "Was bedeutet Gap Practice beziehungsweise Lückenmodus?": {
+    "en": "What does gap practice mean?",
+    "es": "¿Qué significa practicar con silencios o gap practice?",
+    "fr": "Que signifie le travail avec silences ou gap practice?"
+  },
+  "Der Lückenmodus wechselt zwischen hörbaren und stummen Takten. Halte den Puls in der stillen Phase selbst und prüfe beim Wiedereinsetzen, ob du im Tempo geblieben bist. Auf Wunsch werden auch die visuellen Timing-Hinweise in den stummen Takten ausgeblendet.": {
+    "en": "Gap practice alternates audible and silent bars. Keep the pulse yourself during the silence, then check whether you stayed in time when the clicks return. You can also hide visual timing cues during silent bars.",
+    "es": "Este modo alterna compases audibles y silenciosos. Mantén el pulso durante el silencio y comprueba si conservaste el tempo cuando vuelven los clics. También puedes ocultar las indicaciones visuales durante los compases silenciosos.",
+    "fr": "Ce mode alterne mesures audibles et silencieuses. Maintenez vous-même la pulsation pendant le silence, puis vérifiez votre tempo au retour des clics. Vous pouvez aussi masquer les repères visuels pendant les mesures silencieuses."
+  },
+  "Ist eine Bild-URL genauso privat wie ein lokaler Download?": {
+    "en": "Is an image URL as private as a local download?",
+    "es": "¿Una URL de imagen es tan privada como una descarga local?",
+    "fr": "Une URL d’image est-elle aussi privée qu’un téléchargement local?"
+  },
+  "Nein. Die URL enthält die codierten Werte und überträgt sie beim Abruf ans Backend. Sie kann in Dokumenten, im Browserverlauf und in Serverprotokollen auftauchen. Nutze für vertrauliche Eingaben einen lokalen PNG- oder SVG-Download.": {
+    "en": "No. The URL contains the encoded values and sends them to the backend when requested. It may appear in documents, browser history and server logs. Use a local PNG or SVG download for confidential input.",
+    "es": "No. La URL contiene los valores codificados y los envía al servidor cuando se solicita. Puede aparecer en documentos, el historial del navegador y los registros del servidor. Para datos confidenciales, utiliza una descarga local PNG o SVG.",
+    "fr": "Non. L’URL contient les valeurs encodées et les transmet au serveur lors de sa consultation. Elle peut apparaître dans les documents, l’historique du navigateur et les journaux du serveur. Pour les données confidentielles, utilisez un téléchargement local PNG ou SVG."
   }
 }

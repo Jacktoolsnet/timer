@@ -1,4 +1,5 @@
 import {robbySpatialRows} from './robby-spatial-levels.ts';
+import {robbyRhythmRows} from './robby-rhythm-levels.ts';
 import {robbyBalanceRows} from './robby-balance-levels.ts';
 import {robbyNetworkRows} from './robby-network-levels.ts';
 /** Authored workshop puzzles. Chapters 7–10 await revision; 01–60 use dedicated modules. */
@@ -10,6 +11,7 @@ export function robbyExpansionRows(level:number):string[]{
  if(level<40)return robbyNetworkRows(level);
  if(level<50)return robbyBalanceRows(level);
  if(level<60)return robbySpatialRows(level);
+ if(level<70)return robbyRhythmRows(level);
  const a:string[][]=Array.from({length:11},(_,y)=>Array.from({length:16},(_,x)=>x===0||x===15||y===0||y===10?'#':'m'));
  const put=(symbol:string,cells:number[][])=>{for(const [x,y] of cells)a[y][x]=symbol;};
  const divide=(x:number)=>{for(let y=1;y<10;y++)a[y][x]='#';};

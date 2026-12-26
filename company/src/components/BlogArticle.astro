@@ -1,4 +1,5 @@
 ---
+import { organization } from '../lib/organization';
 import Layout from '../layouts/Layout.astro';
 import NullTopicIllustration from './NullTopicIllustration.astro';
 import {blogUi} from '../lib/blog-ui';
@@ -8,7 +9,6 @@ const {post,chapters}=Astro.props;
 const lang=post.lang;
 const ui=blogUi[lang];
 const url=new URL(post.path,Astro.site).href;
-const organization={'@type':'Organization','@id':new URL('/#organization',Astro.site).href,name:'JackTools.Net',url:new URL('/',Astro.site).href};
 ---
 <Layout lang={lang} title={post.title} description={post.description} route={post.path.slice(4)} homeAlternates={false} canonicalPath={post.path} blogKey={post.key} quietBackground ogType="article" socialImageProject={post.key==='barcode'?'barcode':undefined}>
  <script type="application/ld+json" set:html={JSON.stringify({'@context':'https://schema.org','@graph':[organization,{'@type':'WebPage','@id':url,url,name:post.title,inLanguage:lang,mainEntity:{'@id':url+'#artikel'}},{'@type':'BlogPosting','@id':url+'#artikel',headline:post.title,description:post.description,inLanguage:lang,mainEntityOfPage:{'@id':url},author:{'@id':organization['@id']},publisher:{'@id':organization['@id']},...(post.published?{datePublished:post.published}:{}),image:new URL(post.image,Astro.site).href,isPartOf:{'@type':'Blog',url:new URL(`/${lang}/blog/`,Astro.site).href,name:'Jacktools Blog'},about:{'@type':'Thing',name:post.art==='barcode'?'JackTools Barcode':post.art==='robby'?'JackTools Robby Quest':post.art==='invaders'?'JackInvaders':post.art==='racer'?'JackTools Racer':(post.key==='clock'||post.key==='binary'||post.key==='stream')?'Jacktools Clock':'NullTopic'}}]}).replaceAll('<','\\u003c')} />

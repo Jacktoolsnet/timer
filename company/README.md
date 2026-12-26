@@ -54,8 +54,9 @@ Empfänger/Drittlandverarbeitung sowie eine etwaige Wirtschafts-Identifikationsn
 Lokale, nicht veröffentlichbare Timer-Prüfnotizen wurden nicht kopiert.
 
 `public/robots.txt` erlaubt auf ausdrücklichen Wunsch öffentliche Indexierung
-und verweist auf `/sitemap.xml`. Die Sitemap enthält nur die kanonische Startseite;
-Rechtstexte und die 404-Seite bleiben `noindex`. Entwurfshinweise nach Abschluss
+und verweist auf `/sitemap.xml`. Die Sitemap enthält die kanonischen Sprachstartseiten, Tool-Anleitungen,
+Blogseiten und Spielbeschreibungen. Rechtstexte, Administration, Weiterleitungen
+und die 404-Seite bleiben `noindex`. Entwurfshinweise nach Abschluss
 der Prüfung entfernen. Diese lokale Änderung wurde nicht veröffentlicht.
 
 Als Ausgangspunkte wurden https://jacktools.net und https://app.messagedrop.de
@@ -512,3 +513,28 @@ Grenzen der Mehrfacherkennung. Keine Zahlungsausführung, Kontoinhaberprüfung o
 Vergabe offizieller Produktnummern wird behauptet. Direkte Links führen zum Tool,
 Scanner, zur API-Referenz und zur Company-Anleitung.
 Tests: `tests/barcode-blog.spec.ts` plus Blog-/Sprach-/Startseiten-Regressionsprüfungen.
+
+
+## Auffindbare Produktinformationen
+
+- Die feste Startseiten-Einleitung nennt die Kategorien unabhängig vom zufälligen
+  Spotlight. Die Kacheln bleiben bei Titel, Vorschau und zwei Links.
+- Barcode, Rechner und Metronom haben ein statisches Kurzprofil unter `#kurzprofil`.
+  Fakten und FAQ stehen in `src/lib/tool-guides.json`, Übersetzungen in
+  `src/lib/guide-copy.json`. Keine zweite API-Dokumentation und kein pauschales
+  Versprechen, dass alle JackTools-Funktionen ohne Backend arbeiten.
+- `src/lib/organization.ts` ist die gemeinsame Herausgeberidentität für die
+  Company-Startseite, Anleitungen und Blogseiten. Die Marke bleibt JackTools.Net;
+  der rechtliche Name wird zusätzlich angegeben. Andere Frontends sind nicht
+  Bestandteil dieses Company-Pakets.
+- Rechner-Beispielzahlen auf der Startseite werden beim Build mit
+  `Intl.NumberFormat` für die jeweilige Sprache formatiert.
+- Es werden weder Bewertungen noch Veröffentlichungs-/Änderungsdaten erfunden.
+  `llms.txt`, Hosting-Regeln und die Indexierung im Suchmaschinenkonto bleiben
+  eigenständige Schritte; dieses Paket ändert sie nicht.
+
+Prüfung: `npm run test:e2e -- '/discovery\.spec\.ts$'`. Der Test blockiert externe
+Anfragen und prüft auch statisches HTML ohne JavaScript. Nach dem Build kann
+`python3 scripts/check-discovery.py` aus diesem Verzeichnis alle Sitemap-Ziele
+und die Produktinformationen im Build sowie der vorhandenen Deployment-ZIP
+prüfen. Die ZIP nach jeder Änderung mit dem Repository-Packer neu erzeugen.

@@ -4,7 +4,7 @@ import {languages} from '../src/lib/i18n';
 import copy from '../src/lib/guide-copy.json' with { type: 'json' };
 const slugs=['timer','clock','stopwatch','calculator','breathe','relax','metronome','messagedrop','barcode'];
 test.beforeEach(async({page})=>{
- await page.route(/googlesyndication\.com|doubleclick\.net|googleadservices\.com/,r=>r.fulfill({body:''}));
+ await page.route('**/*',route=>['127.0.0.1','localhost'].includes(new URL(route.request().url()).hostname)?route.continue():route.abort());
 });
 test('all copy is complete and preserves interpolation placeholders',()=>{
  for(const [source,translations] of Object.entries(copy)){

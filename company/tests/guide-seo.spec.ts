@@ -3,7 +3,7 @@ import {toolGuides} from '../src/lib/tool-guides';
 
 const guides = [{slug:'timer',name:'Timer',url:'https://timer.jacktools.net/de/timer/'},...toolGuides];
 test.beforeEach(async({page})=>{
- await page.route(/googlesyndication\.com|doubleclick\.net|googleadservices\.com/,route=>route.fulfill({body:''}));
+ await page.route('**/*',route=>['127.0.0.1','localhost'].includes(new URL(route.request().url()).hostname)?route.continue():route.abort());
 });
 for(const guide of guides){
  test(`${guide.slug}: metadata, canonical variants, schema and crawlable links`,async({page,request})=>{

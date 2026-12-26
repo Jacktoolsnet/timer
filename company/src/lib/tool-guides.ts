@@ -1,6 +1,6 @@
 import content from './tool-guides.json' with { type: 'json' };
 export const toolGuides = content;
-export type ToolGuide = (typeof toolGuides)[number];
+export type ToolGuide = (typeof toolGuides)[number] & {tagline?:string;facts?:{label:string;value:string}[]};
 export const guideCards: Record<string, string> = {
  clock: 'online-uhr', stopwatch: 'online-stoppuhr', calculator: 'taschenrechner',
  breathe: 'atemuebungen', relax: 'naturgeraeusche', metronome: 'online-metronom', messagedrop: 'messagedrop', barcode:'barcode',

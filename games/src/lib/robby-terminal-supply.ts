@@ -1,5 +1,6 @@
 import {robbyPushTerrainAllows,robbyTransportTarget,type RobbySnapshot} from './robby-engine.ts';
 import {robbyPairedSupplyPossible} from './robby-paired-supply.ts';
+import {robbySupplyChoices,robbySupplyMatches} from './robby-supply-matching.ts';
 
 /** Additional lower bound for a sealed, terminal lock corridor. The ordinary
  * route relaxation can spend the same weight independently on I, II and III.
@@ -14,10 +15,10 @@ export function robbyTerminalSupplyPossible(g:RobbySnapshot,possible:readonly Re
  // even though it still exists in the snapshot. Keep the route relaxation's
  // deliberately generous future positions; never require a particular solution.
  const controls=(g.circuits??[]).filter(c=>!c.switches?.length);
- const allTargets=new Set(controls.flatMap(c=>[...c.plates,...c.gates].map(p=>key(p.x,p.y))));
  const usefulLoads=(targets:ReadonlySet<number>)=>possible.filter(cells=>[...cells].some(id=>targets.has(id))).length;
+ const canSupply=(i:number,id:number)=>possible[i].has(id);
  const paired=g.objects.some((o,i)=>o.kind==='crate'&&g.objects.some((p,j)=>j>i&&p.kind==='crate'&&p.y===o.y&&Math.abs(p.x-o.x)===1));
- if(!paired&&usefulLoads(allTargets)>=controls.reduce((n,c)=>n+c.plates.length,0))return true;
+ if(!paired&&robbySupplyMatches([controls.flatMap(c=>c.plates.map(p=>key(p.x,p.y)))],possible.length,canSupply))return true;
  const neighbors=(id:number)=>{const {x,y}=coords(id);return [[x-1,y],[x+1,y],[x,y-1],[x,y+1]].filter(([x,y])=>x>=0&&y>=0&&x<g.width&&y<g.height).map(([x,y])=>key(x,y));};
  const solid=(id:number)=>id<0||id>=g.tiles.length||['wall','brick','magnet'].includes(g.tiles[id]);
  const walk=(start:number,blocked:(id:number)=>boolean)=>{
@@ -44,7 +45,7 @@ export function robbyTerminalSupplyPossible(g:RobbySnapshot,possible:readonly Re
   if(circuits.some(c=>c.plates.some(p=>c.gates.some(g=>Math.abs(p.x-g.x)+Math.abs(p.y-g.y)===1))))continue;
   const relevant=new Set(circuits.flatMap(c=>[...c.plates,...c.gates].map(p=>key(p.x,p.y))));
   const loads=usefulLoads(relevant);
-  if(!paired&&loads>=circuits.reduce((n,c)=>n+c.plates.length,0))continue;
+  if(!paired&&robbySupplyMatches([circuits.flatMap(c=>c.plates.map(p=>key(p.x,p.y)))],possible.length,canSupply))continue;
   const entrances=new Set([...corridor].flatMap(id=>neighbors(id).filter(n=>!solid(n)&&!corridor.has(n))));
   if(entrances.size!==1)continue;
   const gates=new Set(circuits.flatMap(c=>c.gates.filter(p=>corridor.has(key(p.x,p.y))).map(p=>key(p.x,p.y))));
@@ -108,6 +109,14 @@ export function robbyTerminalSupplyPossible(g:RobbySnapshot,possible:readonly Re
     return !sealed||canArriveWithoutSocket(i,id,socket);
    })].some(n=>n!==plate&&targets.has(n))));
   if(automaticReuse)continue;
+  // Merely counting usable cargo misses regional shortages: six weights may
+  // be useful somewhere while only two can still reach three upper inputs.
+  // This joint test also runs with belts elsewhere in the level; automatic
+  // transfers between these particular inputs were already retained above.
+  const requirements=circuits.map(c=>[
+   c.plates.map(p=>key(p.x,p.y)),...c.gates.filter(p=>corridor.has(key(p.x,p.y))).map(p=>[key(p.x,p.y)]),
+  ]);
+  if(!robbySupplyMatches(robbySupplyChoices(requirements),possible.length,canSupply))return false;
   let minimum=0;
   for(const c of circuits){
    const permanent=c.plates.filter(p=>{
@@ -119,9 +128,7 @@ export function robbyTerminalSupplyPossible(g:RobbySnapshot,possible:readonly Re
    minimum+=Math.min(c.plates.length,permanent+1);
   }
   if(loads<minimum)return false;
-  if(paired&&!robbyPairedSupplyPossible(g,possible,circuits.map(c=>[
-   c.plates.map(p=>key(p.x,p.y)),...c.gates.filter(p=>corridor.has(key(p.x,p.y))).map(p=>[key(p.x,p.y)]),
-  ])))return false;
+  if(paired&&!robbyPairedSupplyPossible(g,possible,requirements))return false;
  }
  return true;
 }

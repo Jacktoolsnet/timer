@@ -1248,5 +1248,10 @@
     "en": "Open Barcode",
     "es": "Abrir Barcode",
     "fr": "Ouvrir Barcode"
+  },
+  "JackTools.Net ist eine Sammlung selbst entwickelter Browser-Tools und Spiele. Zeit-Tools, Rechner mit Rechenstreifen, Metronom und Barcode-, QR- und GiroCode-Helfer treffen auf Breathe und Relax, Ortsnachrichten mit MessageDrop und Browser-Spiele.": {
+    "en": "JackTools.Net is a collection of browser tools and games we develop ourselves. Explore time tools, a calculator with an editable tape, a metronome, barcode, QR and GiroCode tools, Breathe and Relax, location-based messages with MessageDrop, and browser games.",
+    "es": "JackTools.Net reúne herramientas y juegos de navegador de desarrollo propio. Descubre herramientas de tiempo, una calculadora con cinta editable, un metrónomo, códigos de barras, QR y GiroCode, Breathe y Relax, mensajes geolocalizados con MessageDrop y juegos de navegador.",
+    "fr": "JackTools.Net réunit des outils et des jeux par navigateur que nous développons nous-mêmes. Découvrez des outils de temps, une calculatrice à ruban modifiable, un métronome, des codes-barres, QR et GiroCode, Breathe et Relax, des messages géolocalisés avec MessageDrop et des jeux par navigateur."
   }
 }

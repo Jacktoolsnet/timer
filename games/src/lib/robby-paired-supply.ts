@@ -1,4 +1,5 @@
 import {robbyTransportTarget,type RobbySnapshot} from './robby-engine.ts';
+import {robbySupplyChoices,robbySupplyMatches,type RobbySupplyRequirements} from './robby-supply-matching.ts';
 
 const cache=new Map<string,boolean>();
 
@@ -7,7 +8,7 @@ const cache=new Map<string,boolean>();
  * position by dropping one crate must not leave that same crate at its former
  * height. All other cargo, moss and gate obstructions are deliberately ignored.
  * Exhausting the budget means "unknown", never "lost". */
-export function robbyPairedSupplyPossible(g:RobbySnapshot,possible:readonly ReadonlySet<number>[],requirements:readonly (readonly number[][])[]):boolean{
+export function robbyPairedSupplyPossible(g:RobbySnapshot,possible:readonly ReadonlySet<number>[],requirements:RobbySupplyRequirements):boolean{
  if(g.objects.some(o=>o.kind!=='crate'||o.moving)||g.mowers?.length||g.magnets?.length||g.tiles.some(t=>t==='fragile'||t==='barrier'||t.startsWith('belt-')))return true;
  const width=g.width,key=(x:number,y:number)=>y*width+x;
  const solid=(id:number)=>id<0||id>=g.tiles.length||['wall','brick','magnet','exit'].includes(g.tiles[id]);
@@ -24,23 +25,9 @@ export function robbyPairedSupplyPossible(g:RobbySnapshot,possible:readonly Read
  const terrain=g.tiles.map((_,id)=>solid(id)?'1':'0').join('');
  // Choose either every input plate of a circuit or cargo holding one of its
  // terminal gates. Other weights retain their generous independent positions.
- const choices:number[][]=[[]];
- for(const options of requirements){
-  const previous=choices.splice(0);for(const before of previous)for(const option of options)choices.push([...before,...option]);
- }
- const supplied=(a:number,b:number,left:number,right:number)=>{
-  return choices.some(targets=>{
-   const assigned=new Map<number,number>();
-   const match=(target:number,seen:Set<number>):boolean=>{
-    for(let i=0;i<possible.length;i++){
-     if(seen.has(i)||!(i===a?left===targets[target]:i===b?right===targets[target]:possible[i].has(targets[target])))continue;
-     seen.add(i);const old=assigned.get(i);
-     if(old===undefined||match(old,seen)){assigned.set(i,target);return true;}
-    }return false;
-   };
-   return targets.every((_,i)=>match(i,new Set()));
-  });
- };
+ const choices=robbySupplyChoices(requirements);
+ const supplied=(a:number,b:number,left:number,right:number)=>robbySupplyMatches(choices,possible.length,
+  (i,target)=>i===a?left===target:i===b?right===target:possible[i].has(target));
  for(const [a,b] of pairs){
   if(supplied(a,b,cargo[a],cargo[b]))continue;
   const areas=new Map<number,Set<number>[]>();

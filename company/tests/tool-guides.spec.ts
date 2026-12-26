@@ -63,7 +63,7 @@ test.describe('static content without JavaScript',()=>{
     for (const guide of toolGuides) {
       await page.goto(`/de/tools/${guide.slug}/`);
       await expect(page.locator('h1')).toHaveText(guide.title);
-      await expect(page.locator('.tool-guide section')).toHaveCount(guide.sections.length+3);
+      await expect(page.locator('.tool-guide section')).toHaveCount(guide.sections.length+3+(guide.facts?.length?1:0));
       await expect(page.locator('.tool-screenshot a')).toHaveAttribute('href',/\.(png|svg)$/);
     }
     await page.goto('/en/');
