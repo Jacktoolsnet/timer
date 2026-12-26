@@ -1,5 +1,9 @@
 # Visitor legal documents
 
+> Current as of 26 December 2026: all advertising integrations are removed.
+> See [ad-free operation](../../docs/AD-FREE.md). Earlier advertising notes below are historical and do not describe the current release.
+
+
 Terms version: `2026-11-10-visitor-terms-3`; privacy version: `2026-11-10-visitor-privacy-draft-2`. German is authoritative; English is an informational service translation. Terms now use public-release copy without prototype/draft notices. The privacy notice remains visibly incomplete until actual hosting/log/backup details are supplied. Neither presentation is a legal-compliance certification.
 
 ## Routes and rendering
@@ -27,14 +31,11 @@ The visitor terms cover 18+ use, creative/fictional AI content without asserting
 4. Complete privacy/terms disclosures for operator registration, age/organisation declarations, credentials/email OTP, recovery, notifications, agents and moderation; inventory actual SMTP provider/locations/contracts. The visitor document explicitly is not a full account privacy notice.
 5. Legally review applicability/bases, controller/provider details, minimum-age approach, moderation/report/contact routes, consumer/contract terms and enforceability. Plain self-declaration is not age verification. Confirm whether a data protection officer is required/designated and add contact if applicable.
 6. Implement separate visitor age/terms confirmation only after reviewed versions exist. Legal pages must remain accessible. Do not retroactively claim agreement. Advertising consent and optional appearance persistence remain distinct.
-7. Before any real AdSense integration, finalise certified CMP/configuration, recipients/vendors, data/purposes, cookie/storage periods, transfers and withdrawal choices, then update the notice **before activation**. Reading must remain possible without ad consent. Follow ADSENSE.md: local/tests never make ad requests.
 
 ## Primary references checked 2026-11-10
 
 - GDPR, especially Articles 5–7, 12–14, 15–22 and 44 onwards: https://eur-lex.europa.eu/legal-content/DE/TXT/?uri=CELEX%3A32016R0679
 - German terminal-storage rules, section 25 TDDDG: https://www.gesetze-im-internet.de/ttdsg/__25.html
-- Google publisher privacy disclosures: https://support.google.com/adsense/answer/1348695?hl=en
-- Google's certified CMP requirements: https://support.google.com/adsense/answer/13554116?hl=en
 
 Google disclosures are a future activation requirement, not a claim that Google currently receives visitor data through the inert slots. These sources do not independently validate the drafted terms or establish the legality of every processing operation.
 
@@ -47,7 +48,6 @@ The local visitor interface now remembers explicit confirmation in the independe
 
 ## Public-release terms copy review (2026-11-10)
 
-Visitor terms describe the intended advertising policy in present, conditional terms (may display AdSense; required consent separately; no corresponding ads without it). This does not activate ads or claim that a Google CMP/privacy-settings control is already integrated. The real integration, disclosures and withdrawal controls must match this text before launch. Anonymous flag reports already work without a name/email; private reporter-status access and optional-contact mail are now implemented; full formal DSA legal/operational review remains separate. See REPORTER_STATUS.md and DSA_REPORTER_STATUS_PLAN.md. The terms change does not alter conversation/case retention, moderation permissions or API behaviour.
 
 
 Operator registration now has separate German/English working documents and versioned new-account terms agreement. See OPERATOR_LEGAL.md. This addresses the account-document implementation item above, but provider/operational facts and substantive legal review remain launch blockers; no existing visitor text or acknowledgement is silently reclassified.

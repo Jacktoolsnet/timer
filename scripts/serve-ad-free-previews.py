@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Serve built, ad-enabled tools locally for mocked browser tests."""
+"""Serve built, ad-free tools locally for mocked browser tests."""
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path

@@ -19,7 +19,7 @@ test('Invaders shares the Racer gate: in-game documents, persistent switches, wi
  await dialog.locator('input[name=age]').check();await dialog.locator('input[name=terms]').check();await expect(page.locator('#invaders-confirm')).toBeDisabled();
  await dialog.locator('input[name=privacy]').check();await page.locator('#invaders-confirm').click();
  await expect(dialog).toBeHidden();await expect(shell).toHaveAttribute('data-state','ready');
- expect(await page.evaluate(k=>localStorage.getItem(k),key)).toBe('accepted-v1');
+ expect(await page.evaluate(k=>localStorage.getItem(k),key)).toBe('accepted-2026-12-26');
  await expect(page.locator('#classic-overlay .classic-docs a')).toHaveCount(3);
  await expect(page.locator('main > .classic-docs')).toHaveCount(0);
  for(const doc of ['privacy','terms','usage']){
@@ -56,8 +56,8 @@ test('blocked storage keeps Invaders playable for this page and explains why con
 test('existing Invaders confirmations survive the shared gate; withdrawal in another tab invalidates only Invaders',async({page,context})=>{
  test.setTimeout(120000);
  await page.addInitScript(()=>{
-  localStorage.setItem('jacktools-invaders-entry-v1','accepted-v1');
-  localStorage.setItem('jacktools.racer.entry-confirmation.v1',JSON.stringify({revision:'2026-12-02.2',confirmed:true}));
+  localStorage.setItem('jacktools-invaders-entry-v1','accepted-2026-12-26');
+  localStorage.setItem('jacktools.racer.entry-confirmation.v1',JSON.stringify({revision:'2026-12-26.1',confirmed:true}));
  });
  await page.goto('/en/jackinvaders/');await expect(page.locator('#classic-shell')).toHaveAttribute('data-state','ready',{timeout:45000});
  await expect(page.locator('#invaders-entry')).toBeHidden();

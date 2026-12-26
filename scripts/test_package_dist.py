@@ -19,7 +19,6 @@ class PackageDistTests(unittest.TestCase):
             (dist / '.well-known').mkdir()
             (dist / 'empty').mkdir()
             files = {'index.html': '<h1>Test</h1>', '.htaccess': 'RewriteEngine On',
-                     'ads.txt': 'google.com, pub-5182500947872057, DIRECT, f08c47fec0942fa0\n',
                      '_astro/app.js': 'console.log(1)', '.well-known/example.txt': 'ok',
                      'download.zip': 'An application asset, not our deployment ZIP',
                      'Grüße.txt': 'UTF-8 content'}
@@ -62,5 +61,11 @@ class PackageDistTests(unittest.TestCase):
 
 
 
-if __name__ == '__main__':
-    unittest.main()
+    def test_refuses_retired_advertising_assets(self):
+        for name in ('ads.txt', 'adsense-diagnostic.html'):
+            with self.subTest(name=name), tempfile.TemporaryDirectory() as tmp:
+                dist = Path(tmp)
+                (dist / 'index.html').write_text('<h1>Test</h1>')
+                (dist / name).write_text('retired')
+                with self.assertRaisesRegex(ValueError, 'retired advertising asset'):
+                    module.package_dist(dist, 'test')

@@ -1,9 +1,9 @@
 // Preserve existing game confirmations when replacing the orbital prototype.
 export const ACK_KEY='jacktools-invaders-entry-v1';
 // Bump this marker when the game notices requiring acknowledgement change.
-export const ACK_REVISION='accepted-v1';
+export const ACK_REVISION='accepted-2026-12-26';
 type Store=Pick<Storage,'getItem'|'setItem'|'removeItem'>;
-/** Separate from Racer, advertising consent and optional appearance storage. */
+/** Separate from Racer and optional appearance storage. */
 export function invadersConfirmationStore(storage:Store|null){
  return {
   read(){try{return storage?.getItem(ACK_KEY)===ACK_REVISION;}catch{return false;}},

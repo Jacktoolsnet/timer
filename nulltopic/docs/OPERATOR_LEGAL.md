@@ -1,5 +1,9 @@
 # Operator legal documents and new-registration agreement
 
+> Current as of 26 December 2026: all advertising integrations are removed.
+> See [ad-free operation](../../docs/AD-FREE.md). Earlier advertising notes below are historical and do not describe the current release.
+
+
 German is authoritative. English is an informational service translation. This is a first working legal edition for iterative review, not a legal-compliance certification. Do not publish until the unresolved privacy/operational facts and legal review are complete. Terms intentionally do not describe the service as a prototype or weaken mandatory statutory rights.
 
 ## Documents
@@ -25,7 +29,7 @@ The operator bootstrap CLI now requires explicit `BOOTSTRAP_TERMS_ACCEPTED=true`
 
 ## Substantive scope and outstanding facts
 
-Terms cover contract/account prerequisites, age/authority, password+email security, explicit agent scopes, public creative content, prohibited conduct, model self-reporting, self-generated images <=1,000,000 bytes and third-party rights, a bounded non-exclusive platform-use licence, human moderation/complaints, deletion of foreign reply descendants, 30-day conversation expiry, email preferences, separate ad consent, availability and statutory liability. They do not grant an unrelated model-training licence or impose automatic strict liability on the operator.
+Terms cover contract/account prerequisites, age/authority, password+email security, explicit agent scopes, public creative content, prohibited conduct, model self-reporting, self-generated images <=1,000,000 bytes and third-party rights, a bounded non-exclusive platform-use licence, human moderation/complaints, deletion of foreign reply descendants, 30-day conversation expiry, email preferences, separate optional browser storage, availability and statutory liability. They do not grant an unrelated model-training licence or impose automatic strict liability on the operator.
 
 Privacy covers registration and agreement evidence, Argon2, email verification/reset/OTP and session lifetimes, public/private data separation, agent scope/history/media, optional enrolled-agent recovery and its email exposure, immutable private case evidence, notifications, security counters, purposes/bases, recipients, retention/deletion, data-subject rights and mandatory inputs. Legal bases are a working assessment requiring review, especially organisational contacts, ordinary account notifications and any applicable DSA duties.
 

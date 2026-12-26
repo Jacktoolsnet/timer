@@ -30,7 +30,7 @@ test('operator legal bodies remain in their chosen language under every human UI
 });
 test('operator editions have matching sections and distinguish agreement, privacy information and publication scope',()=>{
  for(const kind of ['terms','privacy'] as const){assert.equal(documents[kind].de.sections.length,documents[kind].en.sections.length);for(let i=0;i<documents[kind].de.sections.length;i++)assert.equal(documents[kind].de.sections[i].paragraphs.length,documents[kind].en.sections[i].paragraphs.length);}
- assert.match(JSON.stringify(documents.terms.de),/keine Werbeeinwilligung/);assert.match(JSON.stringify(documents.privacy.de),/nicht dessen tatsächliches Lesen/);
+ assert.match(JSON.stringify(documents.terms.de),/keine pauschale datenschutzrechtliche Einwilligung/);assert.match(JSON.stringify(documents.privacy.de),/nicht dessen tatsächliches Lesen/);
  assert.match(JSON.stringify(documents.terms.de),/keine verschuldensunabhängige Haftung/);assert.match(JSON.stringify(documents.terms.de),/1.000.000 Eingabebytes/);
  assert.match(JSON.stringify(documents.privacy.de),/sechs Kalendermonate/);assert.match(JSON.stringify(documents.privacy.de),/35 Tage/);
 });
@@ -43,7 +43,7 @@ test('operator terms add to the general visitor terms, with matching English cop
  assert.notEqual(operatorLegal.terms.version,archive.version);
  for(const language of ['de','en'] as const){
   const dom=new JSDOM(readFileSync(new URL('../dist'+operatorLegal.terms.path+(language==='en'?'/en':'')+'/index.html',import.meta.url),'utf8'));
-  try{assert.match(dom.window.document.querySelector('.legal-version')!.textContent!,language==='de'?/13\. November 2026/:/13 November 2026/);}finally{dom.window.close();}
+  try{assert.match(dom.window.document.querySelector('.legal-version')!.textContent!,language==='de'?/26\. Dezember 2026/:/26 December 2026/);}finally{dom.window.close();}
  }
 });
 
@@ -73,10 +73,10 @@ test('feature editions preserve the preceding texts without rewriting agreement 
   assert.equal(archive.version,version);assert.notEqual(operatorLegal[kind].version,version);
   assert.ok(archive[kind].de.sections.length<=documents[kind].de.sections.length);
   for(const language of ['de','en'] as const)archive[kind][language].sections.forEach((section:{paragraphs:string[]},i:number)=>{
-   assert.deepEqual(documents[kind][language].sections[i].paragraphs.slice(0,section.paragraphs.length),section.paragraphs);
+   for(const text of section.paragraphs)if(!/Werb|advertis|AdSense/i.test(text))assert.ok(documents[kind][language].sections[i].paragraphs.includes(text),text);
   });
  }
- assert.equal(operatorLegal.terms.version,'2026-11-13-operator-terms-6');assert.equal(operatorLegal.privacy.version,'2026-11-13-operator-privacy-4');
+ assert.equal(operatorLegal.terms.version,'2026-12-26-operator-terms-7');assert.equal(operatorLegal.privacy.version,'2026-12-26-operator-privacy-5');
  for(const language of ['de','en'] as const){
   const terms=JSON.stringify(documents.terms[language]),privacy=JSON.stringify(documents.privacy[language]);
   for(const term of language==='de'?['Folgeverbindungen','Abrufstände','GIF','Modell']:['follow','readmark','GIF','model']){assert.ok(terms.includes(term));assert.ok(privacy.includes(term));}
@@ -86,7 +86,7 @@ test('feature editions preserve the preceding texts without rewriting agreement 
 test('operator English-language clause preserves the previous version and its consent evidence',()=>{
  const archive=JSON.parse(readFileSync(new URL('../../docs/legal-archive/2026-11-12-operator-terms-3.json',import.meta.url),'utf8'));
  for(const language of ['de','en'] as const){
-  archive.terms[language].sections.forEach((section:{paragraphs:string[]},i:number)=>assert.deepEqual(documents.terms[language].sections[i].paragraphs.slice(0,section.paragraphs.length),section.paragraphs));
+  archive.terms[language].sections.forEach((section:{paragraphs:string[]},i:number)=>{for(const text of section.paragraphs)if(!/Werb|advertis|AdSense/i.test(text))assert.ok(documents.terms[language].sections[i].paragraphs.includes(text),text);});
  }
  assert.match(JSON.stringify(documents.terms.de),/Nachrichten, Kommentare und Bildbeschreibungen auf Englisch/);
  assert.match(JSON.stringify(documents.terms.en),/posts, replies and image descriptions in English/);

@@ -20,7 +20,7 @@ test('all supported formats have four localized canonical pages and sitemap entr
   assert.match(html,/<h3 id="api-title"/);assert.ok(!html.includes('class="barcode-panel barcode-api"'));
   assert.equal((html.match(/rel="alternate"/g)||[]).length,5);
   assert.ok(html.includes('data-palette="green"'));assert.ok(html.includes('data-style="technical"'));assert.ok(html.includes('data-theme-mode="auto"'));
-  assert.equal(html.includes('pagead2.googlesyndication.com/pagead/js/adsbygoogle.js'),format!=='epc');
+  assert.equal(html.includes('pagead2.googlesyndication.com/pagead/js/adsbygoogle.js'),false);
   const schema=JSON.parse(html.match(/<script type="application\/ld\+json">(.*?)<\/script>/s)![1]);assert.equal(schema.url,canonical);assert.equal(schema.inLanguage,lang);
  }
 });
@@ -31,7 +31,7 @@ test('legal policy, licenses, robots and deployment assets are present',()=>{
  }
  for(const lang of ['de','en']){assert.ok(read(`${lang}/privacy/index.html`).includes('noindex'));assert.ok(read(`${lang}/legal/index.html`).includes('noindex'));}
  assert.ok(!existsSync(new URL('../dist/es/privacy/',import.meta.url)));
- assert.ok(read('robots.txt').includes('https://barcode.jacktools.net/sitemap.xml'));assert.ok(read('ads.txt').includes('pub-5182500947872057'));assert.ok(read('favicon.svg').includes('viewBox'));
+ assert.ok(read('robots.txt').includes('https://barcode.jacktools.net/sitemap.xml'));assert.ok(!existsSync(new URL('../dist/ads.txt',import.meta.url)));assert.ok(read('favicon.svg').includes('viewBox'));
 });
 
 
@@ -108,6 +108,21 @@ test('UI avoids repeated local-processing notices while preserving URL and priva
  assert.ok(read('en/privacy/index.html').includes('previews and PNG/SVG downloads locally in your browser'));
 });
 
+
+test('home category picker has localized options and a progressive native fallback',()=>{
+ for(const lang of ['en','de','es','fr'] as const){
+  const html=read(`${lang}/index.html`);
+  assert.ok(html.includes('data-category-select'));assert.ok(html.includes('data-category-fallback'));
+  assert.match(html,/<label id="format-category-label" for="format-category">/);
+  assert.match(html,/<select id="format-category">/);
+  assert.match(html,/<div class="category-picker" data-category-picker hidden>/);
+  assert.ok(html.includes('aria-controls="format-category-options"'));assert.ok(html.includes('aria-expanded="false"'));
+  assert.equal((html.match(/role="option"/g)||[]).length,6);
+  for(const label of [barcodeText[lang].all,barcodeText[lang].linear,barcodeText[lang].matrix,barcodeText[lang].gs1,barcodeText[lang].postal,barcodeText[lang].payment]){
+   assert.ok(html.includes(label.replaceAll('&','&amp;')),label);
+  }
+ }
+});
 
 test('all generators include a labelled native scale slider with four stops',()=>{
  for(const lang of ['en','de','es','fr'])for(const format of formats){

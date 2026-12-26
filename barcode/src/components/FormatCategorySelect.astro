@@ -1,0 +1,27 @@
+---
+import Icon,{type IconName} from './Icon.astro';
+import {barcodeFormats} from '../../../backend/src/barcode-catalog';
+import {barcodeText} from '../lib/barcode-text';
+import type {Language} from '../lib/i18n';
+interface Props {lang:Language}
+const {lang}=Astro.props,t=barcodeText[lang];
+const categories=['linear','matrix','gs1','postal','payment'] as const;
+const icons:Record<typeof categories[number],IconName>={linear:'barcode',matrix:'matrix',gs1:'barcode',postal:'post',payment:'bank'};
+const options=[{value:'',label:t.all,icon:'grid' as IconName,count:barcodeFormats.length+1},...categories.map(category=>({value:category,label:t[category],icon:icons[category],count:category==='payment'?1:barcodeFormats.filter(format=>format.category===category).length}))];
+---
+<div class="format-category" data-category-select>
+ <label id="format-category-label" for="format-category">{t.type}</label>
+ <div class="barcode-select barcode-select-with-icon" data-category-fallback>
+  <Icon name="grid" /><select id="format-category">{options.map(option=><option value={option.value}>{option.label}</option>)}</select><Icon name="chevron" />
+ </div>
+ <div class="category-picker" data-category-picker hidden>
+  <button class="category-trigger" id="format-category-trigger" type="button" role="combobox" aria-labelledby="format-category-label" aria-haspopup="listbox" aria-expanded="false" aria-controls="format-category-options">
+   <span class="category-current-icon" data-category-icon><Icon name="grid" /></span><span data-category-value>{t.all}</span><Icon name="chevron" />
+  </button>
+  <ul class="category-options" id="format-category-options" role="listbox" aria-labelledby="format-category-label" hidden>
+   {options.map(option=><li id={`format-category-option-${option.value||'all'}`} role="option" aria-label={option.label} aria-selected={option.value===''} data-category-option data-value={option.value}>
+    <span class="category-option-icon"><Icon name={option.icon} /></span><span class="category-option-label">{option.label}</span><span class="category-option-count" aria-hidden="true">{option.count}</span><Icon name="check" />
+   </li>)}
+  </ul>
+ </div>
+</div>

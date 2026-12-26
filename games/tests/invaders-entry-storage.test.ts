@@ -6,7 +6,7 @@ test('Invaders retains the current acknowledgement marker, separate from Racer',
  const memory=new Map<string,string>(),storage={getItem:(key:string)=>memory.get(key)??null,setItem:(key:string,value:string)=>{memory.set(key,value);},removeItem:(key:string)=>{memory.delete(key);}};
  const invaders=invadersConfirmationStore(storage),racer=entryConfirmationStore(storage);
  assert.equal(invaders.read(),false);racer.save();assert.equal(invaders.read(),false);
- memory.set(ACK_KEY,'accepted-v1');assert.equal(invaders.read(),true);
+ memory.set(ACK_KEY,'accepted-2026-12-26');assert.equal(invaders.read(),true);
  invaders.clear();assert.equal(invaders.read(),false);assert.equal(racer.read(),true);
  invaders.save();assert.equal(memory.get(ACK_KEY),ACK_REVISION);assert.equal(invaders.read(),true);
  assert.ok(memory.has(ENTRY_CONFIRMATION_KEY));

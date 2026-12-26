@@ -1,6 +1,8 @@
 /** Discovery is deliberately independent of the barcode encoder/download bundle. */
+import {enhanceCategorySelect} from './category-select';
 const root=document.querySelector<HTMLElement>('[data-format-catalog]');
 if(root){
+ enhanceCategorySelect(root);
  const search=root.querySelector<HTMLInputElement>('#format-search')!,category=root.querySelector<HTMLSelectElement>('#format-category')!;
  const cards=[...root.querySelectorAll<HTMLAnchorElement>('[data-format]')],more=root.querySelector<HTMLDetailsElement>('#more-formats');
  const normalize=(text:string)=>text.normalize('NFD').replace(/\p{M}/gu,'').toLowerCase().replace(/[-‐‑–—]/g,' ');

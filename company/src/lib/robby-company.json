@@ -43,7 +43,7 @@
         "title": "Im Browser spielen, bewusst veröffentlichen",
         "paragraphs": [
           "Du brauchst kein Spielkonto. Die Rätselsimulation läuft im Browser. Für die Bestenliste fordert das Spiel beim Start ein Prüfticket an; zur Vorschau einer Platzierung werden Ergebniswerte ans Backend gesendet. Erst mit deiner Zustimmung zur Veröffentlichung wird ein öffentlicher Lauf gespeichert. Die Prüfung kontrolliert Plausibilität, garantiert aber keinen vollständigen Manipulationsschutz.",
-          "Startbestätigungen können auf dem Gerät gespeichert und im Spiel unter Datenschutz & Bestätigungen zurückgenommen werden. Das ist von Werbeeinwilligung und optionaler Speicherung der Designeinstellungen getrennt. Details findest du in den verlinkten Spiel- und Datenschutzhinweisen."
+          "Startbestätigungen können auf dem Gerät gespeichert und im Spiel unter Datenschutz & Bestätigungen zurückgenommen werden. Das ist von optionaler Speicherung der Designeinstellungen getrennt. Details findest du in den verlinkten Spiel- und Datenschutzhinweisen."
         ]
       }
     ],
@@ -98,7 +98,7 @@
         "title": "Play in the browser, choose what to publish",
         "paragraphs": [
           "No game account is needed. The puzzle simulation runs in your browser. For the leaderboard, the game requests a verification ticket when a level starts; result values are sent to the backend for a rank preview. A public run is stored only with your agreement to publish. Validation checks plausibility, but does not guarantee complete protection against manipulation.",
-          "Entry confirmations may be stored on the device and revoked in the game under Privacy & confirmations. They are separate from advertising consent and optional storage of appearance settings. See the linked game and privacy notices for details."
+          "Entry confirmations may be stored on the device and revoked in the game under Privacy & confirmations. They are separate from optional storage of appearance settings. See the linked game and privacy notices for details."
         ]
       }
     ],
@@ -153,7 +153,7 @@
         "title": "Juega en el navegador y elige qué publicar",
         "paragraphs": [
           "No necesitas una cuenta de juego. La simulación se ejecuta en el navegador. Para la clasificación, el juego solicita un comprobante al iniciar un nivel; los valores del resultado se envían al backend para previsualizar la posición. Solo se guarda una partida pública con tu consentimiento para publicarla. La validación comprueba la plausibilidad, pero no garantiza una protección completa contra manipulaciones.",
-          "Las confirmaciones de entrada pueden guardarse en el dispositivo y revocarse en Privacidad y confirmaciones dentro del juego. Son independientes del consentimiento publicitario y del almacenamiento opcional del diseño. Consulta los avisos del juego y de privacidad enlazados."
+          "Las confirmaciones de entrada pueden guardarse en el dispositivo y revocarse en Privacidad y confirmaciones dentro del juego. Son independientes del almacenamiento opcional del diseño. Consulta los avisos del juego y de privacidad enlazados."
         ]
       }
     ],
@@ -208,7 +208,7 @@
         "title": "Jouer dans le navigateur, publier par choix",
         "paragraphs": [
           "Aucun compte de jeu n’est nécessaire. La simulation tourne dans le navigateur. Pour le classement, le jeu demande un ticket de vérification au début du niveau ; les valeurs du résultat sont envoyées au backend pour prévisualiser le rang. Une partie publique est enregistrée uniquement avec votre accord de publication. La vérification contrôle la plausibilité, sans garantir une protection complète contre les manipulations.",
-          "Les confirmations d’entrée peuvent être conservées sur l’appareil et révoquées dans Confidentialité et confirmations du jeu. Elles sont distinctes du consentement publicitaire et du stockage facultatif du thème. Consultez les notices du jeu et de confidentialité liées ci-dessous."
+          "Les confirmations d’entrée peuvent être conservées sur l’appareil et révoquées dans Confidentialité et confirmations du jeu. Elles sont distinctes du stockage facultatif du thème. Consultez les notices du jeu et de confidentialité liées ci-dessous."
         ]
       }
     ],

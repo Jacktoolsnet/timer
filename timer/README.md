@@ -1,5 +1,10 @@
 # Jacktools Timer
 
+**Aktuell: vollständig werbefrei (26. Dezember 2026).** Werbeskripte und
+`ads.txt` sind entfernt. Nach dem ZIP-Upload alte Serverdateien zusätzlich
+löschen; siehe [AD-FREE.md](../docs/AD-FREE.md).
+
+
 Erste lokale Version für **https://timer.jacktools.net**. Astro + TypeScript,
 vollständig statisch, kein eigenes Backend. Kein Deployment wurde durchgeführt.
 
@@ -112,14 +117,7 @@ Tests in `test-results/` (nicht versioniert).
 4. Reale Geräte / Safari / Firefox testen und Barrierefreiheit prüfen.
 5. Sitemap bei Search Console einreichen und von jacktools.net verlinken.
 
-## Werbung und Datenschutz
-
-Das Tool bleibt kostenlos und ohne Benutzerkonto nutzbar. Ein responsiver
-Google-AdSense-Werbeplatz steht zwischen Timeransicht und Einstellungen;
-in der Fokusansicht bleibt er im Seitenfluss erreichbar. Die Google-Einwilligungsnachrichten
-sind getrennt vom optionalen Speichern lokaler Tool-Einstellungen.
-Datenschutzseiten erläutern AdSense, Cookies, Werbepartner und Widerruf.
-Deployment- und Testhinweise: `../docs/seo/ADSENSE-INTEGRATION.md`.
+## Werbefreier Betrieb und Datenschutz
 
 ## Struktur
 

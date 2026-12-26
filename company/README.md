@@ -1,5 +1,10 @@
 # Jacktools Company – erster Homepage-Entwurf
 
+**Aktuell: vollständig werbefrei (26. Dezember 2026).** Werbeskripte und
+`ads.txt` sind entfernt. Nach dem ZIP-Upload alte Serverdateien zusätzlich
+löschen; siehe [AD-FREE.md](../docs/AD-FREE.md).
+
+
 Eigenständige statische Astro-/TypeScript-Seite, mit der Technik, CSS-Designbasis
 und dem Einstellungsmenü des Timer-Projekts. Keine Angular-Anwendung.
 
@@ -35,8 +40,7 @@ npm run dev
 Dies ist ein Entwurf, keine rechtliche Freigabe. Betreiberinformationen und
 Hostingannahmen stammen aus dem Timer-Projekt und müssen für die Homepage
 bestätigt werden. Insbesondere Logs und Löschfristen, Hosting-/E-Mail-Verträge,
-Empfänger/Drittlandverarbeitung, Datenflüsse bei Google AdSense sowie eine
-etwaige Wirtschafts-Identifikationsnummer prüfen. Rechtstexte abschließend prüfen.
+Empfänger/Drittlandverarbeitung sowie eine etwaige Wirtschafts-Identifikationsnummer prüfen. Rechtstexte abschließend prüfen.
 Lokale, nicht veröffentlichbare Timer-Prüfnotizen wurden nicht kopiert.
 
 `public/robots.txt` erlaubt auf ausdrücklichen Wunsch öffentliche Indexierung
@@ -104,27 +108,6 @@ Das Metronom hat eine eigene Kachel (`#online-metronom`), einen Eintrag in den S
 
 Company- und Metronom-Build gemeinsam veröffentlichen, damit die neuen Links ein erreichbares Ziel haben. Es wurde nichts deployed. Für einen isolierten Testserver kann `COMPANY_TEST_PORT=4349 CI=1 npm run test:e2e` verwendet werden.
 
-## AdSense-Werbeplatz
-
-Die lokalisierten Startseiten enthalten zwischen Spotlight und Toolübersicht
-genau einen responsiven AdSense-Slot (Client ca-pub-5182500947872057,
-Slot 4560273012). Der gelieferte Code heißt „Horizontal JackTools.Net“ und
-verwendet wie die Tools Format horizontal; es ist kein festes vertikales Hochformat.
-Impressum, Datenschutz und Weiterleitungsseiten enthalten diesen Slot nicht.
-Die Beschriftung „Werbung“ ist lokalisiert; Mindesthöhe reduziert Layoutsprünge.
-Adblocker oder fehlendes Inventar können den Werbeplatz leer lassen.
-
-**Vor Veröffentlichung:** Im AdSense-Konto unter „Datenschutz und Mitteilungen“
-die passende Google-zertifizierte CMP/Einwilligungsnachricht für jacktools.net
-einrichten und veröffentlichen, inklusive Möglichkeit zur erneuten Auswahl.
-Die vorhandene Option zum Merken der Darstellung ist KEINE Werbeeinwilligung.
-Die Einbindung des AdSense-Skripts allein richtet keine CMP ein.
-Einwilligung, Ablehnung und Widerruf auf der veröffentlichten Domain prüfen;
-Datenschutzerklärung mit tatsächlichen Konto-/Partner-Einstellungen abgleichen.
-Diese Änderungen sind keine rechtliche Freigabe.
-Siehe https://support.google.com/adsense/answer/13554116?hl=de
-und https://support.google.com/adsense/answer/1348695?hl=de.
-
 Automatisierte Tests müssen Google-Anfragen abfangen; keine echten Anzeigen
 anklicken oder durch wiederholte Testaufrufe künstliche Impressionen erzeugen.
 
@@ -184,9 +167,7 @@ Der Taschenrechner zeigt fiktive Werte 100, +20 %, −20 % als Beispiel.
 MessageDrop nutzt stattdessen ein eigenes ausdrücklich schematisches SVG ohne echte
 Karten-/Nutzerdaten. Bilder werden verzögert geladen, in der Galerie vergrößert und
 beim Drucken ausgeblendet. FAQs werden für den Browser-Druck geöffnet und danach
-in ihren vorherigen Zustand zurückversetzt. Werbeeinheiten werden nur bei
-AdSense-Status `filled` als Werbung beschriftet; Ladeplätze und optimierte
-Ersatzinhalte bleiben ohne Clipping im Seitenfluss. Keine Veröffentlichung durch den Build.
+in ihren vorherigen Zustand zurückversetzt. Keine Veröffentlichung durch den Build.
 
 ### SEO der deutschen Anleitungen
 
@@ -208,7 +189,7 @@ Prüfungen: `npm run build`, `python3 ../scripts/check-seo.py company` und
 jetzt die 36 Company-URLs (vier Startseiten plus acht Anleitungen in vier Sprachen).
 Nach tatsächlicher Veröffentlichung müssen Erreichbarkeit, Weiterleitungen und
 Indexierung auf dem Live-Host separat geprüft und die Sitemap in Search Console
-eingereicht werden. Lokale Prüfungen sind keine Ranking- oder AdSense-Zusage.
+eingereicht werden. Lokale Prüfungen sind keine Ranking-Zusage.
 
 ### Timer-Galerie mit Live-Aufnahmen
 
@@ -297,9 +278,6 @@ Sprachmenü und wechselseitige hreflang-Verweise führen zur gleichen Anleitung.
 Jede Sprachversion hat eigene Titel, Beschreibungen, Canonicals und JSON-LD mit
 passendem `inLanguage`. Jede Startseite verlinkt ihre acht lokalen Anleitungen;
 die gemeinsame Komponente `RelatedTools.astro` bleibt ebenfalls in dieser Sprache.
-Bestätigt ungefüllte AdSense-Slots werden eingeklappt; Ladeplätze und optimierte
-Ersatzinhalte bleiben unverdeckt. Die Beschriftung erscheint nur bei `filled`. Keine Veröffentlichung
-oder erneute AdSense-Einreichung wird durch die lokalen Änderungen ausgelöst.
 
 Zusätzliche Tests: `npx playwright test tests/guide-translations.spec.ts`.
 Diese prüfen alle 24 übersetzten Seiten auf Vollständigkeit, Sprachverknüpfungen,
@@ -328,8 +306,6 @@ CSS-Farbvariablen mit Standalone-Fallbacks, ohne externe Medien oder Bibliotheke
 
 Die Artikelseite hat ein responsives Inhaltsverzeichnis, eine A4-Druckansicht,
 BlogPosting-JSON-LD und einen festen Canonical. Autor/Herausgeber ist Jacktools.net.
-Die eine AdSense-Einheit nutzt die gemeinsame Statuslogik ohne Timeout/Clipping
-(siehe `../docs/seo/ADSENSE-INTEGRATION.md`).
 Auf den Leseseiten startet die dekorative Hintergrundanimation für ruhiges Lesen
 pausiert (ohne Render-Schleife). In den Einstellungen kann sie für diesen Besuch
 wieder eingeschaltet werden. Farbpalette und Typografie folgen weiterhin den Einstellungen.

@@ -58,3 +58,30 @@ test('workshop 41: mouse and touch reach the receiver through the actual freight
  await expect(shell).toHaveAttribute('data-warps','1');await expect(shell).toHaveAttribute('data-crates','3');
  await page.locator('#robby-pause').click();await expect(shell).toHaveAttribute('data-state','paused');expect(errors).toEqual([]);
 });
+
+test('workshop 42: individual lamps explain the shared I gate and a crate plus Robby opens both doors',async({page},info)=>{
+ test.setTimeout(300000);const errors:string[]=[];page.on('pageerror',e=>errors.push(e.message));
+ await page.goto('/de/jacktools-robby-quest/');const shell=page.locator('#robby-shell'),view=page.locator('#robby-view');
+ await expect(shell).toHaveAttribute('data-state','ready',{timeout:45000});
+ for(const i of await page.locator('#robby-entry input').all())await i.check();await page.locator('#robby-entry-confirm').click();
+ await page.locator('#robby-sound').uncheck();await page.locator('#robby-music').uncheck();await page.locator('#robby-level-open').click();
+ await page.locator('[data-robby-level="41"]').click();await expect(shell).toHaveAttribute('data-state','playing',{timeout:45000});
+ const tap=async(x:number,y:number)=>{
+  const canvas=page.locator('#robby-canvas');await canvas.scrollIntoViewIfNeeded();const rect=(await canvas.boundingBox())!,box=robbyCellBox(rect.width,rect.height,{width:16,height:11},{x,y});
+  const sx=rect.x+box.left+box.width/2,sy=rect.y+box.top+box.height/2;
+  if(info.project.name==='mobile')await page.touchscreen.tap(sx,sy);else await page.mouse.click(sx,sy);
+  await expect(shell).toHaveAttribute('data-x',String(x),{timeout:60000});await expect(shell).toHaveAttribute('data-y',String(y),{timeout:60000});
+  await expect(shell).toHaveAttribute('data-walking','false');await expect(shell).toHaveAttribute('data-state','playing');
+ };
+ await expect(view).toHaveAttribute('data-circuit-inputs','1:0/2');await expect(view).toHaveAttribute('data-circuit-input-lights','4');
+ await tap(1,4);await expect(view).toHaveAttribute('data-circuit-inputs','1:1/2');await expect(shell).toHaveAttribute('data-open-gates','0');
+ await tap(1,1);await expect(view).toHaveAttribute('data-circuit-inputs','1:0/2');
+ await tap(3,1);await tap(3,2);await tap(2,2); // a single leftward push; the crate falls onto the first plate
+ await expect(view).toHaveAttribute('data-circuit-inputs','1:1/2',{timeout:60000});await expect(shell).toHaveAttribute('data-open-gates','0');
+ await tap(3,2);await tap(3,4);await tap(8,4);await tap(8,7);
+ await expect(view).toHaveAttribute('data-circuit-inputs','1:2/2');await expect(shell).toHaveAttribute('data-open-gates','2');
+ await page.locator('#robby-stage').screenshot({path:info.outputPath('workshop-42-two-inputs.png')});
+ await tap(8,6);await expect(view).toHaveAttribute('data-circuit-inputs','1:1/2');await expect(shell).toHaveAttribute('data-open-gates','0');
+ await page.locator('#robby-pause').click();await expect(page.locator('#robby-body')).toContainText('gleichzeitig');
+ expect(errors).toEqual([]);
+});

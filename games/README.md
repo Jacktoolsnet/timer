@@ -1,5 +1,10 @@
 # JackTools Games
 
+**Aktuell: vollständig werbefrei (26. Dezember 2026).** Werbeskripte und
+`ads.txt` sind entfernt. Nach dem ZIP-Upload alte Serverdateien zusätzlich
+löschen; siehe [AD-FREE.md](../docs/AD-FREE.md).
+
+
 Eigenständige statische Astro-Seite für **https://games.jacktools.net**. Übernimmt
 JackTools-Header, acht Farbpaletten (Terrakotta, Blau, Grün, Orange, Rot, Violett, Türkis, Rosé), vier Darstellungsstile,
 automatische/helle/dunkle Darstellung, Schriftgröße, optionale lokale Einstellungen,
@@ -256,17 +261,6 @@ python3 ../scripts/check-sitemaps.py
 
 Nach dem Upload HTTPS und den Sitemap-Content-Type prüfen und die Subdomain in
 Search Console anmelden. Es wurde kein DNS geändert und nichts veröffentlicht.
-
-## Standard Google AdSense script
-
-Production content pages contain only Google's official asynchronous head script.
-Manual catalogue/result-dialog units, slot overrides, TCF polling and custom
-filled/unfilled handling have been removed. Development does not load Google.
-The script does not check browser agents or local entry confirmations. Legal
-pages remain untagged. Publish Google's CMP for the domain and review Auto ads
-URL exclusions (especially gameplay) in the account; code changes do not perform
-that configuration. No application ad requests occur while Auto ads is off.
-See ../docs/seo/ADSENSE-INTEGRATION.md. Tests must block all Google traffic.
 
 ## Hintergrundanimationen
 
@@ -933,11 +927,10 @@ own documents. JackTools Racer uses `/jacktools-racer-privacy/`,
 `/jacktools-racer-usage/` (DE/EN/ES/FR). Entry dialog, detail page and game-page
 footer link to these documents; the operator legal notice remains shared.
 Both scopes reuse hosting, contact, rights and appearance-storage disclosures;
-game confirmations, records, tickets and publication are game-only. Ad activation
-status is evaluated separately for catalogue and game result placements.
-All documents retain the common print layout. Confirmation revision is now
-`2026-12-02.2`: earlier confirmations intentionally require one fresh acknowledgement
-of the game-specific documents, including the updated AdSense disclosure (no new ad or personal-best consent).
+game confirmations, records, tickets and publication are game-only.
+All documents retain the common print layout. Confirmation revisions were
+updated on 26 December 2026 for the ad-free notices; earlier confirmations
+require fresh explicit acknowledgement, without enabling optional storage.
 
 Editorial separation follows the transparent, accessible-information principle
 in GDPR Articles 12–13: https://eur-lex.europa.eu/eli/reg/2016/679/ . These texts are

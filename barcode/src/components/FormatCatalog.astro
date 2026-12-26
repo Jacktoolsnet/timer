@@ -1,5 +1,6 @@
 ---
 import Icon from './Icon.astro';
+import FormatCategorySelect from './FormatCategorySelect.astro';
 import {formatIcon} from '../lib/format-icons';
 import {barcodeFormats} from '../../../backend/src/barcode-catalog';
 import {barcodeText} from '../lib/barcode-text';
@@ -16,7 +17,7 @@ const rest=compact?entries.filter(entry=>!popular.includes(entry.id)):[];
 ---
 <section class:list={['barcode-catalog',{'catalog-discovery':compact}]} id="formats" aria-labelledby="formats-title" data-format-catalog data-count-label={d.matches}>
  <h2 id="formats-title">{t.formats}</h2>
- <div class="catalog-filters"><label for="format-search">{d.search}<input id="format-search" type="search" placeholder={d.placeholder} aria-describedby="format-search-hint" /></label><label for="format-category">{t.type}<span class="barcode-select barcode-select-with-icon"><Icon name="grid" /><select id="format-category"><option value="">{t.all}</option>{(['linear','matrix','gs1','postal','payment'] as const).map(cat=><option value={cat}>{t[cat]}</option>)}</select><Icon name="chevron" /></span></label></div>
+ <div class="catalog-filters"><label for="format-search">{d.search}<input id="format-search" type="search" placeholder={d.placeholder} aria-describedby="format-search-hint" /></label><FormatCategorySelect lang={lang} /></div>
  <p class="barcode-hint" id="format-search-hint">{d.searchHint}</p>
  <p id="format-count" role="status" aria-live="polite">{entries.length} {d.matches}</p>
  <div class="format-grid">{first.map(entry=><a class="format-card" href={`/${lang}/${entry.id}/`} data-format={`${entry.id} ${entry.name} ${entry.use}`} data-category={entry.category}><span class="format-card-heading"><Icon name={formatIcon(entry)} /><strong>{entry.name}</strong></span><span class="format-use">{entry.use}</span><span class="format-id">{entry.id}</span></a>)}</div>

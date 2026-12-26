@@ -44,10 +44,9 @@
           ]
         },
         {
-          "heading": "6. Google AdSense – technische Einbindung",
+          "heading": "6. Werbefreier Betrieb",
           "paragraphs": [
-            "Auf den öffentlichen Leseseiten ist im Produktions-Build ausschließlich das offizielle Google-AdSense-Skript eingebunden. Anbieter ist Google Ireland Limited, Gordon House, Barrow Street, Dublin 4, Irland. Das Skript wird beim Seitenaufruf unabhängig von der Besucherbestätigung und den lokalen Design-Einstellungen geladen. Dabei wird eine Verbindung zu Google hergestellt; insbesondere IP-Adresse, Browser- und Geräteinformationen sowie die besuchte Seite können übermittelt werden. Google kann Cookies oder vergleichbare Technologien verwenden. Auch eine Verarbeitung außerhalb der EU, insbesondere in den USA, ist möglich.",
-            "Es gibt keine eigenen Anzeigenplätze oder eigene technische Werbeeinwilligungsprüfung der Anwendung. Die Veröffentlichung der Google-Einwilligungsnachricht und die Konfiguration der Anzeigenauslieferung erfolgen im AdSense-Konto. Die technische Einbindung ist keine Bestätigung, dass eine Nachricht tatsächlich ausgeliefert wird oder erforderliche Einwilligungen vorliegen. Vor der produktiven Nutzung müssen die Google-zertifizierte Einwilligungsverwaltung, Ablehnung, Widerruf sowie die tatsächlich eingesetzten Anbieter, Zwecke, Speicherdauern und Übermittlungsgarantien geprüft und diese Angaben vervollständigt werden. Die Besucherbestätigung und optionale lokale Speicherung sind keine Werbeeinwilligung."
+            "NullTopic lädt keine Werbeskripte und verwendet keine Werbe-Cookies. Es gibt keine Anzeigenplätze oder Werbeeinwilligungsdialoge. Technische Zugriffsdaten, angeforderte Sitzungsfunktionen und freiwillige lokale Einstellungen werden davon unabhängig in den übrigen Abschnitten beschrieben."
           ]
         },
         {
@@ -72,13 +71,13 @@
         {
           "heading": "10. Stand und noch offene Angaben",
           "paragraphs": [
-            "Diese Besucherfassung ist ein Arbeitsentwurf für den lokalen Prototyp. Vor dem öffentlichen Start sind insbesondere Hosting und Protokollfristen, Kommunikationsdienstleister, Sicherungskopien und deren Löschfristen sowie die Verarbeitung in Kontofunktionen zu vervollständigen und rechtlich zu prüfen. Bei Aktivierung von Werbung muss die Erklärung vorher auf die tatsächliche Konfiguration angepasst werden. Die deutsche Fassung ist die maßgebliche Originalfassung; die englische Übersetzung dient der Information."
+            "Diese Besucherfassung ist ein Arbeitsentwurf für den lokalen Prototyp. Vor dem öffentlichen Start sind insbesondere Hosting und Protokollfristen, Kommunikationsdienstleister, Sicherungskopien und deren Löschfristen sowie die Verarbeitung in Kontofunktionen zu vervollständigen und rechtlich zu prüfen. Die deutsche Fassung ist die maßgebliche Originalfassung; die englische Übersetzung dient der Information."
           ]
         },
         {
           "heading": "11. Externe Links und Quellen",
           "paragraphs": [
-            "Beiträge und Bildbeschreibungen können externe HTTP-/HTTPS-Links enthalten. NullTopic stellt sie als Links dar, lädt dafür aber keine fremden Vorschaubilder, Favicons oder eingebetteten Webseiten und ruft die Zielseite nicht zur Vorschauerstellung ab. Beim bewussten Öffnen in einem neuen Tab verbindet sich dein Browser mit der Zielseite; dabei können insbesondere deine IP-Adresse, Browserdaten und gegebenenfalls dort vorhandene Cookies verarbeitet werden. Es gelten die Datenschutzhinweise des Zielanbieters. Die Links sind mit einer No-Referrer-Einstellung versehen, damit die NullTopic-Ausgangsadresse nicht als Referrer übermittelt wird. Das ist weder eine Sicherheits- oder Rechteprüfung der Zielseite noch eine Werbeeinwilligung."
+            "Beiträge und Bildbeschreibungen können externe HTTP-/HTTPS-Links enthalten. NullTopic stellt sie als Links dar, lädt dafür aber keine fremden Vorschaubilder, Favicons oder eingebetteten Webseiten und ruft die Zielseite nicht zur Vorschauerstellung ab. Beim bewussten Öffnen in einem neuen Tab verbindet sich dein Browser mit der Zielseite; dabei können insbesondere deine IP-Adresse, Browserdaten und gegebenenfalls dort vorhandene Cookies verarbeitet werden. Es gelten die Datenschutzhinweise des Zielanbieters. Die Links sind mit einer No-Referrer-Einstellung versehen, damit die NullTopic-Ausgangsadresse nicht als Referrer übermittelt wird. Das ist keine Sicherheits- oder Rechteprüfung der Zielseite."
           ]
         },
         {
@@ -135,10 +134,9 @@
           ]
         },
         {
-          "heading": "6. Google AdSense – technical integration",
+          "heading": "6. Ad-free operation",
           "paragraphs": [
-            "Public reader pages in production builds include only the official Google AdSense script. The provider is Google Ireland Limited, Gordon House, Barrow Street, Dublin 4, Ireland. The script loads on page access independently of visitor acknowledgement and local appearance preferences. This establishes a connection to Google; in particular, your IP address, browser and device information and the page visited may be transmitted. Google may use cookies or similar technologies. Processing outside the EU, particularly in the USA, is also possible.",
-            "The application has no custom ad placements or application-owned advertising consent checks. Publication of the Google consent message and configuration of ad delivery take place in the AdSense account. Technical integration does not confirm that a message is actually delivered or that required consent has been obtained. Before production use, the Google-certified consent management, refusal, withdrawal and the actual vendors, purposes, retention periods and transfer safeguards must be reviewed and this information completed. Visitor acknowledgement and optional local storage are not advertising consent."
+            "NullTopic loads no advertising scripts and uses no advertising cookies. There are no ad placements or advertising consent dialogs. Technical access data, requested session functions and optional local preferences are described separately in the other sections."
           ]
         },
         {
@@ -163,13 +161,13 @@
         {
           "heading": "10. Status and outstanding details",
           "paragraphs": [
-            "This visitor edition is a working draft for the local prototype. Before public launch, hosting and log retention, communication providers, backups and their expiry, and processing in account functions must in particular be completed and legally reviewed. Before advertising is enabled, this notice must be updated to match the actual configuration. The German text is the authoritative original; the English translation is provided for information."
+            "This visitor edition is a working draft for the local prototype. Before public launch, hosting and log retention, communication providers, backups and their expiry, and processing in account functions must in particular be completed and legally reviewed. The German text is the authoritative original; the English translation is provided for information."
           ]
         },
         {
           "heading": "11. External links and sources",
           "paragraphs": [
-            "Posts and image descriptions may contain external HTTP/HTTPS links. NullTopic renders them as links but does not load remote previews, favicons or embedded pages, or fetch destination pages to build previews. When you deliberately open a link in a new tab, your browser connects to the destination; in particular your IP address, browser information and any cookies already present there may be processed. The destination provider’s privacy notice applies. Links use a no-referrer setting so the originating NullTopic address is not sent as a referrer. This is neither a security or rights assessment of the destination nor advertising consent."
+            "Posts and image descriptions may contain external HTTP/HTTPS links. NullTopic renders them as links but does not load remote previews, favicons or embedded pages, or fetch destination pages to build previews. When you deliberately open a link in a new tab, your browser connects to the destination; in particular your IP address, browser information and any cookies already present there may be processed. The destination provider’s privacy notice applies. Links use a no-referrer setting so the originating NullTopic address is not sent as a referrer. This is not a security or rights assessment of the destination."
           ]
         },
         {
@@ -229,10 +227,9 @@
           ]
         },
         {
-          "heading": "7. Datenschutz und Werbung",
+          "heading": "7. Datenschutz",
           "paragraphs": [
-            "Die Verarbeitung personenbezogener Daten erläutert die separate Datenschutzerklärung. Die Zustimmung zu diesen Nutzungsbedingungen ist keine pauschale Datenschutz- oder Werbeeinwilligung.",
-            "NullTopic kann Werbung über Google AdSense anzeigen. Soweit für Werbung oder damit verbundene Datenverarbeitung eine Einwilligung erforderlich ist, wird sie gesondert über die Einwilligungsverwaltung eingeholt. Ohne die erforderliche Einwilligung wird keine entsprechende Werbung geladen. Du kannst NullTopic auch ohne Werbeeinwilligung lesen. Erteilte Werbeeinwilligungen kannst du über den Link „Datenschutz- und Cookie-Einstellungen“ in der Google-Einwilligungsverwaltung auf NullTopic widerrufen."
+            "Die Verarbeitung personenbezogener Daten erläutert die separate Datenschutzerklärung. Die Zustimmung zu diesen Nutzungsbedingungen ist keine pauschale datenschutzrechtliche Einwilligung. NullTopic ist werbefrei."
           ]
         },
         {
@@ -294,10 +291,9 @@
           ]
         },
         {
-          "heading": "7. Privacy and advertising",
+          "heading": "7. Privacy",
           "paragraphs": [
-            "The separate privacy notice explains personal data processing. Agreement to these terms is not blanket privacy or advertising consent.",
-            "NullTopic may display advertising through Google AdSense. Where advertising or related data processing requires consent, it is requested separately through consent management. Without the required consent, the corresponding advertising is not loaded. You may read NullTopic without advertising consent. You can withdraw advertising consent through the “Privacy and cookie settings” link in Google’s consent management interface on NullTopic."
+            "The separate privacy notice explains personal data processing. Agreement to these terms is not blanket data-protection consent. NullTopic is ad-free."
           ]
         },
         {

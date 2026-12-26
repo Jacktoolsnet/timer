@@ -1,7 +1,7 @@
 import {currentLanguage,localizeTrustedUI,t} from '../lib/i18n';
 import {productionVisitorLocation,PRODUCTION_VISITOR_KEY,PUBLIC_PAGE_PATHS} from '../lib/visitor-confirmation';
 import {VISITOR_TERMS_VERSION} from '../lib/visitor-legal-versions';
-/** Browser acknowledgement only: not verified age, a server gate or advertising consent. */
+/** Browser acknowledgement only: not verified age or a server gate. */
 export const VISITOR_PREVIEW_KEY='nulltopic.visitor-confirmation.v1';
 export const VISITOR_PREVIEW_VERSION=VISITOR_TERMS_VERSION;
 export function isVisitorPreviewHost(hostname:string){return ['localhost','127.0.0.1','[::1]'].includes(hostname);}

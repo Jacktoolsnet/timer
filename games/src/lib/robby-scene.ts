@@ -3,6 +3,7 @@ import {robbyTransportPose,ROBBY_TRANSPORT_SECONDS} from './robby-transport-view
 import {robbyFlowerState} from './robby-flowers';
 import * as THREE from 'three';
 import {robbyBarrierAppearance} from './robby-barrier-view';
+import {robbyCircuitInputs} from './robby-circuit-view';
 import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
 import {robbyInterior,robbyBoardFrame} from './robby-board-view';
 import {robbyFloorPose} from './robby-floor';
@@ -88,7 +89,7 @@ export function createRobbyScene(canvas:HTMLCanvasElement,host:HTMLElement,initi
  const fragileFloors=new Map<number,{root:THREE.Group;pieces:THREE.Group[];cracks:THREE.Group[];leds:THREE.Mesh[];mark:THREE.Group;light:THREE.MeshStandardMaterial}>();
  const floorPieceGeo=bevel(.345,.345,.11,.025),ceramic=mat('#b0a68d',.25,.78);
  const pressurePlates=new Map<number,{face:THREE.Group;light:THREE.MeshStandardMaterial}>();
- const energyGates=new Map<number,{doors:THREE.Mesh[];beams:THREE.Group;light:THREE.MeshStandardMaterial;open:number}>();
+ const energyGates=new Map<number,{doors:THREE.Mesh[];beams:THREE.Group;light:THREE.MeshStandardMaterial;open:number;channel:number;inputs:THREE.MeshStandardMaterial[]}>();
  const circuitColors=['#45e7f2','#f073b5','#ffc762'];
  const circuitMarks=circuitColors.map((color,i)=>{
   const texture=canvasTexture(128,ctx=>{ctx.clearRect(0,0,128,128);ctx.fillStyle=color;ctx.font='bold 76px monospace';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('I'.repeat(i+1),64,67);});
@@ -261,7 +262,7 @@ export function createRobbyScene(canvas:HTMLCanvasElement,host:HTMLElement,initi
    switches.set(index,{lever,light,indicator,channel:circuit.channel});
   }
   if(tile==='plate'||tile==='gate'){
-   const channel=initial.circuits!.find(c=>(tile==='plate'?c.plates:c.gates).some(p=>p.x===x&&p.y===y))!.channel;
+   const circuit=initial.circuits!.find(c=>(tile==='plate'?c.plates:c.gates).some(p=>p.x===x&&p.y===y))!,channel=circuit.channel;
    const color=circuitColors[channel-1],light=mat(color,.2,.3,color);light.emissiveIntensity=.45;
    const g=new THREE.Group();g.position.set(wx,wy,0);world.add(g);
    if(tile==='plate'){
@@ -281,7 +282,16 @@ export function createRobbyScene(canvas:HTMLCanvasElement,host:HTMLElement,initi
     const beams=new THREE.Group();g.add(beams);
     for(const y of [-.25,0,.25])box(beams,light,0,y,.365,.71,.035,.035);
     mesh(geo(new THREE.PlaneGeometry(.28,.28)),circuitMarks[channel-1],beams,0,0,.39);
-    energyGates.set(index,{doors,beams,light,open:0});
+    // One persistent lamp per required plate, outside the moving door leaves.
+    // A single loaded plate must look different from zero inputs even though
+    // the shared gate remains shut until every input has weight.
+    const inputs=circuit.plates.length>1?circuit.plates.map((_,i)=>{
+     const lamp=mat(color,.15,.35,color);lamp.emissiveIntensity=.03;
+     const spacing=Math.min(.18,.65/circuit.plates.length),x=(i-(circuit.plates.length-1)/2)*spacing;
+     box(g,dark,x,.43,.42,spacing*.85,.12,.045);
+     box(g,lamp,x,.43,.46,spacing*.65,.07,.025);return lamp;
+    }):[];
+    energyGates.set(index,{doors,beams,light,open:0,channel,inputs});
    }
   }
   moss.setColorAt(index,scratch.setHSL(.17,.12,.78+hash(index)*.16));
@@ -542,7 +552,15 @@ export function createRobbyScene(canvas:HTMLCanvasElement,host:HTMLElement,initi
    const pressed=robbyPlatePressed(state,index%state.width,Math.floor(index/state.width));
    plate.face.position.z+=((pressed?-.055:0)-plate.face.position.z)*speed;plate.light.emissiveIntensity=pressed?2:.4;
   }
+  const circuitInputs=new Map((state.circuits??[]).map(c=>[c.channel,robbyCircuitInputs(state,c.channel)]));
+  host.dataset.circuitInputs=[...circuitInputs].filter(([,v])=>v.required>1).map(([channel,v])=>`${channel}:${v.active}/${v.required}`).join(',');
+  host.dataset.circuitInputLights=String([...energyGates.values()].reduce((n,g)=>n+g.inputs.length,0));
   for(const [index,gate] of energyGates){
+   const inputs=circuitInputs.get(gate.channel);
+   gate.inputs.forEach((lamp,i)=>{
+    const pressed=inputs?.pressed[i]??false;
+    lamp.color.set(pressed?circuitColors[gate.channel-1]:'#203039');lamp.emissiveIntensity=pressed?2.8:.03;
+   });
    const open=robbyGateOpen(state,index%state.width,Math.floor(index/state.width));gate.open+=((open?1:0)-gate.open)*speed;
    gate.doors.forEach((door,i)=>{door.position.x=(i===0?-1:1)*(.19+gate.open*.20);door.scale.x=.37*(1-gate.open*.85);});
    gate.beams.visible=!open;gate.light.emissiveIntensity=open?1.8:.6;

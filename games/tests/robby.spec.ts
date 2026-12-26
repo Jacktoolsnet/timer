@@ -91,7 +91,7 @@ test('robot puzzle: entry, movement, final moves, pause, countdown, restart and 
 test('confirmations persist, are separate from other games, and cannot be bypassed after withdrawal',async({page})=>{
  test.setTimeout(120000);await page.goto(route);await confirm(page);await page.reload();
  await expect(page.locator('#robby-shell')).toHaveAttribute('data-state','ready',{timeout:45000});await expect(page.locator('#robby-entry')).not.toBeVisible();
- expect(await page.evaluate(()=>localStorage.getItem('jacktools.robby-quest.entry.v1'))).toBe('2026-12-23');
+ expect(await page.evaluate(()=>localStorage.getItem('jacktools.robby-quest.entry.v1'))).toBe('2026-12-26');
  expect(await page.evaluate(()=>localStorage.getItem('jacktools-invaders-entry-v1'))).toBeNull();
  await page.locator('#robby-review').click();await page.locator('#robby-entry-revoke').click();
  await page.keyboard.press('Escape');await expect(page.locator('#robby-entry')).toBeVisible();await expect(page.locator('#robby-entry-confirm')).toBeDisabled();

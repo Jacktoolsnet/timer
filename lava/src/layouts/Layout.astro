@@ -22,9 +22,7 @@ const alternateLanguages = legal && route !== 'usage' && route !== 'licenses' ? 
 <!doctype html>
 <html lang={lang} data-palette="green" data-style="technical" data-theme-mode="auto" data-font-size="0">
   <head>
-    <meta name="google-adsense-account" content="ca-pub-5182500947872057" />
     <meta charset="UTF-8" />
-    {import.meta.env.PROD && !legal && route !== 'licenses' && <script is:inline async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5182500947872057" crossorigin="anonymous"></script>}
     {Astro.url.pathname === '/' && <script is:inline>
       // Only negotiate language on the neutral entry URL, never on localized pages.
       const supportedLanguages = ['en', 'de', 'es', 'fr'];

@@ -16,6 +16,7 @@ PROJECTS = ('company', 'timer', 'clock', 'metronome', 'stopwatch', 'breathe',
 PROJECT_DIRS = {project: ROOT / project for project in PROJECTS}
 # Optional Sound website; intentionally not part of the default full build.
 PROJECT_DIRS['sound'] = ROOT / 'sound'
+PROJECT_DIRS['nulltopic'] = ROOT / 'nulltopic/frontend'
 # Optional neighboring website; intentionally not part of the default full build.
 PROJECT_DIRS['messagedrop'] = ROOT.parent / 'messagedrop/platform/messagedrop'
 
@@ -24,6 +25,9 @@ def package_dist(dist: Path, project: str) -> Path:
     """Archive dist contents, including dotfiles; atomically replace an old ZIP."""
     if not dist.is_dir() or not (dist / 'index.html').is_file():
         raise ValueError(f'{project}: missing dist/index.html; build the project first')
+    for name in ('ads.txt', 'adsense-diagnostic.html'):
+        if (dist / name).exists():
+            raise ValueError(f'{project}: retired advertising asset {name}; rebuild before packaging')
     destination = dist / f'{project}-deploy.zip'
     # Snapshot before creating the temporary archive. Never include the previous ZIP.
     entries = sorted(path for path in dist.rglob('*') if path != destination)

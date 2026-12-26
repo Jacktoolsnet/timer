@@ -27,13 +27,11 @@ const visitorPreviewPage=PUBLIC_PAGE_PATHS.includes(Astro.url.pathname.replace(/
 <html lang="en" data-static-ui data-theme-mode="auto" data-palette="terracotta" data-style="warm" data-font-size="0">
   <head>
     <meta charset="UTF-8" />
-    {import.meta.env.PROD && visitorPreviewPage && <script is:inline async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5182500947872057" crossorigin="anonymous"></script>}
     <script is:inline set:html={appearanceInit}></script>
     {['/operator-access','/dsa'].includes(Astro.url.pathname.replace(/\/$/, '')) && <meta name="referrer" content="no-referrer" />}
     {Astro.url.pathname.replace(/\/$/, '') === '/dsa' && <meta name="robots" content="noindex,nofollow" />}
     {visitorPreviewPage && <meta name="referrer" content="strict-origin-when-cross-origin" />}
     <meta name="viewport" content="width=device-width" />
-    <meta name="google-adsense-account" content="ca-pub-5182500947872057" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=brand-green-1" />
     <meta name="color-scheme" content="light dark" />
     <meta name="description" content={description} />

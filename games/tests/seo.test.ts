@@ -9,7 +9,7 @@ test('all four languages have canonical, reciprocal alternates and real routes',
   assert.ok(html.includes('rel="canonical" href="https://games.jacktools.net/'+path+'"'));
   assert.equal((html.match(/<h1(?:\s|>)/g)||[]).length,1);
   for(const alt of ['en','de','es','fr'])assert.ok(html.includes('hreflang="'+alt+'" href="https://games.jacktools.net/'+alt+'/'+route+'"'));
-  assert.equal(html.includes('googlesyndication.com/pagead/js'),!['jackinvaders-usage/','jacktools-racer-usage/','jacktools-robby-quest-usage/'].includes(route),'public content pages use the standard Google tag; legal documents remain untagged');
+  assert.equal(html.includes('googlesyndication.com/pagead/js'),false,'all pages are ad-free');
   if(!route.endsWith('usage/')&&!['jacktools-racer-info/','jackinvaders-info/','jacktools-robby-quest-info/'].includes(route))assert.match(html,/application\/ld\+json/);
  }
 });
@@ -23,7 +23,7 @@ test('legal pages exist, are excluded from sitemap and do not load ads',()=>{
   assert.match(html,/noindex, follow/);assert.ok(!sitemap.includes('/'+route+'/'));assert.ok(!html.includes('googlesyndication.com/pagead/js'));
  }
  assert.match(read('robots.txt'),/Sitemap: https:\/\/games.jacktools.net\/sitemap.xml/);
- assert.match(read('ads.txt'),/pub-5182500947872057/);
+ assert.ok(!existsSync(new URL('../dist/ads.txt',import.meta.url)));
  assert.ok(existsSync(new URL('../dist/images/jacktools-racer-concept.png',import.meta.url)));
 });
 

@@ -1,5 +1,9 @@
 # Verification record — 2026-11-05
 
+> Current as of 26 December 2026: all advertising integrations are removed.
+> See [ad-free operation](../../docs/AD-FREE.md). Earlier advertising notes below are historical and do not describe the current release.
+
+
 ## Executed successfully
 
 - PostgreSQL 17 via the isolated local Compose service; both versioned migrations applied.

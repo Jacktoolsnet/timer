@@ -81,29 +81,11 @@ node scripts/build-messagedrop.mjs
 python3 scripts/package-dist.py messagedrop  # nur vorhandenen Build verpacken
 ```
 
-## ads.txt auf allen Websites
+## Entfernung alter Werbedateien
 
-Alle statischen Websites dieses Repositories liefern dieselbe `public/ads.txt`
-mit Publisher `pub-5182500947872057` aus. Astro übernimmt die Datei unverändert
-nach `dist/ads.txt`; der ZIP-Packer nimmt sie an der Archivwurzel mit auf.
-Damit genügt wie bisher das Entpacken des passenden Deployment-ZIPs.
-Die Datei auf der Hauptdomain bleibt maßgeblich; zusätzliche identische Dateien
-auf den Subdomains erfordern keine `subdomain=`-Einträge.
-
-Neben den zwölf Standard-Builds sind Sound (`sound/public/ads.txt`) und das
-NullTopic-Frontend (`nulltopic/frontend/public/ads.txt`) abgedeckt. Sound kann
-separat gebaut und mit `python3 scripts/package-dist.py sound` verpackt werden.
-NullTopic behält seinen separaten Frontend-/Backend-Deploymentablauf; es wird
-kein vermeintlich vollständiges statisches NullTopic-Deployment-ZIP erzeugt.
-Andere Repositories und die Backend-API werden dadurch nicht verändert.
-
-Bei einem Publisherwechsel müssen alle Kopien gemeinsam angepasst werden.
-Der Konsistenztest verhindert abweichende oder fehlende Einträge:
-
-```sh
-node --test scripts/ads-txt.test.mjs
-python3 -B -m unittest discover -s scripts -p 'test_package_dist.py'
-```
+Alle Websites sind seit 26. Dezember 2026 werbefrei. Alte `ads.txt`-Dateien
+werden nicht mehr verteilt. Nach ZIP-Upload müssen alte Serverdateien separat
+entfernt werden. Prüfschritte und genaue Hinweise: [AD-FREE.md](AD-FREE.md).
 
 ## Gemeinsamer Astro-Stand
 
@@ -136,22 +118,12 @@ NullTopic-Backend-Befunde (unter anderem cross-spawn/minimatch). Es wurde kein
 auf eine ältere Hauptversion zurückgestuft. Diese Befunde erfordern eine
 separate Bewertung; ein erfolgreicher Build ist keine Sicherheitsfreigabe.
 
-### Standard AdSense deployment
+### Werbefreies Deployment
 
-All 13 frontends now emit only the official Google head script on eligible public
-content pages in production builds. Manual placements and all application-owned
-ad delivery/visibility/consent adapters have been removed. There is no crawler
-or bot-specific code. ads.txt and publisher verification metadata are retained.
-Account-side settings are not changed; with Auto ads off there are no manual units.
-Google CMP publication, privacy review and gameplay URL exclusions remain separate
-requirements, especially for NullTopic whose message was shown as a draft.
-See `docs/seo/ADSENSE-INTEGRATION.md` and `nulltopic/docs/ADVERTISING.md`.
-
-The temporary Company `/adsense-diagnostic.html` is copied into its ZIP; it has no
-other scripts or author CSS and is noindex/nofollow and outside the sitemap. Remove
-it explicitly from the server after investigation; ZIP extraction does not delete
-old files. Old hashed assets may remain on the host but new pages no longer load
-the retired advertising code. Never simulate live ad impressions in testing.
+Alle 14 Frontends enthalten weder Werbeskripte noch Publisher-Metadaten oder
+`ads.txt`. Die frühere Diagnose-Seite ist entfernt. Der Packer lehnt Builds mit
+solchen Altdateien ab. Tests blockieren externe Verbindungen und prüfen die
+Abwesenheit von Werbeaufrufen. Details: [AD-FREE.md](AD-FREE.md).
 
 ## Barcode
 

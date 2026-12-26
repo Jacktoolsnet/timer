@@ -392,3 +392,29 @@ auf Smartphone in DE, außerdem der echte Portalbesuch in 41 mit Maus und Touch.
 Layout-Aufnahmen für 41/45/50 auf beiden Bildschirmgrößen geprüft. Die Prüfung
 lief gegen eine eingefrorene Produktionskopie auf eigenem Port, ohne HMR und
 ohne bestehende Entwicklungsserver zu verändern; temporäre Testkopie entfernt.
+
+### Spieltest-Klarstellung: doppelte Versorgung in Level 42 (26. Dezember 2026)
+
+Die beiden Druckplatten I sind absichtlich gemeinsam geschaltet: Erst wenn
+**beide gleichzeitig Gewicht tragen**, öffnen beide Tore I. Robby zählt dabei
+wie eine Kiste als Gewicht. Eine einzelne belegte Platte ist kein wirkungsloser
+Schalter, sondern eine noch unvollständige Versorgung. Der vollständige
+Eingabe-Replay bestätigt die Funktion auch mit Kiste plus Robby und zwei Kisten.
+Der bisherige Levelhinweis hat diese Abhängigkeit nicht erklärt.
+
+Der Hinweis nennt die Gleichzeitigkeit jetzt ausdrücklich in DE/EN/ES/FR.
+Tore mit mehreren benötigten Platten erhalten zusätzlich eine feste Statusleuchte
+pro Platte am oberen Rahmen: belegte Eingänge leuchten einzeln auf, fehlende
+bleiben dunkel. Die Leuchten bleiben auch bei geöffnetem Tor sichtbar und
+verwenden dieselbe Belegungsprüfung wie die Spielregeln. Schalter-Override und
+Belegungsschutz im Tor täuschen dabei keine gedrückte Platte vor.
+Karte, Schaltregel, Schwierigkeitsgrad und Bestenlisten bleiben unverändert.
+
+Prüfung: 95 fokussierte Unit-Tests (Kapitel 5, Eingangsanzeige, Schaltungen und
+Sackgassen) erfolgreich. Zwei Browserfälle mit echten Maus-/Touch-Eingaben in
+Level 42 prüfen 0/2, Robby allein, die erste Kiste allein, Kiste plus Robby (2/2,
+beide Tore offen) und das erneute Schließen nach dem Verlassen der zweiten
+Platte. Vollständige Eingabelösungen mit zwei Kisten, langsamen Schritten und
+verschiedenen Bandphasen bleiben erfolgreich. Games-Build: 104 Seiten, keine
+Fehler oder Warnungen. Deployment-ZIP aktualisiert. Temporäre Produktionskopie
+und eigener Browser-Testserver wurden nach der Prüfung entfernt.

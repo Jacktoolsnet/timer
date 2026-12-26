@@ -5,6 +5,10 @@ import {paymentExamples} from '../src/lib/barcode-examples.ts';
 import {barcodeText} from '../src/lib/barcode-text.ts';
 import {apiDocs,apiExamples} from '../src/lib/api-docs.ts';
 import {MultiFormatReader,RGBLuminanceSource,HybridBinarizer,BinaryBitmap,DecodeHintType,BarcodeFormat} from '@zxing/library';
+async function selectCategory(page:Page,value:string){
+ await page.locator('#format-category-trigger').click();
+ await page.locator(`[data-category-option][data-value="${value}"]`).click();
+}
 async function decode(page:Page,format:BarcodeFormat){
  const pixels=await page.locator('#barcode-image').evaluate(async element=>{
   const image=element as HTMLImageElement;await image.decode();
@@ -78,7 +82,7 @@ test('EAN and Code 128 round trips, validation, example and filtering',async({pa
  await page.locator('#use-example').click();await expect(page.locator('#download-png')).toBeEnabled();
  await page.locator('.site-header .header-back').click();await expect(page).toHaveURL('/de/');
  await page.locator('#format-search').fill('code128');await expect(page.locator('[data-format]:visible')).toHaveCount(2);
- await page.locator('#format-category').selectOption('payment');await expect(page.locator('#no-formats')).toBeVisible();
+ await selectCategory(page,'payment');await expect(page.locator('#no-formats')).toBeVisible();
  await page.locator('#format-search').fill('');await expect(page.locator('[data-format]:visible')).toHaveCount(1);
 });
 test('GiroCode round trip, validation, no third-party scripts and no saved payment values',async({page})=>{
@@ -111,8 +115,8 @@ test('home is a lightweight format finder with localized uses and no generator',
   await expect(page.locator('[data-format]:visible')).toHaveAttribute('href',`/${lang}/kix/`);
   await page.locator('#format-search').fill('');await expect(page.locator('[data-format]:visible')).toHaveCount(6);await expect(page.locator('#more-formats')).not.toHaveAttribute('open','');
   await page.locator('#format-search').fill('QR-Code');await expect(page.locator(`[data-format][href="/${lang}/qrcode/"]`)).toBeVisible();
-  await page.locator('#format-search').fill('');await page.locator('#format-category').selectOption('payment');await expect(page.locator('[data-format]:visible')).toHaveCount(1);
-  await page.locator('#format-category').selectOption('');expect(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth)).toBe(true);
+  await page.locator('#format-search').fill('');await selectCategory(page,'payment');await expect(page.locator('[data-format]:visible')).toHaveCount(1);
+  await selectCategory(page,'');expect(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth)).toBe(true);
  }
  await page.goto('/de/');await page.locator('#format-search').fill('Rechnung');await expect(page.locator('[data-format]:visible')).toHaveAttribute('href','/de/epc/');
  await page.locator('#format-search').fill('Lager');await expect(page.locator('[data-format][href="/de/code128/"]')).toBeVisible();
@@ -129,13 +133,13 @@ test('format descriptions explain a use and navigation opens the selected genera
 test('format filter and scale slider stay accessible, themed and functional',async({page})=>{
  await page.goto('/de/');
  const category=page.getByRole('combobox',{name:'Format',exact:true});
- // The native control remains visible and associated with its translated label.
- await expect(category).toHaveAttribute('id','format-category');
- await expect(category).toHaveCSS('appearance','none');
+ await expect(category).toHaveAttribute('id','format-category-trigger');
+ await expect(page.locator('[data-category-select]')).toHaveAttribute('data-enhanced','true');
+ await expect(page.locator('#format-category')).toBeHidden();
  await category.focus();await expect(category).toBeFocused();
  await expect(category).toHaveCSS('outline-style','solid');
- await expect(page.locator('.barcode-select [data-action-icon=chevron]')).toHaveAttribute('aria-hidden','true');
- await category.selectOption('payment');await expect(page.locator('[data-format]:visible')).toHaveCount(1);
+ await expect(category.locator('[data-action-icon=chevron]')).toHaveAttribute('aria-hidden','true');
+ await selectCategory(page,'payment');await expect(page.locator('[data-format]:visible')).toHaveCount(1);
  await page.goto('/de/qrcode/');await page.locator('#use-example').click();
  const scale=page.getByRole('slider',{name:'Modulskalierung',exact:true});
  await expect(page.locator('[data-scale-slider]')).toHaveAttribute('data-enhanced','true');
@@ -147,6 +151,77 @@ test('format filter and scale slider stay accessible, themed and functional',asy
  await expect(scale).toHaveCSS('color-scheme','dark');
  expect(await scale.evaluate(element=>element.scrollWidth<=element.clientWidth)).toBe(true);
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth)).toBe(true);
+});
+
+test('category dropdown supports keyboard selection, typeahead, cancellation and outside dismissal',async({page})=>{
+ await page.goto('/de/');
+ const trigger=page.getByRole('combobox',{name:'Format',exact:true});
+ const list=page.getByRole('listbox',{name:'Format',exact:true});
+ await page.locator('#format-category-label').click();await expect(trigger).toBeFocused();
+ await page.keyboard.press('End');await expect(list).toBeVisible();
+ await expect(trigger).toHaveAttribute('aria-activedescendant','format-category-option-payment');
+ await expect(page.getByRole('option',{name:'Alle Formate',exact:true})).toHaveAttribute('aria-selected','true');
+ await page.keyboard.press('Escape');await expect(list).toBeHidden();
+ await expect(page.locator('#format-category')).toHaveValue('');
+ await expect(trigger).not.toHaveAttribute('aria-activedescendant',/.+/);
+ await page.keyboard.press('End');await page.keyboard.press('Enter');
+ await expect(list).toBeHidden();await expect(trigger).toBeFocused();
+ await expect(page.locator('#format-category')).toHaveValue('payment');
+ await expect(page.locator('[data-format]:visible')).toHaveAttribute('href','/de/epc/');
+ await page.keyboard.press('Home');await page.keyboard.press('ArrowDown');await page.keyboard.press(' ');
+ await expect(page.locator('#format-category')).toHaveValue('linear');
+ await page.keyboard.press('Home');await page.keyboard.press('Enter');
+ await page.keyboard.press('s');await page.keyboard.press('Enter');
+ await expect(page.locator('#format-category')).toHaveValue('linear');
+ await trigger.click();await page.keyboard.press('Tab');await expect(list).toBeHidden();await expect(trigger).not.toBeFocused();
+ await trigger.click();await page.locator('#format-search').click();await expect(list).toBeHidden();
+ await expect(page.locator('#format-category')).toHaveValue('linear');
+ // The existing native value/change contract also keeps the enhanced control in sync.
+ await page.locator('#format-category').evaluate((element:HTMLSelectElement)=>{element.value='postal';element.dispatchEvent(new Event('change',{bubbles:true}));});
+ await expect(trigger).toContainText('Postcodes');
+ await trigger.click();await expect(page.getByRole('option',{name:'Postcodes',exact:true})).toHaveAttribute('aria-selected','true');
+});
+
+test('category options have icons, counts and selected states in all languages and themes',async({page})=>{
+ await page.setViewportSize({width:320,height:800});
+ for(const lang of ['en','de','es','fr'] as const){
+  await page.goto(`/${lang}/`);
+  const trigger=page.getByRole('combobox',{name:barcodeText[lang].type,exact:true});
+  for(const [theme,style] of [['light','technical'],['dark','soft'],['dark','minimal']]){
+   await page.evaluate(({theme,style})=>{document.documentElement.dataset.theme=theme;document.documentElement.dataset.style=style;document.documentElement.style.setProperty('--font-scale','1.3');},{theme,style});
+   await trigger.click();
+   const list=page.getByRole('listbox');await expect(list).toBeVisible();
+   await expect(list.getByRole('option')).toHaveCount(6);
+   await expect(list.locator('.category-option-icon svg')).toHaveCount(6);
+   await expect(list.locator('[aria-selected=true]')).toHaveCount(1);
+   const counts=await list.locator('.category-option-count').allTextContents();
+   expect(Number(counts[0])).toBe(109);expect(Number(counts[5])).toBe(1);
+   expect(counts.slice(1).reduce((sum,count)=>sum+Number(count),0)).toBe(109);
+   expect(await list.evaluate(element=>element.scrollWidth<=element.clientWidth)).toBe(true);
+   const bounds=(await list.boundingBox())!;
+   expect(bounds.y).toBeGreaterThanOrEqual(10);expect(bounds.y+bounds.height).toBeLessThanOrEqual(790);
+   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+   await page.getByRole('option',{name:barcodeText[lang].payment,exact:true}).click();
+   await expect(trigger).toContainText(barcodeText[lang].payment);
+   await expect(page.locator('[data-format]:visible')).toHaveAttribute('href',`/${lang}/epc/`);
+  }
+  await page.emulateMedia({forcedColors:'active',reducedMotion:'reduce'});
+  await trigger.click();await expect(page.getByRole('listbox')).toBeVisible();
+  await expect(page.getByRole('listbox').locator('[aria-selected=true]')).toHaveCSS('color',await page.getByRole('listbox').locator('[aria-selected=true] > svg').evaluate(element=>getComputedStyle(element).color));
+  await page.keyboard.press('Escape');await page.emulateMedia({forcedColors:'none',reducedMotion:'no-preference'});
+ }
+});
+
+test('category dropdown retains a labelled native fallback without JavaScript',async({browser})=>{
+ const context=await browser.newContext({javaScriptEnabled:false});
+ try{
+  const page=await context.newPage();await page.goto('http://127.0.0.1:4439/de/');
+  const select=page.getByRole('combobox',{name:'Format',exact:true});
+  await expect(select).toBeVisible();await expect(select).toHaveAttribute('id','format-category');
+  await expect(select.locator('option')).toHaveCount(6);
+  await expect(page.locator('#format-category-trigger')).toBeHidden();
+  await select.selectOption('payment');await expect(select).toHaveValue('payment');
+ }finally{await context.close();}
 });
 
 test('slide switches support labels, keyboard, caption generation and preference storage',async({page})=>{
@@ -218,6 +293,7 @@ test('scale slider supports native keyboard navigation, bounds and preview updat
  await expect(page.locator('[data-scale-stop="2"]')).toHaveAttribute('data-selected','');
  await page.keyboard.press('End');await page.keyboard.press('ArrowRight');await expect(slider).toHaveValue('4');
  await expect(slider).toHaveCSS('outline-style','solid');
+ await page.keyboard.press('Tab');await expect(page.locator('#use-example')).toBeFocused();
  await page.keyboard.press('Tab');await expect(page.locator('#barcode-form button[type=submit]')).toBeFocused();
  await page.locator('#barcode-form').evaluate(form=>(form as HTMLFormElement).reset());
  await expect(slider).toHaveValue('3');await expect(page.locator('#barcode-scale-value')).toHaveText('3×');

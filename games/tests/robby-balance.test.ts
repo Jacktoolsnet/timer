@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {newRobby,robbyLevelRows,stepRobby,robbyTile,robbyBeltDirection,robbyGateOpen,robbyTransportTarget,robbySnapshot,ROBBY_DELTAS,type Direction,type RobbySnapshot} from '../src/lib/robby-engine.ts';
+import {robbyCircuitInputs} from '../src/lib/robby-circuit-view.ts';
 import {robbyHasPossibleRoute} from '../src/lib/robby-route.ts';
 import {robbyBalanceRows} from '../src/lib/robby-balance-levels.ts';
 import {robbyCampaignCopy} from '../src/lib/robby-campaign-copy.ts';
@@ -66,8 +67,16 @@ function solve(level:number,delay=0,slow=false,flowers=false,earlyFreight=false,
   go(3,8);go(4,8);go(1,8);push('right',2);
   shaft(14,4,3);release(14,2,'up');break;
  case 41:
+  go(1,4);assert.deepEqual(robbyCircuitInputs(g,1),{pressed:[true,false],active:1,required:2,powered:false});
+  assert.equal(robbyGateOpen(g,3,5),false,'Robby alone presses only the first of two inputs');
   shaft(1,4,2);go(3,2);push('left');
+  assert.deepEqual(robbyCircuitInputs(g,1),{pressed:[true,false],active:1,required:2,powered:false});
+  go(8,7);assert.equal(robbyCircuitInputs(g,1).powered,true,'one crate and Robby supply both inputs');
+  assert.ok([[3,5],[11,3]].every(([x,y])=>robbyGateOpen(g,x,y)));
+  go(8,6);assert.equal(robbyCircuitInputs(g,1).powered,false,'leaving the second plate closes both gates again');
   shaft(8,7,4);go(5,4);go(5,3);release(5,2,'right',true);go(4,4);push('right',3);
+  assert.deepEqual(robbyCircuitInputs(g,1),{pressed:[true,true],active:2,required:2,powered:true});
+  assert.ok(g.circuits!.find(c=>c.channel===1)!.plates.every(p=>g.objects.some(o=>o.kind==='crate'&&o.x===p.x&&o.y===p.y)));
   go(10,7);go(11,7);go(13,7);push('left',2);
   shaft(3,9,8);release(3,7,'right');break;
  case 42:
@@ -254,4 +263,21 @@ test('the final freight cannot finish its remaining receiver through an unblaste
  const freight=copy.objects.find(o=>o.x===12&&o.y===5)!;freight.x=10;freight.y=3;freight.moving=false;delete freight.portalLock;
  copy.tiles[3*16+11]='brick';assert.equal(robbyHasPossibleRoute(copy),false);
  copy.tiles[3*16+11]='empty';assert.equal(robbyHasPossibleRoute(copy),true);
+});
+
+
+test('workshop 42: both I inputs give independent feedback for Robby, a crate, and the complete two-crate supply',()=>{
+ const {inputs}=solve(41),g=newRobby(robbyLevelRows(41)),seen=new Set<string>();
+ for(const d of inputs){
+  stepRobby(g,d);const view=robbyCircuitInputs(g,1),plates=g.circuits!.find(c=>c.channel===1)!.plates;
+  const crates=plates.filter(p=>g.objects.some(o=>o.kind==='crate'&&o.x===p.x&&o.y===p.y)).length;
+  if(view.active===1&&crates===0)seen.add('Robby alone');
+  if(view.active===1&&crates===1)seen.add('one crate');
+  if(view.active===2&&crates===1)seen.add('crate plus Robby');
+  if(view.active===2&&crates===2)seen.add('two crates');
+  assert.equal(view.powered,view.active===2);
+  // Neither gate is held by an occupant on this replay, so physical and power states agree.
+  for(const p of g.circuits!.find(c=>c.channel===1)!.gates)if(g.player.x!==p.x||g.player.y!==p.y)assert.equal(robbyGateOpen(g,p.x,p.y),view.powered);
+ }
+ assert.deepEqual(seen,new Set(['Robby alone','one crate','crate plus Robby','two crates']));
 });

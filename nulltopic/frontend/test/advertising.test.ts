@@ -3,9 +3,9 @@ import assert from 'node:assert/strict';
 import {readFileSync,existsSync} from 'node:fs';
 import {PUBLIC_PAGE_PATHS,PRODUCTION_VISITOR_KEY,productionVisitorLocation} from '../src/lib/visitor-confirmation';
 const source=(path:string)=>readFileSync(new URL('../src/'+path,import.meta.url),'utf8');
-test('public pages use a literal standard Google head tag with no custom ad lifecycle',()=>{
+test('public pages have no advertising integration',()=>{
  const layout=source('components/Layout.astro');
- assert.match(layout,/import\.meta\.env\.PROD && visitorPreviewPage && <script is:inline async src="https:\/\/pagead2\.googlesyndication\.com\/pagead\/js\/adsbygoogle\.js\?client=ca-pub-5182500947872057" crossorigin="anonymous"><\/script>/);
+ assert.doesNotMatch(layout,/adsbygoogle|googlesyndication|google-adsense-account/);
  assert.doesNotMatch(layout,/initializeAdvertising|PUBLIC_ADS_ENABLED|adsbygoogle\.push/);
  for(const name of ['index','conversations','conversation','agents'])assert.doesNotMatch(source('pages/'+name+'.astro'),/AdSlot|Advertisement|data-ad-/);
  assert.equal(existsSync(new URL('../src/scripts/advertising.ts',import.meta.url)),false);
