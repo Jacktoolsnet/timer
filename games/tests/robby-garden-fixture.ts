@@ -26,7 +26,8 @@ export function solveGarden(index:number,delay=0,slow=false){
  const g=newRobby(robbyLevelRows(index)),inputs:(Direction|undefined)[]=[];
  const safeSupports=new Set(({60:['11,4'],61:['5,5'],62:[],64:['10,4','3,8'],65:['6,4','10,4','13,7'],66:['12,4','5,2'],67:['3,8'],68:['5,3']} as Record<number,string[]>)[level]??[]);
  if(index===71)safeSupports.add('11,5');
- if(index===73)safeSupports.add('6,8');
+ if(index===73){safeSupports.add('6,7');safeSupports.add('9,8');}
+ if(index===77)safeSupports.add('9,8');
  let cargoWarps=0,robotWarps=0,blasts=0,mowerStops=0,mown=0;const deliveries=new Set<number>();
  const freightTrips:{id:number;from:{x:number;y:number};to:{x:number;y:number}}[]=[];
  const assigned=new Map<string,number>();let reassigned=0;
@@ -84,9 +85,9 @@ export function solveGarden(index:number,delay=0,slow=false){
  case 70:case 79:shaft(14,9,7);break;
  case 71:shaft(11,4,3);shaft(3,9,8);go(1,8);push('right');shaft(6,9,8);go(4,8);push('right');shaft(9,9,7);go(7,7);push('right');break;
  case 72:shaft(6,9,8);shaft(11,9,8);break;
- case 73:go(5,4);push('left');shaft(7,9,7);go(5,7);push('right');safeSupports.delete('6,8');shaft(14,6,3);shaft(10,8,7);go(8,7);push('right');shaft(9,9,8);go(7,8);push('right');break;
- case 74:shaft(11,9,7);go(9,7);push('right');break;
- case 75:shaft(14,6,5);break;
+ case 73:shaft(7,9,7);safeSupports.delete('6,7');release(6,7,'left');push('right');go(5,4);push('left');shaft(10,8,7);go(8,7);push('right');safeSupports.delete('9,8');shaft(9,9,8);go(7,8);push('right');break;
+
+ case 75:go(2,8);push('right',1,'right');shaft(14,6,5);break;
  }
  switch(level){
  case 69:
@@ -108,7 +109,7 @@ export function solveGarden(index:number,delay=0,slow=false){
   shaft(12,9,7);go(10,7);push('right');wait(180);
   shaft(10,9,7);go(8,7);push('right');wait(260);
   go(14,6);push('left');wait(25);go(4,7);push('left');wait(40);
-  shaft(9,9,8);go(7,8);push('right');break;
+  safeSupports.delete('9,8');shaft(9,9,8);go(7,8);push('right');break;
  case 67:
   shaft(2,9,7);shaft(4,9,7);go(4,7);push('left');
   shaft(9,9,7);go(7,7);push('right',1,'left');wait(20);go(7,7);push('right');
@@ -124,7 +125,7 @@ export function solveGarden(index:number,delay=0,slow=false){
   for(const x of [7,8,9])go(x,2);go(8,1);go(6,9);go(7,9);wait(60);
   if(index!==75){shaft(14,6,4);go(12,4,false);push('right');}
   shaft(10,9,7);go(8,7);push('right');
-  go(6,9);go(5,9);go(5,8);shaft(4,9,8);go(6,9);go(7,9);go(2,8);push('right',1,'left');wait(20);go(2,8);push('right');
+  go(6,9);go(5,9);go(5,8);shaft(4,9,8);go(6,9);go(7,9);go(2,8);push('right');
   shaft(8,9,7);go(6,7);push('right');
   shaft(13,9,7);go(11,7);push('right');break;
  case 65:
@@ -151,9 +152,9 @@ export function solveGarden(index:number,delay=0,slow=false){
   if(index!==73){go(5,4);push('left');}
   if(index!==73){shaft(14,6,4);go(12,4,false);push('right');}
   shaft(6,9,8);go(4,8);push('right');wait(180);
-  shaft(3,8,7);go(1,7);push('right');
+  shaft(3,8,7);go(1,7);push('right',1,'left');
   shaft(12,8,7);go(10,7);push('right');wait(35);go(3,4);push('right');wait(25);go(10,7);push('right');
-  shaft(10,8,7);go(8,7);push('right');break;
+  if(index!==73){shaft(10,8,7);go(8,7);push('right');}break;
  case 62:
   shaft(5,6,5);go(7,5);push('left');
   shaft(10,9,7);go(8,7);push('right');
@@ -184,6 +185,8 @@ export function solveGarden(index:number,delay=0,slow=false){
   release(6,3,'left',true);break;
  }
  if(index===71){go(1,8);push('right');wait(100);}
+ if(index===74){shaft(11,9,7);go(9,7);push('right');}
+ if(index===73){go(1,7);push('right');}
  for(const c of g.circuits??[])if(!(level===66&&c.channel===3))for(const gate of c.gates)assert.equal(robbyGateOpen(g,gate.x,gate.y),true,`closed gate ${gate.x},${gate.y}: ${JSON.stringify(g.objects)}`);
  for(let i=0;i<g.tiles.length;i++)if(g.tiles[i]==='heart')go(i%g.width,Math.floor(i/g.width));
  const exit=g.tiles.indexOf('exit');go(exit%g.width,Math.floor(exit/g.width));
