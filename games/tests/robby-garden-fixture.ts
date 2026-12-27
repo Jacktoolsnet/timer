@@ -1,7 +1,6 @@
 import assert from 'node:assert/strict';
 import {newRobby,robbyLevelRows,stepRobby,robbyTile,robbyBeltDirection,robbyGateOpen,robbyBarrierOpen,robbyTransportTarget,robbySnapshot,ROBBY_DELTAS,type Direction,type RobbySnapshot} from '../src/lib/robby-engine.ts';
 import {robbyFlowerState} from '../src/lib/robby-flowers.ts';
-import {robbyCircuitInputs} from '../src/lib/robby-circuit-view.ts';
 import {robbyHasPossibleRoute} from '../src/lib/robby-route.ts';
 
 /** Optimistic walking proof: cargo and uncleared moss never conceal a bypass.
@@ -86,8 +85,6 @@ export function solveGarden(index:number,delay=0,slow=false){
  case 71:shaft(11,4,3);shaft(3,9,8);go(1,8);push('right');shaft(6,9,8);go(4,8);push('right');shaft(9,9,7);go(7,7);push('right');break;
  case 72:shaft(6,9,8);shaft(11,9,8);break;
  case 73:shaft(7,9,7);safeSupports.delete('6,7');release(6,7,'left');push('right');go(5,4);push('left');shaft(10,8,7);go(8,7);push('right');safeSupports.delete('9,8');shaft(9,9,8);go(7,8);push('right');break;
-
-
  }
  switch(level){
  case 69:
@@ -171,7 +168,8 @@ export function solveGarden(index:number,delay=0,slow=false){
   go(11,6);push('right');wait(25);go(4,4);
   // Vacate both the receiver and its support immediately; the automatic
   // arrival may already be queued above the manually unloaded crate.
-  tick('right');tick('down');tick('left');wait(15);safeSupports.delete('5,5');
+  for(let n=0;!robbyBarrierOpen({...g,tick:g.tick+1},6,4)&&n<100;n++)tick();
+  tick('right');assert.ok(g.events.some(e=>e.kind==='push'));tick('down');tick('left');wait(15);safeSupports.delete('5,5');
   shaft(10,6,4);go(8,4);push('right');
   shaft(11,9,8);go(9,8);push('right');
   wait(260);go(2,4);push('right');break;

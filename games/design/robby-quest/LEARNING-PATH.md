@@ -1,10 +1,10 @@
 # Robby Quest – dramaturgische Überarbeitung
 
-Stand: 26. Dezember 2026. **100 vorhandene Level; Kapitel 1–4 sind nach
+Stand: 27. Dezember 2026. **100 vorhandene Level; Kapitel 1–4 sind nach
 Spieltest positiv abgenommen. Kapitel 5 wurde nach erneutem Feedback zum zu
 leichten Anschluss an 40 nochmals verschärft und muss neu gespielt werden.**
-Mäher bleiben in 45/48. Kapitel 6 (51–60) und Kapitel 7 (61–70) sind ebenfalls neu gebaut;
-8–10 bleiben alte Entwürfe. Die neue Dramaturgie braucht weiterhin menschliche Abnahme. Lösbarkeit ist keine
+Mäher bleiben in 45/48. Kapitel 6–8 (51–80) sind ebenfalls überarbeitet;
+9–10 bleiben alte Entwürfe. Die neue Dramaturgie braucht weiterhin menschliche Abnahme. Lösbarkeit ist keine
 Qualitäts- oder Schwierigkeitsbewertung.
 
 Das Spiel ist laut Betreiber noch nicht veröffentlicht. Bestehende Test-Ranglisten
@@ -27,7 +27,7 @@ Anfängeraufgaben führen; gleichzeitig nicht alle neuen Elemente sofort bündel
 | 5 · 41–50 | Voneinander abhängige Lieferungen, tragende Fracht, Zugangsreihenfolge | Fünf Gewichte ab 41, sechs ab 46; Empfangsräumung, I → III → II, Brücke, Sprengrettung und gekoppelter Gegenverkehr | Erneut verschärft; neuer menschlicher Durchlauf 40 → 50 offen |
 | 6 · 51–60 | Anspruchsvollere, gekoppelte Logistik; mehrere Portalpaare, kontrollierte Helfer | Mindestens sechs Gewichte als Basis, drei oder mehr voneinander abhängige Entscheidungen; neue Regel vorher abstimmen | Neu gebaut: sechs bis acht Gewichte, Umladung, tragende Ankünfte, Mäherfreigabe und Sprengrettung; menschlicher Test 50 → 60 offen |
 | 7 · 61–70 | Taktbarrieren in gekoppelter Logistik; Magnetsteuerung aus 58 vertiefen | Acht bis zehn gekoppelte Eingaben; autonome Arbeit und sichere Laserübergaben statt Reflexprüfung | Neu gebaut: Mäher auf jeder Karte, ab 66 überwiegend zwei; 2–5 Laserfelder, tragende Ankünfte und gestufte Rückfracht. Menschlicher Test 60 → 70 offen |
-| 8 · 71–80 | Anspruchsvollere Mäher-/Gartenkombinationen | Mäher bereits in 45/48 vorgestellt; hier vertiefen, keine zufallsabhängige Pflichtlösung | Offen |
+| 8 · 71–80 | Rückgekoppelte Gartenlogistik mit erhaltenen Unterbauten und Arbeitswegen | Elf Eingaben als Basis, zwölf im Finale; mehrfache Stapelentladung, Rückwege vor Belegung und vierteilige Umladung | Überarbeitet: Mäher auf jeder Karte, überwiegend zwei, 4–5 Laserfelder; menschlicher Test 70 → 80 offen |
 | 9 · 81–90 | Kontrollierte Ketten aus bekannten Regeln | Zwei bis drei erkennbare Etappen, Zwischenhalte und sichere Vorbereitung | Offen |
 | 10 · 91–100 | Meisterschaft und Abschluss | Sinnvolle Gesamträtsel, letzte Gartenpause, Finale in klaren Teilzielen | Offen; insbesondere unnötige/eingemauerte Tore prüfen |
 
@@ -893,3 +893,69 @@ Backend-Typechecks und alle 54 Backend-Unit-Tests sind erfolgreich. Astro:
 502 Dateien, 0 Fehler/0 Warnungen, vier bestehende Hinweise; 104 gebaute Seiten.
 Deployment-ZIP und Backend-Build sind aktualisiert. Der menschliche Spieltest
 bleibt davon unabhängig offen.
+
+
+## Kapitel 8 – Die autonomen Gärten: Neufassung 71–80
+
+Der leichte historische Garten-/Bonus-Einstieg ist ersetzt. Die Rätseltiefe aus
+70 bleibt Grundlage: elf notwendige Platteneingaben in 71–78, zwölf in 79/80.
+Eine Sicherungskiste für einen mobilen Helfer wird nicht zusätzlich als
+Plattengewicht gezählt. Mäher, Magnete, Bomben und Laser behalten dieselben Regeln.
+Es gibt weder ein neues Zeitlimit noch verkürzte Laserphasen.
+
+Bewusst werden Motive der bereits beherrschten Werkstätten wieder aufgegriffen
+und erweitert. Neun unterschiedliche Raumgerüste wechseln sich ab. 80 ist die
+angekündigte Reprise von 71 mit vierter A/B-Fracht, nicht ein scheinbar völlig
+anderer Grundriss. Wiedererkennung soll Vorbereitung erleichtern, während neue
+Abhängigkeiten die bisherige Lösung allein unzureichend machen.
+
+| Level | Titel | Abhängigkeit und Planungsaufgabe |
+| --- | --- | --- |
+| 71 | Die vierte Leitung | Dreistock-Relay und gesicherter mobiler Helfer bleiben. I muss vor der rechten II-Entladung vollständig sein: Die Randlieferung und Robbys Schubposition werden gemeinsam freigegeben. Der senkrechte Zielgang beginnt zugleich am Arbeitsplatz der Helfer-Ankunft. |
+| 72 | Rückkehr über den Unterbau | Untere I-Gewichte bilden später Fundamente. Ein zweites Gewicht landet über dem linken I-Eingang. III löst neben der Rückfracht eine obere II-Reserve aus, deren Moosunterbau erhalten bleiben muss. Zwei seitliche Entladungen vor der mittleren Ankunft. |
+| 73 | Die versetzte Nachlieferung | Zwei Helfer und zwei getrennte Hauptankünfte. Nach den I-Fundamenten folgen zwei obere II-Gewichte: eines mit längerer seitlicher Fahrt, das andere von rechts. Der alte Zweierstapel wird für verschiedene Ziele benötigt. |
+| 74 | Die Werkstatt mit zwei Rückwegen | Ein gezielter Fall öffnet erst die eigene Schubseite für das zusätzliche I-Gewicht. Der linke Zweierstapel wird rechts auf I, dann links auf III entladen. Der äußere Moosunterbau bleibt tabu. Beide Rückwege müssen bis zur erneuten A/B-Umladung nutzbar bleiben. |
+| 75 | Das Dach des Sprengdepots | Zwei Helfer, davon einer am Sprengdepot. Rechts versorgt ein Zweierstapel I unten und II darüber. Die weitere II-Lieferung darf den unteren Zugang erst schließen, nachdem die Arbeit auf der anderen Seite fertig ist. Das Depot benutzt seinen Empfang zweimal. |
+| 76 | Die magnetische Doppelschleuse | III unterbricht das Magnetfeld, öffnet den ursprünglichen Mäherschacht und gibt zwei rechte Gewichte frei. Links bilden zwei gestapelte Lieferungen II unten und I darüber. Robby muss die Serviceportale für den erneuten Schub und seinen Rückweg benutzen, statt sich einzusperren. |
+| 77 | Die verzögerte dritte Leitung | Zwei seitliche Ankünfte vor der zentralen Lieferung, dazu zwei neue obere II-Eingänge auf den I-Unterbauten. Eine separate späte Risslieferung vervollständigt III. Die zusätzlichen Laser liegen auf tatsächlicher Frachtübergabe und einem Arbeitsweg, nicht auf den einzigen Fluchtfeldern unter dem Stapel. |
+| 78 | Die aufgestockte Rücklieferung | Zwei obere rechte Lieferungen bauen III/II übereinander. Die zweistöckige B/A-Rückfracht bewahrt ihre Stützen. Ein neuer unterer III-Auftrag wird erst möglich, nachdem der Bewohner darüber seinen seitlichen Auftrag erfüllt und den Fallschacht freigegeben hat. |
+| 79 | Der dreifache Richtungswechsel | Zwölf Eingaben. Zwei seitliche Stapel bauen je zwei Ebenen. Der mittlere Dreierstapel wird rechts, rechts, links entladen. Erst danach löst vollständiges II die Sprengung aus. Die beiden Depotlieferungen und die abschließende Neubelegung des Zwischenarbeitsplatzes bleiben Pflicht. |
+| 80 | Die letzte Gartenmeisterei | Zwölf Eingaben, vier A/B-Frachten. Drei bauen den Turm, die vierte bleibt im vorher entladenen Empfang auf I. Erst dadurch werden mobile Sicherung, letzter Mäher und rechte Randlieferung freigegeben. Die zusätzliche Rissstütze neben dem Puffer ist kein optionales Dekor. |
+
+### Abnahme und Schutz vor falschen Nachweisen
+
+- Jede Gewinnlösung verwendet ausschließlich normale Richtungseingaben und Warten,
+  danach einen unabhängigen Replay ab dem realen Anfangsbrett. Kein Editieren von
+  Terrain/Objekten, kein Hochheben durch wiederholte Ein-Takt-Schübe.
+- Nach jeder neuen Stellung läuft dieselbe konservative Sackgassenprüfung wie im
+  Spiel. Auch langsames Erkunden nach 1500 Anfangstakten und drei versetzte
+  Startphasen werden gelöst; Helfer und Laser dürfen keine zufällige Pflichtlösung
+  erzeugen. Das ist Stichprobenabdeckung, kein Beweis aller möglichen Spielweisen.
+- Jedes endgültige Plattengewicht wird testweise entfernt: Selbst mit ansonsten
+  frei gedachten Wegen bleibt dann mindestens eine nötige Ausgangssperre zu.
+  Mobile Plattenhelfer werden ebenso geprüft. Kein durch Serviceportale erreichbarer
+  Ausgang umgeht einen benötigten Stromkreis; keine eingemauerten Ziertore.
+- Die Kamera-/Menütests wählen 71/76/80 über die echte Reiseansicht in DE/EN,
+  Desktop/Smartphone. Die bestehenden Konzeptvignetten sind thematische Illustrationen,
+  keine automatisch generierten Kartenansichten.
+- `workshop-v1` und Level-IDs bleiben vor Erstveröffentlichung erhalten. Alle zehn
+  Backend-Caps sind jetzt 800 Punkte, ohne die ehemaligen Bonusgärten. Games und
+  Backend gemeinsam aktualisieren bzw. Backend neu starten, keine Migration.
+- Historische 71–80 bleiben unverändert in den alten Mechanik-Fixtures und werden
+  dort weiterhin gelöst. Sie sind ausdrücklich kein Nachweis der neuen Kampagne.
+
+**Menschliche Abnahme offen:** 70 → 71 → 80 sowie besonders 73 → 74,
+75 → 76 und 78 → 79 spielen. Anzahl der Gewichte, Portalfahrten und Eingaben
+beweisen weder Spaß noch lückenlos steigende subjektive Schwierigkeit. Die
+neuen Rückwege und Stützen müssen ohne Kenntnis der Testlösungen lesbar sein.
+Kapitel 9/10 bleiben bis zu ihrer Überarbeitung die alten, einfacheren Entwürfe.
+
+Technischer Prüfstand: **36 Kapitel-8-Unit-Fälle erfolgreich**, darunter alle zehn
+vollständigen Lösungen mit unabhängigem Replay, langsames/spätes Spielen und
+verschobene Laser-/Helferphasen. Zusätzlich sind echte Frachtziele und die
+Sicherung der mobilen Plattenhelfer geprüft. Vier Browserfälle (DE/EN,
+Desktop/Smartphone) laden 71/76/80 über Reiseansicht und Countdown/Pause.
+Backend-Typechecks und alle **55 Backend-Unit-Tests** erfolgreich. Astro:
+**516 Dateien, 0 Fehler/0 Warnungen**, vier bereits bestehende Hinweise;
+104 Seiten gebaut, Games-ZIP erneuert (7,87 MiB). Das ersetzt weiterhin nicht
+den menschlichen Durchlauf und dessen Bewertung der Dramaturgie.

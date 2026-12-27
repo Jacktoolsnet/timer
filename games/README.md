@@ -99,13 +99,23 @@ Dreistock-Finale verlangen Planung statt schnellerer Eingaben. Normale Replays,
 spätes Eintreffen und langsames Erkunden, verschiedene Phasen und notwendige
 Ausgangssperren werden geprüft. Titel und Hinweise sind in DE/EN/ES/FR angepasst.
 Die ursprünglichen 61–70 sind ausschließlich als Mechanik-Testkarten archiviert.
-**71–100 bleiben vorerst unverändert**; der Übergang zu Kapitel 8 wird später
-überarbeitet. Der menschliche Test 60 → 61 → 70 bleibt erforderlich, um die
-subjektive Steigerung zu bewerten. Details im
+**Kapitel 8 (71–80) ist ebenfalls überarbeitet.** Elf benötigte Eingaben setzen
+70 fort, in 79/80 sind es zwölf. Bekannte Werkstattmotive werden mit neuen
+Lieferabhängigkeiten vertieft: tragende Unterbauten, mehrfache Entladung eines
+Stapels in verschiedene Richtungen, späte Rückfracht, freizuhaltende Zugänge
+und eine vierte A/B-Fracht im Finale. Mäher auf jeder Karte, überwiegend zwei;
+vier bis fünf Laserfelder sichern tatsächliche Übergaben und Arbeitswege.
+Keine neue Physik, engere Zeitfenster oder größeren Karten. Alle zehn besitzen
+reproduzierbare Eingabelösungen mit Wegprüfung, langsame Durchläufe und
+verschobene Startphasen. Titel/Hinweise und thematische Vorschauen in vier
+Sprachen; historische 71–80 bleiben ausschließlich als Mechanik-Testkarten.
+**81–100 sind noch die alten Entwürfe.** Der menschliche Test 70 → 71 → 80
+bleibt erforderlich: mehr Eingaben und längere Replays sind kein Beweis einer
+nahtlosen subjektiven Schwierigkeitssteigerung. Details im
 [Lernpfad](design/robby-quest/LEARNING-PATH.md).
 
 Das Spiel ist noch nicht veröffentlicht: keine neue Ranglisten-Regelversion.
-Backend-Punktegrenze für Level 01–70 liegt bei 800, nur Level 25, 35, 45 und 55
+Backend-Punktegrenze für Level 01–80 liegt bei 800, nur Level 25, 35, 45 und 55
 mit je zwei freiwilligen Blumen erlauben 1000 Punkte. Die Grenzen sind im
 Company-Backend synchron angepasst: beim Deployment ebenfalls aktualisieren.
 Keine Migration und keine neuen .env-Werte erforderlich.
@@ -1929,7 +1939,11 @@ mit sicheren Warteplätzen, Rissstützen und vorbereiteten Lieferungen.
 - Nächste geplante Etappe: Kapitel 8 / Level 71–80, Die autonomen Gärten.
 
 
-### Robby Quest: Kapitel 8 – Die autonomen Gärten (71–80)
+### Robby Quest: Kapitel 8 – Die autonomen Gärten (71–80), historischer Erstentwurf
+
+**Durch die Neufassung vom 27. Dezember ersetzt; aktuelle Aufgaben und Abnahme
+im [Lernpfad](design/robby-quest/LEARNING-PATH.md).** Die folgenden Angaben
+dokumentieren den damaligen Ausbau auf 80 Level, nicht die heutige Kampagne.
 
 Aktueller Umfang: **80 spielbare Level**, acht vollständige Zehnerkapitel.
 Acht neue Helferwerkstätten und zwei ruhige Sammelgärten kombinieren die

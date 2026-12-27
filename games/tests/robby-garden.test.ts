@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {newRobby,robbyLevelRows,robbySnapshot,robbyTile,ROBBY_DELTAS} from '../src/lib/robby-engine.ts';
+import {newRobby,robbyLevelRows,robbySnapshot,robbyTile,stepRobby,ROBBY_DELTAS} from '../src/lib/robby-engine.ts';
 import {robbyGardenRows} from '../src/lib/robby-garden-levels.ts';
 import {robbyCircuitInputs} from '../src/lib/robby-circuit-view.ts';
 import {robbyHasPossibleRoute} from '../src/lib/robby-route.ts';
@@ -67,4 +67,26 @@ test('the finale adds a fourth A/B freight rather than a decorative upper source
   assert.equal(s.freightTrips.filter(t=>t.from.x===12&&t.from.y===7).length,n);
  }
  assert.ok(finale.g.objects.some(o=>o.x===8&&o.y===3));
+});
+
+test('garden helpers remain permanent inputs only with their delivered blocking crate',()=>{
+ for(const [i,x,y,bx,by] of [[70,10,9,9,9],[73,9,4,8,4],[77,8,4,9,4],[78,6,3,5,3],[79,10,9,9,9]]){
+  const {g}=solved.get(i)??solveGarden(i),circuit=g.circuits!.find(c=>c.plates.some(p=>p.x===x&&p.y===y))!;
+  assert.ok(g.mowers?.some(m=>m.x===x&&m.y===y));assert.ok(g.objects.some(o=>o.x===bx&&o.y===by));
+  for(const remove of [false,true]){
+   const check={...robbySnapshot(g),phase:'playing' as const,events:[]};check.player={...newRobby(robbyLevelRows(i)).player};
+   if(remove)check.objects=check.objects.filter(o=>o.x!==bx||o.y!==by);
+   let lostSupply=false;for(let tick=0;tick<300;tick++){stepRobby(check);lostSupply ||= !robbyCircuitInputs(check,circuit.channel).powered;}
+   assert.equal(lostSupply,remove,`helper retention in ${i+1}`);
+  }
+ }
+});
+test('the triple stack has three distinct destinations and the fourth relay freight really supplies I',()=>{
+ const s=solved.get(78)??solveGarden(78),initial=newRobby(robbyLevelRows(78));
+ for(const [sy,tx,ty] of [[7,7,9],[6,7,8],[5,5,7]]){
+  const source=initial.objects.find(o=>o.x===6&&o.y===sy)!;
+  assert.ok(s.g.objects.some(o=>o.id===source.id&&o.x===tx&&o.y===ty));
+ }
+ const final=solved.get(79)??solveGarden(79),start=newRobby(robbyLevelRows(79)),fourth=start.objects.find(o=>o.x===6&&o.y===1)!;
+ assert.ok(final.g.objects.some(o=>o.id===fourth.id&&o.x===8&&o.y===3));
 });

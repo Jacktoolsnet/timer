@@ -1,6 +1,6 @@
 # JackTools Robby Quest – Gameplay-Roadmap
 
-Stand: 26. Dezember 2026. Die folgenden Ideen wurden vom Nutzer ausdrücklich
+Stand: 27. Dezember 2026. Die folgenden Ideen wurden vom Nutzer ausdrücklich
 begrüßt und sollen bei der Weiterentwicklung erhalten bleiben. Geplant bedeutet
 nicht, dass ein Element bereits im Spiel verfügbar ist.
 
@@ -41,7 +41,7 @@ Rissstütze zu verlangen. Mäher in 45/48 bleiben erhalten; keine knappere Pflic
 Alle zehn Level brauchen nach dieser Verschärfung wieder einen menschlichen
 Durchlauf, besonders der Anschluss 40 → 41. Die frühere Abnahme gilt nicht als
 Nachweis für die neue Fassung. Details und Abhängigkeiten im Lernpfad.
-Kapitel 8–10 sind noch nicht überarbeitet; die unten genannten ursprünglichen
+Kapitel 9–10 sind noch nicht überarbeitet; die unten genannten ursprünglichen
 Levelnummern dokumentieren die Entwicklung der Mechaniken, nicht den neuen Lernpfad.
 Keine neue Board-Version vor Erstveröffentlichung nötig (Betreiberentscheidung).
 
@@ -78,10 +78,27 @@ Physiktyp, keine engeren Laserphasen und keine Vergrößerung des Spielfelds.
 Titel/Hinweise in DE/EN/ES/FR und Backend-Punktegrenzen sind aktualisiert.
 Die alten 61–70 bleiben ausschließlich als historische Mechanik-Testkarten erhalten.
 
-**Als Nächstes:** menschlicher Durchlauf 60 → 61 → 70, insbesondere Reihenfolge,
-Lesbarkeit der Frachtwege und empfundene Steigerung bewerten. Technische
-Lösungsreplays ersetzen diesen Spieltest nicht. Anschließend Kapitel 8 auf die
-neue Rätseltiefe abstimmen; neue Regeln weiterhin zuerst gemeinsam besprechen.
+## Kapitel 8: rückgekoppelte Gartenlogistik umgesetzt
+
+71–80 schließen mit elf benötigten Eingaben an die zehn aus 70 an; 79/80
+benötigen zwölf. Wiederkehrende Werkstattmotive erhalten neue Abhängigkeiten,
+statt wieder mit einer einfachen Mäher-Einführung anzufangen. Neun verschiedene
+Raumgerüste; 80 greift den Eingangs-Relay bewusst als vierteilige Schlussprüfung
+auf. Unterbauten werden später noch einmal als Träger benötigt, Stapel in
+verschiedene Richtungen entladen, Arbeitswege erst nach Abschluss aufgegeben.
+Auf jeder Karte arbeiten Mäher, auf acht Karten zwei. Vier bis fünf Laserfelder
+sichern Übergaben und Arbeitswege bei unveränderten Phasen. Magnetumschaltung,
+Sprengdepots und gesicherte mobile Plattenhelfer behalten echte Aufgaben.
+
+Titel und Hinweise in DE/EN/ES/FR, thematische Vorschauzuordnung und Backend-Caps
+sind angepasst. Alle Karten bleiben 16×11 mit acht Herzen/800 Punkten. Keine
+neue Spielregel, neue Umgebungsvariable oder Migration. Die alten 71–80 werden
+nur noch als historische Mechanik-Regressionen verwendet.
+
+**Als Nächstes:** menschlicher Durchlauf 70 → 71 → 80; besonders die Übergänge
+73 → 74, die eigene Rückkehr in 76 und der Dreierstapel in 79 prüfen. Technische
+Lösungsreplays ersetzen die Bewertung von Lesbarkeit und gefühlter Steigerung
+nicht. Danach Kapitel 9 anpassen; neue Regeln weiterhin zuerst gemeinsam besprechen.
 
 ### Neue Spielelemente – Vorschläge, noch nicht implementiert
 
