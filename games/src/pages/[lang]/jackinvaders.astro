@@ -77,7 +77,6 @@ const schema={'@context':'https://schema.org','@type':'VideoGame',name:'JackInva
      <details class="race-more classic-help"><summary>{invadersPowerCopy[lang].title}</summary><InvadersPowerGuide lang={lang} showHeading={false}/></details>
      <nav class="classic-menu-links" aria-label={entryCopy[lang].manage}>
       <button id="classic-review" class="race-menu-button" type="button" aria-haspopup="dialog" aria-controls="invaders-entry"><RaceIcon name="privacy"/><span>{entryCopy[lang].manage}</span></button>
-      <a class="race-menu-button" href={'/'+lang+'/'}><RaceIcon name="modes"/><span>{t.back}</span></a>
      </nav>
      <nav class="classic-docs" aria-label={t.documents}>{[['privacy',t.privacy],['terms',t.terms],['usage',t.usage]].map(([route,label])=><a href={'/'+lang+'/jackinvaders-'+route+'/'} target="_blank" rel="noopener">{label} ↗</a>)}</nav>
      </div>
@@ -115,7 +114,7 @@ const schema={'@context':'https://schema.org','@type':'VideoGame',name:'JackInva
 .classic-setting:has(input:checked) .icon-off,.classic-setting:has(input:not(:checked)) .icon-on,#classic-hud-fullscreen[aria-pressed=false] .icon-exit,#classic-fullscreen[aria-pressed=false] .icon-exit,#classic-hud-fullscreen[aria-pressed=true] .icon-enter,#classic-fullscreen[aria-pressed=true] .icon-enter{display:none}
 .classic-setting input:focus-visible{outline:2px solid #f96dce;outline-offset:3px}
 .classic-help{margin-top:14px}
-.classic-menu-links{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:9px;border-top:1px solid #35526b;padding-top:14px;margin-top:16px}
+.classic-menu-links{display:grid;grid-template-columns:minmax(0,1fr);gap:9px;border-top:1px solid #35526b;padding-top:14px;margin-top:16px}
 .classic-menu-links .race-menu-button{width:100%;min-height:48px;background:#0b1b2f;color:#a9cbdc;text-decoration:none}
 .classic-docs{color:#a9cbdc;font-size:12px;line-height:1.7;display:flex;flex-wrap:wrap;gap:10px 18px;padding:16px 0 0}.classic-docs a{text-decoration:underline;text-underline-offset:4px}
 #classic-result{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0 0 16px}
