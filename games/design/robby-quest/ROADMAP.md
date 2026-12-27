@@ -41,7 +41,7 @@ Rissstütze zu verlangen. Mäher in 45/48 bleiben erhalten; keine knappere Pflic
 Alle zehn Level brauchen nach dieser Verschärfung wieder einen menschlichen
 Durchlauf, besonders der Anschluss 40 → 41. Die frühere Abnahme gilt nicht als
 Nachweis für die neue Fassung. Details und Abhängigkeiten im Lernpfad.
-Kapitel 9–10 sind noch nicht überarbeitet; die unten genannten ursprünglichen
+Kapitel 10 ist noch nicht überarbeitet; die unten genannten ursprünglichen
 Levelnummern dokumentieren die Entwicklung der Mechaniken, nicht den neuen Lernpfad.
 Keine neue Board-Version vor Erstveröffentlichung nötig (Betreiberentscheidung).
 
@@ -98,7 +98,33 @@ nur noch als historische Mechanik-Regressionen verwendet.
 **Als Nächstes:** menschlicher Durchlauf 70 → 71 → 80; besonders die Übergänge
 73 → 74, die eigene Rückkehr in 76 und der Dreierstapel in 79 prüfen. Technische
 Lösungsreplays ersetzen die Bewertung von Lesbarkeit und gefühlter Steigerung
-nicht. Danach Kapitel 9 anpassen; neue Regeln weiterhin zuerst gemeinsam besprechen.
+nicht. Kapitel 9 ist inzwischen ebenfalls angepasst; neue Regeln weiterhin zuerst gemeinsam besprechen.
+
+## Kapitel 9: vorbereitete Kettenreaktionen umgesetzt
+
+81–90 setzen die späte Gartenlogistik fort, ohne neue Einführungslevel oder
+leichte Bonuspause. Bekannte Baugruppen werden bewusst erneut kombiniert:
+mehrfach benutzte Empfänge, zeitweise belegte Arbeitsplätze, tragende Lieferungen,
+späte Dachgewichte und eine Übergabe des anfangs besetzten Startpuffers.
+81 führt das Vierfracht-Relay aus 80 mit zwei weiteren nötigen Ankünften fort;
+90 nimmt es mit vertauschten Lieferrollen im unteren Arbeitsraum wieder auf.
+Dazwischen wechseln neun Raumgerüste, darunter eine neu verlegte senkrechte
+Ausgangsschleuse in 87. 13–15 notwendige Platteneingaben, nicht eine bloße
+Steigerung der Anzahl, beschreiben die Liefergraphen; 81 beginnt mit 14.
+
+Mäher arbeiten auf allen Karten, auf acht davon zwei. Drei bis fünf Laserfelder
+sichern Übergaben/Arbeitsplätze mit unveränderten Phasen. Magnetumschaltung,
+Sprengdepots und durch Sperrkisten festgehaltene Plattenhelfer behalten echte
+Aufgaben. Keine neue Physik, größeren Karten oder engeren Pflichtzeiten.
+Titel/Hinweise in DE/EN/ES/FR, Konzeptvorschauen und Backend-Caps sind synchron;
+16×11, acht Herzen, jeweils 800 Punkte, unveränderte Level-IDs/workshop-v1.
+Die ehemaligen 81–90 sind ausschließlich historische Mechanik-Testkarten.
+
+**Nächster Schritt:** Kapitel 10 (91–100) separat überarbeiten, wie vom Nutzer
+gewünscht. Es bleibt bis dahin beim deutlich leichteren alten Entwurf.
+Menschlich besonders 80 → 81, den Rollenwechsel in 85, den Empfang in 89 und
+89 → 90 testen. Replays beweisen Lösbarkeit, nicht Spaß oder eine lückenlose
+subjektive Steigerung. Liefergraphen und Abnahme im [Lernpfad](./LEARNING-PATH.md).
 
 ### Neue Spielelemente – Vorschläge, noch nicht implementiert
 
@@ -393,7 +419,8 @@ Freigabekriterien. Aktuell **100 spielbare Werkstätten** – das Ausbauziel ist
   Lösungen nach verschiedenen Wartezeiten und langer Untätigkeit, sichere
   Trennung der Pflichtfracht sowie Portal-Abkürzungsprüfung sind getestet.
   Die bisherigen Layouts 61–70 bleiben unverändert.
-- Siebtes Paket **81–90**, Kettenreaktionen, ist umgesetzt:
+- Siebtes Paket **81–90**, Kettenreaktionen, historischer Erstentwurf
+  (durch die oben dokumentierte Neufassung ersetzt):
   vorbereitete automatische Folgelieferungen, Bombenweiche, Magnetsicherung,
   wiederverwendete Kiste, geteiltes Band und stabiler Puffer vor dem Frachtportal.
   Eine dreistufige Folge und die Kombination aus Sprengen, Kugelfreigabe und

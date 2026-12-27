@@ -109,13 +109,23 @@ Keine neue Physik, engere Zeitfenster oder größeren Karten. Alle zehn besitzen
 reproduzierbare Eingabelösungen mit Wegprüfung, langsame Durchläufe und
 verschobene Startphasen. Titel/Hinweise und thematische Vorschauen in vier
 Sprachen; historische 71–80 bleiben ausschließlich als Mechanik-Testkarten.
-**81–100 sind noch die alten Entwürfe.** Der menschliche Test 70 → 71 → 80
-bleibt erforderlich: mehr Eingaben und längere Replays sind kein Beweis einer
-nahtlosen subjektiven Schwierigkeitssteigerung. Details im
+**Kapitel 9 (81–90) ist ebenfalls überarbeitet.** Bekannte Baugruppen werden
+zu längeren Ketten verbunden: neue Dachlieferungen, Empfänge mit vertauschten
+Lieferrollen, Rissflächen als Schubplätze, bewusst freizuhaltende Rückwege und
+Übergabe eines anfangs besetzten Startpuffers. Alle Karten bleiben 16×11 mit
+acht Herzen; Mäher auf jeder Karte, überwiegend zwei, und drei bis fünf Laser.
+Neun Raumgerüste; 81/90 greifen das Vierfracht-Relay bewusst wieder auf.
+Keine neue Physik, keine kürzeren Zeitfenster. Titel/Hinweise in vier Sprachen,
+Konzeptvorschauen und Backend-Caps sind synchron. Die früheren 81–90 bleiben
+nur als historische Mechanik-Testkarten erhalten.
+**91–100 sind noch die alten Entwürfe.** Kapitel 10 wird auf Nutzerwunsch im
+separaten nächsten Schritt angepasst. Menschliche Tests 80 → 81 und 89 → 90
+bleiben erforderlich: mehr Eingaben und längere Replays beweisen weder Spaß
+noch eine nahtlose subjektive Steigerung. Details im
 [Lernpfad](design/robby-quest/LEARNING-PATH.md).
 
 Das Spiel ist noch nicht veröffentlicht: keine neue Ranglisten-Regelversion.
-Backend-Punktegrenze für Level 01–80 liegt bei 800, nur Level 25, 35, 45 und 55
+Backend-Punktegrenze für Level 01–90 liegt bei 800, nur Level 25, 35, 45 und 55
 mit je zwei freiwilligen Blumen erlauben 1000 Punkte. Die Grenzen sind im
 Company-Backend synchron angepasst: beim Deployment ebenfalls aktualisieren.
 Keine Migration und keine neuen .env-Werte erforderlich.
@@ -139,7 +149,7 @@ Er verändert weder die Siegbedingung noch die Physik und ist kein vollständige
 Rätsellöser. Regression: Bombe in 47 vor der Kistenrettung auslösen, Robby bleibt
 am Leben, aber der Versuch stoppt direkt nach der tatsächlichen Sprengung.
 
-Die historischen Karten 01–50 bleiben als reine Testfixtures erhalten; die
+Die historischen Karten 01–90 bleiben als reine Testfixtures erhalten; die
 aktuellen Kapitel haben eigene vollständige Eingabelösungen und Qualitätsprüfungen.
 
 ## Entwicklung
@@ -1968,7 +1978,7 @@ bestehenden Mäher mit kontrollierter Fracht und freiwilligen Wertungswegen.
 - Nächste geplante Etappe: Kapitel 9 / Level 81–90, Kettenreaktionen.
 
 
-### Robby Quest: Kapitel 9 – Kettenreaktionen (81–90)
+### Robby Quest: Kapitel 9 – Kettenreaktionen (81–90), historischer Erstentwurf
 
 Aktueller Umfang: **90 spielbare Level**, neun vollständige Zehnerkapitel.
 Zehn neue Werkstätten verbinden bestehende Regeln zu vorbereitbaren Wirkungsketten.

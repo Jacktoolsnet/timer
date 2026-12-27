@@ -1,26 +1,26 @@
 # Robby Quest – Reise zu 100 Werkstätten
 
-Stand: 26. Dezember 2026.
+Stand: 27. Dezember 2026.
 
 **Ziel erreicht: 100 handgebaute Level sind spielbar (01–100).**
 Alle zehn Kapitel sind umgesetzt. Die Erweiterungen wurden als getestete
 Pakete gebaut, nicht als zufällige Fülllevel.
 
-> **Aktuelle Qualitätsrunde:** Kapitel 1–7 wurden als zusammenhängender Lernpfad neu aufgebaut.
+> **Aktuelle Qualitätsrunde:** Kapitel 1–9 wurden als zusammenhängender Lernpfad neu aufgebaut.
 > Der verbindliche neue Lernpfad und die Kapitel-Abnahme stehen in
-> [LEARNING-PATH.md](./LEARNING-PATH.md). Kapitel 8–10 sind noch nicht dramaturgisch
-> überarbeitet. Die folgenden Paketnachweise dokumentieren überwiegend den
+> [LEARNING-PATH.md](./LEARNING-PATH.md). Kapitel 10 ist noch nicht dramaturgisch
+> überarbeitet und folgt im separat vereinbarten nächsten Schritt. Die folgenden Paketnachweise dokumentieren überwiegend den
 > ursprünglichen Ausbau, nicht eine bereits abgenommene Schwierigkeitskurve.
 
 Die detaillierten früheren Paketbeschreibungen und Leveltitel weiter unten sind
-historische Entwicklungsnachweise. Für die neu gebauten Level 01–70 gilt
+historische Entwicklungsnachweise. Für die neu gebauten Level 01–90 gilt
 ausschließlich der oben verlinkte Lernpfad.
 
 ## Dramaturgie
 
 Zehn Kapitel mit je zehn Werkstätten. Reise und Levelbestenliste zeigen nur
-veröffentlichte Werkstätten; alle zehn Kapitel sind vollständig.
-Alle veröffentlichten Level bleiben frei anwählbar.
+tatsächlich spielbare Werkstätten; alle zehn Kapitel sind vollständig.
+Alle spielbaren Level bleiben frei anwählbar.
 
 | Kapitel | Level | Leitidee / Stand |
 | --- | --- | --- |
@@ -31,12 +31,12 @@ Alle veröffentlichten Level bleiben frei anwählbar.
 | 5 – Zerbrechliches Gleichgewicht | 41–50 | Erneut verschärft nach Feedback „41 leichter als 40“: fünf, ab 46 sechs notwendige Gewichte; gemeinsame Ladeplätze, echte Zugangsabhängigkeiten, Kiste als Brücke, Rettung vor Sprengung, gekoppelter Gegenverkehr und wartende B-Fracht. Mäher 45/48 bleiben. Neue Fassung noch menschlich prüfen. |
 | 6 – Wege durch den Raum | 51–60 | Neu: sechs bis acht Gewichte, geschaltete Entladung, tragende Ankünfte, doppelte Umladung, kontrollierter Mäher und Rettung vor Sprengung. Anschluss an den neuen 50er gebaut; menschliche Abnahme offen. |
 | 7 – Energie im Takt | 61–70 | Neu gebaut: acht bis zehn gekoppelte Eingaben, Mäher auf jeder Karte, 2–5 gezielt eingesetzte Laserfelder. Menschliche Abnahme offen. |
-| 8 – Die autonomen Gärten | 71–80 | Mäher als berechenbarer Mitspieler und Störfaktor; optionale Sammelwege. Fertig. |
-| 9 – Kettenreaktionen | 81–90 | Kontrollierte Wirkungsfolgen mit Zwischenstopps und Sicherungen. Fertig. |
-| 10 – Das Herz der Werkstatt | 91–100 | Meisterprüfungen aus bekannten Regeln; großes, lesbares Finale. Fertig. |
+| 8 – Die autonomen Gärten | 71–80 | Neu: elf bis zwölf gekoppelte Eingaben, tragende Rücklieferungen und Vierfracht-Relay. Technisch geprüft; menschliche Abnahme offen. |
+| 9 – Kettenreaktionen | 81–90 | Neu: Dachlieferungen, Empfänger mit vertauschten Rollen, Riss-Schubplätze und Übergabe des besetzten Startpuffers. Menschliche Abnahme offen. |
+| 10 – Das Herz der Werkstatt | 91–100 | Alter, leichterer Entwurf. Dramaturgische Überarbeitung als separater nächster Schritt vereinbart. |
 
-Die ehemaligen Funktions-Testlevel 01–70 wurden durch den neuen Lernpfad ersetzt.
-Level 71–100 bleiben in dieser Runde unverändert und werden kapitelweise geprüft.
+Die ehemaligen Funktions-Testlevel 01–90 wurden durch den neuen Lernpfad ersetzt.
+Level 91–100 bleiben vorerst unverändert; ihre Überarbeitung ist als nächster Schritt geplant.
 Das Spiel ist noch nicht veröffentlicht; bestehende Test-Boards erfordern keine
 neue Wertungsversion. Der alte Lernpfad ist ausdrücklich nicht mehr verbindlich.
 

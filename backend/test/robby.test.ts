@@ -63,3 +63,11 @@ test('revised garden chapter removes the old prototype bonus allowances',()=>{
   assert.throws(()=>robbyResult({...result,points:825},'level-'+level));
  }
 });
+
+test('revised chain chapter accepts only its eight mandatory hearts',()=>{
+ assert.deepEqual(ROBBY_MAX_POINTS.slice(80,90),Array(10).fill(800));
+ for(let level=81;level<=90;level++){
+  assert.equal(robbyResult(result,'level-'+level).points,800);
+  assert.throws(()=>robbyResult({...result,points:825},'level-'+level));
+ }
+});

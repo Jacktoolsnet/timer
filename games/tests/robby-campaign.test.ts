@@ -3,8 +3,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {newRobby,robbyLevelRows,stepRobby,robbyTile,robbyGateOpen,robbyBarrierOpen,robbyTransportTarget,ROBBY_DELTAS,ROBBY_LEVEL_COUNT,ROBBY_BARRIER_CLOSED_TICKS,ROBBY_BARRIER_OPEN_TICKS,type Direction} from '../src/lib/robby-engine.ts';
 import {robbyHasPossibleRoute} from '../src/lib/robby-route.ts';
-/** Historical 25–70 keep mechanic coverage; revised chapters have their own real-input suites. */
-const campaignRows=(level:number)=>level<80?robbyPrototypeRows(level):robbyLevelRows(level);
+/** Historical 25–90 keep mechanic coverage; revised chapters have their own real-input suites. */
+const campaignRows=(level:number)=>level<90?robbyPrototypeRows(level):robbyLevelRows(level);
 
 /** Replay only real inputs and idle ticks. Never edit the simulation to "solve" a room. */
 function solution(level:number,waitForBonuses=false,collectBonus=false,initialDelay=0){
@@ -432,8 +432,8 @@ function solution(level:number,waitForBonuses=false,collectBonus=false,initialDe
  assert.deepEqual(replay,game);return {game,inputs};
 }
 for(let level=24;level<ROBBY_LEVEL_COUNT;level++){
- test(`${level<80?'archived prototype':'workshop'} ${level+1}: complete reproducible solution with no false dead ends`,()=>{solution(level);});
- test(`${level<80?'archived prototype':'workshop'} ${level+1}: mandatory goals remain solvable after bonus expiry`,()=>{solution(level,true);});
+ test(`${level<90?'archived prototype':'workshop'} ${level+1}: complete reproducible solution with no false dead ends`,()=>{solution(level);});
+ test(`${level<90?'archived prototype':'workshop'} ${level+1}: mandatory goals remain solvable after bonus expiry`,()=>{solution(level,true);});
 }
 
 test('archived original mechanics fixtures 01–24 retain their exact layouts',async()=>{
@@ -595,11 +595,11 @@ for(const level of [80,81,82,83,85,86,88,89]){
  });
 }
 
-test('workshops 81–90 retain their exact published layouts and board identities',async()=>{
+test('archived workshops 81–90 retain their original mechanic layouts',async()=>{
  const {readFileSync}=await import('node:fs'),{createHash}=await import('node:crypto');
  const hashes=JSON.parse(readFileSync(new URL('./fixtures/robby-expansion-81-90.json',import.meta.url),'utf8'));
  assert.equal(hashes.length,10);
- for(let i=0;i<10;i++)assert.equal(createHash('sha256').update(robbyLevelRows(i+80).join('\n')).digest('hex'),hashes[i]);
+ for(let i=0;i<10;i++)assert.equal(createHash('sha256').update(campaignRows(i+80).join('\n')).digest('hex'),hashes[i]);
 });
 test('the bright garden offers both complete groups, mature seeds, mushrooms and gold',()=>{
  const {game}=solution(94,false,true);assert.equal(game.score,2600);assert.deepEqual([...game.bonusGroups!].sort(),[1,2]);

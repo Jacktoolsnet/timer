@@ -960,3 +960,73 @@ Backend-Typechecks und alle **55 Backend-Unit-Tests** erfolgreich. Astro:
 **516 Dateien, 0 Fehler/0 Warnungen**, vier bereits bestehende Hinweise;
 104 Seiten gebaut, Games-ZIP erneuert (7,87 MiB). Das ersetzt weiterhin nicht
 den menschlichen Durchlauf und dessen Bewertung der Dramaturgie.
+
+
+## Kapitel 9 – Kettenreaktionen: Neufassung 81–90
+
+Der alte Abschnitt mit einzelnen automatischen Lieferungen und einer leichten
+Bonuskonstellation ist ersetzt. Der Anschluss an 80 behält dessen Vierfracht-
+Relay und verlangt zwei neue, späte Ankünfte. Bekannte Werkstattbaugruppen
+werden absichtlich wieder aufgegriffen, aber ihre früheren Lösungen reichen
+nicht mehr: Empfangsfelder wechseln ihre Aufgabe, obere Gewichte brauchen
+untere Lieferungen, und manche Arbeitswege dürfen erst zuletzt belegt werden.
+Neun Raumgerüste wechseln ab; 81/90 sind eine erklärte Relay-Reprise.
+
+| Level | Titel | Abhängigkeit und Planungsaufgabe |
+| --- | --- | --- |
+| 81 | Die zweite Krone | 14 Eingaben. Vier A/B-Frachten bauen den Turm und füllen den Startempfang erneut. Die obere rechte Stapelkiste wird erst danach zur Krone auf II9,2. Der neue Rissabwurf links davon landet auf II7,4 über dem früher seitlich entladenen I7,5-Gewicht. Beide würden bei früher Belegung Arbeitsplätze versperren. |
+| 82 | Das gestaffelte Seitenlager | 13 Eingaben. Der alte seitliche Auftrag wird zu einer Risslieferung am anfänglichen Schubplatz. Zwei schnelle Ausweichschritte verlassen den Abwurfschacht. Der linke Stapel muss vor dem letzten I-Gewicht entladen sein: Eine vorzeitige Versorgung startet sonst die Fracht in den noch benötigten Empfang. Erst nach den seitlichen Aufgaben folgt das obere Gewicht auf III9,8. |
+| 83 | Vorrang für die dritte Leitung | 13 Eingaben. Die zusätzliche Rissreserve auf III7,3 vervollständigt III, bevor die beiden III-gesperrten Lieferungen anlaufen. I-Unterbauten und der zweifach benutzte Helfer-Empfang bleiben nötig. Der obere rechte Nachschub darf erst landen, wenn die benachbarte Kiste ihren Schubplatz verlassen hat. Der Laser der automatischen III-Lieferung ist auf den Servicezugang verlegt, damit ein Abwurf am Ende einer Grünphase nicht zufällig verbrennt. |
+| 84 | Der letzte offene Rückweg | 13 Eingaben. Zwei Rissflächen dienen als Arbeitsplätze für benachbarte Kisten. Der mittlere Nachschub wartet über seinem Bewohner, bis dieser III9,9 versorgt hat, und landet danach darüber auf III9,8. Die zusätzliche obere II12,8-Lieferung darf erst nach den A/B-Rückfahrten erfolgen. Sie löst zugleich den letzten Helfer und damit die zweite Ankunft auf III5,4 aus. |
+| 85 | Das Dach der Magnetschleuse | 13 Eingaben. Der neue obere Abwurf versorgt zuerst I11,5. Die frühere Seitenlieferung wird dadurch zum oberen Gewicht auf II11,4. Links braucht die Stapellieferung weiterhin zwei Rückfahrten; ein weiterer Zweierstapel liefert unten I und darüber II. III bleibt ausschließlich Magnet-/Dispatch-Schalter, kein Ausweg um die Plattenkreise. |
+| 86 | Die ferngehaltene Reserve | 13 Eingaben. Zwei getrennte Dachreserven warten auf eigene Rissstützen. Die linke fällt durch einen vorher vollständig zu räumenden Schacht auf III4,8 über II4,9. Rechts braucht die Reserve einen langen Fallschacht, eine stabile Zwischenablage und erst danach den seitlichen Schub auf III11,7 über II11,8. Die alten beiden Empfangsentladungen und Helfer bleiben notwendig. |
+| 87 | Die hohe Taktbrücke | 13 Eingaben. Die obere Reserve benötigt II10,5 als Fundament für III10,4. Der rechte untere Stapel hat jetzt drei Etagen. Da seine Krone den früheren einzigen Zugang zur Ausgangstasche schließen würde, ist der Ausgang räumlich neu gebaut: senkrechte I/J/K-Schleuse, jede Sperre notwendig. Die alte leere Tasche ist vermauert; Herzen und Helfer-Unterbauten bleiben erreichbar bzw. stabil. |
+| 88 | Die beiden Depotdächer | 14 Eingaben. Erst I, dann der Sprenghelfer, dann die beiden Depotfrachten durch denselben B-Empfang. Über ihren beiden II-Landungen folgen getrennt ausgelöste III-Dächer. Der rechte Dreierstapel baut I/II/III übereinander. Die untere zusätzliche II-Lieferung bleibt bewusst spät, damit die Arbeit auf der anderen Seite fertig werden kann. |
+| 89 | Der besetzte Startpuffer | 15 Eingaben. W6,7 ist eine echte anfangs belegte I-Platte. Erst wandert ihr Bewohner auf I7,9, danach ein Gewicht auf III7,8; die dritte Kiste bleibt auf dem freigewordenen I6,7-Eingang. Die Versorgung dieses Eingangs gibt den Sprenghelfer frei; am Ende muss dort dauerhaft das neue Gewicht bleiben. Eine separate Rissreserve liefert III7,7. Zwei weitere Dreierstapel sowie die mehrfach benutzte Depot-Ankunft vervollständigen die Kette. |
+| 90 | Die geschlossene Lieferkette | 15 Eingaben. Der neue untere Rissabwurf übernimmt früh I4,9; die bisherige linke Kiste versorgt später II4,8 darüber. Vier Relay-Frachten bauen den Turm und füllen den Startempfang erneut. Helfer, Sperrkiste und Randfracht müssen vor den beiden oberen Kronen abgewickelt sein. Die Wand unter dem Helfer-Empfang bleibt als echte Stütze erhalten. |
+
+### Technische Abnahme
+
+- Jede Karte hat eine vollständige Lösung ausschließlich mit echten Richtungseingaben
+  und Warten, anschließend einen unabhängigen Replay ab dem Produktionslayout.
+  Keine Objekt-/Terrain-Edits, keine imaginären Lifts und keine Ersatz-Fixtures
+  statt der tatsächlich ausgelieferten Karte.
+- Auf jeder neuen Stellung prüft der Lösungsdurchlauf dieselbe konservative
+  Sackgassenprüfung wie das Spiel. Spätes Eintreffen, langsames Erkunden und
+  verschobene Laser-/Helferphasen sind gesonderte Stichproben (83 zusätzlich
+  in allen 48 Startpositionen des Lasertakts), keine Garantie
+  für jeden möglichen Mäherverlauf oder jede Sackgasse.
+- Endgültige Plattengewichte werden einzeln entfernt: Ohne sie bleibt ein
+  notwendiger Ausgangskreis offen. Entfernte Sperrkisten lassen mobile
+  Plattenhelfer ihre Versorgung wirklich unterbrechen. Tore haben begehbare
+  Nachbarn, keine isolierten Bodeninseln und keine Portal-Abkürzung um einen
+  benötigten Ausgangskreis.
+- Alle zehn Karten: 16×11, acht Herzen, keine optionalen Bonusobjekte,
+  Backend-Cap 800. IDs/workshop-v1 bleiben vor Erstveröffentlichung erhalten;
+  keine Migration und keine neuen Umgebungsvariablen. Games und Backend zusammen
+  aktualisieren. Die alten 81–90 bleiben hash-geprüfte Mechanik-Regressionen.
+- Reiseansicht, lokalisierte Hinweise und Spielstart werden zusätzlich im echten
+  Browser auf Desktop und Smartphone geprüft. Die vorhandenen Vorschaubilder
+  sind weiterhin thematische Konzeptvignetten, keine neuen Kartenscreenshots.
+
+**Menschliche Abnahme offen:** 80 → 81, die Rückwege in 84/85, das Umbelegen
+in 89 und 89 → 90 spielen. Die wechselnde Eingabenanzahl (14, dann überwiegend
+13, zuletzt 14/15) ist kein automatischer Schwierigkeitswert. Entscheidend sind
+Lesbarkeit, die Anzahl gleichzeitig zu planender Abhängigkeiten und Abwechslung.
+Kapitel 10 bleibt unverändert der alte, leichtere Entwurf und wird wie vereinbart
+**erst im nächsten Schritt** überarbeitet. Das Spiel ist damit noch nicht als
+vollständig dramaturgisch abgenommen oder veröffentlichungsfertig bezeichnet.
+
+
+Technischer Prüfstand der Neufassung: **1472 Games-Unit-Tests erfolgreich**,
+darunter die **36 Kapitel-9-Fälle**. Alle zehn Produktionskarten besitzen eine
+vollständige Eingabelösung und einen unabhängigen Replay; zusätzlich langsames
+Spielen nach 1500 Anfangstakten und verschobene Startphasen, in 83 alle 48
+Positionen des Lasertakts. Die bestehenden Mechanik-/Sackgassenregressionen
+bleiben dabei erhalten. Backend-Typechecks, Build und alle **56 Backend-Unit-Tests**
+sind erfolgreich. Astro: **521 Dateien, 0 Fehler/0 Warnungen**, vier bestehende
+Hinweise; 104 gebaute Seiten. Games-Deployment-ZIP erneuert (7,88 MiB).
+Vier Browserfälle (DE/EN, Desktop/Smartphone) sind erfolgreich: Auswahl,
+Countdown/Pause, Hinweise und Boards 81/87/89/90. Eingefrorene Spielansichten
+wurden auf Desktop und Smartphone zusätzlich visuell auf vollständige Darstellung
+geprüft. Das ersetzt weiterhin nicht die menschliche Abnahme der Rätseldramaturgie.
