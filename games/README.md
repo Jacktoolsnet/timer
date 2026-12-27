@@ -2085,3 +2085,17 @@ Countdown und setzt den Beam fort. Neustart und Levelwahl verwerfen den alten
 Effekt. Reduzierte Bewegung nutzt nur eine kurze 0,16-sekündige Ausblendung,
 ohne Schrumpfen, Drehung oder Partikel. Der vorhandene Abschlussklang bleibt
 über den Ton-Schalter steuerbar. Keine neuen Netzwerk- oder Audioressourcen.
+
+### Robby Quest: letztes Level merken (27. Dezember 2026)
+
+- Beim Start eines Levels (auch beim automatischen Weitergehen) merkt sich der
+  Browser ausschließlich dessen Nummer unter `jacktools.robby-quest.last-level.v1`.
+- Beim nächsten Besuch auf derselben Domain und im selben Browserprofil wird
+  dieses Level sprachunabhängig vorausgewählt, nicht automatisch gestartet.
+  Ein gestarteter Versuch beginnt neu: Partie, Punkte und Laufdaten werden nicht
+  wiederhergestellt.
+- Fehlende, ungültige oder nicht mehr vorhandene Levelnummern ergeben Level 1.
+  Gesperrter Speicher bzw. Schreibfehler verhindern das Spielen nicht.
+- „Lokale Einstellungen“ löscht auch diese Levelauswahl. Design-Speicherung und
+  Veröffentlichungswahl bleiben davon getrennt. Datenschutzhinweise und Anleitung
+  beschreiben den Speicherwert; die Hinweisversion wurde aktualisiert.

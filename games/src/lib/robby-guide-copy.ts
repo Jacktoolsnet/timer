@@ -56,7 +56,7 @@ export const robbyGuideCopy:Record<Language,GuideCopy>={
    menu:{title:'Pause, Levelwahl und Neustart',items:[
     'Leertaste, P, Escape oder die Pausentaste halten das laufende Spiel an. Ein Wechsel zu einem anderen Tab pausiert ebenfalls. Im Pausenmenü setzt Du fort, wählst ein Level oder startest neu. Die Levelwahl startet das gewählte Level direkt mit Countdown; es muss nicht freigeschaltet werden.',
     'R öffnet während des Spiels die Neustart-Bestätigung. Die Neustarttaste im Menü und die schnelle Neustarttaste nach einem Fehlschlag beginnen dagegen sofort einen neuen Versuch. Nicht jeder Fehler wird automatisch erkannt; bei einer Sackgasse kannst Du jederzeit neu beginnen.',
-    'Effekte und Musik haben getrennte Schalter. Vollbild ist verfügbar, wenn der Browser es unterstützt. Unter Datenschutz & Bestätigungen erreichst Du auch die Links zu dieser Anleitung, Nutzungsbedingungen und Datenschutzerklärung. Bestätigungen können gespeichert werden, der laufende Spielstand und die Levelposition werden nicht dauerhaft gesichert.',
+    'Effekte und Musik haben getrennte Schalter. Vollbild ist verfügbar, wenn der Browser es unterstützt. Unter Datenschutz & Bestätigungen erreichst Du auch die Links zu dieser Anleitung, Nutzungsbedingungen und Datenschutzerklärung. Der Browser merkt sich die Nummer des zuletzt gestarteten Levels und wählt es beim nächsten Besuch wieder aus. Die laufende Partie wird nicht gespeichert; das Level beginnt nach dem Start neu. „Lokale Einstellungen“ löscht auch die gemerkte Levelnummer. Bei blockiertem Speicher kannst Du weiterhin spielen, die Auswahl wird dann möglicherweise nicht gemerkt.',
    ]},
   },
  },
@@ -109,7 +109,7 @@ export const robbyGuideCopy:Record<Language,GuideCopy>={
    menu:{title:'Pause, level selection and restart',items:[
     'Space, P, Escape or the pause button freezes the running game. Switching tabs also pauses it. In the pause menu, continue, choose a level or restart. Level selection starts the chosen workshop immediately with a countdown; no unlocking is required.',
     'R opens a restart confirmation during play. The menu restart button and the quick restart button after failure instead start a new attempt immediately. Not every mistake is detected automatically; restart whenever you reach a dead end.',
-    'Effects and music have separate switches. Fullscreen is available when supported by your browser. Privacy & confirmations also contains links to this guide, the terms and privacy notice. Confirmations can be remembered, but the live game state and level position are not saved persistently.',
+    'Effects and music have separate switches. Fullscreen is available when supported by your browser. Privacy & confirmations also contains links to this guide, the terms and privacy notice. The browser remembers the number of the last started level and selects it on your next visit. Live gameplay is not saved; starting begins the level afresh. “Local settings” also clears the remembered level number. With blocked storage, play remains available but the selection may not be remembered.',
    ]},
   },
  },
@@ -162,7 +162,7 @@ export const robbyGuideCopy:Record<Language,GuideCopy>={
    menu:{title:'Pausa, selección de nivel y reinicio',items:[
     'Espacio, P, Escape o el botón de pausa detienen la partida. Cambiar de pestaña también pausa. En el menú puedes continuar, elegir nivel o reiniciar. Elegir un nivel lo inicia directamente con cuenta atrás; no hace falta desbloquearlo.',
     'R abre una confirmación de reinicio durante la partida. El botón del menú y el reinicio rápido tras un fallo empiezan otro intento inmediatamente. No todos los errores se detectan automáticamente; reinicia si quedas bloqueado.',
-    'Los efectos y la música tienen controles separados. La pantalla completa depende del navegador. Privacidad y confirmaciones contiene enlaces a esta guía, las condiciones y el aviso de privacidad. Las confirmaciones pueden recordarse, pero el estado de la partida y el nivel actual no se guardan permanentemente.',
+    'Los efectos y la música tienen controles separados. La pantalla completa depende del navegador. Privacidad y confirmaciones contiene enlaces a esta guía, las condiciones y el aviso de privacidad. El navegador recuerda el número del último nivel iniciado y lo selecciona en la próxima visita. La partida en curso no se guarda; el nivel empieza de nuevo al iniciarlo. «Ajustes locales» también borra el número recordado. Con almacenamiento bloqueado puedes jugar, pero la selección podría no recordarse.',
    ]},
   },
  },
@@ -215,7 +215,7 @@ export const robbyGuideCopy:Record<Language,GuideCopy>={
    menu:{title:'Pause, choix du niveau et redémarrage',items:[
     'Espace, P, Échap ou le bouton pause arrêtent la partie. Changer d’onglet met aussi en pause. Le menu permet de continuer, choisir un niveau ou recommencer. Le choix lance directement l’atelier avec compte à rebours ; aucun déblocage nécessaire.',
     'R ouvre une confirmation de redémarrage pendant la partie. Le bouton du menu et le redémarrage rapide après un échec relancent immédiatement. Toutes les erreurs ne sont pas détectées automatiquement ; recommencez en cas d’impasse.',
-    'Effets et musique ont des réglages séparés. Le plein écran dépend du navigateur. Confidentialité et confirmations contient les liens vers ce guide, les conditions et la notice de confidentialité. Les confirmations peuvent être mémorisées, mais la partie en cours et la position dans les niveaux ne sont pas sauvegardées durablement.',
+    'Effets et musique ont des réglages séparés. Le plein écran dépend du navigateur. Confidentialité et confirmations contient les liens vers ce guide, les conditions et la notice de confidentialité. Le navigateur mémorise le numéro du dernier niveau lancé et le sélectionne à la prochaine visite. La partie en cours n’est pas sauvegardée ; le niveau recommence au lancement. « Réglages locaux » efface aussi le numéro mémorisé. Si le stockage est bloqué, le jeu reste possible mais la sélection peut ne pas être mémorisée.',
    ]},
   },
  },

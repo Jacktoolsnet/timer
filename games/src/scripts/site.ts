@@ -1,4 +1,4 @@
-import {ROBBY_ACK_KEY} from '../lib/robby-storage';
+import {ROBBY_ACK_KEY,ROBBY_LAST_LEVEL_KEY} from '../lib/robby-storage';
 import {ACK_KEY} from '../lib/invaders-storage';
 import {ENTRY_CONFIRMATION_KEY} from '../lib/race-entry-storage';
 import {RECORDS_KEY} from '../lib/race-records';
@@ -17,6 +17,7 @@ document.querySelector('#clear-storage')?.addEventListener('click', e => {
     localStorage.removeItem(ENTRY_CONFIRMATION_KEY);
     localStorage.removeItem(ACK_KEY);
     localStorage.removeItem(ROBBY_ACK_KEY);
+    localStorage.removeItem(ROBBY_LAST_LEVEL_KEY);
     document.dispatchEvent(new Event('entry-confirmation-cleared'));
     remember.checked = false;
     localStorage.removeItem(APPEARANCE_KEY);

@@ -35,6 +35,7 @@ test('level overview has one outer workshop frame and a continuous dark interior
   expect(frame).toMatchObject({inside:true,encloses:true});
   expect(await overlay.evaluate(el=>getComputedStyle(el,'::before').content)).toBe('none');
   expect(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth)).toBe(false);
+  expect(await page.locator('#robby-view').evaluate(el=>el.getBoundingClientRect().height)).toBeLessThanOrEqual(640);
  };
  await checkBackground();
  await journey.locator('[data-robby-level="0"]').scrollIntoViewIfNeeded();

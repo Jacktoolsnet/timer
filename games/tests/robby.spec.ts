@@ -1149,7 +1149,7 @@ test('workshop journey remains within narrow screens in all four languages',asyn
 });
 
 
-test('timeline fits fullscreen, starts the selected workshop, and a fresh adventure starts at level one',async({page},info)=>{
+test('timeline fits fullscreen, starts the selected workshop, and remembers it for a fresh attempt',async({page},info)=>{
  test.skip(info.project.name!=='desktop','Fullscreen browser support');test.setTimeout(150000);page.setDefaultTimeout(20000);
  await page.setViewportSize({width:1280,height:800});await page.goto(route);await confirm(page);
  test.skip(!await page.evaluate(()=>document.fullscreenEnabled),'Fullscreen unavailable');
@@ -1169,7 +1169,9 @@ test('timeline fits fullscreen, starts the selected workshop, and a fresh advent
  expect(await shell.evaluate(el=>el.scrollTop)).toBeLessThanOrEqual(1);
  await page.locator('#robby-pause').click();await page.evaluate(()=>document.exitFullscreen());await page.reload({waitUntil:'domcontentloaded',timeout:45000});
  await expect(shell).toHaveAttribute('data-state','ready',{timeout:45000});await expect(page.locator('#robby-entry')).not.toBeVisible();
- await start(page);await expect(shell).toHaveAttribute('data-level','1');await expect(shell).toHaveAttribute('data-total-points','0');
+ await expect(shell).toHaveAttribute('data-level','24');
+ await expect(page.locator('[data-robby-level="23"]')).toHaveAttribute('aria-current','true');
+ await start(page);await expect(shell).toHaveAttribute('data-level','24');await expect(shell).toHaveAttribute('data-total-points','0');
 });
 
 test('pause menu groups adventure actions separately from sound, music and fullscreen',async({page},info)=>{

@@ -53,3 +53,13 @@ test('revised rhythm chapter uses eight hearts without expired prototype bonus a
   assert.throws(()=>robbyResult({...result,points:825},'level-'+level));
  }
 });
+
+
+test('revised garden chapter removes the old prototype bonus allowances',()=>{
+ assert.equal(ROBBY_LEVEL_COUNT,100);
+ assert.deepEqual(ROBBY_MAX_POINTS.slice(70,80),Array(10).fill(800));
+ for(let level=71;level<=80;level++){
+  assert.equal(robbyResult(result,'level-'+level).points,800);
+  assert.throws(()=>robbyResult({...result,points:825},'level-'+level));
+ }
+});

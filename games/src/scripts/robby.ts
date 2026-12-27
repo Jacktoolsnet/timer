@@ -15,13 +15,15 @@ import {robbyLevelFade} from '../lib/robby-level-transition';
 import {ROBBY_IMPACT_SECONDS} from '../lib/robby-impact';
 import {robbyCopy} from '../lib/robby-copy';
 import {createRaceEntry} from '../lib/race-entry';
-import {ROBBY_ACK_KEY,robbyConfirmationStore} from '../lib/robby-storage';
+import {ROBBY_ACK_KEY,robbyConfirmationStore,robbyLevelStore} from '../lib/robby-storage';
 import type {Language} from '../lib/i18n';
 const c=robbyCopy[document.documentElement.lang as Language]??robbyCopy.en;
 const {titles:levelTitles,bodies:levelBodies}=robbyCampaignCopy(document.documentElement.lang as Language in robbyCopy?document.documentElement.lang as Language:'en');
 const el=<E extends HTMLElement=HTMLElement>(id:string)=>document.querySelector<E>('#robby-'+id)!;
 const shell=el('shell'),stage=el('stage'),overlay=el('overlay'),canvas=el<HTMLCanvasElement>('canvas');
-let levelIndex=0,game=newRobby(),running=false,failed=false,previous=0,accumulator=0,countdown=0,lastCount=-1,disposed=false;
+let levelStorage:Storage|null=null;try{levelStorage=window.localStorage;}catch{/* Play without remembering the level. */}
+const lastLevel=robbyLevelStore(levelStorage,ROBBY_LEVEL_COUNT);
+let levelIndex=lastLevel.read(),game=newRobby(robbyLevelRows(levelIndex)),running=false,failed=false,previous=0,accumulator=0,countdown=0,lastCount=-1,disposed=false;
 let completedPoints=0,levelSummary='',levelMapOpen=false,ownSteps=0,boardOpen=false,boardFromMap=false;
 const boardCopy=robbyBoardCopy(document.documentElement.lang as Language in robbyCopy?document.documentElement.lang as Language:'en');
 let transportElapsed:number|null=null,exitElapsed:number|null=null;
@@ -118,6 +120,7 @@ shell.querySelectorAll<HTMLButtonElement>('[data-robby-level]').forEach(button=>
  try{completedPoints=0;loadLevel(Number(button.dataset.robbyLevel));setLevelMap(false,false);startCountdown();shell.scrollTop=0;stage.scrollIntoView({block:'nearest',behavior:'instant'});}catch{fatal();}
 }));
 function startCountdown(reveal=false){
+ lastLevel.save(levelIndex);
  boardMenu.start(levelIndex);
  quickResult=false;el('quick').hidden=true;
  menuKind='paused';clear();transportElapsed=null;resultElapsed=null;pendingResult=null;resultAudio?.stop();explosionAudio?.stop();unlock();running=true;previous=0;accumulator=0;
@@ -128,7 +131,7 @@ function startCountdown(reveal=false){
 }
 function begin(){
  if(failed||disposed)return;entry.request(()=>{
-  try{if(menuKind==='ready'){completedPoints=0;loadLevel(0);}else if(menuKind==='won'&&levelIndex<ROBBY_LEVEL_COUNT-1)loadLevel(levelIndex+1,true);else if(menuKind==='won'||menuKind==='lost'||menuKind==='restart'||menuKind==='blocked')loadLevel(levelIndex);}catch{fatal();return;}
+  try{if(menuKind==='ready'){completedPoints=0;loadLevel(levelIndex);}else if(menuKind==='won'&&levelIndex<ROBBY_LEVEL_COUNT-1)loadLevel(levelIndex+1,true);else if(menuKind==='won'||menuKind==='lost'||menuKind==='restart'||menuKind==='blocked')loadLevel(levelIndex);}catch{fatal();return;}
   startCountdown();
  });
 }

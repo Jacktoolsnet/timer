@@ -144,7 +144,9 @@
 /* One workshop frame around the whole journey; its center stays dark and unbroken.
    Nine-slicing reuses only the artwork's edges, never its center panel. */
 #robby-overlay[data-screen=levels]{align-items:start;isolation:isolate;background:#071715;border:clamp(12px,2.4vw,32px) solid #665d49;border-image:url('/images/robby-workshop-background.webp') 110 170 90 170 / 1 / 0 round}
-#robby-stage:has(#robby-journey:not([hidden])) #robby-view{height:min(80dvh,640px);min-height:0;visibility:hidden}
+/* Override the open-menu backdrop sizing, not just fullscreen: the hidden
+   WebGL canvas must not expand to the full height of all 100 workshops. */
+#robby-stage:has(#robby-overlay[data-screen=levels]:not([hidden])) #robby-view{height:min(80dvh,640px);min-height:0;visibility:hidden}
 .robby-journey{position:relative;z-index:1;width:min(760px,100%);min-width:0;margin:auto;padding:8px 12px 32px;color:#efe9d4;font-family:"Trebuchet MS",system-ui,sans-serif}
 .robby-journey-heading{position:relative;display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:22px;padding:14px 0;border-bottom:1px solid #ba9c525c;text-align:left}
 .robby-journey-eyebrow{font-size:9px;font-weight:700;letter-spacing:2px;color:#d7c899;margin:0 0 5px;padding:0}

@@ -17,8 +17,8 @@ for(const lang of ['de','en','es','fr'] as const){
  });
 }
 test('updated legal revision invalidates previous acknowledgements without changing the storage key',()=>{
- assert.equal(ROBBY_LEGAL_DATE,'2026-12-26');assert.notEqual(ROBBY_ACK_REVISION,'2026-12-26');
- const values=new Map([[ROBBY_ACK_KEY,'2026-12-26']]);
+ assert.equal(ROBBY_LEGAL_DATE,'2026-12-27');assert.notEqual(ROBBY_ACK_REVISION,'2026-12-26.2');
+ const values=new Map([[ROBBY_ACK_KEY,'2026-12-26.2']]);
  const store=robbyConfirmationStore({getItem:key=>values.get(key)??null,setItem:(key,value)=>{values.set(key,value);},removeItem:key=>{values.delete(key);}});
  assert.equal(store.read(),false);assert.equal(store.save(),true);assert.equal(values.get(ROBBY_ACK_KEY),ROBBY_ACK_REVISION);assert.equal(store.read(),true);
  store.clear();assert.equal(store.read(),false);

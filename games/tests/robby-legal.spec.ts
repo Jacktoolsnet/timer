@@ -19,7 +19,7 @@ for(const lang of ['de','en','es','fr'] as const)for(const kind of ['privacy','t
    await expect(page.locator('meta[name=robots]')).toHaveAttribute('content','noindex, follow');
   }
   if(kind==='privacy'){
-   for(const key of ['jacktools.robby-quest.entry.v1','jacktools.games.storage-consent.v1','jacktools.games.appearance.v1'])await expect(page.locator('article')).toContainText(key);
+   for(const key of ['jacktools.robby-quest.entry.v1','jacktools.robby-quest.last-level.v1','jacktools.games.storage-consent.v1','jacktools.games.appearance.v1'])await expect(page.locator('article')).toContainText(key);
    await expect(page.locator('#robby-privacy-retention')).toContainText('24');
    await expect(page.locator('#robby-privacy-security')).toContainText('15');
    await expect(page.locator('#robby-privacy-rights a')).toHaveAttribute('href','https://www.lfd.niedersachsen.de/beschwerde');
@@ -57,7 +57,7 @@ test.describe('updated entry confirmations',()=>{
  test('previous notice revision requires renewed acknowledgement',async({page})=>{
   // Use the real entry controller and markup without creating a WebGL scene.
   await page.route('**/src/scripts/robby.ts*',route=>route.abort());
-  await page.addInitScript(()=>localStorage.setItem('jacktools.robby-quest.entry.v1','2026-12-26'));
+  await page.addInitScript(()=>localStorage.setItem('jacktools.robby-quest.entry.v1','2026-12-26.2'));
   await page.goto('/de/jacktools-robby-quest/',{waitUntil:'domcontentloaded'});
   await page.evaluate(async()=>{
    const entryModule='/src/lib/race-entry.ts',storageModule='/src/lib/robby-storage.ts';
