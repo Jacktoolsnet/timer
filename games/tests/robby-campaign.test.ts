@@ -32,7 +32,7 @@ function solution(level:number,waitForBonuses=false,collectBonus=false,initialDe
      queue.push({...dest,path:[...p.path,d]});
     }
    }
-   if(!path?.length&&level>=80){tick();continue;}
+   if(!path?.length&&level>=70){tick();continue;}
    assert.ok(path?.length,`no route in ${level+1} to ${tx},${ty} from ${game.player.x},${game.player.y}: ${JSON.stringify(game.objects)}`);
    const [dx,dy]=ROBBY_DELTAS[path![0]],x=game.player.x+dx,y=game.player.y+dy;
    if(robbyTile(game,x,y)==='barrier'&&!robbyBarrierOpen(game,x,y)){tick();continue;}

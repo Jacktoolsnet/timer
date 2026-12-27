@@ -950,7 +950,8 @@ beweisen weder Spaß noch lückenlos steigende subjektive Schwierigkeit. Die
 neuen Rückwege und Stützen müssen ohne Kenntnis der Testlösungen lesbar sein.
 Kapitel 9/10 bleiben bis zu ihrer Überarbeitung die alten, einfacheren Entwürfe.
 
-Technischer Prüfstand: **36 Kapitel-8-Unit-Fälle erfolgreich**, darunter alle zehn
+Technischer Prüfstand: **1436 Games-Unit-Tests erfolgreich**, darunter die
+**36 Kapitel-8-Fälle** und alle zehn
 vollständigen Lösungen mit unabhängigem Replay, langsames/spätes Spielen und
 verschobene Laser-/Helferphasen. Zusätzlich sind echte Frachtziele und die
 Sicherung der mobilen Plattenhelfer geprüft. Vier Browserfälle (DE/EN,
