@@ -47,10 +47,8 @@ export function robbyTerminalSupplyPossible(g:RobbySnapshot,possible:readonly Re
   const loads=usefulLoads(relevant);
   if(!paired&&robbySupplyMatches([circuits.flatMap(c=>c.plates.map(p=>key(p.x,p.y)))],possible.length,canSupply))continue;
   const entrances=new Set([...corridor].flatMap(id=>neighbors(id).filter(n=>!solid(n)&&!corridor.has(n))));
-  if(entrances.size!==1)continue;
   const gates=new Set(circuits.flatMap(c=>c.gates.filter(p=>corridor.has(key(p.x,p.y))).map(p=>key(p.x,p.y))));
   const plates=new Set(circuits.flatMap(c=>c.plates.map(p=>key(p.x,p.y))));
-  if([...plates].some(id=>corridor.has(id))||g.objects.some(o=>gates.has(key(o.x,o.y))))continue;
   const belts=(id:number)=>{
    const {x,y}=coords(id),tile=g.tiles[id];if(!tile?.startsWith('belt-'))return [];
    const controlled=g.circuits?.some(c=>c.switches?.length&&c.belts?.some(b=>b.x===x&&b.y===y));
@@ -82,6 +80,39 @@ export function robbyTerminalSupplyPossible(g:RobbySnapshot,possible:readonly Re
    return g.objects.some((o,i)=>possible[i]?.has(id+d)&&(o.kind==='rock'&&!solid(id+g.width)||belts(id+d).includes(-d)));
   }));
   if(liftSupport)continue;
+  // Follow the strictly one-cell exit throat, stopping BEFORE a junction even
+  // when that junction is another service gate (60's III relay). A crate in
+  // this dead-end path cannot hold a door usefully: Robby cannot pass it or
+  // push it onto the exit. A falling weight that moves from a LATER circuit
+  // back to an EARLIER one also cannot replace the missing delivery: Robby
+  // crosses these locks in the opposite order, without remote manual access.
+  if(g.tiles[goal]==='exit'&&neighbors(goal).filter(n=>!solid(n)).length===1){
+   const path:number[]=[];let id=goal,previous=-1;
+   while(!path.includes(id)&&['empty','moss','heart','exit','gate'].includes(g.tiles[id])){
+    const adjacent=neighbors(id).filter(n=>!solid(n));
+    if(adjacent.length>2){
+     const outside=adjacent.filter(n=>n!==previous);
+     // A corner-entry gate can have two service approaches, yet a crate on
+     // it still cannot be pushed OUT of the throat from either approach.
+     // Do not extend through a true storage junction or an outside drop.
+     if(g.tiles[id]==='gate'&&g.objects.every(o=>o.kind==='crate')&&!outside.some(n=>outside.includes(2*id-n))&&(!adjacent.includes(id+g.width)||path.includes(id+g.width)))path.push(id);
+     break;
+    }
+    path.push(id);const next=adjacent.find(n=>n!==previous);if(next===undefined)break;
+    previous=id;id=next;
+   }
+   const cells=new Set(path),ordered=[...path].reverse();
+   const locks=circuits.filter(c=>c.gates.some(p=>cells.has(key(p.x,p.y))));
+   if(locks.length>1&&!cells.has(player)&&!g.objects.some(o=>cells.has(key(o.x,o.y)))){
+    const rank=(channel:number)=>ordered.flatMap((id,i)=>locks.find(c=>c.channel===channel)?.gates.some(p=>key(p.x,p.y)===id)?[i]:[]);
+    const futureReuse=locks.some(source=>source.plates.some(p=>g.objects.some((o,i)=>possible[i]?.has(key(p.x,p.y))&&
+     [...cargoReach(key(p.x,p.y),false,o.kind==='crate')].some(to=>to!==key(p.x,p.y)&&locks.some(target=>
+      target.plates.some(t=>key(t.x,t.y)===to)&&Math.min(...rank(source.channel))<=Math.max(...rank(target.channel)))))));
+    if(!futureReuse&&!robbySupplyMatches([locks.flatMap(c=>c.plates.map(p=>key(p.x,p.y)))],possible.length,canSupply))return false;
+   }
+  }
+  if(entrances.size!==1)continue;
+  if([...plates].some(id=>corridor.has(id))||g.objects.some(o=>gates.has(key(o.x,o.y))))continue;
   const targets=new Set([...plates,...gates]);
   // A sphere cannot supply a high plate and later roll into the sealed socket
   // that was indispensable as its delivery bridge. Once filled, that socket's

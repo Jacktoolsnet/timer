@@ -24,6 +24,10 @@ test('one automatically falling weight may power three successive terminal doors
  for(let i=0;i<4;i++){assert.equal(robbyHasPossibleRoute(g),true);stepRobby(g,'right');}
  assert.equal(g.phase,'won','do not globally require all three plates to stay occupied');
 });
+test('a reverse-order automatic transfer cannot supply the locks ahead after supplying the locks behind',()=>{
+ const g=newRobby(['#########','#W#######','#2#######','#3#######','##..#####','#..RKJIE#','#########']);
+ const before=structuredClone(g);assert.equal(robbyHasPossibleRoute(g),false);assert.deepEqual(g,before);
+});
 test('prototype: a spent bomb that missed the sealed gate makes the portal unreachable',()=>{
  const s=newRobby(robbyPrototypeRows(1));s.objects=s.objects.filter(o=>o.kind!=='bomb');
  assert.equal(robbyHasPossibleRoute(s),false);

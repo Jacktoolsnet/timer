@@ -1154,6 +1154,32 @@ Kugeln und Bomben zählen, Kapseln nicht. Tore schließen nicht auf belegte Feld
 Platten und Tore überstehen Explosionen, Kisten nicht. Gleiche Farben und römische
 Ziffern verbinden die Geräte; die 3D-Tore fahren sichtbar auseinander und die
 Platten senken sich unter Last. Ein kurzer elektronischer Ton meldet Änderungen.
+Die Druckplatten besitzen ein abgerundetes Metallgehäuse mit eingelassener Mulde,
+verschraubtem Rahmen und erhöhtem, geriffeltem Trittblech. Sichtbare Federpakete
+werden beim Absenken zusammengedrückt und stellen sich nach dem Entlasten zurück.
+Farblicht und Ziffer bleiben erhalten; die zusätzliche Tiefe ist rein optisch.
+
+Robby, Kisten und Kugeln übernehmen beim Belegen einer Druckplatte deren Leuchtfarbe:
+I cyan, II magenta, III gold. Ein ruhiger Lichtsaum und getönte Körper machen die
+Zuordnung auch bei verdeckter Platte sichtbar. Die Rückmeldung gilt pro Gewicht,
+auch wenn der Stromkreis noch unvollständig ist; beim Verlassen erlischt sie.
+Gestapelte Gewichte erben nicht die Farbe ihrer Stütze, sondern zeigen nur ihre
+eigene belegte Platte an. Bomben und Kapseln behalten ihre bisherigen Farben.
+Bei Robby leuchten Gehäuse, Augen, Ohrlichter und Antenne passend zur Platte;
+kräftig getönte Gehäuseteile, starkes Eigenleuchten und ein heller Farbhof
+machen die Belegung auch auf kleinen Spielfeldern deutlich erkennbar.
+Beim Verlassen kehren die LEDs zu Cyan und das Gehäuse zu seiner normalen Farbe zurück.
+Sein dunkles Visier bleibt lesbar und die Figur weiterhin kleiner als eine Kachel.
+Materialien sind pro Objekt getrennt; die Transport-Einblendung hält ihre
+Farbkopien aktuell. Physik, Wertung und Bedienung bleiben unverändert.
+Auch die großen Kistenpaneele, grauen Streben und Abschlussleisten sowie die
+Kugeloberfläche leuchten jetzt vollflächig in der Druckplattenfarbe statt nur
+am Rand. Robbys graue Gelenke und Arme übernehmen die Farbe ebenfalls; seine
+Augen erhalten zusätzlich einen kleinen Lichtschein vor dem dunklen Visier.
+Beim Entlasten werden sämtliche ursprünglichen Materialfarben wiederhergestellt.
+`robby-circuit-view.test.ts` prüft Zuordnung, echte Schiebevorgänge und Rücksetzen;
+`robby-cargo-view.spec.ts` prüft die tatsächlichen 3D-Materialien einschließlich
+wiederverwendeter Transport-Fades auf Desktop und Smartphone.
 
 `robby-circuits.test.ts` prüft die Regeln, die konservative Wegprüfung und die
 vollständigen Lösungswege aller drei neuen Werkstätten. Die weiterhin gewünschten
@@ -1217,6 +1243,18 @@ Transport, Toraktivierung, Pause und Neustart im echten Controller ab.
 
 
 ### Sanfter Abschluss einer verlorenen oder blockierten Runde
+
+Die Versorgungsprüfung berücksichtigt auch die Reihenfolge der Tore in einem
+einspurigen Ausgangskorridor. Ein Gewicht, das nur von einem später benötigten
+Stromkreis auf einen früheren fallen könnte, ersetzt keine fehlende Lieferung.
+Ebenso zählt eine Kiste nicht als hilfreicher Türhalter, wenn sie den einzigen
+Weg zum Ausgang versperren würde. Echte automatische Übergaben in Laufrichtung,
+Umgehungen, Abstellräume und bereits betretene Korridore bleiben konservativ
+behandelt. Das benötigt keine vollständige Rätselsuche im Render-Thread.
+`robby-60-jam.test.ts` stellt die festgefallene Kiste rechts unten ausschließlich
+mit echten Eingaben nach und prüft auch den vollständigen richtigen Lösungsweg.
+`robby-60-jam.spec.ts` prüft denselben Zustand im Spielcontroller auf Desktop und
+Smartphone: Zwei-Icon-Entscheidung und Neustart von Level 60.
 
 Die Physik stoppt sofort bei einer Sackgasse. Eine kurze lokale, absteigende
 Dreitonfolge beginnt, nach 0,44 s blendet das Menü über 0,55 s weich über die

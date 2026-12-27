@@ -3,7 +3,7 @@ import {robbyTransportPose,ROBBY_TRANSPORT_SECONDS} from './robby-transport-view
 import {robbyFlowerState} from './robby-flowers';
 import * as THREE from 'three';
 import {robbyBarrierAppearance} from './robby-barrier-view';
-import {robbyCircuitInputs} from './robby-circuit-view';
+import {robbyCircuitInputs,robbyCargoPlateColor,robbyPlateColor,ROBBY_CIRCUIT_COLORS} from './robby-circuit-view';
 import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
 import {robbyInterior,robbyBoardFrame} from './robby-board-view';
 import {robbyFloorPose} from './robby-floor';
@@ -88,9 +88,10 @@ export function createRobbyScene(canvas:HTMLCanvasElement,host:HTMLElement,initi
  const beltRubber=mat('#254e59',.15,.8),beltLight=mat('#68e7de',.2,.35,'#30b9ad');beltLight.emissiveIntensity=.7;
  const fragileFloors=new Map<number,{root:THREE.Group;pieces:THREE.Group[];cracks:THREE.Group[];leds:THREE.Mesh[];mark:THREE.Group;light:THREE.MeshStandardMaterial}>();
  const floorPieceGeo=bevel(.345,.345,.11,.025),ceramic=mat('#b0a68d',.25,.78);
- const pressurePlates=new Map<number,{face:THREE.Group;light:THREE.MeshStandardMaterial}>();
+ const pressurePlates=new Map<number,{face:THREE.Group;suspension:THREE.Group;light:THREE.MeshStandardMaterial}>();
+ const plateBaseGeo=bevel(.86,.86,.10,.045),plateDeckGeo=bevel(.60,.60,.105,.065),plateRailGeo=bevel(.075,.67,.085,.025),plateSpringGeo=geo(new THREE.TorusGeometry(.026,.008,5,12));
  const energyGates=new Map<number,{doors:THREE.Mesh[];beams:THREE.Group;light:THREE.MeshStandardMaterial;open:number;channel:number;inputs:THREE.MeshStandardMaterial[]}>();
- const circuitColors=['#45e7f2','#f073b5','#ffc762'];
+ const circuitColors=ROBBY_CIRCUIT_COLORS;
  const circuitMarks=circuitColors.map((color,i)=>{
   const texture=canvasTexture(128,ctx=>{ctx.clearRect(0,0,128,128);ctx.fillStyle=color;ctx.font='bold 76px monospace';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('I'.repeat(i+1),64,67);});
   const material=new THREE.MeshBasicMaterial({map:texture,transparent:true,depthWrite:false,toneMapped:false});materials.add(material);return material;
@@ -266,13 +267,34 @@ export function createRobbyScene(canvas:HTMLCanvasElement,host:HTMLElement,initi
    const color=circuitColors[channel-1],light=mat(color,.2,.3,color);light.emissiveIntensity=.45;
    const g=new THREE.Group();g.position.set(wx,wy,0);world.add(g);
    if(tile==='plate'){
-    box(g,metal,0,0,.005,.86,.86,.12);const face=new THREE.Group();g.add(face);
-    box(face,dark,0,0,.095,.69,.69,.07);
-    for(const side of [-1,1]){box(face,light,side*.33,0,.14,.035,.61,.025);box(face,light,0,side*.33,.14,.61,.035,.025);}
-    mesh(geo(new THREE.PlaneGeometry(.39,.39)),circuitMarks[channel-1],face,0,0,.145);
-    for(const side of [-1,1])box(g,light,side*.415,0,.13,.025,.5,.025);
-    for(const dx of [-.35,.35])for(const dy of [-.35,.35])mesh(sphere,silver,g,dx,dy,.11).scale.setScalar(.025);
-    pressurePlates.set(index,{face,light});
+    // A raised, spring-loaded tread in a recessed mechanical housing, rather
+    // than another painted floor tile. All relief stays inside its own cell.
+    g.name=`pressure-plate-${index}`;
+    mesh(plateBaseGeo,metal,g,0,0,.015);box(g,visor,0,0,.085,.76,.76,.045);
+    for(const side of [-1,1]){
+     mesh(plateRailGeo,silver,g,side*.397,0,.12);
+     mesh(plateRailGeo,silver,g,0,side*.397,.12).rotation.z=Math.PI/2;
+     box(g,light,side*.405,0,.205,.018,.35,.018);
+    }
+    const suspension=new THREE.Group();suspension.name='pressure-suspension';suspension.position.z=.09;g.add(suspension);
+    for(const dx of [-.33,.33])for(const dy of [-.33,.33]){
+     box(g,dark,dx,dy,.115,.07,.07,.035);
+     for(let i=0;i<3;i++)mesh(plateSpringGeo,silver,suspension,dx,dy,.03+i*.035);
+    }
+    const face=new THREE.Group();face.name='pressure-tread';g.add(face);
+    mesh(plateDeckGeo,silver,face,0,0,.23);
+    box(face,dark,0,0,.329,.34,.32,.018);
+    mesh(geo(new THREE.PlaneGeometry(.29,.29)),circuitMarks[channel-1],face,0,0,.341).name='pressure-mark';
+    for(const side of [-1,1]){
+     box(face,light,side*.267,0,.337,.018,.36,.015);
+     // Recessed anti-slip ribs make the weight-bearing surface readable head-on.
+     for(const y of [.205,.25])box(face,dark,0,side*y,.337,.33,.014,.012);
+    }
+    for(const dx of [-.39,.39])for(const dy of [-.39,.39]){
+     mesh(sphere,metal,g,dx,dy,.17).scale.set(.032,.032,.018);
+     box(g,dark,dx,dy,.19,.035,.008,.005);
+    }
+    pressurePlates.set(index,{face,suspension,light});
    }else{
     for(const side of [-1,1]){
      box(g,metal,side*.42,0,.18,.13,.94,.4);box(g,light,side*.425,0,.40,.035,.69,.035);
@@ -341,22 +363,39 @@ export function createRobbyScene(canvas:HTMLCanvasElement,host:HTMLElement,initi
   bonusFlowers.set(f.id,{root,petals,stem,core,paint,special,badge});
  }
  const dynamic=new Map<number,THREE.Group>(),objectPose=new Map<number,{x:number;angle:number}>();
+ const cargoFeedback=new Map<number,{paints:{material:THREE.MeshStandardMaterial;base:THREE.Color}[];indicator:THREE.Group;light:THREE.MeshBasicMaterial;halo:THREE.MeshBasicMaterial}>();
+ function addCargoFeedback(id:number,root:THREE.Group,paints:THREE.MeshStandardMaterial[],round:boolean){
+  // Private materials: one loaded crate must never tint other cargo or walls.
+  const light=new THREE.MeshBasicMaterial({color:'#ffffff',toneMapped:false});materials.add(light);
+  const halo=new THREE.MeshBasicMaterial({map:glowTexture,color:'#ffffff',transparent:true,opacity:.85,depthWrite:false,blending:THREE.AdditiveBlending,toneMapped:false});materials.add(halo);
+  const indicator=new THREE.Group();indicator.name='plate-indicator';indicator.visible=false;root.add(indicator);
+  mesh(haloGeo,halo,indicator,0,0,-.015).scale.setScalar(.85);
+  if(round)mesh(geo(new THREE.TorusGeometry(.426,.016,6,40)),light,indicator,0,0,.045);
+  else for(const side of [-1,1]){
+   box(indicator,light,side*.35,0,.39,.027,.58,.025);
+   box(indicator,light,0,side*.35,.39,.58,.027,.025);
+  }
+  cargoFeedback.set(id,{paints:paints.map(material=>({material,base:material.color.clone()})),indicator,light,halo});
+ }
  const bombs=new Map<number,{material:THREE.MeshStandardMaterial;labels:THREE.Mesh[];warning:THREE.Group}>();
  const timerMaterials=[1,2,3].map(n=>{const texture=canvasTexture(128,ctx=>{ctx.clearRect(0,0,128,128);ctx.fillStyle='#ffdc91';ctx.font='bold 100px monospace';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(String(n),64,67);});const material=new THREE.MeshBasicMaterial({map:texture,transparent:true,depthWrite:false,toneMapped:false});materials.add(material);return material;});
  const warningMaterial=new THREE.MeshBasicMaterial({color:'#ff9c36',transparent:true,opacity:.16,depthWrite:false,toneMapped:false});materials.add(warningMaterial);
  const ringGeo=geo(new THREE.TorusGeometry(.401,.009,6,40));
  for(const object of initial.objects){
-  const g=new THREE.Group();world.add(g);dynamic.set(object.id,g);
+  const g=new THREE.Group();g.name='cargo-'+object.id;world.add(g);dynamic.set(object.id,g);
   if(object.kind==='rock'){
-   const rock=mesh(sphere,silver,g);rock.scale.setScalar(.405);
+   const paint=mat('#a9b5b4',.68,.3),rock=mesh(sphere,paint,g);rock.name='cargo-body';rock.scale.setScalar(.405);
+   addCargoFeedback(object.id,g,[paint],true);
    for(const angle of [0,Math.PI/2]){const ring=mesh(ringGeo,dark,g);ring.rotation.y=angle+.35;ring.rotation.x=.45;ring.scale.setScalar(1);}
    for(const [x,y,z] of [[-.19,.18,.312],[.24,-.12,.307],[.04,.34,.21]]){const rivet=mesh(sphere,metal,g,x,y,z);rivet.scale.setScalar(.018);}
   }else if(object.kind==='crate'){
-   mesh(bevel(.73,.73,.52,.06),ivory,g,0,0,0);box(g,dark,0,0,.29,.58,.58,.045);
-   for(const angle of [-Math.PI/4,Math.PI/4]){const brace=box(g,metal,0,0,.34,.07,.63,.055);brace.rotation.z=angle;}
+   const paint=mat('#e3dfc5',.45,.38),body=mesh(bevel(.73,.73,.52,.06),paint,g);body.name='cargo-body';
+   const bracePaint=metal.clone(),panelPaint=dark.clone(),trimPaint=silver.clone();for(const m of [bracePaint,panelPaint,trimPaint])materials.add(m);
+   addCargoFeedback(object.id,g,[paint,bracePaint,panelPaint,trimPaint],false);box(g,panelPaint,0,0,.29,.58,.58,.045).name='cargo-panel';
+   for(const angle of [-Math.PI/4,Math.PI/4]){const brace=box(g,bracePaint,0,0,.34,.07,.63,.055);brace.name='cargo-brace';brace.rotation.z=angle;}
    for(const side of [-1,1]){
-    box(g,amber,side*.26,0,.36,.025,.27,.03);box(g,silver,0,side*.29,.34,.42,.045,.045);
-    for(const y of [-.29,.29])box(g,metal,side*.29,y,.30,.13,.13,.09);
+    box(g,amber,side*.26,0,.36,.025,.27,.03);box(g,trimPaint,0,side*.29,.34,.42,.045,.045).name='cargo-trim';
+    for(const y of [-.29,.29])box(g,bracePaint,side*.29,y,.30,.13,.13,.09);
    }
    box(g,cyan,0,0,.39,.09,.09,.035);
   }else if(object.kind==='bomb'){
@@ -407,21 +446,29 @@ export function createRobbyScene(canvas:HTMLCanvasElement,host:HTMLElement,initi
   mowerModels.set(mower.id,{root,sparks});
  }
  // Entire robot including hands, feet and antenna fits in < .9 x .94 cells.
- const robot=new THREE.Group();world.add(robot);
+ const robot=new THREE.Group();robot.name='robby';world.add(robot);
+ // Private paints: the shared ivory/cyan also belong to scenery and cargo.
+ const robotPaint=ivory.clone(),robotMetal=metal.clone(),robotLED=cyan.clone();for(const m of [robotPaint,robotMetal,robotLED])materials.add(m);
+ const robotShells=[{paint:robotPaint,base:ivory},{paint:robotMetal,base:metal}];
  const headGeo=bevel(.51,.32,.28,.08),bodyGeo=bevel(.34,.30,.23,.06),visorGeo=bevel(.40,.21,.045,.065);
- mesh(headGeo,ivory,robot,0,.20,.27);mesh(visorGeo,visor,robot,0,.20,.44);
- for(const x of [-.105,.105])box(robot,cyan,x,.205,.53,.05,.105,.025);
- mesh(bodyGeo,ivory,robot,0,-.14,.24);box(robot,dark,0,-.13,.405,.22,.15,.025);box(robot,amber,0,-.10,.43,.09,.03,.025);
- for(const y of [-.15,-.19])box(robot,metal,0,y,.435,.12,.012,.02);
+ mesh(headGeo,robotPaint,robot,0,.20,.27);mesh(visorGeo,visor,robot,0,.20,.44);
+ for(const x of [-.105,.105])box(robot,robotLED,x,.205,.53,.05,.105,.025).name='robby-led';
+ mesh(bodyGeo,robotPaint,robot,0,-.14,.24).name='robby-body';box(robot,dark,0,-.13,.405,.22,.15,.025);box(robot,amber,0,-.10,.43,.09,.03,.025);
+ for(const y of [-.15,-.19])box(robot,robotMetal,0,y,.435,.12,.012,.02);
  for(const side of [-1,1]){
-  const ear=mesh(sphere,metal,robot,side*.285,.2,.26);ear.scale.set(.055,.09,.075);
-  box(robot,cyan,side*.31,.2,.32,.025,.09,.04);
-  const shoulder=mesh(sphere,metal,robot,side*.225,-.065,.27);shoulder.scale.setScalar(.055);
-  box(robot,metal,side*.245,-.145,.27,.055,.14,.065);const hand=mesh(sphere,ivory,robot,side*.29,-.225,.29);hand.scale.set(.05,.045,.05);
-  box(robot,dark,side*.10,-.335,.24,.085,.10,.10);box(robot,ivory,side*.105,-.40,.29,.14,.08,.19);
+  const ear=mesh(sphere,robotMetal,robot,side*.285,.2,.26);ear.scale.set(.055,.09,.075);
+  box(robot,robotLED,side*.31,.2,.32,.025,.09,.04);
+  const shoulder=mesh(sphere,robotMetal,robot,side*.225,-.065,.27);shoulder.scale.setScalar(.055);
+  box(robot,robotMetal,side*.245,-.145,.27,.055,.14,.065).name='robby-arm';const hand=mesh(sphere,robotPaint,robot,side*.29,-.225,.29);hand.scale.set(.05,.045,.05);
+  box(robot,dark,side*.10,-.335,.24,.085,.10,.10);box(robot,robotPaint,side*.105,-.40,.29,.14,.08,.19);
  }
- box(robot,metal,0,.41,.26,.025,.07,.025);mesh(sphere,cyan,robot,0,.46,.26).scale.setScalar(.025);
+ box(robot,robotMetal,0,.41,.26,.025,.07,.025);mesh(sphere,robotLED,robot,0,.46,.26).scale.setScalar(.025);
  const robotSize=new THREE.Box3().setFromObject(robot).getSize(new THREE.Vector3());
+ const robotHaloPaint=new THREE.MeshBasicMaterial({map:glowTexture,color:'#ffffff',transparent:true,opacity:.9,depthWrite:false,blending:THREE.AdditiveBlending,toneMapped:false});materials.add(robotHaloPaint);
+ const robotHalo=mesh(haloGeo,robotHaloPaint,robot,0,0,.18);robotHalo.name='robby-plate-halo';robotHalo.scale.setScalar(.86);robotHalo.visible=false;
+ const robotEyePaint=new THREE.MeshBasicMaterial({map:glowTexture,color:'#ffffff',transparent:true,opacity:.85,depthWrite:false,blending:THREE.AdditiveBlending,toneMapped:false});materials.add(robotEyePaint);
+ const robotEyeGlow=new THREE.Group();robotEyeGlow.name='robby-eye-glow';robotEyeGlow.visible=false;robot.add(robotEyeGlow);
+ for(const x of [-.105,.105])mesh(haloGeo,robotEyePaint,robotEyeGlow,x,.205,.56).scale.set(.07,.13,1);
  const exitCell=initial.tiles.indexOf('exit'),[ex,ey]=pos(exitCell%initial.width,Math.floor(exitCell/initial.width)),exitGroup=new THREE.Group();exitGroup.position.set(ex,ey,.1);world.add(exitGroup);
  const portalFallback=new THREE.Group();exitGroup.add(portalFallback);
  mesh(tileGeo,metal,portalFallback);box(portalFallback,visor,0,0,.24,.73,.77,.08);
@@ -464,7 +511,12 @@ export function createRobbyScene(canvas:HTMLCanvasElement,host:HTMLElement,initi
   for(const link of links){
    link.mesh.material=link.faded;
    const faded=Array.isArray(link.faded)?link.faded:[link.faded],original=Array.isArray(link.original)?link.original:[link.original];
-   faded.forEach((m,i)=>m.opacity=original[i].opacity*opacity);
+   faded.forEach((m,i)=>{
+    const source=original[i];m.opacity=source.opacity*opacity;
+    // Retained fade copies must follow live plate colours on later transports.
+    if((m instanceof THREE.MeshBasicMaterial||m instanceof THREE.MeshStandardMaterial)&&(source instanceof THREE.MeshBasicMaterial||source instanceof THREE.MeshStandardMaterial))m.color.copy(source.color);
+    if(m instanceof THREE.MeshStandardMaterial&&source instanceof THREE.MeshStandardMaterial){m.emissive.copy(source.emissive);m.emissiveIntensity=source.emissiveIntensity;}
+   });
   }
  }
  const transportBeams=Array.from({length:transportPads.size},()=>{
@@ -550,7 +602,8 @@ export function createRobbyScene(canvas:HTMLCanvasElement,host:HTMLElement,initi
   }
   for(const [index,plate] of pressurePlates){
    const pressed=robbyPlatePressed(state,index%state.width,Math.floor(index/state.width));
-   plate.face.position.z+=((pressed?-.055:0)-plate.face.position.z)*speed;plate.light.emissiveIntensity=pressed?2:.4;
+   plate.face.position.z+=((pressed?-.105:0)-plate.face.position.z)*speed;
+   plate.suspension.scale.z=1+plate.face.position.z/.175;plate.light.emissiveIntensity=pressed?2:.4;
   }
   const circuitInputs=new Map((state.circuits??[]).map(c=>[c.channel,robbyCircuitInputs(state,c.channel)]));
   host.dataset.circuitInputs=[...circuitInputs].filter(([,v])=>v.required>1).map(([channel,v])=>`${channel}:${v.active}/${v.required}`).join(',');
@@ -565,6 +618,11 @@ export function createRobbyScene(canvas:HTMLCanvasElement,host:HTMLElement,initi
    gate.doors.forEach((door,i)=>{door.position.x=(i===0?-1:1)*(.19+gate.open*.20);door.scale.x=.37*(1-gate.open*.85);});
    gate.beams.visible=!open;gate.light.emissiveIntensity=open?1.8:.6;
   }
+  const robotPlate=robbyPlateColor(state,state.player);robotHalo.visible=!!robotPlate;
+  for(const {paint,base} of robotShells){paint.color.set(robotPlate??base.color);paint.emissive.set(robotPlate??'#000000');paint.emissiveIntensity=robotPlate ? 3.2 : 0;}
+  robotLED.color.set(robotPlate??cyan.color);robotLED.emissive.set(robotPlate??cyan.emissive);robotLED.emissiveIntensity=robotPlate ? 5.5 : cyan.emissiveIntensity;
+  robotEyeGlow.visible=!!robotPlate;
+  if(robotPlate){robotHaloPaint.color.set(robotPlate);robotEyePaint.color.set(robotPlate);}
   const [rx,ry]=pos(state.player.x,state.player.y);if(state.warps?.some(w=>w.entity==='robot'&&w.tick===state.tick))robot.position.set(rx,ry,0);robot.position.x+=(rx-robot.position.x)*speed;robot.position.y+=(ry-robot.position.y)*speed;
   const impact=state.phase==='lost'?robbyImpactPose(impactSeconds,reduced.matches,state.beltImpact?.direction??0):null;
   robot.visible=true;robot.rotation.z=impact?.tilt??0;robot.scale.set(impact?.scaleX??1,impact?.scaleY??1,1);
@@ -576,6 +634,12 @@ export function createRobbyScene(canvas:HTMLCanvasElement,host:HTMLElement,initi
   for(const g of dynamic.values())g.visible=false;
   for(const ob of state.objects){
    const g=dynamic.get(ob.id)!;g.visible=true;const old=objectPose.get(ob.id),[x,y]=pos(ob.x,ob.y);
+   const feedback=cargoFeedback.get(ob.id);
+   if(feedback){
+    const color=robbyCargoPlateColor(state,ob);feedback.indicator.visible=!!color;
+    for(const {material,base} of feedback.paints){material.color.set(color??base);material.emissive.set(color??'#000000');material.emissiveIntensity=color ? 2.4 : 0;}
+    if(color){feedback.light.color.set(color);feedback.halo.color.set(color);}
+   }
    const warped=state.warps?.some(w=>w.entity===ob.id&&w.tick===state.tick);if(warped)g.position.set(x,y,.39);
    let angle=old?.angle??0;if(warped||!animate||reduced.matches)angle=0;else if(ob.kind==='rock'&&old&&old.x!==ob.x)angle-=(ob.x-old.x)*Math.PI*.7;
    objectPose.set(ob.id,{x:ob.x,angle});g.position.x+=(x-g.position.x)*speed;g.position.y+=(y-g.position.y)*speed;g.position.z=.39;g.rotation.z+=(angle-g.rotation.z)*speed;
