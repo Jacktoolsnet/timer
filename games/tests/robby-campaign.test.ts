@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import {newRobby,robbyLevelRows,stepRobby,robbyTile,robbyGateOpen,robbyBarrierOpen,robbyTransportTarget,ROBBY_DELTAS,ROBBY_LEVEL_COUNT,ROBBY_BARRIER_CLOSED_TICKS,ROBBY_BARRIER_OPEN_TICKS,type Direction} from '../src/lib/robby-engine.ts';
 import {robbyHasPossibleRoute} from '../src/lib/robby-route.ts';
 /** Historical 25–70 keep mechanic coverage; revised chapters have their own real-input suites. */
-const campaignRows=(level:number)=>level<70?robbyPrototypeRows(level):robbyLevelRows(level);
+const campaignRows=(level:number)=>level<80?robbyPrototypeRows(level):robbyLevelRows(level);
 
 /** Replay only real inputs and idle ticks. Never edit the simulation to "solve" a room. */
 function solution(level:number,waitForBonuses=false,collectBonus=false,initialDelay=0){
@@ -32,7 +32,7 @@ function solution(level:number,waitForBonuses=false,collectBonus=false,initialDe
      queue.push({...dest,path:[...p.path,d]});
     }
    }
-   if(!path?.length&&level>=70){tick();continue;}
+   if(!path?.length&&level>=80){tick();continue;}
    assert.ok(path?.length,`no route in ${level+1} to ${tx},${ty} from ${game.player.x},${game.player.y}: ${JSON.stringify(game.objects)}`);
    const [dx,dy]=ROBBY_DELTAS[path![0]],x=game.player.x+dx,y=game.player.y+dy;
    if(robbyTile(game,x,y)==='barrier'&&!robbyBarrierOpen(game,x,y)){tick();continue;}
@@ -432,8 +432,8 @@ function solution(level:number,waitForBonuses=false,collectBonus=false,initialDe
  assert.deepEqual(replay,game);return {game,inputs};
 }
 for(let level=24;level<ROBBY_LEVEL_COUNT;level++){
- test(`${level<70?'archived prototype':'workshop'} ${level+1}: complete reproducible solution with no false dead ends`,()=>{solution(level);});
- test(`${level<70?'archived prototype':'workshop'} ${level+1}: mandatory goals remain solvable after bonus expiry`,()=>{solution(level,true);});
+ test(`${level<80?'archived prototype':'workshop'} ${level+1}: complete reproducible solution with no false dead ends`,()=>{solution(level);});
+ test(`${level<80?'archived prototype':'workshop'} ${level+1}: mandatory goals remain solvable after bonus expiry`,()=>{solution(level,true);});
 }
 
 test('archived original mechanics fixtures 01–24 retain their exact layouts',async()=>{
@@ -564,7 +564,7 @@ for(const level of [70,71,72,73,75,76,78,79]){
  });
 }
 test('the separated garden helper cannot undermine the mandatory fragile delivery after a long wait',()=>{
- const game=newRobby(robbyLevelRows(75));
+ const game=newRobby(campaignRows(75));
  for(let i=0;i<2000;i++){
   stepRobby(game);assert.equal(robbyHasPossibleRoute(game),true);
   assert.ok(game.mowers?.every(m=>m.x>=9&&m.x<=10&&m.y>=2&&m.y<=6));
@@ -579,11 +579,11 @@ test('the garden finale portal cannot bypass either of its two mandatory weights
  }
 });
 
-test('workshops 71–80 retain their exact published layouts and board identities',async()=>{
+test('archived workshops 71–80 retain their original mechanic layouts',async()=>{
  const {readFileSync}=await import('node:fs'),{createHash}=await import('node:crypto');
  const hashes=JSON.parse(readFileSync(new URL('./fixtures/robby-expansion-71-80.json',import.meta.url),'utf8'));
  assert.equal(hashes.length,10);
- for(let i=0;i<10;i++)assert.equal(createHash('sha256').update(robbyLevelRows(i+70).join('\n')).digest('hex'),hashes[i]);
+ for(let i=0;i<10;i++)assert.equal(createHash('sha256').update(campaignRows(i+70).join('\n')).digest('hex'),hashes[i]);
 });
 test('the bonus constellation offers both groups, two mature seeds, mushrooms and gold',()=>{
  const {game}=solution(87,false,true);assert.equal(game.score,2600);assert.deepEqual([...game.bonusGroups!].sort(),[1,2]);

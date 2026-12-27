@@ -12,6 +12,43 @@ test.beforeEach(async({page})=>{
  await page.route('**/*',r=>['127.0.0.1','localhost'].includes(new URL(r.request().url()).hostname)?r.continue():r.abort());
 });
 
+test('level overview has one outer workshop frame and a continuous dark interior',async({page},info)=>{
+ await page.goto('/de/jacktools-robby-quest/');
+ // Render the levels-screen markup without starting a WebGL scene.
+ await page.locator('#robby-overlay').evaluate(overlay=>{
+  overlay.dataset.screen='levels';
+  overlay.querySelector<HTMLElement>('.robby-menu')!.hidden=true;
+  overlay.querySelector<HTMLElement>('#robby-journey')!.hidden=false;
+ });
+ const overlay=page.locator('#robby-overlay'),journey=page.locator('#robby-journey');
+ await expect(journey).toBeVisible();await expect(journey.locator('[data-robby-level]')).toHaveCount(ROBBY_LEVEL_COUNT);
+ const checkBackground=async()=>{
+  await expect(overlay).toHaveCSS('background-color','rgb(7, 23, 21)');
+  await expect(overlay).toHaveCSS('background-image','none');
+  await expect(overlay).toHaveCSS('border-image-source',/robby-workshop-background\.webp/);
+  await expect(overlay).toHaveCSS('border-image-slice','110 170 90');
+  const frame=await overlay.evaluate(el=>{
+   const style=getComputedStyle(el),bounds=el.getBoundingClientRect(),content=el.querySelector('#robby-journey')!.getBoundingClientRect();
+   return {width:parseFloat(style.borderLeftWidth),inside:content.left>=bounds.left+parseFloat(style.borderLeftWidth)&&content.right<=bounds.right-parseFloat(style.borderRightWidth),encloses:bounds.top<=content.top&&bounds.bottom>=content.bottom};
+  });
+  expect(frame.width).toBeGreaterThanOrEqual(12);expect(frame.width).toBeLessThanOrEqual(32);
+  expect(frame).toMatchObject({inside:true,encloses:true});
+  expect(await overlay.evaluate(el=>getComputedStyle(el,'::before').content)).toBe('none');
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth)).toBe(false);
+ };
+ await checkBackground();
+ await journey.locator('[data-robby-level="0"]').scrollIntoViewIfNeeded();
+ await page.screenshot({path:info.outputPath('level-overview-start.png')});
+ await journey.locator('[data-robby-level="'+(ROBBY_LEVEL_COUNT-1)+'"]').scrollIntoViewIfNeeded();
+ await checkBackground();await page.screenshot({path:info.outputPath('level-overview-end.png')});
+ await page.setViewportSize({width:320,height:844});await checkBackground();
+ // The change is limited to level selection, not the actual workshop artwork.
+ await expect(page.locator('#robby-view')).toHaveCSS('visibility','hidden');
+ await expect(page.locator('#robby-view')).toHaveCSS('background-image',/robby-workshop-background\.webp/);
+ await overlay.evaluate(el=>{el.dataset.screen='menu';});
+ await expect(overlay).toHaveCSS('border-image-source','none');
+});
+
 for(const lang of ['de','en','es','fr'] as const){
  test(`${lang}: current guide is structured, localized, printable and readable without scripts`,async({page},info)=>{
   const c=robbyCopy[lang],g=robbyGuideCopy[lang],{chapters}=robbyCampaignCopy(lang);

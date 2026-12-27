@@ -8,6 +8,7 @@ for(const lang of ['de','en','es','fr'] as const){
   const c=copy[lang],path=`/${lang}/games/jacktools-robby-quest/`,base=`https://games.jacktools.net/${lang}/`;
   await page.goto(path);
   await expect(page.locator('h1')).toHaveText('JackTools Robby Quest');
+  expect(await page.locator('.company-robby-detail').innerText()).not.toMatch(/prototyp|prototipo/i);
   await expect(page.locator('meta[name=description]')).toHaveAttribute('content',c.summary);
   await expect(page.locator('.games-hero')).toContainText('100');
   await expect(page.locator('.company-game-intro')).toContainText(c.intro);

@@ -14,6 +14,8 @@ for(const [index,id] of ids.entries()){
   await expect(hero).toBeInViewport();
   await expect(page.locator('h1')).toHaveCount(1);
   await expect(page.locator('#games .product-card')).toHaveCount(3);
+  for(const game of ids.slice(1))expect(await page.locator(`[data-game-card=${game}]`).innerText()).not.toMatch(/prototyp|prototipo/i);
+  if(id!=='jacktools-racer')expect(await hero.innerText()).not.toMatch(/prototyp|prototipo/i);
   await expect(hero.locator('img')).toBeVisible();
   expect(await hero.locator('img').evaluate((img:HTMLImageElement)=>img.complete&&img.naturalWidth>0)).toBe(true);
   await page.locator('.header-nav a[href$="#tools"]').click();
@@ -35,6 +37,9 @@ for(const lang of ['de','en','es','fr']){
   test(lang+': '+id+' has a localized description and real game link',async({page})=>{
    await page.goto(`/${lang}/games/${id}/`);
    await expect(page.locator('h1')).toHaveText(id==='jackinvaders'?'JackInvaders':'JackTools Robby Quest');
+   expect(await page.locator('article.company-games').innerText()).not.toMatch(/prototyp|prototipo/i);
+   expect(await page.locator('meta[name=description]').getAttribute('content')).not.toMatch(/prototyp|prototipo/i);
+   expect(await page.locator('article img').getAttribute('alt')).not.toMatch(/prototyp|prototipo/i);
    await expect(page.locator('link[rel=canonical]')).toHaveAttribute('href',`https://jacktools.net/${lang}/games/${id}/`);
    await expect(page.locator('article img')).toBeVisible();
    await expect(page.locator('article a.games-primary').first()).toHaveAttribute('href',new RegExp(`https://games.jacktools.net/${lang}/`));

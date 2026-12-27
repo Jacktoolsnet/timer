@@ -15,6 +15,7 @@ test('JackTools Robby Quest diary is localized and indexed with working game lin
   await expect(page.locator('.blog-home .blog-post-card:visible')).toHaveAttribute('href',post.path);
   await page.locator('.blog-home .blog-post-card:visible').click();
   await expect(page.locator('h1')).toHaveText(post.title);
+  expect(await page.locator('.article-body').innerText()).not.toMatch(/prototyp|prototipo/i);
   await expect(page.locator('html')).toHaveAttribute('lang',lang);
   await expect(page.locator('meta[name=description]')).toHaveAttribute('content',post.description);
   await expect(page.locator('link[rel=canonical]')).toHaveAttribute('href','https://jacktools.net'+post.path);

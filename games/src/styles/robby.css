@@ -141,8 +141,9 @@
 /* Illustrated workshop timeline. One document/fullscreen scroll surface only. */
 .robby-menu .robby-level-picker{width:100%;margin:0;justify-content:flex-start}
 .robby-level-picker>b{margin-left:auto;color:#a8e8be;font-size:20px}
-#robby-overlay[data-screen=levels]{align-items:start;isolation:isolate;background:#071e1b}
-#robby-overlay[data-screen=levels]:before{content:'';position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,#051e18b3,#071e1bf0 19%,#071e1bf5 81%,#051e18b3),url('/images/robby-workshop-background.webp') center top / max(100%,1000px) auto repeat-y;filter:blur(2px);opacity:.85}
+/* One workshop frame around the whole journey; its center stays dark and unbroken.
+   Nine-slicing reuses only the artwork's edges, never its center panel. */
+#robby-overlay[data-screen=levels]{align-items:start;isolation:isolate;background:#071715;border:clamp(12px,2.4vw,32px) solid #665d49;border-image:url('/images/robby-workshop-background.webp') 110 170 90 170 / 1 / 0 round}
 #robby-stage:has(#robby-journey:not([hidden])) #robby-view{height:min(80dvh,640px);min-height:0;visibility:hidden}
 .robby-journey{position:relative;z-index:1;width:min(760px,100%);min-width:0;margin:auto;padding:8px 12px 32px;color:#efe9d4;font-family:"Trebuchet MS",system-ui,sans-serif}
 .robby-journey-heading{position:relative;display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:22px;padding:14px 0;border-bottom:1px solid #ba9c525c;text-align:left}
@@ -200,6 +201,7 @@
  .robby-journey h2{font-size:20px}
 }
 @media(forced-colors:active){
+ #robby-overlay[data-screen=levels]{border:2px solid CanvasText;border-image:none}
  .robby-level-art,.robby-level-badge{border-color:ButtonText}
  .robby-level-card[aria-current=true]{outline:2px solid Highlight;outline-offset:-2px}
  .robby-level-card[aria-current=true] .robby-level-art{border-color:Highlight}

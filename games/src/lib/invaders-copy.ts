@@ -2,7 +2,7 @@ import type {Language} from './i18n';
 const en={
   "getReady": "Get ready",
   "title": "JackInvaders",
-  "play": "Play prototype",
+  "play": "Play game",
   "back": "Games overview",
   "resume": "Continue",
   "restart": "New mission",
@@ -29,16 +29,15 @@ const en={
   "confirm": "Confirm and continue",
   "revoke": "Withdraw confirmations",
   "error": "The 3D view could not be started. Please reload or try a WebGL-capable browser.",
-  "prototype": "First playable prototype",
   "documents": "Documents for JackInvaders",
   "privacyBody": "Gameplay is simulated locally in your browser. The global leaderboard and voluntary publication are described below. No names or control recordings are uploaded; the game has no analytics or in-game advertising. Loading the site still involves the hosting provider; operator and hosting information is described in the Games portal privacy notice. Complete start confirmations are remembered under jacktools-invaders-entry-v1 in browser storage, separately from Racer confirmations. You can withdraw them in the game menu or delete local preferences. If storage is blocked, they apply only for this visit. Appearance settings are shared with the Games portal; their storage is optional.",
-  "termsBody": "JackInvaders is a free, experimental single-player browser game for adults aged 18 and over. Its mechanics, balance and availability may change. It has no purchases, prizes or paid competition. No uninterrupted availability or preservation of scores is promised. Statutory rights remain unaffected. The operator is identified in the Games portal legal notice."
+  "termsBody": "JackInvaders is a free single-player browser game for adults aged 18 and over. Its mechanics, balance and availability may change. It has no purchases, prizes or paid competition. No uninterrupted availability or preservation of scores is promised. Statutory rights remain unaffected. The operator is identified in the Games portal legal notice."
 };
 type Copy={[K in keyof typeof en]:string};
 const de:Copy={
   "getReady": "Bereit machen",
   "title": "JackInvaders",
-  "play": "Prototyp ausprobieren",
+  "play": "Spiel starten",
   "back": "Games-Übersicht",
   "resume": "Weiter",
   "restart": "Neue Mission",
@@ -65,15 +64,14 @@ const de:Copy={
   "confirm": "Bestätigen und weiter",
   "revoke": "Bestätigungen zurücknehmen",
   "error": "Die 3D-Ansicht konnte nicht gestartet werden. Bitte neu laden oder einen WebGL-fähigen Browser verwenden.",
-  "prototype": "Erster spielbarer Prototyp",
   "documents": "Dokumente zu JackInvaders",
   "privacyBody": "Das Spiel wird lokal in deinem Browser berechnet. Die globale Bestenliste und das freiwillige Veröffentlichen werden unten beschrieben. Namen oder Aufzeichnungen deiner Eingaben werden nicht übertragen; das Spiel hat keine Analysefunktionen oder Werbung im Spiel. Beim Laden der Seite ist weiterhin der Hosting-Anbieter beteiligt; Betreiber- und Hostingangaben stehen in der Datenschutzerklärung des Games-Portals. Vollständige Startbestätigungen werden unter jacktools-invaders-entry-v1 im Browserspeicher gemerkt, getrennt von den Racer-Bestätigungen. Du kannst sie im Spielmenü zurücknehmen oder über das Löschen lokaler Einstellungen entfernen. Bei gesperrtem Speicher gelten sie nur für diesen Besuch. Die Darstellungseinstellungen werden mit dem Games-Portal geteilt; ihr Speichern ist optional.",
-  "termsBody": "JackInvaders ist ein kostenloses, experimentelles Einzelspieler-Browserspiel für Erwachsene ab 18 Jahren. Spielmechanik, Balance und Verfügbarkeit können sich ändern. Es gibt keine Käufe, Gewinne oder bezahlten Wettbewerbe. Eine unterbrechungsfreie Verfügbarkeit oder das Erhalten von Punkteständen wird nicht zugesagt. Gesetzliche Rechte bleiben unberührt. Die Betreiberangaben stehen im Impressum des Games-Portals."
+  "termsBody": "JackInvaders ist ein kostenloses Einzelspieler-Browserspiel für Erwachsene ab 18 Jahren. Spielmechanik, Balance und Verfügbarkeit können sich ändern. Es gibt keine Käufe, Gewinne oder bezahlten Wettbewerbe. Eine unterbrechungsfreie Verfügbarkeit oder das Erhalten von Punkteständen wird nicht zugesagt. Gesetzliche Rechte bleiben unberührt. Die Betreiberangaben stehen im Impressum des Games-Portals."
 };
 const es:Copy={
   "getReady": "Prepárate",
   "title": "JackInvaders",
-  "play": "Probar prototipo",
+  "play": "Jugar",
   "back": "Todos los juegos",
   "resume": "Continuar",
   "restart": "Nueva misión",
@@ -100,15 +98,14 @@ const es:Copy={
   "confirm": "Confirmar y continuar",
   "revoke": "Retirar confirmaciones",
   "error": "No se pudo iniciar la vista 3D. Recarga o utiliza un navegador compatible con WebGL.",
-  "prototype": "Primer prototipo jugable",
   "documents": "Documentos de JackInvaders",
   "privacyBody": "El juego se calcula localmente en tu navegador. La clasificación global y la publicación voluntaria se describen a continuación. No se envían nombres ni grabaciones de controles; no hay analítica ni publicidad dentro del juego. La carga de la página implica al proveedor de alojamiento: consulta los datos del operador y alojamiento en la privacidad del portal Games. Las confirmaciones completas se recuerdan en jacktools-invaders-entry-v1, separadas de Racer. Puedes retirarlas en el menú o borrar los ajustes locales. Si el almacenamiento está bloqueado, solo valen para esta visita. Los ajustes visuales son compartidos con el portal y guardarlos es opcional.",
-  "termsBody": "JackInvaders es un juego experimental gratuito para un jugador, dirigido a adultos de 18 años o más. La mecánica, el equilibrio y la disponibilidad pueden cambiar. No hay compras, premios ni competiciones de pago. No se garantiza disponibilidad continua ni conservación de puntuaciones. Tus derechos legales no se ven afectados. El operador figura en el aviso legal del portal Games."
+  "termsBody": "JackInvaders es un juego gratuito para un jugador, dirigido a adultos de 18 años o más. La mecánica, el equilibrio y la disponibilidad pueden cambiar. No hay compras, premios ni competiciones de pago. No se garantiza disponibilidad continua ni conservación de puntuaciones. Tus derechos legales no se ven afectados. El operador figura en el aviso legal del portal Games."
 };
 const fr:Copy={
   "getReady": "Préparez-vous",
   "title": "JackInvaders",
-  "play": "Essayer le prototype",
+  "play": "Jouer",
   "back": "Tous les jeux",
   "resume": "Continuer",
   "restart": "Nouvelle mission",
@@ -135,9 +132,8 @@ const fr:Copy={
   "confirm": "Confirmer et continuer",
   "revoke": "Retirer les confirmations",
   "error": "Impossible de démarrer la vue 3D. Rechargez la page ou utilisez un navigateur compatible WebGL.",
-  "prototype": "Premier prototype jouable",
   "documents": "Documents de JackInvaders",
   "privacyBody": "Le jeu est simulé localement dans votre navigateur. Le classement mondial et la publication volontaire sont décrits ci-dessous. Aucun nom ni enregistrement des commandes n’est transmis ; le jeu ne comporte ni analyse ni publicité. Le chargement implique l’hébergeur : consultez les informations de l’exploitant et de l’hébergement dans la confidentialité du portail Games. Les confirmations complètes sont mémorisées sous jacktools-invaders-entry-v1, séparément de Racer. Vous pouvez les retirer dans le menu ou supprimer les réglages locaux. Si le stockage est bloqué, elles ne valent que pour cette visite. Les réglages visuels sont partagés avec le portail ; leur enregistrement est facultatif.",
-  "termsBody": "JackInvaders est un jeu expérimental gratuit en solo, destiné aux adultes de 18 ans et plus. La mécanique, l’équilibrage et la disponibilité peuvent changer. Il ne propose ni achats, ni prix, ni compétitions payantes. La disponibilité permanente et la conservation des scores ne sont pas garanties. Vos droits légaux restent inchangés. L’exploitant est indiqué dans les mentions légales du portail Games."
+  "termsBody": "JackInvaders est un jeu gratuit en solo, destiné aux adultes de 18 ans et plus. La mécanique, l’équilibrage et la disponibilité peuvent changer. Il ne propose ni achats, ni prix, ni compétitions payantes. La disponibilité permanente et la conservation des scores ne sont pas garanties. Vos droits légaux restent inchangés. L’exploitant est indiqué dans les mentions légales du portail Games."
 };
 export const invadersCopy:Record<Language,Copy>={en,de,es,fr};
