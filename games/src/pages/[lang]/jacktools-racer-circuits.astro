@@ -1,6 +1,7 @@
 ---
 import Layout from '../../layouts/Layout.astro';
-import RacerBrand from '../../components/RacerBrand.astro';
+import RacerSelection from '../../components/RacerSelection.astro';
+import VehicleGarage from '../../components/VehicleGarage.astro';
 import CircuitTrackCard from '../../components/CircuitTrackCard.astro';
 import {languages,type Language} from '../../lib/i18n';
 import {circuitCopy} from '../../lib/circuit-copy';
@@ -12,8 +13,8 @@ const {lang}=Astro.props as {lang:Language},t=circuitCopy[lang],selection=circui
 ---
 <Layout lang={lang} title={'JackTools Racer · '+selection.title} description={speedwayCopy[lang].choose+' '+selection.intro} route="jacktools-racer-circuits">
  <script type="application/ld+json" set:html={JSON.stringify({'@context':'https://schema.org','@type':'CollectionPage',name:selection.title,inLanguage:lang,url:new URL('/'+lang+'/jacktools-racer-circuits/',Astro.site).href,mainEntity:{'@type':'ItemList',numberOfItems:CIRCUIT_TRACKS.length,itemListElement:CIRCUIT_TRACKS.map((track,i)=>({'@type':'ListItem',position:i+1,name:track.id==='neon-ring'?t.track:speedwayCopy[lang].track,url:new URL('/'+lang+'/'+track.route+'/',Astro.site).href}))}}).replaceAll('<','\\u003c')}/>
- <div class="race-heading"><a href={'/'+lang+'/jacktools-racer-modes/'}>← {t.select}</a></div>
- <section class="intro"><p class="eyebrow"><RacerBrand/></p><h1>{selection.title}</h1><p class="intro-copy">{speedwayCopy[lang].choose}</p></section>
+ <RacerSelection title={selection.title} description={speedwayCopy[lang].choose} backHref={'/'+lang+'/jacktools-racer-modes/'} backLabel={t.select}>
+ <VehicleGarage slot="actions" lang={lang} menu/>
  <div class="circuit-catalog">{CIRCUIT_TRACKS.map(track=><CircuitTrackCard lang={lang} track={track}/>)}</div>
+ </RacerSelection>
 </Layout>
-<style>.circuit-catalog{display:grid;gap:28px;max-width:1000px;margin:35px auto 60px}</style>

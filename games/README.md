@@ -19,6 +19,12 @@ Auch Racers Modus-/Streckenauswahl ist Teil dieser App-Ansicht. Der Website-Head
 Footer und die Hintergrundanimation sind dort ausgeblendet. Übersichten,
 Spielbeschreibungen, Anleitungen und rechtliche Dokumente behalten das normale Layout.
 
+Racers Modus- und Streckenauswahl verwenden dieselbe dunkle Neon-Konsole wie das
+Pausenmenü (`RacerSelection.astro`, `racer-selection.css`). Beide Ansichten öffnen
+die Fahrzeug-Garage im Spielstil; die Streckenansicht bietet außerdem einen
+Zurück-Button zur Moduswahl. Auf schmalen Displays stehen die Karten untereinander.
+Die gespeicherte Farb-/Stileinstellung der Games-Website wird dabei nicht verändert.
+
 Ein gemeinsames, in DE/EN/ES/FR beschriftetes X führt zur jeweiligen Games-Startseite.
 Bei laufender Partie fragt der echte Spielcontroller vor dem Pausieren seinen Zustand ab:
 Die Rückfrage veröffentlicht oder löscht nichts; Abbrechen lässt das Spiel pausiert.

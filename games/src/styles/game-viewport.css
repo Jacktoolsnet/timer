@@ -45,7 +45,7 @@ body[data-game-page] .game-exit-actions{display:grid;grid-template-columns:1fr 1
 body[data-game-page] .game-exit-actions :is(a,button){box-sizing:border-box;display:flex;align-items:center;justify-content:center;text-align:center;min-height:48px;padding:10px 12px;border:1px solid #6699a8;border-radius:9px;font:600 13px/1.5 system-ui,sans-serif;text-decoration:none;background:#193246;color:#e5f8ff;cursor:pointer}
 body[data-game-page] .game-exit-actions [data-game-exit-confirm]{background:#98eced;color:#092332;border-color:#98eced}
 body[data-game-page] .game-exit-actions :focus-visible{outline:3px solid #fff;outline-offset:3px}
-/* Selection screens are part of Racer, but still follow the player's theme. */
+/* Racer's in-app selections share the arcade menu instead of the portal theme. */
 body[data-game-page=selection] #main{overflow:auto;overscroll-behavior:contain;padding:calc(68px + var(--game-safe-top)) max(20px,var(--game-safe-right)) calc(24px + var(--game-safe-bottom)) max(20px,env(safe-area-inset-left,0px));box-sizing:border-box}
 body[data-game-page=selection] .intro{margin-top:0}
 body[data-game-page=selection] .game-exit-link{background:var(--surface);color:var(--text);border-color:var(--line)}

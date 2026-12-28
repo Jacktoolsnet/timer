@@ -1,0 +1,21 @@
+---
+import RacerBrand from './RacerBrand.astro';
+import '../styles/racer-selection.css';
+interface Props {title:string;description:string;backHref?:string;backLabel?:string}
+const {title,description,backHref,backLabel}=Astro.props;
+---
+<section class="racer-selection" aria-labelledby="selection-title">
+ <header class="selection-header">
+  <div class="selection-top">
+   <div class="race-menu-brand selection-brand"><img src="/images/jacktools-racer-mark.svg" width="64" height="50" alt=""/><RacerBrand game/></div>
+   <div class="selection-actions">
+    {backHref&&<a class="race-menu-button selection-back" href={backHref} aria-label={backLabel} title={backLabel}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m14 6-6 6 6 6M8 12h12"/></svg></a>}
+    <slot name="actions"/>
+   </div>
+  </div>
+  <h1 id="selection-title">{title}</h1>
+  <p class="selection-description">{description}</p>
+ </header>
+ <slot/>
+ <slot name="footer"/>
+</section>

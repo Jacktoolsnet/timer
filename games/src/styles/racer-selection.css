@@ -1,0 +1,72 @@
+/* These routes are now part of the arcade UI, not the themed Games portal.
+ * Local tokens leave the player's saved portal appearance untouched. */
+body[data-game-page=selection]{
+ --bg:#080c1c;--surface:#0b192c;--text:#e3faff;--muted:#a9c1d6;
+ --accent:#63efff;--accent-soft:#11263b;--line:#35526b;--track:#0a1324;
+ --shadow:0 0 32px #10b6df12;--portal-radius:4px 4px 14px 4px;
+ --portal-control-radius:4px;--portal-heading:ui-monospace,monospace;
+ color-scheme:dark;color:var(--text);font-family:ui-monospace,monospace;
+ background:radial-gradient(ellipse at 18% 0%,#15304c99,transparent 58%),radial-gradient(ellipse at 100% 100%,#30153c66,transparent 52%),#080c1c;
+}
+body[data-game-page=selection] #main{display:flex;flex-direction:column}
+.racer-selection{box-sizing:border-box;flex:none;width:min(100%,1080px);margin:auto;padding:28px;border:1px solid #45d7ec66;border-top:2px solid #67efff;border-radius:4px 4px 18px 4px;background:linear-gradient(135deg,#10213af5,#080f20fa 70%);box-shadow:0 0 0 4px #05102466,0 0 65px #10b6df20}
+.selection-header{margin-bottom:24px;padding-bottom:22px;border-bottom:1px solid #35526b}
+.selection-top{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:20px;margin-bottom:24px}
+.selection-brand{display:flex;align-items:center;gap:12px;margin:0;font:italic 800 20px/1 ui-monospace,monospace;letter-spacing:2px}
+.selection-brand>img{display:block;object-fit:contain;filter:drop-shadow(0 0 10px #24dfff30)}
+.selection-brand .racer-brand-name{font-size:26px}
+.selection-actions{display:flex;align-items:center;gap:10px;min-width:0}
+.selection-actions .garage-launch{min-height:46px;padding:11px 14px;border:1px solid #35526b;border-radius:4px;background:#112238;color:#cbe6f4;font:500 12px/1.3 ui-monospace,monospace}
+.selection-actions .garage-launch:hover{background:#18334a;border-color:#67efff}
+.selection-back{box-sizing:border-box;flex:none;justify-content:center;width:46px;height:46px;padding:0;text-decoration:none}
+.selection-back svg{width:24px;height:24px}
+body[data-game-page=selection] .racer-selection h1{margin:0 0 10px;color:#e3faff;font:600 clamp(22px,3vw,30px)/1.25 ui-monospace,monospace;letter-spacing:-.5px;overflow-wrap:anywhere}
+.selection-description{margin:0;color:#a9c1d6;font-size:12px;line-height:1.75}
+.racer-modes,.circuit-catalog{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+body[data-game-page=selection] .racer-mode{display:flex;flex-direction:column;min-width:0;padding:24px;text-decoration:none;border:1px solid #35526b;border-radius:4px 4px 14px 4px;background:#0b192c;box-shadow:none;transition:border-color .2s,background .2s}
+.racer-mode:hover{border-color:#67efff;background:#102239}
+.racer-mode:focus-visible,.selection-actions .garage-launch:focus-visible{outline:2px solid #f96dce;outline-offset:3px}
+.mode-art{display:grid;place-items:center;min-height:140px;margin:-24px -24px 24px;padding:12px;background:#11263b;border-bottom:1px solid #35526b;overflow:hidden}
+.mode-art svg{max-height:150px}
+.racer-mode .eyebrow{margin:0 0 10px;color:#63efff;font:10px/1.5 ui-monospace,monospace;letter-spacing:2px}
+body[data-game-page=selection] .racer-mode h2{margin:0 0 12px;color:#e3faff;font:600 23px/1.25 ui-monospace,monospace;letter-spacing:-.5px}
+.racer-mode p:not(.eyebrow){margin:0 0 22px;color:#a9c1d6;font-size:12px;line-height:1.8;flex:1}
+body[data-game-page=selection] .selection-primary{display:flex;align-items:center;justify-content:space-between;gap:12px;box-sizing:border-box;min-height:46px;padding:12px 16px;border:1px solid #63efff;border-radius:4px;background:#63efff;color:#081122;font:600 12px/1.4 ui-monospace,monospace;text-decoration:none;box-shadow:none}
+.selection-primary svg{width:20px;height:20px;flex:none}
+.selection-primary:hover{background:#a4f6ff;border-color:#a4f6ff}
+.selection-primary:focus-visible{outline:2px solid #f96dce;outline-offset:3px}
+.selection-footer{display:flex;justify-content:flex-end;margin-top:22px;padding-top:18px;border-top:1px solid #35526b}
+.selection-footer .race-menu-button{display:inline-flex;text-decoration:none}
+.selection-footer svg{width:20px;height:20px;flex:none}
+body[data-game-page=selection] .track-card{display:flex;flex-direction:column;min-width:0;overflow:hidden;border:1px solid #35526b;border-radius:4px 4px 14px 4px;background:#0b192c;box-shadow:none}
+.circuit-catalog .track-preview{position:relative;display:grid;place-items:center;min-height:180px;margin:0;padding:12px 24px 28px;background:#11263b;border-bottom:1px solid #35526b}
+.circuit-catalog .track-preview svg{width:100%;height:auto;max-height:170px;overflow:visible;stroke:none}
+.circuit-catalog .track-preview figcaption{position:absolute;font:9px ui-monospace,monospace;bottom:12px;left:24px;letter-spacing:2px;color:#63efff}
+.circuit-catalog .track-preview path:not(defs path){fill:none;stroke-linejoin:round;stroke-linecap:round}
+.circuit-catalog .track-glow{stroke:#63efff;stroke-width:15;opacity:.22;filter:blur(6px)}
+.circuit-catalog .track-edge{stroke:#63efff;stroke-width:10}
+.circuit-catalog .track-asphalt{stroke:#0b192c;stroke-width:6}
+.circuit-catalog .track-content{display:flex;flex:1;flex-direction:column;min-width:0;padding:24px}
+.circuit-catalog .track-content .eyebrow{margin:0 0 8px;color:#63efff;font:9px/1.5 ui-monospace,monospace;letter-spacing:2px}
+body[data-game-page=selection] .track-content h2{margin:0 0 10px;color:#e3faff;font:600 23px/1.25 ui-monospace,monospace}
+.circuit-catalog .track-description{flex:1;margin:0;color:#a9c1d6;font-size:12px;line-height:1.8}
+.circuit-catalog .track-stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:22px 0;padding:16px 0;border-block:1px solid #35526b}
+.circuit-catalog .track-stats dt{color:#8eafc4;font-size:10px}
+.circuit-catalog .track-stats dd{margin:5px 0 0;color:#d9faff;font:600 18px ui-monospace,monospace;font-variant-numeric:tabular-nums}
+.circuit-catalog .track-content .selection-primary{margin-top:0}
+@media(max-width:700px){
+ .racer-selection{padding:20px}
+ .selection-top{gap:16px;margin-bottom:20px}
+ .selection-header{margin-bottom:20px;padding-bottom:20px}
+ .racer-modes,.circuit-catalog{grid-template-columns:minmax(0,1fr);gap:18px}
+ body[data-game-page=selection] .racer-mode,.circuit-catalog .track-content{padding:20px}
+ .mode-art{margin:-20px -20px 20px;min-height:120px}
+ .selection-actions{flex-wrap:wrap}
+ .selection-footer .race-menu-button{width:100%;justify-content:center}
+}
+@media(max-width:420px){
+ .selection-actions{width:100%}
+ .selection-actions .garage-launch{flex:1}
+ .selection-brand>img{width:54px;height:44px}
+}
+@media(prefers-reduced-motion:reduce){.racer-mode{transition:none}}

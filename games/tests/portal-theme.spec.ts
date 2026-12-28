@@ -18,7 +18,7 @@ test('portal illustrations, cards and track previews follow all appearance combi
  test.setTimeout(120000);
  await page.emulateMedia({reducedMotion:'reduce'});
  await page.route('**/api/v1/games/racer/**',r=>r.fulfill({json:{entries:[],ownRun:null}}));
- for(const route of ['/de/','/de/jacktools-racer-info/','/de/jacktools-racer-modes/','/de/jacktools-racer-circuits/']){
+ for(const route of ['/de/','/de/jacktools-racer-info/']){
   await page.goto(route);await expect(page.locator('.portal-race-art,.track-preview svg,img[src="/images/jacktools-racer-concept.png"]').first()).toBeVisible();
   const failures=await page.evaluate(({palettes,styles})=>{
    const root=document.documentElement,errors:string[]=[];
@@ -56,12 +56,12 @@ test('portal illustrations, cards and track previews follow all appearance combi
  await expect(page.locator('html')).toHaveAttribute('data-palette','orange');
 });
 
-test('outside-game titles follow the portal while arcade overlays retain their appearance',async({page})=>{
+test('window-filling games hide the portal title while arcade overlays retain their appearance',async({page})=>{
  test.setTimeout(60000);
  // Layout-only check: no GPU or running race is needed here.
  await page.addInitScript(()=>{const original=HTMLCanvasElement.prototype.getContext;HTMLCanvasElement.prototype.getContext=function(this:HTMLCanvasElement,type:string,...args:any[]){if(type.includes('webgl'))return null;return (original as any).call(this,type,...args);} as any;});
  for(const route of ['jacktools-racer','jacktools-racer-circuit']){
-  await page.goto('/de/'+route+'/');await expect(page.locator('.race-title')).toBeVisible();
+  await page.goto('/de/'+route+'/');await expect(page.locator('.race-title')).toBeHidden();
   const result=await page.evaluate(()=>{
    const root=document.documentElement,title=document.querySelector('.race-title')!,overlay=document.querySelector('.race-overlay-card')!;
    const before=getComputedStyle(overlay).backgroundImage;
@@ -74,19 +74,16 @@ test('outside-game titles follow the portal while arcade overlays retain their a
  }
 });
 
-test('garage outside the race uses the portal theme around its unchanged 3D stage',async({page},info)=>{
+test('garage in mode selection uses the same arcade appearance as the pause menu',async({page},info)=>{
  await page.addInitScript(()=>{const original=HTMLCanvasElement.prototype.getContext;HTMLCanvasElement.prototype.getContext=function(this:HTMLCanvasElement,type:string,...args:any[]){if(type.includes('webgl'))return null;return (original as any).call(this,type,...args);} as any;});
  await page.goto('/de/jacktools-racer-modes/');
  await page.evaluate(()=>Object.assign(document.documentElement.dataset,{palette:'teal',theme:'light',style:'soft'}));
  await page.locator('.garage-launch').click();await expect(page.locator('#vehicle-dialog')).toBeVisible();
- await expect(page.locator('#vehicle-dialog')).toHaveAttribute('data-garage-theme','portal');
+ await expect(page.locator('#vehicle-dialog')).toHaveAttribute('data-garage-theme','game');
  const colours=await page.evaluate(()=>{
-  const root=getComputedStyle(document.documentElement),probe=document.createElement('span');document.body.append(probe);
-  const resolved=(name:string)=>{probe.style.color=root.getPropertyValue(name);return getComputedStyle(probe).color;};
-  const expected={surface:resolved('--surface'),accent:resolved('--accent')};probe.remove();
-  return {...expected,dialog:getComputedStyle(document.querySelector('#vehicle-dialog')!).backgroundColor,confirm:getComputedStyle(document.querySelector('.garage-confirm')!).backgroundColor};
- });expect(colours.dialog).toBe(colours.surface);expect(colours.confirm).toBe(colours.accent);
- await expect(page.locator('#vehicle-dialog .vehicle-artwork')).toHaveCount(2);
- await page.locator('#vehicle-dialog').screenshot({path:info.outputPath('portal-garage.png')});
+  return {dialog:getComputedStyle(document.querySelector('#vehicle-dialog')!).backgroundColor,confirm:getComputedStyle(document.querySelector('.garage-confirm')!).backgroundColor};
+ });expect(colours.dialog).toBe('rgb(9, 20, 37)');expect(colours.confirm).toBe('rgb(97, 229, 244)');
+ await expect(page.locator('#vehicle-dialog img.garage-vehicle-art')).toHaveCount(2);
+ await page.locator('#vehicle-dialog').screenshot({path:info.outputPath('arcade-selection-garage.png')});
  await page.keyboard.press('Escape');await expect(page.locator('#vehicle-dialog')).not.toBeVisible();
 });
