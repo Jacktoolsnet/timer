@@ -190,14 +190,14 @@ Games ist außerdem im gemeinsamen Build-/ZIP-Runner registriert.
 ## JackTools Robby Quest — erster Puzzle-Prototyp
 
 - Einstieg über die Games-Übersicht oder `/de/jacktools-robby-quest/`.
-- Neun handgebaute 16 × 11-Level: Moos freiräumen, je acht Energieherzen sammeln,
+- Neun handgebaute 16 × 11-Level: Moos freiräumen, je acht Energiezellen sammeln,
   Kugeln horizontal schieben, fallenden/abrollenden Kugeln ausweichen und das Portal öffnen.
   Alle unbelegten begehbaren Felder starten mit Moos; es gibt keine vorab freigeräumten Gänge.
   Abrollen über eine Kante ist ein horizontaler Schritt, gefolgt von einem getrennten Fall-Schritt.
   Cyanfarbene Kapseln steigen durch freie Zellen nach oben. Energiebomben öffnen
   rissige Wände in der zweiten Werkstatt. Beide Level sind im Menü auswählbar.
 - Frontaler 3D-Kammerschnitt mit lokal erzeugten Materialien, feiner Moos-Albedo/Bump-Textur,
-  Studio-Reflexionen, leuchtenden Energieherzen und dekorativem Werkstatt-Hintergrundbild.
+  Studio-Reflexionen, leuchtenden Energiezellen und dekorativem Werkstatt-Hintergrundbild.
   Die Hintergrundillustration enthält keine Spielobjekte; die Spielfläche bleibt echtes 3D.
   Sie bildet allein die äußere Umrandung. Der äußere Kollisionsring wird nicht gezeichnet;
   innere Mauern bleiben sichtbar und behalten ihre Funktion.

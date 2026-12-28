@@ -30,7 +30,7 @@ export const robbyHeartCopy:Record<Language,readonly(readonly[string,string])[]>
   ],
   [
    "Kronen auf beiden Seiten",
-   "Die linke Versorgung wächst auf drei Etagen, die obere auf zwei. Auch der rechte Empfang bekommt eine eigene Dachlieferung. Sammle das Herz im Abwurfschacht vorher ein und behalte den neuen C-Serviceweg im Blick: Nach der letzten Krone führt er um den verschlossenen Arbeitsgang herum, aber weiterhin durch alle drei Ausgangstore."
+   "Die linke Versorgung wächst auf drei Etagen, die obere auf zwei. Auch der rechte Empfang bekommt eine eigene Dachlieferung. Sammle die Energiezelle im Abwurfschacht vorher ein und behalte den neuen C-Serviceweg im Blick: Nach der letzten Krone führt er um den verschlossenen Arbeitsgang herum, aber weiterhin durch alle drei Ausgangstore."
   ],
   [
    "Vier Frachten und ein Rückweg",
@@ -72,7 +72,7 @@ export const robbyHeartCopy:Record<Language,readonly(readonly[string,string])[]>
   ],
   [
    "Crowns across the workshop",
-   "The left supply grows to three storeys and the upper supply to two. The right receiver also gains its own roof delivery. Collect the heart in the drop shaft first and keep the new C service route in mind: after the last crown it leads around the sealed working passage, but still through all three exit gates."
+   "The left supply grows to three storeys and the upper supply to two. The right receiver also gains its own roof delivery. Collect the cell in the drop shaft first and keep the new C service route in mind: after the last crown it leads around the sealed working passage, but still through all three exit gates."
   ],
   [
    "Four loads and a return",
@@ -114,7 +114,7 @@ export const robbyHeartCopy:Record<Language,readonly(readonly[string,string])[]>
   ],
   [
    "Coronas a ambos lados",
-   "El suministro izquierdo crece a tres niveles y el superior a dos. El receptor derecho también recibe una entrega de techo. Recoge antes el corazón del pozo y recuerda el nuevo acceso de servicio C: tras la última corona rodea el paso de trabajo cerrado, pero sigue atravesando las tres puertas de salida."
+   "El suministro izquierdo crece a tres niveles y el superior a dos. El receptor derecho también recibe una entrega de techo. Recoge antes la celda de energía del pozo y recuerda el nuevo acceso de servicio C: tras la última corona rodea el paso de trabajo cerrado, pero sigue atravesando las tres puertas de salida."
   ],
   [
    "Cuatro cargas y un regreso",
@@ -156,7 +156,7 @@ export const robbyHeartCopy:Record<Language,readonly(readonly[string,string])[]>
   ],
   [
    "Des couronnes de chaque côté",
-   "Le ravitaillement gauche monte à trois étages, celui du haut à deux. Le récepteur droit reçoit aussi sa propre livraison de toit. Ramassez d’abord le cœur du puits et repérez le nouvel accès de service C : après la dernière couronne, il contourne le passage de travail condamné tout en conservant les trois portes de sortie."
+   "Le ravitaillement gauche monte à trois étages, celui du haut à deux. Le récepteur droit reçoit aussi sa propre livraison de toit. Ramassez d’abord la cellule du puits et repérez le nouvel accès de service C : après la dernière couronne, il contourne le passage de travail condamné tout en conservant les trois portes de sortie."
   ],
   [
    "Quatre chargements et un retour",

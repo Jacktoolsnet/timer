@@ -1,8 +1,8 @@
 {
   "de": {
     "pitch": "100 Werkstätten. Kleine Schritte. Clevere Lösungen.",
-    "summary": "Ein Roboter-Puzzle mit 100 handgebauten Leveln in zehn Kapiteln: Räume Moos frei, sammle acht Energieherzen und bringe Robby sicher zum Ausgang. Schwerkraft, Schalter und Maschinen machen jeden Weg zur Denkaufgabe.",
-    "intro": "Robby Quest verbindet eine frontale 3D-Ansicht mit klaren zweidimensionalen Rasterregeln. Moos und Herzen können schwere Objekte tragen. Entfernst du eine Stütze, fallen Metallkugeln oder Kisten nach unten; Kugeln können an freien Kanten auch seitlich abrollen. Beobachte deshalb erst die Umgebung und plane dann deinen nächsten Schritt. Sind alle acht Herzen gesammelt, öffnet sich der grüne Ausgang.",
+    "summary": "Ein Roboter-Puzzle mit 100 handgebauten Leveln in zehn Kapiteln: Räume Moos frei, sammle acht Energiezellen und bringe Robby sicher zum Ausgang. Schwerkraft, Schalter und Maschinen machen jeden Weg zur Denkaufgabe.",
+    "intro": "Robby Quest verbindet eine frontale 3D-Ansicht mit klaren zweidimensionalen Rasterregeln. Moos und Energiezellen können schwere Objekte tragen. Entfernst du eine Stütze, fallen Metallkugeln oder Kisten nach unten; Kugeln können an freien Kanten auch seitlich abrollen. Beobachte deshalb erst die Umgebung und plane dann deinen nächsten Schritt. Sind alle acht Energiezellen gesammelt, öffnet sich der grüne Ausgang.",
     "controls": "Pfeiltasten oder WASD bewegen Robby. Mit Leertaste oder P pausierst du; R startet nach Bestätigung neu. Du kannst auch mit der Maus klicken oder auf dem Touchscreen ein Zielfeld antippen. In derselben Zeile oder Spalte läuft Robby gerade bis zum Ziel oder einem Hindernis. Ein diagonales Ziel bewirkt nur einen Schritt in die stärkere Richtung, keine automatische Wegsuche um Ecken. Ein neuer Tipp ersetzt das Ziel, ein Tipp auf Robby stoppt ihn. Tastatureingaben übernehmen sofort.",
     "caption": "KI-Konzeptillustration zu JackTools Robby Quest: visuelle Zielrichtung der überwucherten Werkstatt, kein Screenshot des aktuellen Spiels.",
     "sections": [
@@ -24,9 +24,9 @@
       },
       {
         "id": "bonuspunkte",
-        "title": "Acht Herzen sind das Ziel – Boni bleiben freiwillig",
+        "title": "Acht Energiezellen sind das Ziel – Boni bleiben freiwillig",
         "paragraphs": [
-          "Jedes Energieherz zählt 100 Punkte. Blumen, leuchtende Pilze, Samen und zusammengehörige Sammelgruppen eröffnen zusätzliche Punktewege. Blüten haben unterschiedliche Wachstumsphasen; Mäher und bewegte Fracht können Pflanzen beseitigen.",
+          "Jede Energiezelle zählt 100 Punkte. Blumen, leuchtende Pilze, Samen und zusammengehörige Sammelgruppen eröffnen zusätzliche Punktewege. Blüten haben unterschiedliche Wachstumsphasen; Mäher und bewegte Fracht können Pflanzen beseitigen.",
           "Ein verpasster Bonus versperrt niemals den Ausgang. Es gibt kein allgemeines Zeitlimit und keinen verpflichtenden Perfektlauf. Einzelne Mechaniken wie Bombenzünder oder brüchige Böden laufen trotzdem nach eigenen Zeitregeln. Pause und Countdown halten die Simulation an. Schritte lassen sich nicht rückgängig machen; wenn ein Plan scheitert, starte das Level neu."
         ]
       },
@@ -56,8 +56,8 @@
   },
   "en": {
     "pitch": "100 workshops. Small steps. Clever solutions.",
-    "summary": "A robot puzzle with 100 handcrafted levels across ten chapters: clear moss, collect eight energy hearts and guide Robby safely to the exit. Gravity, switches and machines turn each route into a thinking challenge.",
-    "intro": "Robby Quest combines a front-facing 3D view with clear two-dimensional grid rules. Moss and hearts can support heavy objects. Remove a support and steel spheres or crates fall; spheres can also roll sideways over an open edge. Observe the surroundings before planning your next step. Collect all eight hearts to open the green exit.",
+    "summary": "A robot puzzle with 100 handcrafted levels across ten chapters: clear moss, collect eight energy cells and guide Robby safely to the exit. Gravity, switches and machines turn each route into a thinking challenge.",
+    "intro": "Robby Quest combines a front-facing 3D view with clear two-dimensional grid rules. Moss and cells can support heavy objects. Remove a support and steel spheres or crates fall; spheres can also roll sideways over an open edge. Observe the surroundings before planning your next step. Collect all eight cells to open the green exit.",
     "controls": "Use arrow keys or WASD to move. Space or P pauses; R restarts after confirmation. Click with the mouse or tap a target cell on a touchscreen. In the same row or column, Robby walks straight to the target or an obstacle. A diagonal target means one step along the stronger axis, not automatic pathfinding around corners. A new tap replaces the target; tapping Robby stops him. Keyboard input takes over immediately.",
     "caption": "AI concept illustration for JackTools Robby Quest: a visual direction for the overgrown workshop, not a screenshot of the current game.",
     "sections": [
@@ -79,9 +79,9 @@
       },
       {
         "id": "bonuspunkte",
-        "title": "Eight hearts are the goal — bonuses stay optional",
+        "title": "Eight cells are the goal — bonuses stay optional",
         "paragraphs": [
-          "Each energy heart is worth 100 points. Flowers, glowing mushrooms, seeds and linked collection groups offer additional scoring routes. Flowers have different growth stages; mowers and moving cargo can remove plants.",
+          "Each energy cell is worth 100 points. Flowers, glowing mushrooms, seeds and linked collection groups offer additional scoring routes. Flowers have different growth stages; mowers and moving cargo can remove plants.",
           "Missing a bonus never blocks the exit. There is no overall time limit or mandatory perfect run. Individual mechanisms such as bomb fuses and brittle floors still have their own timing. Pause and countdown freeze the simulation. Moves cannot be undone; restart the level if a plan fails."
         ]
       },
@@ -111,8 +111,8 @@
   },
   "es": {
     "pitch": "100 talleres. Pasos pequeños. Soluciones ingeniosas.",
-    "summary": "Un puzle de robots con 100 niveles hechos a mano en diez capítulos: despeja musgo, reúne ocho corazones de energía y lleva a Robby hasta la salida. La gravedad, los interruptores y las máquinas convierten cada ruta en un reto.",
-    "intro": "Robby Quest combina una vista 3D frontal con reglas claras sobre una cuadrícula bidimensional. El musgo y los corazones pueden sostener objetos pesados. Si retiras un apoyo, las esferas metálicas o las cajas caen; las esferas también pueden rodar lateralmente por un borde libre. Observa el entorno antes de actuar. Recoge los ocho corazones para abrir la salida verde.",
+    "summary": "Un puzle de robots con 100 niveles hechos a mano en diez capítulos: despeja musgo, reúne ocho celdas de energía y lleva a Robby hasta la salida. La gravedad, los interruptores y las máquinas convierten cada ruta en un reto.",
+    "intro": "Robby Quest combina una vista 3D frontal con reglas claras sobre una cuadrícula bidimensional. El musgo y las celdas de energía pueden sostener objetos pesados. Si retiras un apoyo, las esferas metálicas o las cajas caen; las esferas también pueden rodar lateralmente por un borde libre. Observa el entorno antes de actuar. Recoge las ocho celdas de energía para abrir la salida verde.",
     "controls": "Muévete con las flechas o WASD. Espacio o P pausa; R reinicia tras confirmar. También puedes hacer clic o tocar una casilla de destino. En la misma fila o columna, Robby avanza recto hasta el destino o un obstáculo. Un destino diagonal produce un solo paso en el eje predominante, no una ruta automática por las esquinas. Otro toque sustituye el destino; tocar a Robby lo detiene. El teclado toma el control inmediatamente.",
     "caption": "Ilustración conceptual con IA de JackTools Robby Quest: orientación visual del taller cubierto de vegetación, no una captura del juego actual.",
     "sections": [
@@ -134,9 +134,9 @@
       },
       {
         "id": "bonuspunkte",
-        "title": "Ocho corazones son el objetivo; los bonos son opcionales",
+        "title": "Ocho celdas de energía son el objetivo; los bonos son opcionales",
         "paragraphs": [
-          "Cada corazón de energía vale 100 puntos. Flores, setas luminosas, semillas y grupos de recolección ofrecen puntos adicionales. Las flores pasan por distintas fases; los cortacéspedes y la carga en movimiento pueden eliminar plantas.",
+          "Cada celda de energía vale 100 puntos. Flores, setas luminosas, semillas y grupos de recolección ofrecen puntos adicionales. Las flores pasan por distintas fases; los cortacéspedes y la carga en movimiento pueden eliminar plantas.",
           "Perder un bono nunca bloquea la salida. No hay límite de tiempo general ni obligación de lograr una partida perfecta. Mecanismos como las mechas y el suelo frágil sí tienen sus propios tiempos. La pausa y la cuenta atrás congelan la simulación. No se pueden deshacer pasos; reinicia si tu plan falla."
         ]
       },
@@ -166,8 +166,8 @@
   },
   "fr": {
     "pitch": "100 ateliers. Petits pas. Solutions astucieuses.",
-    "summary": "Un jeu de réflexion avec un robot, 100 niveaux faits à la main et dix chapitres : dégagez la mousse, récoltez huit cœurs d’énergie et guidez Robby vers la sortie. Gravité, interrupteurs et machines transforment chaque trajet en énigme.",
-    "intro": "Robby Quest associe une vue 3D frontale à des règles précises sur une grille bidimensionnelle. Mousse et cœurs peuvent soutenir des objets lourds. Retirez un support et les sphères métalliques ou les caisses tombent ; les sphères peuvent aussi rouler latéralement au bord d’un espace libre. Observez avant d’agir. Récoltez les huit cœurs pour ouvrir la sortie verte.",
+    "summary": "Un jeu de réflexion avec un robot, 100 niveaux faits à la main et dix chapitres : dégagez la mousse, récoltez huit cellules d’énergie et guidez Robby vers la sortie. Gravité, interrupteurs et machines transforment chaque trajet en énigme.",
+    "intro": "Robby Quest associe une vue 3D frontale à des règles précises sur une grille bidimensionnelle. Mousse et cellules peuvent soutenir des objets lourds. Retirez un support et les sphères métalliques ou les caisses tombent ; les sphères peuvent aussi rouler latéralement au bord d’un espace libre. Observez avant d’agir. Récoltez les huit cellules pour ouvrir la sortie verte.",
     "controls": "Déplacez Robby avec les flèches ou WASD. Espace ou P met en pause ; R recommence après confirmation. Vous pouvez aussi cliquer ou toucher une case cible. Sur la même ligne ou colonne, Robby avance tout droit jusqu’à la cible ou un obstacle. Une cible diagonale produit un seul pas selon l’axe dominant, pas un trajet automatique dans les angles. Un nouveau toucher remplace la cible ; toucher Robby l’arrête. Le clavier reprend immédiatement la main.",
     "caption": "Illustration conceptuelle par IA de JackTools Robby Quest : direction visuelle de l’atelier envahi de végétation, pas une capture du jeu actuel.",
     "sections": [
@@ -189,9 +189,9 @@
       },
       {
         "id": "bonuspunkte",
-        "title": "Huit cœurs pour gagner, des bonus facultatifs",
+        "title": "Huit cellules pour gagner, des bonus facultatifs",
         "paragraphs": [
-          "Chaque cœur d’énergie rapporte 100 points. Fleurs, champignons lumineux, graines et groupes à compléter offrent des points supplémentaires. Les fleurs passent par différentes phases ; les tondeuses et les charges en mouvement peuvent détruire les plantes.",
+          "Chaque cellule d’énergie rapporte 100 points. Fleurs, champignons lumineux, graines et groupes à compléter offrent des points supplémentaires. Les fleurs passent par différentes phases ; les tondeuses et les charges en mouvement peuvent détruire les plantes.",
           "Un bonus manqué ne bloque jamais la sortie. Il n’y a ni limite de temps générale ni parcours parfait obligatoire. Les mèches et les dalles fragiles ont toutefois leur propre rythme. La pause et le compte à rebours figent la simulation. Les pas ne s’annulent pas ; recommencez si votre plan échoue."
         ]
       },

@@ -1,8 +1,26 @@
 # JackTools Robby Quest – Gameplay-Roadmap
 
-Stand: 27. Dezember 2026. Die folgenden Ideen wurden vom Nutzer ausdrücklich
+Stand: 28. Dezember 2026. Die folgenden Ideen wurden vom Nutzer ausdrücklich
 begrüßt und sollen bei der Weiterentwicklung erhalten bleiben. Geplant bedeutet
 nicht, dass ein Element bereits im Spiel verfügbar ist.
+
+## Energiezellen statt Herzen
+
+Die Pflicht-Sammelobjekte sind jetzt kompakte metallische 3D-Batterien mit drei
+cyan leuchtenden Ladungssegmenten und einem Boden-Lichtschein. Ein deutliches
+Lauflicht wandert mit weichen Übergängen von unten über die Mitte nach oben
+(0,65 Sekunden je Segment); inaktive Segmente sind dunkler. Die Batterien laufen
+leicht zeitversetzt statt synchron zu blinken. Bei Pause/reduzierter Bewegung
+leuchten alle drei Segmente gleichmäßig.
+Beim Einsammeln wandern kurz Energiepartikel zu Robby; bei reduzierter Bewegung
+bleiben die Zellen ruhig und die Partikel entfallen. HUD, Ergebnis, Roboter-SVGs,
+Hinweise, Anleitung sowie Games-/Company-Beschreibungen sind in DE/EN/ES/FR angepasst.
+Ältere Herz-Bezeichnungen in dieser Entwicklungshistorie meinen dasselbe Sammelobjekt.
+Die acht Pflichtobjekte, 100 Punkte je Zelle, Stützfunktion und Portalfreigabe bleiben
+unverändert. Intern bleiben `h`, `heart` und die bisherigen Zähler-/Ereignisnamen
+absichtlich kompatibel; Level, Lösungswege und Backend-Regeln ändern sich nicht.
+Prüfung: 130 gezielte Unit-Tests, vier Desktop-/Smartphone-Browserprüfungen
+(Renderer und UI; UI in allen vier Sprachen) sowie Games- und Company-Build erfolgreich.
 
 ## Aktuell: Dramaturgie statt weiterer Level
 

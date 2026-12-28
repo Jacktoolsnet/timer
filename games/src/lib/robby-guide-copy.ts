@@ -11,14 +11,14 @@ export const robbyGuideCopy:Record<Language,GuideCopy>={
   contents:'In dieser Anleitung',campaign:'Die Werkstatt-Reise',campaignBody:'{levels} Level in {chapters} Kapiteln mit jeweils {size} Werkstätten. Alle Level sind über die Levelwahl frei erreichbar. Die ersten Kapitel führen die Mechaniken ein; spätere Werkstätten kombinieren sie zu Lieferketten und Rätseln.',controls:'Steuerung',requirements:'Das Spiel richtet sich an Personen ab 18 Jahren. Zum Spielen brauchst Du JavaScript und einen Browser mit WebGL. Bestätige vor dem Start die erforderlichen Angaben im Einstiegsdialog; die Altersangabe ist eine Selbstauskunft. Die Anleitung selbst ist auch ohne JavaScript lesbar.',
   sections:{
    goal:{title:'Ziel und Grundregeln',items:[
-    'Sammle in jeder Werkstatt alle acht Energieherzen und betrete danach den grünen Ausgang. Jedes Herz zählt 100 Punkte. Blumen und andere Boni sind freiwillig; verpasste Boni verhindern den Abschluss nicht.',
+    'Sammle in jeder Werkstatt alle acht Energiezellen und betrete danach den grünen Ausgang. Jede Energiezelle zählt 100 Punkte. Blumen und andere Boni sind freiwillig; verpasste Boni verhindern den Abschluss nicht.',
     'Robby bewegt sich auf einem zweidimensionalen Raster und räumt beim Betreten Moos frei. Er fällt nicht durch offene Schächte. Bewegliche Objekte folgen dagegen der Schwerkraft. Es gibt kein allgemeines Zeitlimit, aber Maschinen und Pflanzen laufen weiter, solange das Spiel nicht pausiert ist.',
     'Bereite zuerst Auffangschächte, Schiebewege und einen sicheren Rückweg vor. Räume tragendes Moos erst danach weg. Es gibt kein Rückgängigmachen; bei einem Fehler kannst Du das Level neu starten.',
    ]},
    objects:{title:'Kugeln, Kisten und schwebende Kapseln',items:[
     'Metallkugeln fallen nach unten. An einer freien Kante rollen sie zunächst ein Feld seitlich und fallen anschließend. Ruhende Kugeln lassen sich seitlich auf ein freies Feld schieben.',
     'Kisten lassen sich schieben und fallen ohne Stütze gerade nach unten; sie rollen nicht seitlich. Schiebe sie nicht direkt auf Förderbänder, sondern lass sie von oben darauf fallen. Fallende oder vom Band herangeführte Kisten können Robby zerquetschen.',
-    'Cyanfarbene Kapseln steigen bei freiem Weg nach oben. Moos und Herzen können schwere Objekte abstützen, bis Du sie entfernst. Gehe nach dem Freilegen einer Stütze rechtzeitig zur Seite.',
+    'Cyanfarbene Kapseln steigen bei freiem Weg nach oben. Moos und Energiezellen können schwere Objekte abstützen, bis Du sie entfernst. Gehe nach dem Freilegen einer Stütze rechtzeitig zur Seite.',
    ]},
    circuits:{title:'Druckplatten, Schalter und Energietore',items:[
     'Farben und I/II/III kennzeichnen zusammengehörige Stromkreise. Alle Druckplatten eines Kreises müssen belastet sein, damit seine Tore offen bleiben. Robby, Kisten, Kugeln, Bomben und Mäher drücken Platten; schwebende Kapseln nicht.',
@@ -32,7 +32,7 @@ export const robbyGuideCopy:Record<Language,GuideCopy>={
    ]},
    hazards:{title:'Bomben und brüchige Stützen',items:[
     'Orange Bomben lassen sich schieben, fallen und rollen. Erst wenn eine Bombe nach einem Fall zur Ruhe kommt, beginnt ihr Zünder von ungefähr 2,5 Sekunden. Trifft eine fallende Bombe Robby, explodiert sie sofort. Verlasse den markierten 3×3-Bereich.',
-    'Explosionen zerstören Moos, rissige Wände und nahe Objekte; weitere Bomben können Kettenreaktionen auslösen. Feste Wände, Herzen, Ausgang und äußere Begrenzung bleiben bestehen. Auch die festen Maschinenfelder überstehen Explosionen, ihre Fracht nicht.',
+    'Explosionen zerstören Moos, rissige Wände und nahe Objekte; weitere Bomben können Kettenreaktionen auslösen. Feste Wände, Energiezellen, Ausgang und äußere Begrenzung bleiben bestehen. Auch die festen Maschinenfelder überstehen Explosionen, ihre Fracht nicht.',
     'Sandfarbene Platten mit Rissen tragen Fracht zunächst wie Moos. Sobald Robby oder ein Mäher sie betritt, brechen sie nach 2,16 Sekunden Spielzeit. Weggehen setzt die Frist nicht zurück; schwere Fracht löst sie allein nicht aus. Bereite die Landung vor und weiche rechtzeitig aus. Robby fällt nach dem Bruch nicht in eine Grube. Explosionen brechen solche Platten sofort.',
    ]},
    barriers:{title:'Laserbarrieren und sichere Zeitfenster',items:[
@@ -46,11 +46,11 @@ export const robbyGuideCopy:Record<Language,GuideCopy>={
    ]},
    mowers:{title:'Autonome Gartenhelfer',items:[
     'Mäher handeln alle 1,26 Sekunden, räumen Moos und wählen gelegentlich eine neue Richtung, bevorzugt zu frischem Moos. Eine Drehung braucht eine eigene Aktion; der Pfeil kündigt die nächste Fahrtrichtung an. Sie können Schalter, Druckplatten und brüchige Böden betätigen und von Bändern getragen werden.',
-    'Mäher sammeln keine Herzen, nutzen weder Ausgang noch Transportportale und schieben keine Fracht. Robby kann sie nicht wegschieben. Durch Mähen können Stützen verschwinden: Plane ihre Wege ein. Fallende Kugeln und Kisten können sie zerdrücken, Bomben sie zerstören. Pause hält sie an; ein Neustart setzt sie zurück.',
+    'Mäher sammeln keine Energiezellen, nutzen weder Ausgang noch Transportportale und schieben keine Fracht. Robby kann sie nicht wegschieben. Durch Mähen können Stützen verschwinden: Plane ihre Wege ein. Fallende Kugeln und Kisten können sie zerdrücken, Bomben sie zerstören. Pause hält sie an; ein Neustart setzt sie zurück.',
    ]},
    bonuses:{title:'Blumen, Entdeckungen und Punkte',items:[
     'Normale Blumen geben 25 Punkte als Knospe, 100 in voller Blüte und 25 beim Verwelken. Sie öffnen nach 5,04 Sekunden, späte Blumen nach 15,12 Sekunden, blühen 25,2 Sekunden und welken danach 10,08 Sekunden. Anschließend verschwinden sie; das Moos darunter bleibt.',
-    'Wachstum zählt nur aktive Spielzeit. Pause und Countdown frieren es ein. Mäher, Explosionen und Fracht können Boni ohne Punkte zerstören. Der Pflichtweg mit acht Herzen bleibt unabhängig von der Bonusjagd lösbar.',
+    'Wachstum zählt nur aktive Spielzeit. Pause und Countdown frieren es ein. Mäher, Explosionen und Fracht können Boni ohne Punkte zerstören. Der Pflichtweg mit acht Energiezellen bleibt unabhängig von der Bonusjagd lösbar.',
     'Punkte aus abgeschlossenen Leveln werden beim Weiterspielen mitgenommen. Ein Neustart entfernt die Punkte des aktuellen Versuchs; die Wahl eines anderen Levels startet eine neue Gesamtwertung. Die Bestenliste bewertet jedes abgeschlossene Level einzeln.',
    ]},
    menu:{title:'Pause, Levelwahl und Neustart',items:[
@@ -64,14 +64,14 @@ export const robbyGuideCopy:Record<Language,GuideCopy>={
   contents:'In this guide',campaign:'The workshop journey',campaignBody:'{levels} levels in {chapters} chapters of {size} workshops each. Every level is freely available in the level selector. Early chapters introduce the mechanics; later workshops combine them into delivery chains and puzzles.',controls:'Controls',requirements:'The game is intended for people aged 18 and over. Playing requires JavaScript and a browser with WebGL. Complete the required confirmations in the entry dialog before starting; age is self-declared. This guide is also readable without JavaScript.',
   sections:{
    goal:{title:'Goal and basic rules',items:[
-    'Collect all eight energy hearts in each workshop, then enter the green exit. Each heart gives 100 points. Flowers and other bonuses are optional; missing them never prevents completion.',
+    'Collect all eight energy cells in each workshop, then enter the green exit. Each cell gives 100 points. Flowers and other bonuses are optional; missing them never prevents completion.',
     'Robby moves on a two-dimensional grid and clears moss on entry. He does not fall down open shafts, but movable objects obey gravity. There is no overall time limit; machines and plants keep running while the game is not paused.',
     'Prepare receiving shafts, pushing routes and a safe escape first. Only then remove supporting moss. There is no undo; restart the level if a plan goes wrong.',
    ]},
    objects:{title:'Spheres, crates and floating capsules',items:[
     'Steel spheres fall down. At a free edge they roll one cell sideways before falling. Resting spheres can be pushed sideways into an empty cell.',
     'Crates can be pushed and fall straight down without support; they never roll sideways. Do not push them directly onto conveyors: drop them onto a belt from above. Falling crates and crates carried into Robby can crush him.',
-    'Cyan capsules float upwards along a clear path. Moss and hearts can support heavy objects until removed. Step aside promptly after clearing a support.',
+    'Cyan capsules float upwards along a clear path. Moss and cells can support heavy objects until removed. Step aside promptly after clearing a support.',
    ]},
    circuits:{title:'Pressure plates, switches and energy gates',items:[
     'Colors and I/II/III identify matching circuits. Every plate of a circuit must be weighted to keep its gates open. Robby, crates, spheres, bombs and mowers press plates; floating capsules do not.',
@@ -85,7 +85,7 @@ export const robbyGuideCopy:Record<Language,GuideCopy>={
    ]},
    hazards:{title:'Bombs and fragile supports',items:[
     'Orange bombs can be pushed, fall and roll. Only coming to rest after a fall starts the roughly 2.5-second fuse. A falling bomb hitting Robby explodes immediately. Leave the marked 3×3 area.',
-    'Blasts destroy moss, cracked walls and nearby objects; other bombs can start chain reactions. Solid walls, hearts, the exit and outer boundary remain intact. Fixed machine tiles also survive, but their cargo does not.',
+    'Blasts destroy moss, cracked walls and nearby objects; other bombs can start chain reactions. Solid walls, cells, the exit and outer boundary remain intact. Fixed machine tiles also survive, but their cargo does not.',
     'Sand-colored cracked tiles initially support cargo like moss. Once Robby or a mower enters, they break after 2.16 seconds of play. Leaving never resets the timer; heavy cargo alone does not trigger it. Prepare the landing and step aside. Robby does not fall into a pit when the tile breaks. Blasts break these tiles immediately.',
    ]},
    barriers:{title:'Laser barriers and safe timing',items:[
@@ -99,11 +99,11 @@ export const robbyGuideCopy:Record<Language,GuideCopy>={
    ]},
    mowers:{title:'Autonomous garden helpers',items:[
     'Mowers act every 1.26 seconds, clear moss and occasionally choose a new heading, preferring fresh moss. Turning takes a separate action; their arrows announce the next direction. They can operate switches, plates and fragile floors, and conveyors carry them.',
-    'Mowers never collect hearts, use exits or transport pads, or push cargo. Robby cannot push them aside. Mowing can remove supports, so account for their routes. Falling spheres and crates can crush them; bombs destroy them. Pause freezes them; restart restores them.',
+    'Mowers never collect cells, use exits or transport pads, or push cargo. Robby cannot push them aside. Mowing can remove supports, so account for their routes. Falling spheres and crates can crush them; bombs destroy them. Pause freezes them; restart restores them.',
    ]},
    bonuses:{title:'Flowers, discoveries and points',items:[
     'Ordinary flowers give 25 points as buds, 100 in full bloom and 25 while wilting. They open after 5.04 seconds, or 15.12 seconds for late flowers, bloom for 25.2 seconds and wilt for 10.08 seconds. Then they disappear, leaving the moss below intact.',
-    'Growth counts active play time only. Pause and countdown freeze it. Mowers, blasts and cargo can destroy bonuses without points. The required eight-heart route remains independent of bonus hunting.',
+    'Growth counts active play time only. Pause and countdown freeze it. Mowers, blasts and cargo can destroy bonuses without points. The required eight-cell route remains independent of bonus hunting.',
     'Points from completed levels carry over as you continue. Restarting removes the current attempt’s points; selecting a different level starts a fresh total score. The leaderboard ranks each completed level separately.',
    ]},
    menu:{title:'Pause, level selection and restart',items:[
@@ -117,14 +117,14 @@ export const robbyGuideCopy:Record<Language,GuideCopy>={
   contents:'En esta guía',campaign:'El viaje por los talleres',campaignBody:'{levels} niveles en {chapters} capítulos de {size} talleres cada uno. Todos están disponibles en el selector. Los primeros capítulos presentan las mecánicas; los posteriores las combinan en cadenas de entregas y puzles.',controls:'Controles',requirements:'El juego se dirige a mayores de 18 años. Para jugar necesitas JavaScript y un navegador con WebGL. Completa las confirmaciones obligatorias del diálogo inicial; la edad es autodeclarada. Esta guía también se puede leer sin JavaScript.',
   sections:{
    goal:{title:'Objetivo y reglas básicas',items:[
-    'Recoge los ocho corazones de energía de cada taller y entra en la salida verde. Cada corazón da 100 puntos. Las flores y otros bonos son opcionales; perderlos nunca impide terminar.',
+    'Recoge las ocho celdas de energía de cada taller y entra en la salida verde. Cada celda de energía da 100 puntos. Las flores y otros bonos son opcionales; perderlos nunca impide terminar.',
     'Robby se mueve en una cuadrícula bidimensional y retira el musgo al pisarlo. No cae por los pozos abiertos; los objetos móviles sí obedecen a la gravedad. No hay un límite de tiempo general, pero las máquinas y plantas siguen funcionando mientras no pauses.',
     'Prepara primero pozos de recepción, rutas de empuje y una salida segura. Solo después retira el musgo que sostiene cargas. No se pueden deshacer movimientos; reinicia si algo sale mal.',
    ]},
    objects:{title:'Esferas, cajas y cápsulas flotantes',items:[
     'Las esferas metálicas caen. En un borde libre ruedan primero una casilla de lado y después caen. Las esferas en reposo se pueden empujar lateralmente a una casilla vacía.',
     'Las cajas se empujan y caen rectas sin apoyo; no ruedan de lado. No las empujes directamente a una cinta: déjalas caer encima desde arriba. Las cajas que caen o que una cinta lleva contra Robby pueden aplastarlo.',
-    'Las cápsulas cian suben si el camino está libre. El musgo y los corazones pueden sostener objetos pesados hasta que los retires. Apártate a tiempo tras quitar un apoyo.',
+    'Las cápsulas cian suben si el camino está libre. El musgo y las celdas de energía pueden sostener objetos pesados hasta que los retires. Apártate a tiempo tras quitar un apoyo.',
    ]},
    circuits:{title:'Placas, interruptores y puertas de energía',items:[
     'Los colores y símbolos I/II/III identifican los circuitos. Todas las placas de un circuito deben estar pulsadas para mantener sus puertas abiertas. Robby, cajas, esferas, bombas y cortacéspedes pulsan placas; las cápsulas no.',
@@ -138,7 +138,7 @@ export const robbyGuideCopy:Record<Language,GuideCopy>={
    ]},
    hazards:{title:'Bombas y apoyos frágiles',items:[
     'Las bombas naranjas se empujan, caen y ruedan. La mecha de unos 2,5 segundos comienza solo al quedar en reposo tras caer. Si una bomba cae sobre Robby explota inmediatamente. Sal del área marcada de 3×3.',
-    'Las explosiones destruyen musgo, muros agrietados y objetos cercanos; otras bombas pueden causar reacciones en cadena. Permanecen los muros sólidos, corazones, salida y borde exterior. Las casillas fijas de máquinas también resisten, pero su carga no.',
+    'Las explosiones destruyen musgo, muros agrietados y objetos cercanos; otras bombas pueden causar reacciones en cadena. Permanecen los muros sólidos, celdas de energía, salida y borde exterior. Las casillas fijas de máquinas también resisten, pero su carga no.',
     'Las losas de color arena con grietas sostienen cargas como el musgo. Al entrar Robby o un cortacésped se rompen tras 2,16 segundos de juego. Salir no reinicia el plazo; una carga pesada sola no las activa. Prepara la caída y apártate. Robby no cae a un pozo al romperse. Las explosiones las rompen inmediatamente.',
    ]},
    barriers:{title:'Láseres y ventanas seguras',items:[
@@ -152,11 +152,11 @@ export const robbyGuideCopy:Record<Language,GuideCopy>={
    ]},
    mowers:{title:'Ayudantes autónomos del jardín',items:[
     'Los cortacéspedes actúan cada 1,26 segundos, retiran musgo y a veces cambian de dirección, prefiriendo musgo fresco. Girar requiere una acción propia; la flecha anuncia el próximo sentido. Accionan interruptores, placas y suelos frágiles y pueden viajar en cintas.',
-    'No recogen corazones, usan salidas ni portales o empujan cargas. Robby no puede apartarlos empujando. Al cortar pueden eliminar apoyos: ten en cuenta sus rutas. Las esferas y cajas que caen los aplastan; las bombas los destruyen. La pausa los detiene y el reinicio los restaura.',
+    'No recogen celdas de energía, usan salidas ni portales o empujan cargas. Robby no puede apartarlos empujando. Al cortar pueden eliminar apoyos: ten en cuenta sus rutas. Las esferas y cajas que caen los aplastan; las bombas los destruyen. La pausa los detiene y el reinicio los restaura.',
    ]},
    bonuses:{title:'Flores, descubrimientos y puntos',items:[
     'Las flores normales dan 25 puntos como capullo, 100 abiertas y 25 al marchitarse. Se abren a los 5,04 segundos, o 15,12 si son tardías, florecen durante 25,2 y se marchitan durante 10,08. Después desaparecen sin quitar el musgo inferior.',
-    'El crecimiento solo cuenta tiempo activo. La pausa y la cuenta atrás lo congelan. Cortacéspedes, explosiones y carga pueden destruir bonos sin puntos. El recorrido obligatorio de ocho corazones no depende de los bonos.',
+    'El crecimiento solo cuenta tiempo activo. La pausa y la cuenta atrás lo congelan. Cortacéspedes, explosiones y carga pueden destruir bonos sin puntos. El recorrido obligatorio de ocho celdas de energía no depende de los bonos.',
     'Los puntos de niveles completados se acumulan al continuar. Reiniciar elimina los puntos del intento actual; elegir otro nivel inicia un total nuevo. La clasificación valora cada nivel completado por separado.',
    ]},
    menu:{title:'Pausa, selección de nivel y reinicio',items:[
@@ -170,14 +170,14 @@ export const robbyGuideCopy:Record<Language,GuideCopy>={
   contents:'Dans ce guide',campaign:'Le voyage dans les ateliers',campaignBody:'{levels} niveaux répartis en {chapters} chapitres de {size} ateliers. Tous sont accessibles librement dans le sélecteur. Les premiers chapitres présentent les mécaniques ; les suivants les combinent en chaînes de livraison et énigmes.',controls:'Commandes',requirements:'Le jeu s’adresse aux personnes de 18 ans et plus. Pour jouer, activez JavaScript dans un navigateur compatible WebGL. Complétez les confirmations obligatoires du dialogue initial ; l’âge est déclaré par vous-même. Ce guide reste lisible sans JavaScript.',
   sections:{
    goal:{title:'Objectif et règles de base',items:[
-    'Récupérez les huit cœurs d’énergie de chaque atelier, puis entrez dans la sortie verte. Chaque cœur rapporte 100 points. Les fleurs et autres bonus sont facultatifs ; les manquer n’empêche jamais de terminer.',
+    'Récupérez les huit cellules d’énergie de chaque atelier, puis entrez dans la sortie verte. Chaque cellule rapporte 100 points. Les fleurs et autres bonus sont facultatifs ; les manquer n’empêche jamais de terminer.',
     'Robby se déplace sur une grille bidimensionnelle et retire la mousse en entrant sur une case. Il ne tombe pas dans les puits ouverts ; les objets mobiles suivent la gravité. Aucun temps limite global, mais les machines et plantes continuent tant que le jeu n’est pas en pause.',
     'Préparez d’abord les puits de réception, trajets de poussée et une sortie sûre. Retirez seulement ensuite la mousse porteuse. Aucun retour en arrière : recommencez si votre plan échoue.',
    ]},
    objects:{title:'Sphères, caisses et capsules flottantes',items:[
     'Les sphères métalliques tombent. Au bord libre, elles roulent d’abord d’une case de côté avant de chuter. Une sphère au repos peut être poussée latéralement vers une case vide.',
     'Les caisses se poussent et tombent verticalement sans support ; elles ne roulent pas. Ne les poussez pas directement sur un tapis : faites-les tomber dessus depuis le haut. Les caisses qui chutent ou arrivent sur Robby par tapis peuvent l’écraser.',
-    'Les capsules cyan montent si le chemin est libre. Mousse et cœurs peuvent soutenir des objets lourds jusqu’à leur retrait. Écartez-vous rapidement après avoir dégagé un support.',
+    'Les capsules cyan montent si le chemin est libre. Mousse et cellules peuvent soutenir des objets lourds jusqu’à leur retrait. Écartez-vous rapidement après avoir dégagé un support.',
    ]},
    circuits:{title:'Plaques, interrupteurs et portes d’énergie',items:[
     'Les couleurs et I/II/III identifient les circuits. Toutes les plaques d’un circuit doivent être chargées pour maintenir ses portes ouvertes. Robby, caisses, sphères, bombes et tondeuses appuient sur les plaques ; les capsules ne le font pas.',
@@ -191,7 +191,7 @@ export const robbyGuideCopy:Record<Language,GuideCopy>={
    ]},
    hazards:{title:'Bombes et supports fragiles',items:[
     'Les bombes orange se poussent, tombent et roulent. La mèche d’environ 2,5 secondes démarre uniquement à l’arrêt après une chute. Une bombe tombant sur Robby explose immédiatement. Quittez la zone marquée de 3×3.',
-    'Les explosions détruisent mousse, murs fissurés et objets voisins ; les autres bombes peuvent provoquer des réactions en chaîne. Murs solides, cœurs, sortie et bordure restent intacts. Les cases fixes des machines résistent aussi, mais pas leur chargement.',
+    'Les explosions détruisent mousse, murs fissurés et objets voisins ; les autres bombes peuvent provoquer des réactions en chaîne. Murs solides, cellules, sortie et bordure restent intacts. Les cases fixes des machines résistent aussi, mais pas leur chargement.',
     'Les dalles sable fissurées soutiennent d’abord les charges comme la mousse. Après l’entrée de Robby ou d’une tondeuse, elles cassent au bout de 2,16 secondes de jeu. Partir ne réinitialise pas le délai ; une charge seule ne les déclenche pas. Préparez la réception et écartez-vous. Robby ne tombe pas dans un trou après la rupture. Les explosions les cassent immédiatement.',
    ]},
    barriers:{title:'Lasers et fenêtres de passage',items:[
@@ -205,11 +205,11 @@ export const robbyGuideCopy:Record<Language,GuideCopy>={
    ]},
    mowers:{title:'Assistants autonomes du jardin',items:[
     'Les tondeuses agissent toutes les 1,26 seconde, retirent la mousse et changent parfois de direction en préférant la mousse fraîche. Tourner prend une action entière ; la flèche annonce la prochaine direction. Elles actionnent interrupteurs, plaques et dalles fragiles et peuvent être transportées par tapis.',
-    'Elles ne récoltent pas les cœurs, n’utilisent ni sorties ni portails et ne poussent pas les charges. Robby ne peut pas les repousser. La tonte peut supprimer des supports : prévoyez leurs trajets. Les sphères et caisses qui tombent les écrasent ; les bombes les détruisent. La pause les fige et le redémarrage les restaure.',
+    'Elles ne récoltent pas les cellules, n’utilisent ni sorties ni portails et ne poussent pas les charges. Robby ne peut pas les repousser. La tonte peut supprimer des supports : prévoyez leurs trajets. Les sphères et caisses qui tombent les écrasent ; les bombes les détruisent. La pause les fige et le redémarrage les restaure.',
    ]},
    bonuses:{title:'Fleurs, découvertes et points',items:[
     'Les fleurs normales valent 25 points en bouton, 100 épanouies et 25 en fanant. Elles s’ouvrent après 5,04 secondes, ou 15,12 pour les tardives, fleurissent durant 25,2 puis fanent durant 10,08. Elles disparaissent ensuite sans retirer la mousse dessous.',
-    'La croissance compte seulement le temps actif. Pause et compte à rebours la figent. Tondeuses, explosions et charges peuvent détruire les bonus sans points. Le trajet obligatoire des huit cœurs ne dépend pas des bonus.',
+    'La croissance compte seulement le temps actif. Pause et compte à rebours la figent. Tondeuses, explosions et charges peuvent détruire les bonus sans points. Le trajet obligatoire des huit cellules ne dépend pas des bonus.',
     'Les points des niveaux terminés s’accumulent en continuant. Recommencer supprime les points de la tentative actuelle ; choisir un autre niveau démarre un nouveau total. Le classement évalue chaque niveau terminé séparément.',
    ]},
    menu:{title:'Pause, choix du niveau et redémarrage',items:[
