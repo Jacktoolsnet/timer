@@ -43,7 +43,7 @@ for(const lang of ['de','en','es','fr']){
    await expect(page.locator('link[rel=canonical]')).toHaveAttribute('href',`https://jacktools.net/${lang}/games/${id}/`);
    await expect(page.locator('article img')).toBeVisible();
    await expect(page.locator('article a.games-primary').first()).toHaveAttribute('href',new RegExp(`https://games.jacktools.net/${lang}/`));
-   await expect(page.locator('head meta[property="og:image"]')).toHaveAttribute('content',new RegExp(id==='jackinvaders'?'jackinvaders-classic-preview':'robby-quest-concept'));
+   await expect(page.locator('head meta[property="og:image"]')).toHaveAttribute('content',new RegExp(id==='jackinvaders'?'jackinvaders-classic-preview':'robby-quest-chapter8-level76'));
    await page.locator('#palette-dropdown > summary').click();
    for(const other of ['de','en','es','fr'])await expect(page.locator(`.language-menu a[lang=${other}]`)).toHaveAttribute('href',new RegExp(`/${other}/games/${id}/$`));
   });

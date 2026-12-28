@@ -28,7 +28,7 @@ test('JackTools Robby Quest diary is localized and indexed with working game lin
   expect(schema).toMatchObject({headline:post.title,inLanguage:lang,datePublished:'2026-12-23',about:{name:'JackTools Robby Quest'}});
   await expect(page.locator('.article-byline time')).toHaveAttribute('datetime','2026-12-23');
   await expect(page.locator('.article-cover img')).toHaveAttribute('alt',copy.coverCaption);
-  await expect(page.locator('.article-cover img')).toHaveJSProperty('naturalWidth',1586);
+  await expect(page.locator('.article-cover img')).toHaveJSProperty('naturalWidth',1920);
   await expect(page.locator('.article-body section')).toHaveCount(6);
   for(const [id,title,...paragraphs] of copy.sections){
    await expect(page.locator('#'+id+' h2')).toHaveText(title);

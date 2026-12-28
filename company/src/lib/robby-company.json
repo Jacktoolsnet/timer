@@ -4,7 +4,7 @@
     "summary": "Ein Roboter-Puzzle mit 100 handgebauten Leveln in zehn Kapiteln: Räume Moos frei, sammle acht leuchtende Energiezellen und bringe Robby sicher zum Ausgang. Schwerkraft, Schalter und Maschinen machen jeden Weg zur Denkaufgabe.",
     "intro": "Robby Quest verbindet eine frontale 3D-Ansicht mit klaren zweidimensionalen Rasterregeln. Moos und Energiezellen können schwere Objekte tragen. Entfernst du eine Stütze, fallen Metallkugeln oder Kisten nach unten; Kugeln können an freien Kanten auch seitlich abrollen. Beobachte deshalb erst die Umgebung und plane dann deinen nächsten Schritt. Sind alle acht Energiezellen gesammelt, öffnet sich der grüne Ausgang.",
     "controls": "Pfeiltasten oder WASD bewegen Robby. Mit Leertaste oder P pausierst du; R startet nach Bestätigung neu. Du kannst auch mit der Maus klicken oder auf dem Touchscreen ein Zielfeld antippen. In derselben Zeile oder Spalte läuft Robby gerade bis zum Ziel oder einem Hindernis. Ein diagonales Ziel bewirkt nur einen Schritt in die stärkere Richtung, keine automatische Wegsuche um Ecken. Ein neuer Tipp ersetzt das Ziel, ein Tipp auf Robby stoppt ihn. Tastatureingaben übernehmen sofort.",
-    "caption": "KI-Konzeptillustration zu JackTools Robby Quest: visuelle Zielrichtung der überwucherten Werkstatt, kein Screenshot des aktuellen Spiels.",
+    "caption": "JackTools Robby Quest: Spielansicht aus Kapitel 8, Level 76 mit Energiezellen, Magnetfeld und Laserschranken.",
     "sections": [
       {
         "id": "kampagne",
@@ -66,7 +66,7 @@
     "summary": "A robot puzzle with 100 handcrafted levels across ten chapters: clear moss, collect eight glowing energy cells and guide Robby safely to the exit. Gravity, switches and machines turn each route into a thinking challenge.",
     "intro": "Robby Quest combines a front-facing 3D view with clear two-dimensional grid rules. Moss and cells can support heavy objects. Remove a support and steel spheres or crates fall; spheres can also roll sideways over an open edge. Observe the surroundings before planning your next step. Collect all eight cells to open the green exit.",
     "controls": "Use arrow keys or WASD to move. Space or P pauses; R restarts after confirmation. Click with the mouse or tap a target cell on a touchscreen. In the same row or column, Robby walks straight to the target or an obstacle. A diagonal target means one step along the stronger axis, not automatic pathfinding around corners. A new tap replaces the target; tapping Robby stops him. Keyboard input takes over immediately.",
-    "caption": "AI concept illustration for JackTools Robby Quest: a visual direction for the overgrown workshop, not a screenshot of the current game.",
+    "caption": "JackTools Robby Quest gameplay screenshot: chapter 8, level 76 with energy cells, a magnetic field and laser barriers.",
     "sections": [
       {
         "id": "kampagne",
@@ -128,7 +128,7 @@
     "summary": "Un puzle de robots con 100 niveles hechos a mano en diez capítulos: despeja musgo, reúne ocho celdas de energía luminosas y lleva a Robby hasta la salida. La gravedad, los interruptores y las máquinas convierten cada ruta en un reto.",
     "intro": "Robby Quest combina una vista 3D frontal con reglas claras sobre una cuadrícula bidimensional. El musgo y las celdas de energía pueden sostener objetos pesados. Si retiras un apoyo, las esferas metálicas o las cajas caen; las esferas también pueden rodar lateralmente por un borde libre. Observa el entorno antes de actuar. Recoge las ocho celdas de energía para abrir la salida verde.",
     "controls": "Muévete con las flechas o WASD. Espacio o P pausa; R reinicia tras confirmar. También puedes hacer clic o tocar una casilla de destino. En la misma fila o columna, Robby avanza recto hasta el destino o un obstáculo. Un destino diagonal produce un solo paso en el eje predominante, no una ruta automática por las esquinas. Otro toque sustituye el destino; tocar a Robby lo detiene. El teclado toma el control inmediatamente.",
-    "caption": "Ilustración conceptual con IA de JackTools Robby Quest: orientación visual del taller cubierto de vegetación, no una captura del juego actual.",
+    "caption": "Captura de JackTools Robby Quest: capítulo 8, nivel 76 con células de energía, un campo magnético y barreras láser.",
     "sections": [
       {
         "id": "kampagne",
@@ -190,7 +190,7 @@
     "summary": "Un jeu de réflexion avec un robot, 100 niveaux faits à la main et dix chapitres : dégagez la mousse, récoltez huit cellules d’énergie lumineuses et guidez Robby vers la sortie. Gravité, interrupteurs et machines transforment chaque trajet en énigme.",
     "intro": "Robby Quest associe une vue 3D frontale à des règles précises sur une grille bidimensionnelle. Mousse et cellules peuvent soutenir des objets lourds. Retirez un support et les sphères métalliques ou les caisses tombent ; les sphères peuvent aussi rouler latéralement au bord d’un espace libre. Observez avant d’agir. Récoltez les huit cellules pour ouvrir la sortie verte.",
     "controls": "Déplacez Robby avec les flèches ou WASD. Espace ou P met en pause ; R recommence après confirmation. Vous pouvez aussi cliquer ou toucher une case cible. Sur la même ligne ou colonne, Robby avance tout droit jusqu’à la cible ou un obstacle. Une cible diagonale produit un seul pas selon l’axe dominant, pas un trajet automatique dans les angles. Un nouveau toucher remplace la cible ; toucher Robby l’arrête. Le clavier reprend immédiatement la main.",
-    "caption": "Illustration conceptuelle par IA de JackTools Robby Quest : direction visuelle de l’atelier envahi de végétation, pas une capture du jeu actuel.",
+    "caption": "Capture de JackTools Robby Quest : chapitre 8, niveau 76 avec des cellules d’énergie, un champ magnétique et des barrières laser.",
     "sections": [
       {
         "id": "kampagne",

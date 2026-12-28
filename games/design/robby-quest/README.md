@@ -1,5 +1,38 @@
 # Robby Quest – Werkstattmaterialien, 22. Dezember 2026
 
+## Aktuelles Titelbild: Kapitel 8, Level 76 – 28. Dezember 2026
+
+`robby-quest-chapter8-level76.png` (1920 × 1200, PNG) ist ein echter Screenshot
+von **Level 76 „Die magnetische Doppelschleuse“**, kein KI-Konzeptbild.
+Games und Company verwenden identische Dateien in ihren öffentlichen Bilderordnern;
+auch Spielbeschreibungen, Blog, Social- und Schema-Metadaten sind umgestellt.
+Bildbeschreibungen und Blog-Bildunterschriften sind in DE/EN/ES/FR angepasst.
+Die Games-Kachel zeigt das volle 8:5-Bild, ohne HUD oder untere Spielfeldzeile abzuschneiden.
+
+Aufnahme im echten WebGL-Renderer mit Playwright/Chromium, 1920 × 1200 bei DPR 1.
+Das Level wurde über die normale Reiseansicht gewählt und vor dem ersten Tick
+pausiert; nur für die Aufnahme wurde das Menü ausgeblendet. Keine Änderung an
+Level, Spiellogik, Beleuchtung oder Bildinhalt, keine KI-Nachbearbeitung.
+Reproduzierbar mit laufendem Games-Devserver:
+`node games/design/robby-quest/capture-chapter8.mjs` (Standardport 4321;
+optional `ROBBY_CAPTURE_URL`). Das Skript aktualisiert beide öffentlichen Dateien.
+
+## Vorheriger Batterie-Konzeptentwurf – 28. Dezember 2026
+
+Der zwischenzeitliche KI-Entwurf mit Batterien bleibt als
+`cover-energy-concept.png` (1585 × 992, PNG) ausschließlich hier bei den
+Designmaterialien erhalten. Er wird nicht mehr auf den Websites verwendet.
+Die ursprüngliche Herzen-Konzeptdatei bleibt als historische Stilreferenz erhalten.
+
+Erstellt und bearbeitet mit dem integrierten **image_gen**-Werkzeug, ohne
+CLI-/API-Fallback. Eingaben: bisheriges Cover `robby-quest-concept.png` als
+Bearbeitungsziel und `exit-portal-source.png` als Portalreferenz. Alle acht Herzen
+und das HUD-Herz wurden durch cyan leuchtende Batterien mit drei Ladebalken
+ersetzt. Das Portal und die Pause-/Vollbildsymbole entsprechen dem aktuellen
+Design. Es bleibt eine Konzeptillustration, kein Spiel-Screenshot.
+
+Vollständiger Generierungsprompt: [cover-energy-prompt.txt](cover-energy-prompt.txt).
+
 Erstellt mit dem integrierten **image_gen**-Werkzeug, nicht per API-/CLI-Fallback.
 Stilreferenz für beide Generierungen: `public/images/robby-quest-concept.png`.
 Die Bilder enthalten keine aus dem Originalspiel übernommenen Grafiken.

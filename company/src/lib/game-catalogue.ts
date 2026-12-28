@@ -22,6 +22,6 @@ export function gameCatalogue(lang:Language){
  return [
   {id:'jacktools-racer' as const,name:'JackTools Racer',image:'/images/games/jacktools-racer-concept.png',width:1672,height:941,play:`https://games.jacktools.net/${lang}/jacktools-racer-modes/`,content:null},
   {id:'jackinvaders' as const,name:'JackInvaders',image:'/images/games/jackinvaders-classic-preview.png',width:1150,height:780,play:`https://games.jacktools.net/${lang}/jackinvaders-info/`,content:t.invaders},
-  {id:'jacktools-robby-quest' as const,name:'JackTools Robby Quest',image:'/images/games/robby-quest-concept.png',width:1586,height:992,play:`https://games.jacktools.net/${lang}/jacktools-robby-quest/`,content:t.robby},
+  {id:'jacktools-robby-quest' as const,name:'JackTools Robby Quest',image:'/images/games/robby-quest-chapter8-level76.png',width:1920,height:1200,play:`https://games.jacktools.net/${lang}/jacktools-robby-quest/`,content:t.robby},
  ];
 }

@@ -65,7 +65,7 @@ export function invadersPost(lang:Language):BlogPost{
 }
 export function robbyPost(lang:Language):BlogPost{
  const c=robbyCopy[lang];
- return {lang,key:'robby',path:getBlogPath(lang,'robby'),title:c.title,description:c.description,excerpt:c.lead,category:c.category,image:'/images/games/robby-quest-concept.png',art:'robby',lead:c.lead,coverCaption:c.coverCaption,byline:c.byline,published:'2026-12-23'};
+ return {lang,key:'robby',path:getBlogPath(lang,'robby'),title:c.title,description:c.description,excerpt:c.lead,category:c.category,image:'/images/games/robby-quest-chapter8-level76.png',art:'robby',lead:c.lead,coverCaption:c.coverCaption,byline:c.byline,published:'2026-12-23'};
 }
 export function barcodePost(lang:Language):BlogPost{
  const c=barcodeCopy[lang];

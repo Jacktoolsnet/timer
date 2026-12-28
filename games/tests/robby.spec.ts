@@ -126,7 +126,7 @@ test('catalogue and four localized information pages include SEO and game docume
   await expect(page.locator('.game-tile')).toHaveCount(3);await expect(page.locator('.robby-tile .game-launch')).toHaveAttribute('href',`/${lang}/jacktools-robby-quest/`);
   await page.locator('.robby-tile .game-more-info').click();await expect(page.locator('h1')).toHaveText('JackTools Robby Quest');
   await expect(page.locator('meta[name=description]')).toHaveAttribute('content',c.description);
-  await expect(page.locator('meta[property="og:image"]')).toHaveAttribute('content','https://games.jacktools.net/images/robby-quest-concept.png');
+  await expect(page.locator('meta[property="og:image"]')).toHaveAttribute('content','https://games.jacktools.net/images/robby-quest-chapter8-level76.png');
   await expect(page.locator('link[hreflang]')).toHaveCount(5);
   for(const kind of ['privacy','terms','usage'] as const){
    await page.goto(`/${lang}/jacktools-robby-quest-${kind}/`);await expect(page.locator('h1')).toHaveText(c[kind]);
