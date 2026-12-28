@@ -6,14 +6,14 @@ Stand: 27. Dezember 2026.
 Alle zehn Kapitel sind umgesetzt. Die Erweiterungen wurden als getestete
 Pakete gebaut, nicht als zufällige Fülllevel.
 
-> **Aktuelle Qualitätsrunde:** Kapitel 1–9 wurden als zusammenhängender Lernpfad neu aufgebaut.
+> **Aktuelle Qualitätsrunde:** Kapitel 1–10 wurden als zusammenhängender Lernpfad neu aufgebaut.
 > Der verbindliche neue Lernpfad und die Kapitel-Abnahme stehen in
-> [LEARNING-PATH.md](./LEARNING-PATH.md). Kapitel 10 ist noch nicht dramaturgisch
-> überarbeitet und folgt im separat vereinbarten nächsten Schritt. Die folgenden Paketnachweise dokumentieren überwiegend den
+> [LEARNING-PATH.md](./LEARNING-PATH.md). Kapitel 9 erhielt positives menschliches Feedback; die neue Schlussfassung
+> von Kapitel 10 wartet nun auf den Spieltest. Die folgenden Paketnachweise dokumentieren überwiegend den
 > ursprünglichen Ausbau, nicht eine bereits abgenommene Schwierigkeitskurve.
 
 Die detaillierten früheren Paketbeschreibungen und Leveltitel weiter unten sind
-historische Entwicklungsnachweise. Für die neu gebauten Level 01–90 gilt
+historische Entwicklungsnachweise. Für die neu gebauten Level 01–100 gilt
 ausschließlich der oben verlinkte Lernpfad.
 
 ## Dramaturgie
@@ -32,11 +32,11 @@ Alle spielbaren Level bleiben frei anwählbar.
 | 6 – Wege durch den Raum | 51–60 | Neu: sechs bis acht Gewichte, geschaltete Entladung, tragende Ankünfte, doppelte Umladung, kontrollierter Mäher und Rettung vor Sprengung. Anschluss an den neuen 50er gebaut; menschliche Abnahme offen. |
 | 7 – Energie im Takt | 61–70 | Neu gebaut: acht bis zehn gekoppelte Eingaben, Mäher auf jeder Karte, 2–5 gezielt eingesetzte Laserfelder. Menschliche Abnahme offen. |
 | 8 – Die autonomen Gärten | 71–80 | Neu: elf bis zwölf gekoppelte Eingaben, tragende Rücklieferungen und Vierfracht-Relay. Technisch geprüft; menschliche Abnahme offen. |
-| 9 – Kettenreaktionen | 81–90 | Neu: Dachlieferungen, Empfänger mit vertauschten Rollen, Riss-Schubplätze und Übergabe des besetzten Startpuffers. Menschliche Abnahme offen. |
-| 10 – Das Herz der Werkstatt | 91–100 | Alter, leichterer Entwurf. Dramaturgische Überarbeitung als separater nächster Schritt vereinbart. |
+| 9 – Kettenreaktionen | 81–90 | Neu: Dachlieferungen, Empfänger mit vertauschten Rollen, Riss-Schubplätze und Übergabe des besetzten Startpuffers. Positives menschliches Feedback. |
+| 10 – Das Herz der Werkstatt | 91–100 | Neu: Gegenverkehr, vertauschte Fundamente, höhere Entladung, Vierfracht-Depot und finale Inspektionsfracht. Technisch geprüft; menschliche Abnahme offen. |
 
-Die ehemaligen Funktions-Testlevel 01–90 wurden durch den neuen Lernpfad ersetzt.
-Level 91–100 bleiben vorerst unverändert; ihre Überarbeitung ist als nächster Schritt geplant.
+Alle ehemaligen Funktions-Testlevel 01–100 wurden durch den neuen Lernpfad ersetzt
+und bleiben ausschließlich als historische Mechanik-Regressionen erhalten.
 Das Spiel ist noch nicht veröffentlicht; bestehende Test-Boards erfordern keine
 neue Wertungsversion. Der alte Lernpfad ist ausdrücklich nicht mehr verbindlich.
 
@@ -280,7 +280,7 @@ betreten. Spielregeln, Navigation, Schwerkraft und Zünder bleiben unverändert.
   lokale Konzeptvignetten und passende Punkte-Caps bis level-90.
 - Games und Backend zusammen aktualisieren. Keine neue Migration oder .env-Werte.
 
-## Paket 8 – Das Herz der Werkstatt (91–100, umgesetzt)
+## Paket 8 – Das Herz der Werkstatt (91–100, historischer Erstentwurf)
 
 **100 spielbare Level in zehn vollständigen Kapiteln.** Das Finale kombiniert
 bekannte Mechaniken in sicheren Vorbereitungsphasen und lesbaren Teilschritten.

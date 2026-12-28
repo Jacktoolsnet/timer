@@ -41,7 +41,7 @@ Rissstütze zu verlangen. Mäher in 45/48 bleiben erhalten; keine knappere Pflic
 Alle zehn Level brauchen nach dieser Verschärfung wieder einen menschlichen
 Durchlauf, besonders der Anschluss 40 → 41. Die frühere Abnahme gilt nicht als
 Nachweis für die neue Fassung. Details und Abhängigkeiten im Lernpfad.
-Kapitel 10 ist noch nicht überarbeitet; die unten genannten ursprünglichen
+Alle zehn Kapitel sind jetzt überarbeitet; die unten genannten ursprünglichen
 Levelnummern dokumentieren die Entwicklung der Mechaniken, nicht den neuen Lernpfad.
 Keine neue Board-Version vor Erstveröffentlichung nötig (Betreiberentscheidung).
 
@@ -120,11 +120,34 @@ Titel/Hinweise in DE/EN/ES/FR, Konzeptvorschauen und Backend-Caps sind synchron;
 16×11, acht Herzen, jeweils 800 Punkte, unveränderte Level-IDs/workshop-v1.
 Die ehemaligen 81–90 sind ausschließlich historische Mechanik-Testkarten.
 
-**Nächster Schritt:** Kapitel 10 (91–100) separat überarbeiten, wie vom Nutzer
-gewünscht. Es bleibt bis dahin beim deutlich leichteren alten Entwurf.
-Menschlich besonders 80 → 81, den Rollenwechsel in 85, den Empfang in 89 und
-89 → 90 testen. Replays beweisen Lösbarkeit, nicht Spaß oder eine lückenlose
-subjektive Steigerung. Liefergraphen und Abnahme im [Lernpfad](./LEARNING-PATH.md).
+**Menschliches Feedback zu Kapitel 9:** Der Nutzer hat die Level ausdrücklich
+positiv bewertet und die Arbeit am letzten Kapitel freigegeben. Technische
+Replays bleiben von dieser menschlichen Bewertung getrennt.
+
+## Kapitel 10: Das Herz der Werkstatt überarbeitet
+
+91–100 setzen die akzeptierte späte Logistik fort. Neun vertraute Raumgerüste
+werden gezielt weitergebaut, nicht als völlig neue Architektur ausgegeben.
+91/100 bilden eine bewusste Relay-Klammer um das Kapitel. Neue Aufgaben sind
+Gegenverkehr durch denselben Empfänger, wechselnde Fundament-/Obergeschossrollen,
+Kiste vor Kugel auf der Magnetbahn, höhere Entladepositionen und ein Depot mit
+vier B-Lieferungen. Das Finale benutzt eine zusätzliche rückwärtige A-Fracht,
+bevor die vier bekannten A/B-Umladungen folgen. Die Schlusskrone belegt erst
+zuletzt einen bis dahin notwendigen Schubplatz.
+
+15–17 notwendige Platteneingaben je Karte, Mäher auf jeder Karte (überwiegend
+zwei), drei bis fünf Laserfelder. Keine neuen Spielregeln, schnelleren Mäher,
+kürzeren Laserphasen, größeren Karten oder Pflichtzeitlimits. Alle Karten bleiben
+16×11 mit acht Herzen/800 Punkten. Titel/Hinweise in DE/EN/ES/FR, Konzeptvorschauen
+und Company-Backend-Caps sind synchron. Historische 91–100 sind separat archiviert;
+die bisherigen Kapitel 1–9 bleiben unverändert.
+
+**Nächster Schritt:** menschlich 90 → 91 und danach das Finale testen,
+besonders die Richtungswechsel in 92/95, den erhöhten Umschlag in 96, das
+Vierfracht-Depot in 98 und die spät zu belegende Krone in 100. Anzahl der
+Gewichte oder Eingaben beweist keine nahtlos steigende gefühlte Schwierigkeit.
+Keine Veröffentlichung oder vollständige Abnahme allein aus Replays ableiten.
+Liefergraph und technische Nachweise im [Lernpfad](./LEARNING-PATH.md).
 
 ### Neue Spielelemente – Vorschläge, noch nicht implementiert
 

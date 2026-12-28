@@ -4,7 +4,8 @@ Stand: 27. Dezember 2026. **100 vorhandene Level; Kapitel 1–4 sind nach
 Spieltest positiv abgenommen. Kapitel 5 wurde nach erneutem Feedback zum zu
 leichten Anschluss an 40 nochmals verschärft und muss neu gespielt werden.**
 Mäher bleiben in 45/48. Kapitel 6–8 (51–80) sind ebenfalls überarbeitet;
-9–10 bleiben alte Entwürfe. Die neue Dramaturgie braucht weiterhin menschliche Abnahme. Lösbarkeit ist keine
+Kapitel 9 wurde vom Nutzer positiv bewertet; Kapitel 10 (91–100) ist jetzt ebenfalls
+überarbeitet. Die neue Dramaturgie braucht weiterhin menschliche Abnahme. Lösbarkeit ist keine
 Qualitäts- oder Schwierigkeitsbewertung.
 
 Das Spiel ist laut Betreiber noch nicht veröffentlicht. Bestehende Test-Ranglisten
@@ -28,8 +29,8 @@ Anfängeraufgaben führen; gleichzeitig nicht alle neuen Elemente sofort bündel
 | 6 · 51–60 | Anspruchsvollere, gekoppelte Logistik; mehrere Portalpaare, kontrollierte Helfer | Mindestens sechs Gewichte als Basis, drei oder mehr voneinander abhängige Entscheidungen; neue Regel vorher abstimmen | Neu gebaut: sechs bis acht Gewichte, Umladung, tragende Ankünfte, Mäherfreigabe und Sprengrettung; menschlicher Test 50 → 60 offen |
 | 7 · 61–70 | Taktbarrieren in gekoppelter Logistik; Magnetsteuerung aus 58 vertiefen | Acht bis zehn gekoppelte Eingaben; autonome Arbeit und sichere Laserübergaben statt Reflexprüfung | Neu gebaut: Mäher auf jeder Karte, ab 66 überwiegend zwei; 2–5 Laserfelder, tragende Ankünfte und gestufte Rückfracht. Menschlicher Test 60 → 70 offen |
 | 8 · 71–80 | Rückgekoppelte Gartenlogistik mit erhaltenen Unterbauten und Arbeitswegen | Elf Eingaben als Basis, zwölf im Finale; mehrfache Stapelentladung, Rückwege vor Belegung und vierteilige Umladung | Überarbeitet: Mäher auf jeder Karte, überwiegend zwei, 4–5 Laserfelder; menschlicher Test 70 → 80 offen |
-| 9 · 81–90 | Kontrollierte Ketten aus bekannten Regeln | Zwei bis drei erkennbare Etappen, Zwischenhalte und sichere Vorbereitung | Offen |
-| 10 · 91–100 | Meisterschaft und Abschluss | Sinnvolle Gesamträtsel, letzte Gartenpause, Finale in klaren Teilzielen | Offen; insbesondere unnötige/eingemauerte Tore prüfen |
+| 9 · 81–90 | Kontrollierte Ketten aus bekannten Regeln | Gemeinsame Empfänge, Rollenwechsel und späte Dachlieferungen | Überarbeitet, technisch geprüft; positives menschliches Feedback |
+| 10 · 91–100 | Meisterschaft und Abschluss | Gegenverkehr, wechselnde Fundamente, erhöhte Entladung, Vierfracht-Depot und Abschluss-Relay | Überarbeitet; keine einfache Gartenpause, menschliche Abnahme offen |
 
 ## Rhythmus innerhalb eines Kapitels
 
@@ -948,7 +949,7 @@ Abhängigkeiten die bisherige Lösung allein unzureichend machen.
 75 → 76 und 78 → 79 spielen. Anzahl der Gewichte, Portalfahrten und Eingaben
 beweisen weder Spaß noch lückenlos steigende subjektive Schwierigkeit. Die
 neuen Rückwege und Stützen müssen ohne Kenntnis der Testlösungen lesbar sein.
-Kapitel 9/10 bleiben bis zu ihrer Überarbeitung die alten, einfacheren Entwürfe.
+Dieser frühere Prüfstand ist historisch; Kapitel 9 und 10 sind inzwischen ebenfalls überarbeitet.
 
 Technischer Prüfstand: **1436 Games-Unit-Tests erfolgreich**, darunter die
 **36 Kapitel-8-Fälle** und alle zehn
@@ -1009,14 +1010,10 @@ Neun Raumgerüste wechseln ab; 81/90 sind eine erklärte Relay-Reprise.
   Browser auf Desktop und Smartphone geprüft. Die vorhandenen Vorschaubilder
   sind weiterhin thematische Konzeptvignetten, keine neuen Kartenscreenshots.
 
-**Menschliche Abnahme offen:** 80 → 81, die Rückwege in 84/85, das Umbelegen
-in 89 und 89 → 90 spielen. Die wechselnde Eingabenanzahl (14, dann überwiegend
-13, zuletzt 14/15) ist kein automatischer Schwierigkeitswert. Entscheidend sind
-Lesbarkeit, die Anzahl gleichzeitig zu planender Abhängigkeiten und Abwechslung.
-Kapitel 10 bleibt unverändert der alte, leichtere Entwurf und wird wie vereinbart
-**erst im nächsten Schritt** überarbeitet. Das Spiel ist damit noch nicht als
-vollständig dramaturgisch abgenommen oder veröffentlichungsfertig bezeichnet.
-
+**Menschliches Feedback:** Der Nutzer hat Kapitel 9 ausdrücklich positiv bewertet
+und das letzte Kapitel freigegeben. Die wechselnde Eingabenanzahl (14, dann
+überwiegend 13, zuletzt 14/15) bleibt kein automatischer Schwierigkeitswert.
+Der folgende Prüfstand dokumentiert die damalige Kapitel-9-Abnahme.
 
 Technischer Prüfstand der Neufassung: **1472 Games-Unit-Tests erfolgreich**,
 darunter die **36 Kapitel-9-Fälle**. Alle zehn Produktionskarten besitzen eine
@@ -1030,3 +1027,68 @@ Vier Browserfälle (DE/EN, Desktop/Smartphone) sind erfolgreich: Auswahl,
 Countdown/Pause, Hinweise und Boards 81/87/89/90. Eingefrorene Spielansichten
 wurden auf Desktop und Smartphone zusätzlich visuell auf vollständige Darstellung
 geprüft. Das ersetzt weiterhin nicht die menschliche Abnahme der Rätseldramaturgie.
+
+
+## Kapitel 10 – Das Herz der Werkstatt: Neufassung 91–100
+
+Der leichte historische Abschluss mit Bonusgarten ist ersetzt. Ausgangspunkt
+sind die akzeptierten Werkstattketten aus 81–90. Ihre Baugruppen werden bewusst
+weiterentwickelt; neun wiedererkennbare Raumgerüste wechseln ab. 91 greift 90
+mit automatischer Krone und zusätzlichem Seitenauftrag auf. 100 kehrt zum Relay
+zurück, verlangt aber eine vorgeschaltete Rücklieferung und schließt erst zuletzt
+den gemeinsamen Schubplatz. Keine Zufallskarten, bloßen Spiegelungen oder neuen
+Physikregeln. Mehr Eingaben allein werden nicht als höhere Schwierigkeit gewertet.
+
+| Level | Titel | Liefergraph / neue Planungsaufgabe |
+| --- | --- | --- |
+| 91 | Der selbstschließende Turm | 16 Eingaben. I7,2 ersetzt die manuelle Dachfreigabe: Sobald I vollständig ist, kann die Krone selbst auf II7,4 über I7,5 fallen. Vier A/B-Frachten bleiben nötig. Die neue C6,8 gelangt vom offenen I7,8 nach links auf II5,9. Dafür eine Ankunft auf I8,3 als Haltegewicht stehen lassen, bevor sie seitlich weiter entladen wird; sonst schließen Tor und Rückweg. Der Auftrag bleibt vor der alten C2,8-Lieferung auf II4,8 nötig. |
+| 92 | Gegenverkehr im Empfang | 15 Eingaben. W11,7 ist jetzt eine echte besetzte I-Platte. Ihr Bewohner liefert zunächst I12,8. C11,1/F11,2 fährt über B11,6 → B5,4 auf III5,5. C5,1/F5,2 fährt anschließend in Gegenrichtung und ersetzt I11,7. Erst dies gibt die alte A-Fracht frei; wegen der neuen Unterlage wird sie auf B11,6 statt unten auf 11,7 entladen und erreicht die obere III12,7-Platte. |
+| 93 | Das wandernde Fundament | 16 Eingaben. Der fragile Schubplatz F11,6 gibt C11,5 für III11,9 frei. Die frühere Grundlieferung C10,8 wird zur Kappe auf III11,8. Die ferne Kiste aus 11,1 landet später auf dem verlegten II11,7 statt auf einer ungesicherten Moosstütze. Ein dritter rechter Stapel versorgt III9,7; C5,1/F5,2 ergänzt III über A5,3 → A13,6 auf III13,9. Der neu geöffnete Moos-Servicegang 9,5 bleibt bis zur ersten Entladung tragender Boden. |
+| 94 | Die tragende Bandlinie | 16 Eingaben. C11,5 trägt zunächst das zuführende Band und wird später selbst zur dritten Lieferung auf III12,7 über II12,8/I12,9. Der C-Serviceempfang liegt nun bei 5,8, damit der zugestellte untere Gang die Rückfahrt nicht abschneidet. Zwei weitere Rissreserven landen erst zum Schluss: C7,1 über die linke Kante auf III6,4 und C9,1 seitlich auf III10,2. Der mobile Mäher behält seine festen Käfigwände. |
+| 95 | Die freie Magnetbahn | 15 Eingaben. C8,1/F8,2 wird vor der Kugel über B9,3 → B4,3 zur Basis I4,6 geliefert. Die Kugel O6,2 übernimmt danach II4,5. Die frühere Seitenkiste liegt nun auf C5,3/F5,4 und versorgt II5,6. C4,1/F4,2 fährt zum Schluss in Gegenrichtung durch B; F8,3, zuvor Parkplatzstütze, ist dann der Schubplatz für I10,3. Feld III steuert nur Magnet/Dispatch, nicht die Ausgangsplatten. |
+| 96 | Der erhöhte Umschlagplatz | 15 Eingaben. C8,4/F8,5 wartet zunächst auf Moos8,6; nach Vorbereitung von unten erfolgt ein weiterer Abwurf auf I8,9. W12,7 wird entladen und durch C12,4/F12,5 ersetzt. Die alte obere C12,1 hält danach auf 12,6 statt 12,7 und wird von dort nach III11,7 geschoben. Ihre fertige Unterlage ermöglicht die verlegte Seitenlandung II11,6. Das neue C-Servicepaar 9,8 ↔ 14,7 erhält den Zugang zur Gegenseite. Die linke Krone bleibt spät, damit die lange Querlieferung darunter zuerst passieren kann. |
+| 97 | Kronen auf beiden Seiten | 16 Eingaben. Linker Dreierstapel auf I6,9/II6,8/III6,7, oberer Zweierstapel auf II9,4/III9,3 und unverändert rechter Dreierstapel. C12,1/F12,2 krönt I12,5 auf III12,4, nachdem das Herz im Schacht gesammelt ist. Weil dies den alten Zugang zur Ausgangsschleuse schließt, verbindet C nun 11,1 mit 13,4. Es umgeht die belegte Arbeitsstelle, nicht die drei I/J/K-Ausgangstore. |
+| 98 | Vier Frachten und ein Rückweg | 16 Eingaben plus tragendes Zwischengewicht. Die sichtbaren Kanäle sind zyklisch umbenannt: II startet den Sprenghelfer, I ist die finale Sammelversorgung. W10,3 wird zuerst seitlich entladen. Nach den beiden alten Depotfrachten fahren C7,2 und C7,1 ebenfalls über B6,2 → B10,2: erst Unterbau10,4, dann Wiederbelegung I10,3. Der Schubplatz F8,2 löst gleichzeitig C8,1 über A8,6 → A2,6 auf I2,9 aus. Beide Landungen müssen zuvor vorbereitet und die ursprüngliche C2,8 seitlich entfernt sein. |
+| 99 | Die vertauschten Aufgaben | 17 Eingaben. Der rechte Schacht wird vor dem frühen Abwurf C10,6 → III10,9 vorbereitet; die Kiste schließt den unteren Durchgang. Deshalb die rechte Dreierlieferung vor der linken abwickeln. F4,7 ist zugleich Schubplatz der alten Empfangskiste und Auslöser für C4,6 → III4,9. Die erste spätere Depotfracht landet dadurch auf dem neuen III4,8 statt auf ihrem früheren Fundament. Die beiden Mäher, der besetzte Startpuffer und die zweite Depotfracht bleiben nötig. |
+| 100 | Die Meisterwerkstatt | 17 Eingaben. Nach der III-Grundversorgung wird C10,6/F10,7 zunächst nach A11,7 geschoben und kommt rückwärts bei A6,3 an. Ein weiterer Schub liefert I7,5. Der alte Bewohner W8,3 wird dadurch zur mittleren II7,4-Lieferung. Danach folgen alle vier regulären A/B-Frachten; während einer auf I8,3 gehaltenen Ankunft wird C6,8 → II5,9 vorgezogen, bevor die Entladung weitergeht. Erst zuletzt fällt C7,1/F7,2 auf die neue II7,3-Krone: Sie belegt den bis dahin nötigen Schubplatz. Ein belegter Gegenempfang lässt eine Transportplattform lokal begehbar – vorhandene Spielregel, kein neuer Teleporttyp. |
+
+### Technische Freigabe und Grenzen
+
+- Jede Karte wird vom tatsächlich ausgelieferten Layout ausschließlich mit normalen
+  Richtungseingaben und Warten gelöst und unabhängig identisch wiederholt.
+  Die konservative Sackgassenprüfung bleibt auf jeder neuen Replay-Stellung positiv.
+- Zusätzlich lange Anfangspause (1500 Takte), langsame Erkundung und verschobene
+  Mäher-/Laserphasen; 93 wird in allen 48 Startpositionen des Takts geprüft.
+  Notwendige schnelle Ausweichschritte bleiben als solche erhalten.
+- Alle endgültigen Plattengewichte sind für einen Ausgangskreis nötig. Zusätzliche
+  Prüfungen verfolgen die konkreten Fracht-IDs bei Gegenverkehr, Magnet-Rollenwechsel,
+  Depotunterbau und finaler Inspektionslieferung. Entfernt man den Unterbau10,4 in 98,
+  fällt das darüber liegende Gewicht von seiner Platte – keine schwebende Dekokiste.
+- Keine isolierten Bodeninseln, eingemauerten Tore oder optimistischen Portal-
+  Umgehungen eines nötigen Ausgangskanals. Alte 91–100 sind hash-gesicherte reine
+  Mechanik-Fixtures; Kapitel 1–9 bleiben unverändert. Kein Austausch der Testkarte
+  anstelle einer unlösbaren Produktionskarte.
+- 16×11, acht Herzen/800 Punkte, keine verfallenden Pflichtboni. DE/EN/ES/FR,
+  vorhandene thematische Konzeptvorschauen und Backend-Caps sind synchron.
+  Level-IDs und workshop-v1 bleiben vor Erstveröffentlichung erhalten. Backend
+  gemeinsam aktualisieren bzw. neu starten, keine Migration/neuen .env-Werte.
+
+**Menschliche Abnahme offen:** 90 → 91, die doppelte B-Richtung in 92, der
+Magnet-Rollenwechsel in 95, die erhöhte Entladung in 96, die gemeinsame Auslösung
+in 98 und die Schlusskrone in 100. Die Folge 16/15/16/16/15/15/16/16/17/17 ist ein
+Inventar der Platten, kein Schwierigkeitsmesswert. Lesbarkeit, Planungstiefe und
+gefühlte Steigerung sind jetzt im Spieltest zu beurteilen. Damit ist der Ausbau
+zu 100 überarbeiteten Karten abgeschlossen, nicht automatisch jede Qualitäts-
+oder Veröffentlichungsprüfung.
+
+Technischer Prüfstand der Schlussfassung: **1510 Games-Unit-Tests erfolgreich**,
+darunter die **37 Kapitel-10-Fälle** und die neue Hash-Prüfung der zehn archivierten
+Vorgänger. Vollständige Produktionskarten-Replays, langsames/spätes Spielen und
+verschobene Startphasen sind grün; 93 zusätzlich in allen 48 Taktpositionen.
+Backend-Typechecks, Build und alle **57 Backend-Unit-Tests** erfolgreich.
+Astro: **526 Dateien, 0 Fehler/0 Warnungen**, vier bereits bestehende Hinweise;
+104 Seiten gebaut, Games-Deployment-ZIP erneuert (7,88 MiB). Vier Browserfälle
+(DE/EN auf Desktop/Smartphone) wählen 91/95/98/100 über die echte Reiseansicht,
+prüfen Countdown/Pause, Hinweise und Board-Metadaten. Vollständige Spielansichten
+von 100 wurden auf Desktop und Smartphone zusätzlich visuell kontrolliert.
+Diese Nachweise ersetzen nicht den menschlichen Test der neuen Schlussrätsel.

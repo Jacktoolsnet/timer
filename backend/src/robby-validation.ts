@@ -1,6 +1,6 @@
 import {ApiError,object} from './http.js';
 export const ROBBY_RULESET='workshop-v1';
-export const ROBBY_MAX_POINTS=[...Array<number>(24).fill(800),1000,...Array<number>(5).fill(800),...Array<number>(4).fill(800),1000,...Array<number>(5).fill(800),...Array<number>(4).fill(800),1000,...Array<number>(5).fill(800),800,800,800,800,1000,800,800,800,800,800,...Array<number>(30).fill(800),1050,1250,1050,1200,2600,1250,1350,1150,1750,1850];
+export const ROBBY_MAX_POINTS=[...Array<number>(24).fill(800),1000,...Array<number>(5).fill(800),...Array<number>(4).fill(800),1000,...Array<number>(5).fill(800),...Array<number>(4).fill(800),1000,...Array<number>(5).fill(800),800,800,800,800,1000,800,800,800,800,800,...Array<number>(40).fill(800)];
 export const ROBBY_LEVEL_COUNT=ROBBY_MAX_POINTS.length;
 export function robbyBoard(value:unknown){
  const b=object(value,['game','mode','track','ruleset']);

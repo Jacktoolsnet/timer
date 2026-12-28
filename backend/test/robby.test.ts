@@ -71,3 +71,12 @@ test('revised chain chapter accepts only its eight mandatory hearts',()=>{
   assert.throws(()=>robbyResult({...result,points:825},'level-'+level));
  }
 });
+
+test('revised final chapter accepts only its eight mandatory hearts',()=>{
+ assert.equal(ROBBY_LEVEL_COUNT,100);
+ assert.deepEqual(ROBBY_MAX_POINTS.slice(90,100),Array(10).fill(800));
+ for(let level=91;level<=100;level++){
+  assert.equal(robbyResult(result,'level-'+level).points,800);
+  assert.throws(()=>robbyResult({...result,points:825},'level-'+level));
+ }
+});
