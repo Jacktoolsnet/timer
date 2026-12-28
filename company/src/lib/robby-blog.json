@@ -1,8 +1,8 @@
 {
   "de": {
     "title": "Robby Quest: Kleine Schritte, große Kettenreaktionen",
-    "description": "Robby Quest verbindet Moos, Energiezellen und fallende Metallkugeln zu Werkstatträtseln. Ein Blick auf Spielidee, Mechaniken und hilfreiche erste Schritte.",
-    "lead": "Ein Roboter, eine überwucherte Werkstatt und acht Energiezellen: Robby Quest beginnt mit einem überschaubaren Auftrag. Doch wer Moos entfernt, verändert nicht nur den Weg, sondern manchmal die Statik des ganzen Raums. Genau daraus entsteht der Reiz unseres neuen Browser-Puzzles.",
+    "description": "Robby Quest verbindet Moos, leuchtende Energiezellen und fallende Metallkugeln zu Werkstatträtseln. Ein Blick auf Spielidee, Mechaniken und hilfreiche erste Schritte.",
+    "lead": "Ein Roboter, eine überwucherte Werkstatt und acht leuchtende Energiezellen: Robby Quest beginnt mit einem überschaubaren Auftrag. Doch wer Moos entfernt, verändert nicht nur den Weg, sondern manchmal die Statik des ganzen Raums. Genau daraus entsteht der Reiz unseres neuen Browser-Puzzles.",
     "category": "Games & Entwicklung",
     "byline": "Einblicke ins Spiel · JackTools Robby Quest",
     "coverCaption": "KI-Konzeptillustration zu Robby Quest: eine überwucherte Energiewerkstatt als visuelle Zielrichtung, kein Screenshot des Spiels.",
@@ -14,7 +14,8 @@
         "idee",
         "Eine Werkstatt als Rätselraum",
         "In Robby Quest führst du einen kleinen Roboter durch eine von Moos überwachsene Energiewerkstatt. Du räumst Wege frei, sammelst die benötigten Energiezellen und öffnest damit den Ausgang. Die Aufgabe ist leicht zu verstehen; der Weg dorthin verlangt aber Aufmerksamkeit. Metallkugeln über dir sind nicht bloß Dekoration, sondern Teil eines Raums, der auf deine Eingriffe reagiert.",
-        "Das Spiel verbindet Erkundung mit räumlichem Denken. Es geht nicht darum, möglichst schnell jede freie Fläche zu erreichen. Interessanter ist die Frage, welche Veränderung als Nächstes sicher ist. Ein kurzer Umweg kann eine bessere Lösung sein als der direkte Weg zur nächsten Energiezelle."
+        "Das Spiel verbindet Erkundung mit räumlichem Denken. Es geht nicht darum, möglichst schnell jede freie Fläche zu erreichen. Interessanter ist die Frage, welche Veränderung als Nächstes sicher ist. Ein kurzer Umweg kann eine bessere Lösung sein als der direkte Weg zur nächsten Energiezelle.",
+        "Die Energiezellen sehen aus wie kleine Batterien mit Metallgehäuse und drei cyanfarbenen Ladungssegmenten. Ein sanftes Lauflicht wandert von unten nach oben; es hilft beim Erkennen, zeigt aber weder eine Restzeit noch einen veränderlichen Ladestand an. Bei reduzierter Bewegung oder während einer Pause leuchten alle drei Segmente gleichmäßig."
       ],
       [
         "moos",
@@ -44,14 +45,14 @@
         "ausblick",
         "Ein Spiel über nachvollziehbare Folgen",
         "Robby Quest wächst über Werkstätten, die unterschiedliche Mechaniken miteinander verbinden. Entscheidend ist dabei nicht allein die Menge an Elementen, sondern dass ihre Wirkung erkennbar bleibt. Markierungen, sichtbare Zustände und Warnzeichen helfen, Ursache und Wirkung zu verstehen. Eine überraschende Reaktion soll sich im Nachhinein erklären lassen.",
-        "Dieser Beitrag beschreibt den Entwicklungsstand vom 23. Dezember 2026; das Konzeptbild zeigt nicht die tatsächliche Spielansicht. Die aktuelle Oberfläche und die verfügbaren Werkstätten findest du im verlinkten Spiel. Wenn eine Situation unklar bleibt, freuen wir uns über konkretes Feedback: Welche Werkstatt war es, was hast du getan und welche Reaktion hattest du erwartet?"
+        "Dieser Beitrag beschreibt den Entwicklungsstand vom 28. Dezember 2026; das Konzeptbild zeigt nicht die tatsächliche Spielansicht. Die aktuelle Oberfläche und die verfügbaren Werkstätten findest du im verlinkten Spiel. Wenn eine Situation unklar bleibt, freuen wir uns über konkretes Feedback: Welche Werkstatt war es, was hast du getan und welche Reaktion hattest du erwartet?"
       ]
     ]
   },
   "en": {
     "title": "Robby Quest: Small Steps, Big Chain Reactions",
-    "description": "Moss, energy cells and falling steel spheres turn Robby Quest into a workshop puzzle. Discover the idea, its mechanics and useful first steps.",
-    "lead": "A robot, an overgrown workshop and eight energy cells: Robby Quest starts with a simple task. But clearing moss can change more than a path — it can remove the support beneath something heavy. That connection between movement and consequence is at the heart of our new browser puzzle.",
+    "description": "Moss, glowing energy cells and falling steel spheres turn Robby Quest into a workshop puzzle. Discover the idea, its mechanics and useful first steps.",
+    "lead": "A robot, an overgrown workshop and eight glowing energy cells: Robby Quest starts with a simple task. But clearing moss can change more than a path — it can remove the support beneath something heavy. That connection between movement and consequence is at the heart of our new browser puzzle.",
     "category": "Games & Development",
     "byline": "Inside the game · JackTools Robby Quest",
     "coverCaption": "AI concept illustration for Robby Quest: an overgrown energy workshop as a visual direction, not a screenshot of the game.",
@@ -63,7 +64,8 @@
         "idee",
         "A workshop built for puzzles",
         "Guide a small robot through an energy workshop overgrown with moss. Clear paths, collect the required energy cells and open the exit. The goal is easy to understand, but reaching it takes observation. Steel spheres above you are not scenery: they belong to a room that responds to your actions.",
-        "Exploration meets spatial reasoning here. Reaching every empty space as quickly as possible is not the point. The useful question is which change is safe to make next. A short detour may be better than the direct route to another cell."
+        "Exploration meets spatial reasoning here. Reaching every empty space as quickly as possible is not the point. The useful question is which change is safe to make next. A short detour may be better than the direct route to another cell.",
+        "The energy cells look like small batteries with a metal casing and three cyan charge segments. A soft running light travels from bottom to top; it helps you spot the cells, but is not a timer or a changing charge level. With reduced motion or while paused, all three segments stay evenly lit."
       ],
       [
         "moos",
@@ -93,14 +95,14 @@
         "ausblick",
         "Consequences you can understand",
         "Robby Quest grows through workshops that combine different mechanics. What matters is not simply adding more elements, but keeping their effects readable. Markings, visible states and warning cues help explain cause and effect. A surprising reaction should make sense when you look back.",
-        "This article describes development as of 23 December 2026; the concept artwork is not the actual game view. Open the linked game for its current interface and available workshops. If something is unclear, specific feedback helps: which workshop, what did you do, and what response did you expect?"
+        "This article describes development as of 28 December 2026; the concept artwork is not the actual game view. Open the linked game for its current interface and available workshops. If something is unclear, specific feedback helps: which workshop, what did you do, and what response did you expect?"
       ]
     ]
   },
   "es": {
     "title": "Robby Quest: pequeños pasos, grandes reacciones en cadena",
-    "description": "Musgo, celdas de energía y esferas metálicas convierten Robby Quest en un puzle de taller. Descubre sus mecánicas y cómo empezar.",
-    "lead": "Un robot, un taller cubierto de musgo y ocho celdas de energía: Robby Quest comienza con una tarea sencilla. Pero despejar un camino también puede retirar el apoyo de un objeto pesado. Esa relación entre movimiento y consecuencias da forma a nuestro nuevo puzle para el navegador.",
+    "description": "Musgo, celdas de energía luminosas y esferas metálicas convierten Robby Quest en un puzle de taller. Descubre sus mecánicas y cómo empezar.",
+    "lead": "Un robot, un taller cubierto de musgo y ocho celdas de energía luminosas: Robby Quest comienza con una tarea sencilla. Pero despejar un camino también puede retirar el apoyo de un objeto pesado. Esa relación entre movimiento y consecuencias da forma a nuestro nuevo puzle para el navegador.",
     "category": "Juegos y desarrollo",
     "byline": "Dentro del juego · JackTools Robby Quest",
     "coverCaption": "Ilustración conceptual con IA de Robby Quest: un taller energético cubierto de vegetación como orientación visual, no una captura del juego.",
@@ -112,7 +114,8 @@
         "idee",
         "Un taller para resolver",
         "Guía a un pequeño robot por un taller energético invadido por el musgo. Abre caminos, recoge las celdas de energía necesarias y desbloquea la salida. El objetivo es claro, pero llegar exige observar. Las esferas metálicas sobre Robby no son decoración: forman parte de un espacio que reacciona a tus acciones.",
-        "Aquí la exploración se une al razonamiento espacial. No se trata de recorrer todos los huecos lo antes posible, sino de decidir qué cambio es seguro hacer a continuación. Un pequeño rodeo puede ser mejor que el camino directo a la siguiente celda de energía."
+        "Aquí la exploración se une al razonamiento espacial. No se trata de recorrer todos los huecos lo antes posible, sino de decidir qué cambio es seguro hacer a continuación. Un pequeño rodeo puede ser mejor que el camino directo a la siguiente celda de energía.",
+        "Las celdas de energía parecen pequeñas baterías con carcasa metálica y tres segmentos de carga cian. Una luz suave recorre los segmentos de abajo arriba para ayudarte a reconocerlas; no indica tiempo restante ni un nivel de carga cambiante. Con movimiento reducido o durante una pausa, los tres segmentos permanecen iluminados por igual."
       ],
       [
         "moos",
@@ -142,14 +145,14 @@
         "ausblick",
         "Consecuencias que se pueden comprender",
         "Robby Quest crece con talleres que combinan distintas mecánicas. No importa solo añadir elementos, sino que sus efectos sigan siendo comprensibles. Las marcas, los estados visibles y las señales de aviso ayudan a relacionar causa y efecto. Una reacción sorprendente debería entenderse al revisarla.",
-        "Este artículo describe el desarrollo a 23 de diciembre de 2026; la ilustración conceptual no muestra la vista real del juego. Consulta el juego enlazado para ver la interfaz y los talleres actuales. Si algo no se entiende, nos ayuda saber en qué taller ocurrió, qué hiciste y qué respuesta esperabas."
+        "Este artículo describe el desarrollo a 28 de diciembre de 2026; la ilustración conceptual no muestra la vista real del juego. Consulta el juego enlazado para ver la interfaz y los talleres actuales. Si algo no se entiende, nos ayuda saber en qué taller ocurrió, qué hiciste y qué respuesta esperabas."
       ]
     ]
   },
   "fr": {
     "title": "Robby Quest : petits pas, grandes réactions en chaîne",
-    "description": "Mousse, cellules d’énergie et sphères métalliques font de Robby Quest un jeu de réflexion en atelier. Découvrez ses mécanismes et comment débuter.",
-    "lead": "Un robot, un atelier envahi de mousse et huit cellules d’énergie : Robby Quest commence par une mission simple. Mais dégager un passage peut aussi supprimer le support d’un objet lourd. Ce lien entre déplacement et conséquences anime notre nouveau jeu de réflexion pour navigateur.",
+    "description": "Mousse, cellules d’énergie lumineuses et sphères métalliques font de Robby Quest un jeu de réflexion en atelier. Découvrez ses mécanismes et comment débuter.",
+    "lead": "Un robot, un atelier envahi de mousse et huit cellules d’énergie lumineuses : Robby Quest commence par une mission simple. Mais dégager un passage peut aussi supprimer le support d’un objet lourd. Ce lien entre déplacement et conséquences anime notre nouveau jeu de réflexion pour navigateur.",
     "category": "Jeux et développement",
     "byline": "Au cœur du jeu · JackTools Robby Quest",
     "coverCaption": "Illustration conceptuelle par IA de Robby Quest : un atelier énergétique envahi de végétation comme direction visuelle, pas une capture du jeu.",
@@ -161,7 +164,8 @@
         "idee",
         "Un atelier à déchiffrer",
         "Guidez un petit robot dans un atelier énergétique envahi de mousse. Dégagez des chemins, récoltez les cellules d’énergie nécessaires et ouvrez la sortie. Le but est clair, mais l’atteindre demande de l’attention. Les sphères métalliques au-dessus de Robby ne sont pas un décor : elles appartiennent à une pièce qui réagit à vos actions.",
-        "L’exploration rencontre ici le raisonnement spatial. Il ne s’agit pas de parcourir chaque case libre au plus vite, mais de choisir la prochaine modification sans danger. Un petit détour peut être préférable au trajet direct vers une cellule."
+        "L’exploration rencontre ici le raisonnement spatial. Il ne s’agit pas de parcourir chaque case libre au plus vite, mais de choisir la prochaine modification sans danger. Un petit détour peut être préférable au trajet direct vers une cellule.",
+        "Les cellules d’énergie ressemblent à de petites batteries à boîtier métallique avec trois segments de charge cyan. Une lumière douce parcourt les segments de bas en haut pour les rendre reconnaissables ; elle n’indique ni temps restant ni niveau de charge variable. Avec les mouvements réduits ou pendant une pause, les trois segments restent éclairés uniformément."
       ],
       [
         "moos",
@@ -191,7 +195,7 @@
         "ausblick",
         "Des conséquences compréhensibles",
         "Robby Quest grandit grâce à des ateliers combinant différents mécanismes. L’essentiel n’est pas seulement d’ajouter des éléments, mais de garder leurs effets lisibles. Repères, états visibles et avertissements aident à comprendre les causes et les conséquences. Une réaction surprenante doit pouvoir s’expliquer après coup.",
-        "Cet article décrit le développement au 23 décembre 2026 ; l’illustration conceptuelle ne montre pas la vue réelle du jeu. Retrouvez l’interface et les ateliers actuels dans le jeu lié ci-dessous. Si une situation reste confuse, précisez l’atelier, votre action et la réaction que vous attendiez : ces retours nous sont utiles."
+        "Cet article décrit le développement au 28 décembre 2026 ; l’illustration conceptuelle ne montre pas la vue réelle du jeu. Retrouvez l’interface et les ateliers actuels dans le jeu lié ci-dessous. Si une situation reste confuse, précisez l’atelier, votre action et la réaction que vous attendiez : ces retours nous sont utiles."
       ]
     ]
   }

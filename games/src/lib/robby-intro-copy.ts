@@ -2,7 +2,7 @@ import type {Language} from './i18n.ts';
 /** Each workshop introduces at most one idea. Hints name the action and its reason. */
 export const robbyIntroCopy:Record<Language,readonly(readonly[string,string])[]>={
  de:[
-  ['Die erwachende Werkstatt','Gehe durch das Moos und sammle alle acht Energiezellen. Jeder Schritt macht ein Feld frei. Mit allen Energiezellen öffnet sich das grüne Ausgangsportal. Hier gibt es noch keine Gefahren.'],
+  ['Die erwachende Werkstatt','Gehe durch das Moos und sammle alle acht leuchtenden Energiezellen. Jeder Schritt macht ein Feld frei. Mit allen Energiezellen öffnet sich das grüne Ausgangsportal. Hier gibt es noch keine Gefahren.'],
   ['Ein Weg durchs Moos','Die Mauern bleiben stehen, das Moos kannst du entfernen. Suche die offenen Durchgänge, sammle die Energiezellen auf beiden Seiten und gehe zum grünen Portal. Du hast alle Zeit der Welt.'],
   ['Ein Schritt zur Seite','Die Energiezelle unter der Kugel trägt ihr Gewicht. Wenn du sie einsammelst, wird die Kugel frei. Gehe gleich einen Schritt nach links oder rechts und beobachte ihre Landung.'],
   ['Platz für die Landung','Unter der Kugel liegt wieder eine Energiezelle. Schaue zuerst, wo du seitlich ausweichen kannst. Sammle die Energiezelle und verlasse den Fallschacht; unten fangen feste Steine die Kugel auf.'],
@@ -14,7 +14,7 @@ export const robbyIntroCopy:Record<Language,readonly(readonly[string,string])[]>
   ['Die ersten Funken','Deine erste kleine Abschlusswerkstatt nutzt nur Bekanntes. Rolle die Kugel rechts aus der Energiezellennische. Bereite danach die Kistenlandung auf Platte I vor. Sammle alle Energiezellen und gehe durch das offene Tor zum Portal.'],
  ],
  en:[
-  ['The waking workshop','Walk through the moss and collect all eight energy cells. Every step clears a tile. With every cell collected, the green exit portal opens. There are no hazards here yet.'],
+  ['The waking workshop','Walk through the moss and collect all eight glowing energy cells. Every step clears a tile. With every cell collected, the green exit portal opens. There are no hazards here yet.'],
   ['A path through the moss','Walls stay in place; moss can be cleared. Find the open passages, collect cells on both sides and reach the green portal. Take as much time as you need.'],
   ['One step aside','The cell below the sphere supports its weight. Collecting it releases the sphere. Immediately step left or right and watch it land.'],
   ['Room to land','Another cell lies below a sphere. First check where you can step aside. Collect the cell and leave the shaft; solid stones below catch the sphere.'],
@@ -26,7 +26,7 @@ export const robbyIntroCopy:Record<Language,readonly(readonly[string,string])[]>
   ['The first sparks','Your first small chapter challenge uses only familiar rules. Roll the sphere right out of the cell alcove. Then prepare the crate landing on plate I. Collect every cell and take the open gate to the portal.'],
  ],
  es:[
-  ['El taller que despierta','Camina por el musgo y recoge las ocho celdas de energía. Cada paso despeja una casilla. Con todas las celdas de energía se abre el portal verde de salida. Aquí todavía no hay peligros.'],
+  ['El taller que despierta','Camina por el musgo y recoge las ocho celdas de energía luminosas. Cada paso despeja una casilla. Con todas las celdas de energía se abre el portal verde de salida. Aquí todavía no hay peligros.'],
   ['Un camino por el musgo','Los muros permanecen; puedes quitar el musgo. Busca los pasos abiertos, recoge las celdas de energía a ambos lados y llega al portal verde. Tómate todo el tiempo que necesites.'],
   ['Un paso a un lado','La celda de energía bajo la esfera sostiene su peso. Al recogerla, liberas la esfera. Da enseguida un paso a la izquierda o a la derecha y observa dónde aterriza.'],
   ['Espacio para aterrizar','Hay otra celda de energía bajo una esfera. Mira primero dónde puedes apartarte. Recoge la celda de energía y sal del pozo; las piedras firmes de abajo detienen la esfera.'],
@@ -38,7 +38,7 @@ export const robbyIntroCopy:Record<Language,readonly(readonly[string,string])[]>
   ['Las primeras chispas','Tu primera pequeña prueba de capítulo usa solo reglas conocidas. Haz rodar la esfera hacia la derecha para liberar el nicho. Prepara después la caída de la caja sobre la placa I. Recoge las celdas de energía y cruza la puerta abierta hasta el portal.'],
  ],
  fr:[
-  ['L’atelier qui s’éveille','Traversez la mousse et ramassez les huit cellules d’énergie. Chaque pas dégage une case. Avec toutes les cellules, le portail vert de sortie s’ouvre. Il n’y a pas encore de danger ici.'],
+  ['L’atelier qui s’éveille','Traversez la mousse et ramassez les huit cellules d’énergie lumineuses. Chaque pas dégage une case. Avec toutes les cellules, le portail vert de sortie s’ouvre. Il n’y a pas encore de danger ici.'],
   ['Un chemin dans la mousse','Les murs restent en place ; la mousse peut être retirée. Trouvez les passages, ramassez les cellules des deux côtés et rejoignez le portail vert. Prenez tout votre temps.'],
   ['Un pas de côté','La cellule sous la sphère supporte son poids. La ramasser libère la sphère. Faites aussitôt un pas à gauche ou à droite et regardez-la atterrir.'],
   ['De la place pour atterrir','Une autre cellule se trouve sous une sphère. Repérez d’abord où vous pourrez vous écarter. Ramassez la cellule et quittez le puits ; les pierres solides en bas arrêtent la sphère.'],

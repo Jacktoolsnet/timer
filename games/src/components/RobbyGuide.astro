@@ -24,6 +24,7 @@ const contents=[{id:'campaign',title:g.campaign},{id:'controls',title:g.controls
  </section>
  {ROBBY_GUIDE_TOPICS.map(id=><section id={'robby-guide-'+id} aria-labelledby={'robby-guide-'+id+'-title'}>
   <h2 id={'robby-guide-'+id+'-title'}>{g.sections[id].title}</h2>
+  {id==='goal'&&<p>{c.cellDescription}</p>}
   <ul>{g.sections[id].items.map(item=><li>{item}</li>)}</ul>
   {id==='bonuses'&&<p>{c.bonusRules}</p>}
  </section>)}
