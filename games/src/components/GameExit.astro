@@ -1,0 +1,13 @@
+---
+import {gameExitCopy} from '../lib/game-viewport';
+import type {Language} from '../lib/i18n';
+const {lang}=Astro.props as {lang:Language},c=gameExitCopy[lang];
+---
+<div data-game-exit>
+ <a class="game-exit-link" data-game-exit-link href={'/'+lang+'/'} aria-label={c.close} title={c.close}><svg viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false"><path d="m6 6 12 12M18 6 6 18"/></svg></a>
+ <dialog id="game-exit-dialog" aria-labelledby="game-exit-title" aria-describedby="game-exit-body">
+  <h2 id="game-exit-title">{c.title}</h2><p id="game-exit-body">{c.body}</p>
+  <div class="game-exit-actions"><button type="button" data-game-exit-stay autofocus>{c.stay}</button><a data-game-exit-confirm href={'/'+lang+'/'}>{c.leave}</a></div>
+ </dialog>
+</div>
+<script src="../scripts/game-viewport.ts"></script>

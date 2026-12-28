@@ -1,3 +1,4 @@
+import {connectGameExit,gameExitOpen} from '../lib/game-viewport';
 import {createRaceDrivingInput} from '../lib/race-driving-input';
 import {selectedVehicle} from '../lib/vehicle-selection';
 import {trafficVehicle} from '../lib/race-vehicle';
@@ -42,13 +43,14 @@ function controls(){return {...mergeDriving(keyboard,drivingInput?.read()??analo
 function menu(){button('publish').hidden=run.phase!=='finished';el('overlay').hidden=false;button('pause').disabled=true;el('title').textContent=run.phase==='finished'?t.finished:started?t.pause:t.ready;el('body').textContent=t.rules;button('start').querySelector('span')!.textContent=run.phase==='finished'?t.restart:started?t.resume:t.start;el('result').hidden=run.phase!=='finished';}
 function pause(){if(!running)return;running=false;clear();audio.setPlaying(false);previous=0;accumulator=0;shell.dataset.state=run.phase==='finished'?'finished':'paused';binding=null;syncBindings();menu();scene?.draw(run,lineEnabled);button('start').focus({preventScroll:true});}
 function start(){
- if(failed)return;entry.request(()=>{
+ if(failed||gameExitOpen())return;entry.request(()=>{
   if(run.phase==='finished')reset();else if(started)resumeCircuitRun(run);
   if(!started)ticket=api.start(0);
   running=true;started=true;clear();previous=0;accumulator=0;el('overlay').hidden=true;button('pause').disabled=false;shell.dataset.state='countdown';stage.focus({preventScroll:true});audio.setPlaying(true);
  });
 }
 function reset(){button('publish').hidden=true;classificationVersion='';generation++;published=null;maxSpeed=0;button('publish').disabled=false;el('publish-status').textContent='';run=freshRun();laps=0;started=false;lastCue='';el('result').hidden=true;clear();audioRace.boostCount=0;scene?.draw(run,lineEnabled);hud();}
+connectGameExit(shell,{hasProgress:()=>started&&run.phase!=='finished'&&!failed,pause});
 window.addEventListener('racer:vehicle',()=>{if(run.player.vehicleId===selectedVehicle())return;pause();reset();shell.dataset.state='ready';menu();});
 function finish(){
  bestVisit=Math.min(bestVisit,...run.player.lapTimes);pause();shell.dataset.state='finished';el('final-position').textContent=circuitPosition(run)+' / 8';el('total').textContent=raceTime(run.player.finishTime);el('final-best').textContent=raceTime(Math.min(...run.player.lapTimes));

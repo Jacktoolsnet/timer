@@ -1,0 +1,77 @@
+/* An application viewport, not a request for the browser's Fullscreen API. */
+html:has(body[data-game-page]){height:100%;overflow:hidden}
+body[data-game-page]{--game-safe-top:env(safe-area-inset-top,0px);--game-safe-right:env(safe-area-inset-right,0px);--game-safe-bottom:env(safe-area-inset-bottom,0px);margin:0;height:100dvh;overflow:hidden}
+body[data-game-page] .site-shell{width:100%;max-width:none;height:100%;min-height:0;margin:0;padding:0}
+body[data-game-page] :is(.site-header,.site-footer,#ambient-background){display:none!important}
+body[data-game-page] #main{width:100%;max-width:none;height:100%;min-height:0;margin:0;padding:0;animation:none}
+body[data-game-page=play] #main>:not(#race-shell):not(#circuit-shell):not(#classic-shell):not(#robby-shell):not([data-game-exit]):not(noscript){display:none}
+body[data-game-page] :is(#race-shell,#circuit-shell,#classic-shell,#robby-shell){position:relative;width:100%;height:100%;min-height:0;margin:0;border:0;border-radius:0;box-shadow:none;overflow:hidden}
+body[data-game-page] :is(#race-shell,#circuit-shell,#classic-shell){display:flex;flex-direction:column}
+body[data-game-page] :is(#race-shell,#circuit-shell,#classic-shell) :is(.race-stage,#classic-stage){flex:1 1 0;min-height:0;height:100%;width:100%;aspect-ratio:auto;overflow:hidden}
+/* One menu scroller, no document or nested card scrollbar. Short screens can
+ * reach every control; on large screens the existing two-column menus expand. */
+body[data-game-page] :is(#race-shell,#circuit-shell,#classic-shell) .race-overlay:not([hidden]){position:absolute;inset:0;min-height:0;overflow:auto;overscroll-behavior:contain;align-items:safe center;padding:calc(68px + var(--game-safe-top)) max(16px,var(--game-safe-right)) calc(20px + var(--game-safe-bottom)) max(16px,env(safe-area-inset-left,0px))}
+body[data-game-page] :is(#race-shell,#circuit-shell,#classic-shell) .race-overlay-card{min-height:0;max-height:none;overflow:visible}
+body[data-game-page] #robby-shell{display:grid;grid-template-rows:auto minmax(0,1fr)}
+body[data-game-page] #robby-stage{height:100%;min-height:0;overflow:hidden}
+body[data-game-page] #robby-view{position:absolute;inset:0;width:100%;height:100%;min-height:0;max-height:none;aspect-ratio:auto}
+body[data-game-page] #robby-overlay{position:absolute;inset:0;min-height:0;overflow:auto;overscroll-behavior:contain;align-items:safe center;padding:20px max(16px,var(--game-safe-right)) calc(20px + var(--game-safe-bottom)) max(16px,env(safe-area-inset-left,0px))}
+body[data-game-page] #robby-shell:fullscreen:has(#robby-overlay:not([hidden])) #robby-stage{min-height:0}
+body[data-game-page] #robby-shell:fullscreen #robby-overlay{min-height:0}
+body[data-game-page] .robby-journey-heading{position:sticky;top:-20px;z-index:5;background:#0a211c;box-shadow:0 10px 20px -12px #000b}
+/* The exit is always reachable, above menu content and away from HUD controls. */
+body[data-game-page] .game-exit-link{position:fixed;z-index:20;right:calc(12px + var(--game-safe-right));top:calc(12px + var(--game-safe-top));display:grid;place-items:center;width:44px;height:44px;padding:0;border:1px solid #6c98a9;border-radius:10px;background:#0a1a2fee;color:#e3fbff;text-decoration:none;box-shadow:0 3px 14px #0005;touch-action:manipulation;box-sizing:border-box}
+body[data-game-page] .game-exit-link:hover{background:#193b4b;border-color:#a6f4ff}
+body[data-game-page] .game-exit-link:focus-visible{outline:3px solid #b6ffff;outline-offset:3px}
+body[data-game-page] .game-exit-link svg{display:block;width:24px;height:24px;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+body[data-game-page] .game-exit-entry{position:absolute;top:10px;right:10px}
+body[data-game-page] :is(#race-entry-dialog,#invaders-entry,#robby-entry){position:fixed}
+body[data-game-page] :is(#race-entry-dialog,#invaders-entry,#robby-entry) .eyebrow{padding-right:44px}
+@media(min-width:900px){body[data-game-page] #robby-entry .entry-checks label:first-child{padding-right:44px}}
+body[data-game-page] .robby-hud{padding-right:calc(76px + var(--game-safe-right));padding-top:max(15px,var(--game-safe-top))}
+/* Use the HUD's top inset for all three controls, including the two-row
+ * mobile HUD. Consent-dialog exits keep their own positioning. */
+body[data-game-page] .robby-hud-actions{align-self:start}
+body[data-game-page]:has(#robby-shell) [data-game-exit] > .game-exit-link{top:max(15px,var(--game-safe-top))}
+body[data-game-page] .classic-hud{right:calc(76px + var(--game-safe-right));top:calc(18px + var(--game-safe-top));gap:clamp(6px,2vw,36px)}
+body[data-game-page] .race-hud-actions{top:calc(12px + var(--game-safe-top))}
+body[data-game-page] .checkpoint-hud{top:calc(72px + var(--game-safe-top))}
+body[data-game-page] .circuit-hud{top:calc(68px + var(--game-safe-top))}
+body[data-game-page] #game-exit-dialog{box-sizing:border-box;width:min(460px,calc(100% - 32px));max-height:calc(100dvh - 32px);overflow:auto;padding:26px;border:1px solid #5f98ac;border-radius:16px;background:#0a192b;color:#e3f7ff;box-shadow:0 20px 90px #0008;font:14px/1.7 system-ui,sans-serif}
+body[data-game-page] #game-exit-dialog::backdrop{background:#020815bd;backdrop-filter:blur(5px)}
+body[data-game-page] #game-exit-dialog h2{margin:0 0 12px;font:700 24px/1.3 system-ui,sans-serif;color:#d8fbff}
+body[data-game-page] #game-exit-dialog p{margin:0 0 24px;color:#b9d1df;font:14px/1.7 system-ui,sans-serif}
+body[data-game-page] .game-exit-actions{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+body[data-game-page] .game-exit-actions :is(a,button){box-sizing:border-box;display:flex;align-items:center;justify-content:center;text-align:center;min-height:48px;padding:10px 12px;border:1px solid #6699a8;border-radius:9px;font:600 13px/1.5 system-ui,sans-serif;text-decoration:none;background:#193246;color:#e5f8ff;cursor:pointer}
+body[data-game-page] .game-exit-actions [data-game-exit-confirm]{background:#98eced;color:#092332;border-color:#98eced}
+body[data-game-page] .game-exit-actions :focus-visible{outline:3px solid #fff;outline-offset:3px}
+/* Selection screens are part of Racer, but still follow the player's theme. */
+body[data-game-page=selection] #main{overflow:auto;overscroll-behavior:contain;padding:calc(68px + var(--game-safe-top)) max(20px,var(--game-safe-right)) calc(24px + var(--game-safe-bottom)) max(20px,env(safe-area-inset-left,0px));box-sizing:border-box}
+body[data-game-page=selection] .intro{margin-top:0}
+body[data-game-page=selection] .game-exit-link{background:var(--surface);color:var(--text);border-color:var(--line)}
+@media(max-width:600px){
+ body[data-game-page] .robby-hud{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;padding-left:20px}
+ body[data-game-page] .robby-cores{justify-self:start}
+ body[data-game-page] .robby-hud-actions{grid-column:2;grid-row:1}
+ body[data-game-page] .robby-tallies{grid-column:1/-1;display:flex;justify-content:space-between;gap:16px;margin:0;width:100%}
+ body[data-game-page] .classic-hud{gap:6px;flex-wrap:wrap}
+ body[data-game-page] .classic-hud>.classic-hud-actions{gap:4px}
+ body[data-game-page] #classic-shell .classic-hud-actions button{width:40px}
+ body[data-game-page] .classic-hud b{font-size:15px;letter-spacing:0}
+ body[data-game-page] .classic-hud span{font-size:8px;letter-spacing:.5px}
+ body[data-game-page] .classic-hud #classic-lives>i{width:22px;height:28px}
+}
+@media(max-width:360px){body[data-game-page] .game-exit-actions{grid-template-columns:1fr}}
+
+/* Preserve the existing no-script explanation without bringing back site chrome. */
+body[data-game-page=play] #main>noscript{position:fixed;z-index:18;bottom:calc(10px + var(--game-safe-bottom));left:16px;right:16px;margin:auto;max-width:680px;padding:10px 14px;border:1px solid #6c98a9;border-radius:8px;background:#0a1a2fee;color:#e3fbff;font:13px/1.5 system-ui,sans-serif}
+body[data-game-page=play] #main>noscript p{margin:0}
+body[data-game-page] #classic-shell .classic-hud b{font-size:clamp(15px,2vw,22px)}
+@media(max-width:360px){body[data-game-page] #classic-shell .classic-hud{left:8px;right:calc(68px + var(--game-safe-right));gap:4px}body[data-game-page] #classic-shell .classic-hud span{font-size:8px;letter-spacing:.5px}}
+/* Native fullscreen keeps the same single menu scroller; override legacy
+ * embedded fullscreen sizing without changing the existing Fullscreen buttons. */
+body[data-game-page] :is(#race-shell,#circuit-shell,#classic-shell):fullscreen:has(.race-overlay:not([hidden])){height:100dvh;overflow:hidden}
+body[data-game-page] :is(#race-shell,#circuit-shell,#classic-shell):fullscreen :is(#race-stage,#circuit-stage,#classic-stage):has(>.race-overlay:not([hidden])){min-height:0;height:100%;flex:1 1 0}
+body[data-game-page] :is(#race-shell,#circuit-shell,#classic-shell) :is(#race-overlay,#circuit-overlay,#classic-overlay)>.race-overlay-card{max-height:none;min-height:0;overflow:visible}
+
+@media(max-width:600px){body[data-game-page] .robby-tallies span{max-width:none;overflow:visible;text-overflow:clip}body[data-game-page] .robby-tallies :is(.robby-score,.robby-moves){flex:1;min-width:0}}

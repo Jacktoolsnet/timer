@@ -11,6 +11,24 @@ automatische/helle/dunkle Darstellung, Schriftgröße, optionale lokale Einstell
 Seitenanimationen, stilabhängige Hintergrundanimationen und DE/EN/ES/FR. Impressum, Datenschutz und Nutzungsbedingungen
 wie im bisherigen Muster in DE (Original) und EN. Optionale namenlose Bestenliste über das eigenständige JackTools-Backend.
 
+## Fensterfüllender Spielmodus
+
+Die eigentlichen Spielseiten von Racer (Endloslauf und beide Rundkurse),
+JackInvaders und Robby Quest nutzen die gesamte Fensterbreite und `100dvh`.
+Auch Racers Modus-/Streckenauswahl ist Teil dieser App-Ansicht. Der Website-Header,
+Footer und die Hintergrundanimation sind dort ausgeblendet. Übersichten,
+Spielbeschreibungen, Anleitungen und rechtliche Dokumente behalten das normale Layout.
+
+Ein gemeinsames, in DE/EN/ES/FR beschriftetes X führt zur jeweiligen Games-Startseite.
+Bei laufender Partie fragt der echte Spielcontroller vor dem Pausieren seinen Zustand ab:
+Die Rückfrage veröffentlicht oder löscht nichts; Abbrechen lässt das Spiel pausiert.
+Der bestehende Browser-Vollbildmodus bleibt freiwillig. X und Rückfrage liegen innerhalb
+seines Elements und sind deshalb auch dort verfügbar. Die Startbestätigung bleibt
+verpflichtend; ihr eigenes X erlaubt nur die Navigation zurück zur Übersicht.
+Auf kurzen Displays scrollt allein die Menüfläche, nicht zusätzlich die Website oder
+jede einzelne Menükarte. Safe-Area-Abstände berücksichtigen Geräte-Aussparungen.
+Zentrale Implementierung: `game-viewport.ts`, `game-viewport.css` und `GameExit.astro`.
+
 ## Robby Quest: aktuelle Qualitätsrunde
 
 Kapitel 1 (Level 01–10) ist nach Spieltests als echter Einstieg neu gestaltet:

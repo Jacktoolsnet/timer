@@ -1,3 +1,4 @@
+import {connectGameExit,gameExitOpen} from '../lib/game-viewport';
 import {robbyExitBeamPose} from '../lib/robby-exit-beam';
 import {robbyCampaignCopy} from '../lib/robby-campaign-copy';
 import {createRobbyLeaderboardMenu} from './robby-leaderboard-menu';
@@ -94,6 +95,7 @@ function result(kind:'lost'|'blocked'){
  view?.draw(game);if(el<HTMLInputElement>('sound').checked)resultAudio?.play();
 }
 function pause(){if(running){if(pendingResult)menu(pendingResult,true,true);else menu(exitElapsed!==null||portalOut!==null||game.phase==='playing'?'paused':game.phase);}}
+connectGameExit(shell,{hasProgress:()=>!failed&&game.phase==='playing'&&(menuKind!=='ready'||game.tick>0),pause});
 const entry=createRaceEntry(el<HTMLDialogElement>('entry'),()=>{pause();el<HTMLButtonElement>('start').disabled=true;},{storageKey:ROBBY_ACK_KEY,store:robbyConfirmationStore,ids:{confirm:'robby-entry-confirm',revoke:'robby-entry-revoke',status:'robby-entry-status'}});
 function loadLevel(index:number,carry=false){
  const finished=robbyFinalResult(game,ownSteps);
@@ -130,7 +132,7 @@ function startCountdown(reveal=false){
  el('countdown').querySelector('b')!.textContent='3';shell.dataset.state='countdown';hud();view?.draw(game,0,false,undefined,undefined,exitElapsed??undefined);stage.focus({preventScroll:true});
 }
 function begin(){
- if(failed||disposed)return;entry.request(()=>{
+ if(failed||disposed||gameExitOpen())return;entry.request(()=>{
   try{if(menuKind==='ready'){completedPoints=0;loadLevel(levelIndex);}else if(menuKind==='won'&&levelIndex<ROBBY_LEVEL_COUNT-1)loadLevel(levelIndex+1,true);else if(menuKind==='won'||menuKind==='lost'||menuKind==='restart'||menuKind==='blocked')loadLevel(levelIndex);}catch{fatal();return;}
   startCountdown();
  });

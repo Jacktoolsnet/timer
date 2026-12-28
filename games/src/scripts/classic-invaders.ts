@@ -1,3 +1,4 @@
+import {connectGameExit,gameExitOpen} from '../lib/game-viewport';
 import {POWER_KINDS,timedPower} from '../lib/invaders-powerups';
 import {waveStartCue} from '../lib/invaders-wave-flow';
 import {specialWave} from '../lib/invaders-special-waves';
@@ -54,8 +55,9 @@ function menu(){el('wave-banner').hidden=true;el('title').textContent=failed?'We
 function completeEnding(){if(!ending)return;ending=false;clearTimeout(endingTimer);endingTimer=undefined;damage.stopTransient();shell.dataset.state=failed?'error':'gameover';menu();el('start').focus({preventScroll:true});const result=invadersFinalResult(run);if(result&&confirmations.accepted&&!failed)leaderboard.finish(result);}
 function beginEnding(){running=false;ending=true;clear();hideCountdown();previous=accumulator=0;silence();overlay.hidden=true;shell.dataset.state='ending';damage.draw(run);endingTimer=setTimeout(completeEnding,damage.endDelay);}
 function pause(){if(ending){completeEnding();return;}damage.stopTransient();hideCountdown();if(!running){clear();return;}running=false;clear();previous=accumulator=0;silence();shell.dataset.state=run.phase==='gameover'?'gameover':'paused';menu();el('start').focus({preventScroll:true});}
-function start(){if(failed||running||ending)return;if(!confirmations.accepted){confirmations.request(()=>el('start').focus({preventScroll:true}));return;}if(run.phase==='gameover'){run=newClassic();music?.restart();scene?.draw(run);}if(run.phase==='ready')leaderboard.start(run.seed);startClassic(run);running=true;clear();previous=accumulator=0;overlay.hidden=true;el('wave-banner').hidden=true;shell.dataset.state='countdown';el('count').textContent='3';countdownNumber=-1;countdownUntil=-1;el('countdown').hidden=false;hud();stage.focus({preventScroll:true});unlock();}
+function start(){if(failed||running||ending||gameExitOpen())return;if(!confirmations.accepted){confirmations.request(()=>el('start').focus({preventScroll:true}));return;}if(run.phase==='gameover'){run=newClassic();music?.restart();scene?.draw(run);}if(run.phase==='ready')leaderboard.start(run.seed);startClassic(run);running=true;clear();previous=accumulator=0;overlay.hidden=true;el('wave-banner').hidden=true;shell.dataset.state='countdown';el('count').textContent='3';countdownNumber=-1;countdownUntil=-1;el('countdown').hidden=false;hud();stage.focus({preventScroll:true});unlock();}
 // Use the same gate as Racer; keep the existing, separate Invaders marker.
+connectGameExit(shell,{hasProgress:()=>!failed&&run.phase!=='ready'&&run.phase!=='gameover',pause});
 const confirmations=createRaceEntry(entry,()=>{leaderboard.cancel();pause();clear();},{storageKey:ACK_KEY,store:invadersConfirmationStore,ids:{confirm:'invaders-confirm',revoke:'invaders-revoke',status:'invaders-entry-save-status'}});
 el('review').addEventListener('click',()=>{pause();confirmations.review(()=>el('review').focus({preventScroll:true}));});
 el('start').addEventListener('click',start);el('restart').addEventListener('click',()=>{pause();run=newClassic();music?.restart();scene?.draw(run);start();});el('pause').addEventListener('click',pause);

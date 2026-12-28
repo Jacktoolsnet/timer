@@ -1,4 +1,7 @@
 ---
+import GameExit from '../components/GameExit.astro';
+import {gameViewportMode} from '../lib/game-viewport';
+import '../styles/game-viewport.css';
 import SupportLink from '../../../shared/SupportLink.astro';
 import OpenSourceLink from '../../../shared/OpenSourceLink.astro';
 import {backgroundCopy} from '../lib/background-copy';
@@ -18,6 +21,7 @@ import { getDictionary, languages, languageNames, type Language } from '../lib/i
 import '../../../shared/content-links.css';
 interface Props { lang: Language; title: string; description: string; route: string; noindex?: boolean; legal?: boolean }
 const { lang, title, description, route, noindex = false, legal = false } = Astro.props;
+const gamePage=gameViewportMode(route);
 const t = getDictionary(lang);
 const motion = backgroundCopy[lang];
 const robbyDocument=route.startsWith('jacktools-robby-quest');
@@ -47,7 +51,7 @@ const alternateLanguages = twoLegalLanguages ? (['en', 'de'] as const) : languag
       } catch {}
       window.location.replace('/' + preferredLanguage + '/' + window.location.search + window.location.hash);
     </script>}
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="viewport" content={gamePage?'width=device-width, initial-scale=1, viewport-fit=cover':'width=device-width, initial-scale=1'} />
     <meta name="description" content={description} />
     <meta name="theme-color" content="#080e16" />
     <meta name="color-scheme" content="light dark" />
@@ -83,7 +87,7 @@ const alternateLanguages = twoLegalLanguages ? (['en', 'de'] as const) : languag
     </script>
     <ThemeInit namespace="jacktools.games" />
   </head>
-  <body class:list={{ "legal-document": legal || route === 'usage' }}>
+  <body data-game-page={gamePage} class:list={{ "legal-document": legal || route === 'usage' }}>
     <a class="skip-link" href="#main">{lang === 'de' ? 'Zum Inhalt' : lang === 'es' ? 'Ir al contenido' : lang === 'fr' ? 'Aller au contenu' : 'Skip to content'}</a>
     <canvas id="ambient-background" class="ambient-background" aria-hidden="true" hidden></canvas>
     <div class="site-shell">
@@ -152,7 +156,7 @@ const alternateLanguages = twoLegalLanguages ? (['en', 'de'] as const) : languag
 
         </div>
       </header>
-      <main id="main"><slot /></main>
+      <main id="main"><slot />{gamePage&&<GameExit lang={lang}/>}</main>
       <footer class="site-footer">
         <div class="footer-support"><SupportLink lang={lang}/></div>
         <nav aria-label={t.legal}><OpenSourceLink lang={lang}/><a href={'/' + (lang === 'de' ? 'de' : 'en') + '/legal/'}>{t.legal}{!['de','en'].includes(lang) && ' (EN)'}</a><a href={'/' + gameLegalLang + '/' + gameDocumentPrefix + 'privacy/'}>{t.privacy}{gameEnglishFallback && ' (EN)'}</a><a href={'/' + lang + '/' + gameDocumentPrefix + 'usage/'}>{t.usage}</a><a href={'/' + gameLegalLang + '/' + gameDocumentPrefix + 'terms/'}>{lang === 'de' ? 'Nutzungsbedingungen' : lang === 'es' ? (gameEnglishFallback?'Condiciones (EN)':'Condiciones') : lang === 'fr' ? (gameEnglishFallback?'Conditions (EN)':'Conditions') : 'Terms'}</a><button id="privacy-open">{t.preferences}</button></nav>

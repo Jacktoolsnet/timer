@@ -7,7 +7,7 @@ import { initializeTheme } from '../../../shared/theme';
 import { storageAllowed, CONSENT_KEY } from '../lib/storage';
 import { type ColorScheme } from '../lib/engine';
 initializeTheme(() => persistAppearance());
-initializeBackgroundAnimation();
+if(!document.body.dataset.gamePage)initializeBackgroundAnimation();
 const dialog = document.querySelector<HTMLDialogElement>('#privacy-dialog')!;
 document.querySelector('#privacy-open')?.addEventListener('click', () => dialog.showModal());
 document.querySelector('#clear-storage')?.addEventListener('click', e => {

@@ -1,3 +1,4 @@
+import {connectGameExit,gameExitOpen} from '../lib/game-viewport';
 import {createRaceDrivingInput} from '../lib/race-driving-input';
 import {createBikeView} from '../lib/bike-view';
 import {addCockpitCompositing} from '../lib/cockpit-compositing';
@@ -136,7 +137,7 @@ function showOverlay(){
 }
 let renderFrame:()=>void=()=>{};
 function setRunning(next:boolean,focusButton=false){
- if(failed||(next&&(run.phase==='finished'||entry.open)))return;
+ if((next&&gameExitOpen())||failed||(next&&(run.phase==='finished'||entry.open)))return;
  if(next&&!entry.accepted){clearInput();entry.request(()=>setRunning(true));return;}
  if(next&&!started)leaderboard.start(race.courseSeed);
  if(next&&!running&&started){resumeCheckpointRun(run);lastCount='';}
@@ -147,6 +148,7 @@ function setRunning(next:boolean,focusButton=false){
  else {showOverlay();if(focusButton)start.focus({preventScroll:true});status.textContent=t.paused;}
  audio.setPlaying(next);renderFrame();
 }
+connectGameExit(shell,{hasProgress:()=>started&&run.phase!=='finished'&&!failed,pause:()=>{if(running)setRunning(false);}});
 window.addEventListener('racer:vehicle',()=>{if(race.vehicleId===selectedVehicle())return;run=freshRun();race=run.race;recordedRun=false;announcedCheckpoint=0;lastCount='';warned=false;started=false;pause.disabled=false;setRunning(false);});
 function resetRun(){recordedRun=false;run=freshRun();race=run.race;announcedCheckpoint=0;lastCount='';warned=false;started=false;pause.disabled=false;setRunning(true);}
 function finishRun(){
