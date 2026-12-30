@@ -1,0 +1,71 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import RaceIcon from '../../components/RaceIcon.astro';
+import {languages,type Language} from '../../lib/i18n';
+import {jackdokuCopy} from '../../lib/jackdoku-copy';
+import '../../styles/jackdoku.css';
+export function getStaticPaths(){return languages.map(lang=>({params:{lang},props:{lang}}));}
+const {lang}=Astro.props as {lang:Language},c=jackdokuCopy[lang];
+const docs=(['privacy','terms','usage'] as const).map(kind=>({kind,label:c[kind],href:'/'+lang+'/jackdoku-'+kind+'/'}));
+---
+<Layout lang={lang} title="JackDoku — Sudoku" description={c.description} route="jackdoku">
+ <script type="application/ld+json" set:html={JSON.stringify({'@context':'https://schema.org','@type':'VideoGame',name:'JackDoku',description:c.description,inLanguage:lang,url:new URL('/'+lang+'/jackdoku/',Astro.site).href,image:new URL('/images/jackdoku-preview.png',Astro.site).href,gamePlatform:'Web browser',playMode:'SinglePlayer',isAccessibleForFree:true,genre:'Logic puzzle'}).replaceAll('<','\u003c')}/>
+ <section id="jackdoku-shell" data-state="loading" aria-label="JackDoku">
+  <header class="doku-hud">
+   <h1><img src="/images/jackdoku.svg" width="40" height="40" alt=""/>Jack<span>Doku</span></h1>
+   <div class="doku-metrics"><div><span>{c.difficulty}</span><b id="doku-difficulty">{c.easy}</b></div><div><span>{c.time}</span><b id="doku-time">0:00</b></div><div><span>{c.filled}</span><b id="doku-filled">0 / 81</b></div></div>
+   <div class="doku-hud-actions"><button id="doku-pause" type="button" aria-label={c.pause} title={c.pause}><RaceIcon name="pause"/></button><button type="button" data-doku-fullscreen aria-label={c.fullscreen} title={c.fullscreen}><RaceIcon name="fullscreen"/></button></div>
+  </header>
+  <div class="doku-stage">
+   <div class="doku-play">
+    <div id="doku-board" class="doku-board" role="grid" aria-label="Sudoku" aria-rowcount="9" aria-colcount="9" aria-describedby="doku-status">
+     {Array.from({length:9},(_,r)=><div class="doku-row" role="row">{Array.from({length:9},(_,col)=><button type="button" class="doku-cell" role="gridcell" data-cell={r*9+col} aria-rowindex={r+1} aria-colindex={col+1} aria-selected="false" tabindex={r===0&&col===0?0:-1}></button>)}</div>)}
+    </div>
+    <aside class="doku-tools" aria-label={c.settings}>
+     <div id="doku-keypad" class="doku-keypad" role="group" aria-label={c.display}>{Array.from({length:9},(_,i)=><button type="button" data-value={i+1}><span data-token>{i+1}</span><small data-key aria-hidden="true"></small></button>)}</div>
+     <div class="doku-actions">
+      <button id="doku-notes" type="button" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 16 12-12 4 4L8 20H4ZM13 7l4 4"/></svg>{c.notes}</button>
+      <button id="doku-erase" type="button"><RaceIcon name="trash"/>{c.erase}</button>
+      <button id="doku-undo" type="button"><RaceIcon name="restart"/>{c.undo}</button>
+      <button id="doku-hint" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6m-5 3h4M8 14a6 6 0 1 1 8 0l-1 2H9Z"/></svg>{c.hint}</button>
+      <button id="doku-check" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 12 5 5L20 6"/></svg>{c.check}</button>
+     </div>
+     <p id="doku-status" class="doku-status" role="status" aria-live="polite">{c.select}</p>
+     <section id="doku-hint-panel" class="doku-hint-panel" hidden aria-labelledby="doku-hint-title"><h2 id="doku-hint-title">{c.hintIntro}</h2><ol id="doku-hint-steps"></ol><button id="doku-apply-hint" type="button">{c.applyHint}</button></section>
+     <p class="doku-controls">{c.controls}</p>
+    </aside>
+   </div>
+   <div id="doku-overlay">
+    <section class="doku-menu" aria-labelledby="doku-menu-title">
+     <header class="doku-menu-heading"><img src="/images/jackdoku.svg" width="60" height="60" alt=""/><div><p>JACKTOOLS / JACKDOKU</p><h2 id="doku-menu-title" tabindex="-1">{c.ready}</h2><p id="doku-menu-body">{c.pitch}</p></div></header>
+     <div class="doku-menu-columns">
+      <section><h3>{c.newSection}</h3><button class="doku-primary" id="doku-start" type="button">{c.play}</button>
+       <fieldset class="doku-difficulties"><legend>{c.difficulty}</legend>{(['easy','medium','hard'] as const).map(d=><label><input type="radio" name="doku-level" value={d} checked={d==='easy'}/><span><b>{c[d]}</b><small>{c[(d+'Body') as 'easyBody']}</small></span></label>)}</fieldset>
+       <button id="doku-new" type="button"><RaceIcon name="restart"/>{c.newGame}</button>
+       <p id="doku-storage" class="doku-storage">{c.saved}</p>
+      </section>
+      <section><h3>{c.settings}</h3><div class="doku-display" role="group" aria-label={c.display}>{(['numbers','symbols','colors'] as const).map(mode=><button type="button" data-doku-mode={mode} aria-pressed={mode==='numbers'?'true':'false'}>{c[mode]}</button>)}</div>
+       <label class="doku-switch"><span>{c.sound}</span><input id="doku-sound" type="checkbox" role="switch" checked/></label>
+       <label class="doku-switch"><span>{c.music}</span><input id="doku-music" type="checkbox" role="switch" checked/></label>
+       <label class="doku-switch"><span>{c.fullscreen}</span><input id="doku-fullscreen" type="checkbox" role="switch"/></label>
+       <details class="doku-personal"><summary>{c.stats}</summary><div id="doku-stats"></div></details>
+       <details class="doku-how"><summary>{c.usage}</summary><p>{c.rules}</p><p>{c.controls}</p><p>{c.helpBody}</p></details>
+      </section>
+     </div>
+     <footer class="doku-menu-footer"><button id="doku-privacy" type="button"><RaceIcon name="privacy"/>{c.manage}</button><button id="doku-clear" type="button"><RaceIcon name="trash"/>{c.clear}</button><nav aria-label={c.documents}>{docs.map(d=><a href={d.href} target="_blank" rel="noopener">{d.label}</a>)}</nav></footer>
+    </section>
+   </div>
+  </div>
+  <dialog id="doku-entry" closedby="none" aria-labelledby="doku-entry-title">
+   <form id="doku-entry-form"><div><p class="doku-eyebrow">JACKTOOLS / JACKDOKU</p><h2 id="doku-entry-title" tabindex="-1" autofocus>{c.confirmTitle}</h2><p>{c.confirmBody}</p><p>{c.confirmNote}</p></div><div class="doku-entry-checks">
+    <label class="doku-switch"><input type="checkbox" role="switch" name="age" required/><span>{c.age}</span></label>
+    <label class="doku-switch"><input type="checkbox" role="switch" name="terms" required/><span>{c.accept}</span></label>
+    <label class="doku-switch"><input type="checkbox" role="switch" name="privacy" required/><span>{c.ackPrivacy}</span></label>
+    <nav>{docs.map(d=><a href={d.href} target="_blank" rel="noopener">{d.label}</a>)}</nav><button id="doku-revoke" type="button" hidden>{c.revoke}</button>
+   </div><div class="doku-entry-actions"><a href={'/'+lang+'/jackdoku-info/'}>{c.back}</a><button type="submit" id="doku-confirm" class="doku-primary" disabled>{c.confirm}</button></div></form>
+  </dialog>
+  <dialog id="doku-replace" aria-labelledby="doku-replace-title"><h2 id="doku-replace-title">{c.replaceTitle}</h2><p id="doku-replace-body">{c.replaceBody}</p><div class="doku-entry-actions"><button id="doku-replace-cancel" type="button">{c.cancel}</button><button id="doku-replace-confirm" type="button" class="doku-primary">{c.replace}</button></div></dialog>
+ </section>
+ <noscript><p>{ {de:'Zum Spielen ist JavaScript erforderlich.',en:'Playing requires JavaScript.',es:'Para jugar necesitas JavaScript.',fr:'JavaScript est nécessaire pour jouer.'}[lang] } <a href={'/'+lang+'/jackdoku-info/'}>{c.more}</a></p></noscript>
+</Layout>
+<script src="../../scripts/jackdoku.ts"></script>

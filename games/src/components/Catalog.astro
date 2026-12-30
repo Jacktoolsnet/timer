@@ -1,5 +1,6 @@
 ---
 import {robbyCopy} from '../lib/robby-copy';
+import {jackdokuCopy} from '../lib/jackdoku-copy';
 import {classicCopy} from '../lib/classic-invaders-copy';
 import {invadersCopy} from '../lib/invaders-copy';
 import CatalogLeaderboard from './CatalogLeaderboard.astro';
@@ -11,7 +12,8 @@ import {copy} from '../lib/copy';
 import type {Language} from '../lib/i18n';
 const {lang}=Astro.props as {lang:Language};
 const t=copy(lang),inv=invadersCopy[lang],classic=classicCopy[lang],robby=robbyCopy[lang];
-const schema={'@context':'https://schema.org','@type':'CollectionPage',name:t.title,description:t.description,inLanguage:lang,url:new URL('/'+lang+'/',Astro.site).href,mainEntity:{'@type':'ItemList',numberOfItems:3,itemListElement:[{'@type':'ListItem',position:1,name:'JackTools Racer',url:new URL('/'+lang+'/jacktools-racer/',Astro.site).href},{'@type':'ListItem',position:2,name:'JackInvaders',url:new URL('/'+lang+'/jackinvaders/',Astro.site).href},{'@type':'ListItem',position:3,name:'JackTools Robby Quest',url:new URL('/'+lang+'/jacktools-robby-quest/',Astro.site).href}]}};
+const doku=jackdokuCopy[lang];
+const schema={'@context':'https://schema.org','@type':'CollectionPage',name:t.title,description:t.description,inLanguage:lang,url:new URL('/'+lang+'/',Astro.site).href,mainEntity:{'@type':'ItemList',numberOfItems:4,itemListElement:[{'@type':'ListItem',position:1,name:'JackTools Racer',url:new URL('/'+lang+'/jacktools-racer/',Astro.site).href},{'@type':'ListItem',position:2,name:'JackInvaders',url:new URL('/'+lang+'/jackinvaders/',Astro.site).href},{'@type':'ListItem',position:3,name:'JackTools Robby Quest',url:new URL('/'+lang+'/jacktools-robby-quest/',Astro.site).href},{'@type':'ListItem',position:4,name:'JackDoku',url:new URL('/'+lang+'/jackdoku/',Astro.site).href}]}};
 ---
 <Layout lang={lang} title={t.title} description={t.description} route="">
  <script type="application/ld+json" set:html={JSON.stringify(schema).replaceAll('<','\\u003c')}/>
@@ -32,6 +34,10 @@ const schema={'@context':'https://schema.org','@type':'CollectionPage',name:t.ti
    <div class="game-tile-copy"><p class="eyebrow">{robby.genre}</p><h3><span class="invaders-catalog-brand"><img src="/images/robby-quest.svg" width="48" height="48" alt=""/>JackTools Robby Quest</span></h3><p class="game-pitch">{robby.pitch}</p><p>{robby.description}</p><ul class="game-tags"><li>{robby.facts}</li><li>{robby.local}</li><li>WebGL · Touch</li></ul><a class="primary game-launch" href={'/'+lang+'/jacktools-robby-quest/'}><RaceIcon name="play"/><span>{robby.start}</span></a><a class="game-more-info" href={'/'+lang+'/jacktools-robby-quest-info/'}><svg class="catalog-info-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6m0-10v1"/></svg><span>{robby.more}</span></a></div>
    <CatalogLeaderboard lang={lang} game="robby"/>
   </article>
+  <article class="game-tile doku-tile" aria-label="JackDoku">
+   <figure><img src="/images/jackdoku-preview.png" width="1200" height="750" loading="lazy" alt={doku.art}/></figure>
+   <div class="game-tile-copy"><p class="eyebrow">{doku.genre}</p><h3><span class="invaders-catalog-brand"><img src="/images/jackdoku.svg" width="48" height="48" alt=""/>JackDoku</span></h3><p class="game-pitch">{doku.pitch}</p><p>{doku.description}</p><ul class="game-tags"><li>{doku.prototype}</li><li>{doku.local}</li></ul><a class="primary game-launch" href={'/'+lang+'/jackdoku/'}><RaceIcon name="play"/><span>{doku.play}</span></a><a class="game-more-info" href={'/'+lang+'/jackdoku-info/'}><svg class="catalog-info-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6m0-10v1"/></svg><span>{doku.more}</span></a></div>
+  </article>
  </section>
 
 </Layout>
@@ -41,6 +47,8 @@ const schema={'@context':'https://schema.org','@type':'CollectionPage',name:t.ti
  .game-tile>figure{grid-area:preview;min-width:0}
  .game-tile>figure>img{display:block;width:100%;height:auto;min-height:0;aspect-ratio:16/9;object-fit:cover}
  .robby-tile>figure>img{aspect-ratio:8/5;object-fit:contain}
+ .doku-tile{grid-template-areas:"preview description";grid-template-rows:auto;align-items:center}
+ .doku-tile>figure>img{aspect-ratio:8/5;object-fit:contain}
  .game-tile-copy{grid-area:description;min-width:0}
  @media(max-width:850px){.game-tile{grid-template-columns:minmax(0,1fr);grid-template-areas:"preview" "description" "stats";grid-template-rows:auto}}
  .game-tile+.game-tile{margin-top:28px}

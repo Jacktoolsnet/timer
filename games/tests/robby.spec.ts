@@ -123,7 +123,7 @@ test('confirmations persist, are separate from other games, and cannot be bypass
 test('catalogue and four localized information pages include SEO and game documents',async({page})=>{
  for(const lang of ['de','en','es','fr'] as const){
   const c=robbyCopy[lang];await page.goto(`/${lang}/`);
-  await expect(page.locator('.game-tile')).toHaveCount(3);await expect(page.locator('.robby-tile .game-launch')).toHaveAttribute('href',`/${lang}/jacktools-robby-quest/`);
+  await expect(page.locator('.game-tile')).toHaveCount(4);await expect(page.locator('.robby-tile .game-launch')).toHaveAttribute('href',`/${lang}/jacktools-robby-quest/`);
   await page.locator('.robby-tile .game-more-info').click();await expect(page.locator('h1')).toHaveText('JackTools Robby Quest');
   await expect(page.locator('meta[name=description]')).toHaveAttribute('content',c.description);
   await expect(page.locator('meta[property="og:image"]')).toHaveAttribute('content','https://games.jacktools.net/images/robby-quest-chapter8-level76.png');

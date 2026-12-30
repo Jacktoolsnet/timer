@@ -11,10 +11,60 @@ automatische/helle/dunkle Darstellung, Schriftgröße, optionale lokale Einstell
 Seitenanimationen, stilabhängige Hintergrundanimationen und DE/EN/ES/FR. Impressum, Datenschutz und Nutzungsbedingungen
 wie im bisherigen Muster in DE (Original) und EN. Optionale namenlose Bestenliste über das eigenständige JackTools-Backend.
 
-## Fensterfüllender Spielmodus
+## JackDoku – erster Prototyp (29. Dezember 2026)
+
+`/{de,en,es,fr}/jackdoku/` ist das vierte Spiel. Der Katalog verlinkt auf das
+fensterfüllende Spiel sowie eine eigene Infoseite. Zahlen, neun SVG-Symbole und
+neun semantische Farben sind reine Darstellungen derselben Werte 1–9; ein Wechsel
+ändert das Rätsel nicht. Die Farbansicht zeigt ausschließlich fast kachelfüllende
+Farbflächen, ohne Symbole oder Ziffern. Im Spielfeld füllen sie die ganze Kachel;
+gleiche ausgewählte Werte leuchten mit einem hellen Innenrahmen und Lichtsaum.
+Zugängliche Farbnamen bleiben erhalten;
+die Symbolansicht ist separat wählbar. Die Portal-Farbpalette bleibt unverändert.
+
+- 9×9, drei logisch geprüfte Schwierigkeiten: einzelne Kandidaten, versteckte
+  Einzelwerte sowie gebundene Kandidaten/Paare. Neun selbst erstellte Vorlagen
+  werden durch Sudoku-erhaltende Zeilen-/Spalten-/Band-/Ziffernpermutationen und
+  Transposition variiert. Jede Vorlage hat genau eine Lösung und benötigt kein
+  Raten. Die Schwierigkeitsstufe ergibt sich aus dem logischen Solver.
+- Manuelle Notizen, Radieren, Rückgängig (bis 60 Aktionen),
+  Markierungen von Zeile/Spalte/Block und gleichen Werten. Fehler durch doppelte
+  Werte sind sichtbar; erst „Einträge prüfen“ oder ein Hinweis vergleicht mit
+  der Lösung. Logische Hinweise erklären die Schritte vor dem Anwenden.
+- Automatischer lokaler Spielstand inkl. Notizen, Verlauf, aktiver Zeit und
+  Hilfestatistik; Neuladen startet pausiert. Hilfezähler werden beim Rückgängig-
+  machen nicht zurückgesetzt. Persönliche Bestzeiten gelten nur ohne Hinweise,
+  Prüfungen. Frühere Spielstände mit automatischen Kandidaten bleiben als
+  unterstützt markiert. Fertige Spielstände zählen nicht doppelt.
+- Ruhiger, lokal ausgelieferter Ambient-Loop und dezente Web-Audio-Effekte.
+  Musik und Geräusche sind im Pausenmenü unabhängig schaltbar und werden
+  gespeichert. Kein Autoplay vor einer Interaktion; Pause und Tabwechsel stoppen
+  die Musik, Fortsetzen setzt an derselben Stelle an. Details: `design/jackdoku/AUDIO.md`.
+- Touch mit großen Elementtasten, Tastatur 1–9/Pfeile/Entf, N, Strg/Cmd+Z und
+  Leertaste/P für Pause; freiwilliger Browser-Vollbildmodus, gemeinsames X,
+  automatische Pause beim Verlassen des Tabs, Startbestätigungen mit Widerruf.
+- Eigene Datenschutz-/Nutzungs-/Anleitungsseiten in vier Sprachen, Druckansicht,
+  SEO/Schema, SVG-Markenzeichen und PNG-Vorschau aus der nativen SVG-Quelldatei
+  `design/jackdoku/preview-source.svg` (kein generiertes Foto).
+
+Schlüssel: `jacktools.jackdoku.run.v1`, `.settings.v1`, `.stats.v1`, `.entry.v1`.
+Der Pausenmenüpunkt „Lokale Spieldaten löschen“ entfernt Rätsel/Einstellungen/
+Bestwerte, nicht die separat verwalteten Bestätigungen. Blockierter Speicher
+verhindert das Spielen nicht; dann warnt das Menü und das X fragt vor dem Verlust
+der Sitzung nach. Keine JackDoku-Backend-Anfragen, keine Werbung, kein Konto.
+Tägliche Rätsel, globale Bestenliste und Company-Integration sind Folgeausbau,
+nicht Teil dieses ersten Prototyps. Änderungen an Vorlagen brauchen künftig eine
+Speicherformat-/Bank-Versionierung, damit Seeds alter Spielstände stabil bleiben.
+
+Prüfungen: `tests/jackdoku.test.ts` (Eindeutigkeit, logische Schwierigkeit,
+Transformationen, Hilfen, Notizen/Undo, beschädigte Spielstände, vier Sprachen),
+`tests/jackdoku.spec.ts` (echte Desktop-/Touch-Bedienung, Vollbild/Widerruf,
+Speicherfehler, Abschluss/Bestwerte, Layouts und Druckansichten).
+
+## Fensterfüllender Spielmodus (gemeinsam)
 
 Die eigentlichen Spielseiten von Racer (Endloslauf und beide Rundkurse),
-JackInvaders und Robby Quest nutzen die gesamte Fensterbreite und `100dvh`.
+JackInvaders, Robby Quest und JackDoku nutzen die gesamte Fensterbreite und `100dvh`.
 Auch Racers Modus-/Streckenauswahl ist Teil dieser App-Ansicht. Der Website-Header,
 Footer und die Hintergrundanimation sind dort ausgeblendet. Übersichten,
 Spielbeschreibungen, Anleitungen und rechtliche Dokumente behalten das normale Layout.

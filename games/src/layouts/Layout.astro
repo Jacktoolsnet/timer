@@ -26,12 +26,13 @@ const t = getDictionary(lang);
 const motion = backgroundCopy[lang];
 const robbyDocument=route.startsWith('jacktools-robby-quest');
 const invadersDocument=route.startsWith('jackinvaders');
-const gameLegalLang=invadersDocument||robbyDocument?lang:(lang==='de'?'de':'en');
-const gameEnglishFallback=!invadersDocument&&!robbyDocument&&!['de','en'].includes(lang);
-const gameDocumentPrefix = robbyDocument?'jacktools-robby-quest-':route.startsWith('jackinvaders') ? 'jackinvaders-' : route.startsWith('jacktools-racer') ? 'jacktools-racer-' : '';
-const socialImage = robbyDocument?'/images/robby-quest-chapter8-level76.png':route.startsWith('jackinvaders') ? '/images/jackinvaders-classic-preview.png' : '/images/jacktools-racer-concept.png';
+const dokuDocument=route.startsWith('jackdoku');
+const gameLegalLang=invadersDocument||robbyDocument||dokuDocument?lang:(lang==='de'?'de':'en');
+const gameEnglishFallback=!invadersDocument&&!robbyDocument&&!dokuDocument&&!['de','en'].includes(lang);
+const gameDocumentPrefix = dokuDocument?'jackdoku-':robbyDocument?'jacktools-robby-quest-':route.startsWith('jackinvaders') ? 'jackinvaders-' : route.startsWith('jacktools-racer') ? 'jacktools-racer-' : '';
+const socialImage = dokuDocument?'/images/jackdoku-preview.png':robbyDocument?'/images/robby-quest-chapter8-level76.png':route.startsWith('jackinvaders') ? '/images/jackinvaders-classic-preview.png' : '/images/jacktools-racer-concept.png';
 const canonical = new URL(Astro.url.pathname === '/' ? '/en/' : Astro.url.pathname, Astro.site);
-const twoLegalLanguages = legal && !route.startsWith('jackinvaders') && !robbyDocument && route !== 'usage' && !route.endsWith('-usage') && route !== 'licenses';
+const twoLegalLanguages = legal && !route.startsWith('jackinvaders') && !robbyDocument && !dokuDocument && route !== 'usage' && !route.endsWith('-usage') && route !== 'licenses';
 const alternateLanguages = twoLegalLanguages ? (['en', 'de'] as const) : languages;
 ---
 <!doctype html>
@@ -57,7 +58,7 @@ const alternateLanguages = twoLegalLanguages ? (['en', 'de'] as const) : languag
     <meta name="color-scheme" content="light dark" />
     {noindex && <meta name="robots" content="noindex, follow" />}
     <title>{title} · Jacktools</title>
-    <link rel="icon" type="image/svg+xml" href={robbyDocument?'/images/robby-quest.svg':route.startsWith('jackinvaders') ? '/images/jackinvaders.svg' : route === 'jacktools-racer' ? '/images/jacktools-racer-mark.svg' : '/favicon.svg?v=brand-green-1'} />
+    <link rel="icon" type="image/svg+xml" href={dokuDocument?'/images/jackdoku.svg':robbyDocument?'/images/robby-quest.svg':route.startsWith('jackinvaders') ? '/images/jackinvaders.svg' : route === 'jacktools-racer' ? '/images/jacktools-racer-mark.svg' : '/favicon.svg?v=brand-green-1'} />
     <link rel="canonical" href={canonical} />
     {alternateLanguages.map(l => <link rel="alternate" hreflang={l} href={new URL('/' + l + '/' + (route ? route + '/' : ''), Astro.site)} />)}
     <link rel="alternate" hreflang="x-default" href={new URL('/en/' + (route ? route + '/' : ''), Astro.site)} />
@@ -68,7 +69,7 @@ const alternateLanguages = twoLegalLanguages ? (['en', 'de'] as const) : languag
     <meta property="og:site_name" content="JackTools Games" />
     <meta property="og:locale" content={{de:'de_DE',en:'en_GB',es:'es_ES',fr:'fr_FR'}[lang]} />
     <meta property="og:image" content={new URL(socialImage, Astro.site)} />
-    <meta property="og:image:alt" content={robbyDocument?'JackTools Robby Quest — gameplay screenshot, chapter 8, level 76':route.startsWith('jackinvaders') ? 'JackInvaders — gameplay screenshot' : 'JackTools Racer — racing cockpit concept'} />
+    <meta property="og:image:alt" content={dokuDocument?'JackDoku — Sudoku with numbers, symbols and colours':robbyDocument?'JackTools Robby Quest — gameplay screenshot, chapter 8, level 76':route.startsWith('jackinvaders') ? 'JackInvaders — gameplay screenshot' : 'JackTools Racer — racing cockpit concept'} />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content={title} />
     <meta name="twitter:description" content={description} />

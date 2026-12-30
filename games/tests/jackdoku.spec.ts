@@ -1,0 +1,244 @@
+import {test,expect,type Page} from '@playwright/test';
+import {createPuzzle,RUN_KEY,ACK_KEY,STATS_KEY} from '../src/lib/jackdoku-engine';
+import {jackdokuCopy} from '../src/lib/jackdoku-copy';
+import {TOKEN_COLORS} from '../src/lib/jackdoku-view';
+const route='/de/jackdoku/';
+test.beforeEach(async({page})=>{
+ await page.emulateMedia({reducedMotion:'reduce'});
+ await page.route('**/*',r=>['127.0.0.1','localhost'].includes(new URL(r.request().url()).hostname)?r.continue():r.abort());
+ await page.route('**/api/v1/games/**',r=>r.fulfill({status:503,json:{error:'unavailable'}}));
+});
+async function acknowledge(page:Page){
+ await expect(page.locator('#jackdoku-shell')).toHaveAttribute('data-state',/ready|paused|won/);
+ if(await page.locator('#doku-entry').isVisible()){for(const input of await page.locator('#doku-entry input[type=checkbox]').all())await input.check();await page.locator('#doku-confirm').click();}
+}
+async function start(page:Page){await acknowledge(page);await page.locator('#doku-start').click();await expect(page.locator('#jackdoku-shell')).toHaveAttribute('data-state','playing');}
+async function setDisplay(page:Page,mode:string){
+ await page.locator('#doku-pause').click();
+ const button=page.locator(`#doku-overlay [data-doku-mode=${mode}]`);
+ await expect(button).toBeVisible();await button.click();await expect(button).toHaveAttribute('aria-pressed','true');
+ await page.locator('#doku-start').click();await expect(page.locator('#doku-overlay')).toBeHidden();
+}
+async function saved(page:Page){return JSON.parse((await page.evaluate(key=>localStorage.getItem(key),RUN_KEY))!);}
+
+test('one puzzle survives switching numbers, symbols, colours, notes, undo and a reload',async({page},info)=>{
+ const errors:string[]=[];page.on('pageerror',e=>errors.push(e.message));await page.goto(route);await start(page);
+ const state=await saved(page),puzzle=createPuzzle(state.difficulty,state.seed),free=puzzle.givens.flatMap((v,i)=>!v?[i]:[]),given=puzzle.givens.findIndex(Boolean),cell=page.locator(`[data-cell="${free[0]}"]`);
+ await cell.click();await page.keyboard.press(String(puzzle.solution[free[0]]));await expect(cell).toHaveAttribute('data-value',String(puzzle.solution[free[0]]));
+ const canonicalValues=(await saved(page)).values;
+ await expect(page.locator('#doku-auto-notes')).toHaveCount(0);await expect(page.locator('#doku-notes')).toBeVisible();await expect(page.locator('#doku-hint')).toBeVisible();
+ await expect(page.locator('.doku-play [data-doku-mode]')).toHaveCount(0);await expect(page.locator('#doku-overlay [data-doku-mode]')).toHaveCount(3);await expect(page.locator('[data-doku-mode]:visible')).toHaveCount(0);
+ for(const mode of ['symbols','colors','numbers']){
+  await setDisplay(page,mode);await expect(page.locator('#jackdoku-shell')).toHaveAttribute('data-mode',mode);
+  expect((await saved(page)).values).toEqual(canonicalValues);await expect(cell).toHaveAttribute('data-value',String(puzzle.solution[free[0]]));
+ }
+ await page.locator(`[data-cell="${free[1]}"]`).click();await page.locator('#doku-notes').click();await page.keyboard.press('7');await expect(page.locator(`[data-cell="${free[1]}"] .doku-notes-grid`)).toBeVisible();
+ await page.locator('#doku-undo').click();await expect(page.locator(`[data-cell="${free[1]}"] .doku-notes-grid`)).toHaveCount(0);
+ const locked=page.locator(`[data-cell="${given}"]`);await locked.click();await page.keyboard.press('1');await expect(locked).toHaveAttribute('data-value',String(puzzle.givens[given]));
+ await setDisplay(page,'colors');await page.locator('#doku-pause').click();await expect(page.locator('#doku-overlay')).toBeVisible();
+ const elapsed=(await saved(page)).elapsed;await page.waitForTimeout(1100);expect((await saved(page)).elapsed).toBe(elapsed);
+ await page.reload();await expect(page.locator('#doku-entry')).toBeHidden();await expect(page.locator('#jackdoku-shell')).toHaveAttribute('data-state','paused');await expect(page.locator('#jackdoku-shell')).toHaveAttribute('data-mode','colors');
+ await page.locator('#doku-start').click();await expect(cell).toHaveAttribute('data-value',String(puzzle.solution[free[0]]));
+ await page.screenshot({path:info.outputPath('jackdoku-colour-play.png')});
+ await page.locator('#doku-pause').click();await page.screenshot({path:info.outputPath('jackdoku-pause.png')});
+ expect(errors).toEqual([]);
+});
+
+test('all difficulties, explanatory hints, checks and guarded replacement use the real engine',async({page})=>{
+ await page.goto(route);await acknowledge(page);await page.locator('[name=doku-level][value=hard]').check();await page.locator('#doku-start').click();
+ await expect(page.locator('#jackdoku-shell')).toHaveAttribute('data-difficulty','hard');
+ await page.locator('#doku-hint').click();await expect(page.locator('#doku-hint-panel')).toBeVisible();await expect(page.locator('#doku-hint-steps li').last()).toContainText('Zeile');
+ const before=await saved(page);await page.locator('#doku-apply-hint').click();const after=await saved(page);
+ expect(after.values.filter(Boolean).length).toBe(before.values.filter(Boolean).length+1);expect(after.hints).toBe(1);await expect(page.locator('#jackdoku-shell')).toHaveAttribute('data-assisted','true');
+ await page.keyboard.press('Control+z');expect((await saved(page)).values).toEqual(before.values);
+ const puzzle=createPuzzle(before.difficulty,before.seed),empty=puzzle.givens.findIndex(v=>!v);await page.locator(`[data-cell="${empty}"]`).click();await page.keyboard.press(String(puzzle.solution[empty]%9+1));await page.locator('#doku-check').click();await expect(page.locator(`[data-cell="${empty}"]`)).toHaveAttribute('aria-invalid','true');
+ await page.locator('#doku-pause').click();await page.locator('[name=doku-level][value=medium]').check();await page.locator('#doku-new').click();await expect(page.locator('#doku-replace')).toBeVisible();await page.locator('#doku-replace-cancel').click();expect((await saved(page)).seed).toBe(before.seed);
+ await page.locator('#doku-new').click();await page.locator('#doku-replace-confirm').click();await expect(page.locator('#jackdoku-shell')).toHaveAttribute('data-state','playing');await expect(page.locator('#jackdoku-shell')).toHaveAttribute('data-difficulty','medium');expect((await saved(page)).hints).toBe(0);
+});
+
+test('completion records one local best and completed saves cannot double-count',async({page})=>{
+ await page.goto(route);await start(page);const state=await saved(page),puzzle=createPuzzle(state.difficulty,state.seed);
+ for(let i=0;i<81;i++)if(!puzzle.givens[i]){await page.locator(`[data-cell="${i}"]`).click();await page.keyboard.press(String(puzzle.solution[i]));}
+ await expect(page.locator('#jackdoku-shell')).toHaveAttribute('data-state','won');await expect(page.locator('#doku-menu-title')).toHaveText(jackdokuCopy.de.won);
+ const stats=JSON.parse((await page.evaluate(key=>localStorage.getItem(key),STATS_KEY))!);expect(stats.easy.solved).toBe(1);expect(stats.easy.best).toBeGreaterThan(0);
+ await page.reload();await expect(page.locator('#jackdoku-shell')).toHaveAttribute('data-state','won');expect(JSON.parse((await page.evaluate(key=>localStorage.getItem(key),STATS_KEY))!).easy.solved).toBe(1);
+});
+
+test('confirmations persist, revocation locks Escape, fullscreen and the common X remain usable',async({page})=>{
+ await page.goto(route);await expect(page.locator('#doku-entry')).toBeVisible();await page.keyboard.press('Escape');await expect(page.locator('#doku-entry')).toBeVisible();
+ await acknowledge(page);await page.locator('#doku-privacy').click();await page.locator('#doku-revoke').click();await page.keyboard.press('Escape');await expect(page.locator('#doku-entry')).toBeVisible();expect(await page.evaluate(key=>localStorage.getItem(key),ACK_KEY)).toBeNull();
+ await acknowledge(page);
+ if(await page.evaluate(()=>document.fullscreenEnabled)){await page.locator('#doku-fullscreen').check();await expect.poll(()=>page.evaluate(()=>document.fullscreenElement?.id)).toBe('jackdoku-shell');await expect(page.locator('#jackdoku-shell [data-game-exit] > [data-game-exit-link]')).toBeVisible();}
+ await page.locator('#doku-start').click();await page.locator('#jackdoku-shell [data-game-exit] > [data-game-exit-link]').click();await expect(page).toHaveURL('/de/');
+});
+
+test('music and effects have separate persistent menu switches and no audio starts before playing',async({page},info)=>{
+ const errors:string[]=[];page.on('pageerror',e=>errors.push(e.message));
+ let downloads=0;page.on('request',r=>{if(r.url().endsWith('/audio/jackdoku-calm.mp3'))downloads++;});
+ await page.addInitScript(()=>{
+  const trace={contexts:0,oscillators:0,started:0,stopped:0,durations:[] as number[],loops:[] as boolean[]};
+  (window as any).__dokuAudioTrace=trace;
+  const Native=window.AudioContext;
+  window.AudioContext=class extends Native {
+   constructor(options?:AudioContextOptions){super(options);trace.contexts++;}
+   createOscillator(){trace.oscillators++;return super.createOscillator();}
+   createBufferSource(){
+    const source=super.createBufferSource(),start=source.start.bind(source),stop=source.stop.bind(source);
+    source.start=(when=0,offset=0)=>{trace.started++;trace.durations.push(source.buffer?.duration??0);trace.loops.push(source.loop);start(when,offset);};
+    source.stop=(when=0)=>{trace.stopped++;stop(when);};return source;
+   }
+  };
+ });
+ const trace=()=>page.evaluate(()=>(window as any).__dokuAudioTrace);
+ await page.goto(route);await acknowledge(page);
+ await expect(page.locator('#doku-sound')).toBeChecked();await expect(page.locator('#doku-music')).toBeChecked();
+ expect((await trace()).contexts).toBe(0);expect(downloads).toBe(0);
+ await page.locator('#doku-sound').uncheck();await page.locator('#doku-music').uncheck();await page.locator('#doku-start').click();
+ expect((await trace()).contexts).toBe(0);expect(downloads).toBe(0);
+ await expect(page.locator('.doku-play input[role=switch]')).toHaveCount(0);
+ await page.locator('#doku-pause').click();await page.locator('#doku-music').check();expect(downloads).toBe(0);
+ await page.locator('#doku-start').click();await expect.poll(async()=>(await trace()).started).toBe(1);
+ expect(downloads).toBe(1);expect((await trace()).oscillators).toBe(0);expect((await trace()).loops).toEqual([true]);expect((await trace()).durations[0]).toBeCloseTo(87,0);
+ await page.locator('#doku-pause').click();await expect.poll(async()=>(await trace()).stopped).toBeGreaterThanOrEqual(1);
+ await page.locator('#doku-music').uncheck();await page.locator('#doku-sound').check();await expect.poll(async()=>(await trace()).oscillators).toBeGreaterThan(0);
+ await page.locator('#doku-overlay [data-doku-mode=colors]').click();
+ expect(await page.evaluate(()=>JSON.parse(localStorage.getItem('jacktools.jackdoku.settings.v1')!))).toEqual({mode:'colors',sound:true,music:false});
+ await page.screenshot({path:info.outputPath('jackdoku-audio-menu.png')});
+ await page.reload();await expect(page.locator('#doku-sound')).toBeChecked();await expect(page.locator('#doku-music')).not.toBeChecked();expect((await trace()).contexts).toBe(0);
+ await page.locator('#doku-start').click();expect(downloads).toBe(1);await expect(page.locator('#jackdoku-shell')).toHaveAttribute('data-mode','colors');
+ expect(errors).toEqual([]);
+});
+
+test('missing Web Audio does not block the puzzle, pause menu or sound settings',async({page})=>{
+ const errors:string[]=[];page.on('pageerror',e=>errors.push(e.message));
+ await page.addInitScript(()=>Object.defineProperty(window,'AudioContext',{configurable:true,value:undefined}));
+ await page.goto(route);await start(page);
+ const state=await saved(page),puzzle=createPuzzle(state.difficulty,state.seed),empty=puzzle.givens.findIndex(v=>!v);
+ await page.locator(`[data-cell="${empty}"]`).click();await page.keyboard.press(String(puzzle.solution[empty]));
+ await expect(page.locator(`[data-cell="${empty}"]`)).toHaveAttribute('data-value',String(puzzle.solution[empty]));
+ await page.locator('#doku-pause').click();await page.locator('#doku-music').uncheck();await page.locator('#doku-sound').uncheck();await page.locator('#doku-start').click();
+ await expect(page.locator('#jackdoku-shell')).toHaveAttribute('data-state','playing');expect(errors).toEqual([]);
+});
+
+test('desktop fullscreen centres the board and controls vertically without clipping short screens',async({page},info)=>{
+ test.skip(info.project.name!=='desktop','Large-screen fullscreen layout');
+ await page.goto(route);await acknowledge(page);await page.locator('[name=doku-level][value=hard]').check();await page.locator('#doku-start').click();
+ test.skip(!await page.evaluate(()=>document.fullscreenEnabled),'Native fullscreen is unavailable');
+ const enterFullscreen=async()=>{
+  await page.locator('[data-doku-fullscreen]').click();await expect.poll(()=>page.evaluate(()=>document.fullscreenElement?.id)).toBe('jackdoku-shell');
+  if(await page.locator('#doku-overlay').isVisible())await page.locator('#doku-start').click();
+ };
+ const exitFullscreen=async()=>{await page.locator('[data-doku-fullscreen]').click();await expect.poll(()=>page.evaluate(()=>document.fullscreenElement===null)).toBe(true);};
+ for(const viewport of [{width:1440,height:1000},{width:1920,height:1080},{width:2560,height:1440}]){
+  await page.setViewportSize(viewport);await enterFullscreen();
+  await expect.poll(()=>page.locator('.doku-stage').evaluate(el=>Math.abs(el.scrollHeight-el.clientHeight))).toBeLessThanOrEqual(1);
+  const stage=(await page.locator('.doku-stage').boundingBox())!,play=(await page.locator('.doku-play').boundingBox())!,board=(await page.locator('#doku-board').boundingBox())!,tools=(await page.locator('.doku-tools').boundingBox())!;
+  expect(Math.abs(play.y+play.height/2-stage.y-stage.height/2)).toBeLessThan(2);
+  expect(Math.abs(board.y+board.height/2-tools.y-tools.height/2)).toBeLessThan(2);
+  const shell=(await page.locator('#jackdoku-shell').boundingBox())!;
+  expect(shell.width).toBe(viewport.width);expect(shell.height).toBe(viewport.height);
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth&&document.documentElement.scrollHeight<=innerHeight+1)).toBe(true);
+  await page.screenshot({path:info.outputPath(`jackdoku-fullscreen-centred-${viewport.width}.png`)});await exitFullscreen();
+ }
+ await page.setViewportSize({width:1280,height:600});await enterFullscreen();await page.locator('#doku-hint').click();await expect(page.locator('#doku-hint-panel')).toBeVisible();
+ await page.locator('.doku-stage').evaluate(el=>el.scrollTop=0);
+ const stage=(await page.locator('.doku-stage').boundingBox())!,play=(await page.locator('.doku-play').boundingBox())!;
+ expect(play.y).toBeGreaterThanOrEqual(stage.y-1);
+ await page.locator('.doku-stage').evaluate(el=>el.scrollTop=el.scrollHeight);
+ const apply=(await page.locator('#doku-apply-hint').boundingBox())!;expect(apply.y+apply.height).toBeLessThanOrEqual(stage.y+stage.height+1);
+ await page.locator('[data-doku-fullscreen]').click();await expect.poll(()=>page.evaluate(()=>document.fullscreenElement===null)).toBe(true);
+});
+
+test('blocked storage does not prevent play and leaving protects the in-memory puzzle',async({page})=>{
+ await page.addInitScript(()=>{Storage.prototype.setItem=()=>{throw new Error('Blocked for test');};});
+ await page.goto(route);await start(page);await page.locator('#doku-pause').click();await expect(page.locator('#doku-storage')).toHaveAttribute('data-failed','true');
+ await page.locator('#doku-start').click();await page.locator('#jackdoku-shell [data-game-exit] > [data-game-exit-link]').click();await expect(page.locator('#game-exit-dialog')).toBeVisible();await page.locator('[data-game-exit-stay]').click();await expect(page.locator('#jackdoku-shell')).toHaveAttribute('data-state','paused');
+});
+
+test('colour cells fill the grid and matching values glow after entry and selection',async({page},info)=>{
+ await page.goto(route);await start(page);
+ const state=await saved(page),puzzle=createPuzzle(state.difficulty,state.seed);
+ const free=puzzle.givens.findIndex(v=>!v),value=puzzle.solution[free];
+ const cell=page.locator(`[data-cell="${free}"]`);
+ await setDisplay(page,'colors');await cell.click();await page.keyboard.press(String(value));
+ const matching=page.locator('#doku-board .doku-cell.same');
+ await expect(matching).toHaveCount(puzzle.givens.filter(v=>v===value).length+1);
+ for(const match of await matching.all()){
+  await expect(match).toHaveAttribute('data-value',String(value));
+  const styles=await match.locator(':scope > .doku-color').evaluate(el=>({shadow:getComputedStyle(el).boxShadow,filter:getComputedStyle(el).filter}));
+  expect(styles.shadow).not.toBe('none');expect(styles.filter).toBe('brightness(1.15)');
+ }
+ const plain=page.locator('#doku-board .doku-cell:not(.same) > .doku-color').first();
+ expect(await plain.evaluate(el=>getComputedStyle(el).boxShadow)).toBe('none');
+ const fill=(await cell.locator(':scope > .doku-color').boundingBox())!,box=(await cell.boundingBox())!;
+ const borders=await cell.evaluate(el=>({x:parseFloat(getComputedStyle(el).borderRightWidth),y:parseFloat(getComputedStyle(el).borderBottomWidth)}));
+ expect(fill.width).toBeCloseTo(box.width-borders.x,0);expect(fill.height).toBeCloseTo(box.height-borders.y,0);
+ expect(await cell.evaluate(el=>getComputedStyle(el,':before').borderTopStyle)).toBe('solid');
+ await page.screenshot({path:info.outputPath('jackdoku-colour-glow.png')});
+ const other=page.locator('#doku-board .doku-cell:not(.same)[data-given=true]').first(),otherValue=await other.getAttribute('data-value');
+ await other.click();await expect(cell).not.toHaveClass(/same/);
+ for(const match of await matching.all())await expect(match).toHaveAttribute('data-value',otherValue!);
+ expect((await saved(page)).values[free]).toBe(value);
+});
+
+test('colour mode separates every cell and emphasises the 3×3 blocks without changing other modes',async({page},info)=>{
+ await page.goto(route);await start(page);await setDisplay(page,'colors');
+ const borders=()=>page.locator('#doku-board .doku-cell').evaluateAll(cells=>cells.map(cell=>{
+  const s=getComputedStyle(cell);return {right:parseFloat(s.borderRightWidth),bottom:parseFloat(s.borderBottomWidth),rightColor:s.borderRightColor,bottomColor:s.borderBottomColor};
+ }));
+ for(const [i,border] of (await borders()).entries()){
+  const row=Math.floor(i/9),col=i%9;
+  expect(border.right).toBe(col===8?0:col%3===2?4:2);expect(border.bottom).toBe(row===8?0:row%3===2?4:2);
+  if(col<8)expect(border.rightColor).toBe(col%3===2?'rgb(22, 60, 59)':'rgb(68, 100, 95)');
+  if(row<8)expect(border.bottomColor).toBe(row%3===2?'rgb(22, 60, 59)':'rgb(68, 100, 95)');
+ }
+ await page.screenshot({path:info.outputPath('jackdoku-colour-grid.png')});
+ for(const mode of ['numbers','symbols']){
+  await setDisplay(page,mode);
+  const grid=await borders();expect(grid[0].right).toBe(1);expect(grid[0].bottom).toBe(1);expect(grid[2].right).toBe(2);expect(grid[18].bottom).toBe(2);
+ }
+});
+
+test('pure colours, landscape layout and clearing local data preserve only the confirmations',async({page},info)=>{
+ await page.addInitScript(()=>localStorage.setItem('jacktools.jackdoku.settings.v1',JSON.stringify({mode:'colors',markers:true})));
+ await page.goto(route);await start(page);
+ await expect(page.locator('#doku-markers')).toHaveCount(0);
+ for(let i=0;i<9;i++){
+  const key=page.locator(`.doku-keypad [data-value="${i+1}"]`),hex=TOKEN_COLORS[i].slice(1);
+  await expect(key).toHaveAttribute('aria-label',`${i+1}: ${jackdokuCopy.de.colorNames[i]}`);
+  const rgb=[0,2,4].map(n=>parseInt(hex.slice(n,n+2),16));
+  expect(await key.locator('.doku-color').evaluate(el=>getComputedStyle(el).backgroundColor)).toBe(`rgb(${rgb.join(', ')})`);
+ }
+
+ const tile=page.locator('#doku-board .doku-cell > .doku-color').first(),cell=tile.locator('..');
+ const tileBox=(await tile.boundingBox())!,cellBox=(await cell.boundingBox())!;
+ expect(tileBox.width/cellBox.width).toBeGreaterThan(.85);expect(tileBox.height/cellBox.height).toBeGreaterThan(.85);
+ await expect(tile).toBeEmpty();await expect(page.locator('.doku-keypad .doku-color svg')).toHaveCount(0);await expect(page.locator('.doku-keypad [data-key]:visible')).toHaveCount(0);
+ await expect(page.locator('#doku-board .doku-color svg')).toHaveCount(0);await page.setViewportSize({width:844,height:390});
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth&&document.documentElement.scrollHeight<=innerHeight+1)).toBe(true);
+ const board=(await page.locator('#doku-board').boundingBox())!,tools=(await page.locator('.doku-tools').boundingBox())!;expect(tools.x).toBeGreaterThanOrEqual(board.x+board.width);
+ await page.screenshot({path:info.outputPath('jackdoku-landscape.png')});
+ await page.locator('#doku-pause').click();await page.locator('#doku-clear').click();await page.locator('#doku-replace-confirm').click();
+ await expect(page.locator('#jackdoku-shell')).toHaveAttribute('data-state','ready');await expect(page.locator('#jackdoku-shell')).toHaveAttribute('data-mode','numbers');
+ for(const key of [RUN_KEY,STATS_KEY,'jacktools.jackdoku.settings.v1'])expect(await page.evaluate(key=>localStorage.getItem(key),key)).toBeNull();
+ expect(await page.evaluate(key=>localStorage.getItem(key),ACK_KEY)).not.toBeNull();await expect(page.locator('#doku-entry')).toBeHidden();await page.locator('#doku-start').click();await expect(page.locator('#jackdoku-shell')).toHaveAttribute('data-state','playing');
+});
+
+test('catalogue, four languages, small screens and printable documents are complete',async({page},info)=>{
+ test.setTimeout(120000);
+ for(const lang of ['de','en','es','fr'] as const){
+  await page.goto('/'+lang+'/');await expect(page.locator('.game-tile')).toHaveCount(4);await expect(page.locator('.doku-tile .game-launch')).toHaveAttribute('href','/'+lang+'/jackdoku/');
+  await page.goto('/'+lang+'/jackdoku-info/');await expect(page.locator('.header-launch')).toHaveAttribute('href','/'+lang+'/jackdoku/');
+  await page.goto('/'+lang+'/jackdoku/');await acknowledge(page);await expect(page.locator('#doku-auto-notes')).toHaveCount(0);await expect(page.locator('html')).toHaveAttribute('lang',lang);await expect(page.locator('.site-header')).toBeHidden();
+  for(const viewport of [{width:1440,height:1000},{width:1024,height:600},{width:390,height:844},{width:320,height:568},{width:844,height:390}]){
+   await page.setViewportSize(viewport);expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth&&document.documentElement.scrollHeight<=innerHeight+1)).toBe(true);
+   const menu=await page.locator('.doku-menu').boundingBox();expect(menu!.x).toBeGreaterThanOrEqual(0);expect(menu!.x+menu!.width).toBeLessThanOrEqual(viewport.width);
+  }
+  await page.setViewportSize(info.project.use.viewport!);await page.locator('#doku-start').click();
+  for(const key of await page.locator('#doku-keypad button').all()){const b=(await key.boundingBox())!;expect(b.width).toBeGreaterThanOrEqual(44);expect(b.height).toBeGreaterThanOrEqual(44);}
+  expect(await page.locator('#doku-board .doku-cell').count()).toBe(81);
+  for(const doc of ['privacy','terms','usage']){
+   await page.goto('/'+lang+'/jackdoku-'+doc+'/');await expect(page.locator('.legal-page h1')).toHaveText(jackdokuCopy[lang][doc as 'privacy']);await page.emulateMedia({media:'print'});await expect(page.locator('.site-header')).toBeHidden();await expect(page.locator('.legal-page')).toBeVisible();await page.emulateMedia({media:'screen',reducedMotion:'reduce'});
+  }
+ }
+});

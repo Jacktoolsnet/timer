@@ -1,4 +1,5 @@
 import {ROBBY_ACK_KEY,ROBBY_LAST_LEVEL_KEY} from '../lib/robby-storage';
+import {ACK_KEY as DOKU_ACK,RUN_KEY as DOKU_RUN,STATS_KEY as DOKU_STATS} from '../lib/jackdoku-engine';
 import {ACK_KEY} from '../lib/invaders-storage';
 import {ENTRY_CONFIRMATION_KEY} from '../lib/race-entry-storage';
 import {RECORDS_KEY} from '../lib/race-records';
@@ -18,6 +19,7 @@ document.querySelector('#clear-storage')?.addEventListener('click', e => {
     localStorage.removeItem(ACK_KEY);
     localStorage.removeItem(ROBBY_ACK_KEY);
     localStorage.removeItem(ROBBY_LAST_LEVEL_KEY);
+    for(const key of [DOKU_ACK,DOKU_RUN,DOKU_STATS,'jacktools.jackdoku.settings.v1'])localStorage.removeItem(key);
     document.dispatchEvent(new Event('entry-confirmation-cleared'));
     remember.checked = false;
     localStorage.removeItem(APPEARANCE_KEY);

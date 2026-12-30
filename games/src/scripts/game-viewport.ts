@@ -1,7 +1,7 @@
 import {GAME_EXIT_REQUEST,type GameExitRequest} from '../lib/game-viewport';
 const widget=document.querySelector<HTMLElement>('[data-game-exit]');
 if(widget){
- const shell=document.querySelector<HTMLElement>('#race-shell,#circuit-shell,#classic-shell,#robby-shell');
+ const shell=document.querySelector<HTMLElement>('#race-shell,#circuit-shell,#classic-shell,#robby-shell,#jackdoku-shell');
  // A fullscreen element only contains its own descendants. Keep the same exit
  // control and confirmation available in optional native browser fullscreen too.
  shell?.append(widget);
@@ -24,7 +24,7 @@ if(widget){
  widget.querySelector<HTMLAnchorElement>('[data-game-exit-link]')!.addEventListener('click',exit);
  // The required consent dialog makes the rest of the page inert. Navigation is
  // still allowed: its X returns to Games without dismissing or accepting consent.
- for(const entry of document.querySelectorAll<HTMLDialogElement>('#race-entry-dialog,#invaders-entry,#robby-entry')){
+ for(const entry of document.querySelectorAll<HTMLDialogElement>('#race-entry-dialog,#invaders-entry,#robby-entry,#doku-entry')){
   const link=widget.querySelector<HTMLAnchorElement>('[data-game-exit-link]')!.cloneNode(true) as HTMLAnchorElement;
   link.classList.add('game-exit-entry');link.addEventListener('click',exit);entry.append(link);
   entry.addEventListener('keydown',event=>{if(event.target===link)event.stopPropagation();});

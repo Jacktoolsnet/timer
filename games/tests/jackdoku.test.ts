@@ -1,0 +1,57 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {PUZZLE_BANK,ALL,PEERS,UNITS,solutions,logicalSolve,grade,createPuzzle,createRun,enter,undo,fillNotes,candidates,conflicts,nextHint,finished,assisted,serialize,restore} from '../src/lib/jackdoku-engine.ts';
+import {jackdokuCopy} from '../src/lib/jackdoku-copy.ts';
+import {token,TOKEN_COLORS} from '../src/lib/jackdoku-view.ts';
+
+test('81 cells have 20 distinct peers and the 27 Sudoku units',()=>{
+ assert.equal(UNITS.length,27);for(const unit of UNITS)assert.equal(new Set(unit).size,9);
+ assert.equal(PEERS.length,81);for(const [i,p] of PEERS.entries()){assert.equal(p.length,20);assert.ok(!p.includes(i));}
+});
+for(const difficulty of ['easy','medium','hard'] as const)test(difficulty+': original bank and transformed puzzles have exactly one logically reachable solution at the advertised difficulty',()=>{
+ assert.equal(PUZZLE_BANK[difficulty].length,3);
+ for(const raw of PUZZLE_BANK[difficulty]){const board=[...raw].map(Number);assert.equal(solutions(board).length,1);assert.equal(grade(board),difficulty);}
+ const layouts=new Set<string>();
+ for(let seed=1;seed<=30;seed++){
+  const p=createPuzzle(difficulty,seed);assert.equal(solutions(p.givens).length,1);assert.equal(grade(p.givens),difficulty);assert.deepEqual(logicalSolve(p.givens).board,p.solution);assert.equal(conflicts(p.solution).length,0);layouts.add(p.givens.join(''));
+ }assert.equal(layouts.size,30);
+});
+test('the seed is reproducible and digits/notes/undo never alter givens',()=>{
+ assert.deepEqual(createPuzzle('medium',42),createPuzzle('medium',42));
+ const run=createRun('easy',19),cell=run.givens.findIndex(v=>!v),given=run.givens.findIndex(Boolean),start=[...run.givens];
+ assert.equal(enter(run,given,1),false);assert.equal(enter(run,-1,1),false);assert.equal(enter(run,81,1),false);assert.equal(enter(run,cell,10),false);
+ assert.equal(enter(run,cell,4,true),true);assert.equal(run.notes[cell],1<<3);assert.equal(run.values[cell],0);
+ assert.equal(enter(run,cell,4,true),true);assert.equal(run.notes[cell],0);undo(run);assert.equal(run.notes[cell],1<<3);undo(run);assert.equal(run.notes[cell],0);
+ enter(run,cell,run.solution[cell]);assert.equal(run.notes[cell],0);undo(run);assert.deepEqual(run.values,start);assert.deepEqual(run.givens,start);
+});
+test('automatic candidates and peer-note removal are reversible but assistance is not',()=>{
+ const run=createRun('medium',9);fillNotes(run);assert.equal(assisted(run),true);
+ const cell=run.givens.findIndex(v=>!v),notes=[...run.notes],value=run.solution[cell];
+ assert.ok(notes[cell]&(1<<(value-1)));assert.equal(notes[cell],candidates(run.values,cell));enter(run,cell,value);
+ for(const peer of PEERS[cell])assert.equal(run.notes[peer]&(1<<(value-1)),0);
+ undo(run);assert.deepEqual(run.notes,notes);undo(run);assert.ok(run.notes.every(n=>n===0));assert.equal(assisted(run),true);
+});
+test('conflicts detect duplicates, not merely a departure from the secret solution',()=>{
+ const b=Array(81).fill(0);b[0]=1;b[1]=1;assert.deepEqual(conflicts(b),[0,1]);b[1]=2;assert.deepEqual(conflicts(b),[]);
+ assert.equal(solutions(b).length,2);b[1]=1;assert.equal(solutions(b).length,0);
+});
+test('hints make progress by explained deductions without guessing, through a complete hard puzzle',()=>{
+ const run=createRun('hard',17);let count=0;
+ while(!finished(run)){
+  const h=nextHint(run.values);assert.ok(h);assert.ok(h.steps.length);assert.equal(h.value,run.solution[h.cell]);assert.ok(h.steps.every(s=>['single','hidden','locked','pair'].includes(s.kind)));
+  assert.ok(enter(run,h.cell,h.value));assert.ok(++count<82);
+ }assert.equal(enter(run,0,0),false);assert.equal(undo(run),false);
+});
+test('save restoration validates every field and the deterministic givens; blocked/corrupt storage is harmless',()=>{
+ for(const raw of [null,'','{','[]','null',JSON.stringify({version:2}),'x'.repeat(200001)])assert.equal(restore(raw),null);
+ const run=createRun('hard',66),cell=run.givens.findIndex(v=>!v);enter(run,cell,run.solution[cell]);fillNotes(run);run.elapsed=12345;run.hints=2;
+ assert.deepEqual(restore(serialize(run)),run);
+ for(const mutate of [(s:any)=>s.values[run.givens.findIndex(Boolean)]=0,(s:any)=>s.notes[cell]=ALL+1,(s:any)=>s.elapsed=-1,(s:any)=>s.difficulty='constructor',(s:any)=>s.seed=-1,(s:any)=>s.values.pop()]){const s=JSON.parse(serialize(run));mutate(s);assert.equal(restore(JSON.stringify(s)),null);}
+ const corrupt=JSON.parse(serialize(run));corrupt.history=[null,{values:[],notes:[]}];assert.equal(restore(JSON.stringify(corrupt))!.history.length,0);
+});
+test('display has nine stable accessible tokens and all four languages are complete',()=>{
+ assert.equal(new Set(TOKEN_COLORS).size,9);
+ for(const mode of ['numbers','symbols','colors'] as const)for(let v=1;v<=9;v++)assert.ok(token(v,mode).includes('aria-hidden'));
+ assert.equal(token(0,'numbers'),'');for(let v=1;v<=9;v++){assert.ok(!token(v,'colors').includes('<svg'));assert.ok(token(v,'colors').includes(TOKEN_COLORS[v-1]));assert.ok(token(v,'colors').endsWith('></span>'));}
+ const keys=Object.keys(jackdokuCopy.en).sort();for(const copy of Object.values(jackdokuCopy)){assert.deepEqual(Object.keys(copy).sort(),keys);for(const value of Object.values(copy))assert.ok(typeof value==='string'?value.length>0:value.length===9);}
+});
