@@ -557,3 +557,19 @@ sitemap so future additions cannot silently miss one of these lists.
 
 Checks: `tests/jackdoku.spec.ts`, `tests/games-spotlight.spec.ts`,
 `tests/home-catalogue.spec.ts` and `tests/games.spec.ts`.
+
+### JackDoku development article
+
+The article “JackDoku: One Puzzle, Three Perspectives” is available in all four
+languages (DE: `/de/blog/jackdoku-ein-raetsel-drei-perspektiven/`). Its localized
+copy lives in `src/lib/jackdoku-blog.json`; `DokuBlog.astro` uses the shared blog
+layout and the existing, explicitly stylised JackDoku preview. It describes the
+current display modes, piece/board materials, manual notes, logical assistance,
+backgrounds and local progress, without promising online rankings or daily puzzles.
+
+The dated post is first in the blog index and is the Games homepage blog feature;
+the Tools feature remains the Barcode article. Language switching, article schema,
+social preview and sitemap use the registered localized slugs. Article actions
+lead to the corresponding game language, Company detail page and Games catalogue.
+Checks: `tests/jackdoku-blog.spec.ts`, `tests/blog-features.spec.ts` and
+`tests/blog-locales.spec.ts`, plus the existing article regression tests.

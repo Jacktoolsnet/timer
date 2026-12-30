@@ -1,0 +1,198 @@
+{
+  "de": {
+    "title": "JackDoku: Ein Rätsel, drei Perspektiven",
+    "description": "Sudoku mit Zahlen, Symbolen oder Farben: Wie JackDoku aus vertrauten Regeln eine persönliche Rätsel-Auszeit mit Spielsteinen, Hintergründen und logischen Hilfen macht.",
+    "lead": "Nach rasanten Rennen, Weltraumgefechten und Robbys Werkstatträtseln darf es bei JackTools auch einmal ruhiger werden. JackDoku nimmt die vertrauten Sudoku-Regeln und stellt eine andere Frage: Wie möchtest du dein Rätsel sehen – als Zahlen, Symbole oder Farben? Aus dieser Idee ist eine kleine Auszeit für den Browser entstanden.",
+    "category": "Games & Entwicklung",
+    "byline": "Einblicke ins Spiel · JackDoku",
+    "coverCaption": "JackDoku: stilisierte Vorschau mit Sudoku-Zahlenfeld und Beispielen für Symbole und Farben, kein Spiel-Screenshot.",
+    "action": "JackDoku spielen",
+    "guide": "Mehr über JackDoku",
+    "portal": "Alle Spiele",
+    "sections": [
+      [
+        "idee",
+        "Vertraute Regeln, ein anderer Blick",
+        "Neun Elemente, neun Zeilen, neun Spalten und neun Blöcke: Die Grundidee bleibt klassisches Sudoku. Jedes Element darf in jeder Zeile, Spalte und jedem 3×3-Block genau einmal vorkommen. JackDoku erzeugt die Rätsel lokal mit eindeutiger Lösung und bietet die Schwierigkeitsgrade Leicht, Mittel und Schwer.",
+        "Der besondere Kniff liegt nicht in neuen Regeln, sondern in der Darstellung. Du kannst dieselbe Partie mit Zahlen, Symbolen oder neun unterscheidbaren Farben spielen. Beim Wechsel bleiben Rätsel, Einträge und Notizen erhalten. Wer lieber Formen als Ziffern verfolgt, muss dafür also nicht neu anfangen."
+      ],
+      [
+        "steine",
+        "Vom Farbfeld zum Spielstein",
+        "Eine große Farbfläche war ein guter Anfang, wirkte auf Dauer aber etwas nüchtern. Daraus entstand die Idee, den Elementen mehr Materialgefühl zu geben: flache Felder, eckige Keramiksteine oder runde Steine. Die Steinart ist unabhängig davon wählbar, ob du Zahlen, Symbole oder Farben verwendest. Dazu kommen Bretter aus Marmor, Holz oder Glas.",
+        "Bei aller Gestaltung muss das Rätsel lesbar bleiben. Ein leuchtender Rahmen markiert das gewählte Feld in allen drei Modi. Gleiche Werte werden hervorgehoben, und ein Element, das neunmal auf dem Brett steht, wird in der Eingabe deaktiviert. Löschst du eines davon, ist die Taste wieder verfügbar. Das zählt die Einträge – es bestätigt noch nicht, dass sie richtig sind."
+      ],
+      [
+        "logik",
+        "Hilfe, die den nächsten Gedanken erklärt",
+        "JackDoku soll das Nachdenken unterstützen, nicht einfach das Brett für dich ausfüllen. Kandidatennotizen trägst du selbst ein; einen Knopf zum automatischen Eintragen aller Kandidaten gibt es bewusst nicht. Wenn du festhängst, öffnet ein logischer Hinweis eine eigene Ansicht. Dort kannst du die Erklärung lesen und entscheiden, ob du den Hinweis verwenden oder zurückkehren möchtest.",
+        "Einzelne Kandidaten, versteckte Einzelwerte, blockierte Kandidaten und Paare bilden die Grundlage der Hinweise. Beim Prüfen leuchten die Einträge nacheinander auf; falsche Felder werden rot markiert. Hinweise und Prüfungen zählen bei den lokalen Bestzeiten als Hilfe. So bleiben unterstützte und ohne Hilfe gelöste Partien unterscheidbar."
+      ],
+      [
+        "ruhe",
+        "Eine Umgebung, die du selbst bestimmst",
+        "Die Gestaltung soll eine Partie begleiten, nicht mit ihr konkurrieren. Zwölf auswählbare Hintergründe und feine, abschaltbare Animationen geben dem Brett eine eigene Stimmung. Wer lieber ganz ohne Hintergrund spielt, kann auch das wählen. Musik und Geräusche lassen sich getrennt ein- und ausschalten.",
+        "Darstellung, Stein- und Brettart, Hintergrund und Ton sind über das Zahnrad im Spiel erreichbar. Dadurch bleibt die eigentliche Spielfläche aufgeräumt. Im Einstellungs- oder Pausenmenü halten Spielzeit und Musik an; danach geht es ohne Countdown weiter. JackDoku braucht keinen Startschuss, sondern Platz für den nächsten Gedanken."
+      ],
+      [
+        "alltag",
+        "Eine Partie, die auf dich wartet",
+        "Am Rechner spielst du mit Maus oder Tastatur, auf dem Smartphone per Touch. Du kannst Einträge ändern, Notizen pflegen und Schritte rückgängig machen. Eine gelöste Partie wird mit einer Lichtanimation auf dem Brett gefeiert; anschließend lässt sich direkt ein neues Rätsel desselben Schwierigkeitsgrads beginnen.",
+        "Rätsel, Notizen, Rückgängig-Verlauf, Einstellungen und persönliche Bestwerte werden bei verfügbarem Browserspeicher lokal gespeichert. Du brauchst kein Konto, und es gibt derzeit keine globale Rangliste. Ohne verfügbaren Speicher ist eine Partie in der aktuellen Registerkarte möglich, ein Neuladen bewahrt den Fortschritt dann aber nicht."
+      ],
+      [
+        "spielen",
+        "Ausprobieren statt nur anschauen",
+        "Viele kleine Entscheidungen sind beim Spielen entstanden: ein klarerer Auswahlrahmen statt eines Pinsels, die Materialauswahl in einem eigenen Overlay oder eine Eingabetaste, die nach neun gesetzten Elementen zur Ruhe kommt. Keine davon verändert die Sudoku-Regeln. Zusammen machen sie aber einen Unterschied darin, wie sich eine Partie anfühlt.",
+        "Dieser Beitrag beschreibt den Stand vom 30. Dezember 2026. Wenn du JackDoku ausprobierst, interessiert uns besonders, welche Darstellung für dich am besten funktioniert und ob die Hinweise verständlich sind. Die Spielbeschreibung und das Spiel selbst sind direkt verlinkt. Viel Freude beim Knobeln!"
+      ]
+    ]
+  },
+  "en": {
+    "title": "JackDoku: One Puzzle, Three Perspectives",
+    "description": "Sudoku with numbers, symbols or colours: how JackDoku turns familiar rules into a personal puzzle break with different pieces, backgrounds and logical hints.",
+    "lead": "After fast races, space battles and Robby’s workshop puzzles, there is room for something quieter at JackTools. JackDoku takes familiar Sudoku rules and asks a different question: how would you like to see your puzzle — as numbers, symbols or colours? That idea has grown into a little browser break.",
+    "category": "Games & Development",
+    "byline": "Inside the game · JackDoku",
+    "coverCaption": "JackDoku: a stylised preview with a number-based Sudoku board and examples of symbols and colours, not a gameplay screenshot.",
+    "action": "Play JackDoku",
+    "guide": "More about JackDoku",
+    "portal": "All games",
+    "sections": [
+      [
+        "idee",
+        "Familiar rules, a different view",
+        "Nine elements, nine rows, nine columns and nine blocks: the foundation is classic Sudoku. Each element must appear exactly once in every row, column and 3×3 block. JackDoku generates puzzles locally with a unique solution, at Easy, Medium and Hard difficulty.",
+        "The twist is not a new rule, but a choice of presentation. Play the same puzzle with numbers, symbols or nine distinct colours. Switching preserves the puzzle, entries and notes. If shapes make more sense to you than digits, you do not have to start again."
+      ],
+      [
+        "steine",
+        "From a colour patch to a playing piece",
+        "Large colour patches were a useful starting point, but felt a little plain over time. That led to a more tactile idea: flat cells, angular ceramic tiles or round stones. Piece style is independent of whether you use numbers, symbols or colours. Marble, wood and glass boards complete the choice.",
+        "A puzzle must remain readable through every change. A glowing frame marks the selected cell in all three modes. Matching values are highlighted, and an element placed nine times is disabled in the input panel. Erase an occurrence and its key becomes available again. This counts entries — it does not confirm that they are correct."
+      ],
+      [
+        "logik",
+        "Help that explains the next thought",
+        "JackDoku should support thinking rather than fill the board for you. You enter candidate notes yourself; there is deliberately no button that fills all candidates automatically. When you get stuck, a logical hint opens a separate view. Read the explanation, then choose to use the hint or return to the puzzle.",
+        "Singles, hidden singles, locked candidates and pairs form the basis of these hints. Checking lights up entries in sequence and marks incorrect cells red. Hints and checks count as assistance in local best times, keeping assisted and unassisted games separate."
+      ],
+      [
+        "ruhe",
+        "A setting you can make your own",
+        "The surroundings should accompany a game, not compete with it. Twelve selectable backgrounds and subtle animations that can be switched off give the board its atmosphere. You can also play without a background. Music and sound effects have separate switches.",
+        "The in-game gear opens display mode, pieces, board material, background and audio settings, keeping the playing area uncluttered. Settings and pause menus stop the timer and music; returning needs no countdown. JackDoku does not need a starting signal, just room for the next thought."
+      ],
+      [
+        "alltag",
+        "A game that waits for you",
+        "On a computer, use a mouse or keyboard; on a phone, use touch. Change entries, maintain your notes and undo moves. Solving a puzzle triggers a light animation across the board, followed by the option to start another puzzle at the same difficulty.",
+        "When browser storage is available, the puzzle, notes, undo history, settings and personal records are saved locally. No account is needed, and there is currently no global leaderboard. Without storage, you can still play in the current tab, but reloading will not preserve that progress."
+      ],
+      [
+        "spielen",
+        "Try it rather than just look at it",
+        "Many small choices grew out of playing: a clearer selection frame instead of a brush, material choices in their own overlay, or an input key that rests once nine matching elements are placed. None changes Sudoku’s rules. Together, they change how a game feels.",
+        "This article describes the game as of 30 December 2026. If you try JackDoku, we would love to know which presentation works best for you and whether the hints are clear. The game and its description are linked below. Happy puzzling!"
+      ]
+    ]
+  },
+  "es": {
+    "title": "JackDoku: un puzle, tres perspectivas",
+    "description": "Sudoku con números, símbolos o colores: JackDoku convierte reglas conocidas en una pausa personal con fichas, fondos y pistas lógicas.",
+    "lead": "Después de las carreras, los combates espaciales y los talleres de Robby, en JackTools también hay lugar para algo tranquilo. JackDoku parte de las reglas del sudoku y plantea otra pregunta: ¿cómo prefieres ver el puzle, con números, símbolos o colores? Así ha nacido una pequeña pausa para el navegador.",
+    "category": "Juegos y desarrollo",
+    "byline": "Dentro del juego · JackDoku",
+    "coverCaption": "JackDoku: vista previa estilizada con un tablero numérico y ejemplos de símbolos y colores; no es una captura del juego.",
+    "action": "Jugar a JackDoku",
+    "guide": "Más sobre JackDoku",
+    "portal": "Todos los juegos",
+    "sections": [
+      [
+        "idee",
+        "Reglas conocidas, otra mirada",
+        "Nueve elementos, nueve filas, nueve columnas y nueve bloques: la base sigue siendo el sudoku clásico. Cada elemento debe aparecer exactamente una vez en cada fila, columna y bloque de 3×3. JackDoku genera los puzles localmente con solución única y ofrece los niveles Fácil, Medio y Difícil.",
+        "La diferencia no está en las reglas, sino en la presentación. Puedes jugar la misma partida con números, símbolos o nueve colores distinguibles. Al cambiar se conservan el puzle, las entradas y las notas. Si prefieres seguir formas en lugar de cifras, no necesitas empezar de nuevo."
+      ],
+      [
+        "steine",
+        "De una superficie de color a una ficha",
+        "Las grandes superficies de color fueron un buen comienzo, pero acababan resultando algo austeras. De ahí surgió la idea de darles textura y volumen: casillas planas, fichas cerámicas angulares o piedras redondas. Este estilo se elige independientemente de los números, símbolos o colores. Se completa con tableros de mármol, madera o cristal.",
+        "La decoración no debe dificultar la lectura. Un marco luminoso señala la casilla seleccionada en los tres modos. Los valores iguales se resaltan y, cuando un elemento aparece nueve veces, su botón queda desactivado. Al borrar una aparición, vuelve a estar disponible. Se cuentan las entradas; eso no confirma que sean correctas."
+      ],
+      [
+        "logik",
+        "Una ayuda que explica el siguiente paso",
+        "JackDoku quiere apoyar el razonamiento, no rellenar el tablero por ti. Las notas de candidatos se introducen a mano: hemos prescindido deliberadamente del botón que anotaría todos los candidatos automáticamente. Si te atascas, una pista lógica abre una vista propia. Puedes leer la explicación y decidir si la aplicas o regresas.",
+        "Las pistas se basan en candidatos únicos, únicos ocultos, candidatos bloqueados y parejas. Al comprobar, las entradas se iluminan en secuencia y las casillas incorrectas se marcan en rojo. Las pistas y comprobaciones cuentan como ayuda en los mejores tiempos locales, distinguiendo las partidas con y sin asistencia."
+      ],
+      [
+        "ruhe",
+        "Un ambiente a tu gusto",
+        "El entorno debe acompañar la partida, no competir con ella. Doce fondos y animaciones sutiles que se pueden desactivar aportan distintos ambientes. También puedes jugar sin fondo. La música y los efectos de sonido tienen interruptores independientes.",
+        "El engranaje permite elegir representación, fichas, tablero, fondo y sonido sin llenar de controles el área de juego. En los menús de ajustes y pausa se detienen el tiempo y la música. Se vuelve al puzle sin cuenta atrás: JackDoku no necesita una señal de salida, sino espacio para la siguiente idea."
+      ],
+      [
+        "alltag",
+        "Una partida que te espera",
+        "En ordenador puedes usar el ratón o el teclado; en el móvil, la pantalla táctil. Cambia entradas, anota candidatos y deshaz movimientos. Al resolver el puzle, una animación de luces recorre el tablero; después puedes comenzar otro de la misma dificultad.",
+        "Si el almacenamiento del navegador está disponible, se guardan localmente el puzle, las notas, el historial de deshacer, los ajustes y los récords personales. No hace falta una cuenta y actualmente no hay clasificación global. Sin almacenamiento se puede jugar en la pestaña actual, pero al recargar no se conserva el progreso."
+      ],
+      [
+        "spielen",
+        "Mejor probarlo que solo mirarlo",
+        "Muchas decisiones pequeñas surgieron al jugar: un marco claro en lugar de un pincel, los materiales reunidos en un menú propio o una tecla que se desactiva al colocar nueve elementos iguales. Ninguna cambia las reglas del sudoku. Juntas sí cambian la sensación de la partida.",
+        "Este artículo describe el juego a 30 de diciembre de 2026. Si pruebas JackDoku, nos interesará saber qué representación te resulta más cómoda y si las pistas se entienden bien. El juego y su descripción están enlazados debajo. ¡Disfruta del reto!"
+      ]
+    ]
+  },
+  "fr": {
+    "title": "JackDoku : une grille, trois regards",
+    "description": "Sudoku avec chiffres, symboles ou couleurs : JackDoku transforme des règles familières en pause personnelle avec pièces, décors et indices logiques.",
+    "lead": "Après les courses, les combats spatiaux et les ateliers de Robby, JackTools peut aussi offrir un moment plus calme. JackDoku reprend les règles du sudoku et pose une autre question : comment préférez-vous voir votre grille, avec des chiffres, des symboles ou des couleurs ? Une petite pause sur navigateur est née de cette idée.",
+    "category": "Jeux et développement",
+    "byline": "Au cœur du jeu · JackDoku",
+    "coverCaption": "JackDoku : aperçu stylisé avec une grille chiffrée et des exemples de symboles et de couleurs, et non une capture du jeu.",
+    "action": "Jouer à JackDoku",
+    "guide": "En savoir plus sur JackDoku",
+    "portal": "Tous les jeux",
+    "sections": [
+      [
+        "idee",
+        "Des règles connues, un autre regard",
+        "Neuf éléments, neuf lignes, neuf colonnes et neuf blocs : la base reste le sudoku classique. Chaque élément doit apparaître une seule fois dans chaque ligne, colonne et bloc de 3×3. JackDoku génère localement des grilles à solution unique, en difficulté Facile, Moyenne ou Difficile.",
+        "La différence ne tient pas à de nouvelles règles, mais à la représentation. Jouez la même partie avec des chiffres, des symboles ou neuf couleurs distinctes. Le changement conserve la grille, vos entrées et vos notes. Si les formes vous parlent davantage que les chiffres, inutile de recommencer."
+      ],
+      [
+        "steine",
+        "De la surface colorée à la pièce de jeu",
+        "Les grandes surfaces colorées étaient un bon début, mais semblaient un peu sobres à la longue. D’où l’idée de leur donner une matière : cases plates, tuiles en céramique angulaires ou pierres rondes. Ce choix reste indépendant des chiffres, symboles ou couleurs. Des plateaux en marbre, bois ou verre complètent les possibilités.",
+        "Le décor doit préserver la lisibilité. Un cadre lumineux marque la case choisie dans les trois modes. Les valeurs identiques sont mises en évidence et un élément présent neuf fois voit sa touche désactivée. Effacez une occurrence et elle redevient disponible. Ce décompte ne garantit pas que les entrées sont correctes."
+      ],
+      [
+        "logik",
+        "Une aide qui explique le prochain raisonnement",
+        "JackDoku accompagne la réflexion plutôt que de remplir le plateau à votre place. Vous saisissez vous-même les notes de candidats : le bouton qui les ajouterait toutes automatiquement a volontairement été écarté. En cas de blocage, un indice logique ouvre une vue dédiée. Lisez son explication, puis choisissez de l’appliquer ou de revenir au jeu.",
+        "Candidats uniques, uniques cachés, candidats bloqués et paires constituent la base des indices. Lors d’une vérification, les entrées s’allument successivement et les cases incorrectes deviennent rouges. Indices et vérifications comptent comme assistance dans les meilleurs temps locaux, pour distinguer les parties avec et sans aide."
+      ],
+      [
+        "ruhe",
+        "Une ambiance à votre rythme",
+        "Le décor doit accompagner la partie, pas lui faire concurrence. Douze arrière-plans et de fines animations désactivables donnent au plateau son atmosphère. Il est aussi possible de jouer sans arrière-plan. Musique et effets sonores disposent de réglages séparés.",
+        "La roue dentée donne accès à la représentation, aux pièces, au plateau, au décor et au son, sans encombrer la zone de jeu. Les menus pause et réglages arrêtent le chronomètre et la musique. Le retour ne demande aucun compte à rebours : JackDoku a surtout besoin de place pour la prochaine idée."
+      ],
+      [
+        "alltag",
+        "Une partie qui vous attend",
+        "Sur ordinateur, utilisez la souris ou le clavier ; sur smartphone, le tactile. Modifiez des entrées, gérez vos notes et annulez des coups. Une grille résolue est célébrée par une animation lumineuse du plateau, puis vous pouvez en lancer une nouvelle de même difficulté.",
+        "Si le stockage du navigateur est disponible, grille, notes, historique d’annulation, réglages et records personnels sont conservés localement. Aucun compte n’est nécessaire et il n’existe actuellement pas de classement global. Sans stockage, vous pouvez jouer dans l’onglet actuel, mais un rechargement efface cette progression."
+      ],
+      [
+        "spielen",
+        "À essayer plutôt qu’à regarder",
+        "De petits choix sont nés des essais : un cadre de sélection net à la place d’un pinceau, les matériaux regroupés dans leur propre menu ou une touche désactivée après neuf éléments identiques. Aucun ne change les règles du sudoku. Ensemble, ils changent pourtant les sensations de jeu.",
+        "Cet article décrit le jeu au 30 décembre 2026. Si vous essayez JackDoku, dites-nous quelle représentation vous convient le mieux et si les indices sont clairs. Le jeu et sa présentation sont accessibles ci-dessous. Bonne réflexion !"
+      ]
+    ]
+  }
+}

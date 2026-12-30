@@ -13,7 +13,7 @@ for(const lang of languages){
   const c=copy[lang],post=getBlogPost(lang,'barcode');
   const errors:string[]=[];page.on('pageerror',error=>errors.push(error.message));
   expect(getLatestBlogPost(lang,'tools')?.key).toBe('barcode');
-  expect(getLatestBlogPost(lang,'games')?.key).toBe('robby');
+  expect(getLatestBlogPost(lang,'games')?.key).toBe('jackdoku');
   await page.goto(`/${lang}/`);
   const card=page.locator('.blog-home .blog-post-card:visible');
   await expect(card).toHaveAttribute('href',post.path);
@@ -58,9 +58,9 @@ for(const lang of languages){
   const other=languages.find(l=>l!==lang)!;
   await page.locator(`.language-menu a[lang=${other}]`).click();await expect(page.locator('h1')).toHaveText(copy[other].title);
   await page.goto(getBlogPath(lang));
-  await expect(page.locator('.blog-post-card').first()).toHaveAttribute('href',post.path);
+  await expect(page.locator(`.blog-post-card[href="${post.path}"]`)).toHaveCount(1);
   const indexSchema=JSON.parse((await page.locator('script[type="application/ld+json"]').textContent())!);
-  expect(indexSchema.blogPost[0]).toMatchObject({headline:c.title,url:'https://jacktools.net'+post.path});
+  expect(indexSchema.blogPost).toContainEqual(expect.objectContaining({headline:c.title,url:'https://jacktools.net'+post.path}));
   expect(await(await request.get('/sitemap.xml')).text()).toContain(`<loc>https://jacktools.net${post.path}</loc>`);
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
   if(lang==='de'){
