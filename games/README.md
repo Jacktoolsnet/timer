@@ -155,6 +155,22 @@ Auf kurzen Displays scrollt allein die Menüfläche, nicht zusätzlich die Websi
 jede einzelne Menükarte. Safe-Area-Abstände berücksichtigen Geräte-Aussparungen.
 Zentrale Implementierung: `game-viewport.ts`, `game-viewport.css` und `GameExit.astro`.
 
+### Freiwillige Unterstützung nach dem Spielen
+
+`GameResultSupport.astro` ergänzt die beiden Abschlussaktionen von JackDoku und
+Robby Quest sowie die Ergebnisansichten von JackInvaders und Racer (Endloslauf,
+Neon-Ring und Speedway). Die Texte sind in DE/EN/ES/FR verfügbar. Im normalen
+Start-/Pausenmenü und während des Spielens erscheint kein Unterstützungsaufruf.
+Bei Robby Quest bleibt der Hinweis auch im aufgerufenen Verlust-/Sackgassenmenü
+sichtbar; erfolgreiche Zwischenlevel wechseln weiterhin ohne Unterbrechung weiter.
+
+Der gemeinsame `shared/SupportLink.astro` öffnet Buy Me a Coffee als gewöhnlichen,
+freiwilligen externen Link in einem neuen Tab, ohne Referrer oder Prefetch.
+Kein Widget, externes Bild oder Skript und keine Verbindung zum Anbieter vor dem
+Anklicken. Neustart und Menü bleiben direkt verfügbar; der Link gehört bei Robby
+zum Tastatur-Fokuszyklus. Kurze Displays können die Abschlussfläche scrollen.
+Browserregressionen: `tests/game-result-support.spec.ts`.
+
 ### Schnelle Audio-Einstellungen im Spielheader
 
 Racer (Endloslauf, Neon-Ring und Speedway), JackInvaders und Robby Quest haben

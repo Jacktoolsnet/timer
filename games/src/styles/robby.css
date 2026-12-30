@@ -337,7 +337,8 @@ details[open]>.robby-publication-summary svg{transform:rotate(90deg)}
 .robby-board-settings[open] summary::before{transform:rotate(90deg)}
 
 
-/* Two large choices over the frozen workshop, without resizing or scrolling it. */
+/* Two large choices and optional support over the frozen workshop.
+ * Only this overlay can scroll when a landscape phone is too short. */
 #robby-overlay[data-screen=decision]{position:absolute;inset:0;z-index:3;min-height:0!important;padding:16px;background:#06151a45;backdrop-filter:blur(1px);touch-action:pan-y;overflow:auto;align-items:safe center}
 .robby-quick{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;width:min(520px,100%);min-width:0;margin:auto}
 .robby-result-actions{display:flex;align-items:center;justify-content:center;gap:clamp(16px,4vw,36px)}
