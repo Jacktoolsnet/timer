@@ -1,4 +1,5 @@
 ---
+import SupportReminder from '../../../shared/SupportReminder.astro';
 import SupportLink from '../../../shared/SupportLink.astro';
 import OpenSourceLink from '../../../shared/OpenSourceLink.astro';
 import ThemeInit from '../../../shared/ThemeInit.astro';
@@ -142,5 +143,6 @@ const alternateLanguages = legal && route !== 'usage' && route !== 'licenses' ? 
     </dialog>
     <script src="../scripts/site.ts"></script>
     <script src="../../../shared/sticky-header.ts"></script>
+    {<SupportReminder lang={lang} project="breathe" eligible={!legal && !noindex && route!=='usage' && !route.endsWith('-usage')}/>}
   </body>
 </html>

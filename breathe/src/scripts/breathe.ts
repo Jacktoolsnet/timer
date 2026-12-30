@@ -1,3 +1,4 @@
+import {setSupportBusy} from '../../../shared/support-activity';
 import {backgrounds} from '../lib/backgrounds';
 import { breathAt, defaults, normalize, presets, type Settings, type Durations, type Preset } from '../lib/breathing';
 import { dictionaries } from '../lib/breathe-i18n';
@@ -124,6 +125,7 @@ async function playCurrentSound(preview?: 'sound' | 'chime') {
 }
 function nowElapsed() { return running ? elapsed+(performance.now()-anchor)/1000 : elapsed; }
 function render(time = elapsed) {
+ setSupportBusy('breathe',running);
  const card=document.querySelector<HTMLElement>('.breath-card')!;
  card.dataset.background=settings.background;
  card.dataset.backgroundAnimated=String(settings.backgroundMotion&&settings.motion&&!reduced.matches&&!document.hidden&&!finished&&(running||elapsed===0));

@@ -1,4 +1,5 @@
 ---
+import SupportReminder from '../../../shared/SupportReminder.astro';
 import GameExit from '../components/GameExit.astro';
 import {gameViewportMode} from '../lib/game-viewport';
 import '../styles/game-viewport.css';
@@ -169,5 +170,6 @@ const alternateLanguages = twoLegalLanguages ? (['en', 'de'] as const) : languag
     </dialog>
     <script src="../scripts/site.ts"></script>
     <script src="../../../shared/sticky-header.ts"></script>
+    {<SupportReminder lang={lang} project="games" eligible={!legal && !noindex && route!=='usage' && !route.endsWith('-usage')}/>}
   </body>
 </html>

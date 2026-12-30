@@ -1,18 +1,21 @@
 ---
+import {supportReminderCopy} from '../../../shared/support-reminder-copy';
 import SupportLink from '../../../shared/SupportLink.astro';
 import {gameResultSupportCopy} from '../lib/game-result-support-copy';
 import type {Language} from '../lib/i18n';
 interface Props {lang:Language;id?:string;hidden?:boolean}
 const {lang,id,hidden=false}=Astro.props,c=gameResultSupportCopy[lang];
 ---
-<aside id={id} class="game-result-support" data-game-result-support hidden={hidden} aria-label={c.title}>
+<aside id={id} class="game-result-support" data-game-result-support hidden={hidden} aria-label={c.title} data-support-default-title={c.title} data-support-default-body={c.body}>
  <strong>{c.title}</strong>
  <p>{c.body}</p>
  <SupportLink lang={lang} label="Buy Me a Coffee"/>
+ <label class="support-reminder-optout" data-support-choice hidden><input type="checkbox" data-support-optout/>{supportReminderCopy[lang].optOut}</label>
 </aside>
 <style>
  .game-result-support{--accent:#ffe3a3;--surface:#322f22;--accent-soft:#48402a;--radius:10px;display:grid;justify-items:center;gap:8px;box-sizing:border-box;min-width:0;width:100%;padding:16px;margin:14px 0;border:1px solid #d5bd713b;border-radius:16px;background:linear-gradient(135deg,#102a2ee8,#101d28ed);color:#e8f4ee;text-align:center;box-shadow:0 6px 24px #0002}
- .game-result-support[hidden]{display:none}
+ .game-result-support[hidden],.game-result-support [data-support-choice][hidden]{display:none}
+ .game-result-support [data-support-choice]{color:#c7d8d5;width:100%;margin-top:4px}
  .game-result-support>strong{font:700 15px/1.4 system-ui,sans-serif;color:#f4f9ee;letter-spacing:0}
  .game-result-support>p{max-width:48ch;margin:0;color:#c7d8d5;font:400 13px/1.6 system-ui,sans-serif;text-wrap:pretty}
  .game-result-support :global(a.jacktools-support){justify-content:center;min-height:44px;margin:2px 0 0;padding:9px 16px;border-color:#e4c77c80;background:var(--surface);color:var(--accent);font:600 14px/1.5 system-ui,sans-serif;letter-spacing:0;touch-action:manipulation}

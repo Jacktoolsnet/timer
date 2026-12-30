@@ -166,7 +166,7 @@ window.addEventListener('keydown',event=>{
  if(entry.open||!entry.accepted||failed||disposed||event.altKey||event.metaKey||event.ctrlKey)return;
  if(quickResult){
   if(event.code==='Tab'){
-   event.preventDefault();const buttons=Array.from(el('quick').querySelectorAll<HTMLElement>('button:not(:disabled),a[href]')),index=buttons.indexOf(document.activeElement as HTMLElement);
+   event.preventDefault();const buttons=Array.from(el('quick').querySelectorAll<HTMLElement>('button:not(:disabled),a[href],input:not(:disabled)')).filter(node=>node.getClientRects().length>0),index=buttons.indexOf(document.activeElement as HTMLElement);
    buttons[(index+(event.shiftKey?-1:1)+buttons.length)%buttons.length].focus({preventScroll:true});
   }else if(event.code==='Escape'||event.code==='KeyP'){event.preventDefault();menu(menuKind,true,false,false);}
   else if(event.code==='KeyR'&&!event.repeat){event.preventDefault();restart();}

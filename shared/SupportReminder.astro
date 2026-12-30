@@ -1,0 +1,38 @@
+---
+import SupportLink from './SupportLink.astro';
+import {supportReminderCopy} from './support-reminder-copy';
+interface Props {lang:keyof typeof supportReminderCopy;project:string;eligible?:boolean}
+const {lang,project,eligible=true}=Astro.props,c=supportReminderCopy[lang];
+---
+<div data-support-reminder data-project={project} data-eligible={String(eligible)} hidden>
+ <dialog id="support-reminder" aria-labelledby="support-reminder-title" aria-describedby="support-reminder-body">
+  <button type="button" class="support-reminder-close" data-support-close aria-label={c.dismiss} title={c.dismiss}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6"/></svg></button>
+  <div class="support-reminder-art" aria-hidden="true"><svg viewBox="0 0 64 64"><path d="M13 25h31v14a12 12 0 0 1-12 12h-7a12 12 0 0 1-12-12V25Zm31 3h5a8 8 0 0 1 0 16h-5M10 57h38M24 7c-5 5 5 6 0 11m12-11c-5 5 5 6 0 11"/></svg></div>
+  <h2 id="support-reminder-title">{c.title}</h2><p id="support-reminder-body">{c.body}</p>
+  <div class="support-reminder-actions"><SupportLink lang={lang} label={c.coffee}/><button type="button" data-support-close autofocus>{c.continue}</button></div>
+  <label class="support-reminder-optout"><input type="checkbox" data-support-optout/>{c.optOut}</label>
+ </dialog>
+</div>
+<style is:global>
+ /* The native dialog owns focus and Escape. No display rule may unhide it. */
+ [data-support-reminder][hidden]{display:none}
+ #support-reminder{box-sizing:border-box;width:min(480px,calc(100% - 28px));max-width:none;max-height:calc(100dvh - 28px);margin:auto;padding:30px;border:1px solid var(--line,#50646d);border-radius:var(--radius,16px);background:var(--surface,#f6f7f3);color:var(--text,#20343b);font:inherit;line-height:1.6;text-align:center;overflow:auto;overscroll-behavior:contain;box-shadow:0 24px 90px #0005}
+ #support-reminder::backdrop{background:#07121c88;backdrop-filter:blur(4px)}
+ #support-reminder .support-reminder-close{position:absolute;top:10px;right:10px;display:grid;place-items:center;min-height:44px;width:44px;padding:0;border:1px solid var(--line,#60737b);border-radius:10px;background:var(--surface);color:var(--text)}
+ #support-reminder svg{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+ #support-reminder .support-reminder-close svg{width:20px;height:20px}
+ #support-reminder .support-reminder-art{display:grid;place-items:center;width:78px;height:78px;margin:6px auto 16px;border:1px solid var(--accent,#487764);border-radius:50%;background:var(--accent-soft,#dcebe1);color:var(--accent,#487764)}
+ #support-reminder .support-reminder-art svg{width:54px;height:54px}
+ #support-reminder h2{margin:0 0 12px;color:var(--text);font-size:clamp(1.25rem,4vw,1.6rem);line-height:1.3}
+ #support-reminder p{margin:0 0 22px;font-size:.95rem;color:var(--muted,var(--text));line-height:1.7}
+ #support-reminder .support-reminder-actions{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-bottom:18px}
+ #support-reminder .support-reminder-actions>:is(a,button){box-sizing:border-box;display:inline-flex;justify-content:center;align-items:center;gap:8px;min-height:46px;padding:10px 16px;border:1px solid var(--accent);border-radius:var(--radius,10px);font:600 .9rem/1.5 system-ui,sans-serif;background:var(--surface);color:var(--accent);cursor:pointer}
+ #support-reminder .support-reminder-actions>[data-support-close]{border-color:var(--line,#60737b);color:var(--text)}
+ #support-reminder .support-reminder-actions>a:hover{background:var(--accent-soft)}
+ .support-reminder-optout{display:flex;align-items:center;justify-content:center;gap:10px;min-height:44px;font:400 .8rem/1.5 system-ui,sans-serif;cursor:pointer}
+ .support-reminder-optout input{appearance:auto;width:20px;height:20px;min-width:20px;min-height:20px;margin:0;accent-color:var(--accent,#487764)}
+ #support-reminder :is(a,button,input):focus-visible{outline:3px solid var(--accent,#487764);outline-offset:3px}
+ @media(max-width:380px),(max-height:450px){#support-reminder{padding:22px 18px}.support-reminder-art{display:none!important}#support-reminder h2{padding:40px 0 0}#support-reminder p{margin-bottom:14px}#support-reminder .support-reminder-actions{margin-bottom:8px}}
+ @media print{[data-support-reminder]{display:none!important}}
+</style>
+<script>import './support-reminder';</script>

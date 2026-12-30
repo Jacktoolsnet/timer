@@ -1,3 +1,4 @@
+import {setSupportBusy} from '../../../shared/support-activity';
 import {renderLapInsights} from './lap-insights';
 import {enhanceStopwatchSelects} from './stopwatch-selects';
 import {Stopwatch, formatElapsed, lapRows, lapsCsv, combinedLapRows, analyzeLaps, lapsHtml} from '../lib/stopwatch';
@@ -56,7 +57,7 @@ function sync() {
  start.disabled = false; lap.disabled = !timer.running;
  copyLaps.disabled = exportLaps.disabled = displayedLaps().length === 0;
  reset.disabled = timer.running || (timer.elapsed(now()) === 0 && !timer.laps.length);
- const anyRunning=clocks.some(clock=>clock.timer.running);
+ const anyRunning=clocks.some(clock=>clock.timer.running);setSupportBusy('stopwatch',anyRunning);
  ($('lap-all') as HTMLButtonElement).disabled=!anyRunning;
  ($('reset-all') as HTMLButtonElement).disabled=anyRunning || !clocks.some(clock=>clock.timer.elapsed(now())>0 || clock.timer.laps.length);
  ($('pause-all') as HTMLButtonElement).disabled=!anyRunning;

@@ -1,3 +1,4 @@
+import {setSupportBusy} from '../../../shared/support-activity';
 import {createTimerAppearance} from './timer-appearance';
 import { screenWakeLock } from '../lib/wake-lock';
 import { renderPlayButton } from '../lib/play-button';
@@ -54,7 +55,7 @@ function persist(value: Settings = settings) {
 const updateAnalog=createTimerAppearance();
 function render() {
   updateAnalog(timer.remaining, timer.mode!=='pomodoro'||settings.pomodoroSeconds||timer.remaining<=60000);
-  const running = timer.deadline !== null;
+  const running = timer.deadline !== null;setSupportBusy('timer',running);
   setWake(running && settings.awake);
   const display = timer.mode==='pomodoro'?formatPomodoroTime(timer.remaining,settings.pomodoroSeconds):formatTime(timer.remaining);
   $('time').textContent = display;

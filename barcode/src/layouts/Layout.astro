@@ -1,4 +1,5 @@
 ---
+import SupportReminder from '../../../shared/SupportReminder.astro';
 import SupportLink from '../../../shared/SupportLink.astro';
 import Icon from '../components/Icon.astro';
 import ErrorToast from '../components/ErrorToast.astro';
@@ -164,6 +165,7 @@ const alternateLanguages = legal && route !== 'usage' && route !== 'licenses' ? 
     <ErrorToast lang={lang} />
     <script src="../scripts/site.ts"></script>
     <script src="../../../shared/sticky-header.ts"></script>
+    {<SupportReminder lang={lang} project="barcode" eligible={!legal && !noindex && route!=='usage' && !route.endsWith('-usage')}/>}
   </body>
 </html>
 
