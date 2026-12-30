@@ -16,13 +16,21 @@ wie im bisherigen Muster in DE (Original) und EN. Optionale namenlose Bestenlist
 `/{de,en,es,fr}/jackdoku/` ist das vierte Spiel. Der Katalog verlinkt auf das
 fensterfüllende Spiel sowie eine eigene Infoseite. Zahlen, neun SVG-Symbole und
 neun semantische Farben sind reine Darstellungen derselben Werte 1–9; ein Wechsel
-ändert das Rätsel nicht. Die Farbansicht zeigt ausschließlich fast kachelfüllende
-Farbflächen, ohne Symbole oder Ziffern. Im Spielfeld füllen sie die ganze Kachel;
-gleiche ausgewählte Werte leuchten mit einem hellen Innenrahmen und Lichtsaum.
-Zugängliche Farbnamen bleiben erhalten;
-die Symbolansicht ist separat wählbar. Ein Pinsel markiert in der Farbansicht das
-gewählte Feld: mittig auf freien Feldern, als kleine Eckmarkierung auf Farbwerten
-und Notizen. Er liegt außerhalb der reinen Farbfläche und fängt keine Eingaben ab.
+ändert das Rätsel nicht. Die Farbansicht zeigt eigene Mahjong-inspirierte
+Keramiksteine mit elfenbeinfarbenem Körper, kräftig gefärbter glasierter Oberseite,
+abgerundeten Kanten und niedriger plastischer Seitenkante – vollständig aus CSS,
+ohne Bilder, Ziffern oder Schriftzeichen. Auch Elementtasten, Notizen und
+Hinweisvorschau verwenden die Steine; neun Spielfarben und zugängliche Farbnamen
+bleiben stabil. Gleiche Werte leuchten zusätzlich an der Steinoberfläche.
+Direkt unter Zahlen/Symbole/Farben erlaubt eine zweite Icon-Reihe unabhängig davon
+die Optiken **Flach**, **Keramiksteine** (Standard) und **Runde Steine**. Alle neun
+Kombinationen gelten für Spielfeld, Elementtasten, Notizen und Hinweisvorschau;
+`pieceStyle` wird in den bestehenden lokalen Einstellungen gespeichert und validiert.
+Ältere oder ungültige Einstellungen verwenden Keramik; „Lokale Spieldaten löschen“
+setzt die Optik zurück. Der Wechsel ändert keine Rätselwerte, Hilfen oder Notizen.
+Ein identischer, transparenter
+Leuchtrahmen markiert das gewählte Feld in allen drei Modi, auch über belegten
+Feldern und Notizen. Er fängt keine Eingaben ab; der frühere Pinsel entfällt.
 Markierungen, Gleichwert-Leuchten, Prüflicht, Hinweise und aktive Bedienelemente
 folgen dem gespeicherten Portal-Farbschema (alle acht Paletten, hell/dunkel) auch
 bei laufenden Änderungen. Die neun Spielfarben und rote Fehlersignale bleiben

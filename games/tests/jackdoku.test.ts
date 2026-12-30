@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {PUZZLE_BANK,ALL,PEERS,UNITS,solutions,logicalSolve,grade,createPuzzle,createRun,enter,undo,fillNotes,candidates,conflicts,nextHint,finished,assisted,serialize,restore} from '../src/lib/jackdoku-engine.ts';
 import {jackdokuCopy} from '../src/lib/jackdoku-copy.ts';
-import {token,TOKEN_COLORS,CELEBRATION_ORDER,CELEBRATION_STEP_MS,CELEBRATION_CELL_MS,CELEBRATION_DURATION_MS} from '../src/lib/jackdoku-view.ts';
+import {token,selectionRing,PIECE_STYLES,pieceStylePreference,TOKEN_COLORS,CELEBRATION_ORDER,CELEBRATION_STEP_MS,CELEBRATION_CELL_MS,CELEBRATION_DURATION_MS} from '../src/lib/jackdoku-view.ts';
 
 test('81 cells have 20 distinct peers and the 27 Sudoku units',()=>{
  assert.equal(UNITS.length,27);for(const unit of UNITS)assert.equal(new Set(unit).size,9);
@@ -62,4 +62,17 @@ test('victory lights visit all 81 cells once, clockwise from the centre outwards
  for(let n=0;n<81;n++){assert.ok(CELEBRATION_ORDER[n]>=0&&CELEBRATION_ORDER[n]<81);if(n)assert.ok(ring(CELEBRATION_ORDER[n])>=ring(CELEBRATION_ORDER[n-1]));}
  assert.deepEqual(CELEBRATION_ORDER.slice(1,9),[31,32,41,50,49,48,39,30]);
  assert.ok(CELEBRATION_DURATION_MS>=80*CELEBRATION_STEP_MS+CELEBRATION_CELL_MS);assert.ok(CELEBRATION_DURATION_MS<2500);
+});
+
+test('all display modes share an empty decorative selection frame without a brush',()=>{
+ assert.match(selectionRing,/class="doku-selection-ring"/);assert.match(selectionRing,/aria-hidden="true"/);assert.doesNotMatch(selectionRing,/<svg|brush|cursor|[1-9]/);
+ for(let value=1;value<=9;value++){assert.match(token(value,'colors'),/class="doku-color"/);assert.doesNotMatch(token(value,'colors'),/<svg|doku-digit|doku-symbol/);}
+});
+
+
+test('piece styles accept only known preferences and safely migrate older settings',()=>{
+ assert.deepEqual(PIECE_STYLES,['flat','ceramic','round']);
+ for(const style of PIECE_STYLES)assert.equal(pieceStylePreference(style),style);
+ for(const invalid of [null,undefined,'','glass','constructor','__proto__',1,{},['round']])assert.equal(pieceStylePreference(invalid),'ceramic');
+ for(const mode of ['numbers','symbols'] as const)assert.match(token(1,mode),/class="doku-piece" aria-hidden="true"/);
 });

@@ -448,7 +448,7 @@ test('music and effects have separate persistent menu switches and no audio star
  await page.locator('#doku-pause').click();await expect.poll(async()=>(await trace()).stopped).toBeGreaterThanOrEqual(1);
  await page.locator('#doku-music').uncheck();await page.locator('#doku-sound').check();await expect.poll(async()=>(await trace()).oscillators).toBeGreaterThan(0);
  await page.locator('#doku-start').click();await setDisplay(page,'colors');await page.locator('#doku-pause').click();
- expect(await page.evaluate(()=>JSON.parse(localStorage.getItem('jacktools.jackdoku.settings.v1')!))).toEqual({mode:'colors',sound:true,music:false,background:'none',backgroundMotion:true});
+ expect(await page.evaluate(()=>JSON.parse(localStorage.getItem('jacktools.jackdoku.settings.v1')!))).toEqual({mode:'colors',pieceStyle:'ceramic',sound:true,music:false,background:'none',backgroundMotion:true});
  await page.screenshot({path:info.outputPath('jackdoku-audio-menu.png')});
  await page.reload();await expect(page.locator('#doku-sound')).toBeChecked();await expect(page.locator('#doku-music')).not.toBeChecked();expect((await trace()).contexts).toBe(0);
  await page.locator('#doku-start').click();expect(downloads).toBe(1);await expect(page.locator('#jackdoku-shell')).toHaveAttribute('data-mode','colors');
@@ -617,7 +617,7 @@ test('blocked storage does not prevent play and leaving protects the in-memory p
  await page.locator('#doku-start').click();await page.locator('#jackdoku-shell [data-game-exit] > [data-game-exit-link]').click();await expect(page.locator('#game-exit-dialog')).toBeVisible();await page.locator('[data-game-exit-stay]').click();await expect(page.locator('#jackdoku-shell')).toHaveAttribute('data-state','paused');
 });
 
-test('colour cells fill the grid and matching values glow after entry and selection',async({page},info)=>{
+test('ceramic colour stones are raised and matching values glow after entry and selection',async({page},info)=>{
  await page.goto(route);await start(page);
  const state=await saved(page),puzzle=createPuzzle(state.difficulty,state.seed);
  const free=puzzle.givens.findIndex(v=>!v),value=puzzle.solution[free];
@@ -628,15 +628,18 @@ test('colour cells fill the grid and matching values glow after entry and select
  for(const match of await matching.all()){
   await expect(match).toHaveAttribute('data-value',String(value));
   const styles=await match.locator(':scope > .doku-color').evaluate(el=>({shadow:getComputedStyle(el).boxShadow,filter:getComputedStyle(el).filter}));
-  expect(styles.shadow).not.toBe('none');expect(styles.filter).toBe('brightness(1.15)');
+  expect(styles.shadow).not.toBe('none');expect(styles.filter).toBe('none');
  }
  const plain=page.locator('#doku-board .doku-cell:not(.same) > .doku-color').first();
- expect(await plain.evaluate(el=>getComputedStyle(el).boxShadow)).toBe('none');
+ expect(await plain.evaluate(el=>getComputedStyle(el).boxShadow)).not.toBe('none');
+ expect(await plain.evaluate(el=>getComputedStyle(el).boxShadow)).not.toBe(await cell.locator(':scope > .doku-color').evaluate(el=>getComputedStyle(el).boxShadow));
  const fill=(await cell.locator(':scope > .doku-color').boundingBox())!,box=(await cell.boundingBox())!;
  const borders=await cell.evaluate(el=>({x:parseFloat(getComputedStyle(el).borderRightWidth),y:parseFloat(getComputedStyle(el).borderBottomWidth)}));
- expect(fill.width).toBeCloseTo(box.width-borders.x,0);expect(fill.height).toBeCloseTo(box.height-borders.y,0);
- await expect(cell.locator('.doku-color-cursor')).toBeVisible();
- await page.mouse.move(0,0); // Selection has a brush; only pointer hover adds a rim.
+ expect(fill.width).toBeCloseTo((box.width-borders.x)*.92,0);expect(fill.height).toBeCloseTo((box.height-borders.y)*.88,0);
+ const ceramic=await cell.locator(':scope > .doku-color').evaluate(el=>({edge:getComputedStyle(el).borderTopLeftRadius,face:getComputedStyle(el,':before').backgroundImage,glaze:getComputedStyle(el,':after').backgroundImage}));
+ expect(parseFloat(ceramic.edge)).toBeGreaterThan(0);expect(ceramic.face).toContain('gradient');expect(ceramic.glaze).toContain('gradient');
+ await expect(cell.locator('.doku-selection-ring')).toBeVisible();
+ await page.mouse.move(0,0); // The permanent selection is a separate frame, not the hover pseudo-element.
  expect(await cell.evaluate(el=>getComputedStyle(el,':before').content)).toBe('none');
  await page.screenshot({path:info.outputPath('jackdoku-colour-glow.png')});
  const other=page.locator('#doku-board .doku-cell:not(.same)[data-given=true]').first(),otherValue=await other.getAttribute('data-value');
@@ -645,24 +648,27 @@ test('colour cells fill the grid and matching values glow after entry and select
  expect((await saved(page)).values[free]).toBe(value);
 });
 
-test('colour selection uses a brush cursor without tinting empty cells or hiding notes',async({page},info)=>{
- await page.goto(route);await start(page);await setDisplay(page,'colors');
- const before=await saved(page),free=createPuzzle(before.difficulty,before.seed).givens.findIndex(v=>!v),cell=page.locator(`[data-cell="${free}"]`);
- await cell.click();const cursor=page.locator('#doku-board .doku-color-cursor');
- await expect(cursor).toHaveCount(1);await expect(cursor).toHaveAttribute('aria-hidden','true');await expect(cell.locator('.doku-color-cursor')).toBeVisible();
- expect(await cursor.evaluate(el=>getComputedStyle(el).pointerEvents)).toBe('none');
- expect(await cell.evaluate(el=>getComputedStyle(el).backgroundColor)).toBe('rgb(245, 248, 238)');
- const box=(await cell.boundingBox())!,marker=(await cursor.boundingBox())!;
- const border=await cell.evaluate(el=>parseFloat(getComputedStyle(el).borderRightWidth));
- expect(marker.x+marker.width/2).toBeCloseTo(box.x+(box.width-border)/2,0);
- await page.locator('#doku-notes').click();await page.keyboard.press('2');
- await expect(cell.locator('.doku-notes-grid .doku-color')).toHaveCount(1);await expect(cursor).toBeVisible();
- expect(await cursor.evaluate(el=>getComputedStyle(el).transform)).toBe('none');
- await page.keyboard.press('ArrowDown');await expect(cursor).toHaveCount(1);await expect(cell.locator('.doku-color-cursor')).toHaveCount(0);
- const noted=(await saved(page)).notes;await setDisplay(page,'symbols');await expect(cursor).toHaveCount(0);
- await setDisplay(page,'numbers');await expect(cursor).toHaveCount(0);await setDisplay(page,'colors');await expect(cursor).toHaveCount(1);
- expect((await saved(page)).values).toEqual(before.values);expect((await saved(page)).notes).toEqual(noted);
- await page.screenshot({path:info.outputPath('jackdoku-brush-selection.png')});
+test('all three modes use one identical glowing selection frame on empty, noted, given and filled cells',async({page},info)=>{
+ await page.goto(route);await start(page);const state=await saved(page),puzzle=createPuzzle(state.difficulty,state.seed),free=puzzle.givens.flatMap((v,i)=>!v?[i]:[]),given=puzzle.givens.findIndex(Boolean);
+ const cell=page.locator(`[data-cell="${free[0]}"]`),noted=page.locator(`[data-cell="${free[1]}"]`),locked=page.locator(`[data-cell="${given}"]`),ring=page.locator('#doku-board .doku-selection-ring');
+ const samples=[];
+ for(const mode of ['numbers','symbols','colors']){
+  await setDisplay(page,mode);await cell.click();
+  await expect(ring).toHaveCount(1);await expect(ring).toBeVisible();await expect(ring).toHaveAttribute('aria-hidden','true');await expect(cell).toHaveAttribute('aria-selected','true');
+  samples.push(await ring.evaluate(el=>{const s=getComputedStyle(el);return {border:s.border,shadow:s.boxShadow,background:s.backgroundColor,events:s.pointerEvents,inset:s.inset};}));
+  expect(await cell.evaluate(el=>getComputedStyle(el).backgroundColor)).toBe('rgb(245, 248, 238)');
+  await page.keyboard.press(String(puzzle.solution[free[0]]));await expect(cell.locator('.doku-selection-ring')).toBeVisible();await expect(cell).toHaveAttribute('data-value',String(puzzle.solution[free[0]]));
+  await noted.click();await page.locator('#doku-notes').click();await page.keyboard.press('2');await expect(noted.locator('.doku-selection-ring')).toBeVisible();await expect(noted.locator('.doku-notes-grid')).toBeVisible();await page.locator('#doku-notes').click();
+  await locked.click();await expect(locked.locator('.doku-selection-ring')).toBeVisible();await expect(noted.locator('.doku-selection-ring')).toHaveCount(0);
+  await page.keyboard.press('ArrowDown');await expect(ring).toHaveCount(1);await expect(ring.locator('..')).toHaveAttribute('aria-selected','true');
+  // Reset entries/notes without changing the givens or the active display.
+  await noted.click();await page.keyboard.press('Delete');await cell.click();await page.keyboard.press('Delete');
+ }
+ for(const sample of samples){expect(sample).toEqual(samples[0]);expect(sample.shadow).not.toBe('none');expect(sample.background).toBe('rgba(0, 0, 0, 0)');expect(sample.events).toBe('none');}
+ await expect(page.locator('.doku-color-cursor')).toHaveCount(0);
+ const before=(await saved(page));expect(before.values).toEqual(state.values);expect(before.notes).toEqual(state.notes);
+ await cell.click();await page.keyboard.press(String(puzzle.solution[free[0]]));
+ await page.screenshot({path:info.outputPath('jackdoku-ceramic-selection.png')});
 });
 
 test('all eight appearance palettes theme highlights and check glows live without changing Sudoku colours',async({page},info)=>{
@@ -684,13 +690,13 @@ test('all eight appearance palettes theme highlights and check glows live withou
    const cell=document.querySelector<HTMLElement>('#doku-board .doku-cell.selected')!;
    cell.classList.add('check-scan');getComputedStyle(cell,':after').animationName;
    for(const a of cell.getAnimations()){a.pause();a.currentTime=0;}
-   const sample={brush:style('.doku-color-cursor').color,related:style('.doku-cell.related').backgroundColor,
+   const sample={ring:style('.doku-selection-ring').borderTopColor,related:style('.doku-cell.related').backgroundColor,
     matched:style('.doku-cell.same > .doku-color').boxShadow,check:getComputedStyle(cell,':after').boxShadow,
-    tokens:Array.from(document.querySelectorAll('.doku-keypad .doku-color'),el=>getComputedStyle(el).backgroundColor)};
+    tokens:Array.from(document.querySelectorAll('.doku-keypad .doku-color'),el=>getComputedStyle(el,':before').backgroundColor)};
    cell.classList.remove('check-scan');return sample;
   },{palette,theme}));
  }
- for(const key of ['brush','related','matched','check'] as const)expect(new Set(samples.map(s=>s[key])).size, key+': '+JSON.stringify(samples.map(s=>s[key]))).toBe(16);
+ for(const key of ['ring','related','matched','check'] as const)expect(new Set(samples.map(s=>s[key])).size, key+': '+JSON.stringify(samples.map(s=>s[key]))).toBe(16);
  const expected=TOKEN_COLORS.map(hex=>`rgb(${[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16)).join(', ')})`);
  for(const sample of samples)expect(sample.tokens).toEqual(expected);
  const after=await saved(page);expect(after.values).toEqual(before.values);expect(after.notes).toEqual(before.notes);expect(after.history).toEqual(before.history);
@@ -711,7 +717,7 @@ test('colour hover highlights only the border without darkening empty fields, co
  const targets=[page.locator('#doku-board .doku-cell[data-value="0"]:not(.related):not(.selected)').first(),page.locator('#doku-board .doku-cell.related[data-value="0"]').first(),page.locator('#doku-board .doku-cell[data-given=true]:not(.error)').first(),note,wrong];
  const styles=(cell:typeof wrong)=>cell.evaluate(el=>{
   const s=getComputedStyle(el),color=el.querySelector('.doku-color'),c=color?getComputedStyle(color):null;
-  return {background:s.backgroundColor,filter:s.filter,border:s.borderRightColor,token:c?.backgroundColor,tokenFilter:c?.filter,tokenGlow:c?.boxShadow,error:getComputedStyle(el,':after').boxShadow};
+  return {background:s.backgroundColor,filter:s.filter,border:s.borderRightColor,token:color?getComputedStyle(color,':before').backgroundColor:null,tokenFilter:c?.filter,tokenGlow:c?.boxShadow,error:getComputedStyle(el,':after').boxShadow};
  });
  const hasHover=await page.evaluate(()=>matchMedia('(hover:hover) and (pointer:fine)').matches);
  for(const motion of ['reduce','no-preference'] as const){
@@ -723,7 +729,7 @@ test('colour hover highlights only the border without darkening empty fields, co
    expect(rim.content).toBe(hasHover?'""':'none');if(hasHover){expect(rim.background).toBe('rgba(0, 0, 0, 0)');expect(rim.border).toBe('solid');expect(rim.events).toBe('none');}
   }
  }
- await expect(wrong).toHaveAttribute('aria-invalid','true');await expect(wrong.locator('.doku-color-cursor')).toBeVisible();
+ await expect(wrong).toHaveAttribute('aria-invalid','true');await expect(wrong.locator('.doku-selection-ring')).toBeVisible();
  await page.mouse.move(0,0);expect(await wrong.evaluate(el=>getComputedStyle(el,':before').content)).toBe('none');
  const plain=targets[0];await plain.hover();
  if(hasHover){
@@ -761,12 +767,13 @@ test('pure colours, landscape layout and clearing local data preserve only the c
   const key=page.locator(`.doku-keypad [data-value="${i+1}"]`),hex=TOKEN_COLORS[i].slice(1);
   await expect(key).toHaveAttribute('aria-label',`${i+1}: ${jackdokuCopy.de.colorNames[i]}`);
   const rgb=[0,2,4].map(n=>parseInt(hex.slice(n,n+2),16));
-  expect(await key.locator('.doku-color').evaluate(el=>getComputedStyle(el).backgroundColor)).toBe(`rgb(${rgb.join(', ')})`);
+  expect(await key.locator('.doku-color').evaluate(el=>getComputedStyle(el,':before').backgroundColor)).toBe(`rgb(${rgb.join(', ')})`);
  }
 
  const tile=page.locator('#doku-board .doku-cell > .doku-color').first(),cell=tile.locator('..');
  const tileBox=(await tile.boundingBox())!,cellBox=(await cell.boundingBox())!;
- expect(tileBox.width/cellBox.width).toBeGreaterThan(.85);expect(tileBox.height/cellBox.height).toBeGreaterThan(.85);
+ expect(tileBox.width/cellBox.width).toBeGreaterThan(.75);expect(tileBox.height/cellBox.height).toBeGreaterThan(.75);
+ expect(tileBox.width/cellBox.width).toBeLessThan(1);expect(tileBox.height/cellBox.height).toBeLessThan(1);
  await expect(tile).toBeEmpty();await expect(page.locator('.doku-keypad .doku-color svg')).toHaveCount(0);await expect(page.locator('.doku-keypad [data-key]')).toHaveCount(0);
  await expect(page.locator('#doku-board .doku-color svg')).toHaveCount(0);await page.setViewportSize({width:844,height:390});
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth&&document.documentElement.scrollHeight<=innerHeight+1)).toBe(true);
@@ -801,5 +808,61 @@ test('catalogue, four languages, small screens and printable documents are compl
   for(const doc of ['privacy','terms','usage']){
    await page.goto('/'+lang+'/jackdoku-'+doc+'/');await expect(page.locator('.legal-page h1')).toHaveText(jackdokuCopy[lang][doc as 'privacy']);await page.emulateMedia({media:'print'});await expect(page.locator('.site-header')).toBeHidden();await expect(page.locator('.legal-page')).toBeVisible();await page.emulateMedia({media:'screen',reducedMotion:'reduce'});
   }
+ }
+});
+
+test('three piece styles combine independently with every display without changing the puzzle',async({page},info)=>{
+ const errors:string[]=[];page.on('pageerror',e=>errors.push(e.message));
+ await page.goto(route);await start(page);
+ const state=await saved(page),puzzle=createPuzzle(state.difficulty,state.seed),free=puzzle.givens.flatMap((v,i)=>!v?[i]:[]);
+ const cell=page.locator(`[data-cell="${free[0]}"]`),noted=page.locator(`[data-cell="${free[1]}"]`),shell=page.locator('#jackdoku-shell');
+ await cell.click();await page.keyboard.press(String(puzzle.solution[free[0]]));
+ await noted.click();await page.locator('#doku-notes').click();await page.keyboard.press('3');await page.locator('#doku-notes').click();await cell.click();
+ const before=await saved(page),ringStyle=await cell.locator('.doku-selection-ring').evaluate(el=>getComputedStyle(el).boxShadow);
+ await expect(page.locator('.doku-piece-styles button')).toHaveCount(3);
+ await expect(page.locator('#doku-overlay [data-doku-piece-style]')).toHaveCount(0);
+ const modeBox=(await page.locator('.doku-display').boundingBox())!,styleBox=(await page.locator('.doku-piece-styles').boundingBox())!;
+ expect(styleBox.y).toBeGreaterThanOrEqual(modeBox.y+modeBox.height);
+ for(const mode of ['numbers','symbols','colors']){
+  await setDisplay(page,mode);
+  for(const style of ['flat','ceramic','round']){
+   const choice=page.locator(`[data-doku-piece-style=${style}]`);
+   if(info.project.name==='mobile')await choice.tap();else await choice.click();
+   await expect(shell).toHaveAttribute('data-mode',mode);await expect(shell).toHaveAttribute('data-piece-style',style);
+   await expect(choice).toHaveAttribute('aria-pressed','true');await expect(page.locator('.doku-piece-styles [aria-pressed=true]')).toHaveCount(1);
+   await expect(page.locator('.doku-display [aria-pressed=true]')).toHaveCount(1);
+   const box=(await choice.boundingBox())!;expect(box.height).toBeGreaterThanOrEqual(44);expect(box.width).toBeGreaterThanOrEqual(44);
+   await expect(cell.locator('.doku-selection-ring')).toBeVisible();expect(await cell.locator('.doku-selection-ring').evaluate(el=>getComputedStyle(el).boxShadow)).toBe(ringStyle);
+   const piece=cell.locator(mode==='colors'?':scope > .doku-color':':scope > .doku-piece');
+   const surface=await piece.evaluate(el=>{const s=getComputedStyle(el),b=el.getBoundingClientRect();return {display:s.display,radius:s.borderTopLeftRadius,shadow:s.boxShadow,background:s.backgroundColor,width:b.width,height:b.height};});
+   if(style==='flat'){
+    if(mode==='colors'){expect(surface.radius).toBe('0px');expect(surface.background).not.toBe('rgba(0, 0, 0, 0)');}
+    else expect(surface.display).toBe('contents');
+   }else{
+    expect(surface.shadow).not.toBe('none');expect(surface.width).toBeGreaterThan(20);expect(surface.height).toBeGreaterThan(20);
+    if(style==='round'){expect(surface.radius).toBe('50%');expect(Math.abs(surface.width-surface.height)).toBeLessThan(1);}
+    else expect(parseFloat(surface.radius)).toBeGreaterThan(0);
+   }
+   await expect(noted.locator('.doku-notes-grid')).toBeVisible();
+   await page.screenshot({path:info.outputPath(`jackdoku-${mode}-${style}.png`)});
+  }
+ }
+ const after=await saved(page);for(const field of ['values','givens','notes','history','hints','checks','seed','difficulty'])expect(after[field]).toEqual(before[field]);
+ expect(errors).toEqual([]);
+});
+
+test('piece style persists, has translated icon labels and remains locked in pause and hint views',async({page})=>{
+ for(const lang of ['de','en','es','fr'] as const){
+  await page.goto('/'+lang+'/jackdoku/');await start(page);
+  const c=jackdokuCopy[lang],round=page.locator('[data-doku-piece-style=round]'),flat=page.locator('[data-doku-piece-style=flat]'),shell=page.locator('#jackdoku-shell');
+  await expect(page.locator('.doku-piece-styles')).toHaveAttribute('aria-label',c.pieceStyle);
+  for(const style of ['flat','ceramic','round'] as const){const b=page.locator(`[data-doku-piece-style=${style}]`);await expect(b).toHaveAttribute('aria-label',c[style]);await expect(b).toHaveAttribute('title',c[style]);await expect(b).toHaveText('');}
+  await round.focus();await page.keyboard.press('Space');await expect(round).toHaveAttribute('aria-pressed','true');
+  await page.locator('#doku-pause').click();await flat.evaluate(el=>(el as HTMLButtonElement).click());await expect(shell).toHaveAttribute('data-piece-style','round');
+  await page.reload();await expect(shell).toHaveAttribute('data-piece-style','round');await page.locator('#doku-start').click();
+  await setDisplay(page,'symbols');await page.locator('#doku-hint').click();await flat.evaluate(el=>(el as HTMLButtonElement).click());await expect(shell).toHaveAttribute('data-piece-style','round');
+  const hint=page.locator('.doku-hint-cell.target .doku-piece');await expect(hint).toBeVisible();expect(await hint.evaluate(el=>getComputedStyle(el).borderTopLeftRadius)).toBe('50%');
+  expect(await page.evaluate(()=>JSON.parse(localStorage.getItem('jacktools.jackdoku.settings.v1')!).pieceStyle)).toBe('round');
+  await page.locator('#doku-hint-back').click();
  }
 });

@@ -25,7 +25,7 @@
 #jackdoku-shell .doku-cell.given{font-weight:750;color:#183737;background:#e9f0e5}
 #jackdoku-shell .doku-cell.related{background:var(--doku-related)}
 #jackdoku-shell .doku-cell.same{background:var(--doku-matched);color:var(--doku-accent-ink)}
-#jackdoku-shell .doku-cell.selected{background:var(--doku-selected);box-shadow:inset 0 0 0 3px var(--doku-accent-ink);z-index:1}
+#jackdoku-shell .doku-cell.selected{z-index:1}
 #jackdoku-shell .doku-cell.error{color:#a22636;background:#f7d8d6}
 /* An inset red light remains visible over numbers, symbols and full colour fills. */
 #jackdoku-shell .doku-cell.error:after{content:'';position:absolute;inset:0;z-index:3;pointer-events:none;background:#ff25452e;box-shadow:inset 0 0 0 3px #e5324c,inset 0 0 20px 4px #ff2545b3}
@@ -34,42 +34,47 @@
 @keyframes doku-check-light{0%,20%{background:color-mix(in srgb,var(--doku-glow) 65%,transparent);box-shadow:inset 0 0 0 3px var(--doku-glow-rim),inset 0 0 24px 6px var(--doku-glow)}100%{background:transparent;box-shadow:inset 0 0 0 0 transparent,inset 0 0 0 0 transparent}}
 @media(prefers-reduced-motion:reduce){#jackdoku-shell .doku-cell.check-scan:after{animation:none}}
 #jackdoku-shell .doku-cell.hint-cell{box-shadow:inset 0 0 0 3px var(--doku-accent-ink)}
-#jackdoku-shell .doku-cell:focus-visible{outline:3px solid var(--doku-accent-ink);outline-offset:-4px;z-index:2}
+#jackdoku-shell .doku-cell:focus-visible{outline:2px solid var(--doku-glow-rim);outline-offset:-2px;z-index:2}
 .doku-cell .doku-symbol{color:var(--doku-accent-ink)}.doku-cell.given .doku-symbol{color:#143f40}
 .doku-symbol{display:grid;place-items:center;width:64%;height:64%;max-width:42px;max-height:42px}
 #jackdoku-shell .doku-symbol svg{width:100%;height:100%}
-.doku-color{display:grid;place-items:center;width:92%;height:92%;border-radius:8%;background:var(--token-color);color:white;box-shadow:inset 0 0 0 1px #0003,0 1px 3px #0002;flex:none}
+/* Original CSS ceramic stones: ivory body, coloured glazed face and a low bevel. */
+:is(.doku-color,.doku-piece){--stone-edge:2px;--stone-depth:3px;--stone-aura:0 0 0 transparent;--stone-shadows:inset 0 1px 1px #fff,inset 1px 0 1px #ffffff90,inset -1px 0 1px #8c9b8270,0 var(--stone-depth) 0 #bec8b5,0 calc(var(--stone-depth) + 1px) 0 #788e8466,0 calc(var(--stone-depth) + 2px) 5px -1px #08182055;position:relative;display:block;width:92%;height:88%;flex:none;isolation:isolate;border:1px solid #e6ebdb;border-radius:clamp(3px,.9cqw,7px);background:#f1f0df;box-shadow:var(--stone-shadows),var(--stone-aura);pointer-events:none;transform:translateY(-1px)}
+:is(.doku-color,.doku-piece):before{content:'';position:absolute;inset:var(--stone-edge) var(--stone-edge) calc(var(--stone-edge) + 2px);border:1px solid color-mix(in srgb,var(--token-color) 75%,#10292b);border-radius:calc(clamp(3px,.9cqw,7px) - 1px);background-color:var(--token-color);background-image:linear-gradient(150deg,#ffffff26,transparent 42%,#00000012);box-shadow:inset 0 1px 2px #ffffff60,inset 0 -2px 2px #00000028;pointer-events:none}
+:is(.doku-color,.doku-piece):after{content:'';position:absolute;top:calc(var(--stone-edge) + 1px);left:calc(var(--stone-edge) + 1px);right:calc(var(--stone-edge) + 1px);height:32%;border-radius:5px 5px 45% 45%;background:linear-gradient(165deg,#ffffff38,transparent 65%);pointer-events:none}
+.doku-piece{display:grid;place-items:center}
+.doku-piece:before{background-color:#f6f5e9;border:1px solid #c3cebc;background-image:linear-gradient(150deg,#fff9,transparent 42%,#9faf9326)}
+.doku-piece :is(.doku-digit,.doku-symbol){position:relative;z-index:1;pointer-events:none}
+.doku-piece .doku-symbol{width:64%;height:64%}
 /* Stronger grid only in colour mode, including clearly weighted 3×3 boundaries. */
 #jackdoku-shell[data-mode=colors] .doku-board{border-color:#9bbfb8}
 #jackdoku-shell[data-mode=colors] .doku-cell{border-right:2px solid #44645f;border-bottom:2px solid #44645f}
 #jackdoku-shell[data-mode=colors] .doku-cell:nth-child(3n):not(:last-child){border-right:4px solid #163c3b}
 #jackdoku-shell[data-mode=colors] .doku-cell:last-child{border-right:0}
 #jackdoku-shell[data-mode=colors] .doku-row:nth-child(3n):not(:last-child) .doku-cell{border-bottom:4px solid #163c3b!important}
-/* Full colour cells keep the Sudoku grid visible; matching values glow above the fill. */
-#jackdoku-shell .doku-cell>.doku-color{width:100%;height:100%;border-radius:0;box-shadow:none}
-#jackdoku-shell[data-mode=colors] .doku-cell.same>.doku-color{box-shadow:inset 0 0 0 3px var(--doku-glow-rim),inset 0 0 22px 5px var(--doku-glow);filter:brightness(1.15)}
+/* Stones leave a small contact shadow while the strong Sudoku grid stays visible. */
+#jackdoku-shell .doku-cell>:is(.doku-color,.doku-piece){--stone-edge:clamp(1px,.35cqw,2px);--stone-depth:clamp(2px,.5cqw,3px);width:92%;height:88%}
+#jackdoku-shell .doku-cell.same>:is(.doku-color,.doku-piece){--stone-aura:0 0 10px 1px var(--doku-glow)}
+#jackdoku-shell .doku-cell.same>:is(.doku-color,.doku-piece):before{box-shadow:inset 0 0 0 2px var(--doku-glow-rim),inset 0 0 12px color-mix(in srgb,var(--doku-glow) 50%,transparent),inset 0 1px 2px #ffffff60}
 /* Grid cells never inherit the dark button hover fill or portal brightness filter. */
 #jackdoku-shell .doku-cell:hover{filter:none}
 @media(hover:hover) and (pointer:fine){
- #jackdoku-shell[data-mode=colors] .doku-cell:hover:not(.hint-cell):before{content:'';position:absolute;inset:2px;border:2px solid var(--doku-glow-rim);box-shadow:0 0 0 1px var(--doku-accent-ink);z-index:2;pointer-events:none}
+ #jackdoku-shell[data-mode=colors] .doku-cell:hover:not(.hint-cell):before{content:'';position:absolute;inset:2px;border:1px solid var(--doku-accent-light);box-shadow:0 0 0 1px var(--doku-accent-ink);z-index:2;pointer-events:none}
 }
-/* A brush marks selection without recolouring the chosen Sudoku tile. */
-#jackdoku-shell[data-mode=colors] .doku-cell.selected{background:#f5f8ee;box-shadow:none}
+/* The same transparent light frame marks empty, filled and noted cells in every mode. */
+#jackdoku-shell .doku-selection-ring{position:absolute;inset:1px;z-index:4;border:2px solid var(--doku-glow-rim);border-radius:4px;background:transparent;box-shadow:0 0 0 1px var(--doku-accent-ink),inset 0 0 5px 1px var(--doku-glow),0 0 9px 3px color-mix(in srgb,var(--doku-glow) 80%,transparent);pointer-events:none}
 #jackdoku-shell[data-mode=colors] .doku-cell.hint-cell:before{content:'';position:absolute;inset:3px;border:2px solid var(--doku-glow-rim);border-radius:2px;box-shadow:0 0 0 2px var(--doku-accent-ink);z-index:2;pointer-events:none}
-#jackdoku-shell .doku-color-cursor{position:absolute;right:3px;top:3px;display:grid;place-items:center;width:clamp(20px,4.7cqw,29px);aspect-ratio:1;border:1.5px solid var(--doku-accent-ink);border-radius:50%;background:#fffffff2;color:var(--doku-accent-ink);box-shadow:0 1px 5px #08182066;pointer-events:none;z-index:4}
-#jackdoku-shell .doku-color-cursor svg{width:74%;height:74%;stroke-width:1.8}
-#jackdoku-shell .doku-cell[data-value="0"]:not(:has(.doku-notes-grid)) .doku-color-cursor{width:clamp(24px,6cqw,38px);right:50%;top:50%;transform:translate(50%,-50%)}
 .doku-notes-grid{position:absolute;inset:4px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(3,minmax(0,1fr));font:11px/1 ui-monospace,monospace;color:#4a6d6c}
-.doku-notes-grid>span{display:grid;place-items:center;min-height:0;min-width:0}.doku-notes-grid .doku-symbol{width:80%;height:80%}.doku-notes-grid .doku-color{width:90%;height:90%;border-radius:2px}
+.doku-notes-grid>span{display:grid;place-items:center;min-height:0;min-width:0}.doku-notes-grid .doku-symbol{width:80%;height:80%}.doku-notes-grid :is(.doku-color,.doku-piece){--stone-edge:.5px;--stone-depth:1px;width:90%;height:85%;border:0;border-radius:2px;box-shadow:0 1px 1px #08182055;transform:none}.doku-notes-grid :is(.doku-color,.doku-piece):before{inset:.5px;border:0;border-radius:1px;box-shadow:inset 0 1px #ffffff45}.doku-notes-grid :is(.doku-color,.doku-piece):after{display:none}
 .doku-tools{min-width:0;display:grid;gap:16px}
-.doku-display{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding:4px;border:1px solid #416368;border-radius:12px;background:#0b252cbf}
-#jackdoku-shell .doku-display button{min-width:0;min-height:44px;padding:8px}
-#jackdoku-shell .doku-display button svg{width:26px;height:26px}
-#jackdoku-shell .doku-display button[aria-pressed=true]{box-shadow:inset 0 0 0 1px var(--doku-glow-rim)}
+:is(.doku-display,.doku-piece-styles){display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding:4px;border:1px solid #416368;border-radius:12px;background:#0b252cbf}
+#jackdoku-shell :is(.doku-display,.doku-piece-styles) button{min-width:0;min-height:44px;padding:8px}
+#jackdoku-shell :is(.doku-display,.doku-piece-styles) button svg{width:26px;height:26px}
+#jackdoku-shell :is(.doku-display,.doku-piece-styles) button[aria-pressed=true]{box-shadow:inset 0 0 0 1px var(--doku-glow-rim)}
 #jackdoku-shell button[aria-pressed=true]{background:var(--doku-accent-light);border-color:var(--doku-glow-rim);color:#081820}
 .doku-keypad{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 #jackdoku-shell .doku-keypad button{position:relative;height:76px;padding:10px;font:600 26px/1 ui-monospace,monospace;background:#eff5e9;color:#214846;border-color:#becfc1}
-#jackdoku-shell .doku-keypad button:has(.doku-color){padding:3px}
+#jackdoku-shell .doku-keypad button:has(:is(.doku-color,.doku-piece)){padding:3px;background:#dce6db;border-color:#94afa3}
 .doku-keypad [data-token]{display:grid;place-items:center;width:100%;height:100%}
 
 .doku-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
@@ -220,10 +225,10 @@
 .doku-hint-cell:is(:nth-child(n+19):nth-child(-n+27),:nth-child(n+46):nth-child(-n+54)){border-bottom:2px solid #638784}.doku-hint-cell:nth-last-child(-n+9){border-bottom:0}
 .doku-hint-cell.given{font-weight:750;background:#e9f0e5;color:#183737}.doku-hint-cell.focus{background:var(--doku-related)}.doku-hint-cell.removed{background:var(--doku-matched)}.doku-hint-cell.target{background:var(--doku-selected);color:var(--doku-accent-ink);font-weight:800}
 .doku-hint-cell.target:after{content:'';position:absolute;inset:0;border:3px solid var(--doku-accent-ink);pointer-events:none}
-.doku-hint-board .doku-color{width:100%;height:100%;border-radius:0;box-shadow:none}.doku-hint-board .doku-symbol{color:#246f69}
+.doku-hint-board :is(.doku-color,.doku-piece){--stone-edge:1px;--stone-depth:2px;width:90%;height:86%}.doku-hint-board .doku-symbol{color:#246f69}
 .doku-hint-result{display:flex;align-items:center;gap:14px;padding:14px;border:1px solid #6d958b;border-radius:12px;background:#153a3b}
 #doku-hint-value{display:grid;place-items:center;flex:none;width:54px;height:54px;overflow:hidden;border:1px solid var(--doku-accent-light);border-radius:10px;background:var(--doku-selected);color:var(--doku-accent-ink);font:700 30px/1 ui-monospace,monospace}
-#doku-hint-value .doku-color{width:100%;height:100%;border-radius:0}#doku-hint-value .doku-symbol{width:74%;height:74%}
+#doku-hint-value :is(.doku-color,.doku-piece){width:92%;height:86%}#doku-hint-value .doku-symbol{width:74%;height:74%}
 .doku-hint-result p{margin:0;color:#def1e7;font-size:15px;font-weight:600;line-height:1.6;overflow-wrap:anywhere}
 .doku-hint-explanation{display:grid;gap:20px;min-width:0}
 #doku-hint-steps{display:grid;gap:12px;counter-reset:doku-hint-step;list-style:none;padding:0;margin:0}
@@ -249,7 +254,7 @@
 
 /* A short centre-out victory wave; canonical values and colours stay untouched. */
 #jackdoku-shell[data-celebrating=true] .doku-cell:after{content:'';position:absolute;inset:0;z-index:3;pointer-events:none;animation:doku-win-light var(--doku-win-cell-duration,720ms) ease-out var(--doku-win-delay,0ms) both}
-#jackdoku-shell[data-celebrating=true] .doku-cell>:is(.doku-digit,.doku-symbol){animation:doku-win-pop var(--doku-win-cell-duration,720ms) ease-out var(--doku-win-delay,0ms) both}
+#jackdoku-shell[data-celebrating=true] .doku-cell :is(.doku-digit,.doku-symbol){animation:doku-win-pop var(--doku-win-cell-duration,720ms) ease-out var(--doku-win-delay,0ms) both}
 @keyframes doku-win-light{0%{opacity:0}22%{opacity:1}55%{opacity:.7}100%{opacity:0}0%,100%{background:transparent;box-shadow:none}22%,55%{background:radial-gradient(circle,var(--doku-glow-rim),color-mix(in srgb,var(--doku-glow) 45%,transparent));box-shadow:inset 0 0 0 2px var(--doku-glow-rim),inset 0 0 26px 8px var(--doku-glow)}}
 @keyframes doku-win-pop{0%,100%{transform:none}32%{transform:scale(1.13) translateY(-2px)}}
 .doku-sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}
@@ -260,6 +265,20 @@
 #jackdoku-shell .doku-result button svg{width:clamp(44px,6vw,58px);height:clamp(44px,6vw,58px);stroke-width:1.55}
 #jackdoku-shell .doku-result button:hover{background:color-mix(in srgb,var(--doku-accent) 38%,#19343f);box-shadow:inset 0 1px #ffffff50,0 12px 36px #0007,0 0 28px color-mix(in srgb,var(--doku-accent) 22%,transparent)}
 @media(prefers-reduced-motion:no-preference){.doku-result{animation:doku-in .3s ease-out both}#jackdoku-shell .doku-result button{transition:background .18s,transform .18s,box-shadow .18s}#jackdoku-shell .doku-result button:hover{transform:translateY(-2px)}}
-@media(prefers-reduced-motion:reduce){#jackdoku-shell[data-celebrating=true] .doku-cell:after,#jackdoku-shell[data-celebrating=true] .doku-cell>:is(.doku-digit,.doku-symbol){animation:none}}
+@media(prefers-reduced-motion:reduce){#jackdoku-shell[data-celebrating=true] .doku-cell:after,#jackdoku-shell[data-celebrating=true] .doku-cell :is(.doku-digit,.doku-symbol){animation:none}}
 
 @media(max-width:400px){.doku-difficulties label{gap:4px;padding-inline:4px}.doku-difficulties span{font-size:11px}}
+
+/* Piece shape is independent of numbers/symbols/colours. Empty cells stay empty.
+ * CSS-only surfaces also apply to keypad, notes and the logical hint preview. */
+#jackdoku-shell[data-piece-style=round] :is(.doku-color,.doku-piece){width:auto;height:86%;aspect-ratio:1;max-width:92%;border-radius:50%;background:#eef1e3}
+#jackdoku-shell[data-piece-style=round] :is(.doku-color,.doku-piece):before{border-radius:50%;background-image:radial-gradient(ellipse at 32% 20%,#ffffff50,transparent 55%,#0000001f)}
+#jackdoku-shell[data-piece-style=round] :is(.doku-color,.doku-piece):after{left:18%;right:18%;top:9%;height:28%;border-radius:50%;background:linear-gradient(165deg,#ffffff70,transparent 75%)}
+#jackdoku-shell[data-piece-style=round] .doku-notes-grid :is(.doku-color,.doku-piece){height:82%;border-radius:50%}
+#jackdoku-shell[data-piece-style=round] .doku-keypad .doku-piece .doku-symbol{width:64%;height:64%}
+#jackdoku-shell[data-piece-style=flat] .doku-piece{display:contents}
+#jackdoku-shell[data-piece-style=flat] .doku-piece:before,#jackdoku-shell[data-piece-style=flat] .doku-piece:after{content:none}
+#jackdoku-shell[data-piece-style=flat] .doku-color{width:100%;height:100%;border:0;border-radius:0;background:var(--token-color);box-shadow:none;transform:none}
+#jackdoku-shell[data-piece-style=flat] .doku-color:before,#jackdoku-shell[data-piece-style=flat] .doku-color:after{content:none}
+#jackdoku-shell[data-piece-style=flat] .doku-cell.same>.doku-color{box-shadow:inset 0 0 0 3px var(--doku-glow-rim),inset 0 0 15px 3px var(--doku-glow)}
+#jackdoku-shell[data-piece-style=flat] .doku-notes-grid .doku-color{width:90%;height:85%}
