@@ -15,14 +15,14 @@
 .doku-hud-actions{display:flex;gap:8px;align-self:start}.doku-hud-actions button{width:44px;height:44px;padding:0!important}
 .doku-stage{position:relative;flex:1;min-height:0;overflow:auto;overscroll-behavior:contain}
 .doku-play{display:grid;grid-template-columns:minmax(0,620px) minmax(250px,320px);gap:34px;align-items:center;justify-content:center;width:100%;max-width:1120px;margin:auto;padding:28px 30px calc(36px + var(--game-safe-bottom))}
-.doku-board{width:100%;border:3px solid #638784;border-radius:9px;overflow:hidden;background:#e8f1ea;box-shadow:0 12px 55px #0004;aspect-ratio:1;color-scheme:light;display:grid;grid-template-rows:repeat(9,minmax(0,1fr));user-select:none;container-type:inline-size}
+.doku-board{width:100%;border:3px solid var(--doku-board-rim,#638784);border-radius:9px;overflow:hidden;background-color:var(--doku-board-base,#e8f1ea);background-image:var(--doku-board-texture,none);background-size:100% 100%;box-shadow:var(--doku-board-shadow,0 12px 55px #0004);aspect-ratio:1;color-scheme:light;display:grid;grid-template-rows:repeat(9,minmax(0,1fr));user-select:none;container-type:inline-size}
 .doku-row{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));min-height:0}
-#jackdoku-shell .doku-cell{position:relative;display:flex;min-width:0;min-height:0;padding:0;border:0;border-right:1px solid #b2c9c4;border-bottom:1px solid #b2c9c4;border-radius:0;background:#f5f8ee;color:#294c4f;font:450 30px/1 ui-monospace,monospace;font-size:clamp(18px,5cqw,38px)}
-#jackdoku-shell .doku-cell:nth-child(3n){border-right:2px solid #638784}
+#jackdoku-shell .doku-cell{position:relative;display:flex;min-width:0;min-height:0;padding:0;border:0;border-right:1px solid var(--doku-grid-line,#b2c9c4);border-bottom:1px solid var(--doku-grid-line,#b2c9c4);border-radius:0;background:var(--doku-cell-base,#f5f8ee);color:var(--doku-cell-ink,#294c4f);font:450 30px/1 ui-monospace,monospace;font-size:clamp(18px,5cqw,38px)}
+#jackdoku-shell .doku-cell:nth-child(3n){border-right:2px solid var(--doku-grid-strong,#638784)}
 #jackdoku-shell .doku-cell:last-child{border-right:0}
-.doku-row:nth-child(3n) .doku-cell{border-bottom:2px solid #638784!important}
+.doku-row:nth-child(3n) .doku-cell{border-bottom:2px solid var(--doku-grid-strong,#638784)!important}
 .doku-row:last-child .doku-cell{border-bottom:0!important}
-#jackdoku-shell .doku-cell.given{font-weight:750;color:#183737;background:#e9f0e5}
+#jackdoku-shell .doku-cell.given{font-weight:750;color:var(--doku-given-ink,#183737);background:var(--doku-given-base,#e9f0e5)}
 #jackdoku-shell .doku-cell.related{background:var(--doku-related)}
 #jackdoku-shell .doku-cell.same{background:var(--doku-matched);color:var(--doku-accent-ink)}
 #jackdoku-shell .doku-cell.selected{z-index:1}
@@ -47,11 +47,11 @@
 .doku-piece :is(.doku-digit,.doku-symbol){position:relative;z-index:1;pointer-events:none}
 .doku-piece .doku-symbol{width:64%;height:64%}
 /* Stronger grid only in colour mode, including clearly weighted 3×3 boundaries. */
-#jackdoku-shell[data-mode=colors] .doku-board{border-color:#9bbfb8}
-#jackdoku-shell[data-mode=colors] .doku-cell{border-right:2px solid #44645f;border-bottom:2px solid #44645f}
-#jackdoku-shell[data-mode=colors] .doku-cell:nth-child(3n):not(:last-child){border-right:4px solid #163c3b}
+#jackdoku-shell[data-mode=colors] .doku-board{border-color:var(--doku-color-rim,#9bbfb8)}
+#jackdoku-shell[data-mode=colors] .doku-cell{border-right:2px solid var(--doku-color-line,#44645f);border-bottom:2px solid var(--doku-color-line,#44645f)}
+#jackdoku-shell[data-mode=colors] .doku-cell:nth-child(3n):not(:last-child){border-right:4px solid var(--doku-color-strong,#163c3b)}
 #jackdoku-shell[data-mode=colors] .doku-cell:last-child{border-right:0}
-#jackdoku-shell[data-mode=colors] .doku-row:nth-child(3n):not(:last-child) .doku-cell{border-bottom:4px solid #163c3b!important}
+#jackdoku-shell[data-mode=colors] .doku-row:nth-child(3n):not(:last-child) .doku-cell{border-bottom:4px solid var(--doku-color-strong,#163c3b)!important}
 /* Stones leave a small contact shadow while the strong Sudoku grid stays visible. */
 #jackdoku-shell .doku-cell>:is(.doku-color,.doku-piece){--stone-edge:clamp(1px,.35cqw,2px);--stone-depth:clamp(2px,.5cqw,3px);width:92%;height:88%}
 #jackdoku-shell .doku-cell.same>:is(.doku-color,.doku-piece){--stone-aura:0 0 10px 1px var(--doku-glow)}
@@ -64,13 +64,14 @@
 /* The same transparent light frame marks empty, filled and noted cells in every mode. */
 #jackdoku-shell .doku-selection-ring{position:absolute;inset:1px;z-index:4;border:2px solid var(--doku-glow-rim);border-radius:4px;background:transparent;box-shadow:0 0 0 1px var(--doku-accent-ink),inset 0 0 5px 1px var(--doku-glow),0 0 9px 3px color-mix(in srgb,var(--doku-glow) 80%,transparent);pointer-events:none}
 #jackdoku-shell[data-mode=colors] .doku-cell.hint-cell:before{content:'';position:absolute;inset:3px;border:2px solid var(--doku-glow-rim);border-radius:2px;box-shadow:0 0 0 2px var(--doku-accent-ink);z-index:2;pointer-events:none}
-.doku-notes-grid{position:absolute;inset:4px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(3,minmax(0,1fr));font:11px/1 ui-monospace,monospace;color:#4a6d6c}
+.doku-notes-grid{position:absolute;inset:4px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(3,minmax(0,1fr));font:11px/1 ui-monospace,monospace;color:var(--doku-note-ink,#4a6d6c)}
 .doku-notes-grid>span{display:grid;place-items:center;min-height:0;min-width:0}.doku-notes-grid .doku-symbol{width:80%;height:80%}.doku-notes-grid :is(.doku-color,.doku-piece){--stone-edge:.5px;--stone-depth:1px;width:90%;height:85%;border:0;border-radius:2px;box-shadow:0 1px 1px #08182055;transform:none}.doku-notes-grid :is(.doku-color,.doku-piece):before{inset:.5px;border:0;border-radius:1px;box-shadow:inset 0 1px #ffffff45}.doku-notes-grid :is(.doku-color,.doku-piece):after{display:none}
 .doku-tools{min-width:0;display:grid;gap:16px}
-:is(.doku-display,.doku-piece-styles){display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding:4px;border:1px solid #416368;border-radius:12px;background:#0b252cbf}
-#jackdoku-shell :is(.doku-display,.doku-piece-styles) button{min-width:0;min-height:44px;padding:8px}
-#jackdoku-shell :is(.doku-display,.doku-piece-styles) button svg{width:26px;height:26px}
-#jackdoku-shell :is(.doku-display,.doku-piece-styles) button[aria-pressed=true]{box-shadow:inset 0 0 0 1px var(--doku-glow-rim)}
+.doku-appearance{display:grid;gap:6px;min-width:0}
+:is(.doku-display,.doku-piece-styles,.doku-board-materials){display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding:4px;border:1px solid #416368;border-radius:12px;background:#0b252cbf}
+#jackdoku-shell :is(.doku-display,.doku-piece-styles,.doku-board-materials) button{min-width:0;min-height:44px;padding:8px}
+#jackdoku-shell :is(.doku-display,.doku-piece-styles,.doku-board-materials) button svg{width:26px;height:26px}
+#jackdoku-shell :is(.doku-display,.doku-piece-styles,.doku-board-materials) button[aria-pressed=true]{box-shadow:inset 0 0 0 1px var(--doku-glow-rim)}
 #jackdoku-shell button[aria-pressed=true]{background:var(--doku-accent-light);border-color:var(--doku-glow-rim);color:#081820}
 .doku-keypad{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 #jackdoku-shell .doku-keypad button{position:relative;height:76px;padding:10px;font:600 26px/1 ui-monospace,monospace;background:#eff5e9;color:#214846;border-color:#becfc1}
@@ -219,13 +220,13 @@
 .doku-hint-heading p{margin:6px 0 0;color:#a9c9bf;font-size:13px}
 .doku-hint-layout{display:grid;grid-template-columns:minmax(0,440px) minmax(0,1fr);align-items:start;gap:32px}
 .doku-hint-preview{min-width:0;display:grid;gap:16px}
-.doku-hint-board{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));width:100%;max-width:440px;margin:auto;border:3px solid #6d958b;border-radius:12px;overflow:hidden;background:#e8f1ea}
-.doku-hint-cell{position:relative;display:grid;place-items:center;aspect-ratio:1;min-width:0;border-right:1px solid #b2c9c4;border-bottom:1px solid #b2c9c4;background:#f5f8ee;color:#294c4f;font:500 clamp(16px,2.4vw,27px)/1 ui-monospace,monospace}
-.doku-hint-cell:nth-child(3n){border-right:2px solid #638784}.doku-hint-cell:nth-child(9n){border-right:0}
-.doku-hint-cell:is(:nth-child(n+19):nth-child(-n+27),:nth-child(n+46):nth-child(-n+54)){border-bottom:2px solid #638784}.doku-hint-cell:nth-last-child(-n+9){border-bottom:0}
-.doku-hint-cell.given{font-weight:750;background:#e9f0e5;color:#183737}.doku-hint-cell.focus{background:var(--doku-related)}.doku-hint-cell.removed{background:var(--doku-matched)}.doku-hint-cell.target{background:var(--doku-selected);color:var(--doku-accent-ink);font-weight:800}
+.doku-hint-board{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));width:100%;max-width:440px;margin:auto;border:3px solid var(--doku-board-rim,#6d958b);border-radius:12px;overflow:hidden;background-color:var(--doku-board-base,#e8f1ea);background-image:var(--doku-board-texture,none);background-size:100% 100%}
+.doku-hint-cell{position:relative;display:grid;place-items:center;aspect-ratio:1;min-width:0;border-right:1px solid var(--doku-grid-line,#b2c9c4);border-bottom:1px solid var(--doku-grid-line,#b2c9c4);background:var(--doku-cell-base,#f5f8ee);color:var(--doku-cell-ink,#294c4f);font:500 clamp(16px,2.4vw,27px)/1 ui-monospace,monospace}
+.doku-hint-cell:nth-child(3n){border-right:2px solid var(--doku-grid-strong,#638784)}.doku-hint-cell:nth-child(9n){border-right:0}
+.doku-hint-cell:is(:nth-child(n+19):nth-child(-n+27),:nth-child(n+46):nth-child(-n+54)){border-bottom:2px solid var(--doku-grid-strong,#638784)}.doku-hint-cell:nth-last-child(-n+9){border-bottom:0}
+.doku-hint-cell.given{font-weight:750;background:var(--doku-given-base,#e9f0e5);color:var(--doku-given-ink,#183737)}.doku-hint-cell.focus{background:var(--doku-related)}.doku-hint-cell.removed{background:var(--doku-matched)}.doku-hint-cell.target{background:var(--doku-selected);color:var(--doku-accent-ink);font-weight:800}
 .doku-hint-cell.target:after{content:'';position:absolute;inset:0;border:3px solid var(--doku-accent-ink);pointer-events:none}
-.doku-hint-board :is(.doku-color,.doku-piece){--stone-edge:1px;--stone-depth:2px;width:90%;height:86%}.doku-hint-board .doku-symbol{color:#246f69}
+.doku-hint-board :is(.doku-color,.doku-piece){--stone-edge:1px;--stone-depth:2px;width:90%;height:86%}.doku-hint-board .doku-symbol{color:var(--doku-cell-ink,#246f69)}
 .doku-hint-result{display:flex;align-items:center;gap:14px;padding:14px;border:1px solid #6d958b;border-radius:12px;background:#153a3b}
 #doku-hint-value{display:grid;place-items:center;flex:none;width:54px;height:54px;overflow:hidden;border:1px solid var(--doku-accent-light);border-radius:10px;background:var(--doku-selected);color:var(--doku-accent-ink);font:700 30px/1 ui-monospace,monospace}
 #doku-hint-value :is(.doku-color,.doku-piece){width:92%;height:86%}#doku-hint-value .doku-symbol{width:74%;height:74%}
@@ -282,3 +283,36 @@
 #jackdoku-shell[data-piece-style=flat] .doku-color:before,#jackdoku-shell[data-piece-style=flat] .doku-color:after{content:none}
 #jackdoku-shell[data-piece-style=flat] .doku-cell.same>.doku-color{box-shadow:inset 0 0 0 3px var(--doku-glow-rim),inset 0 0 15px 3px var(--doku-glow)}
 #jackdoku-shell[data-piece-style=flat] .doku-notes-grid .doku-color{width:90%;height:85%}
+
+/* Continuous board materials, independent of the value display and piece shape.
+ * Local vector grain/veins never repeat per cell or cover interactive content. */
+#jackdoku-shell[data-board-material]{--doku-cell-ink:#294c4f;--doku-cell-base:#ffffff14;--doku-given-base:#c6d3c32e;--doku-related:color-mix(in srgb,var(--doku-accent) 12%,#f5f8ee9e);--doku-matched:color-mix(in srgb,var(--doku-accent) 25%,#f5f8eec2)}
+#jackdoku-shell[data-board-material=marble]{--doku-board-base:#f0f1eb;--doku-board-texture:url('/images/jackdoku-board-marble.svg');--doku-board-shadow:inset 0 1px 0 #fff,0 4px 0 #5c7673,0 12px 40px #0005}
+#jackdoku-shell[data-board-material=wood]{--doku-board-base:#d9b580;--doku-board-texture:url('/images/jackdoku-board-wood.svg');--doku-cell-base:#fff4d514;--doku-given-base:#76512717;--doku-cell-ink:#49321c;--doku-note-ink:#584124;--doku-given-ink:#302314;--doku-grid-line:#a78359;--doku-grid-strong:#694a2d;--doku-board-rim:#a67d4e;--doku-color-rim:#b38956;--doku-color-line:#997148;--doku-color-strong:#503c28;--doku-board-shadow:inset 0 1px 0 #fff3,0 4px 0 #69482d,0 12px 40px #0005}
+#jackdoku-shell[data-board-material=glass]{--doku-board-base:#e3f6f0c2;--doku-note-ink:#294c4f;--doku-board-texture:linear-gradient(132deg,#fff5,transparent 28%,#fff3 29%,transparent 31%,transparent 58%,#fff5 59%,#fff1 72%,transparent 73%);--doku-cell-base:#ffffff0d;--doku-given-base:#b4d7cf30;--doku-grid-line:#7b9b97;--doku-grid-strong:#426b6b;--doku-board-rim:#b1d5ce;--doku-color-rim:#b1d5ce;--doku-color-line:#678d87;--doku-color-strong:#315b5e;--doku-board-shadow:inset 0 1px 0 #fff9,0 4px 0 #416b6d,0 12px 40px #0005}
+#jackdoku-shell[data-board-material=glass] :is(.doku-board,.doku-hint-board){backdrop-filter:blur(8px) saturate(1.05)}
+@media(forced-colors:active){#jackdoku-shell[data-board-material] :is(.doku-board,.doku-hint-board){background:Canvas;backdrop-filter:none}}
+
+/* Quick preferences live in a native modal; the puzzle sidebar stays focused. */
+#jackdoku-shell #doku-settings{width:min(640px,calc(100vw - 24px));max-width:640px;max-height:calc(100dvh - 24px);padding:18px;border-top:3px solid var(--doku-accent-light);overscroll-behavior:contain}
+#doku-settings::backdrop{background:#03151db3;backdrop-filter:blur(4px)}
+.doku-settings-heading{position:sticky;top:-18px;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 0 8px;margin-bottom:12px;border-bottom:1px solid #416368;background:#122d35}
+#jackdoku-shell .doku-settings-heading h2{margin:0;font:650 24px/1.3 system-ui}
+#jackdoku-shell #doku-settings-close{flex:none;width:44px;height:44px;padding:0}
+.doku-settings-layout{display:grid;grid-template-columns:190px minmax(0,1fr);align-items:center;gap:24px}
+#doku-settings .doku-appearance{gap:4px}
+#doku-settings :is(.doku-display,.doku-piece-styles,.doku-board-materials){padding:2px}
+#doku-settings h3{margin:0;color:#b9dfd0;font:600 12px/1.4 system-ui}
+#doku-settings .doku-appearance h3:first-child{margin-top:0}
+.doku-preview-board{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));width:100%;aspect-ratio:1;border:3px solid var(--doku-board-rim,#638784);border-radius:10px;overflow:hidden;background-color:var(--doku-board-base,#e8f1ea);background-image:var(--doku-board-texture,none);background-size:100% 100%;box-shadow:var(--doku-board-shadow,0 8px 24px #0004);color:var(--doku-cell-ink,#294c4f);color-scheme:light}
+.doku-preview-cell{display:grid;place-items:center;aspect-ratio:1;min-width:0;min-height:0;border-right:1px solid var(--doku-grid-line,#b2c9c4);border-bottom:1px solid var(--doku-grid-line,#b2c9c4);background:var(--doku-cell-base,#f5f8ee);font:600 27px/1 ui-monospace,monospace}
+.doku-preview-cell:nth-child(3n){border-right:0}.doku-preview-cell:nth-last-child(-n+3){border-bottom:0}
+.doku-settings-audio{margin-top:14px;padding-top:8px;border-top:1px solid #416368}
+#doku-settings .doku-menu-toggles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px;padding:6px 0 0}
+#doku-settings .doku-switch{justify-content:space-between;gap:10px;padding:0;min-height:44px}
+#jackdoku-shell #doku-settings-done{width:100%;margin-top:10px;font-weight:650}
+@media(max-width:650px){.doku-hud{gap:8px}.doku-hud h1{font-size:19px}.doku-hud h1 img{width:28px;height:28px;margin-right:6px}.doku-hud-actions{gap:4px}}
+@media(max-width:480px){#jackdoku-shell #doku-settings{padding:18px}.doku-settings-heading{top:-18px;margin-bottom:16px}.doku-settings-layout{grid-template-columns:minmax(0,1fr);gap:18px}.doku-preview-board{max-width:104px;margin:auto}.doku-preview-cell{font-size:20px}#doku-settings .doku-menu-toggles{gap:14px}.doku-settings-audio{margin-top:14px}}
+@media(max-height:650px) and (max-width:480px){.doku-settings-layout>.doku-preview-board{display:none}}
+#jackdoku-shell[data-board-material=glass] .doku-preview-board{backdrop-filter:blur(8px) saturate(1.05)}
+@media(forced-colors:active){#jackdoku-shell[data-board-material] .doku-preview-board{background:Canvas;backdrop-filter:none}}

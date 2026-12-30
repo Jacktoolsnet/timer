@@ -28,6 +28,15 @@ Kombinationen gelten für Spielfeld, Elementtasten, Notizen und Hinweisvorschau;
 `pieceStyle` wird in den bestehenden lokalen Einstellungen gespeichert und validiert.
 Ältere oder ungültige Einstellungen verwenden Keramik; „Lokale Spieldaten löschen“
 setzt die Optik zurück. Der Wechsel ändert keine Rätselwerte, Hilfen oder Notizen.
+Eine dritte Icon-Reihe wählt das Brettmaterial **Marmor** (Standard), **Holz** oder
+**Glas**, unabhängig von Darstellung und Steinoptik (27 Kombinationen).
+Marmoradern und Holzmaserung sind eigene, lokal ausgelieferte SVG-Texturen, die über
+das ganze Brett laufen; Glas nutzt eine helle getönte Fläche, feste Glanzbänder und
+eine dezente Unschärfe des gewählten Hintergrunds. Zell-/Blockgrenzen und tintierte
+Markierungen bleiben über dem Material sichtbar. Die Hinweisvorschau übernimmt
+dasselbe Material. `boardMaterial` wird lokal gespeichert und validiert, ältere
+Einstellungen und das Löschen lokaler Daten verwenden Marmor. Keine neuen Requests
+an Dritte, Canvas-Animationen oder Änderungen an Rätseln und Hilfezählern.
 Ein identischer, transparenter
 Leuchtrahmen markiert das gewählte Feld in allen drei Modi, auch über belegten
 Feldern und Notizen. Er fängt keine Eingaben ab; der frühere Pinsel entfällt.

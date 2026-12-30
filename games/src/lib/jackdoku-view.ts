@@ -5,6 +5,9 @@ export const PIECE_STYLES=['flat','ceramic','round'] as const;
 export type PieceStyle=typeof PIECE_STYLES[number];
 /** Old settings and untrusted stored values fall back to the existing ceramic look. */
 export const pieceStylePreference=(value:unknown):PieceStyle=>PIECE_STYLES.find(style=>style===value)??'ceramic';
+export const BOARD_MATERIALS=['marble','wood','glass'] as const;
+export type BoardMaterial=typeof BOARD_MATERIALS[number];
+export const boardMaterialPreference=(value:unknown):BoardMaterial=>BOARD_MATERIALS.find(material=>material===value)??'marble';
 const shapes=['<circle cx="12" cy="12" r="7"/>','<path d="m12 3 9 9-9 9-9-9Z"/>','<path d="m12 2 3 7 7 1-5 5 1 7-6-4-6 4 1-7-5-5 7-1Z"/>','<path d="m12 3 10 17H2Z"/>','<path d="m7 3 10 0 5 9-5 9H7l-5-9Z"/>','<path d="M9 3h6v6h6v6h-6v6H9v-6H3V9h6Z"/>','<path d="m14 2-10 12h7l-1 8L21 9h-8Z"/>','<path d="M16 3a9 9 0 1 0 5 14A9 9 0 0 1 16 3Z"/>','<rect x="5" y="5" width="14" height="14" rx="2"/>'];
 export const tokenSymbol=(value:number)=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" aria-hidden="true">${shapes[value-1]??''}</svg>`;
 /** Values are bounded canonical digits; no user strings enter this markup. */

@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {PUZZLE_BANK,ALL,PEERS,UNITS,solutions,logicalSolve,grade,createPuzzle,createRun,enter,undo,fillNotes,candidates,conflicts,nextHint,finished,assisted,serialize,restore} from '../src/lib/jackdoku-engine.ts';
 import {jackdokuCopy} from '../src/lib/jackdoku-copy.ts';
-import {token,selectionRing,PIECE_STYLES,pieceStylePreference,TOKEN_COLORS,CELEBRATION_ORDER,CELEBRATION_STEP_MS,CELEBRATION_CELL_MS,CELEBRATION_DURATION_MS} from '../src/lib/jackdoku-view.ts';
+import {token,selectionRing,PIECE_STYLES,pieceStylePreference,BOARD_MATERIALS,boardMaterialPreference,TOKEN_COLORS,CELEBRATION_ORDER,CELEBRATION_STEP_MS,CELEBRATION_CELL_MS,CELEBRATION_DURATION_MS} from '../src/lib/jackdoku-view.ts';
 
 test('81 cells have 20 distinct peers and the 27 Sudoku units',()=>{
  assert.equal(UNITS.length,27);for(const unit of UNITS)assert.equal(new Set(unit).size,9);
@@ -75,4 +75,11 @@ test('piece styles accept only known preferences and safely migrate older settin
  for(const style of PIECE_STYLES)assert.equal(pieceStylePreference(style),style);
  for(const invalid of [null,undefined,'','glass','constructor','__proto__',1,{},['round']])assert.equal(pieceStylePreference(invalid),'ceramic');
  for(const mode of ['numbers','symbols'] as const)assert.match(token(1,mode),/class="doku-piece" aria-hidden="true"/);
+});
+
+
+test('board materials are independent, bounded preferences with a marble fallback',()=>{
+ assert.deepEqual(BOARD_MATERIALS,['marble','wood','glass']);
+ for(const material of BOARD_MATERIALS)assert.equal(boardMaterialPreference(material),material);
+ for(const invalid of [undefined,null,'','flat','constructor','__proto__',1,{},['wood']])assert.equal(boardMaterialPreference(invalid),'marble');
 });

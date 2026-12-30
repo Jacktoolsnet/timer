@@ -1,6 +1,6 @@
 import {ACK_KEY,ACK_VERSION,RUN_KEY,STATS_KEY,PEERS,assisted,conflicts,createRun,digits,enter,finished,nextHint,restore,serialize,undo,type Difficulty,type DisplayMode,type Run} from '../lib/jackdoku-engine';
 import {jackdokuCopy} from '../lib/jackdoku-copy';
-import {token,selectionRing,pieceStylePreference,CELEBRATION_ORDER,CELEBRATION_STEP_MS,CELEBRATION_CELL_MS,CELEBRATION_DURATION_MS} from '../lib/jackdoku-view';
+import {token,selectionRing,pieceStylePreference,boardMaterialPreference,CELEBRATION_ORDER,CELEBRATION_STEP_MS,CELEBRATION_CELL_MS,CELEBRATION_DURATION_MS} from '../lib/jackdoku-view';
 import {JackDokuAudio} from '../lib/jackdoku-audio';
 import {JackDokuBackground,backgroundPreferences,backgroundName,dokuBackground,backgroundAsset} from '../lib/jackdoku-backgrounds';
 import {connectGameExit,gameExitOpen} from '../lib/game-viewport';
@@ -10,6 +10,8 @@ if(shell){
  const lang=document.documentElement.lang as Language,c=jackdokuCopy[lang]??jackdokuCopy.en;
  const el=<T extends HTMLElement=HTMLElement>(id:string)=>document.getElementById('doku-'+id) as T;
  const overlay=el('overlay'),entry=el<HTMLDialogElement>('entry'),replace=el<HTMLDialogElement>('replace');
+ const settingsDialog=el<HTMLDialogElement>('settings');
+ let settingsReturn:{playing:boolean;state:string;focus:HTMLElement|null;scroll:number}|null=null;
  const play=shell.querySelector<HTMLElement>('.doku-play')!,stage=shell.querySelector<HTMLElement>('.doku-stage')!;
  const cells=Array.from(shell.querySelectorAll<HTMLButtonElement>('[data-cell]')),keys=Array.from(shell.querySelectorAll<HTMLButtonElement>('[data-value]'));
  const switches=Array.from(entry.querySelectorAll<HTMLInputElement>('input[type=checkbox]'));
@@ -25,6 +27,7 @@ if(shell){
  const backdrop=new JackDokuBackground(el('backdrop'),reducedMotion,()=>syncBackground());
  let mode:DisplayMode=['numbers','symbols','colors'].includes(settings?.mode)?settings.mode:'numbers',noteMode=false;
  let pieceStyle=pieceStylePreference(settings?.pieceStyle);
+ let boardMaterial=boardMaterialPreference(settings?.boardMaterial);
  const restored=restore(read(RUN_KEY));
  let run:Run=restored??createRun('easy',Math.floor(Math.random()*0xffffffff));
  let started=!!restored,playing=false,selected=run.givens.findIndex(v=>!v),accepted=read(ACK_KEY)===ACK_VERSION;
@@ -42,8 +45,8 @@ if(shell){
  const position=(cell:number)=>`${c.row} ${Math.floor(cell/9)+1}, ${c.column} ${cell%9+1}`;
  function storageMessage(){const message=el('storage');message.textContent=storageOK?'':c.notSaved;message.hidden=storageOK;message.dataset.failed=String(!storageOK);}
  function save(){if(started)write(RUN_KEY,serialize(run));storageMessage();}
- function saveSettings(){write(settingsKey,JSON.stringify({mode,pieceStyle,...audio.channels,...background}));storageMessage();}
- function syncAudio(){const channels=audio.channels;el<HTMLInputElement>('sound').checked=channels.sound;el<HTMLInputElement>('music').checked=channels.music;shell!.dataset.sound=String(channels.sound);shell!.dataset.music=String(channels.music);}
+ function saveSettings(){write(settingsKey,JSON.stringify({mode,pieceStyle,boardMaterial,...audio.channels,...background}));storageMessage();}
+ function syncAudio(){const channels=audio.channels;for(const input of shell!.querySelectorAll<HTMLInputElement>('[data-doku-audio]'))input.checked=channels[input.dataset.dokuAudio as 'sound'|'music'];shell!.dataset.sound=String(channels.sound);shell!.dataset.music=String(channels.music);}
  function syncBackground(){
   shell!.dataset.background=background.background;backdrop.apply(background);
   const name=backgroundName(background.background,lang,c.noBackground),record=dokuBackground(background.background),preview=el<HTMLImageElement>('background-preview');
@@ -70,7 +73,24 @@ if(shell){
   toastTimer=window.setTimeout(()=>dismissToast(false),3000);
  }
 
- function active(){return playing&&accepted&&!entry.open&&!replace.open&&!gameExitOpen();}
+ function active(){return playing&&accepted&&!settingsDialog.open&&!entry.open&&!replace.open&&!gameExitOpen();}
+ function canConfigure(){return settingsDialog.open&&accepted&&!entry.open&&!replace.open&&!gameExitOpen();}
+ function renderSettingsPreview(){el('settings-preview').innerHTML=Array.from({length:9},(_,i)=>`<span class="doku-preview-cell">${token(i+1,mode)}</span>`).join('');}
+ function dismissSettings(){settingsReturn=null;if(settingsDialog.open)settingsDialog.close();el('settings-open').setAttribute('aria-expanded','false');}
+ function openSettings(){
+  if(settingsDialog.open||!accepted||entry.open||replace.open||gameExitOpen()||celebrating)return;
+  settingsReturn={playing,state:shell!.dataset.state??'paused',focus:document.activeElement as HTMLElement|null,scroll:stage.scrollTop};
+  dismissToast();cancelCheck();suspendPlay();save();play.inert=true;shell!.dataset.state='settings';
+  renderSettingsPreview();settingsDialog.showModal();el('settings-open').setAttribute('aria-expanded','true');el('settings-title').focus({preventScroll:true});
+ }
+ settingsDialog.addEventListener('close',()=>{
+  const origin=settingsReturn;settingsReturn=null;el('settings-open').setAttribute('aria-expanded','false');if(!origin)return;
+  if(!accepted||entry.open||replace.open||gameExitOpen()||(origin.playing&&(document.hidden||!document.hasFocus()))){pause();return;}
+  shell!.dataset.state=origin.state;play.inert=!origin.playing;
+  if(origin.playing){playing=true;lastTime=performance.now();audio.setActive(true);}
+  render();stage.scrollTop=origin.scroll;
+  (origin.focus?.isConnected?origin.focus:el('settings-open')).focus({preventScroll:true});
+ });
  function cancelCheck(){
   window.clearTimeout(checkTimer);checkTimer=undefined;checking=false;shell!.dataset.checking='false';
   el('board').setAttribute('aria-busy','false');el<HTMLButtonElement>('check').disabled=false;
@@ -88,7 +108,12 @@ if(shell){
  }
  function showHint(){
   const hint=pending;if(!hint)return;
-  hintOrigin=selected;hintScroll=stage.scrollTop;selected=hint.cell;el('hint-steps').replaceChildren();el('hint-board').replaceChildren();
+  hintOrigin=selected;hintScroll=stage.scrollTop;selected=hint.cell;renderHint();
+  suspendPlay();save();render();play.hidden=true;play.inert=true;el('hint-panel').hidden=false;overlay.hidden=true;shell!.dataset.state='hint';stage.scrollTop=0;
+  void audio.cue('hint');el('hint-title').focus({preventScroll:true});
+ }
+ function renderHint(){
+  const hint=pending;if(!hint)return;el('hint-steps').replaceChildren();el('hint-board').replaceChildren();
   const focus=new Set(hint.steps.flatMap(step=>step.cells)),removed=new Set(hint.steps.flatMap(step=>step.remove?.map(item=>item.cell)??[]));
   for(let i=0;i<81;i++){
    const cell=document.createElement('span');cell.className='doku-hint-cell';cell.dataset.hintCell=String(i);
@@ -101,8 +126,6 @@ if(shell){
    el('hint-steps').append(li);
   }
   el('hint-value').innerHTML=token(hint.value,mode);el('hint-place').textContent=format(c.hintPlace,{value:label(hint.value),row:Math.floor(hint.cell/9)+1,col:hint.cell%9+1});
-  suspendPlay();save();render();play.hidden=true;play.inert=true;el('hint-panel').hidden=false;overlay.hidden=true;shell!.dataset.state='hint';stage.scrollTop=0;
-  void audio.cue('hint');el('hint-title').focus({preventScroll:true});
  }
  function checkEntries(){
   if(!active()||checking)return;
@@ -146,11 +169,12 @@ if(shell){
   for(const key of keys){const v=Number(key.dataset.value);key.querySelector('[data-token]')!.innerHTML=token(v,mode);key.setAttribute('aria-label',mode==='numbers'?String(v):`${v}: ${label(v)}`);key.disabled=!playing||finished(run);}
   for(const button of shell!.querySelectorAll<HTMLButtonElement>('[data-doku-mode]'))button.setAttribute('aria-pressed',String(button.dataset.dokuMode===mode));
   for(const button of shell!.querySelectorAll<HTMLButtonElement>('[data-doku-piece-style]'))button.setAttribute('aria-pressed',String(button.dataset.dokuPieceStyle===pieceStyle));
+  for(const button of shell!.querySelectorAll<HTMLButtonElement>('[data-doku-board-material]'))button.setAttribute('aria-pressed',String(button.dataset.dokuBoardMaterial===boardMaterial));
   el<HTMLButtonElement>('undo').disabled=!run.history.length||finished(run);
   el<HTMLButtonElement>('check').disabled=checking;
   el<HTMLButtonElement>('notes').setAttribute('aria-pressed',String(noteMode));
   el('filled').textContent=run.values.filter(Boolean).length+' / 81';el('time').textContent=time(run.elapsed);el('difficulty').textContent=c[run.difficulty];
-  shell!.dataset.mode=mode;shell!.dataset.pieceStyle=pieceStyle;shell!.dataset.difficulty=run.difficulty;shell!.dataset.hints=String(run.hints);shell!.dataset.assisted=String(assisted(run));
+  shell!.dataset.mode=mode;shell!.dataset.pieceStyle=pieceStyle;shell!.dataset.boardMaterial=boardMaterial;shell!.dataset.difficulty=run.difficulty;shell!.dataset.hints=String(run.hints);shell!.dataset.assisted=String(assisted(run));
  }
  function cancelCelebration(){
   window.clearTimeout(celebrationTimer);celebrationTimer=undefined;celebrating=false;shell!.dataset.celebrating='false';
@@ -162,6 +186,7 @@ if(shell){
   el('again').title=c.playAgain+' · '+c[run.difficulty];el('again').focus({preventScroll:true});
  }
  function pause(won=finished(run)){
+  dismissSettings();
   if(!el('hint-panel').hidden)clearHint();
   cancelCelebration();dismissToast();cancelCheck();suspendPlay();closeBackgrounds();el('result').hidden=true;overlay.dataset.screen='menu';
   overlay.hidden=false;shell!.dataset.state=won?'won':started?'paused':'ready';
@@ -225,13 +250,17 @@ if(shell){
   const hint=pending;clearHint();resume();input(hint.value,hint.cell,true);
   if(playing){cells[hint.cell].focus({preventScroll:true});cells[hint.cell].scrollIntoView({block:'nearest'});}
  });
- for(const button of shell.querySelectorAll<HTMLButtonElement>('[data-doku-mode]'))button.addEventListener('click',()=>{if(!active())return;mode=button.dataset.dokuMode as DisplayMode;saveSettings();clearHint();render();});
- for(const button of shell.querySelectorAll<HTMLButtonElement>('[data-doku-piece-style]'))button.addEventListener('click',()=>{if(!active())return;pieceStyle=pieceStylePreference(button.dataset.dokuPieceStyle);saveSettings();clearHint();render();});
+ const appearanceChanged=()=>{saveSettings();render();renderSettingsPreview();if(!el('hint-panel').hidden)renderHint();};
+ for(const button of shell.querySelectorAll<HTMLButtonElement>('[data-doku-mode]'))button.addEventListener('click',()=>{if(!canConfigure())return;mode=button.dataset.dokuMode as DisplayMode;appearanceChanged();});
+ for(const button of shell.querySelectorAll<HTMLButtonElement>('[data-doku-piece-style]'))button.addEventListener('click',()=>{if(!canConfigure())return;pieceStyle=pieceStylePreference(button.dataset.dokuPieceStyle);appearanceChanged();});
+ for(const button of shell.querySelectorAll<HTMLButtonElement>('[data-doku-board-material]'))button.addEventListener('click',()=>{if(!canConfigure())return;boardMaterial=boardMaterialPreference(button.dataset.dokuBoardMaterial);appearanceChanged();});
+ el('settings-open').addEventListener('click',openSettings);
+ for(const id of ['settings-close','settings-done'])el(id).addEventListener('click',()=>settingsDialog.close());
  el('background-open').addEventListener('click',()=>{pause();el('main-menu').hidden=true;el('background-panel').hidden=false;overlay.scrollTop=0;el('background-title').focus({preventScroll:true});});
  el('background-back').addEventListener('click',()=>closeBackgrounds(true));
  for(const input of shell.querySelectorAll<HTMLInputElement>('input[name=doku-background]'))input.addEventListener('change',()=>{if(input.checked){background={...background,background:dokuBackground(input.value)?.id??'none'};syncBackground();saveSettings();}});
  el('background-motion').addEventListener('change',()=>{background.backgroundMotion=el<HTMLInputElement>('background-motion').checked;syncBackground();saveSettings();});
- for(const channel of ['sound','music'] as const)el(channel).addEventListener('change',()=>{audio.setChannels({sound:el<HTMLInputElement>('sound').checked,music:el<HTMLInputElement>('music').checked});syncAudio();saveSettings();if(channel==='sound'&&audio.channels.sound)void audio.cue('note');});
+ for(const input of shell.querySelectorAll<HTMLInputElement>('[data-doku-audio]'))input.addEventListener('change',()=>{const channel=input.dataset.dokuAudio;if(channel!=='sound'&&channel!=='music')return;audio.setChannels({...audio.channels,[channel]:input.checked});syncAudio();saveSettings();if(channel==='sound'&&audio.channels.sound)void audio.cue('note');});
  async function fullscreen(){
   try{if(document.fullscreenElement)await document.exitFullscreen();else await shell!.requestFullscreen();}
   catch{setStatus(c.fullscreenError);if(!overlay.hidden)el('menu-body').textContent=c.fullscreenError;}
@@ -252,7 +281,7 @@ if(shell){
   replace.close();if(operation==='new'){newPuzzle();return;}
   for(const key of [RUN_KEY,STATS_KEY,settingsKey])remove(key);
   for(const s of Object.values(stats)){s.solved=0;s.helped=0;s.best=0;}
-  run=createRun('easy',Math.floor(Math.random()*0xffffffff));started=false;mode='numbers';pieceStyle=pieceStylePreference(null);background=backgroundPreferences(null);syncBackground();audio.setChannels({sound:true,music:true});syncAudio();noteMode=false;selected=run.givens.findIndex(v=>!v);clearHint();pause();el('menu-body').textContent=c.cleared;
+  run=createRun('easy',Math.floor(Math.random()*0xffffffff));started=false;mode='numbers';pieceStyle=pieceStylePreference(null);boardMaterial=boardMaterialPreference(null);background=backgroundPreferences(null);syncBackground();audio.setChannels({sound:true,music:true});syncAudio();noteMode=false;selected=run.givens.findIndex(v=>!v);clearHint();pause();el('menu-body').textContent=c.cleared;
   for(const input of shell!.querySelectorAll<HTMLInputElement>('input[name=doku-level]'))input.checked=input.value==='easy';
  });
  function syncEntry(){
@@ -272,7 +301,10 @@ if(shell){
  connectGameExit(shell,{hasProgress:()=>started&&!finished(run)&&!storageOK,pause:()=>pause()});
  document.addEventListener('keydown',event=>{
   const target=event.target as HTMLElement;
-  if(entry.open||replace.open||gameExitOpen())return;
+  if(entry.open||replace.open||settingsDialog.open||gameExitOpen())return;
+  // Let focused action buttons handle Space natively (including the header gear).
+  // Space on the puzzle itself remains the established pause shortcut.
+  if(event.code==='Space'&&target.closest('button:not(.doku-cell),a,summary,input,select,textarea'))return;
   if(celebrating||!el('result').hidden){
    if(['Escape','KeyP'].includes(event.code)||(event.code==='Space'&&(celebrating||!target.closest('button')))){event.preventDefault();pause(true);el('menu-title').focus({preventScroll:true});}
    return;
