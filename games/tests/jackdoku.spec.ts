@@ -131,10 +131,17 @@ test('cell positions stay accessible without visible coordinate messages',async(
  }
 });
 
-test('paused puzzle actions share one row with large touch targets in every language',async({page},info)=>{
+test('game start tiles share one row with centred icons above labels in every language',async({page},info)=>{
+ // Each language begins with a fresh game; later assertions cover the paused label.
+ await page.addInitScript(key=>localStorage.removeItem(key),RUN_KEY);
  for(const lang of ['de','en','es','fr'] as const){
-  await page.goto('/'+lang+'/jackdoku/');await start(page);await page.locator('#doku-pause').click();
+  await page.goto('/'+lang+'/jackdoku/');await acknowledge(page);
+  await expect(page.locator('#doku-start')).toHaveAccessibleName(jackdokuCopy[lang].play);
+  await expect(page.locator('#doku-new')).toHaveAccessibleName(jackdokuCopy[lang].newGame);
+  await expect(page.locator('#doku-start svg')).toHaveCount(1);
+  await start(page);await page.locator('#doku-pause').click();
   await expect(page.locator('#doku-start')).toHaveText(jackdokuCopy[lang].resume);
+  await expect(page.locator('#doku-start')).toHaveAccessibleName(jackdokuCopy[lang].resume);
   await expect(page.locator('.doku-difficulties small')).toHaveCount(0);
   await expect(page.locator('.doku-difficulties label')).toHaveText([jackdokuCopy[lang].easy,jackdokuCopy[lang].medium,jackdokuCopy[lang].hard]);
   for(const viewport of [{width:1440,height:1000},{width:1024,height:600},{width:390,height:844},{width:320,height:568},{width:844,height:390},{width:651,height:800}]){
@@ -152,6 +159,16 @@ test('paused puzzle actions share one row with large touch targets in every lang
    expect(Math.abs(resume.y-fresh.y)).toBeLessThan(1);expect(Math.abs(resume.height-fresh.height)).toBeLessThan(1);expect(fresh.x).toBeGreaterThan(resume.x+resume.width);
    for(const box of [resume,fresh]){expect(box.width).toBeGreaterThanOrEqual(44);expect(box.height).toBeGreaterThanOrEqual(44);expect(box.x+box.width).toBeLessThanOrEqual(viewport.width);}
    expect(await page.locator('.doku-puzzle-actions').evaluate(el=>[el,...el.querySelectorAll('button')].every(item=>item.scrollWidth<=item.clientWidth+1))).toBe(true);
+   for(const id of ['doku-start','doku-new']){
+    const button=page.locator('#'+id);await expect(button.locator('svg')).toHaveCount(1);
+    const layout=await button.evaluate(el=>{
+     const b=el.getBoundingClientRect(),icon=el.querySelector('svg')!.getBoundingClientRect(),label=el.lastElementChild!.getBoundingClientRect(),css=getComputedStyle(el);
+     return {height:b.height,iconWidth:icon.width,iconCentre:icon.x+icon.width/2,labelCentre:label.x+label.width/2,buttonCentre:b.x+b.width/2,iconBottom:icon.bottom,labelTop:label.top,fontSize:parseFloat(css.fontSize),direction:css.flexDirection,textAlign:css.textAlign};
+    });
+    expect(layout.height).toBeGreaterThanOrEqual(116);expect(layout.iconWidth).toBeGreaterThanOrEqual(32);expect(layout.fontSize).toBeGreaterThanOrEqual(16);
+    expect(layout.direction).toBe('column');expect(layout.textAlign).toBe('center');expect(Math.abs(layout.iconCentre-layout.buttonCentre)).toBeLessThan(1);expect(Math.abs(layout.labelCentre-layout.buttonCentre)).toBeLessThan(1);expect(layout.labelTop).toBeGreaterThan(layout.iconBottom);
+   }
+
    if(lang==='de'&&viewport.width===390)await page.screenshot({path:info.outputPath('jackdoku-puzzle-actions.png')});
   }
   await page.setViewportSize(info.project.use.viewport!);

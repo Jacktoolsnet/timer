@@ -77,6 +77,7 @@
 #jackdoku-shell .doku-keypad button{position:relative;height:76px;padding:10px;font:600 26px/1 ui-monospace,monospace;background:#eff5e9;color:#214846;border-color:#becfc1}
 #jackdoku-shell .doku-keypad button:has(:is(.doku-color,.doku-piece)){padding:3px;background:#dce6db;border-color:#94afa3}
 .doku-keypad [data-token]{display:grid;place-items:center;width:100%;height:100%}
+#doku-board,#doku-keypad{touch-action:manipulation;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
 #jackdoku-shell .doku-keypad button[data-complete=true]{opacity:.3}
 
 .doku-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
@@ -93,8 +94,17 @@
 .doku-menu-columns{display:grid;grid-template-columns:1fr 1fr;gap:28px;margin-top:22px}.doku-menu-columns>section{min-width:0}
 #jackdoku-shell .doku-primary{background:var(--doku-accent-light);border-color:var(--doku-glow-rim);color:#081820;font-weight:700}
 #jackdoku-shell .doku-primary:hover{background:var(--doku-glow-rim)}
-.doku-puzzle-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-#doku-start,#doku-new{width:100%;min-width:0}
+.doku-puzzle-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+#jackdoku-shell .doku-puzzle-actions>button{width:100%;min-width:0;min-height:132px;padding:18px 12px;flex-direction:column;align-items:center;justify-content:center;gap:12px;border:2px solid var(--doku-accent-light);border-radius:16px;text-align:center;font-size:17px;font-weight:750;line-height:1.3;box-shadow:0 6px 20px #0003,inset 0 1px 0 #ffffff20}
+#jackdoku-shell #doku-start{background:linear-gradient(145deg,var(--doku-glow-rim),var(--doku-accent-light));color:#081820;box-shadow:0 6px 24px color-mix(in srgb,var(--doku-accent) 25%,transparent),inset 0 1px 0 #ffffff70}
+#jackdoku-shell #doku-new{background:linear-gradient(145deg,color-mix(in srgb,var(--doku-accent) 22%,#19343f),#102b34);color:#eff8ed}
+#jackdoku-shell .doku-action-icon{display:grid;place-items:center;flex:none;width:52px;height:52px;border-radius:14px;background:#08182012}
+#jackdoku-shell #doku-new .doku-action-icon{background:color-mix(in srgb,var(--doku-accent-light) 14%,transparent);color:var(--doku-accent-light)}
+#jackdoku-shell .doku-action-icon svg{width:36px;height:36px;stroke-width:1.8}
+#jackdoku-shell .doku-puzzle-actions>button>span:last-child{max-width:100%;overflow-wrap:anywhere;text-wrap:balance}
+#jackdoku-shell #doku-start:hover{background:var(--doku-glow-rim);border-color:#eff8ed}
+#jackdoku-shell #doku-new:hover{background:color-mix(in srgb,var(--doku-accent) 32%,#19343f);border-color:var(--doku-glow-rim)}
+@media(max-width:650px),(max-height:650px){#jackdoku-shell .doku-puzzle-actions>button{min-height:116px;padding:14px 10px;font-size:16px;gap:10px}#jackdoku-shell .doku-action-icon{width:46px;height:46px}#jackdoku-shell .doku-action-icon svg{width:32px;height:32px}}
 .doku-difficulties{border:0;padding:0;margin:18px 0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.doku-difficulties legend{font-size:11px;color:#a5c7bf;margin-bottom:8px}
 .doku-difficulties label{display:flex;min-width:0;min-height:44px;align-items:center;justify-content:center;gap:5px;padding:8px 6px;border:1px solid #416368;border-radius:9px;cursor:pointer;background:#142e37}
 .doku-difficulties label:has(input:checked){border-color:var(--doku-accent-light);background:color-mix(in srgb,var(--doku-accent) 20%,#142e37)}

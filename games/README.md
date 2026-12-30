@@ -100,6 +100,8 @@ unverändert; reduzierte Bewegung und Tastaturfokus werden weiter berücksichtig
   Prüfungen. Frühere Spielstände mit automatischen Kandidaten bleiben als
   unterstützt markiert. Fertige Spielstände zählen nicht doppelt.
 - Ruhiger, lokal ausgelieferter Ambient-Loop und dezente Web-Audio-Effekte.
+  Jeder bewusste Tap zur Feldauswahl wird mit einem kurzen Ton bestätigt, auch
+  beim erneuten Antippen desselben Feldes. Der Geräusche-Schalter schaltet ihn stumm.
   Musik und Geräusche sind im Pausenmenü unabhängig schaltbar und werden
   gespeichert. Kein Autoplay vor einer Interaktion; Pause und Tabwechsel stoppen
   die Musik, Fortsetzen setzt an derselben Stelle an. Details: `design/jackdoku/AUDIO.md`.
@@ -129,7 +131,12 @@ Speicherformat-/Bank-Versionierung, damit Seeds alter Spielstände stabil bleibe
 Prüfungen: `tests/jackdoku.test.ts` (Eindeutigkeit, logische Schwierigkeit,
 Transformationen, Hilfen, Notizen/Undo, beschädigte Spielstände, vier Sprachen),
 `tests/jackdoku.spec.ts` (echte Desktop-/Touch-Bedienung, Vollbild/Widerruf,
-Speicherfehler, Abschluss/Bestwerte, Layouts und Druckansichten).
+Speicherfehler, Abschluss/Bestwerte, Layouts und Druckansichten),
+`tests/jackdoku-touch.spec.ts` (Hybrid-Laptop und Smartphone, einzelne Touch-/Stift-
+Taps, keine doppelten Notizen durch Kompatibilitätsklicks, Scrollgesten und Ton).
+Felder und Eingabetasten verarbeiten Touch beim Loslassen statt erst per
+nachgelagertem Klick. Scrollen/Pinch-Zoom bleiben erhalten. Unveränderte Steine
+werden beim Markieren nicht neu aufgebaut; die Eingabeziele bleiben stabil.
 
 ## Fensterfüllender Spielmodus (gemeinsam)
 

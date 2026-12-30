@@ -2,6 +2,7 @@ import {ACK_KEY,ACK_VERSION,RUN_KEY,STATS_KEY,PEERS,assisted,conflicts,createRun
 import {jackdokuCopy} from '../lib/jackdoku-copy';
 import {token,selectionRing,placedValueCounts,pieceStylePreference,boardMaterialPreference,CELEBRATION_ORDER,CELEBRATION_STEP_MS,CELEBRATION_CELL_MS,CELEBRATION_DURATION_MS} from '../lib/jackdoku-view';
 import {JackDokuAudio} from '../lib/jackdoku-audio';
+import {bindDokuTap} from '../lib/jackdoku-input';
 import {JackDokuBackground,backgroundPreferences,backgroundName,dokuBackground,backgroundAsset} from '../lib/jackdoku-backgrounds';
 import {connectGameExit,gameExitOpen} from '../lib/game-viewport';
 import type {Language} from '../lib/i18n';
@@ -16,6 +17,11 @@ if(shell){
  let settingsReturn:{playing:boolean;state:string;focus:HTMLElement|null;scroll:number}|null=null;
  const play=shell.querySelector<HTMLElement>('.doku-play')!,stage=shell.querySelector<HTMLElement>('.doku-stage')!;
  const cells=Array.from(shell.querySelectorAll<HTMLButtonElement>('[data-cell]')),keys=Array.from(shell.querySelectorAll<HTMLButtonElement>('[data-value]'));
+ const renderedTokens=new WeakMap<HTMLElement,string>();
+ function renderToken(element:HTMLElement,markup:string){
+  if(renderedTokens.get(element)===markup)return;
+  element.innerHTML=markup;renderedTokens.set(element,markup);
+ }
  const switches=Array.from(entry.querySelectorAll<HTMLInputElement>('input[type=checkbox]'));
  let storage:Storage|null=null,storageOK=true;try{storage=localStorage;}catch{storageOK=false;}
  const read=(key:string)=>{try{return storage?.getItem(key)??null;}catch{storageOK=false;return null;}};
@@ -193,11 +199,12 @@ if(shell){
    cell.classList.toggle('given',!!run.givens[i]);cell.classList.toggle('selected',i===selected);cell.classList.toggle('related',PEERS[selected].includes(i));cell.classList.toggle('same',!!v&&v===value);cell.classList.toggle('error',errors.has(i));cell.classList.toggle('hint-cell',hints.has(i));
    cell.dataset.value=String(v);cell.dataset.given=String(!!run.givens[i]);cell.setAttribute('aria-selected',String(i===selected));cell.setAttribute('aria-readonly',String(!!run.givens[i]));cell.setAttribute('aria-invalid',String(errors.has(i)));cell.tabIndex=i===selected?0:-1;
    cell.setAttribute('aria-label',`${position(i)}: ${v?label(v):c.empty}${run.givens[i]?', '+c.given:''}${!v&&notes.length?', '+c.candidates+': '+notes.map(label).join(', '):''}`);
-   cell.innerHTML=v?token(v,mode):notes.length?`<span class="doku-notes-grid" aria-hidden="true">${Array.from({length:9},(_,n)=>`<span>${run.notes[i]&(1<<n)?token(n+1,mode):''}</span>`).join('')}</span>`:'';
-   if(i===selected)cell.insertAdjacentHTML('beforeend',selectionRing);
+   renderToken(cell,v?token(v,mode):notes.length?`<span class="doku-notes-grid" aria-hidden="true">${Array.from({length:9},(_,n)=>`<span>${run.notes[i]&(1<<n)?token(n+1,mode):''}</span>`).join('')}</span>`:'');
+   const ring=cell.querySelector('.doku-selection-ring');
+   if(i===selected){if(!ring)cell.insertAdjacentHTML('beforeend',selectionRing);}else ring?.remove();
   }
   const counts=placedValueCounts(run.values),solved=finished(run);
-  for(const key of keys){const v=Number(key.dataset.value),complete=counts[v]>=9;key.querySelector('[data-token]')!.innerHTML=token(v,mode);key.setAttribute('aria-label',mode==='numbers'?String(v):`${v}: ${label(v)}`);key.dataset.complete=String(complete);key.disabled=!playing||solved||complete;}
+  for(const key of keys){const v=Number(key.dataset.value),complete=counts[v]>=9;renderToken(key.querySelector<HTMLElement>('[data-token]')!,token(v,mode));key.setAttribute('aria-label',mode==='numbers'?String(v):`${v}: ${label(v)}`);key.dataset.complete=String(complete);key.disabled=!playing||solved||complete;}
   for(const button of shell!.querySelectorAll<HTMLButtonElement>('[data-doku-mode]'))button.setAttribute('aria-pressed',String(button.dataset.dokuMode===mode));
   for(const button of shell!.querySelectorAll<HTMLButtonElement>('[data-doku-piece-style]'))button.setAttribute('aria-pressed',String(button.dataset.dokuPieceStyle===pieceStyle));
   for(const button of shell!.querySelectorAll<HTMLButtonElement>('[data-doku-board-material]'))button.setAttribute('aria-pressed',String(button.dataset.dokuBoardMaterial===boardMaterial));
@@ -225,7 +232,7 @@ if(shell){
   play.inert=true;
   el('menu-title').textContent=won?c.won:started?c.paused:c.ready;
   el('menu-body').textContent=won?`${c.wonBody} ${time(run.elapsed)} · ${assisted(run)?c.assisted:c.unassisted}`:c.pitch;
-  el('start').textContent=started&&!won?c.resume:c.play;
+  el('start').querySelector('[data-doku-start-label]')!.textContent=started&&!won?c.resume:c.play;
   save();render();renderStats();
  }
  function resume(){
@@ -260,9 +267,9 @@ if(shell){
   if(run.givens[forceCell]){setStatus(c.fixed);return;}
   clearHint();if(enter(run,forceCell,value,forceNormal?false:noteMode)){selected=forceCell;const conflict=conflicts(run.values).length>0;setStatus(conflict?c.conflict:'');void audio.cue(value===0?'erase':noteMode&&!forceNormal?'note':conflict?'conflict':'place',value);save();render();completed();}
  }
- function select(cell:number,focus=false){if(cell!==selected)void audio.cue('select');selected=Math.max(0,Math.min(80,cell));render();if(focus)cells[selected].focus({preventScroll:true});setStatus(run.givens[selected]?c.fixed:'');}
- cells.forEach((cell,i)=>cell.addEventListener('click',()=>{if(active())select(i);}));
- keys.forEach(key=>key.addEventListener('click',()=>input(Number(key.dataset.value))));
+ function select(cell:number,focus=false,confirm=false){if(cell!==selected||confirm)void audio.cue('select');selected=Math.max(0,Math.min(80,cell));render();if(focus)cells[selected].focus({preventScroll:true});setStatus(run.givens[selected]?c.fixed:'');}
+ bindDokuTap(el('board'),'[data-cell]',cell=>{if(active())select(Number(cell.dataset.cell),false,true);});
+ bindDokuTap(el('keypad'),'[data-value]',key=>input(Number(key.dataset.value)));
  el('erase').addEventListener('click',()=>input(0,selected,true));
  el('undo').addEventListener('click',()=>{if(active()&&undo(run)){clearHint();render();save();setStatus(c.undo);void audio.cue('undo');completed();}});
  el('notes').addEventListener('click',()=>{if(active()){noteMode=!noteMode;render();void audio.cue('note');setStatus(noteMode?c.noteOn:c.noteOff);}});

@@ -61,6 +61,16 @@ test('effects work independently of music, stay bounded and disconnect when paus
  const count=ctx.oscillators.length;audio.setChannels({sound:false,music:false});await audio.cue('win');assert.equal(ctx.oscillators.length,count);
 });
 
+test('selection has a short distinct cue, repeats on another tap and stays silent when sound is off',async t=>{
+ const f=fixture(t),audio=f.create({sound:true,music:false});audio.setActive(true);await audio.cue('select');
+ const ctx=f.contexts[0],voice=ctx.oscillators[0];
+ assert.equal(ctx.oscillators.length,1);assert.equal(voice.frequency.value,640);
+ assert.ok(voice.stops[0]>=.08&&voice.stops[0]<.15);assert.equal(f.requests.length,0);
+ // A slow/resuming audio clock must not swallow a distinct confirmed tap.
+ await audio.cue('select');assert.equal(ctx.oscillators.length,2);
+ audio.setChannels({sound:false,music:false});ctx.advance(.1);await audio.cue('select');assert.equal(ctx.oscillators.length,2);
+});
+
 test('music downloads once, loops, pauses and resumes at its former position independently of effects',async t=>{
  const f=fixture(t),audio=f.create({sound:false,music:true});audio.setActive(true);await flush();
  assert.deepEqual(f.requests,[DOKU_MUSIC_URL]);const ctx=f.contexts[0];assert.equal(ctx.sources.length,1);assert.equal(ctx.sources[0].loop,true);

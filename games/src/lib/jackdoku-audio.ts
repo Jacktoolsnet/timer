@@ -100,8 +100,11 @@ export class JackDokuAudio {
   const generation=this.generation;
   if(!await this.unlock()||!this.sound||this.disposed||generation!==this.generation)return;
   const ctx=this.ctx!;
-  if((kind!=='win'&&ctx.currentTime-this.lastCue<.035)||this.voices.size>=16)return;
-  this.lastCue=ctx.currentTime;
+  // Each confirmed field selection deserves feedback, even if the device's
+  // audio clock has only just resumed. Input already deduplicates touch clicks;
+  // the voice cap still bounds bursts. Keep the general effect rate limit.
+  if((kind!=='win'&&kind!=='select'&&ctx.currentTime-this.lastCue<.035)||this.voices.size>=16)return;
+  if(kind!=='select')this.lastCue=ctx.currentTime;
   const tone=(frequency:number,at=0,duration=.12,level=.09,end=frequency)=>{
    if(this.voices.size>=16)return;
    const osc=ctx.createOscillator(),gain=ctx.createGain(),start=ctx.currentTime+at;
@@ -112,7 +115,7 @@ export class JackDokuAudio {
    osc.start(start);osc.stop(start+duration+.01);
   };
   switch(kind){
-   case 'select':tone(390,0,.045,.045);break;
+   case 'select':tone(540,0,.075,.075,640);break;
    case 'place':tone(440+Math.max(0,Math.min(9,value))*18,0,.16,.11);tone(880+value*36,.015,.1,.025);break;
    case 'note':tone(660,0,.07,.055);break;
    case 'erase':tone(430,0,.11,.08,230);break;
