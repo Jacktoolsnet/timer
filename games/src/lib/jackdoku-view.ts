@@ -13,3 +13,13 @@ export function token(value:number,mode:DisplayMode){
 
 /** Selection cursor, separate from the nine pure Sudoku colour values. */
 export const colorCursor='<span class="doku-color-cursor" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m9 12 9-9a2.1 2.1 0 0 1 3 3l-9 9M9 12l3 3M7 14a3 3 0 0 0-3 3c0 1.7-2 3-2 3s6 2 8-2a3 3 0 0 0-3-4Z"/></svg></span>';
+
+/** A clockwise, centre-out spiral lights every cell exactly once. */
+export const CELEBRATION_ORDER=Array.from({length:81},(_,i)=>i).sort((a,b)=>{
+ const x=(i:number)=>i%9-4,y=(i:number)=>Math.floor(i/9)-4;
+ const ring=(i:number)=>Math.max(Math.abs(x(i)),Math.abs(y(i)));
+ const angle=(i:number)=>(Math.atan2(x(i),-y(i))+Math.PI*2)%(Math.PI*2);
+ return ring(a)-ring(b)||angle(a)-angle(b);
+});
+export const CELEBRATION_STEP_MS=16,CELEBRATION_CELL_MS=720;
+export const CELEBRATION_DURATION_MS=(CELEBRATION_ORDER.length-1)*CELEBRATION_STEP_MS+CELEBRATION_CELL_MS+120;

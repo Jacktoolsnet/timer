@@ -50,6 +50,12 @@ unverändert; reduzierte Bewegung und Tastaturfokus werden weiter berücksichtig
   keine Einträge; Verwenden setzt genau einen normalen, rückgängig machbaren Wert.
   Hilfe bleibt für die Bestzeit als Unterstützung gezählt. Während des Lesens
   pausieren Uhr und Musik; Header, Vollbild und X bleiben erreichbar.
+- Gelöste Rätsel feiern mit einer kurzen, farbschemaabhängigen Lichtspirale von
+  der Mitte bis zum Rand. Uhr und Eingaben sind dabei angehalten; reduzierte
+  Bewegung überspringt die Animation. Anschließend bietet eine transparente
+  Zwei-Icon-Ansicht wie bei Robby Quest „Nochmal“ (neuer Seed, gleiche Schwierigkeit)
+  und das vollständige Pausenmenü. Statistik/Bestzeit werden vor der Feier einmal
+  gespeichert; Neuladen und abgebrochene Animationen zählen nicht erneut.
 - Automatischer lokaler Spielstand inkl. Notizen, Verlauf, aktiver Zeit und
   Hilfestatistik; Neuladen startet pausiert. Hilfezähler werden beim Rückgängig-
   machen nicht zurückgesetzt. Persönliche Bestzeiten gelten nur ohne Hinweise,

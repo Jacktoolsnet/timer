@@ -49,11 +49,16 @@ const docs=(['privacy','terms','usage'] as const).map(kind=>({kind,label:c[kind]
     </div>
    </section>
    <div id="doku-overlay">
+    <section id="doku-result" class="doku-result" role="dialog" aria-labelledby="doku-result-title" aria-describedby="doku-result-body" hidden>
+     <h2 id="doku-result-title" class="doku-sr-only">{c.won}</h2><p id="doku-result-body" class="doku-sr-only">{c.wonBody}</p>
+     <button id="doku-again" type="button" aria-label={c.playAgain} title={c.playAgain}><RaceIcon name="restart"/></button>
+     <button id="doku-result-menu" type="button" aria-label={c.resultMenu} title={c.resultMenu}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6h14M5 12h14M5 18h14"/></svg></button>
+    </section>
     <section id="doku-main-menu" class="doku-menu" aria-labelledby="doku-menu-title">
      <header class="doku-menu-heading"><img src="/images/jackdoku.svg" width="60" height="60" alt=""/><div><p>JACKTOOLS / JACKDOKU</p><h2 id="doku-menu-title" tabindex="-1">{c.ready}</h2><p id="doku-menu-body">{c.pitch}</p></div></header>
      <div class="doku-menu-columns">
       <section><h3>{c.newSection}</h3><div class="doku-puzzle-actions"><button class="doku-primary" id="doku-start" type="button">{c.play}</button><button id="doku-new" type="button"><RaceIcon name="restart"/>{c.newGame}</button></div>
-       <fieldset class="doku-difficulties"><legend>{c.difficulty}</legend>{(['easy','medium','hard'] as const).map(d=><label><input type="radio" name="doku-level" value={d} checked={d==='easy'}/><span><b>{c[d]}</b><small>{c[(d+'Body') as 'easyBody']}</small></span></label>)}</fieldset>
+       <fieldset class="doku-difficulties"><legend>{c.difficulty}</legend>{(['easy','medium','hard'] as const).map(d=><label><input type="radio" name="doku-level" value={d} checked={d==='easy'}/><span><b>{c[d]}</b></span></label>)}</fieldset>
        <p id="doku-storage" class="doku-storage" role="status" hidden></p>
       </section>
       <section><h3>{c.settings}</h3>

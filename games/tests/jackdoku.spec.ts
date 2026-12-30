@@ -1,7 +1,7 @@
 import {test,expect,type Page} from '@playwright/test';
-import {createPuzzle,createRun,nextHint,enter,serialize,PEERS,RUN_KEY,ACK_KEY,STATS_KEY} from '../src/lib/jackdoku-engine';
+import {createPuzzle,createRun,nextHint,enter,serialize,PEERS,RUN_KEY,ACK_KEY,STATS_KEY,type Difficulty,type DisplayMode} from '../src/lib/jackdoku-engine';
 import {jackdokuCopy} from '../src/lib/jackdoku-copy';
-import {TOKEN_COLORS} from '../src/lib/jackdoku-view';
+import {TOKEN_COLORS,CELEBRATION_ORDER,CELEBRATION_DURATION_MS} from '../src/lib/jackdoku-view';
 import {DOKU_BACKGROUNDS} from '../src/lib/jackdoku-backgrounds';
 const route='/de/jackdoku/';
 test.beforeEach(async({page})=>{
@@ -78,8 +78,11 @@ test('paused puzzle actions share one row with large touch targets in every lang
  for(const lang of ['de','en','es','fr'] as const){
   await page.goto('/'+lang+'/jackdoku/');await start(page);await page.locator('#doku-pause').click();
   await expect(page.locator('#doku-start')).toHaveText(jackdokuCopy[lang].resume);
+  await expect(page.locator('.doku-difficulties small')).toHaveCount(0);
+  await expect(page.locator('.doku-difficulties label')).toHaveText([jackdokuCopy[lang].easy,jackdokuCopy[lang].medium,jackdokuCopy[lang].hard]);
   for(const viewport of [{width:1440,height:1000},{width:1024,height:600},{width:390,height:844},{width:320,height:568},{width:844,height:390}]){
    await page.setViewportSize(viewport);
+   for(const label of await page.locator('.doku-difficulties label').all())expect((await label.boundingBox())!.height).toBeGreaterThanOrEqual(44);
    const resume=(await page.locator('#doku-start').boundingBox())!,fresh=(await page.locator('#doku-new').boundingBox())!;
    expect(Math.abs(resume.y-fresh.y)).toBeLessThan(1);expect(Math.abs(resume.height-fresh.height)).toBeLessThan(1);expect(fresh.x).toBeGreaterThan(resume.x+resume.width);
    for(const box of [resume,fresh]){expect(box.width).toBeGreaterThanOrEqual(44);expect(box.height).toBeGreaterThanOrEqual(44);expect(box.x+box.width).toBeLessThanOrEqual(viewport.width);}
@@ -206,7 +209,14 @@ test('reduced-motion checking keeps errors visible in every display and clears t
 test('successful entry checks show a themed non-blocking toast for three seconds in every display',async({page},info)=>{
  await page.emulateMedia({reducedMotion:'no-preference'});await page.goto(route);await start(page);
  const toast=page.locator('#doku-toast');
- await expect(toast).toBeHidden();await page.locator('#doku-check').click();
+ await expect(toast).toBeHidden();
+ await toast.evaluate(el=>{
+  let shown=0;new MutationObserver(()=>{
+   if((el as HTMLElement).dataset.visible==='true')shown=performance.now();
+   else if(shown&&!el.hasAttribute('data-test-duration'))el.setAttribute('data-test-duration',String(performance.now()-shown));
+  }).observe(el,{attributes:true,attributeFilter:['data-visible']});
+ });
+ await page.locator('#doku-check').click();
  await expect(toast).toHaveAttribute('data-visible','true');await expect(toast).toBeVisible();
  await expect(toast).toHaveAttribute('role','status');await expect(toast).toHaveAttribute('aria-live','polite');
  await expect(page.locator('#doku-toast-message')).toHaveText(jackdokuCopy.de.checkGood);await expect(page.locator('#doku-status')).toBeEmpty();
@@ -215,14 +225,16 @@ test('successful entry checks show a themed non-blocking toast for three seconds
  expect(box.x).toBeGreaterThanOrEqual(0);expect(box.x+box.width).toBeLessThanOrEqual(viewport.width);expect(box.y+box.height).toBeLessThanOrEqual(viewport.height);
  const before=(await saved(page)).values;const free=before.findIndex((v:number)=>!v);
  await page.locator(`[data-cell="${free}"]`).click();await expect(toast).toHaveAttribute('data-visible','true');
- await page.screenshot({path:info.outputPath('jackdoku-check-toast.png'),animations:'disabled'});
  // The timer starts after the light sweep finishes, not when checking is clicked.
- await page.waitForTimeout(1000);await expect(toast).toHaveAttribute('data-visible','true');
+ // Keep screenshot encoding out of this three-second timing assertion.
+ await page.waitForTimeout(500);await expect(toast).toHaveAttribute('data-visible','true');
  await expect(toast).toHaveAttribute('data-visible','false',{timeout:3500});await expect(toast).toBeHidden();await expect(page.locator('#doku-toast-message')).toBeEmpty();
+ expect(Number(await toast.getAttribute('data-test-duration'))).toBeGreaterThanOrEqual(2950);
  expect((await saved(page)).values).toEqual(before);
  await page.emulateMedia({reducedMotion:'reduce'});
  for(const mode of ['symbols','colors']){
   await setDisplay(page,mode);await page.locator('#doku-check').click();await expect(toast).toHaveAttribute('data-visible','true');
+  if(mode==='colors')await page.screenshot({path:info.outputPath('jackdoku-check-toast.png'),animations:'disabled'});
   await page.locator('#doku-pause').click();await expect(toast).toBeHidden();await expect(page.locator('#doku-toast-message')).toBeEmpty();await page.locator('#doku-start').click();await expect(toast).toBeHidden();
  }
 });
@@ -260,9 +272,73 @@ test('editing or pausing cancels the checking sweep without stale results or ext
 test('completion records one local best and completed saves cannot double-count',async({page})=>{
  await page.goto(route);await start(page);const state=await saved(page),puzzle=createPuzzle(state.difficulty,state.seed);
  for(let i=0;i<81;i++)if(!puzzle.givens[i]){await page.locator(`[data-cell="${i}"]`).click();await page.keyboard.press(String(puzzle.solution[i]));}
- await expect(page.locator('#jackdoku-shell')).toHaveAttribute('data-state','won');await expect(page.locator('#doku-menu-title')).toHaveText(jackdokuCopy.de.won);
+ await expect(page.locator('#jackdoku-shell')).toHaveAttribute('data-state','won');await expect(page.locator('#doku-result')).toBeVisible();await expect(page.locator('#doku-result-title')).toHaveText(jackdokuCopy.de.won);await expect(page.locator('#doku-main-menu')).toBeHidden();
  const stats=JSON.parse((await page.evaluate(key=>localStorage.getItem(key),STATS_KEY))!);expect(stats.easy.solved).toBe(1);expect(stats.easy.best).toBeGreaterThan(0);
  await page.reload();await expect(page.locator('#jackdoku-shell')).toHaveAttribute('data-state','won');expect(JSON.parse((await page.evaluate(key=>localStorage.getItem(key),STATS_KEY))!).easy.solved).toBe(1);
+});
+
+async function prepareVictory(page:Page,difficulty:Difficulty,mode:DisplayMode,lang:'de'|'en'|'es'|'fr'='de'){
+ const run=createRun(difficulty,4371),last=run.givens.findIndex(v=>!v);run.values=[...run.solution];run.values[last]=0;run.elapsed=65000;
+ await page.addInitScript(({key,raw,mode})=>{
+  // Only install the fixture once: reload must restore the real completed run.
+  if(!localStorage.getItem(key))localStorage.setItem(key,raw);
+  if(!localStorage.getItem('jacktools.jackdoku.settings.v1'))localStorage.setItem('jacktools.jackdoku.settings.v1',JSON.stringify({mode,sound:false,music:false}));
+ },{key:RUN_KEY,raw:serialize(run),mode});
+ await page.goto('/'+lang+'/jackdoku/');await start(page);await page.locator(`[data-cell="${last}"]`).click();
+ return {run,last,finish:()=>page.keyboard.press(String(run.solution[last]))};
+}
+
+for(const {difficulty,mode,lang} of [
+ {difficulty:'easy',mode:'numbers',lang:'de'},
+ {difficulty:'medium',mode:'symbols',lang:'en'},
+ {difficulty:'hard',mode:'colors',lang:'fr'},
+ {difficulty:'easy',mode:'colors',lang:'es'},
+] as const)test(`victory celebrates ${mode} in ${lang} from the centre out, then replays at ${difficulty}`,async({page},info)=>{
+ await page.emulateMedia({reducedMotion:'no-preference'});const {run,finish}=await prepareVictory(page,difficulty,mode,lang);
+ await finish();const shell=page.locator('#jackdoku-shell');
+ await expect(shell).toHaveAttribute('data-state','celebrating');await expect(shell).toHaveAttribute('data-celebrating','true');await expect(page.locator('#doku-overlay')).toBeHidden();
+ expect(await page.locator('.doku-play').evaluate(el=>(el as HTMLElement).inert)).toBe(true);
+ const complete=await saved(page);expect(complete.counted).toBe(true);expect(complete.values).toEqual(run.solution);
+ await page.keyboard.press('Delete');await page.keyboard.press('1');await page.locator('#doku-undo').evaluate(el=>(el as HTMLButtonElement).click());
+ expect((await saved(page)).values).toEqual(run.solution);
+ const lights=await page.locator('#doku-board .doku-cell').evaluateAll(cells=>cells.map(cell=>{const s=getComputedStyle(cell,':after');return {name:s.animationName,delay:parseFloat(s.animationDelay)};}));
+ for(const [order,cell] of CELEBRATION_ORDER.entries()){expect(lights[cell].name).toBe('doku-win-light');expect(lights[cell].delay).toBeCloseTo(order*.016,3);}
+ await expect(shell).toHaveAttribute('data-state','won');await expect(shell).toHaveAttribute('data-celebrating','false');
+ const result=page.locator('#doku-result');await expect(result).toBeVisible();await expect(page.locator('#doku-main-menu')).toBeHidden();await expect(page.locator('#doku-toast')).toBeHidden();
+ const again=page.locator('#doku-again'),menu=page.locator('#doku-result-menu'),c=jackdokuCopy[lang];
+ await expect(again).toHaveAttribute('aria-label',c.playAgain);await expect(menu).toHaveAttribute('aria-label',c.resultMenu);await expect(again).toBeFocused();
+ for(const button of [again,menu]){await expect(button.locator('svg')).toHaveCount(1);const box=(await button.boundingBox())!;expect(box.width).toBeGreaterThanOrEqual(100);expect(box.height).toBeGreaterThanOrEqual(100);expect(box.x).toBeGreaterThanOrEqual(0);expect(box.x+box.width).toBeLessThanOrEqual(page.viewportSize()!.width);}
+ expect((await saved(page)).elapsed).toBe(complete.elapsed);
+ const stats=await page.evaluate(key=>JSON.parse(localStorage.getItem(key)!),STATS_KEY);expect(stats[difficulty].solved).toBe(1);expect(stats[difficulty].best).toBe(complete.elapsed);
+ if(lang==='de')await page.screenshot({path:info.outputPath('jackdoku-victory-result.png'),animations:'disabled'});
+ await menu.click();await expect(result).toBeHidden();await expect(page.locator('#doku-main-menu')).toBeVisible();await expect(page.locator('#doku-menu-title')).toBeFocused();
+ await page.reload();await expect(result).toBeVisible();await expect(shell).toHaveAttribute('data-celebrating','false');
+ expect((await page.evaluate(key=>JSON.parse(localStorage.getItem(key)!),STATS_KEY))[difficulty].solved).toBe(1);
+ // The replay choice must not depend on a stale selection in the hidden menu.
+ await page.locator(`[name=doku-level][value=${difficulty==='hard'?'easy':'hard'}]`).evaluate(el=>(el as HTMLInputElement).checked=true);
+ if(info.project.name==='mobile')await again.tap();else {await again.focus();await page.keyboard.press('Space');}
+ await expect(shell).toHaveAttribute('data-state','playing');await expect(page.locator('#doku-overlay')).toBeHidden();await expect(shell).toHaveAttribute('data-mode',mode);
+ const fresh=await saved(page);expect(fresh.difficulty).toBe(difficulty);expect(fresh.seed).not.toBe(run.seed);expect(fresh.counted).toBe(false);expect(fresh.hints).toBe(0);expect(fresh.checks).toBe(0);expect(fresh.notes.every((v:number)=>v===0)).toBe(true);expect(fresh.values).not.toEqual(run.solution);
+ await page.locator('#doku-pause').click();await expect(page.locator(`[name=doku-level][value=${difficulty}]`)).toBeChecked();
+});
+
+test('interrupting the victory animation cancels its delayed overlay without losing or recounting the result',async({page})=>{
+ await page.emulateMedia({reducedMotion:'no-preference'});const {finish}=await prepareVictory(page,'medium','colors');await finish();
+ const shell=page.locator('#jackdoku-shell');await expect(shell).toHaveAttribute('data-state','celebrating');
+ await page.keyboard.press('KeyP');await expect(shell).toHaveAttribute('data-celebrating','false');await expect(page.locator('#doku-main-menu')).toBeVisible();await expect(page.locator('#doku-result')).toBeHidden();
+ const complete=await saved(page);await page.locator('#doku-new').click();await expect(shell).toHaveAttribute('data-state','playing');const fresh=await saved(page);expect(fresh.seed).not.toBe(complete.seed);
+ await page.waitForTimeout(CELEBRATION_DURATION_MS+150);await expect(shell).toHaveAttribute('data-state','playing');await expect(page.locator('#doku-overlay')).toBeHidden();
+ expect((await page.evaluate(key=>JSON.parse(localStorage.getItem(key)!),STATS_KEY)).medium.solved).toBe(1);
+});
+
+test('reduced-motion victories skip the light animation, preserve assistance and show the two choices immediately',async({page})=>{
+ const {run,last}=await prepareVictory(page,'hard','symbols');
+ // The final value may also be supplied by a logical hint.
+ await page.locator('#doku-hint').click();await page.locator('#doku-apply-hint').click();
+ await expect(page.locator('#jackdoku-shell')).toHaveAttribute('data-state','won');await expect(page.locator('#doku-result')).toBeVisible();await expect(page.locator('#jackdoku-shell')).toHaveAttribute('data-celebrating','false');
+ await expect(page.locator(`[data-cell="${last}"]`)).toHaveAttribute('data-value',String(run.solution[last]));
+ const state=await saved(page),stats=await page.evaluate(key=>JSON.parse(localStorage.getItem(key)!),STATS_KEY);expect(state.hints).toBe(1);expect(stats.hard.helped).toBe(1);expect(stats.hard.solved).toBe(1);expect(stats.hard.best).toBe(0);
+ await page.keyboard.press('Escape');await expect(page.locator('#doku-main-menu')).toBeVisible();await expect(page.locator('#doku-result')).toBeHidden();
 });
 
 test('confirmations persist, revocation locks Escape, fullscreen and the common X remain usable',async({page})=>{
@@ -283,6 +359,24 @@ test('only the header controls fullscreen while the menu retains sound and music
   await hud.click();await expect.poll(()=>page.evaluate(()=>document.fullscreenElement?.id)).toBe('jackdoku-shell');await page.evaluate(()=>document.exitFullscreen());await expect(hud).toHaveAttribute('aria-pressed','false');
  }
  await page.locator('#doku-start').click();await expect(page.locator('#jackdoku-shell')).toHaveAttribute('data-state','playing');
+});
+
+test('audio switches sit directly beside their labels and wrap as complete pairs on small screens',async({page})=>{
+ for(const lang of ['de','en','es','fr'] as const){
+  await page.goto('/'+lang+'/jackdoku/');await acknowledge(page);
+  for(const viewport of [{width:1440,height:1000},{width:390,height:844},{width:320,height:568}]){
+   await page.setViewportSize(viewport);
+   for(const id of ['sound','music']){
+    const input=page.locator('#doku-'+id),label=input.locator('..'),text=label.locator('span');
+    const a=(await input.boundingBox())!,b=(await text.boundingBox())!,box=(await label.boundingBox())!;
+    expect(a.x-b.x-b.width).toBeCloseTo(10,0);expect(a.y+a.height/2).toBeCloseTo(b.y+b.height/2,0);
+    expect(box.height).toBeGreaterThanOrEqual(44);expect(box.x+box.width).toBeLessThanOrEqual(viewport.width);
+   }
+   expect(await page.locator('.doku-menu-toggles').evaluate(el=>el.scrollWidth<=el.clientWidth)).toBe(true);
+  }
+  await page.locator('#doku-music').locator('..').click();await expect(page.locator('#doku-music')).not.toBeChecked();await expect(page.locator('#doku-sound')).toBeChecked();
+  await page.locator('#doku-music').locator('..').click();await expect(page.locator('#doku-music')).toBeChecked();
+ }
 });
 
 test('music and effects have separate persistent menu switches and no audio starts before playing',async({page},info)=>{

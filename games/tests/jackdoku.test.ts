@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {PUZZLE_BANK,ALL,PEERS,UNITS,solutions,logicalSolve,grade,createPuzzle,createRun,enter,undo,fillNotes,candidates,conflicts,nextHint,finished,assisted,serialize,restore} from '../src/lib/jackdoku-engine.ts';
 import {jackdokuCopy} from '../src/lib/jackdoku-copy.ts';
-import {token,TOKEN_COLORS} from '../src/lib/jackdoku-view.ts';
+import {token,TOKEN_COLORS,CELEBRATION_ORDER,CELEBRATION_STEP_MS,CELEBRATION_CELL_MS,CELEBRATION_DURATION_MS} from '../src/lib/jackdoku-view.ts';
 
 test('81 cells have 20 distinct peers and the 27 Sudoku units',()=>{
  assert.equal(UNITS.length,27);for(const unit of UNITS)assert.equal(new Set(unit).size,9);
@@ -54,4 +54,12 @@ test('display has nine stable accessible tokens and all four languages are compl
  for(const mode of ['numbers','symbols','colors'] as const)for(let v=1;v<=9;v++)assert.ok(token(v,mode).includes('aria-hidden'));
  assert.equal(token(0,'numbers'),'');for(let v=1;v<=9;v++){assert.ok(!token(v,'colors').includes('<svg'));assert.ok(token(v,'colors').includes(TOKEN_COLORS[v-1]));assert.ok(token(v,'colors').endsWith('></span>'));}
  const keys=Object.keys(jackdokuCopy.en).sort();for(const copy of Object.values(jackdokuCopy)){assert.deepEqual(Object.keys(copy).sort(),keys);for(const value of Object.values(copy))assert.ok(typeof value==='string'?value.length>0:value.length===9);}
+});
+
+test('victory lights visit all 81 cells once, clockwise from the centre outwards',()=>{
+ assert.equal(CELEBRATION_ORDER.length,81);assert.equal(new Set(CELEBRATION_ORDER).size,81);assert.equal(CELEBRATION_ORDER[0],40);
+ const ring=(i:number)=>Math.max(Math.abs(i%9-4),Math.abs(Math.floor(i/9)-4));
+ for(let n=0;n<81;n++){assert.ok(CELEBRATION_ORDER[n]>=0&&CELEBRATION_ORDER[n]<81);if(n)assert.ok(ring(CELEBRATION_ORDER[n])>=ring(CELEBRATION_ORDER[n-1]));}
+ assert.deepEqual(CELEBRATION_ORDER.slice(1,9),[31,32,41,50,49,48,39,30]);
+ assert.ok(CELEBRATION_DURATION_MS>=80*CELEBRATION_STEP_MS+CELEBRATION_CELL_MS);assert.ok(CELEBRATION_DURATION_MS<2500);
 });

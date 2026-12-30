@@ -1,6 +1,6 @@
 import {ACK_KEY,ACK_VERSION,RUN_KEY,STATS_KEY,PEERS,assisted,conflicts,createRun,digits,enter,finished,nextHint,restore,serialize,undo,type Difficulty,type DisplayMode,type Run} from '../lib/jackdoku-engine';
 import {jackdokuCopy} from '../lib/jackdoku-copy';
-import {token,colorCursor} from '../lib/jackdoku-view';
+import {token,colorCursor,CELEBRATION_ORDER,CELEBRATION_STEP_MS,CELEBRATION_CELL_MS,CELEBRATION_DURATION_MS} from '../lib/jackdoku-view';
 import {JackDokuAudio} from '../lib/jackdoku-audio';
 import {JackDokuBackground,backgroundPreferences,backgroundName,dokuBackground,backgroundAsset} from '../lib/jackdoku-backgrounds';
 import {connectGameExit,gameExitOpen} from '../lib/game-viewport';
@@ -27,7 +27,9 @@ if(shell){
  const restored=restore(read(RUN_KEY));
  let run:Run=restored??createRun('easy',Math.floor(Math.random()*0xffffffff));
  let started=!!restored,playing=false,selected=run.givens.findIndex(v=>!v),accepted=read(ACK_KEY)===ACK_VERSION;
- let toastTimer:number|undefined,toastClearTimer:number|undefined;
+ let toastTimer:number|undefined,toastClearTimer:number|undefined,celebrationTimer:number|undefined,celebrating=false;
+ shell.style.setProperty('--doku-win-cell-duration',CELEBRATION_CELL_MS+'ms');
+ CELEBRATION_ORDER.forEach((cell,order)=>cells[cell].style.setProperty('--doku-win-delay',order*CELEBRATION_STEP_MS+'ms'));
  let checking=false,checkTimer:number|undefined,hintOrigin:number|null=null,hintScroll:number|null=null;
  let bad=new Set<number>(),pending:ReturnType<typeof nextHint>=null,operation:'new'|'clear'='new',lastTime=performance.now(),saveElapsed=0;
  type Stat={solved:number;helped:number;best:number};
@@ -144,9 +146,18 @@ if(shell){
   el('filled').textContent=run.values.filter(Boolean).length+' / 81';el('time').textContent=time(run.elapsed);el('difficulty').textContent=c[run.difficulty];
   shell!.dataset.mode=mode;shell!.dataset.difficulty=run.difficulty;shell!.dataset.hints=String(run.hints);shell!.dataset.assisted=String(assisted(run));
  }
+ function cancelCelebration(){
+  window.clearTimeout(celebrationTimer);celebrationTimer=undefined;celebrating=false;shell!.dataset.celebrating='false';
+ }
+ function showResult(){
+  if(!finished(run))return;
+  pause(true);el('main-menu').hidden=true;el('result').hidden=false;overlay.dataset.screen='result';
+  el('result-body').textContent=el('menu-body').textContent;
+  el('again').title=c.playAgain+' · '+c[run.difficulty];el('again').focus({preventScroll:true});
+ }
  function pause(won=finished(run)){
   if(!el('hint-panel').hidden)clearHint();
-  dismissToast();cancelCheck();suspendPlay();closeBackgrounds();
+  cancelCelebration();dismissToast();cancelCheck();suspendPlay();closeBackgrounds();el('result').hidden=true;overlay.dataset.screen='menu';
   overlay.hidden=false;shell!.dataset.state=won?'won':started?'paused':'ready';
   overlay.scrollTop=0;
   play.inert=true;
@@ -161,16 +172,26 @@ if(shell){
   if(!started||finished(run)){newPuzzle();return;}
   overlay.hidden=true;playing=true;lastTime=performance.now();shell!.dataset.state='playing';play.inert=false;render();cells[selected].focus({preventScroll:true});audio.setActive(true);
  }
- function newPuzzle(){
+ function newPuzzle(sameDifficulty?:Difficulty){
   if(!accepted){showEntry();return;}
   const choice=shell!.querySelector<HTMLInputElement>('input[name=doku-level]:checked')?.value;
-  const difficulty:Difficulty=choice==='medium'||choice==='hard'?choice:'easy';
-  run=createRun(difficulty,Math.floor(Math.random()*0xffffffff));started=true;selected=run.givens.findIndex(v=>!v);noteMode=false;clearHint();setStatus('');save();resume();
+  const difficulty:Difficulty=sameDifficulty??(choice==='medium'||choice==='hard'?choice:'easy');
+  cancelCelebration();el('result').hidden=true;overlay.dataset.screen='menu';
+  const seed=Math.floor(Math.random()*0xffffffff);
+  run=createRun(difficulty,seed===run.seed?(seed+1)>>>0:seed);
+  for(const input of shell!.querySelectorAll<HTMLInputElement>('input[name=doku-level]'))input.checked=input.value===difficulty;
+  started=true;selected=run.givens.findIndex(v=>!v);noteMode=false;clearHint();setStatus('');save();resume();
  }
  function completed(){
-  if(!finished(run))return;
-  if(!run.counted){const s=stats[run.difficulty];s.solved++;if(assisted(run))s.helped++;else {const ms=Math.max(1,run.elapsed+performance.now()-lastTime);s.best=s.best?Math.min(s.best,ms):ms;}run.counted=true;write(STATS_KEY,JSON.stringify(stats));}
-  pause(true);if(!document.hidden)void audio.cue('win');el('menu-title').focus({preventScroll:true});
+  if(!finished(run)||celebrating||!el('result').hidden)return;
+  dismissToast();cancelCheck();suspendPlay();
+  if(!run.counted){const s=stats[run.difficulty];s.solved++;if(assisted(run))s.helped++;else {const ms=Math.max(1,run.elapsed);s.best=s.best?Math.min(s.best,ms):ms;}run.counted=true;write(STATS_KEY,JSON.stringify(stats));}
+  save();render();play.inert=true;setStatus('');overlay.hidden=true;
+  if(!document.hidden)void audio.cue('win');
+  if(reducedMotion.matches){showResult();return;}
+  celebrating=true;shell!.dataset.state='celebrating';shell!.dataset.celebrating='true';
+  el('pause').focus({preventScroll:true});
+  celebrationTimer=window.setTimeout(showResult,CELEBRATION_DURATION_MS);
  }
  function input(value:number,forceCell=selected,forceNormal=false){
   if(!active())return;
@@ -211,7 +232,9 @@ if(shell){
  const fullscreenButton=shell.querySelector<HTMLButtonElement>('[data-doku-fullscreen]')!;
  fullscreenButton.addEventListener('click',fullscreen);
  document.addEventListener('fullscreenchange',()=>{const active=String(document.fullscreenElement===shell);fullscreenButton.setAttribute('aria-pressed',active);shell!.dataset.fullscreen=active;});
- el('pause').addEventListener('click',()=>{if(playing||!el('hint-panel').hidden)pause();else resume();});el('start').addEventListener('click',resume);
+ el('pause').addEventListener('click',()=>{if(playing||celebrating||!el('result').hidden||!el('hint-panel').hidden)pause();else resume();});el('start').addEventListener('click',resume);
+ el('again').addEventListener('click',()=>{if(!el('result').hidden&&finished(run)&&accepted)newPuzzle(run.difficulty);});
+ el('result-menu').addEventListener('click',()=>{pause(true);el('menu-title').focus({preventScroll:true});});
  el('new').addEventListener('click',()=>{
   if(!started||finished(run)){newPuzzle();return;}
   pause();operation='new';el('replace-title').textContent=c.replaceTitle;el('replace-body').textContent=c.replaceBody;el('replace-confirm').textContent=c.replace;replace.showModal();
@@ -243,6 +266,10 @@ if(shell){
  document.addEventListener('keydown',event=>{
   const target=event.target as HTMLElement;
   if(entry.open||replace.open||gameExitOpen())return;
+  if(celebrating||!el('result').hidden){
+   if(['Escape','KeyP'].includes(event.code)||(event.code==='Space'&&(celebrating||!target.closest('button')))){event.preventDefault();pause(true);el('menu-title').focus({preventScroll:true});}
+   return;
+  }
   if(!el('hint-panel').hidden){
    if(event.code==='Escape'){event.preventDefault();backFromHint();}
    else if(['Space','KeyP'].includes(event.code)&&!target.closest('button')){event.preventDefault();pause();}
@@ -260,9 +287,10 @@ if(shell){
   else if(event.key.startsWith('Arrow')){event.preventDefault();const r=Math.floor(selected/9),col=selected%9;select(event.key==='ArrowLeft'?r*9+Math.max(0,col-1):event.key==='ArrowRight'?r*9+Math.min(8,col+1):event.key==='ArrowUp'?Math.max(0,r-1)*9+col:Math.min(8,r+1)*9+col,true);}
  });
  const tick=window.setInterval(()=>{if(active()){const now=performance.now(),dt=Math.max(0,Math.min(5000,now-lastTime));run.elapsed+=dt;lastTime=now;saveElapsed+=dt;el('time').textContent=time(run.elapsed);if(saveElapsed>10000){saveElapsed=0;save();}}},1000);
- document.addEventListener('visibilitychange',()=>{if(document.hidden&&playing)pause();});
- window.addEventListener('blur',()=>{if(playing)pause();});
+ document.addEventListener('visibilitychange',()=>{if(document.hidden&&(playing||celebrating))pause();});
+ window.addEventListener('blur',()=>{if(playing||celebrating)pause();});
+ reducedMotion.addEventListener('change',()=>{if(reducedMotion.matches&&celebrating)showResult();});
  window.addEventListener('pagehide',event=>{pause();if(!event.persisted){window.clearInterval(tick);audio.dispose();backdrop.dispose();}});
  const picked=shell.querySelector<HTMLInputElement>(`input[name=doku-level][value=${run.difficulty}]`);if(picked)picked.checked=true;
- syncAudio();syncBackground();pause();if(!accepted)showEntry();
+ syncAudio();syncBackground();if(finished(run))showResult();else pause();if(!accepted)showEntry();
 }
