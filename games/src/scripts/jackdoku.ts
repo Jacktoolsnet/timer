@@ -1,6 +1,6 @@
 import {ACK_KEY,ACK_VERSION,RUN_KEY,STATS_KEY,PEERS,assisted,conflicts,createRun,digits,enter,finished,nextHint,restore,serialize,undo,type Difficulty,type DisplayMode,type Run} from '../lib/jackdoku-engine';
 import {jackdokuCopy} from '../lib/jackdoku-copy';
-import {token} from '../lib/jackdoku-view';
+import {token,transparencyPreference} from '../lib/jackdoku-view';
 import {JackDokuAudio} from '../lib/jackdoku-audio';
 import {JackDokuBackground,backgroundPreferences,backgroundName,dokuBackground,backgroundAsset} from '../lib/jackdoku-backgrounds';
 import {connectGameExit,gameExitOpen} from '../lib/game-viewport';
@@ -19,13 +19,14 @@ if(shell){
  const parsed=(key:string)=>{try{const raw=read(key);return raw&&raw.length<200000?JSON.parse(raw):null;}catch{return null;}};
  const settingsKey='jacktools.jackdoku.settings.v1',settings=parsed(settingsKey);
  const audio=new JackDokuAudio({sound:settings?.sound!==false,music:settings?.music!==false});
- let background=backgroundPreferences(settings);
+ let background=backgroundPreferences(settings),transparency=transparencyPreference(settings);
  const reducedMotion=window.matchMedia('(prefers-reduced-motion: reduce)');
  const backdrop=new JackDokuBackground(el('backdrop'),reducedMotion,()=>syncBackground());
  let mode:DisplayMode=['numbers','symbols','colors'].includes(settings?.mode)?settings.mode:'numbers',noteMode=false;
  const restored=restore(read(RUN_KEY));
  let run:Run=restored??createRun('easy',Math.floor(Math.random()*0xffffffff));
  let started=!!restored,playing=false,selected=run.givens.findIndex(v=>!v),accepted=read(ACK_KEY)===ACK_VERSION;
+ let checking=false,checkTimer:number|undefined;
  let bad=new Set<number>(),pending:ReturnType<typeof nextHint>=null,operation:'new'|'clear'='new',lastTime=performance.now(),saveElapsed=0;
  type Stat={solved:number;helped:number;best:number};
  const stats:Record<Difficulty,Stat>={easy:{solved:0,helped:0,best:0},medium:{solved:0,helped:0,best:0},hard:{solved:0,helped:0,best:0}},storedStats=parsed(STATS_KEY);
@@ -34,10 +35,18 @@ if(shell){
  const time=(ms:number)=>{const s=Math.floor(ms/1000);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0');};
  const format=(text:string,values:Record<string,string|number>)=>Object.entries(values).reduce((s,[key,value])=>s.replaceAll('{'+key+'}',String(value)),text);
  const position=(cell:number)=>`${c.row} ${Math.floor(cell/9)+1}, ${c.column} ${cell%9+1}`;
- function storageMessage(){el('storage').textContent=storageOK?c.saved:c.notSaved;el('storage').dataset.failed=String(!storageOK);}
+ function storageMessage(){const message=el('storage');message.textContent=storageOK?'':c.notSaved;message.hidden=storageOK;message.dataset.failed=String(!storageOK);}
  function save(){if(started)write(RUN_KEY,serialize(run));storageMessage();}
- function saveSettings(){write(settingsKey,JSON.stringify({mode,...audio.channels,...background}));storageMessage();}
+ function saveSettings(){write(settingsKey,JSON.stringify({mode,...audio.channels,...background,transparency}));storageMessage();}
  function syncAudio(){const channels=audio.channels;el<HTMLInputElement>('sound').checked=channels.sound;el<HTMLInputElement>('music').checked=channels.music;shell!.dataset.sound=String(channels.sound);shell!.dataset.music=String(channels.music);}
+ function syncTransparency(){
+  const value=String(transparency),range=el<HTMLInputElement>('transparency');range.value=value;range.setAttribute('aria-valuetext',value+' %');el('transparency-value').textContent=value+' %';
+  shell!.dataset.translucent=String(transparency>0);
+  shell!.style.setProperty('--doku-surface-opacity',(100-transparency)+'%');
+  // Control labels keep a darker scrim; coloured values retain their identity.
+  shell!.style.setProperty('--doku-control-opacity',(100-transparency/2)+'%');
+  shell!.style.setProperty('--doku-color-opacity',Math.max(65,100-transparency)+'%');
+ }
  function syncBackground(){
   shell!.dataset.background=background.background;backdrop.apply(background);
   const name=backgroundName(background.background,lang,c.noBackground),record=dokuBackground(background.background),preview=el<HTMLImageElement>('background-preview');
@@ -50,7 +59,34 @@ if(shell){
  function closeBackgrounds(focus=false){el('background-panel').hidden=true;el('main-menu').hidden=false;overlay.scrollTop=0;if(focus)el('background-open').focus({preventScroll:true});}
  function setStatus(text:string){el('status').textContent=text;}
  function active(){return playing&&accepted&&!entry.open&&!replace.open&&!gameExitOpen();}
- function clearHint(){pending=null;bad.clear();el('hint-panel').hidden=true;}
+ function cancelCheck(){
+  window.clearTimeout(checkTimer);checkTimer=undefined;checking=false;shell!.dataset.checking='false';
+  el('board').setAttribute('aria-busy','false');el<HTMLButtonElement>('check').disabled=false;
+  for(const cell of cells)cell.classList.remove('check-scan');
+ }
+ function clearHint(){cancelCheck();pending=null;bad.clear();el('hint-panel').hidden=true;}
+ function checkEntries(){
+  if(!active()||checking)return;
+  clearHint();run.checks++;setStatus('');save();render();
+  const queue=run.values.flatMap((v,i)=>v?[i]:[]);
+  const inspect=(i:number)=>{
+   if(run.values[i]!==run.solution[i]){bad.add(i);cells[i].classList.add('error');cells[i].setAttribute('aria-invalid','true');}
+  };
+  const finish=()=>{cancelCheck();setStatus(bad.size?c.checkBad:c.checkGood);void audio.cue(bad.size?'conflict':'good');render();};
+  // Respect reduced motion and never let a delayed result outlive an edit,
+  // a pause or the current puzzle. One timer drives the overlapping light sweep.
+  checking=true;shell!.dataset.checking='true';el('board').setAttribute('aria-busy','true');el<HTMLButtonElement>('check').disabled=true;
+  let cursor=0;
+  const step=()=>{
+   if(!active()){cancelCheck();return;}
+   if(reducedMotion.matches){for(const i of queue.slice(cursor))inspect(i);finish();return;}
+   const i=queue[cursor++];
+   if(i===undefined){finish();return;}
+   cells[i].classList.add('check-scan');inspect(i);
+   checkTimer=window.setTimeout(cursor<queue.length?step:finish,cursor<queue.length?40:280);
+  };
+  if(reducedMotion.matches)step();else checkTimer=window.setTimeout(step,40);
+ }
  function renderStats(){
   el('stats').replaceChildren();
   for(const d of ['easy','medium','hard'] as const){
@@ -70,12 +106,13 @@ if(shell){
   for(const key of keys){const v=Number(key.dataset.value);key.querySelector('[data-token]')!.innerHTML=token(v,mode);const badge=key.querySelector<HTMLElement>('[data-key]')!;badge.textContent=String(v);badge.hidden=mode!=='symbols';key.setAttribute('aria-label',mode==='numbers'?String(v):`${v}: ${label(v)}`);key.disabled=!playing||finished(run);}
   for(const button of shell!.querySelectorAll<HTMLButtonElement>('[data-doku-mode]'))button.setAttribute('aria-pressed',String(button.dataset.dokuMode===mode));
   el<HTMLButtonElement>('undo').disabled=!run.history.length||finished(run);
+  el<HTMLButtonElement>('check').disabled=checking;
   el<HTMLButtonElement>('notes').setAttribute('aria-pressed',String(noteMode));
   el('filled').textContent=run.values.filter(Boolean).length+' / 81';el('time').textContent=time(run.elapsed);el('difficulty').textContent=c[run.difficulty];
   shell!.dataset.mode=mode;shell!.dataset.difficulty=run.difficulty;shell!.dataset.hints=String(run.hints);shell!.dataset.assisted=String(assisted(run));
  }
  function pause(won=finished(run)){
-  audio.setActive(false);closeBackgrounds();
+  cancelCheck();audio.setActive(false);closeBackgrounds();
   if(playing){run.elapsed+=Math.max(0,Math.min(5000,performance.now()-lastTime));playing=false;}
   overlay.hidden=false;shell!.dataset.state=won?'won':started?'paused':'ready';
   overlay.scrollTop=0;
@@ -94,7 +131,7 @@ if(shell){
   if(!accepted){showEntry();return;}
   const choice=shell!.querySelector<HTMLInputElement>('input[name=doku-level]:checked')?.value;
   const difficulty:Difficulty=choice==='medium'||choice==='hard'?choice:'easy';
-  run=createRun(difficulty,Math.floor(Math.random()*0xffffffff));started=true;selected=run.givens.findIndex(v=>!v);noteMode=false;clearHint();setStatus(c.select);save();resume();
+  run=createRun(difficulty,Math.floor(Math.random()*0xffffffff));started=true;selected=run.givens.findIndex(v=>!v);noteMode=false;clearHint();setStatus('');save();resume();
  }
  function completed(){
   if(!finished(run))return;
@@ -104,20 +141,18 @@ if(shell){
  function input(value:number,forceCell=selected,forceNormal=false){
   if(!active())return;
   if(run.givens[forceCell]){setStatus(c.fixed);return;}
-  clearHint();if(enter(run,forceCell,value,forceNormal?false:noteMode)){selected=forceCell;const conflict=conflicts(run.values).length>0;setStatus(conflict?c.conflict:position(selected));void audio.cue(value===0?'erase':noteMode&&!forceNormal?'note':conflict?'conflict':'place',value);save();render();completed();}
+  clearHint();if(enter(run,forceCell,value,forceNormal?false:noteMode)){selected=forceCell;const conflict=conflicts(run.values).length>0;setStatus(conflict?c.conflict:'');void audio.cue(value===0?'erase':noteMode&&!forceNormal?'note':conflict?'conflict':'place',value);save();render();completed();}
  }
- function select(cell:number,focus=false){if(cell!==selected)void audio.cue('select');selected=Math.max(0,Math.min(80,cell));render();if(focus)cells[selected].focus({preventScroll:true});setStatus(run.givens[selected]?c.fixed:position(selected));}
+ function select(cell:number,focus=false){if(cell!==selected)void audio.cue('select');selected=Math.max(0,Math.min(80,cell));render();if(focus)cells[selected].focus({preventScroll:true});setStatus(run.givens[selected]?c.fixed:'');}
  cells.forEach((cell,i)=>cell.addEventListener('click',()=>{if(active())select(i);}));
  keys.forEach(key=>key.addEventListener('click',()=>input(Number(key.dataset.value))));
  el('erase').addEventListener('click',()=>input(0,selected,true));
  el('undo').addEventListener('click',()=>{if(active()&&undo(run)){clearHint();render();save();setStatus(c.undo);void audio.cue('undo');completed();}});
  el('notes').addEventListener('click',()=>{if(active()){noteMode=!noteMode;render();void audio.cue('note');setStatus(noteMode?c.noteOn:c.noteOff);}});
- el('check').addEventListener('click',()=>{
-  if(!active())return;clearHint();run.checks++;bad=new Set(run.values.flatMap((v,i)=>v&&v!==run.solution[i]?[i]:[]));setStatus(bad.size?c.checkBad:c.checkGood);void audio.cue(bad.size?'conflict':'good');render();save();
- });
+ el('check').addEventListener('click',checkEntries);
  el('hint').addEventListener('click',()=>{
   if(!active()||pending)return;
-  bad=new Set(run.values.flatMap((v,i)=>v&&v!==run.solution[i]?[i]:[]));
+  cancelCheck();bad=new Set(run.values.flatMap((v,i)=>v&&v!==run.solution[i]?[i]:[]));
   run.hints++;
   if(bad.size){setStatus(c.checkBad);void audio.cue('conflict');render();save();return;}
   pending=nextHint(run.values);if(!pending){setStatus(c.checkBad);render();save();return;}
@@ -127,6 +162,8 @@ if(shell){
  });
  el('apply-hint').addEventListener('click',()=>{if(pending&&active()){const h=pending;input(h.value,h.cell,true);if(playing){cells[h.cell].focus({preventScroll:true});cells[h.cell].scrollIntoView({block:'nearest'});}}});
  for(const button of shell.querySelectorAll<HTMLButtonElement>('[data-doku-mode]'))button.addEventListener('click',()=>{mode=button.dataset.dokuMode as DisplayMode;saveSettings();clearHint();render();});
+ el('transparency').addEventListener('input',()=>{transparency=transparencyPreference({transparency:Number(el<HTMLInputElement>('transparency').value)});syncTransparency();});
+ el('transparency').addEventListener('change',saveSettings);
  el('background-open').addEventListener('click',()=>{pause();el('main-menu').hidden=true;el('background-panel').hidden=false;overlay.scrollTop=0;el('background-title').focus({preventScroll:true});});
  el('background-back').addEventListener('click',()=>closeBackgrounds(true));
  for(const input of shell.querySelectorAll<HTMLInputElement>('input[name=doku-background]'))input.addEventListener('change',()=>{if(input.checked){background={...background,background:dokuBackground(input.value)?.id??'none'};syncBackground();saveSettings();}});
@@ -134,10 +171,11 @@ if(shell){
  for(const channel of ['sound','music'] as const)el(channel).addEventListener('change',()=>{audio.setChannels({sound:el<HTMLInputElement>('sound').checked,music:el<HTMLInputElement>('music').checked});syncAudio();saveSettings();if(channel==='sound'&&audio.channels.sound)void audio.cue('note');});
  async function fullscreen(){
   try{if(document.fullscreenElement)await document.exitFullscreen();else await shell!.requestFullscreen();}
-  catch{el<HTMLInputElement>('fullscreen').checked=!!document.fullscreenElement;setStatus(c.fullscreenError);if(!overlay.hidden)el('menu-body').textContent=c.fullscreenError;}
+  catch{setStatus(c.fullscreenError);if(!overlay.hidden)el('menu-body').textContent=c.fullscreenError;}
  }
- shell.querySelector('[data-doku-fullscreen]')!.addEventListener('click',fullscreen);el('fullscreen').addEventListener('change',fullscreen);
- document.addEventListener('fullscreenchange',()=>{el<HTMLInputElement>('fullscreen').checked=document.fullscreenElement===shell;shell!.dataset.fullscreen=String(document.fullscreenElement===shell);});
+ const fullscreenButton=shell.querySelector<HTMLButtonElement>('[data-doku-fullscreen]')!;
+ fullscreenButton.addEventListener('click',fullscreen);
+ document.addEventListener('fullscreenchange',()=>{const active=String(document.fullscreenElement===shell);fullscreenButton.setAttribute('aria-pressed',active);shell!.dataset.fullscreen=active;});
  el('pause').addEventListener('click',()=>{if(playing)pause();else resume();});el('start').addEventListener('click',resume);
  el('new').addEventListener('click',()=>{
   if(!started||finished(run)){newPuzzle();return;}
@@ -149,7 +187,7 @@ if(shell){
   replace.close();if(operation==='new'){newPuzzle();return;}
   for(const key of [RUN_KEY,STATS_KEY,settingsKey])remove(key);
   for(const s of Object.values(stats)){s.solved=0;s.helped=0;s.best=0;}
-  run=createRun('easy',Math.floor(Math.random()*0xffffffff));started=false;mode='numbers';background=backgroundPreferences(null);syncBackground();audio.setChannels({sound:true,music:true});syncAudio();noteMode=false;selected=run.givens.findIndex(v=>!v);clearHint();pause();el('menu-body').textContent=c.cleared;
+  run=createRun('easy',Math.floor(Math.random()*0xffffffff));started=false;mode='numbers';background=backgroundPreferences(null);transparency=0;syncTransparency();syncBackground();audio.setChannels({sound:true,music:true});syncAudio();noteMode=false;selected=run.givens.findIndex(v=>!v);clearHint();pause();el('menu-body').textContent=c.cleared;
   for(const input of shell!.querySelectorAll<HTMLInputElement>('input[name=doku-level]'))input.checked=input.value==='easy';
  });
  function syncEntry(){
@@ -186,5 +224,5 @@ if(shell){
  window.addEventListener('blur',()=>{if(playing)pause();});
  window.addEventListener('pagehide',event=>{pause();if(!event.persisted){window.clearInterval(tick);audio.dispose();backdrop.dispose();}});
  const picked=shell.querySelector<HTMLInputElement>(`input[name=doku-level][value=${run.difficulty}]`);if(picked)picked.checked=true;
- syncAudio();syncBackground();pause();if(!accepted)showEntry();
+ syncAudio();syncBackground();syncTransparency();pause();if(!accepted)showEntry();
 }

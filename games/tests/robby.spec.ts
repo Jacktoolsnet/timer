@@ -84,7 +84,7 @@ test('robot puzzle: entry, movement, final moves, pause, countdown, restart and 
  await page.waitForTimeout(500);await expect(shell).toHaveAttribute('data-y','9');
  await page.locator('#robby-pause').click();
  if(info.project.name==='desktop'&&await page.evaluate(()=>document.fullscreenEnabled)){
-  await page.locator('.robby-settings .robby-fullscreen').click();await expect.poll(()=>page.evaluate(()=>document.fullscreenElement?.id)).toBe('robby-shell');
+  await page.locator('.robby-hud .robby-fullscreen').click();await expect.poll(()=>page.evaluate(()=>document.fullscreenElement?.id)).toBe('robby-shell');
   await expect(page.locator('.robby-hud .robby-fullscreen')).toHaveAttribute('aria-pressed','true');await page.evaluate(()=>document.exitFullscreen());
  }
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
@@ -650,10 +650,10 @@ test('laptop pause menus use two columns and fit short viewports in all four lan
   }
   if(lang==='de'){
    await page.setViewportSize({width:1366,height:768});await page.locator('#robby-shell').screenshot({path:info.outputPath('laptop-pause-two-columns.png')});
-   await page.locator('.robby-menu .robby-fullscreen').click();
+   await page.locator('.robby-hud .robby-fullscreen').click();
    await expect.poll(()=>page.evaluate(()=>document.fullscreenElement?.id)).toBe('robby-shell');
    const fullscreen=await page.locator('#robby-shell').evaluate(el=>({scroll:el.scrollHeight,client:el.clientHeight}));expect(fullscreen.scroll).toBeLessThanOrEqual(fullscreen.client+2);
-   await page.locator('.robby-menu .robby-fullscreen').click();
+   await page.locator('.robby-hud .robby-fullscreen').click();
   }
  }
 });
@@ -924,7 +924,7 @@ test('wide fullscreen pause menus use two columns even above 900px height withou
   if(await page.locator('#robby-entry').isVisible())await confirm(page);
   await chooseLevel(page,'16');
   await page.locator('#robby-sound').uncheck();await page.locator('#robby-music').uncheck();
-  await page.locator('.robby-menu .robby-fullscreen').click();await expect.poll(()=>page.evaluate(()=>document.fullscreenElement?.id)).toBe('robby-shell');
+  await page.locator('.robby-hud .robby-fullscreen').click();await expect.poll(()=>page.evaluate(()=>document.fullscreenElement?.id)).toBe('robby-shell');
   await start(page);await page.locator('#robby-pause').click();
   const layout=await page.locator('#robby-shell').evaluate(shell=>{
    const menu=shell.querySelector('.robby-menu')!,intro=shell.querySelector('.robby-menu-intro')!.getBoundingClientRect(),controls=shell.querySelector('.robby-menu-controls')!.getBoundingClientRect();
@@ -1081,19 +1081,16 @@ test('prototype regression: new discovery workshops render distinct mushrooms, s
 });
 
 
-test('pause menu fullscreen slide toggle stays in sync with HUD and browser exit',async({page},info)=>{
- test.skip(info.project.name!=='desktop','Fullscreen browser support');test.setTimeout(120000);
- await page.setViewportSize({width:1024,height:768});await page.goto(route);await confirm(page);
- test.skip(!await page.evaluate(()=>document.fullscreenEnabled),'Fullscreen unavailable');
- const toggle=page.locator('.robby-settings .robby-fullscreen'),hud=page.locator('.robby-hud .robby-fullscreen');
- await expect(toggle).toHaveClass(/race-menu-toggle/);await expect(toggle.locator('i')).toBeVisible();await expect(toggle).toHaveAttribute('aria-pressed','false');
- const off=await toggle.locator('i').evaluate(el=>getComputedStyle(el,'::before').transform);
- await toggle.click();await expect.poll(()=>page.evaluate(()=>document.fullscreenElement?.id)).toBe('robby-shell');
- await expect(toggle).toHaveAttribute('aria-pressed','true');await expect(hud).toHaveAttribute('aria-pressed','true');
- expect(await toggle.locator('i').evaluate(el=>getComputedStyle(el,'::before').transform)).not.toBe(off);
- await toggle.click();await expect.poll(()=>page.evaluate(()=>document.fullscreenElement)).toBeNull();await expect(toggle).toHaveAttribute('aria-pressed','false');
- await hud.click();await expect(toggle).toHaveAttribute('aria-pressed','true');await page.evaluate(()=>document.exitFullscreen());
- await expect(toggle).toHaveAttribute('aria-pressed','false');await expect(hud).toHaveAttribute('aria-pressed','false');
+test('fullscreen is controlled only by the header and stays in sync with browser exit',async({page},info)=>{
+ test.setTimeout(120000);
+ await page.setViewportSize({width:info.project.name==='desktop'?1024:390,height:768});await page.goto(route);await confirm(page);
+ await expect(page.locator('.robby-menu .robby-fullscreen')).toHaveCount(0);
+ const hud=page.locator('.robby-hud .robby-fullscreen');await expect(page.locator('.robby-fullscreen')).toHaveCount(1);
+ if(!await page.evaluate(()=>document.fullscreenEnabled)){await expect(hud).toBeHidden();return;}
+ await expect(hud).toBeVisible();await expect(hud).toHaveAttribute('aria-pressed','false');
+ await hud.click();await expect.poll(()=>page.evaluate(()=>document.fullscreenElement?.id)).toBe('robby-shell');await expect(hud).toHaveAttribute('aria-pressed','true');
+ await hud.click();await expect.poll(()=>page.evaluate(()=>document.fullscreenElement)).toBeNull();await expect(hud).toHaveAttribute('aria-pressed','false');
+ await hud.click();await expect(hud).toHaveAttribute('aria-pressed','true');await page.evaluate(()=>document.exitFullscreen());await expect(hud).toHaveAttribute('aria-pressed','false');
 });
 
 
@@ -1153,7 +1150,7 @@ test('timeline fits fullscreen, starts the selected workshop, and remembers it f
  test.skip(info.project.name!=='desktop','Fullscreen browser support');test.setTimeout(150000);page.setDefaultTimeout(20000);
  await page.setViewportSize({width:1280,height:800});await page.goto(route);await confirm(page);
  test.skip(!await page.evaluate(()=>document.fullscreenEnabled),'Fullscreen unavailable');
- const shell=page.locator('#robby-shell');await page.locator('.robby-menu .robby-fullscreen').click();await expect.poll(()=>page.evaluate(()=>document.fullscreenElement?.id)).toBe('robby-shell');
+ const shell=page.locator('#robby-shell');await page.locator('.robby-hud .robby-fullscreen').click();await expect.poll(()=>page.evaluate(()=>document.fullscreenElement?.id)).toBe('robby-shell');
  await page.locator('#robby-level-open').click();await expect(page.locator('#robby-journey')).toBeVisible();
  expect(await page.locator('#robby-view').evaluate(el=>el.getBoundingClientRect().height)).toBeLessThanOrEqual(640);
  const scrollContainers=await page.locator('#robby-journey').evaluate(el=>[el,...el.querySelectorAll('*')].filter(e=>['auto','scroll'].includes(getComputedStyle(e).overflowY)&&e.scrollHeight>e.clientHeight+1).length);expect(scrollContainers).toBe(0);
@@ -1174,7 +1171,7 @@ test('timeline fits fullscreen, starts the selected workshop, and remembers it f
  await start(page);await expect(shell).toHaveAttribute('data-level','24');await expect(shell).toHaveAttribute('data-total-points','0');
 });
 
-test('pause menu groups adventure actions separately from sound, music and fullscreen',async({page},info)=>{
+test('pause menu groups adventure actions separately from sound and music',async({page},info)=>{
  test.setTimeout(240000);page.setDefaultTimeout(25000);
  const langs=info.project.name==='desktop'?['de','en','es','fr'] as const:['de'] as const;
  for(const lang of langs){
@@ -1185,7 +1182,7 @@ test('pause menu groups adventure actions separately from sound, music and fulls
   await expect(adventure).toBeVisible();await expect(settings).toBeVisible();
   for(const id of ['start','level-open','restart'])await expect(adventure.locator('#robby-'+id)).toBeVisible();
   await expect(adventure.locator('input')).toHaveCount(0);
-  await expect(settings.locator('#robby-sound')).toBeVisible();await expect(settings.locator('#robby-music')).toBeVisible();await expect(settings.locator('.robby-fullscreen')).toBeVisible();
+  await expect(settings.locator('#robby-sound')).toBeVisible();await expect(settings.locator('#robby-music')).toBeVisible();await expect(settings.locator('.robby-fullscreen')).toHaveCount(0);
   const layout=await page.locator('.robby-menu-controls').evaluate(controls=>{
    const play=controls.querySelector('.robby-play-group')!.getBoundingClientRect(),options=controls.querySelector('.robby-options-group')!.getBoundingClientRect(),start=controls.querySelector('#robby-start')!.getBoundingClientRect(),levels=controls.querySelector('.robby-level-actions')!.getBoundingClientRect();
    return {ordered:play.bottom<=options.top&&start.bottom<=levels.top,overflow:controls.scrollWidth>controls.clientWidth+1,targets:[...controls.querySelectorAll('button,label')].filter(el=>el.getClientRects().length).every(el=>el.getBoundingClientRect().height>=44)};
@@ -1193,9 +1190,9 @@ test('pause menu groups adventure actions separately from sound, music and fulls
   if(info.project.name==='desktop'){
    await page.locator('.robby-menu').screenshot({path:info.outputPath(`grouped-menu-${lang}.png`)});
    if(await page.evaluate(()=>document.fullscreenEnabled)){
-    await settings.locator('.robby-fullscreen').click();await expect.poll(()=>page.evaluate(()=>document.fullscreenElement?.id)).toBe('robby-shell');
+    await page.locator('.robby-hud .robby-fullscreen').click();await expect.poll(()=>page.evaluate(()=>document.fullscreenElement?.id)).toBe('robby-shell');
     const overflow=await page.locator('#robby-shell').evaluate(el=>el.scrollHeight>el.clientHeight+2||el.scrollWidth>el.clientWidth+2);expect(overflow,lang+' fullscreen').toBe(false);
-    await settings.locator('.robby-fullscreen').click();await expect.poll(()=>page.evaluate(()=>document.fullscreenElement)).toBeNull();
+    await page.locator('.robby-hud .robby-fullscreen').click();await expect.poll(()=>page.evaluate(()=>document.fullscreenElement)).toBeNull();
    }
   }else await page.locator('.robby-menu').screenshot({path:info.outputPath('grouped-menu-mobile.png')});
   if(lang==='de'){

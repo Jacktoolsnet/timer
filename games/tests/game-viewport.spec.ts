@@ -3,7 +3,7 @@ const games=[
  {route:'jacktools-racer',shell:'#race-shell',entry:'#race-entry-dialog',confirm:'#race-entry-confirm',start:'#race-start',state:'paused',full:'#race-fullscreen'},
  {route:'jacktools-racer-circuit',shell:'#circuit-shell',entry:'#race-entry-dialog',confirm:'#race-entry-confirm',start:'#circuit-start',state:'paused',full:'#circuit-fullscreen'},
  {route:'jackinvaders',shell:'#classic-shell',entry:'#invaders-entry',confirm:'#invaders-confirm',start:'#classic-start',state:'paused',full:'#classic-fullscreen'},
- {route:'jacktools-robby-quest',shell:'#robby-shell',entry:'#robby-entry',confirm:'#robby-entry-confirm',start:'#robby-start',state:'paused',full:'.robby-settings .robby-fullscreen'},
+ {route:'jacktools-robby-quest',shell:'#robby-shell',entry:'#robby-entry',confirm:'#robby-entry-confirm',start:'#robby-start',state:'paused',full:'.robby-hud .robby-fullscreen'},
 ];
 test.beforeEach(async({page})=>{
  await page.emulateMedia({reducedMotion:'reduce'});

@@ -46,8 +46,13 @@ die Symbolansicht ist separat wählbar. Die Portal-Farbpalette bleibt unverände
   Auswahl und Bewegungseinstellung bleiben im vorhandenen Einstellungsschlüssel.
   Bilder: `public/images/jackdoku/backgrounds/`, Prompts und Konzept:
   `design/jackdoku/background-prompts.json`, `design/jackdoku/BACKGROUNDS.md`.
+- Optionaler Transparenzregler im Pausenmenü (0–70 %, Standard 0 %): Glasflächen
+  für Spielfeld und Steuerelemente, ohne Zahlen, Symbole, Raster oder Fehlerlichter
+  auszublenden. Im vorhandenen Einstellungsschlüssel gespeichert und beim Löschen
+  zurückgesetzt; native Hochkontrastfarben behalten deckende Flächen.
 - Touch mit großen Elementtasten, Tastatur 1–9/Pfeile/Entf, N, Strg/Cmd+Z und
-  Leertaste/P für Pause; freiwilliger Browser-Vollbildmodus, gemeinsames X,
+  Leertaste/P für Pause; freiwilliger Browser-Vollbildmodus über den Header-Button
+  (kein zusätzlicher Schalter im Pausenmenü), gemeinsames X,
   automatische Pause beim Verlassen des Tabs, Startbestätigungen mit Widerruf.
 - Eigene Datenschutz-/Nutzungs-/Anleitungsseiten in vier Sprachen, Druckansicht,
   SEO/Schema, SVG-Markenzeichen und PNG-Vorschau aus der nativen SVG-Quelldatei
@@ -1800,9 +1805,9 @@ pausieren für ihre Spielbrett-Prüfungen den ersten Countdown-Frame über den e
 
 Die Spielaktionen stehen als eigene Gruppe **Abenteuer** zusammen: Start bzw.
 Fortsetzen als Hauptaktion, darunter Levelwahl und Neustart nebeneinander.
-**Einstellungen** bündelt ausschließlich Sound, Musik und den Vollbildschalter;
-Vollbild belegt eine volle Zeile unter den beiden Audio-Schaltern. Auf kleinen
-Geräten stehen die Einstellungen untereinander. Hilfe, Datenschutz/Bestätigungen
+**Einstellungen** bündelt ausschließlich Sound und Musik. Vollbild wird nur über
+den Icon-Button im Spielheader ein- und ausgeschaltet. Auf kleinen Geräten stehen
+die Audio-Einstellungen untereinander. Hilfe, Datenschutz/Bestätigungen
 und Rückkehr zur Games-Seite bleiben davon getrennt. Native Fieldsets/Legenden
 machen die Gruppierung auch für assistive Technik nachvollziehbar. Überschriften
 sind in DE/EN/ES/FR übersetzt; IDs und bestehende Spiel-/Schalterfunktionen bleiben.

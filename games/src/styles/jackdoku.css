@@ -14,20 +14,25 @@
 .doku-metrics div{display:grid;gap:2px}.doku-metrics span{font-size:10px;color:#a6c2c1}.doku-metrics b{font:600 16px ui-monospace,monospace;font-variant-numeric:tabular-nums}
 .doku-hud-actions{display:flex;gap:8px;align-self:start}.doku-hud-actions button{width:44px;height:44px;padding:0!important}
 .doku-stage{position:relative;flex:1;min-height:0;overflow:auto;overscroll-behavior:contain}
-.doku-play{display:grid;grid-template-columns:minmax(0,620px) minmax(250px,320px);gap:34px;align-items:start;justify-content:center;width:100%;max-width:1120px;margin:auto;padding:28px 30px calc(36px + var(--game-safe-bottom))}
+.doku-play{display:grid;grid-template-columns:minmax(0,620px) minmax(250px,320px);gap:34px;align-items:center;justify-content:center;width:100%;max-width:1120px;margin:auto;padding:28px 30px calc(36px + var(--game-safe-bottom))}
 .doku-board{width:100%;border:3px solid #638784;border-radius:9px;overflow:hidden;background:#e8f1ea;box-shadow:0 12px 55px #0004;aspect-ratio:1;color-scheme:light;display:grid;grid-template-rows:repeat(9,minmax(0,1fr));user-select:none;container-type:inline-size}
 .doku-row{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));min-height:0}
-#jackdoku-shell .doku-cell{position:relative;display:flex;min-width:0;min-height:0;padding:0;border:0;border-right:1px solid #b2c9c4;border-bottom:1px solid #b2c9c4;border-radius:0;background:#f5f8ee;color:#294c4f;font:450 30px/1 ui-monospace,monospace;font-size:clamp(18px,5cqw,38px)}
+#jackdoku-shell .doku-cell{position:relative;display:flex;min-width:0;min-height:0;padding:0;border:0;border-right:1px solid #b2c9c4;border-bottom:1px solid #b2c9c4;border-radius:0;--doku-cell-fill:#f5f8ee;background:var(--doku-cell-fill);color:#294c4f;font:450 30px/1 ui-monospace,monospace;font-size:clamp(18px,5cqw,38px)}
 #jackdoku-shell .doku-cell:nth-child(3n){border-right:2px solid #638784}
 #jackdoku-shell .doku-cell:last-child{border-right:0}
 .doku-row:nth-child(3n) .doku-cell{border-bottom:2px solid #638784!important}
 .doku-row:last-child .doku-cell{border-bottom:0!important}
-#jackdoku-shell .doku-cell.given{font-weight:750;color:#183737;background:#e9f0e5}
-#jackdoku-shell .doku-cell.related{background:#dcebe3}
-#jackdoku-shell .doku-cell.same{background:#b3dfcf;color:#153a32}
-#jackdoku-shell .doku-cell.selected{background:#a1dbc7;box-shadow:inset 0 0 0 3px #24786a;z-index:1}
-#jackdoku-shell .doku-cell.error{color:#a22636;background:#f7d8d6}
-#jackdoku-shell .doku-cell.error:after{content:'!';position:absolute;right:4px;top:3px;font:700 11px/1 system-ui}
+#jackdoku-shell .doku-cell.given{font-weight:750;color:#183737;--doku-cell-fill:#e9f0e5}
+#jackdoku-shell .doku-cell.related{--doku-cell-fill:#dcebe3}
+#jackdoku-shell .doku-cell.same{--doku-cell-fill:#b3dfcf;color:#153a32}
+#jackdoku-shell .doku-cell.selected{--doku-cell-fill:#a1dbc7;box-shadow:inset 0 0 0 3px #24786a;z-index:1}
+#jackdoku-shell .doku-cell.error{color:#a22636;--doku-cell-fill:#f7d8d6}
+/* An inset red light remains visible over numbers, symbols and full colour fills. */
+#jackdoku-shell .doku-cell.error:after{content:'';position:absolute;inset:0;z-index:3;pointer-events:none;background:#ff25452e;box-shadow:inset 0 0 0 3px #e5324c,inset 0 0 20px 4px #ff2545b3}
+#jackdoku-shell .doku-cell.error .doku-symbol{color:#a22636}
+#jackdoku-shell .doku-cell.check-scan:not(.error):after{content:'';position:absolute;inset:0;z-index:3;pointer-events:none;animation:doku-check-light 280ms ease-out both}
+@keyframes doku-check-light{0%,20%{background:#d7fff1aa;box-shadow:inset 0 0 0 3px #f4fff9,inset 0 0 24px 6px #7fffdde6}100%{background:transparent;box-shadow:inset 0 0 0 0 transparent,inset 0 0 0 0 transparent}}
+@media(prefers-reduced-motion:reduce){#jackdoku-shell .doku-cell.check-scan:after{animation:none}}
 #jackdoku-shell .doku-cell.hint-cell{box-shadow:inset 0 0 0 3px #bb8439}
 #jackdoku-shell .doku-cell:focus-visible{outline:3px solid #173b3b;outline-offset:-4px;z-index:2}
 .doku-cell .doku-symbol{color:#246f69}.doku-cell.given .doku-symbol{color:#143f40}
@@ -45,7 +50,6 @@
 #jackdoku-shell[data-mode=colors] .doku-cell.same>.doku-color{box-shadow:inset 0 0 0 3px #ffffffd9,inset 0 0 22px 5px #ffffff9e;filter:brightness(1.15)}
 #jackdoku-shell[data-mode=colors] .doku-cell:is(.selected,.hint-cell):before{content:'';position:absolute;inset:3px;border:2px solid #fff;border-radius:2px;box-shadow:0 0 0 2px #173b3b,inset 0 0 0 1px #173b3b;z-index:2;pointer-events:none}
 #jackdoku-shell[data-mode=colors] .doku-cell.hint-cell:before{border-color:#ffe19c;box-shadow:0 0 0 2px #795113}
-#jackdoku-shell[data-mode=colors] .doku-cell.error:after{right:3px;top:3px;display:grid;place-items:center;width:16px;height:16px;border:1px solid #9a1e35;border-radius:50%;background:#fff0ee;color:#9a1e35;z-index:3;pointer-events:none}
 .doku-notes-grid{position:absolute;inset:4px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(3,minmax(0,1fr));font:11px/1 ui-monospace,monospace;color:#4a6d6c}
 .doku-notes-grid>span{display:grid;place-items:center;min-height:0;min-width:0}.doku-notes-grid .doku-symbol{width:80%;height:80%}.doku-notes-grid .doku-color{width:90%;height:90%;border-radius:2px}
 .doku-tools{min-width:0;display:grid;gap:16px}
@@ -59,6 +63,7 @@
 .doku-keypad small{position:absolute;right:7px;bottom:5px;font:10px system-ui;color:#42655c}
 .doku-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 #jackdoku-shell .doku-actions button{font-size:12px;justify-content:flex-start;padding:11px 9px}
+#doku-check{grid-column:span 2}
 .doku-status{min-height:2.8em;margin:0;color:#c5e3d8;font-size:12px;line-height:1.6}
 .doku-controls{margin:0;color:#91b3b3;font-size:11px;line-height:1.65}
 .doku-hint-panel{border:1px solid #a68a50;border-radius:10px;padding:16px;background:#27382e}
@@ -73,7 +78,8 @@
 .doku-menu-columns{display:grid;grid-template-columns:1fr 1fr;gap:28px;margin-top:22px}.doku-menu-columns>section{min-width:0}
 #jackdoku-shell .doku-primary{background:#95e5c8;border-color:#baf3d9;color:#123d35;font-weight:700}
 #jackdoku-shell .doku-primary:hover{background:#bcf5dc}
-#doku-start,#doku-new{width:100%}
+.doku-puzzle-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+#doku-start,#doku-new{width:100%;min-width:0}
 .doku-difficulties{border:0;padding:0;margin:18px 0;display:grid;gap:7px}.doku-difficulties legend{font-size:11px;color:#a5c7bf;margin-bottom:8px}
 .doku-difficulties label{display:flex;align-items:center;gap:12px;padding:9px 12px;border:1px solid #416368;border-radius:9px;cursor:pointer;background:#142e37}
 .doku-difficulties label:has(input:checked){border-color:#8de3c7;background:#20463e}
@@ -85,12 +91,9 @@
 .doku-switch input:before{content:'';position:absolute;left:3px;top:3px;width:18px;height:18px;border-radius:50%;background:#c9e6d9}
 .doku-switch input:checked{background:#95e5c8}.doku-switch input:checked:before{transform:translateX(18px);background:#193e37}
 .doku-menu details{padding:12px 0;border-top:1px solid #416368}.doku-menu summary{cursor:pointer;color:#d8eee4;font-size:13px}
-.doku-menu details p{font-size:12px;line-height:1.8;color:#a7c7bf}
 .doku-stat{display:grid;grid-template-columns:1fr auto;gap:6px;margin:12px 0;padding:10px;background:#102b32;border-radius:8px;font-size:11px}.doku-stat b{color:#9fe8cf}.doku-stat span{color:#a7c7bf}
 .doku-menu-footer{display:flex;flex-wrap:wrap;gap:8px;border-top:1px solid #416368;padding-top:18px;margin-top:22px}
 #jackdoku-shell .doku-menu-footer button{font-size:11px}
-.doku-menu-footer nav{display:flex;flex-wrap:wrap;gap:16px;width:100%;margin-top:8px}
-.doku-menu-footer a{color:#a8c9c2;font-size:11px;min-height:28px}
 @media(min-width:850px) and (max-height:760px){
  .doku-menu{padding:20px}.doku-menu-heading{padding-bottom:14px;gap:12px}.doku-menu-heading img{width:44px;height:44px}.doku-menu h2{font-size:22px;margin:6px 0}.doku-menu h3{margin-bottom:10px}.doku-menu-columns{margin-top:16px;gap:24px}
  .doku-difficulties{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:14px 0}.doku-difficulties label{gap:7px;min-height:44px;padding:8px}.doku-difficulties small{display:none}.doku-menu-footer{margin-top:16px;padding-top:14px}
@@ -164,7 +167,7 @@
 #doku-background-open b{font-size:12px;font-weight:600}#doku-background-open small{font-size:11px;color:#accdc3}
 .doku-background-mini{position:relative;display:grid;place-items:center;flex:none;width:72px;height:42px;overflow:hidden;border:1px solid #5b807b;border-radius:6px;background:linear-gradient(145deg,#24484a,#102a37)}
 .doku-background-mini img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:1}
-.doku-menu-toggles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;padding:14px 0}
+.doku-menu-toggles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;padding:14px 0}
 .doku-menu-toggles .doku-switch{padding:0;flex-direction:column;align-items:flex-start;justify-content:space-between;gap:8px;font-size:11px}
 .doku-switch input:disabled{opacity:.45;cursor:default}
 .doku-background-panel{width:min(100%,1040px);min-width:0;padding:24px;border:1px solid #72958e;border-top:3px solid #9de8d0;border-radius:8px 8px 24px 8px;background:#102d35f7;box-shadow:0 12px 65px #0005}
@@ -191,3 +194,27 @@
 @media(max-width:850px){.doku-background-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.doku-background-panel{padding:18px}.doku-particles i:nth-child(n+13){display:none}}
 @media(max-width:650px){.doku-background-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.doku-background-panel{padding:14px}.doku-background-heading{top:0;gap:12px}.doku-background-toolbar{gap:14px}.doku-background-toolbar>.doku-switch{width:100%;margin-left:0}.doku-background-option>span:not(.doku-background-check):not(.doku-background-empty){font-size:11px;min-height:38px}.doku-background-none{flex-basis:100%}}
 @media(prefers-reduced-motion:reduce){.doku-background-images picture{transition:none}.doku-backdrop :is(.doku-mist,.doku-particles){display:none!important}.doku-backdrop *{animation:none!important}}
+
+/* Fade surfaces rather than whole elements: glyphs, focus and error lights stay
+ * opaque. Two shared glass layers avoid 81 individual backdrop filters. */
+.doku-transparency{margin-top:12px;padding:10px 12px 0;border:1px solid #416368;border-radius:10px;background:#142e3759}
+.doku-transparency>div{display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:12px}
+.doku-transparency output{font:12px ui-monospace,monospace;font-variant-numeric:tabular-nums;color:#a1edcf}
+#jackdoku-shell #doku-transparency{display:block;width:100%;height:44px;margin:0;accent-color:#95e5c8;cursor:pointer}
+@media(forced-colors:none){
+ #jackdoku-shell[data-translucent=true] .doku-board{background:transparent;backdrop-filter:blur(4px)}
+ #jackdoku-shell[data-translucent=true] .doku-cell{background:color-mix(in srgb,var(--doku-cell-fill) var(--doku-surface-opacity),transparent)}
+ #jackdoku-shell[data-translucent=true][data-background] .doku-hud{background:color-mix(in srgb,#0b252c var(--doku-control-opacity),transparent);backdrop-filter:blur(6px)}
+ #jackdoku-shell[data-translucent=true][data-background] .doku-tools{background:color-mix(in srgb,#0c262e var(--doku-surface-opacity),transparent);border:1px solid #6c968580;border-radius:14px;padding:14px;backdrop-filter:blur(6px)}
+ #jackdoku-shell[data-translucent=true] .doku-keypad button{background:color-mix(in srgb,#eff5e9 var(--doku-surface-opacity),transparent)}
+ #jackdoku-shell[data-translucent=true] .doku-keypad small{padding:1px 2px;border-radius:3px;background:#f4faefeb;color:#214846}
+ #jackdoku-shell[data-translucent=true] .doku-actions button{background:color-mix(in srgb,#19343f var(--doku-control-opacity),transparent)}
+ #jackdoku-shell[data-translucent=true] .doku-actions button[aria-pressed=true]{background:color-mix(in srgb,#86e2cb var(--doku-control-opacity),transparent)}
+ #jackdoku-shell[data-translucent=true] :is(.doku-cell,.doku-keypad) .doku-digit{padding:2px 6px;border-radius:6px;background:#f4faefeb}
+ #jackdoku-shell[data-translucent=true] :is(.doku-cell,.doku-keypad) .doku-symbol{padding:3px;border-radius:7px;background:#f4faefeb}
+ #jackdoku-shell[data-translucent=true] .doku-notes-grid .doku-digit{padding:0 1px;border-radius:2px}
+ #jackdoku-shell[data-translucent=true] .doku-notes-grid .doku-symbol{padding:0;border-radius:2px}
+ #jackdoku-shell[data-translucent=true] .doku-cell:has(>.doku-color){background:transparent}
+ #jackdoku-shell[data-translucent=true] :is(.doku-cell>.doku-color,.doku-keypad .doku-color){background:color-mix(in srgb,var(--token-color) var(--doku-color-opacity),transparent)}
+ #jackdoku-shell[data-translucent=true] .doku-tools :is(.doku-status,.doku-controls):not(:empty){padding:6px 8px;border-radius:7px;background:#0c262edb}
+}
