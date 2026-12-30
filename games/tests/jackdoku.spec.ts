@@ -210,7 +210,7 @@ test('entry checking lights occupied cells in order and leaves a red glow withou
  expect(JSON.parse((await page.locator('#doku-board').getAttribute('data-scan-order'))!)).toEqual(order);
  const cell=page.locator(`[data-cell="${wrong.cell}"]`);await expect(cell).toHaveAttribute('aria-invalid','true');
  expect(await cell.evaluate(el=>getComputedStyle(el,'::after').content)).toBe('""');
- expect((await saved(page)).checks).toBe(1);await expect(page.locator('#doku-status')).toHaveText(jackdokuCopy.de.checkBad);
+ expect((await saved(page)).checks).toBe(1);await expect(page.locator('#doku-toast')).toHaveAttribute('data-kind','warning');await expect(page.locator('#doku-status')).toBeEmpty();
  await page.screenshot({path:info.outputPath('jackdoku-check-errors.png')});
 });
 
@@ -227,6 +227,22 @@ test('reduced-motion checking keeps errors visible in every display and clears t
  await page.locator(`[data-cell="${wrong.cell}"]`).click();await page.keyboard.press(String(puzzle.solution[wrong.cell]));
  await expect(page.locator('#doku-board .error')).toHaveCount(0);await page.locator('#doku-check').click();await expect(page.locator('#doku-toast-message')).toHaveText(jackdokuCopy.de.checkGood);await expect(page.locator('#doku-status')).toBeEmpty();
  expect((await saved(page)).checks).toBe(4);
+});
+
+test('incorrect entries and blocked hints use a warning toast instead of inline text, then return to a success toast after correction',async({page},info)=>{
+ const {wrong,puzzle}=await prepareCheck(page),toast=page.locator('#doku-toast'),cell=page.locator(`[data-cell="${wrong.cell}"]`);
+ for(const mode of ['numbers','symbols','colors']){
+  if(mode!=='numbers')await setDisplay(page,mode);
+  await page.locator('#doku-check').click();await expect(toast).toHaveAttribute('data-kind','warning');await expect(toast).toBeVisible();
+  await expect(page.locator('#doku-toast-message')).toHaveText(jackdokuCopy.de.checkBad);await expect(page.locator('#doku-status')).toBeEmpty();
+  await expect(page.locator('.doku-toast-warning')).toBeVisible();await expect(page.locator('.doku-toast-success')).toBeHidden();await expect(cell).toHaveAttribute('aria-invalid','true');
+ }
+ await page.screenshot({path:info.outputPath('jackdoku-check-warning-toast.png'),animations:'disabled'});
+ await expect(toast).toBeHidden({timeout:3500});await expect(cell).toHaveAttribute('aria-invalid','true');
+ await page.locator('#doku-hint').click();await expect(toast).toBeVisible();await expect(toast).toHaveAttribute('data-kind','warning');await expect(page.locator('#doku-status')).toBeEmpty();await expect(page.locator('#doku-hint-panel')).toBeHidden();
+ await cell.click();await page.keyboard.press(String(puzzle.solution[wrong.cell]));await page.locator('#doku-check').click();
+ await expect(toast).toHaveAttribute('data-kind','success');await expect(page.locator('#doku-toast-message')).toHaveText(jackdokuCopy.de.checkGood);
+ await expect(page.locator('.doku-toast-success')).toBeVisible();await expect(page.locator('.doku-toast-warning')).toBeHidden();await expect(page.locator('#doku-board .error')).toHaveCount(0);await expect(page.locator('#doku-status')).toBeEmpty();
 });
 
 test('successful entry checks show a themed non-blocking toast for three seconds in every display',async({page},info)=>{

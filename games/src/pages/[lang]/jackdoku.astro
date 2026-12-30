@@ -83,7 +83,7 @@ const docs=(['privacy','terms','usage'] as const).map(kind=>({kind,label:c[kind]
     </section>
    </div>
   </div>
-  <div id="doku-toast" class="doku-toast" data-visible="false" role="status" aria-live="polite" aria-atomic="true"><span class="doku-toast-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></svg></span><span id="doku-toast-message"></span></div>
+  <div id="doku-toast" class="doku-toast" data-visible="false" data-kind="success" role="status" aria-live="polite" aria-atomic="true"><span class="doku-toast-icon" aria-hidden="true"><svg class="doku-toast-success" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></svg><svg class="doku-toast-warning" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v6m0 4h.01"/></svg></span><span id="doku-toast-message"></span></div>
   <dialog id="doku-entry" closedby="none" aria-labelledby="doku-entry-title">
    <form id="doku-entry-form"><div><p class="doku-eyebrow">JACKTOOLS / JACKDOKU</p><h2 id="doku-entry-title" tabindex="-1" autofocus>{c.confirmTitle}</h2><p>{c.confirmBody}</p><p>{c.confirmNote}</p></div><div class="doku-entry-checks">
     <label class="doku-switch"><input type="checkbox" role="switch" name="age" required/><span>{c.age}</span></label>

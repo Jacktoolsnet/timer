@@ -239,6 +239,11 @@
 .doku-toast[data-visible=true]{visibility:visible;opacity:1;transform:translate(-50%,0)}
 .doku-toast-icon{display:grid;place-items:center;flex:none;width:32px;height:32px;border:1px solid var(--doku-accent-light);border-radius:50%;background:color-mix(in srgb,var(--doku-accent) 20%,#102b32);color:var(--doku-accent-light)}
 .doku-toast-icon svg{width:21px;height:21px;stroke-width:2}
+.doku-toast-icon .doku-toast-warning{display:none}
+.doku-toast[data-kind=warning]{border-color:#edac90;background:#2a2029fa;color:#ffe7d6;box-shadow:0 12px 36px #0006,0 0 24px #ef987b26}
+.doku-toast[data-kind=warning] .doku-toast-icon{border-color:#edac90;background:#4c2b31;color:#ffc6aa}
+.doku-toast[data-kind=warning] .doku-toast-success{display:none}
+.doku-toast[data-kind=warning] .doku-toast-warning{display:block}
 @media(prefers-reduced-motion:no-preference){.doku-toast{transition:opacity .18s ease,transform .18s ease,visibility .18s}.doku-toast[data-visible=true]{transition-delay:0s}}
 @media(max-width:650px){.doku-toast{bottom:calc(14px + var(--game-safe-bottom,0px));padding:12px;gap:10px;font-size:13px;border-radius:13px}}
 

@@ -53,15 +53,19 @@ if(shell){
   el('background-reduced').hidden=!record||!reducedMotion.matches;
  }
  function closeBackgrounds(focus=false){el('background-panel').hidden=true;el('main-menu').hidden=false;overlay.scrollTop=0;if(focus)el('background-open').focus({preventScroll:true});}
- function setStatus(text:string){el('status').textContent=text;}
+ function setStatus(text:string){
+  // Validation feedback uses the floating toast, never the inline help area.
+  el('status').textContent=text===c.checkBad?'':text;
+  if(text===c.checkBad)showToast(text,'warning');
+ }
  function dismissToast(immediate=true){
   window.clearTimeout(toastTimer);window.clearTimeout(toastClearTimer);toastTimer=toastClearTimer=undefined;
   el('toast').dataset.visible='false';
   const clear=()=>{el('toast-message').textContent='';toastClearTimer=undefined;};
   if(immediate||reducedMotion.matches)clear();else toastClearTimer=window.setTimeout(clear,180);
  }
- function showToast(text:string){
-  dismissToast();el('toast-message').textContent=text;el('toast').dataset.visible='true';
+ function showToast(text:string,kind:'success'|'warning'='success'){
+  dismissToast();el('toast').dataset.kind=kind;el('toast-message').textContent=text;el('toast').dataset.visible='true';
   toastTimer=window.setTimeout(()=>dismissToast(false),3000);
  }
 
