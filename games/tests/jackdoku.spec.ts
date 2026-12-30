@@ -62,6 +62,21 @@ test('icon display controls switch during play, work by keyboard and touch, and 
  await page.screenshot({path:info.outputPath('jackdoku-display-icons.png')});
 });
 
+test('symbol keypad shows only symbols while keyboard shortcuts and button input still use canonical values',async({page},info)=>{
+ await page.goto(route);await start(page);await setDisplay(page,'symbols');
+ const state=await saved(page),puzzle=createPuzzle(state.difficulty,state.seed),free=puzzle.givens.flatMap((v,i)=>!v?[i]:[]);
+ await expect(page.locator('.doku-keypad [data-key]')).toHaveCount(0);await expect(page.locator('.doku-keypad .doku-symbol svg')).toHaveCount(9);
+ for(let value=1;value<=9;value++){
+  const key=page.locator(`.doku-keypad [data-value="${value}"]`);
+  await expect(key).toHaveText('');await expect(key).toHaveAttribute('aria-label',`${value}: ${jackdokuCopy.de.symbolNames[value-1]}`);
+ }
+ const first=page.locator(`[data-cell="${free[0]}"]`),second=page.locator(`[data-cell="${free[1]}"]`);
+ await first.click();await page.keyboard.press(String(puzzle.solution[free[0]]));await expect(first).toHaveAttribute('data-value',String(puzzle.solution[free[0]]));
+ await second.click();const key=page.locator(`.doku-keypad [data-value="${puzzle.solution[free[1]]}"]`);if(info.project.name==='mobile')await key.tap();else await key.click();
+ await expect(second).toHaveAttribute('data-value',String(puzzle.solution[free[1]]));await expect(page.locator('#jackdoku-shell')).toHaveAttribute('data-mode','symbols');
+ await page.screenshot({path:info.outputPath('jackdoku-symbol-keys.png')});
+});
+
 test('cell positions stay accessible without visible coordinate messages',async({page})=>{
  for(const lang of ['de','en','es','fr'] as const){
   await page.goto('/'+lang+'/jackdoku/');await start(page);
@@ -80,9 +95,17 @@ test('paused puzzle actions share one row with large touch targets in every lang
   await expect(page.locator('#doku-start')).toHaveText(jackdokuCopy[lang].resume);
   await expect(page.locator('.doku-difficulties small')).toHaveCount(0);
   await expect(page.locator('.doku-difficulties label')).toHaveText([jackdokuCopy[lang].easy,jackdokuCopy[lang].medium,jackdokuCopy[lang].hard]);
-  for(const viewport of [{width:1440,height:1000},{width:1024,height:600},{width:390,height:844},{width:320,height:568},{width:844,height:390}]){
+  for(const viewport of [{width:1440,height:1000},{width:1024,height:600},{width:390,height:844},{width:320,height:568},{width:844,height:390},{width:651,height:800}]){
    await page.setViewportSize(viewport);
-   for(const label of await page.locator('.doku-difficulties label').all())expect((await label.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+   const choices=await page.locator('.doku-difficulties label').all(),cards=await Promise.all(choices.map(label=>label.boundingBox()));
+   for(const [i,label] of choices.entries()){
+    const box=cards[i]!;expect(box.height).toBeGreaterThanOrEqual(44);expect(box.y).toBeCloseTo(cards[0]!.y,0);if(i)expect(box.x).toBeGreaterThanOrEqual(cards[i-1]!.x+cards[i-1]!.width);
+    expect(await label.evaluate(el=>el.scrollWidth<=el.clientWidth)).toBe(true);
+   }
+   await expect(page.locator('.doku-menu-columns > section:first-child .doku-menu-footer button')).toHaveCount(2);
+   const footer=(await page.locator('.doku-menu-footer').boundingBox())!,difficulty=(await page.locator('.doku-difficulties').boundingBox())!;
+   expect(footer.y).toBeGreaterThanOrEqual(difficulty.y+difficulty.height);
+   expect(await page.locator('.doku-menu-footer').evaluate(el=>el.scrollWidth<=el.clientWidth)).toBe(true);
    const resume=(await page.locator('#doku-start').boundingBox())!,fresh=(await page.locator('#doku-new').boundingBox())!;
    expect(Math.abs(resume.y-fresh.y)).toBeLessThan(1);expect(Math.abs(resume.height-fresh.height)).toBeLessThan(1);expect(fresh.x).toBeGreaterThan(resume.x+resume.width);
    for(const box of [resume,fresh]){expect(box.width).toBeGreaterThanOrEqual(44);expect(box.height).toBeGreaterThanOrEqual(44);expect(box.x+box.width).toBeLessThanOrEqual(viewport.width);}
@@ -597,6 +620,7 @@ test('colour cells fill the grid and matching values glow after entry and select
  const borders=await cell.evaluate(el=>({x:parseFloat(getComputedStyle(el).borderRightWidth),y:parseFloat(getComputedStyle(el).borderBottomWidth)}));
  expect(fill.width).toBeCloseTo(box.width-borders.x,0);expect(fill.height).toBeCloseTo(box.height-borders.y,0);
  await expect(cell.locator('.doku-color-cursor')).toBeVisible();
+ await page.mouse.move(0,0); // Selection has a brush; only pointer hover adds a rim.
  expect(await cell.evaluate(el=>getComputedStyle(el,':before').content)).toBe('none');
  await page.screenshot({path:info.outputPath('jackdoku-colour-glow.png')});
  const other=page.locator('#doku-board .doku-cell:not(.same)[data-given=true]').first(),otherValue=await other.getAttribute('data-value');
@@ -661,6 +685,40 @@ test('all eight appearance palettes theme highlights and check glows live withou
  await page.screenshot({path:info.outputPath('jackdoku-theme-hint.png'),animations:'disabled'});
 });
 
+test('colour hover highlights only the border without darkening empty fields, colours, notes or errors',async({page},info)=>{
+ await page.goto(route);await start(page);await setDisplay(page,'colors');
+ const state=await saved(page),puzzle=createPuzzle(state.difficulty,state.seed),free=puzzle.givens.flatMap((v,i)=>!v?[i]:[]);
+ const note=page.locator(`[data-cell="${free[0]}"]`);await note.click();await page.locator('#doku-notes').click();await page.keyboard.press('2');await page.locator('#doku-notes').click();
+ const wrong=page.locator(`[data-cell="${free[1]}"]`),duplicate=PEERS[free[1]].map(i=>puzzle.givens[i]).find(Boolean)!;
+ await wrong.click();await page.keyboard.press(String(duplicate));await expect(wrong).toHaveClass(/error/);
+ const selected=await page.locator('#doku-board .selected').getAttribute('data-cell'),before=await saved(page);
+ const targets=[page.locator('#doku-board .doku-cell[data-value="0"]:not(.related):not(.selected)').first(),page.locator('#doku-board .doku-cell.related[data-value="0"]').first(),page.locator('#doku-board .doku-cell[data-given=true]:not(.error)').first(),note,wrong];
+ const styles=(cell:typeof wrong)=>cell.evaluate(el=>{
+  const s=getComputedStyle(el),color=el.querySelector('.doku-color'),c=color?getComputedStyle(color):null;
+  return {background:s.backgroundColor,filter:s.filter,border:s.borderRightColor,token:c?.backgroundColor,tokenFilter:c?.filter,tokenGlow:c?.boxShadow,error:getComputedStyle(el,':after').boxShadow};
+ });
+ const hasHover=await page.evaluate(()=>matchMedia('(hover:hover) and (pointer:fine)').matches);
+ for(const motion of ['reduce','no-preference'] as const){
+  await page.emulateMedia({reducedMotion:motion});
+  for(const cell of targets){
+   await page.mouse.move(0,0);const plain=await styles(cell);await cell.hover();expect(await styles(cell)).toEqual(plain);
+   expect(plain.filter).toBe('none');
+   const rim=await cell.evaluate(el=>{const s=getComputedStyle(el,':before');return {content:s.content,background:s.backgroundColor,border:s.borderTopStyle,events:s.pointerEvents};});
+   expect(rim.content).toBe(hasHover?'""':'none');if(hasHover){expect(rim.background).toBe('rgba(0, 0, 0, 0)');expect(rim.border).toBe('solid');expect(rim.events).toBe('none');}
+  }
+ }
+ await expect(wrong).toHaveAttribute('aria-invalid','true');await expect(wrong.locator('.doku-color-cursor')).toBeVisible();
+ await page.mouse.move(0,0);expect(await wrong.evaluate(el=>getComputedStyle(el,':before').content)).toBe('none');
+ const plain=targets[0];await plain.hover();
+ if(hasHover){
+  const old=await plain.evaluate(el=>getComputedStyle(el,':before').borderTopColor);await page.evaluate(()=>document.documentElement.dataset.palette='blue');
+  expect(await plain.evaluate(el=>getComputedStyle(el,':before').borderTopColor)).not.toBe(old);
+  await page.screenshot({path:info.outputPath('jackdoku-colour-hover-border.png')});
+ }
+ await expect(page.locator('#doku-board .selected')).toHaveAttribute('data-cell',selected!);
+ const after=await saved(page);expect(after.values).toEqual(before.values);expect(after.notes).toEqual(before.notes);expect(after.history).toEqual(before.history);
+});
+
 test('colour mode separates every cell and emphasises the 3×3 blocks without changing other modes',async({page},info)=>{
  await page.goto(route);await start(page);await setDisplay(page,'colors');
  const borders=()=>page.locator('#doku-board .doku-cell').evaluateAll(cells=>cells.map(cell=>{
@@ -693,7 +751,7 @@ test('pure colours, landscape layout and clearing local data preserve only the c
  const tile=page.locator('#doku-board .doku-cell > .doku-color').first(),cell=tile.locator('..');
  const tileBox=(await tile.boundingBox())!,cellBox=(await cell.boundingBox())!;
  expect(tileBox.width/cellBox.width).toBeGreaterThan(.85);expect(tileBox.height/cellBox.height).toBeGreaterThan(.85);
- await expect(tile).toBeEmpty();await expect(page.locator('.doku-keypad .doku-color svg')).toHaveCount(0);await expect(page.locator('.doku-keypad [data-key]:visible')).toHaveCount(0);
+ await expect(tile).toBeEmpty();await expect(page.locator('.doku-keypad .doku-color svg')).toHaveCount(0);await expect(page.locator('.doku-keypad [data-key]')).toHaveCount(0);
  await expect(page.locator('#doku-board .doku-color svg')).toHaveCount(0);await page.setViewportSize({width:844,height:390});
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth&&document.documentElement.scrollHeight<=innerHeight+1)).toBe(true);
  const board=(await page.locator('#doku-board').boundingBox())!,tools=(await page.locator('.doku-tools').boundingBox())!;expect(tools.x).toBeGreaterThanOrEqual(board.x+board.width);

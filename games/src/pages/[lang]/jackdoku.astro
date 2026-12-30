@@ -28,7 +28,7 @@ const docs=(['privacy','terms','usage'] as const).map(kind=>({kind,label:c[kind]
     </div>
     <aside class="doku-tools" aria-label={c.settings}>
      <div class="doku-display" role="group" aria-label={c.display}>{(['numbers','symbols','colors'] as const).map(mode=><button type="button" data-doku-mode={mode} aria-pressed={mode==='numbers'?'true':'false'} aria-label={c[mode]} title={c[mode]}><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">{mode==='numbers'&&<path d="m2 9 2-2v10m-2 0h4m3-8c0-3 5-3 5 0 0 2-5 5-5 8h5m4-10h3l-2 4c4 0 4 6 0 6h-1"/>}{mode==='symbols'&&<><circle cx="6" cy="7" r="3.5"/><rect x="14" y="3.5" width="7" height="7" rx="1"/><path d="m12 13 5 8H7Z"/></>}{mode==='colors'&&<><circle cx="8" cy="8" r="5" fill="#2457ed" stroke="none"/><circle cx="16" cy="8" r="5" fill="#ef43ad" stroke="none"/><circle cx="12" cy="16" r="5" fill="#f5d524" stroke="none"/></>}</svg></button>)}</div>
-     <div id="doku-keypad" class="doku-keypad" role="group" aria-label={c.display}>{Array.from({length:9},(_,i)=><button type="button" data-value={i+1}><span data-token>{i+1}</span><small data-key aria-hidden="true"></small></button>)}</div>
+     <div id="doku-keypad" class="doku-keypad" role="group" aria-label={c.display}>{Array.from({length:9},(_,i)=><button type="button" data-value={i+1}><span data-token>{i+1}</span></button>)}</div>
      <div class="doku-actions">
       <button id="doku-notes" type="button" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 16 12-12 4 4L8 20H4ZM13 7l4 4"/></svg>{c.notes}</button>
       <button id="doku-erase" type="button"><RaceIcon name="trash"/>{c.erase}</button>
@@ -60,6 +60,7 @@ const docs=(['privacy','terms','usage'] as const).map(kind=>({kind,label:c[kind]
       <section><h3>{c.newSection}</h3><div class="doku-puzzle-actions"><button class="doku-primary" id="doku-start" type="button">{c.play}</button><button id="doku-new" type="button"><RaceIcon name="restart"/>{c.newGame}</button></div>
        <fieldset class="doku-difficulties"><legend>{c.difficulty}</legend>{(['easy','medium','hard'] as const).map(d=><label><input type="radio" name="doku-level" value={d} checked={d==='easy'}/><span><b>{c[d]}</b></span></label>)}</fieldset>
        <p id="doku-storage" class="doku-storage" role="status" hidden></p>
+       <footer class="doku-menu-footer"><button id="doku-privacy" type="button"><RaceIcon name="privacy"/>{c.manage}</button><button id="doku-clear" type="button"><RaceIcon name="trash"/>{c.clear}</button></footer>
       </section>
       <section><h3>{c.settings}</h3>
        <button id="doku-background-open" type="button"><span class="doku-background-mini"><img id="doku-background-preview" width="72" height="42" alt="" hidden/><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 18 5-7 4 5 3-4 6 6M16 5h.01"/></svg></span><span><b>{c.backgrounds}</b><small id="doku-background-current">{c.noBackground}</small></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>
@@ -70,7 +71,6 @@ const docs=(['privacy','terms','usage'] as const).map(kind=>({kind,label:c[kind]
        <details class="doku-personal"><summary>{c.stats}</summary><div id="doku-stats"></div></details>
       </section>
      </div>
-     <footer class="doku-menu-footer"><button id="doku-privacy" type="button"><RaceIcon name="privacy"/>{c.manage}</button><button id="doku-clear" type="button"><RaceIcon name="trash"/>{c.clear}</button></footer>
     </section>
     <section id="doku-background-panel" class="doku-background-panel" hidden aria-labelledby="doku-background-title">
      <header class="doku-background-heading"><button id="doku-background-back" type="button" aria-label={c.backgroundBack} title={c.backgroundBack}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14 5-7 7 7 7M7 12h14"/></svg></button><h2 id="doku-background-title" tabindex="-1">{c.chooseBackground}</h2></header>

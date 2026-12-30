@@ -138,7 +138,7 @@ if(shell){
    cell.innerHTML=v?token(v,mode):notes.length?`<span class="doku-notes-grid" aria-hidden="true">${Array.from({length:9},(_,n)=>`<span>${run.notes[i]&(1<<n)?token(n+1,mode):''}</span>`).join('')}</span>`:'';
    if(mode==='colors'&&i===selected)cell.insertAdjacentHTML('beforeend',colorCursor);
   }
-  for(const key of keys){const v=Number(key.dataset.value);key.querySelector('[data-token]')!.innerHTML=token(v,mode);const badge=key.querySelector<HTMLElement>('[data-key]')!;badge.textContent=String(v);badge.hidden=mode!=='symbols';key.setAttribute('aria-label',mode==='numbers'?String(v):`${v}: ${label(v)}`);key.disabled=!playing||finished(run);}
+  for(const key of keys){const v=Number(key.dataset.value);key.querySelector('[data-token]')!.innerHTML=token(v,mode);key.setAttribute('aria-label',mode==='numbers'?String(v):`${v}: ${label(v)}`);key.disabled=!playing||finished(run);}
   for(const button of shell!.querySelectorAll<HTMLButtonElement>('[data-doku-mode]'))button.setAttribute('aria-pressed',String(button.dataset.dokuMode===mode));
   el<HTMLButtonElement>('undo').disabled=!run.history.length||finished(run);
   el<HTMLButtonElement>('check').disabled=checking;
