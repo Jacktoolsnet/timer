@@ -1,4 +1,5 @@
 import {connectGameExit,gameExitOpen} from '../lib/game-viewport';
+import {connectGameAudioSettings} from '../lib/game-audio-settings';
 import {robbyExitBeamPose} from '../lib/robby-exit-beam';
 import {robbyCampaignCopy} from '../lib/robby-campaign-copy';
 import {createRobbyLeaderboardMenu} from './robby-leaderboard-menu';
@@ -150,12 +151,18 @@ el('quick-menu').addEventListener('click',()=>{if(quickResult)menu(menuKind,true
 el('review').addEventListener('click',()=>{pause();entry.review(()=>{el<HTMLButtonElement>('start').disabled=failed;el('start').focus({preventScroll:true});});});
 el('sound').addEventListener('change',()=>{if(el<HTMLInputElement>('sound').checked){unlock();tone(520);}else{resultAudio?.stop();explosionAudio?.stop();if(!running||!el<HTMLInputElement>('music').checked)void audio?.suspend().catch(()=>{});}});
 el('music').addEventListener('change',()=>{music?.setEnabled(el<HTMLInputElement>('music').checked);if(running){unlock();music?.setPlaying(countdown===0&&resultElapsed===null&&impactElapsed===null&&portalOut===null&&game.phase==='playing');}});
+const audioSettings=connectGameAudioSettings(shell,{
+ controls:{sound:el<HTMLInputElement>('sound'),music:el<HTMLInputElement>('music')},
+ canOpen:()=>!failed&&!disposed&&entry.accepted&&!entry.open&&exitElapsed===null&&portalOut===null&&impactElapsed===null&&resultElapsed===null,
+ isRunning:()=>running,pause,resume:()=>{if(menuKind==='paused'&&game.phase==='playing')begin();},
+});
 async function fullscreen(){
  try{if(document.fullscreenElement===shell)await document.exitFullscreen();else if(shell.requestFullscreen)await shell.requestFullscreen();}catch{/* Browser may not offer fullscreen; keep the puzzle usable. */}
 }
 shell.querySelectorAll<HTMLButtonElement>('.robby-fullscreen').forEach(button=>{if(!document.fullscreenEnabled){button.hidden=true;return;}button.addEventListener('click',()=>void fullscreen());});
 document.addEventListener('fullscreenchange',()=>{const active=document.fullscreenElement===shell;shell.querySelectorAll<HTMLElement>('.robby-fullscreen').forEach(button=>{button.setAttribute('aria-pressed',String(active));button.setAttribute('aria-label',active?c.exitFullscreen:c.fullscreen);button.title=active?c.exitFullscreen:c.fullscreen;});clear();});
 window.addEventListener('keydown',event=>{
+ if(audioSettings.open)return;
  if(entry.open||!entry.accepted||failed||disposed||event.altKey||event.metaKey||event.ctrlKey)return;
  if(quickResult){
   if(event.code==='Tab'){
@@ -171,6 +178,7 @@ window.addEventListener('keydown',event=>{
  }
  if(event.target instanceof HTMLElement&&(event.target.closest('dialog')||event.target.matches('input,textarea,select')||(!running&&!stage.contains(event.target))))return;
  if(levelMapOpen){if(event.code==='Escape'){event.preventDefault();setLevelMap(false);}return;}
+ if(event.code==='Space'&&event.target instanceof HTMLElement&&event.target.closest('button,a,input'))return;
  if(event.code==='Space'||event.code==='KeyP'||event.code==='Escape'){
   if(!running)return;event.preventDefault();if(!event.repeat)pause();return;
  }

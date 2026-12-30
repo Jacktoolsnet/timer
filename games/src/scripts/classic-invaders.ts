@@ -1,4 +1,5 @@
 import {connectGameExit,gameExitOpen} from '../lib/game-viewport';
+import {connectGameAudioSettings} from '../lib/game-audio-settings';
 import {POWER_KINDS,timedPower} from '../lib/invaders-powerups';
 import {waveStartCue} from '../lib/invaders-wave-flow';
 import {specialWave} from '../lib/invaders-special-waves';
@@ -62,11 +63,17 @@ const confirmations=createRaceEntry(entry,()=>{leaderboard.cancel();pause();clea
 el('review').addEventListener('click',()=>{pause();confirmations.review(()=>el('review').focus({preventScroll:true}));});
 el('start').addEventListener('click',start);el('restart').addEventListener('click',()=>{pause();run=newClassic();music?.restart();scene?.draw(run);start();});el('pause').addEventListener('click',pause);
 for(const id of ['sound','music'])el(id).addEventListener('change',()=>{if(!checked('sound'))silenceEffects();syncMusic();if(running&&(checked('sound')||checked('music')))unlock();else if(!checked('sound')&&!checked('music'))void audio?.suspend().catch(()=>{});});
+const audioSettings=connectGameAudioSettings(shell,{
+ controls:{sound:el<HTMLInputElement>('sound'),music:el<HTMLInputElement>('music')},
+ canOpen:()=>!failed&&!ending&&confirmations.accepted&&!entry.open,
+ isRunning:()=>running,pause,resume:()=>{if(run.phase!=='ready'&&run.phase!=='gameover')start();},
+});
 async function toggleFullscreen(){try{if(document.fullscreenElement===shell)await document.exitFullscreen();else await shell.requestFullscreen();}catch{/* Unsupported fullscreen must not interrupt play. */}finally{if(running)stage.focus({preventScroll:true});}}
 for(const id of ['fullscreen','hud-fullscreen'])el(id).addEventListener('click',toggleFullscreen);
 function syncFullscreen(){const active=document.fullscreenElement===shell,label=active?t.exitFullscreen:t.fullscreen;for(const id of ['fullscreen','hud-fullscreen']){const button=el(id);button.setAttribute('aria-pressed',String(active));button.setAttribute('aria-label',label);button.title=label;const text=button.querySelector('[data-label]');if(text)text.textContent=label;}}
 document.addEventListener('fullscreenchange',syncFullscreen);syncFullscreen();
 document.addEventListener('keydown',e=>{
+ if(audioSettings.open)return;
  if(ending||entry.open||leaderboard.isPreviewOpen()||!shell.contains(document.activeElement)||e.isComposing||e.altKey||e.ctrlKey||e.metaKey||(e.target as HTMLElement).closest('input,textarea,select'))return;
  if(e.code==='KeyP'){e.preventDefault();if(!e.repeat){if(running)pause();else start();}return;}
  if((e.target as HTMLElement).closest('a,button'))return;

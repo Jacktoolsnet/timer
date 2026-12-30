@@ -22,13 +22,13 @@ abgerundeten Kanten und niedriger plastischer Seitenkante – vollständig aus C
 ohne Bilder, Ziffern oder Schriftzeichen. Auch Elementtasten, Notizen und
 Hinweisvorschau verwenden die Steine; neun Spielfarben und zugängliche Farbnamen
 bleiben stabil. Gleiche Werte leuchten zusätzlich an der Steinoberfläche.
-Direkt unter Zahlen/Symbole/Farben erlaubt eine zweite Icon-Reihe unabhängig davon
+Im Einstellungsdialog erlaubt die zweite Icon-Reihe unabhängig von Zahlen/Symbolen/Farben
 die Optiken **Flach**, **Keramiksteine** (Standard) und **Runde Steine**. Alle neun
 Kombinationen gelten für Spielfeld, Elementtasten, Notizen und Hinweisvorschau;
 `pieceStyle` wird in den bestehenden lokalen Einstellungen gespeichert und validiert.
 Ältere oder ungültige Einstellungen verwenden Keramik; „Lokale Spieldaten löschen“
 setzt die Optik zurück. Der Wechsel ändert keine Rätselwerte, Hilfen oder Notizen.
-Eine dritte Icon-Reihe wählt das Brettmaterial **Marmor** (Standard), **Holz** oder
+Die dritte Icon-Reihe im Dialog wählt das Brettmaterial **Marmor** (Standard), **Holz** oder
 **Glas**, unabhängig von Darstellung und Steinoptik (27 Kombinationen).
 Marmoradern und Holzmaserung sind eigene, lokal ausgelieferte SVG-Texturen, die über
 das ganze Brett laufen; Glas nutzt eine helle getönte Fläche, feste Glanzbänder und
@@ -45,10 +45,20 @@ folgen dem gespeicherten Portal-Farbschema (alle acht Paletten, hell/dunkel) auc
 bei laufenden Änderungen. Die neun Spielfarben und rote Fehlersignale bleiben
 unverändert; reduzierte Bewegung und Tastaturfokus werden weiter berücksichtigt.
 
-- Zahlen, Formen und Farben sind direkt im Spiel über drei Icon-Buttons oberhalb
-  der Elementtasten wählbar, nicht im Pausenmenü. Die aktive Darstellung ist markiert;
-  lokalisierte Beschriftungen/Tooltips, Tastatur und große Touch-Flächen bleiben erhalten.
-  Wechsel behalten Rätselwerte, Notizen und Verlauf und werden lokal gespeichert.
+- Das Zahnrad im Header öffnet einen nativen Einstellungsdialog mit Fokusbegrenzung,
+  Escape, X und „Fertig“. Zahlen/Symbole/Farben, Steinoptik und Brettmaterial sind
+  nur dort wählbar, nicht mehr über der Elementtastatur. Eine dekorative 3×3-Vorschau
+  zeigt jede Kombination sofort. Auswahl, Notizen, Fehler und Hilfezähler bleiben
+  erhalten, einschließlich eines bereits geöffneten logischen Hinweises.
+- Die aktive Spielzeit und Musik pausieren während der Einstellungen. Schließen
+  stellt exakt den vorigen Spiel-/Menü-/Hinweiszustand wieder her, ohne ein neues
+  Rätsel oder zusätzliche Hilfe auszulösen. Fokus und Scrollposition werden
+  wiederhergestellt. Widerruf, Verlassen und Seitenwechsel schließen den Dialog
+  ohne automatisches Fortsetzen. Native Space-Aktivierung der Headerbuttons bleibt
+  von der globalen Pause-Taste getrennt; Space auf dem Spielfeld pausiert weiter.
+- Musik und Geräusche sind im Einstellungsdialog unabhängig schaltbar. Die vertrauten
+  Schalter im Pausenmenü bleiben synchronisierte Abkürzungen derselben gespeicherten
+  Einstellungen, keine separaten Audiokanäle oder zusätzlichen Audio-Instanzen.
 - 9×9, drei logisch geprüfte Schwierigkeiten: einzelne Kandidaten, versteckte
   Einzelwerte sowie gebundene Kandidaten/Paare. Neun selbst erstellte Vorlagen
   werden durch Sudoku-erhaltende Zeilen-/Spalten-/Band-/Ziffernpermutationen und

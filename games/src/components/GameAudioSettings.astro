@@ -1,0 +1,48 @@
+---
+import RaceIcon from './RaceIcon.astro';
+import {gameAudioSettingsCopy} from '../lib/game-audio-settings-copy';
+import type {Language} from '../lib/i18n';
+interface Props {lang:Language}
+const c=gameAudioSettingsCopy[Astro.props.lang];
+---
+<dialog id="game-audio-settings" aria-labelledby="game-audio-settings-title">
+ <header class="game-audio-heading"><h2 id="game-audio-settings-title" tabindex="-1"><RaceIcon name="settings"/>{c.title}</h2><button type="button" class="game-audio-close" data-game-settings-close aria-label={c.close} title={c.close}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6"/></svg></button></header>
+ <div class="game-audio-channels">
+  <label><RaceIcon name="sound"/><span>{c.sound}</span><input type="checkbox" role="switch" data-game-audio="sound" checked/></label>
+  <label><RaceIcon name="music"/><span>{c.music}</span><input type="checkbox" role="switch" data-game-audio="music" checked/></label>
+ </div>
+ <button type="button" class="game-audio-done" data-game-settings-close>{c.done}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg></button>
+</dialog>
+<style is:global>
+ #game-audio-settings{--audio-glow:#6eeaf0;box-sizing:border-box;width:min(420px,calc(100% - 24px));max-width:none;max-height:calc(100dvh - 24px);margin:auto;padding:22px;border:1px solid #589ca9;border-top:2px solid var(--audio-glow);border-radius:16px;background:linear-gradient(145deg,#132e3b,#081725 85%);color:#e5fcff;box-shadow:0 20px 90px #0009,0 0 35px #33cddd16;font:14px/1.5 system-ui,sans-serif;overflow:auto;overscroll-behavior:contain;color-scheme:dark;animation:game-settings-in .18s ease-out}
+ #game-audio-settings::backdrop{background:#020a16b3;backdrop-filter:blur(5px)}
+ #game-audio-settings .game-audio-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 20px}
+ #game-audio-settings h2{display:flex;align-items:center;gap:10px;margin:0;color:#e5fcff;font:700 22px/1.3 system-ui,sans-serif;letter-spacing:0}
+ #game-audio-settings svg{display:block;width:24px;height:24px;flex-shrink:0;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+ #game-audio-settings h2 svg{color:var(--audio-glow)}
+ #game-audio-settings button{display:flex;align-items:center;justify-content:center;gap:12px;min-height:44px;padding:10px 16px;border:1px solid #497381;border-radius:9px;background:#162f3d;color:#ddfaff;font:600 14px/1.4 system-ui,sans-serif;cursor:pointer;touch-action:manipulation}
+ #game-audio-settings .game-audio-close{width:44px;flex:0 0 44px;padding:0}
+ #game-audio-settings .game-audio-channels{display:grid;gap:12px;margin-bottom:22px}
+ #game-audio-settings label{display:flex;align-items:center;gap:12px;min-height:66px;box-sizing:border-box;padding:12px 14px;border:1px solid #43616f;border-radius:12px;background:#07182580;cursor:pointer}
+ #game-audio-settings label>svg{color:#92d9e3}
+ #game-audio-settings label>span{flex:1;min-width:0;font:600 15px/1.5 system-ui,sans-serif;color:#dffaff}
+ #game-audio-settings input{appearance:none;display:block;position:relative;flex:0 0 48px;width:48px;height:28px;min-height:0;margin:0;padding:0;border:1px solid #657f89;border-radius:20px;background:#263f4c;cursor:pointer;transition:background .15s,box-shadow .15s}
+ #game-audio-settings input:before{content:'';position:absolute;left:4px;top:4px;width:18px;height:18px;border-radius:50%;background:#c9e0e5;transition:transform .15s}
+ #game-audio-settings input:checked{background:#257f89;border-color:var(--audio-glow);box-shadow:0 0 12px #42dbe72b}
+ #game-audio-settings input:checked:before{transform:translateX(20px);background:#d7ffff}
+ #game-audio-settings input:disabled{opacity:.5;cursor:wait}
+ #game-audio-settings .icon-off{display:none}
+ #game-audio-settings label:has(input:not(:checked)) .icon-on{display:none}
+ #game-audio-settings label:has(input:not(:checked)) .icon-off{display:block}
+ #game-audio-settings .game-audio-done{width:100%;border-color:#67c9cd;background:#1a555f;color:#e8ffff}
+ #game-audio-settings button:hover{background:#244759;border-color:var(--audio-glow)}
+ #game-audio-settings :is(button,input):focus-visible{outline:3px solid var(--audio-glow);outline-offset:3px}
+ #robby-shell #game-audio-settings{--audio-glow:#b8f5a1;border-color:#9caa74;background:linear-gradient(145deg,#243d31,#10241e 85%)}
+ @keyframes game-settings-in{from{opacity:0;translate:0 6px}to{opacity:1;translate:0 0}}
+ @media(max-width:360px),(max-height:440px){#game-audio-settings{padding:16px}#game-audio-settings .game-audio-heading{margin-bottom:12px}#game-audio-settings h2{font-size:20px}#game-audio-settings .game-audio-channels{gap:8px;margin-bottom:14px}#game-audio-settings label{min-height:54px}}
+ @media(prefers-reduced-motion:reduce){#game-audio-settings{animation:none}#game-audio-settings input,#game-audio-settings input:before{transition:none}}
+ /* The header gear remains available from the menu, not just during a run. */
+ #race-shell .race-hud-actions,#circuit-shell .race-hud-actions{z-index:6}
+ #classic-shell .classic-hud-actions{position:relative;z-index:6}
+ @media(max-width:380px){body[data-game-page] #robby-shell .robby-hud{gap:6px;padding-left:18px}#robby-shell .robby-hud-actions{gap:4px}#robby-shell .robby-cores{gap:4px;padding-inline:4px}#robby-shell .robby-hud .robby-cores svg{width:22px;height:22px}}
+</style>

@@ -944,3 +944,51 @@ test('glass reveals the chosen scenery without fading controls, and red error si
   }
  }
 });
+
+test('settings audio switches stay independent and synced, persist, and never start a paused puzzle',async({page})=>{
+ for(const lang of ['de','en','es','fr'] as const){
+  await page.goto('/'+lang+'/jackdoku/');await acknowledge(page);const shell=page.locator('#jackdoku-shell'),c=jackdokuCopy[lang];
+  await expect(page.locator('#doku-settings-open')).toHaveAttribute('aria-label',c.preferences);await openSettings(page);
+  await expect(page.locator('#doku-settings-title')).toHaveText(c.preferences);await expect(page.locator('#doku-settings-close')).toHaveAttribute('aria-label',c.closePreferences);
+  await page.locator('#doku-settings-music').check();await page.locator('#doku-settings-sound').uncheck();await expect(page.locator('#doku-settings-music')).toBeChecked();await expect(page.locator('#doku-sound')).not.toBeChecked();await expect(page.locator('#doku-music')).toBeChecked();
+  await page.locator('#doku-settings-music').uncheck();await closeSettings(page);await expect(shell).toHaveAttribute('data-state',/ready|paused/);await expect(page.locator('#doku-main-menu')).toBeVisible();
+  await page.locator('#doku-sound').check();await openSettings(page);await expect(page.locator('#doku-settings-sound')).toBeChecked();await expect(page.locator('#doku-settings-music')).not.toBeChecked();await closeSettings(page);
+  await page.reload();await openSettings(page);await expect(page.locator('#doku-settings-sound')).toBeChecked();await expect(page.locator('#doku-settings-music')).not.toBeChecked();await closeSettings(page);
+  const stored=await page.evaluate(()=>JSON.parse(localStorage.getItem('jacktools.jackdoku.settings.v1')!));expect(stored.sound).toBe(true);expect(stored.music).toBe(false);
+ }
+});
+
+test('settings preserve a logical hint and never bypass withdrawn confirmations',async({page})=>{
+ await page.goto(route);await start(page);await page.locator('#doku-hint').click();await expect(page.locator('#doku-hint-panel')).toBeVisible();
+ const before=await saved(page),target=await page.locator('.doku-hint-cell.target').getAttribute('data-hint-cell');
+ await openSettings(page);await page.locator('[data-doku-mode=colors]').click();await page.locator('[data-doku-piece-style=round]').click();await page.locator('[data-doku-board-material=wood]').click();
+ await expect(page.locator('#doku-settings-preview .doku-color')).toHaveCount(9);expect(await page.locator('#doku-settings-preview').evaluate(el=>getComputedStyle(el).backgroundImage)).toContain('jackdoku-board-wood.svg');
+ await page.keyboard.press('1');await page.keyboard.press('Delete');await page.keyboard.press('Control+z');await page.keyboard.press('p');await expect(page.locator('#doku-settings')).toBeVisible();
+ await closeSettings(page);await expect(page.locator('#jackdoku-shell')).toHaveAttribute('data-state','hint');await expect(page.locator('.doku-hint-cell.target')).toHaveAttribute('data-hint-cell',target!);await expect(page.locator('.doku-hint-cell.target .doku-color')).toBeVisible();
+ const after=await saved(page);for(const field of ['values','notes','history','hints','checks','elapsed'])expect(after[field]).toEqual(before[field]);
+ await page.locator('#doku-apply-hint').click();expect((await saved(page)).hints).toBe(before.hints);await expect(page.locator('#jackdoku-shell')).toHaveAttribute('data-state','playing');
+ await openSettings(page);await page.evaluate(()=>document.dispatchEvent(new Event('entry-confirmation-cleared')));await expect(page.locator('#doku-settings')).toBeHidden();await expect(page.locator('#doku-entry')).toBeVisible();
+ await page.keyboard.press('Escape');await expect(page.locator('#doku-entry')).toBeVisible();await page.locator('#doku-settings-open').evaluate(el=>(el as HTMLButtonElement).click());await expect(page.locator('#doku-settings')).toBeHidden();await expect(page.locator('#jackdoku-shell')).not.toHaveAttribute('data-state','playing');
+});
+
+test('settings fit large and small viewports, trap focus and keep header actions aligned',async({page},info)=>{
+ await page.goto(route);await start(page);
+ for(const viewport of [{width:1440,height:1000},{width:1024,height:600},{width:390,height:844},{width:320,height:568},{width:844,height:390}]){
+  await page.setViewportSize(viewport);
+  const header=await page.locator('.doku-hud-actions button').evaluateAll(buttons=>buttons.map(el=>{const b=el.getBoundingClientRect();return {x:b.x,y:b.y,width:b.width,height:b.height};}));
+  expect(header).toHaveLength(3);for(const [i,b] of header.entries()){expect(b.width).toBeGreaterThanOrEqual(44);expect(b.height).toBeGreaterThanOrEqual(44);expect(Math.abs(b.y-header[0].y)).toBeLessThan(1);if(i)expect(b.x).toBeGreaterThanOrEqual(header[i-1].x+header[i-1].width);}
+  await openSettings(page);const dialog=page.locator('#doku-settings'),box=(await dialog.boundingBox())!;
+  expect(box.x).toBeGreaterThanOrEqual(0);expect(box.y).toBeGreaterThanOrEqual(0);expect(box.x+box.width).toBeLessThanOrEqual(viewport.width+1);expect(box.y+box.height).toBeLessThanOrEqual(viewport.height+1);
+  expect(await dialog.evaluate(el=>el.scrollWidth<=el.clientWidth)).toBe(true);
+  if(viewport.width>=1024)expect(await dialog.evaluate(el=>el.scrollHeight<=el.clientHeight+1)).toBe(true);
+  for(const b of await page.locator('#doku-settings [aria-pressed]').all()){const r=(await b.boundingBox())!;expect(r.width).toBeGreaterThanOrEqual(44);expect(r.height).toBeGreaterThanOrEqual(44);}
+  for(let i=0;i<15;i++){await page.keyboard.press('Tab');expect(await page.evaluate(()=>!!document.activeElement?.closest('#doku-settings'))).toBe(true);}
+  await page.locator('#doku-settings-close').click();await expect(dialog).toBeHidden();await expect(page.locator('#doku-settings-open')).toBeFocused();await expect(page.locator('#jackdoku-shell')).toHaveAttribute('data-state','playing');
+ }
+ await page.setViewportSize(info.project.use.viewport!);await openSettings(page);await page.screenshot({path:info.outputPath('jackdoku-settings-responsive.png')});await closeSettings(page);
+ await page.screenshot({path:info.outputPath('jackdoku-uncluttered-play.png')});
+ if(info.project.name==='desktop'){
+  await page.locator('[data-doku-fullscreen]').click();await expect.poll(()=>page.evaluate(()=>document.fullscreenElement?.id)).toBe('jackdoku-shell');
+  if(await page.locator('#doku-overlay').isVisible())await page.locator('#doku-start').click();await openSettings(page);await page.locator('#doku-settings-close').click();await expect.poll(()=>page.evaluate(()=>document.fullscreenElement?.id)).toBe('jackdoku-shell');
+ }
+});

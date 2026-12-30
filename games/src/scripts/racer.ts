@@ -1,4 +1,5 @@
 import {connectGameExit,gameExitOpen} from '../lib/game-viewport';
+import {connectGameAudioSettings} from '../lib/game-audio-settings';
 import {createRaceDrivingInput} from '../lib/race-driving-input';
 import {createBikeView} from '../lib/bike-view';
 import {addCockpitCompositing} from '../lib/cockpit-compositing';
@@ -149,6 +150,11 @@ function setRunning(next:boolean,focusButton=false){
  audio.setPlaying(next);renderFrame();
 }
 connectGameExit(shell,{hasProgress:()=>started&&run.phase!=='finished'&&!failed,pause:()=>{if(running)setRunning(false);}});
+const audioSettings=connectGameAudioSettings(shell,{
+ controls:{sound,music},canOpen:()=>!failed&&entry.accepted&&!entry.open,
+ isRunning:()=>running,pause:()=>setRunning(false),
+ resume:()=>{if(started&&run.phase!=='finished')setRunning(true);},
+});
 window.addEventListener('racer:vehicle',()=>{if(race.vehicleId===selectedVehicle())return;run=freshRun();race=run.race;recordedRun=false;announcedCheckpoint=0;lastCount='';warned=false;started=false;pause.disabled=false;setRunning(false);});
 function resetRun(){recordedRun=false;run=freshRun();race=run.race;announcedCheckpoint=0;lastCount='';warned=false;started=false;pause.disabled=false;setRunning(true);}
 function finishRun(){
@@ -213,6 +219,7 @@ document.querySelector('#race-default-keys')!.addEventListener('click',()=>{
 });
 syncKeyBindings();
 document.addEventListener('keydown',event=>{
+ if(audioSettings.open)return;
  if(document.querySelector('#vehicle-dialog[open]'))return;
  if(bindingAction!==null){
   if(event.code==='Tab'||event.ctrlKey||event.altKey||event.metaKey){cancelBindingCapture();return;}
@@ -230,7 +237,7 @@ document.addEventListener('keydown',event=>{
  const action=boundAction(bindings,event.code);if(!action)return;
  if(action==='pause'){
   // Native Space activation remains available for focused menu controls.
-  if(!running&&event.code==='Space'&&target.closest('button,a,summary,[role="button"]'))return;
+  if(event.code==='Space'&&target.closest('button,a,summary,[role="button"]'))return;
   drivingInput?.keyboard();event.preventDefault();if(!event.repeat&&run.phase!=='finished')setRunning(!running,!running);return;
  }
  if(!running)return;drivingInput?.keyboard();event.preventDefault();keyboard[action]=true;
@@ -246,7 +253,7 @@ function pollGamepad(){
  const state=gamepads.poll(Array.from(pads));padInput=state.input;
  if(state.connected!==padConnected){padConnected=state.connected;padHint.hidden=!padConnected;padHint.textContent=padConnected?t.gamepadDetected:'';}
  if(state.disconnected&&running){setRunning(false,true);body.hidden=false;body.textContent=t.gamepadLost;status.textContent=t.gamepadLost;}
- const eligible=!entry.open&&!document.querySelector('#vehicle-dialog[open]')&&started&&!failed&&!document.hidden&&run.phase!=='finished'&&shell.contains(document.activeElement);
+ const eligible=!audioSettings.open&&!gameExitOpen()&&!entry.open&&!document.querySelector('#vehicle-dialog[open]')&&started&&!failed&&!document.hidden&&run.phase!=='finished'&&shell.contains(document.activeElement);
  drivingInput?.gamepad(state,eligible);
  if(!eligible)return;
  if(state.pause)setRunning(!running,true);else if(state.resume&&!running)setRunning(true);

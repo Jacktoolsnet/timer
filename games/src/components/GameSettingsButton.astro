@@ -1,0 +1,15 @@
+---
+import RaceIcon from './RaceIcon.astro';
+import {gameAudioSettingsCopy} from '../lib/game-audio-settings-copy';
+import type {Language} from '../lib/i18n';
+interface Props {lang:Language}
+const c=gameAudioSettingsCopy[Astro.props.lang];
+---
+<button type="button" class="game-settings-trigger" data-game-settings-open disabled aria-label={c.title} title={c.title} aria-haspopup="dialog" aria-controls="game-audio-settings" aria-expanded="false"><RaceIcon name="settings"/></button>
+<style>
+ button.game-settings-trigger{display:grid;place-items:center;flex:0 0 auto;box-sizing:border-box;width:44px;min-width:44px;height:44px;padding:0;border:1px solid #6c98a9;border-radius:9px;background:#0a1a2fee;color:#d9faff;cursor:pointer;pointer-events:auto;touch-action:manipulation}
+ button.game-settings-trigger:hover:not(:disabled){background:#193b4b;border-color:#a6f4ff}
+ button.game-settings-trigger:focus-visible{outline:3px solid #b6ffff;outline-offset:3px}
+ button.game-settings-trigger:disabled{opacity:.5;cursor:default}
+ button.game-settings-trigger :global(svg){display:block;width:24px;height:24px;margin:auto}
+</style>

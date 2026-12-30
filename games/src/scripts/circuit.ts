@@ -1,4 +1,5 @@
 import {connectGameExit,gameExitOpen} from '../lib/game-viewport';
+import {connectGameAudioSettings} from '../lib/game-audio-settings';
 import {createRaceDrivingInput} from '../lib/race-driving-input';
 import {selectedVehicle} from '../lib/vehicle-selection';
 import {trafficVehicle} from '../lib/race-vehicle';
@@ -51,6 +52,11 @@ function start(){
 }
 function reset(){button('publish').hidden=true;classificationVersion='';generation++;published=null;maxSpeed=0;button('publish').disabled=false;el('publish-status').textContent='';run=freshRun();laps=0;started=false;lastCue='';el('result').hidden=true;clear();audioRace.boostCount=0;scene?.draw(run,lineEnabled);hud();}
 connectGameExit(shell,{hasProgress:()=>started&&run.phase!=='finished'&&!failed,pause});
+const audioSettings=connectGameAudioSettings(shell,{
+ controls:{sound:button('sound'),music:button('music')},
+ canOpen:()=>!failed&&entry.accepted&&!entry.open,isRunning:()=>running,pause,
+ resume:()=>{if(started&&run.phase!=='finished')start();},
+});
 window.addEventListener('racer:vehicle',()=>{if(run.player.vehicleId===selectedVehicle())return;pause();reset();shell.dataset.state='ready';menu();});
 function finish(){
  bestVisit=Math.min(bestVisit,...run.player.lapTimes);pause();shell.dataset.state='finished';el('final-position').textContent=circuitPosition(run)+' / 8';el('total').textContent=raceTime(run.player.finishTime);el('final-best').textContent=raceTime(Math.min(...run.player.lapTimes));
@@ -80,7 +86,11 @@ document.querySelectorAll<HTMLButtonElement>('[data-period]').forEach(b=>b.addEv
 button('start').addEventListener('click',start);button('pause').addEventListener('click',pause);button('restart').addEventListener('click',()=>{if(running)pause();reset();start();});
 button('privacy').addEventListener('click',()=>{pause();entry.review(()=>button('start').focus({preventScroll:true}));});
 entry.request(()=>button('start').focus({preventScroll:true}));
-for(const channel of ['sound','music'] as const)button(channel).addEventListener('click',async()=>{const current=audio.channels[channel];if(channel==='sound')await audio.setEnabled(!current);else await audio.setMusicEnabled(!current);syncAudio();});
+for(const channel of ['sound','music'] as const)button(channel).addEventListener('click',async()=>{
+ const current=audio.channels[channel];button('sound').disabled=button('music').disabled=true;
+ try{if(channel==='sound')await audio.setEnabled(!current);else await audio.setMusicEnabled(!current);}
+ finally{syncAudio();button('sound').disabled=button('music').disabled=false;}
+});
 function syncAudio(){for(const channel of ['sound','music'] as const)button(channel).setAttribute('aria-pressed',String(audio.channels[channel]));}
 audio.onUnavailable=syncAudio;
 button('line').addEventListener('click',()=>{lineEnabled=!lineEnabled;button('line').setAttribute('aria-pressed',String(lineEnabled));scene?.draw(run,lineEnabled);});
@@ -93,12 +103,13 @@ function syncBindings(){document.querySelectorAll<HTMLButtonElement>('[data-circ
 document.querySelectorAll<HTMLButtonElement>('[data-circuit-bind]').forEach(b=>b.addEventListener('click',()=>{binding=b.dataset.circuitBind as BindingAction;clear();syncBindings();el('key-status').textContent=t.cancel;}));
 button('reset-keys').addEventListener('click',()=>{binding=null;Object.assign(bindings,DEFAULT_BINDINGS);clear();syncBindings();el('key-status').textContent='';});
 document.addEventListener('keydown',e=>{
+ if(audioSettings.open)return;
  if(document.querySelector('#vehicle-dialog[open]'))return;
  if(entry.open||e.isComposing||e.ctrlKey||e.altKey||e.metaKey)return;
  if(binding){if(e.code==='Tab'){binding=null;syncBindings();return;}e.preventDefault();if(e.repeat)return;if(e.code==='Escape'){binding=null;syncBindings();return;}if(assignKey(bindings,binding,e.code)!=='ok'){el('key-status').textContent=t.keyError;return;}binding=null;el('key-status').textContent='';syncBindings();return;}
  const target=e.target as HTMLElement;if(!shell.contains(document.activeElement)||target.matches('input,textarea,select')||target.isContentEditable)return;
  const action=boundAction(bindings,e.code);if(!action)return;
- if(action==='pause'){if(!running&&target.closest('button,a,summary')&&e.code==='Space')return;drivingInput?.keyboard();e.preventDefault();if(!e.repeat){if(running)pause();else start();}return;}
+ if(action==='pause'){if(target.closest('button,a,summary')&&e.code==='Space')return;drivingInput?.keyboard();e.preventDefault();if(!e.repeat){if(running)pause();else start();}return;}
  if(running){drivingInput?.keyboard();e.preventDefault();keyboard[action]=true;}
 });
 document.addEventListener('keyup',e=>{const action=boundAction(bindings,e.code);if(action&&action!=='pause')keyboard[action]=false;});
@@ -120,7 +131,7 @@ try{
   let pads:ReturnType<typeof navigator.getGamepads>=[];try{pads=navigator.getGamepads?.()??[];}catch{}
   const state=gamepad.poll(Array.from(pads));analog=state.input;
   if(state.disconnected)pause();
-  const eligible=!entry.open&&!document.hidden&&!failed&&!document.querySelector('#vehicle-dialog[open]')&&shell.contains(document.activeElement);
+  const eligible=!audioSettings.open&&!gameExitOpen()&&!entry.open&&!document.hidden&&!failed&&!document.querySelector('#vehicle-dialog[open]')&&shell.contains(document.activeElement);
   drivingInput?.gamepad(state,eligible);
   if(eligible){if(state.pause){if(running)pause();else start();}else if(state.resume&&!running)start();}
   const dt=previous?Math.min(.25,(now-previous)/1000):0;previous=now;
@@ -128,7 +139,7 @@ try{
    accumulator+=dt;const input=controls();while(accumulator>=FIXED_STEP&&running){stepCircuitRun(run,input,FIXED_STEP);accumulator-=FIXED_STEP;if(run.phase==='finished')finish();}
    if(running)shell.dataset.state=run.phase==='countdown'?'countdown':'running';
    Object.assign(audioRace,{speed:run.player.speed,reversing:run.player.reversing,distance:0,heading:run.player.heading,steering:run.player.steering,elapsed:run.elapsed,impact:run.impact,rail:run.rail});audio.update(audioRace,input,'circuit');
-  }else if(!failed&&run.phase==='finished'&&!document.hidden&&!entry.open&&!document.querySelector('#vehicle-dialog[open]')&&run.cars.some(c=>c.finishTime===null)){
+  }else if(!audioSettings.open&&!failed&&run.phase==='finished'&&!document.hidden&&!entry.open&&!document.querySelector('#vehicle-dialog[open]')&&run.cars.some(c=>c.finishTime===null)){
    // The player's result stays frozen; unfinished rivals keep racing silently.
    // Use the same capped frame clock, without catching up time spent off-tab.
    accumulator+=dt;while(accumulator>=FIXED_STEP){stepCircuitFinishers(run,FIXED_STEP);accumulator-=FIXED_STEP;}

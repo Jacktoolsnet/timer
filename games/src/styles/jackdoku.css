@@ -295,7 +295,7 @@
 
 /* Quick preferences live in a native modal; the puzzle sidebar stays focused. */
 #jackdoku-shell #doku-settings{width:min(640px,calc(100vw - 24px));max-width:640px;max-height:calc(100dvh - 24px);padding:18px;border-top:3px solid var(--doku-accent-light);overscroll-behavior:contain}
-#doku-settings::backdrop{background:#03151db3;backdrop-filter:blur(4px)}
+#jackdoku-shell #doku-settings::backdrop{background:#03151db3;backdrop-filter:blur(4px)}
 .doku-settings-heading{position:sticky;top:-18px;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 0 8px;margin-bottom:12px;border-bottom:1px solid #416368;background:#122d35}
 #jackdoku-shell .doku-settings-heading h2{margin:0;font:650 24px/1.3 system-ui}
 #jackdoku-shell #doku-settings-close{flex:none;width:44px;height:44px;padding:0}
@@ -316,3 +316,5 @@
 @media(max-height:650px) and (max-width:480px){.doku-settings-layout>.doku-preview-board{display:none}}
 #jackdoku-shell[data-board-material=glass] .doku-preview-board{backdrop-filter:blur(8px) saturate(1.05)}
 @media(forced-colors:active){#jackdoku-shell[data-board-material] .doku-preview-board{background:Canvas;backdrop-filter:none}}
+
+#jackdoku-shell:has(#doku-settings[open]) .doku-stage{overflow:hidden}

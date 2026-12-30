@@ -1,4 +1,6 @@
 ---
+import GameSettingsButton from '../../components/GameSettingsButton.astro';
+import GameAudioSettings from '../../components/GameAudioSettings.astro';
 import Layout from '../../layouts/Layout.astro';
 import RobbyEnergyIcon from '../../components/RobbyEnergyIcon.astro';
 import RaceIcon from '../../components/RaceIcon.astro';
@@ -27,7 +29,7 @@ const schema={'@context':'https://schema.org','@type':'VideoGame',name:'JackTool
    <div class="robby-cores"><RobbyEnergyIcon/><span class="robby-sr">{c.hearts}</span><b id="robby-hearts">0 / 8</b></div>
    <span class="robby-level">{c.levelLabel} <b id="robby-level-number">01</b></span>
    <div class="robby-tallies"><div class="robby-score"><span>{c.points}</span><b id="robby-points">0</b></div><div class="robby-moves"><span>{c.moves}</span><b id="robby-moves">0</b></div></div>
-   <div class="robby-hud-actions"><button id="robby-pause" type="button" aria-label={c.pause} title={c.pause}><RaceIcon name="pause"/></button><button type="button" class="robby-fullscreen" aria-label={c.fullscreen} title={c.fullscreen} aria-pressed="false"><RaceIcon name="fullscreen"/></button></div>
+   <div class="robby-hud-actions"><GameSettingsButton lang={lang}/><button id="robby-pause" type="button" aria-label={c.pause} title={c.pause}><RaceIcon name="pause"/></button><button type="button" class="robby-fullscreen" aria-label={c.fullscreen} title={c.fullscreen} aria-pressed="false"><RaceIcon name="fullscreen"/></button></div>
   </div>
   <div id="robby-stage" tabindex="0" role="group" aria-label={c.description}>
    <div id="robby-view"><canvas id="robby-canvas" aria-hidden="true"></canvas><span id="robby-tap-target" hidden aria-hidden="true"></span></div>
@@ -74,6 +76,7 @@ const schema={'@context':'https://schema.org','@type':'VideoGame',name:'JackTool
    </div>
   </div>
   <p id="robby-status" class="robby-sr" role="status" aria-live="polite" aria-atomic="true">{c.statusReady}</p>
+  <GameAudioSettings lang={lang}/>
   <RobbyEntry lang={lang}/>
   <RobbyPublishDialog lang={lang}/>
  </section>

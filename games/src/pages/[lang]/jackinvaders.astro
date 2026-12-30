@@ -1,4 +1,6 @@
 ---
+import GameSettingsButton from '../../components/GameSettingsButton.astro';
+import GameAudioSettings from '../../components/GameAudioSettings.astro';
 import {invadersWaveCopy} from '../../lib/invaders-wave-copy';
 import InvadersLives from '../../components/InvadersLives.astro';
 import InvadersPowerGuide from '../../components/InvadersPowerGuide.astro';
@@ -31,7 +33,7 @@ const schema={'@context':'https://schema.org','@type':'VideoGame',name:'JackInva
    <InvadersDamage/>
    <aside class="classic-map" aria-label={c.map}><span>{c.map}</span><div id="classic-map-view" aria-hidden="true"></div></aside>
    <InvadersReticle/>
-   <div class="classic-hud"><div><span>{t.score}</span><b id="classic-score">000000</b></div><div><span>{t.wave}</span><b id="classic-wave">01</b></div><div><span>{c.lives}</span><InvadersLives label={c.lives}/></div><div class="classic-hud-actions"><button id="classic-pause" type="button" aria-label={t.pause}><RaceIcon name="pause"/></button><button id="classic-hud-fullscreen" class="classic-fullscreen-toggle" type="button" aria-label={t.fullscreen} title={t.fullscreen} aria-pressed="false"><RaceIcon name="fullscreen"/></button></div></div>
+   <div class="classic-hud"><div><span>{t.score}</span><b id="classic-score">000000</b></div><div><span>{t.wave}</span><b id="classic-wave">01</b></div><div><span>{c.lives}</span><InvadersLives label={c.lives}/></div><div class="classic-hud-actions"><GameSettingsButton lang={lang}/><button id="classic-pause" type="button" aria-label={t.pause}><RaceIcon name="pause"/></button><button id="classic-hud-fullscreen" class="classic-fullscreen-toggle" type="button" aria-label={t.fullscreen} title={t.fullscreen} aria-pressed="false"><RaceIcon name="fullscreen"/></button></div></div>
    <div class="classic-formation-status"><span id="classic-status">{c.mode}</span><span>{c.remaining} <b id="classic-enemies">32</b></span></div>
    <div id="classic-powers" aria-label={invadersPowerCopy[lang].title}>
     {POWER_KINDS.map(kind=><div data-power={kind} hidden style={'--power-color:'+POWER_COLORS[kind]}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d={POWER_ICONS[kind]}/></svg><span>{invadersPowerCopy[lang][kind]} <b data-power-time></b></span></div>)}
@@ -85,6 +87,7 @@ const schema={'@context':'https://schema.org','@type':'VideoGame',name:'JackInva
    </div>
   </div>
   <InvadersRankPreview lang={lang}/>
+  <GameAudioSettings lang={lang}/>
   <InvadersEntry lang={lang}/>
  </section>
 </Layout>
