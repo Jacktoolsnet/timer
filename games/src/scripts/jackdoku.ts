@@ -2,6 +2,7 @@ import {ACK_KEY,ACK_VERSION,RUN_KEY,STATS_KEY,PEERS,assisted,conflicts,createRun
 import {jackdokuCopy} from '../lib/jackdoku-copy';
 import {token} from '../lib/jackdoku-view';
 import {JackDokuAudio} from '../lib/jackdoku-audio';
+import {JackDokuBackground,backgroundPreferences,backgroundName,dokuBackground,backgroundAsset} from '../lib/jackdoku-backgrounds';
 import {connectGameExit,gameExitOpen} from '../lib/game-viewport';
 import type {Language} from '../lib/i18n';
 const shell=document.querySelector<HTMLElement>('#jackdoku-shell');
@@ -18,6 +19,9 @@ if(shell){
  const parsed=(key:string)=>{try{const raw=read(key);return raw&&raw.length<200000?JSON.parse(raw):null;}catch{return null;}};
  const settingsKey='jacktools.jackdoku.settings.v1',settings=parsed(settingsKey);
  const audio=new JackDokuAudio({sound:settings?.sound!==false,music:settings?.music!==false});
+ let background=backgroundPreferences(settings);
+ const reducedMotion=window.matchMedia('(prefers-reduced-motion: reduce)');
+ const backdrop=new JackDokuBackground(el('backdrop'),reducedMotion,()=>syncBackground());
  let mode:DisplayMode=['numbers','symbols','colors'].includes(settings?.mode)?settings.mode:'numbers',noteMode=false;
  const restored=restore(read(RUN_KEY));
  let run:Run=restored??createRun('easy',Math.floor(Math.random()*0xffffffff));
@@ -32,8 +36,18 @@ if(shell){
  const position=(cell:number)=>`${c.row} ${Math.floor(cell/9)+1}, ${c.column} ${cell%9+1}`;
  function storageMessage(){el('storage').textContent=storageOK?c.saved:c.notSaved;el('storage').dataset.failed=String(!storageOK);}
  function save(){if(started)write(RUN_KEY,serialize(run));storageMessage();}
- function saveSettings(){write(settingsKey,JSON.stringify({mode,...audio.channels}));storageMessage();}
+ function saveSettings(){write(settingsKey,JSON.stringify({mode,...audio.channels,...background}));storageMessage();}
  function syncAudio(){const channels=audio.channels;el<HTMLInputElement>('sound').checked=channels.sound;el<HTMLInputElement>('music').checked=channels.music;shell!.dataset.sound=String(channels.sound);shell!.dataset.music=String(channels.music);}
+ function syncBackground(){
+  shell!.dataset.background=background.background;backdrop.apply(background);
+  const name=backgroundName(background.background,lang,c.noBackground),record=dokuBackground(background.background),preview=el<HTMLImageElement>('background-preview');
+  el('background-current').textContent=name;preview.hidden=!record;
+  if(record){const src=backgroundAsset(record.id,'thumb');if(preview.getAttribute('src')!==src)preview.src=src;}else preview.removeAttribute('src');
+  for(const input of shell!.querySelectorAll<HTMLInputElement>('input[name=doku-background]'))input.checked=input.value===background.background;
+  const motion=el<HTMLInputElement>('background-motion');motion.checked=background.backgroundMotion&&!reducedMotion.matches;motion.disabled=!record||reducedMotion.matches;
+  el('background-reduced').hidden=!record||!reducedMotion.matches;
+ }
+ function closeBackgrounds(focus=false){el('background-panel').hidden=true;el('main-menu').hidden=false;overlay.scrollTop=0;if(focus)el('background-open').focus({preventScroll:true});}
  function setStatus(text:string){el('status').textContent=text;}
  function active(){return playing&&accepted&&!entry.open&&!replace.open&&!gameExitOpen();}
  function clearHint(){pending=null;bad.clear();el('hint-panel').hidden=true;}
@@ -61,7 +75,7 @@ if(shell){
   shell!.dataset.mode=mode;shell!.dataset.difficulty=run.difficulty;shell!.dataset.hints=String(run.hints);shell!.dataset.assisted=String(assisted(run));
  }
  function pause(won=finished(run)){
-  audio.setActive(false);
+  audio.setActive(false);closeBackgrounds();
   if(playing){run.elapsed+=Math.max(0,Math.min(5000,performance.now()-lastTime));playing=false;}
   overlay.hidden=false;shell!.dataset.state=won?'won':started?'paused':'ready';
   overlay.scrollTop=0;
@@ -113,6 +127,10 @@ if(shell){
  });
  el('apply-hint').addEventListener('click',()=>{if(pending&&active()){const h=pending;input(h.value,h.cell,true);if(playing){cells[h.cell].focus({preventScroll:true});cells[h.cell].scrollIntoView({block:'nearest'});}}});
  for(const button of shell.querySelectorAll<HTMLButtonElement>('[data-doku-mode]'))button.addEventListener('click',()=>{mode=button.dataset.dokuMode as DisplayMode;saveSettings();clearHint();render();});
+ el('background-open').addEventListener('click',()=>{pause();el('main-menu').hidden=true;el('background-panel').hidden=false;overlay.scrollTop=0;el('background-title').focus({preventScroll:true});});
+ el('background-back').addEventListener('click',()=>closeBackgrounds(true));
+ for(const input of shell.querySelectorAll<HTMLInputElement>('input[name=doku-background]'))input.addEventListener('change',()=>{if(input.checked){background={...background,background:dokuBackground(input.value)?.id??'none'};syncBackground();saveSettings();}});
+ el('background-motion').addEventListener('change',()=>{background.backgroundMotion=el<HTMLInputElement>('background-motion').checked;syncBackground();saveSettings();});
  for(const channel of ['sound','music'] as const)el(channel).addEventListener('change',()=>{audio.setChannels({sound:el<HTMLInputElement>('sound').checked,music:el<HTMLInputElement>('music').checked});syncAudio();saveSettings();if(channel==='sound'&&audio.channels.sound)void audio.cue('note');});
  async function fullscreen(){
   try{if(document.fullscreenElement)await document.exitFullscreen();else await shell!.requestFullscreen();}
@@ -131,7 +149,7 @@ if(shell){
   replace.close();if(operation==='new'){newPuzzle();return;}
   for(const key of [RUN_KEY,STATS_KEY,settingsKey])remove(key);
   for(const s of Object.values(stats)){s.solved=0;s.helped=0;s.best=0;}
-  run=createRun('easy',Math.floor(Math.random()*0xffffffff));started=false;mode='numbers';audio.setChannels({sound:true,music:true});syncAudio();noteMode=false;selected=run.givens.findIndex(v=>!v);clearHint();pause();el('menu-body').textContent=c.cleared;
+  run=createRun('easy',Math.floor(Math.random()*0xffffffff));started=false;mode='numbers';background=backgroundPreferences(null);syncBackground();audio.setChannels({sound:true,music:true});syncAudio();noteMode=false;selected=run.givens.findIndex(v=>!v);clearHint();pause();el('menu-body').textContent=c.cleared;
   for(const input of shell!.querySelectorAll<HTMLInputElement>('input[name=doku-level]'))input.checked=input.value==='easy';
  });
  function syncEntry(){
@@ -151,7 +169,9 @@ if(shell){
  connectGameExit(shell,{hasProgress:()=>started&&!finished(run)&&!storageOK,pause:()=>pause()});
  document.addEventListener('keydown',event=>{
   const target=event.target as HTMLElement;
-  if(entry.open||replace.open||gameExitOpen()||target.closest('.doku-menu')||target.matches('input,select,textarea'))return;
+  if(entry.open||replace.open||gameExitOpen())return;
+  if(!el('background-panel').hidden){if(event.code==='Escape'){event.preventDefault();closeBackgrounds(true);}return;}
+  if(target.closest('.doku-menu')||target.matches('input,select,textarea'))return;
   if((event.ctrlKey||event.metaKey)&&event.code==='KeyZ'){if(active()){event.preventDefault();el('undo').click();}return;}
   if(event.ctrlKey||event.metaKey||event.altKey)return;
   if(['Space','KeyP','Escape'].includes(event.code)&&!target.closest('.doku-tools button')){event.preventDefault();if(playing)pause();else resume();return;}
@@ -164,7 +184,7 @@ if(shell){
  const tick=window.setInterval(()=>{if(active()){const now=performance.now(),dt=Math.max(0,Math.min(5000,now-lastTime));run.elapsed+=dt;lastTime=now;saveElapsed+=dt;el('time').textContent=time(run.elapsed);if(saveElapsed>10000){saveElapsed=0;save();}}},1000);
  document.addEventListener('visibilitychange',()=>{if(document.hidden&&playing)pause();});
  window.addEventListener('blur',()=>{if(playing)pause();});
- window.addEventListener('pagehide',event=>{pause();if(!event.persisted){window.clearInterval(tick);audio.dispose();}});
+ window.addEventListener('pagehide',event=>{pause();if(!event.persisted){window.clearInterval(tick);audio.dispose();backdrop.dispose();}});
  const picked=shell.querySelector<HTMLInputElement>(`input[name=doku-level][value=${run.difficulty}]`);if(picked)picked.checked=true;
- syncAudio();pause();if(!accepted)showEntry();
+ syncAudio();syncBackground();pause();if(!accepted)showEntry();
 }

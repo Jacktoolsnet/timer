@@ -2,6 +2,7 @@ import {test,expect,type Page} from '@playwright/test';
 import {createPuzzle,RUN_KEY,ACK_KEY,STATS_KEY} from '../src/lib/jackdoku-engine';
 import {jackdokuCopy} from '../src/lib/jackdoku-copy';
 import {TOKEN_COLORS} from '../src/lib/jackdoku-view';
+import {DOKU_BACKGROUNDS} from '../src/lib/jackdoku-backgrounds';
 const route='/de/jackdoku/';
 test.beforeEach(async({page})=>{
  await page.emulateMedia({reducedMotion:'reduce'});
@@ -19,6 +20,11 @@ async function setDisplay(page:Page,mode:string){
  await expect(button).toBeVisible();await button.click();await expect(button).toHaveAttribute('aria-pressed','true');
  await page.locator('#doku-start').click();await expect(page.locator('#doku-overlay')).toBeHidden();
 }
+async function openBackgrounds(page:Page){
+ if(await page.locator('#doku-overlay').isHidden())await page.locator('#doku-pause').click();
+ await page.locator('#doku-background-open').click();await expect(page.locator('#doku-background-panel')).toBeVisible();await expect(page.locator('#doku-main-menu')).toBeHidden();
+}
+async function chooseBackground(page:Page,id:string){await page.locator(`[data-doku-background="${id}"]`).click();await expect(page.locator('#jackdoku-shell')).toHaveAttribute('data-background',id);}
 async function saved(page:Page){return JSON.parse((await page.evaluate(key=>localStorage.getItem(key),RUN_KEY))!);}
 
 test('one puzzle survives switching numbers, symbols, colours, notes, undo and a reload',async({page},info)=>{
@@ -102,7 +108,7 @@ test('music and effects have separate persistent menu switches and no audio star
  await page.locator('#doku-pause').click();await expect.poll(async()=>(await trace()).stopped).toBeGreaterThanOrEqual(1);
  await page.locator('#doku-music').uncheck();await page.locator('#doku-sound').check();await expect.poll(async()=>(await trace()).oscillators).toBeGreaterThan(0);
  await page.locator('#doku-overlay [data-doku-mode=colors]').click();
- expect(await page.evaluate(()=>JSON.parse(localStorage.getItem('jacktools.jackdoku.settings.v1')!))).toEqual({mode:'colors',sound:true,music:false});
+ expect(await page.evaluate(()=>JSON.parse(localStorage.getItem('jacktools.jackdoku.settings.v1')!))).toEqual({mode:'colors',sound:true,music:false,background:'none',backgroundMotion:true});
  await page.screenshot({path:info.outputPath('jackdoku-audio-menu.png')});
  await page.reload();await expect(page.locator('#doku-sound')).toBeChecked();await expect(page.locator('#doku-music')).not.toBeChecked();expect((await trace()).contexts).toBe(0);
  await page.locator('#doku-start').click();expect(downloads).toBe(1);await expect(page.locator('#jackdoku-shell')).toHaveAttribute('data-mode','colors');
@@ -118,6 +124,80 @@ test('missing Web Audio does not block the puzzle, pause menu or sound settings'
  await expect(page.locator(`[data-cell="${empty}"]`)).toHaveAttribute('data-value',String(puzzle.solution[empty]));
  await page.locator('#doku-pause').click();await page.locator('#doku-music').uncheck();await page.locator('#doku-sound').uncheck();await page.locator('#doku-start').click();
  await expect(page.locator('#jackdoku-shell')).toHaveAttribute('data-state','playing');expect(errors).toEqual([]);
+});
+
+test('twelve optional background cards preview local artwork without changing the puzzle',async({page},info)=>{
+ const fullRequests:string[]=[];page.on('request',r=>{if(/backgrounds\/(?!.*-thumb)[a-z-]+\.webp$/.test(r.url()))fullRequests.push(r.url());});
+ await page.goto(route);await start(page);const state=await saved(page);await expect(page.locator('#doku-backdrop')).toBeHidden();expect(fullRequests).toEqual([]);
+ await openBackgrounds(page);await expect(page.locator('input[name=doku-background]')).toHaveCount(13);await expect(page.locator('.doku-background-grid label')).toHaveCount(12);
+ await expect(page.locator('#doku-background-motion')).toBeDisabled();
+ await chooseBackground(page,'zen-garden');
+ const image=page.locator('#doku-backdrop picture.visible img');await expect(image).toBeVisible();await expect.poll(()=>image.evaluate(img=>(img as HTMLImageElement).naturalWidth)).toBeGreaterThan(0);
+ const source=await image.evaluate(img=>(img as HTMLImageElement).currentSrc);expect(source).toContain(info.project.name==='mobile'?'zen-garden-mobile.webp':'zen-garden.webp');expect(fullRequests).toHaveLength(1);
+ await page.screenshot({path:info.outputPath('jackdoku-background-gallery.png')});
+ await page.locator('#doku-background-back').click();await expect(page.locator('#doku-background-open')).toBeFocused();await expect(page.locator('#doku-background-current')).toHaveText('Zen-Garten');
+ await page.locator('#doku-start').click();expect((await saved(page)).values).toEqual(state.values);await expect(page.locator('#doku-overlay')).toBeHidden();
+ expect(await page.locator('.doku-tools').evaluate(el=>getComputedStyle(el).backgroundColor)).not.toBe('rgba(0, 0, 0, 0)');
+ await page.screenshot({path:info.outputPath('jackdoku-zen-background-play.png')});
+ await page.locator('#doku-pause').click();await openBackgrounds(page);await chooseBackground(page,'none');await expect(page.locator('#doku-backdrop')).toBeHidden();await expect(page.locator('#doku-backdrop picture')).toHaveCount(0);
+});
+
+test('background animation respects saved preferences, reduced motion and hidden tabs',async({page})=>{
+ await page.emulateMedia({reducedMotion:'no-preference'});await page.goto(route);await start(page);await openBackgrounds(page);await chooseBackground(page,'firefly-meadow');
+ await expect(page.locator('#doku-backdrop')).toHaveAttribute('data-motion','true');await expect(page.locator('#doku-background-motion')).toBeChecked();
+ expect(await page.locator('.doku-particles i').first().evaluate(el=>getComputedStyle(el).animationName)).toBe('doku-firefly-drift');
+ await page.evaluate(()=>{Object.defineProperty(document,'hidden',{configurable:true,value:true});document.dispatchEvent(new Event('visibilitychange'));});await expect(page.locator('#doku-backdrop')).toHaveAttribute('data-motion','false');
+ await page.evaluate(()=>{delete (document as any).hidden;document.dispatchEvent(new Event('visibilitychange'));});await expect(page.locator('#doku-backdrop')).toHaveAttribute('data-motion','true');
+ await page.emulateMedia({reducedMotion:'reduce'});await expect(page.locator('#doku-backdrop')).toHaveAttribute('data-motion','false');await expect(page.locator('#doku-background-motion')).toBeDisabled();await expect(page.locator('#doku-background-reduced')).toBeVisible();
+ expect(await page.locator('.doku-particles').evaluate(el=>getComputedStyle(el).display)).toBe('none');
+ await page.emulateMedia({reducedMotion:'no-preference'});await expect(page.locator('#doku-background-motion')).toBeEnabled();await expect(page.locator('#doku-backdrop')).toHaveAttribute('data-motion','true');
+ await page.locator('#doku-background-motion').uncheck();await expect(page.locator('#doku-backdrop')).toHaveAttribute('data-motion','false');
+ await page.reload();await expect(page.locator('#jackdoku-shell')).toHaveAttribute('data-background','firefly-meadow');await expect(page.locator('#doku-backdrop')).toHaveAttribute('data-motion','false');
+ await openBackgrounds(page);await expect(page.locator('input[name=doku-background][value=firefly-meadow]')).toBeChecked();await expect(page.locator('#doku-background-motion')).not.toBeChecked();
+ await page.locator('#doku-background-back').click();await page.locator('#doku-clear').click();await page.locator('#doku-replace-confirm').click();await expect(page.locator('#jackdoku-shell')).toHaveAttribute('data-background','none');await expect(page.locator('#doku-backdrop')).toBeHidden();
+});
+
+test('background gallery uses native radio navigation, Escape returns only to the menu and the header stays reachable',async({page},info)=>{
+ await page.goto(route);await acknowledge(page);await openBackgrounds(page);
+ await page.locator('input[name=doku-background][value=none]').focus();await page.keyboard.press('ArrowRight');await expect(page.locator('input[name=doku-background][value=zen-garden]')).toBeChecked();
+ await page.keyboard.press('Space');await expect(page.locator('#jackdoku-shell')).toHaveAttribute('data-state','ready');await page.keyboard.press('Escape');await expect(page.locator('#doku-background-panel')).toBeHidden();await expect(page.locator('#doku-main-menu')).toBeVisible();await expect(page.locator('#doku-background-open')).toBeFocused();
+ for(const viewport of [{width:1440,height:1000},{width:1024,height:600},{width:390,height:844},{width:320,height:568}]){
+  await page.setViewportSize(viewport);await openBackgrounds(page);
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth&&document.documentElement.scrollHeight<=innerHeight+1)).toBe(true);
+  const panel=(await page.locator('#doku-background-panel').boundingBox())!;expect(panel.x).toBeGreaterThanOrEqual(0);expect(panel.x+panel.width).toBeLessThanOrEqual(viewport.width+1);
+  if(viewport.width>=1024){const stage=(await page.locator('.doku-stage').boundingBox())!;expect(panel.height).toBeLessThanOrEqual(stage.height);}
+  await page.locator('#doku-overlay').evaluate(el=>el.scrollTop=el.scrollHeight);
+  const back=(await page.locator('#doku-background-back').boundingBox())!,stage=(await page.locator('.doku-stage').boundingBox())!;expect(back.y).toBeGreaterThanOrEqual(stage.y-1);
+  await page.locator('#doku-background-back').click();
+ }
+ await page.setViewportSize(info.project.use.viewport!);
+});
+
+test('all twelve backgrounds load and the selected artwork fills native fullscreen',async({page})=>{
+ test.setTimeout(120000);await page.goto(route);await acknowledge(page);await openBackgrounds(page);
+ for(const bg of DOKU_BACKGROUNDS){
+  await chooseBackground(page,bg.id);
+  await expect.poll(()=>page.locator('#doku-backdrop picture.visible img').last().evaluate(img=>(img as HTMLImageElement).currentSrc)).toContain(bg.id);
+  await expect(page.locator('#doku-backdrop')).toHaveAttribute('data-error','false');
+ }
+ await page.locator('#doku-background-back').click();
+ if(await page.evaluate(()=>document.fullscreenEnabled)){
+  await page.locator('[data-doku-fullscreen]').click();await expect.poll(()=>page.evaluate(()=>document.fullscreenElement?.id)).toBe('jackdoku-shell');
+  const backdrop=(await page.locator('#doku-backdrop').boundingBox())!,shell=(await page.locator('#jackdoku-shell').boundingBox())!;expect(backdrop).toEqual(shell);
+  await page.locator('[data-doku-fullscreen]').click();await expect.poll(()=>page.evaluate(()=>document.fullscreenElement===null)).toBe(true);
+ }
+});
+
+test('a missing background never blocks playing and stale image loads cannot replace the newest choice',async({page})=>{
+ const errors:string[]=[];page.on('pageerror',e=>errors.push(e.message));
+ await page.route(/\/bamboo(?:-mobile)?\.webp$/,r=>r.fulfill({status:503,body:'Unavailable'}));
+ let release!:()=>void;const wait=new Promise<void>(r=>release=r);
+ await page.route(/\/zen-garden(?:-mobile)?\.webp$/,async r=>{await wait;await r.continue();});
+ await page.goto(route);await start(page);await openBackgrounds(page);await chooseBackground(page,'bamboo');await expect(page.locator('#doku-backdrop')).toHaveAttribute('data-error','true');
+ await chooseBackground(page,'zen-garden');await chooseBackground(page,'dunes');await expect(page.locator('#doku-backdrop picture.visible img')).toBeVisible();release();
+ await expect.poll(()=>page.locator('#doku-backdrop picture').count()).toBe(1);await expect(page.locator('#doku-backdrop')).toHaveAttribute('data-error','false');
+ expect(await page.locator('#doku-backdrop img').evaluate(img=>(img as HTMLImageElement).currentSrc)).toContain('dunes');
+ await page.locator('#doku-background-back').click();await page.locator('#doku-start').click();await expect(page.locator('#jackdoku-shell')).toHaveAttribute('data-state','playing');expect(errors).toEqual([]);
 });
 
 test('desktop fullscreen centres the board and controls vertically without clipping short screens',async({page},info)=>{

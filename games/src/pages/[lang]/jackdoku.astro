@@ -3,6 +3,7 @@ import Layout from '../../layouts/Layout.astro';
 import RaceIcon from '../../components/RaceIcon.astro';
 import {languages,type Language} from '../../lib/i18n';
 import {jackdokuCopy} from '../../lib/jackdoku-copy';
+import {DOKU_BACKGROUNDS,backgroundAsset} from '../../lib/jackdoku-backgrounds';
 import '../../styles/jackdoku.css';
 export function getStaticPaths(){return languages.map(lang=>({params:{lang},props:{lang}}));}
 const {lang}=Astro.props as {lang:Language},c=jackdokuCopy[lang];
@@ -11,6 +12,10 @@ const docs=(['privacy','terms','usage'] as const).map(kind=>({kind,label:c[kind]
 <Layout lang={lang} title="JackDoku — Sudoku" description={c.description} route="jackdoku">
  <script type="application/ld+json" set:html={JSON.stringify({'@context':'https://schema.org','@type':'VideoGame',name:'JackDoku',description:c.description,inLanguage:lang,url:new URL('/'+lang+'/jackdoku/',Astro.site).href,image:new URL('/images/jackdoku-preview.png',Astro.site).href,gamePlatform:'Web browser',playMode:'SinglePlayer',isAccessibleForFree:true,genre:'Logic puzzle'}).replaceAll('<','\u003c')}/>
  <section id="jackdoku-shell" data-state="loading" aria-label="JackDoku">
+  <div id="doku-backdrop" class="doku-backdrop" data-effect="none" data-motion="false" hidden aria-hidden="true">
+   <div class="doku-background-images"></div><div class="doku-mist"></div>
+   <div class="doku-particles">{Array.from({length:24},(_,i)=><i style={`--x:${(i*37+7)%100}%;--y:${(i*23+11)%100}%;--delay:${-i*2.7}s;--duration:${22+i%7*4}s;--sway:${(i%5-2)*18}px;--size:${2+i%3}px`}></i>)}</div>
+  </div>
   <header class="doku-hud">
    <h1><img src="/images/jackdoku.svg" width="40" height="40" alt=""/>Jack<span>Doku</span></h1>
    <div class="doku-metrics"><div><span>{c.difficulty}</span><b id="doku-difficulty">{c.easy}</b></div><div><span>{c.time}</span><b id="doku-time">0:00</b></div><div><span>{c.filled}</span><b id="doku-filled">0 / 81</b></div></div>
@@ -36,7 +41,7 @@ const docs=(['privacy','terms','usage'] as const).map(kind=>({kind,label:c[kind]
     </aside>
    </div>
    <div id="doku-overlay">
-    <section class="doku-menu" aria-labelledby="doku-menu-title">
+    <section id="doku-main-menu" class="doku-menu" aria-labelledby="doku-menu-title">
      <header class="doku-menu-heading"><img src="/images/jackdoku.svg" width="60" height="60" alt=""/><div><p>JACKTOOLS / JACKDOKU</p><h2 id="doku-menu-title" tabindex="-1">{c.ready}</h2><p id="doku-menu-body">{c.pitch}</p></div></header>
      <div class="doku-menu-columns">
       <section><h3>{c.newSection}</h3><button class="doku-primary" id="doku-start" type="button">{c.play}</button>
@@ -45,14 +50,26 @@ const docs=(['privacy','terms','usage'] as const).map(kind=>({kind,label:c[kind]
        <p id="doku-storage" class="doku-storage">{c.saved}</p>
       </section>
       <section><h3>{c.settings}</h3><div class="doku-display" role="group" aria-label={c.display}>{(['numbers','symbols','colors'] as const).map(mode=><button type="button" data-doku-mode={mode} aria-pressed={mode==='numbers'?'true':'false'}>{c[mode]}</button>)}</div>
+       <button id="doku-background-open" type="button"><span class="doku-background-mini"><img id="doku-background-preview" width="72" height="42" alt="" hidden/><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 18 5-7 4 5 3-4 6 6M16 5h.01"/></svg></span><span><b>{c.backgrounds}</b><small id="doku-background-current">{c.noBackground}</small></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>
+       <div class="doku-menu-toggles">
        <label class="doku-switch"><span>{c.sound}</span><input id="doku-sound" type="checkbox" role="switch" checked/></label>
        <label class="doku-switch"><span>{c.music}</span><input id="doku-music" type="checkbox" role="switch" checked/></label>
        <label class="doku-switch"><span>{c.fullscreen}</span><input id="doku-fullscreen" type="checkbox" role="switch"/></label>
+       </div>
        <details class="doku-personal"><summary>{c.stats}</summary><div id="doku-stats"></div></details>
        <details class="doku-how"><summary>{c.usage}</summary><p>{c.rules}</p><p>{c.controls}</p><p>{c.helpBody}</p></details>
       </section>
      </div>
      <footer class="doku-menu-footer"><button id="doku-privacy" type="button"><RaceIcon name="privacy"/>{c.manage}</button><button id="doku-clear" type="button"><RaceIcon name="trash"/>{c.clear}</button><nav aria-label={c.documents}>{docs.map(d=><a href={d.href} target="_blank" rel="noopener">{d.label}</a>)}</nav></footer>
+    </section>
+    <section id="doku-background-panel" class="doku-background-panel" hidden aria-labelledby="doku-background-title">
+     <header class="doku-background-heading"><button id="doku-background-back" type="button" aria-label={c.backgroundBack} title={c.backgroundBack}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14 5-7 7 7 7M7 12h14"/></svg></button><h2 id="doku-background-title" tabindex="-1">{c.chooseBackground}</h2></header>
+     <div class="doku-background-toolbar">
+      <label class="doku-background-option doku-background-none" data-doku-background="none"><input type="radio" name="doku-background" value="none" checked/><span class="doku-background-empty" aria-hidden="true"></span><b>{c.noBackground}</b><span class="doku-background-check" aria-hidden="true">✓</span></label>
+      <label class="doku-switch"><span>{c.backgroundMotion}</span><input id="doku-background-motion" type="checkbox" role="switch" checked disabled/></label>
+     </div>
+     <p id="doku-background-reduced" class="doku-background-reduced" hidden>{c.backgroundReduced}</p>
+     <div class="doku-background-grid">{DOKU_BACKGROUNDS.map(bg=><label class="doku-background-option" data-doku-background={bg.id}><input type="radio" name="doku-background" value={bg.id}/><img src={backgroundAsset(bg.id,'thumb')} width="320" height="180" loading="lazy" decoding="async" alt=""/><span>{bg.names[lang]}</span><span class="doku-background-check" aria-hidden="true">✓</span></label>)}</div>
     </section>
    </div>
   </div>

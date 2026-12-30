@@ -1,0 +1,54 @@
+{
+  "method": "Built-in image_gen tool, one independent generation per motif; no external stock imagery.",
+  "commonPrompt": "Use case: stylized-concept. Asset type: full-screen background artwork for a calm Sudoku puzzle game, not a game screenshot. Primary request: {scene} Style: high-end painterly environmental concept art, cinematic but understated, fine believable detail, soft diffused light, calm and contemplative, no hard contrast or over-saturation. Composition: wide landscape 16:9, full bleed, foreground details concentrated at the outer edges, softly detailed quieter central 60 percent where a Sudoku board and controls will later be overlaid. The environment must still look beautiful on its own. No interface, no grid, no numbers, no lettering, no logo, no watermark, no characters, no frame. Create one complete single-scene image, not a collage.",
+  "motifs": [
+    {
+      "id": "zen-garden",
+      "scene": "A peaceful Japanese-inspired stone garden, raked pale sand winding between mossy rocks and a delicate Japanese maple at the edges, early morning teal mist, soft amber light, tranquil natural materials."
+    },
+    {
+      "id": "bamboo",
+      "scene": "A tall serene bamboo grove with a narrow mossy path, layered jade-green stalks framing soft sunbeams, faint atmospheric haze and delicate fern foliage, no people."
+    },
+    {
+      "id": "dunes",
+      "scene": "Sweeping soft desert dunes at blue hour, warm peach sand against a muted lavender sky, elegant flowing contours and distant haze, a small crescent moon high above."
+    },
+    {
+      "id": "alpine-lake",
+      "scene": "A glassy alpine lake reflecting layered blue mountains and a pale dawn sky, dark evergreen branches and a few smooth rocks framing the outer edges, soft drifting-looking valley mist and clear restful water."
+    },
+    {
+      "id": "moonlit-coast",
+      "scene": "A moonlit coastline with gently curved dark rocks framing a calm silvery blue sea, soft moon reflections, distant headlands and faint coastal mist, elegant restrained indigo and silver palette."
+    },
+    {
+      "id": "starlight",
+      "scene": "A tranquil open night sky over distant low mountain silhouettes, countless tiny subtle stars and a delicate Milky Way dust band, muted navy and soft violet, peaceful rather than dramatic, clear quiet central space."
+    },
+    {
+      "id": "clouds",
+      "scene": "An airy sea of softly layered clouds seen from a high mountain outlook, pastel blue and warm apricot dawn light, delicate wisps and spacious sky, subtle hill edges in the lower corners."
+    },
+    {
+      "id": "cherry-blossoms",
+      "scene": "A peaceful Japanese cherry blossom garden beside a quiet pond, pale pink branches framing the upper corners and a few petals resting on dark water, muted sage foliage and gentle spring light, no people or buildings in the middle."
+    },
+    {
+      "id": "autumn-forest",
+      "scene": "An elegant autumn woodland with golden amber leaves and slender trunks framing an open misty glade, warm woodland floor with copper ferns at the bottom edges, soft hazy distance and calm filtered light."
+    },
+    {
+      "id": "rain-window",
+      "scene": "A cozy view through a large rain-speckled window toward a blurred tranquil blue-green garden at twilight, tasteful warm soft reflected light at the margins, fine droplets and gentle bokeh, no room clutter, no lettering."
+    },
+    {
+      "id": "floating-islands",
+      "scene": "A serene dreamscape of small mossy floating rock islands and delicate distant waterfalls above misty clouds, muted teal and slate-blue with a touch of sunrise gold, islands mainly framing the edges and a quiet open misty center, no buildings or people."
+    },
+    {
+      "id": "firefly-meadow",
+      "scene": "A peaceful twilight meadow with delicate grasses and ferns at the edges, a shallow winding stream, distant soft tree silhouettes, tiny warm golden fireflies and deep moss-green to blue evening tones, intimate and magical without bright glare."
+    }
+  ]
+}

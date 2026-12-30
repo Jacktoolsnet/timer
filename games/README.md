@@ -40,6 +40,12 @@ die Symbolansicht ist separat wählbar. Die Portal-Farbpalette bleibt unverände
   Musik und Geräusche sind im Pausenmenü unabhängig schaltbar und werden
   gespeichert. Kein Autoplay vor einer Interaktion; Pause und Tabwechsel stoppen
   die Musik, Fortsetzen setzt an derselben Stelle an. Details: `design/jackdoku/AUDIO.md`.
+- Zwölf optionale illustrierte Hintergründe, separat auswählbar in einer Galerie
+  im Pausenmenü. „Ohne Hintergrund“ bleibt Standard. Sanfte CSS-Animationen sind
+  unabhängig abschaltbar und respektieren reduzierte Bewegung sowie Tabwechsel.
+  Auswahl und Bewegungseinstellung bleiben im vorhandenen Einstellungsschlüssel.
+  Bilder: `public/images/jackdoku/backgrounds/`, Prompts und Konzept:
+  `design/jackdoku/background-prompts.json`, `design/jackdoku/BACKGROUNDS.md`.
 - Touch mit großen Elementtasten, Tastatur 1–9/Pfeile/Entf, N, Strg/Cmd+Z und
   Leertaste/P für Pause; freiwilliger Browser-Vollbildmodus, gemeinsames X,
   automatische Pause beim Verlassen des Tabs, Startbestätigungen mit Widerruf.

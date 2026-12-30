@@ -128,3 +128,66 @@
 @media(forced-colors:active){#jackdoku-shell .doku-cell.selected{outline:3px solid Highlight;outline-offset:-4px}.doku-color{forced-color-adjust:none}.doku-switch input{appearance:auto}.doku-switch input:before{display:none}}
 
 #jackdoku-shell [data-doku-fullscreen] .icon-exit{display:none}#jackdoku-shell[data-fullscreen=true] [data-doku-fullscreen] .icon-exit{display:block}#jackdoku-shell[data-fullscreen=true] [data-doku-fullscreen] .icon-enter{display:none}
+
+/* Optional illustrated scenery stays behind opaque puzzle cells and readable tools. */
+.doku-backdrop{position:absolute;inset:0;z-index:-1;overflow:hidden;pointer-events:none;contain:strict}
+.doku-background-images,.doku-background-images picture,.doku-background-images img{position:absolute;inset:0;display:block;width:100%;height:100%}
+.doku-background-images picture{opacity:0;transition:opacity .4s ease}
+.doku-background-images picture.visible{opacity:1}
+.doku-background-images img{object-fit:cover;object-position:center}
+.doku-backdrop:after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,#071d2833,#071d281a 45%,#071d284d)}
+#jackdoku-shell[data-background]:not([data-background=none]) .doku-hud{background:#0b252ceb;backdrop-filter:blur(8px)}
+#jackdoku-shell[data-background]:not([data-background=none]) .doku-tools{background:#0c262ef2;border:1px solid #6c968580;border-radius:14px;padding:14px;box-shadow:0 12px 40px #00121b40}
+.doku-mist{position:absolute;left:-15%;bottom:-10%;width:130%;height:70%;opacity:.18;background:radial-gradient(ellipse at 30% 70%,var(--background-accent),transparent 62%),radial-gradient(ellipse at 75% 90%,var(--background-accent),transparent 52%);animation:doku-mist-drift 44s ease-in-out infinite alternate}
+.doku-backdrop:not([data-effect=mist]) .doku-mist{display:none}
+.doku-particles{position:absolute;inset:0}
+.doku-particles i{position:absolute;left:var(--x);top:var(--y);width:var(--size);height:var(--size);border-radius:50%;background:var(--background-accent);opacity:.28;animation:doku-mote-drift var(--duration) ease-in-out var(--delay) infinite alternate}
+.doku-backdrop[data-effect=mist] .doku-particles{display:none}
+.doku-backdrop[data-effect=stars] .doku-particles i{opacity:.5;box-shadow:0 0 7px var(--background-accent);animation-name:doku-star-glow}
+.doku-backdrop[data-effect=petals] .doku-particles i{top:-12%;width:8px;height:5px;border-radius:2px 7px 2px 7px;opacity:.38;animation:doku-petal-fall var(--duration) linear var(--delay) infinite}
+.doku-backdrop[data-effect=rain] .doku-particles i{top:-12%;width:1px;height:42px;border-radius:0;background:linear-gradient(transparent,var(--background-accent));opacity:.23;animation:doku-rain-fall var(--duration) linear var(--delay) infinite}
+.doku-backdrop[data-effect=fireflies] .doku-particles i{box-shadow:0 0 12px 3px #f0df6e70;animation-name:doku-firefly-drift}
+.doku-backdrop[data-effect=shimmer] .doku-particles{top:55%;height:45%}
+.doku-backdrop[data-effect=shimmer] .doku-particles i{width:24px;height:1px;border-radius:50%;opacity:.22;animation-name:doku-water-shimmer}
+.doku-backdrop[data-motion=false] :is(.doku-mist,.doku-particles){display:none}
+@keyframes doku-mist-drift{from{transform:translate3d(-2%,1%,0);opacity:.12}to{transform:translate3d(3%,-2%,0);opacity:.2}}
+@keyframes doku-mote-drift{from{transform:translate3d(0,12px,0);opacity:.14}to{transform:translate3d(var(--sway),-35px,0);opacity:.35}}
+@keyframes doku-star-glow{from{opacity:.18}to{opacity:.6}}
+@keyframes doku-petal-fall{from{transform:translate3d(0,0,0) rotate(0)}to{transform:translate3d(var(--sway),115vh,0) rotate(160deg)}}
+@keyframes doku-rain-fall{from{transform:translate3d(0,0,0)}to{transform:translate3d(-35px,118vh,0)}}
+@keyframes doku-firefly-drift{from{transform:translate3d(0,10px,0);opacity:.18}to{transform:translate3d(var(--sway),-24px,0);opacity:.55}}
+@keyframes doku-water-shimmer{from{transform:translateX(-8px) scaleX(.65);opacity:.08}to{transform:translateX(10px) scaleX(1.2);opacity:.3}}
+
+/* Compact menu entry; the full catalogue has its own view, not a nested scroller. */
+#jackdoku-shell #doku-background-open{width:100%;margin-top:12px;padding:8px;gap:12px;text-align:left}
+#doku-background-open>span:nth-child(2){display:grid;gap:3px;flex:1;min-width:0}
+#doku-background-open b{font-size:12px;font-weight:600}#doku-background-open small{font-size:11px;color:#accdc3}
+.doku-background-mini{position:relative;display:grid;place-items:center;flex:none;width:72px;height:42px;overflow:hidden;border:1px solid #5b807b;border-radius:6px;background:linear-gradient(145deg,#24484a,#102a37)}
+.doku-background-mini img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:1}
+.doku-menu-toggles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;padding:14px 0}
+.doku-menu-toggles .doku-switch{padding:0;flex-direction:column;align-items:flex-start;justify-content:space-between;gap:8px;font-size:11px}
+.doku-switch input:disabled{opacity:.45;cursor:default}
+.doku-background-panel{width:min(100%,1040px);min-width:0;padding:24px;border:1px solid #72958e;border-top:3px solid #9de8d0;border-radius:8px 8px 24px 8px;background:#102d35f7;box-shadow:0 12px 65px #0005}
+.doku-background-heading{position:sticky;top:0;z-index:3;display:flex;align-items:center;gap:16px;padding:10px 0 16px;background:#102d35;border-bottom:1px solid #416368}
+.doku-background-heading h2{margin:0;color:#e5f4e9;font:650 clamp(19px,2.4vw,25px)/1.3 system-ui;letter-spacing:-.4px}
+#jackdoku-shell #doku-background-back{width:44px;height:44px;flex:none;padding:0}
+.doku-background-toolbar{display:flex;flex-wrap:wrap;align-items:center;gap:16px;margin:16px 0}
+.doku-background-toolbar>.doku-switch{padding:0;flex:0 1 auto;margin-left:auto}
+.doku-background-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.doku-background-option{position:relative;display:flex;flex-direction:column;min-width:0;overflow:hidden;border:1px solid #527771;border-radius:10px;background:#18373d;color:#d9ede3;cursor:pointer}
+.doku-background-option input{position:absolute;left:8px;top:8px;width:1px;height:1px;opacity:0}
+.doku-background-option>img{display:block;width:100%;height:clamp(72px,12vh,110px);object-fit:cover}
+.doku-background-option>span:not(.doku-background-check):not(.doku-background-empty){display:flex;align-items:center;min-height:36px;padding:7px 10px;font:12px/1.35 system-ui}
+.doku-background-option:hover{border-color:#b1e6d6}
+.doku-background-option:has(input:checked){border-color:#a1edcf;box-shadow:0 0 0 2px #a1edcf;background:#234b43}
+.doku-background-option:has(input:focus-visible){outline:3px solid #dfb56b;outline-offset:3px}
+.doku-background-check{position:absolute;top:8px;right:8px;display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:#a1edcf;color:#153a30;font:bold 14px system-ui;opacity:0}
+.doku-background-option:has(input:checked) .doku-background-check{opacity:1}
+.doku-background-none{flex:1 1 200px;flex-direction:row;align-items:center;gap:12px;min-height:46px;padding:8px 12px}
+.doku-background-none b{font:500 12px/1.4 system-ui}.doku-background-none .doku-background-check{position:static;flex:none;margin-left:auto}
+.doku-background-empty{width:32px;height:24px;flex:none;border:1px solid #6e9790;border-radius:4px;background:linear-gradient(145deg,#24484a,#102a37)}
+.doku-background-reduced{margin:0 0 12px;color:#a8c9c1;font:11px/1.5 system-ui}
+@media(min-width:851px) and (max-height:760px){.doku-background-panel{padding:16px 20px}.doku-background-heading{padding:4px 0 10px}.doku-background-toolbar{margin:12px 0}.doku-background-option>img{height:58px}.doku-background-option>span:not(.doku-background-check):not(.doku-background-empty){min-height:32px;font-size:11px;padding:6px 8px}}
+@media(max-width:850px){.doku-background-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.doku-background-panel{padding:18px}.doku-particles i:nth-child(n+13){display:none}}
+@media(max-width:650px){.doku-background-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.doku-background-panel{padding:14px}.doku-background-heading{top:0;gap:12px}.doku-background-toolbar{gap:14px}.doku-background-toolbar>.doku-switch{width:100%;margin-left:0}.doku-background-option>span:not(.doku-background-check):not(.doku-background-empty){font-size:11px;min-height:38px}.doku-background-none{flex-basis:100%}}
+@media(prefers-reduced-motion:reduce){.doku-background-images picture{transition:none}.doku-backdrop :is(.doku-mist,.doku-particles){display:none!important}.doku-backdrop *{animation:none!important}}
