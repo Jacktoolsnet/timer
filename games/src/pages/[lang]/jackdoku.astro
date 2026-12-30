@@ -3,7 +3,6 @@ import Layout from '../../layouts/Layout.astro';
 import RaceIcon from '../../components/RaceIcon.astro';
 import {languages,type Language} from '../../lib/i18n';
 import {jackdokuCopy} from '../../lib/jackdoku-copy';
-import {DOKU_TRANSPARENCY_MAX} from '../../lib/jackdoku-view';
 import {DOKU_BACKGROUNDS,backgroundAsset} from '../../lib/jackdoku-backgrounds';
 import '../../styles/jackdoku.css';
 export function getStaticPaths(){return languages.map(lang=>({params:{lang},props:{lang}}));}
@@ -28,6 +27,7 @@ const docs=(['privacy','terms','usage'] as const).map(kind=>({kind,label:c[kind]
      {Array.from({length:9},(_,r)=><div class="doku-row" role="row">{Array.from({length:9},(_,col)=><button type="button" class="doku-cell" role="gridcell" data-cell={r*9+col} aria-rowindex={r+1} aria-colindex={col+1} aria-selected="false" tabindex={r===0&&col===0?0:-1}></button>)}</div>)}
     </div>
     <aside class="doku-tools" aria-label={c.settings}>
+     <div class="doku-display" role="group" aria-label={c.display}>{(['numbers','symbols','colors'] as const).map(mode=><button type="button" data-doku-mode={mode} aria-pressed={mode==='numbers'?'true':'false'} aria-label={c[mode]} title={c[mode]}><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">{mode==='numbers'&&<path d="m2 9 2-2v10m-2 0h4m3-8c0-3 5-3 5 0 0 2-5 5-5 8h5m4-10h3l-2 4c4 0 4 6 0 6h-1"/>}{mode==='symbols'&&<><circle cx="6" cy="7" r="3.5"/><rect x="14" y="3.5" width="7" height="7" rx="1"/><path d="m12 13 5 8H7Z"/></>}{mode==='colors'&&<><circle cx="8" cy="8" r="5" fill="#2457ed" stroke="none"/><circle cx="16" cy="8" r="5" fill="#ef43ad" stroke="none"/><circle cx="12" cy="16" r="5" fill="#f5d524" stroke="none"/></>}</svg></button>)}</div>
      <div id="doku-keypad" class="doku-keypad" role="group" aria-label={c.display}>{Array.from({length:9},(_,i)=><button type="button" data-value={i+1}><span data-token>{i+1}</span><small data-key aria-hidden="true"></small></button>)}</div>
      <div class="doku-actions">
       <button id="doku-notes" type="button" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 16 12-12 4 4L8 20H4ZM13 7l4 4"/></svg>{c.notes}</button>
@@ -37,10 +37,17 @@ const docs=(['privacy','terms','usage'] as const).map(kind=>({kind,label:c[kind]
       <button id="doku-check" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 12 5 5L20 6"/></svg>{c.check}</button>
      </div>
      <p id="doku-status" class="doku-status" role="status" aria-live="polite"></p>
-     <section id="doku-hint-panel" class="doku-hint-panel" hidden aria-labelledby="doku-hint-title"><h2 id="doku-hint-title">{c.hintIntro}</h2><ol id="doku-hint-steps"></ol><button id="doku-apply-hint" type="button">{c.applyHint}</button></section>
-     <p class="doku-controls">{c.controls}</p>
     </aside>
    </div>
+   <section id="doku-hint-panel" class="doku-hint-panel" hidden aria-labelledby="doku-hint-title">
+    <div class="doku-hint-content">
+     <header class="doku-hint-heading"><button id="doku-hint-back" type="button" aria-label={c.hintBack} title={c.hintBack}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14 5-7 7 7 7M7 12h14"/></svg></button><span class="doku-hint-emblem" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 18h6m-5 3h4M8 14a6 6 0 1 1 8 0l-1 2H9Z"/></svg></span><div><h2 id="doku-hint-title" tabindex="-1">{c.hint}</h2><p>{c.hintIntro}</p></div></header>
+     <div class="doku-hint-layout">
+      <div class="doku-hint-preview"><div id="doku-hint-board" class="doku-hint-board" aria-hidden="true"></div><div class="doku-hint-result"><span id="doku-hint-value" aria-hidden="true"></span><p id="doku-hint-place"></p></div></div>
+      <div class="doku-hint-explanation"><ol id="doku-hint-steps" aria-label={c.hint}></ol><button id="doku-apply-hint" class="doku-primary" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 12 5 5L20 6"/></svg>{c.applyHint}</button></div>
+     </div>
+    </div>
+   </section>
    <div id="doku-overlay">
     <section id="doku-main-menu" class="doku-menu" aria-labelledby="doku-menu-title">
      <header class="doku-menu-heading"><img src="/images/jackdoku.svg" width="60" height="60" alt=""/><div><p>JACKTOOLS / JACKDOKU</p><h2 id="doku-menu-title" tabindex="-1">{c.ready}</h2><p id="doku-menu-body">{c.pitch}</p></div></header>
@@ -49,9 +56,8 @@ const docs=(['privacy','terms','usage'] as const).map(kind=>({kind,label:c[kind]
        <fieldset class="doku-difficulties"><legend>{c.difficulty}</legend>{(['easy','medium','hard'] as const).map(d=><label><input type="radio" name="doku-level" value={d} checked={d==='easy'}/><span><b>{c[d]}</b><small>{c[(d+'Body') as 'easyBody']}</small></span></label>)}</fieldset>
        <p id="doku-storage" class="doku-storage" role="status" hidden></p>
       </section>
-      <section><h3>{c.settings}</h3><div class="doku-display" role="group" aria-label={c.display}>{(['numbers','symbols','colors'] as const).map(mode=><button type="button" data-doku-mode={mode} aria-pressed={mode==='numbers'?'true':'false'}>{c[mode]}</button>)}</div>
+      <section><h3>{c.settings}</h3>
        <button id="doku-background-open" type="button"><span class="doku-background-mini"><img id="doku-background-preview" width="72" height="42" alt="" hidden/><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 18 5-7 4 5 3-4 6 6M16 5h.01"/></svg></span><span><b>{c.backgrounds}</b><small id="doku-background-current">{c.noBackground}</small></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>
-       <div class="doku-transparency"><div><label for="doku-transparency">{c.transparency}</label><output id="doku-transparency-value" for="doku-transparency">0 %</output></div><input id="doku-transparency" type="range" min="0" max={DOKU_TRANSPARENCY_MAX} step="5" value="0"/></div>
        <div class="doku-menu-toggles">
        <label class="doku-switch"><span>{c.sound}</span><input id="doku-sound" type="checkbox" role="switch" checked/></label>
        <label class="doku-switch"><span>{c.music}</span><input id="doku-music" type="checkbox" role="switch" checked/></label>
@@ -72,6 +78,7 @@ const docs=(['privacy','terms','usage'] as const).map(kind=>({kind,label:c[kind]
     </section>
    </div>
   </div>
+  <div id="doku-toast" class="doku-toast" data-visible="false" role="status" aria-live="polite" aria-atomic="true"><span class="doku-toast-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></svg></span><span id="doku-toast-message"></span></div>
   <dialog id="doku-entry" closedby="none" aria-labelledby="doku-entry-title">
    <form id="doku-entry-form"><div><p class="doku-eyebrow">JACKTOOLS / JACKDOKU</p><h2 id="doku-entry-title" tabindex="-1" autofocus>{c.confirmTitle}</h2><p>{c.confirmBody}</p><p>{c.confirmNote}</p></div><div class="doku-entry-checks">
     <label class="doku-switch"><input type="checkbox" role="switch" name="age" required/><span>{c.age}</span></label>

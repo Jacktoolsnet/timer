@@ -1,5 +1,5 @@
 import {test,expect,type Page} from '@playwright/test';
-import {createPuzzle,PEERS,RUN_KEY,ACK_KEY,STATS_KEY} from '../src/lib/jackdoku-engine';
+import {createPuzzle,createRun,nextHint,enter,serialize,PEERS,RUN_KEY,ACK_KEY,STATS_KEY} from '../src/lib/jackdoku-engine';
 import {jackdokuCopy} from '../src/lib/jackdoku-copy';
 import {TOKEN_COLORS} from '../src/lib/jackdoku-view';
 import {DOKU_BACKGROUNDS} from '../src/lib/jackdoku-backgrounds';
@@ -15,10 +15,9 @@ async function acknowledge(page:Page){
 }
 async function start(page:Page){await acknowledge(page);await page.locator('#doku-start').click();await expect(page.locator('#jackdoku-shell')).toHaveAttribute('data-state','playing');}
 async function setDisplay(page:Page,mode:string){
- await page.locator('#doku-pause').click();
- const button=page.locator(`#doku-overlay [data-doku-mode=${mode}]`);
+ const button=page.locator(`.doku-tools [data-doku-mode=${mode}]`);
  await expect(button).toBeVisible();await button.click();await expect(button).toHaveAttribute('aria-pressed','true');
- await page.locator('#doku-start').click();await expect(page.locator('#doku-overlay')).toBeHidden();
+ await expect(page.locator('#jackdoku-shell')).toHaveAttribute('data-state','playing');await expect(page.locator('#doku-overlay')).toBeHidden();
 }
 async function openBackgrounds(page:Page){
  if(await page.locator('#doku-overlay').isHidden())await page.locator('#doku-pause').click();
@@ -33,7 +32,7 @@ test('one puzzle survives switching numbers, symbols, colours, notes, undo and a
  await cell.click();await page.keyboard.press(String(puzzle.solution[free[0]]));await expect(cell).toHaveAttribute('data-value',String(puzzle.solution[free[0]]));
  const canonicalValues=(await saved(page)).values;
  await expect(page.locator('#doku-auto-notes')).toHaveCount(0);await expect(page.locator('#doku-notes')).toBeVisible();await expect(page.locator('#doku-hint')).toBeVisible();
- await expect(page.locator('.doku-play [data-doku-mode]')).toHaveCount(0);await expect(page.locator('#doku-overlay [data-doku-mode]')).toHaveCount(3);await expect(page.locator('[data-doku-mode]:visible')).toHaveCount(0);
+ await expect(page.locator('.doku-play [data-doku-mode]')).toHaveCount(3);await expect(page.locator('#doku-overlay [data-doku-mode]')).toHaveCount(0);await expect(page.locator('[data-doku-mode]:visible')).toHaveCount(3);
  for(const mode of ['symbols','colors','numbers']){
   await setDisplay(page,mode);await expect(page.locator('#jackdoku-shell')).toHaveAttribute('data-mode',mode);
   expect((await saved(page)).values).toEqual(canonicalValues);await expect(cell).toHaveAttribute('data-value',String(puzzle.solution[free[0]]));
@@ -48,6 +47,19 @@ test('one puzzle survives switching numbers, symbols, colours, notes, undo and a
  await page.screenshot({path:info.outputPath('jackdoku-colour-play.png')});
  await page.locator('#doku-pause').click();await page.screenshot({path:info.outputPath('jackdoku-pause.png')});
  expect(errors).toEqual([]);
+});
+
+test('icon display controls switch during play, work by keyboard and touch, and stay inactive in menus and hints',async({page},info)=>{
+ await page.goto(route);await start(page);const before=await saved(page),selected=await page.locator('#doku-board .selected').getAttribute('data-cell');
+ const symbols=page.locator('.doku-display [data-doku-mode=symbols]'),colors=page.locator('.doku-display [data-doku-mode=colors]');
+ if(info.project.name==='mobile')await symbols.tap();else await symbols.click();
+ await expect(symbols).toHaveAttribute('aria-pressed','true');await expect(page.locator('.doku-display [aria-pressed=true]')).toHaveCount(1);
+ await colors.focus();await page.keyboard.press('Space');await expect(colors).toHaveAttribute('aria-pressed','true');await expect(page.locator('#jackdoku-shell')).toHaveAttribute('data-state','playing');
+ const after=await saved(page);expect(after.values).toEqual(before.values);expect(after.notes).toEqual(before.notes);expect(after.history).toEqual(before.history);expect(after.hints).toBe(before.hints);await expect(page.locator('#doku-board .selected')).toHaveAttribute('data-cell',selected!);
+ await page.locator('#doku-pause').click();await symbols.evaluate(button=>(button as HTMLButtonElement).click());await expect(page.locator('#jackdoku-shell')).toHaveAttribute('data-mode','colors');
+ await page.locator('#doku-start').click();await page.locator('#doku-hint').click();await symbols.evaluate(button=>(button as HTMLButtonElement).click());await expect(page.locator('#jackdoku-shell')).toHaveAttribute('data-mode','colors');await expect(page.locator('#doku-hint-panel')).toBeVisible();
+ await page.locator('#doku-hint-back').click();await page.reload();await expect(page.locator('#jackdoku-shell')).toHaveAttribute('data-mode','colors');await page.locator('#doku-start').click();await expect(colors).toHaveAttribute('aria-pressed','true');
+ await page.screenshot({path:info.outputPath('jackdoku-display-icons.png')});
 });
 
 test('cell positions stay accessible without visible coordinate messages',async({page})=>{
@@ -81,13 +93,68 @@ test('paused puzzle actions share one row with large touch targets in every lang
 test('all difficulties, explanatory hints, checks and guarded replacement use the real engine',async({page})=>{
  await page.goto(route);await acknowledge(page);await page.locator('[name=doku-level][value=hard]').check();await page.locator('#doku-start').click();
  await expect(page.locator('#jackdoku-shell')).toHaveAttribute('data-difficulty','hard');
- await page.locator('#doku-hint').click();await expect(page.locator('#doku-hint-panel')).toBeVisible();await expect(page.locator('#doku-hint-steps li').last()).toContainText('Zeile');
+ await page.locator('#doku-hint').click();await expect(page.locator('#doku-hint-panel')).toBeVisible();await expect(page.locator('#doku-hint-place')).toContainText('Zeile');
  const before=await saved(page);await page.locator('#doku-apply-hint').click();const after=await saved(page);
  expect(after.values.filter(Boolean).length).toBe(before.values.filter(Boolean).length+1);expect(after.hints).toBe(1);await expect(page.locator('#jackdoku-shell')).toHaveAttribute('data-assisted','true');
  await page.keyboard.press('Control+z');expect((await saved(page)).values).toEqual(before.values);
  const puzzle=createPuzzle(before.difficulty,before.seed),empty=puzzle.givens.findIndex(v=>!v);await page.locator(`[data-cell="${empty}"]`).click();await page.keyboard.press(String(puzzle.solution[empty]%9+1));await page.locator('#doku-check').click();await expect(page.locator(`[data-cell="${empty}"]`)).toHaveAttribute('aria-invalid','true');
  await page.locator('#doku-pause').click();await page.locator('[name=doku-level][value=medium]').check();await page.locator('#doku-new').click();await expect(page.locator('#doku-replace')).toBeVisible();await page.locator('#doku-replace-cancel').click();expect((await saved(page)).seed).toBe(before.seed);
  await page.locator('#doku-new').click();await page.locator('#doku-replace-confirm').click();await expect(page.locator('#jackdoku-shell')).toHaveAttribute('data-state','playing');await expect(page.locator('#jackdoku-shell')).toHaveAttribute('data-difficulty','medium');expect((await saved(page)).hints).toBe(0);
+});
+
+test('dedicated hint screen returns without edits and cannot accept ordinary game shortcuts',async({page})=>{
+ await page.goto(route);await start(page);const before=await saved(page),selected=await page.locator('#doku-board .selected').getAttribute('data-cell');
+ await page.locator('#doku-hint').click();await expect(page.locator('#jackdoku-shell')).toHaveAttribute('data-state','hint');await expect(page.locator('.doku-play')).toBeHidden();await expect(page.locator('#doku-overlay')).toBeHidden();
+ await expect(page.locator('#doku-hint-panel button')).toHaveCount(2);await expect(page.locator('#doku-hint-board [data-hint-cell]')).toHaveCount(81);await expect(page.locator('#doku-hint-title')).toBeFocused();
+ const clock=await page.locator('#doku-time').textContent();await page.keyboard.press('1');await page.keyboard.press('Control+z');await page.waitForTimeout(1200);expect(await page.locator('#doku-time').textContent()).toBe(clock);
+ await page.locator('#doku-hint-back').click();await expect(page.locator('#jackdoku-shell')).toHaveAttribute('data-state','playing');await expect(page.locator('#doku-hint-panel')).toBeHidden();await expect(page.locator('#doku-hint')).toBeFocused();
+ const after=await saved(page);expect(after.values).toEqual(before.values);expect(after.notes).toEqual(before.notes);expect(after.history).toEqual(before.history);expect(after.hints).toBe(before.hints+1);await expect(page.locator('#doku-board .selected')).toHaveAttribute('data-cell',selected!);
+ await page.locator('#doku-hint').click();await page.keyboard.press('Escape');await expect(page.locator('#jackdoku-shell')).toHaveAttribute('data-state','playing');expect((await saved(page)).values).toEqual(before.values);
+ await page.locator('#doku-hint').click();await page.locator('#doku-pause').click();await expect(page.locator('#doku-hint-panel')).toBeHidden();await expect(page.locator('#doku-main-menu')).toBeVisible();
+ await page.locator('#doku-apply-hint').evaluate(button=>(button as HTMLButtonElement).click());expect((await saved(page)).values).toEqual(before.values);
+ await page.locator('#doku-start').click();await expect(page.locator('#doku-hint-panel')).toBeHidden();
+});
+
+test('hint preview uses the active display and applying it creates one undoable normal entry',async({page})=>{
+ await page.goto(route);await start(page);
+ for(const mode of ['numbers','symbols','colors']){
+  if(mode!=='numbers')await setDisplay(page,mode);
+  const before=await saved(page),hint=nextHint(before.values)!;expect(hint).not.toBeNull();
+  await page.locator('#doku-notes').click();await page.locator('#doku-hint').click();
+  const token=mode==='numbers'?'.doku-digit':mode==='symbols'?'.doku-symbol':'.doku-color';await expect(page.locator('#doku-hint-value '+token)).toHaveCount(1);
+  await expect(page.locator(`[data-hint-cell="${hint.cell}"]`)).toHaveClass(/target/);expect((await saved(page)).values).toEqual(before.values);
+  await page.locator('#doku-apply-hint').click();await expect(page.locator('#jackdoku-shell')).toHaveAttribute('data-state','playing');
+  const after=await saved(page);expect(after.values[hint.cell]).toBe(hint.value);expect(after.notes[hint.cell]).toBe(0);expect(after.values.filter(Boolean).length).toBe(before.values.filter(Boolean).length+1);expect(after.hints).toBe(before.hints+1);
+  await page.locator('#doku-undo').click();expect((await saved(page)).values).toEqual(before.values);expect((await saved(page)).hints).toBe(after.hints);
+ }
+});
+
+test('multi-step hints explain deductions without modifying the saved grid until confirmed',async({page})=>{
+ const run=createRun('hard',66);let hint=nextHint(run.values);
+ while(hint&&hint.steps.length===1){enter(run,hint.cell,hint.value);hint=nextHint(run.values);}
+ expect(hint).not.toBeNull();expect(hint!.steps.length).toBeGreaterThan(1);
+ await page.addInitScript(({key,run})=>localStorage.setItem(key,run),{key:RUN_KEY,run:serialize(run)});
+ await page.goto(route);await start(page);await page.locator('#doku-hint').click();
+ await expect(page.locator('#doku-hint-steps li')).toHaveCount(hint!.steps.length);await expect(page.locator('#doku-hint-board .removed').first()).toBeVisible();
+ expect((await saved(page)).values).toEqual(run.values);await page.locator('#doku-apply-hint').click();
+ const after=await saved(page);expect(after.values[hint!.cell]).toBe(hint!.value);expect(after.values.filter(Boolean).length).toBe(run.values.filter(Boolean).length+1);
+});
+
+test('full-stage hint layout keeps both actions reachable in every language and viewport',async({page},info)=>{
+ test.setTimeout(120000);
+ for(const lang of ['de','en','es','fr'] as const){
+  await page.goto('/'+lang+'/jackdoku/');await start(page);await page.locator('#doku-hint').click();
+  await expect(page.locator('#doku-hint-title')).toHaveText(jackdokuCopy[lang].hint);await expect(page.locator('#doku-apply-hint')).toHaveText(jackdokuCopy[lang].applyHint);await expect(page.locator('#doku-hint-back')).toHaveAttribute('aria-label',jackdokuCopy[lang].hintBack);
+  for(const viewport of [{width:1440,height:1000},{width:1024,height:600},{width:390,height:844},{width:320,height:568},{width:844,height:390}]){
+   await page.setViewportSize(viewport);await page.locator('.doku-stage').evaluate(el=>el.scrollTop=0);
+   const stage=(await page.locator('.doku-stage').boundingBox())!,panel=(await page.locator('#doku-hint-panel').boundingBox())!,back=(await page.locator('#doku-hint-back').boundingBox())!;
+   expect(panel.width).toBeCloseTo(stage.width,0);expect(panel.height).toBeGreaterThanOrEqual(stage.height-1);expect(back.width).toBeGreaterThanOrEqual(44);expect(back.height).toBeGreaterThanOrEqual(44);expect(back.y).toBeGreaterThanOrEqual(stage.y-1);
+   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth&&document.documentElement.scrollHeight<=innerHeight+1)).toBe(true);
+   if(lang==='de'&&[1440,390].includes(viewport.width))await page.screenshot({path:info.outputPath(`jackdoku-full-hint-${viewport.width}.png`)});
+   await page.locator('#doku-apply-hint').scrollIntoViewIfNeeded();const apply=(await page.locator('#doku-apply-hint').boundingBox())!;expect(apply.height).toBeGreaterThanOrEqual(44);expect(apply.y+apply.height).toBeLessThanOrEqual(stage.y+stage.height+1);
+  }
+  await page.locator('#doku-hint-back').click();await expect(page.locator('#jackdoku-shell')).toHaveAttribute('data-state','playing');await page.setViewportSize(info.project.use.viewport!);
+ }
 });
 
 async function prepareCheck(page:Page){
@@ -132,8 +199,50 @@ test('reduced-motion checking keeps errors visible in every display and clears t
   if(mode==='colors')await page.screenshot({path:info.outputPath('jackdoku-colour-check-errors.png')});
  }
  await page.locator(`[data-cell="${wrong.cell}"]`).click();await page.keyboard.press(String(puzzle.solution[wrong.cell]));
- await expect(page.locator('#doku-board .error')).toHaveCount(0);await page.locator('#doku-check').click();await expect(page.locator('#doku-status')).toHaveText(jackdokuCopy.de.checkGood);
+ await expect(page.locator('#doku-board .error')).toHaveCount(0);await page.locator('#doku-check').click();await expect(page.locator('#doku-toast-message')).toHaveText(jackdokuCopy.de.checkGood);await expect(page.locator('#doku-status')).toBeEmpty();
  expect((await saved(page)).checks).toBe(4);
+});
+
+test('successful entry checks show a themed non-blocking toast for three seconds in every display',async({page},info)=>{
+ await page.emulateMedia({reducedMotion:'no-preference'});await page.goto(route);await start(page);
+ const toast=page.locator('#doku-toast');
+ await expect(toast).toBeHidden();await page.locator('#doku-check').click();
+ await expect(toast).toHaveAttribute('data-visible','true');await expect(toast).toBeVisible();
+ await expect(toast).toHaveAttribute('role','status');await expect(toast).toHaveAttribute('aria-live','polite');
+ await expect(page.locator('#doku-toast-message')).toHaveText(jackdokuCopy.de.checkGood);await expect(page.locator('#doku-status')).toBeEmpty();
+ expect(await toast.evaluate(el=>getComputedStyle(el).pointerEvents)).toBe('none');
+ const box=(await toast.boundingBox())!,viewport=page.viewportSize()!;
+ expect(box.x).toBeGreaterThanOrEqual(0);expect(box.x+box.width).toBeLessThanOrEqual(viewport.width);expect(box.y+box.height).toBeLessThanOrEqual(viewport.height);
+ const before=(await saved(page)).values;const free=before.findIndex((v:number)=>!v);
+ await page.locator(`[data-cell="${free}"]`).click();await expect(toast).toHaveAttribute('data-visible','true');
+ await page.screenshot({path:info.outputPath('jackdoku-check-toast.png'),animations:'disabled'});
+ // The timer starts after the light sweep finishes, not when checking is clicked.
+ await page.waitForTimeout(1000);await expect(toast).toHaveAttribute('data-visible','true');
+ await expect(toast).toHaveAttribute('data-visible','false',{timeout:3500});await expect(toast).toBeHidden();await expect(page.locator('#doku-toast-message')).toBeEmpty();
+ expect((await saved(page)).values).toEqual(before);
+ await page.emulateMedia({reducedMotion:'reduce'});
+ for(const mode of ['symbols','colors']){
+  await setDisplay(page,mode);await page.locator('#doku-check').click();await expect(toast).toHaveAttribute('data-visible','true');
+  await page.locator('#doku-pause').click();await expect(toast).toBeHidden();await expect(page.locator('#doku-toast-message')).toBeEmpty();await page.locator('#doku-start').click();await expect(toast).toBeHidden();
+ }
+});
+
+test('success toast resets its timer and never survives an edit, a hint or a new puzzle',async({page})=>{
+ await page.goto(route);await start(page);const toast=page.locator('#doku-toast');
+ await page.locator('#doku-check').click();await expect(toast).toHaveAttribute('data-visible','true');
+ await page.waitForTimeout(2000);await page.locator('#doku-check').click();await page.waitForTimeout(1300);await expect(toast).toHaveAttribute('data-visible','true');
+ await page.locator('#doku-hint').click();await expect(toast).toBeHidden();await page.locator('#doku-hint-back').click();await expect(toast).toBeHidden();
+ await page.locator('#doku-check').click();await expect(toast).toHaveAttribute('data-visible','true');
+ const state=await saved(page),puzzle=createPuzzle(state.difficulty,state.seed),free=puzzle.givens.findIndex(v=>!v);
+ await page.locator(`[data-cell="${free}"]`).click();await page.keyboard.press(String(puzzle.solution[free]));await expect(toast).toBeHidden();
+ await page.locator('#doku-check').click();await expect(toast).toHaveAttribute('data-visible','true');await page.locator('#doku-pause').click();await page.locator('#doku-new').click();await page.locator('#doku-replace-confirm').click();await expect(toast).toBeHidden();
+});
+
+test('successful entry toast uses the existing translated message in all four languages',async({page})=>{
+ for(const lang of ['de','en','es','fr'] as const){
+  await page.goto('/'+lang+'/jackdoku/');await start(page);await page.locator('#doku-check').click();
+  await expect(page.locator('#doku-toast')).toBeVisible();await expect(page.locator('#doku-toast-message')).toHaveText(jackdokuCopy[lang].checkGood);await expect(page.locator('#doku-status')).toBeEmpty();
+ }
 });
 
 test('editing or pausing cancels the checking sweep without stale results or extra assistance counts',async({page})=>{
@@ -205,8 +314,8 @@ test('music and effects have separate persistent menu switches and no audio star
  expect(downloads).toBe(1);expect((await trace()).oscillators).toBe(0);expect((await trace()).loops).toEqual([true]);expect((await trace()).durations[0]).toBeCloseTo(87,0);
  await page.locator('#doku-pause').click();await expect.poll(async()=>(await trace()).stopped).toBeGreaterThanOrEqual(1);
  await page.locator('#doku-music').uncheck();await page.locator('#doku-sound').check();await expect.poll(async()=>(await trace()).oscillators).toBeGreaterThan(0);
- await page.locator('#doku-overlay [data-doku-mode=colors]').click();
- expect(await page.evaluate(()=>JSON.parse(localStorage.getItem('jacktools.jackdoku.settings.v1')!))).toEqual({mode:'colors',sound:true,music:false,background:'none',backgroundMotion:true,transparency:0});
+ await page.locator('#doku-start').click();await setDisplay(page,'colors');await page.locator('#doku-pause').click();
+ expect(await page.evaluate(()=>JSON.parse(localStorage.getItem('jacktools.jackdoku.settings.v1')!))).toEqual({mode:'colors',sound:true,music:false,background:'none',backgroundMotion:true});
  await page.screenshot({path:info.outputPath('jackdoku-audio-menu.png')});
  await page.reload();await expect(page.locator('#doku-sound')).toBeChecked();await expect(page.locator('#doku-music')).not.toBeChecked();expect((await trace()).contexts).toBe(0);
  await page.locator('#doku-start').click();expect(downloads).toBe(1);await expect(page.locator('#jackdoku-shell')).toHaveAttribute('data-mode','colors');
@@ -240,56 +349,15 @@ test('twelve optional background cards preview local artwork without changing th
  await page.locator('#doku-pause').click();await openBackgrounds(page);await chooseBackground(page,'none');await expect(page.locator('#doku-backdrop')).toBeHidden();await expect(page.locator('#doku-backdrop picture')).toHaveCount(0);
 });
 
-test('transparency changes surfaces without changing the puzzle and persists across modes, reload and reset',async({page},info)=>{
- await page.goto(route);await start(page);const state=await saved(page),initial=await page.locator('#doku-board .doku-cell').first().evaluate(el=>getComputedStyle(el).backgroundColor);
- await openBackgrounds(page);await chooseBackground(page,'zen-garden');await page.locator('#doku-background-back').click();
- const range=page.getByRole('slider',{name:jackdokuCopy.de.transparency});await expect(range).toHaveValue('0');
- await range.focus();await page.keyboard.press('End');await expect(range).toHaveValue('70');await expect(page.locator('#doku-transparency-value')).toHaveText('70 %');await expect(page.locator('#jackdoku-shell')).toHaveAttribute('data-translucent','true');
- await page.keyboard.press('ArrowLeft');await expect(range).toHaveValue('65');await page.keyboard.press('End');
- for(const mode of ['numbers','symbols','colors']){
-  await page.locator(`[data-doku-mode="${mode}"]`).click();await page.locator('#doku-start').click();
-  for(const selector of ['.doku-board','.doku-tools','#doku-board .doku-cell'])expect(await page.locator(selector).first().evaluate(el=>getComputedStyle(el).opacity)).toBe('1');
-  expect(await page.locator('.doku-tools').evaluate(el=>getComputedStyle(el).backgroundColor)).toContain('0.3');
-  expect(await page.locator('.doku-hud').evaluate(el=>getComputedStyle(el).backgroundColor)).toContain('0.65');
-  expect(await page.locator('.doku-board').evaluate(el=>getComputedStyle(el).backgroundColor)).toBe('rgba(0, 0, 0, 0)');
-  if(mode==='numbers')expect(await page.locator('#doku-board .doku-cell').first().evaluate(el=>getComputedStyle(el).backgroundColor)).not.toBe(initial);
-  else if(mode==='colors'){
-   const color=page.locator('#doku-board .doku-cell > .doku-color').first();
-   expect(await color.evaluate(el=>getComputedStyle(el).opacity)).toBe('1');expect(await color.evaluate(el=>getComputedStyle(el).backgroundColor)).toContain('0.65');
-  }
-  expect((await saved(page)).values).toEqual(state.values);expect((await saved(page)).checks).toBe(state.checks);
-  await page.screenshot({path:info.outputPath(`jackdoku-glass-${mode}.png`)});await page.locator('#doku-pause').click();
- }
- await page.reload();await expect(range).toHaveValue('70');await expect(page.locator('#jackdoku-shell')).toHaveAttribute('data-translucent','true');
- expect(await page.evaluate(()=>JSON.parse(localStorage.getItem('jacktools.jackdoku.settings.v1')!).transparency)).toBe(70);
- await range.focus();await page.keyboard.press('Home');await expect(page.locator('#jackdoku-shell')).toHaveAttribute('data-translucent','false');
- await page.locator('#doku-start').click();expect(await page.locator('.doku-board').evaluate(el=>getComputedStyle(el).backgroundColor)).not.toBe('rgba(0, 0, 0, 0)');
- await page.locator('#doku-pause').click();await range.focus();await page.keyboard.press('End');
- await page.locator('#doku-clear').click();await page.locator('#doku-replace-confirm').click();await expect(range).toHaveValue('0');await expect(page.locator('#jackdoku-shell')).toHaveAttribute('data-translucent','false');
- expect(await page.evaluate(()=>localStorage.getItem('jacktools.jackdoku.settings.v1'))).toBeNull();
-});
-
-test('glass keeps error and selection lights intact on a dark background',async({page},info)=>{
- await page.addInitScript(()=>localStorage.setItem('jacktools.jackdoku.settings.v1',JSON.stringify({background:'starlight',backgroundMotion:false,transparency:70})));
- const {wrong}=await prepareCheck(page);const cell=page.locator(`[data-cell="${wrong.cell}"]`);
- for(const mode of ['numbers','symbols','colors']){
-  if(mode!=='numbers')await setDisplay(page,mode);
-  await page.locator('#doku-check').click();await expect(cell).toHaveAttribute('aria-invalid','true');
-  expect(await cell.evaluate(el=>getComputedStyle(el,'::after').boxShadow)).toContain('rgb(229, 50, 76)');
-  await expect(cell).toHaveAttribute('aria-selected','true');
-  await page.screenshot({path:info.outputPath(`jackdoku-dark-glass-${mode}.png`)});
- }
- await page.locator('#doku-pause').click();await page.getByRole('slider',{name:jackdokuCopy.de.transparency}).focus();await page.keyboard.press('ArrowLeft');await expect(page.locator('#doku-transparency')).toHaveValue('65');
-});
-
-test('transparency is safe without storage, without an image, and in forced colours',async({page})=>{
- await page.addInitScript(()=>{Storage.prototype.setItem=()=>{throw new Error('Blocked for test');};});
- await page.goto(route);await start(page);await page.locator('#doku-pause').click();
- const range=page.getByRole('slider',{name:jackdokuCopy.de.transparency});await range.focus();await page.keyboard.press('End');await page.locator('#doku-start').click();
- await expect(page.locator('#jackdoku-shell')).toHaveAttribute('data-state','playing');await expect(page.locator('#doku-backdrop')).toBeHidden();await expect(page.locator('#jackdoku-shell')).toHaveAttribute('data-translucent','true');
- await page.emulateMedia({forcedColors:'active'});expect(await page.locator('.doku-board').evaluate(el=>getComputedStyle(el).backdropFilter)).toBe('none');
- await page.emulateMedia({forcedColors:'none'});expect(await page.locator('.doku-board').evaluate(el=>getComputedStyle(el).backdropFilter)).toBe('blur(4px)');
- await page.locator('#doku-pause').click();await expect(page.locator('#doku-storage')).toBeVisible();
+test('old transparency preferences cannot restore the removed glass controls',async({page})=>{
+ await page.addInitScript(()=>localStorage.setItem('jacktools.jackdoku.settings.v1',JSON.stringify({mode:'symbols',sound:false,music:false,background:'zen-garden',backgroundMotion:false,transparency:70})));
+ await page.goto(route);await start(page);
+ await expect(page.locator('#doku-transparency,.doku-transparency')).toHaveCount(0);await expect(page.locator('#jackdoku-shell')).not.toHaveAttribute('data-translucent');
+ await expect(page.locator('#jackdoku-shell')).toHaveAttribute('data-mode','symbols');await expect(page.locator('#jackdoku-shell')).toHaveAttribute('data-background','zen-garden');
+ expect(await page.locator('.doku-board').evaluate(el=>getComputedStyle(el).backgroundColor)).toBe('rgb(232, 241, 234)');
+ expect(await page.locator('#jackdoku-shell').evaluate(el=>(el as HTMLElement).style.getPropertyValue('--doku-surface-opacity'))).toBe('');
+ await page.locator('#doku-pause').click();await page.locator('#doku-sound').check();
+ const settings=await page.evaluate(()=>JSON.parse(localStorage.getItem('jacktools.jackdoku.settings.v1')!));expect(settings.transparency).toBeUndefined();expect(settings.background).toBe('zen-garden');expect(settings.mode).toBe('symbols');expect(settings.music).toBe(false);
 });
 
 test('background animation respects saved preferences, reduced motion and hidden tabs',async({page})=>{
@@ -352,6 +420,7 @@ test('a missing background never blocks playing and stale image loads cannot rep
 
 test('normal play centres the keypad beside the board and keeps portrait controls below it',async({page},info)=>{
  await page.goto(route);await start(page);
+ await expect(page.locator('.doku-controls')).toHaveCount(0);
  await expect(page.locator('#doku-status')).toBeEmpty();
  for(const background of ['none','zen-garden']){
   if(background!=='none'){
@@ -402,9 +471,9 @@ test('desktop fullscreen centres the board and controls vertically without clipp
  }
  await page.setViewportSize({width:1280,height:600});await enterFullscreen();await page.locator('#doku-hint').click();await expect(page.locator('#doku-hint-panel')).toBeVisible();
  await page.locator('.doku-stage').evaluate(el=>el.scrollTop=0);
- const stage=(await page.locator('.doku-stage').boundingBox())!,play=(await page.locator('.doku-play').boundingBox())!;
- expect(play.y).toBeGreaterThanOrEqual(stage.y-1);
- await page.locator('.doku-stage').evaluate(el=>el.scrollTop=el.scrollHeight);
+ const stage=(await page.locator('.doku-stage').boundingBox())!,hint=(await page.locator('#doku-hint-panel').boundingBox())!;
+ await expect(page.locator('.doku-play')).toBeHidden();expect(hint.y).toBeGreaterThanOrEqual(stage.y-1);expect(hint.width).toBeCloseTo(stage.width,0);
+ await page.locator('#doku-apply-hint').scrollIntoViewIfNeeded();
  const apply=(await page.locator('#doku-apply-hint').boundingBox())!;expect(apply.y+apply.height).toBeLessThanOrEqual(stage.y+stage.height+1);
  await page.locator('[data-doku-fullscreen]').click();await expect.poll(()=>page.evaluate(()=>document.fullscreenElement===null)).toBe(true);
 });
@@ -433,12 +502,69 @@ test('colour cells fill the grid and matching values glow after entry and select
  const fill=(await cell.locator(':scope > .doku-color').boundingBox())!,box=(await cell.boundingBox())!;
  const borders=await cell.evaluate(el=>({x:parseFloat(getComputedStyle(el).borderRightWidth),y:parseFloat(getComputedStyle(el).borderBottomWidth)}));
  expect(fill.width).toBeCloseTo(box.width-borders.x,0);expect(fill.height).toBeCloseTo(box.height-borders.y,0);
- expect(await cell.evaluate(el=>getComputedStyle(el,':before').borderTopStyle)).toBe('solid');
+ await expect(cell.locator('.doku-color-cursor')).toBeVisible();
+ expect(await cell.evaluate(el=>getComputedStyle(el,':before').content)).toBe('none');
  await page.screenshot({path:info.outputPath('jackdoku-colour-glow.png')});
  const other=page.locator('#doku-board .doku-cell:not(.same)[data-given=true]').first(),otherValue=await other.getAttribute('data-value');
  await other.click();await expect(cell).not.toHaveClass(/same/);
  for(const match of await matching.all())await expect(match).toHaveAttribute('data-value',otherValue!);
  expect((await saved(page)).values[free]).toBe(value);
+});
+
+test('colour selection uses a brush cursor without tinting empty cells or hiding notes',async({page},info)=>{
+ await page.goto(route);await start(page);await setDisplay(page,'colors');
+ const before=await saved(page),free=createPuzzle(before.difficulty,before.seed).givens.findIndex(v=>!v),cell=page.locator(`[data-cell="${free}"]`);
+ await cell.click();const cursor=page.locator('#doku-board .doku-color-cursor');
+ await expect(cursor).toHaveCount(1);await expect(cursor).toHaveAttribute('aria-hidden','true');await expect(cell.locator('.doku-color-cursor')).toBeVisible();
+ expect(await cursor.evaluate(el=>getComputedStyle(el).pointerEvents)).toBe('none');
+ expect(await cell.evaluate(el=>getComputedStyle(el).backgroundColor)).toBe('rgb(245, 248, 238)');
+ const box=(await cell.boundingBox())!,marker=(await cursor.boundingBox())!;
+ const border=await cell.evaluate(el=>parseFloat(getComputedStyle(el).borderRightWidth));
+ expect(marker.x+marker.width/2).toBeCloseTo(box.x+(box.width-border)/2,0);
+ await page.locator('#doku-notes').click();await page.keyboard.press('2');
+ await expect(cell.locator('.doku-notes-grid .doku-color')).toHaveCount(1);await expect(cursor).toBeVisible();
+ expect(await cursor.evaluate(el=>getComputedStyle(el).transform)).toBe('none');
+ await page.keyboard.press('ArrowDown');await expect(cursor).toHaveCount(1);await expect(cell.locator('.doku-color-cursor')).toHaveCount(0);
+ const noted=(await saved(page)).notes;await setDisplay(page,'symbols');await expect(cursor).toHaveCount(0);
+ await setDisplay(page,'numbers');await expect(cursor).toHaveCount(0);await setDisplay(page,'colors');await expect(cursor).toHaveCount(1);
+ expect((await saved(page)).values).toEqual(before.values);expect((await saved(page)).notes).toEqual(noted);
+ await page.screenshot({path:info.outputPath('jackdoku-brush-selection.png')});
+});
+
+test('all eight appearance palettes theme highlights and check glows live without changing Sudoku colours',async({page},info)=>{
+ await page.emulateMedia({reducedMotion:'no-preference'});
+ await page.addInitScript(()=>{
+  localStorage.setItem('jacktools.games.storage-consent.v1','yes');
+  localStorage.setItem('jacktools.games.appearance.v1',JSON.stringify({colorScheme:'violet',themeMode:'dark'}));
+ });
+ await page.goto(route);await start(page);await setDisplay(page,'colors');
+ await expect(page.locator('html')).toHaveAttribute('data-palette','violet');await expect(page.locator('html')).toHaveAttribute('data-theme','dark');
+ await page.locator('#doku-board .doku-cell[data-given=true]').first().click();const before=await saved(page);
+ // Sample settled palette colours, not the global button background transition.
+ await page.addStyleTag({content:'#doku-board .doku-cell{transition:none!important}'});
+ const samples=[];
+ for(const palette of ['terracotta','blue','green','orange','red','violet','teal','rose'])for(const theme of ['light','dark']){
+  samples.push(await page.evaluate(({palette,theme})=>{
+   document.documentElement.dataset.palette=palette;document.documentElement.dataset.theme=theme;
+   const style=(selector:string,pseudo?:string)=>getComputedStyle(document.querySelector(selector)!,pseudo);
+   const cell=document.querySelector<HTMLElement>('#doku-board .doku-cell.selected')!;
+   cell.classList.add('check-scan');getComputedStyle(cell,':after').animationName;
+   for(const a of cell.getAnimations()){a.pause();a.currentTime=0;}
+   const sample={brush:style('.doku-color-cursor').color,related:style('.doku-cell.related').backgroundColor,
+    matched:style('.doku-cell.same > .doku-color').boxShadow,check:getComputedStyle(cell,':after').boxShadow,
+    tokens:Array.from(document.querySelectorAll('.doku-keypad .doku-color'),el=>getComputedStyle(el).backgroundColor)};
+   cell.classList.remove('check-scan');return sample;
+  },{palette,theme}));
+ }
+ for(const key of ['brush','related','matched','check'] as const)expect(new Set(samples.map(s=>s[key])).size, key+': '+JSON.stringify(samples.map(s=>s[key]))).toBe(16);
+ const expected=TOKEN_COLORS.map(hex=>`rgb(${[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16)).join(', ')})`);
+ for(const sample of samples)expect(sample.tokens).toEqual(expected);
+ const after=await saved(page);expect(after.values).toEqual(before.values);expect(after.notes).toEqual(before.notes);expect(after.history).toEqual(before.history);
+ await page.locator('#doku-hint').click();const hint=page.locator('.doku-hint-cell.target');
+ const pink=await hint.evaluate(el=>getComputedStyle(el).backgroundColor);
+ await page.evaluate(()=>document.documentElement.dataset.palette='blue');
+ expect(await hint.evaluate(el=>getComputedStyle(el).backgroundColor)).not.toBe(pink);
+ await page.screenshot({path:info.outputPath('jackdoku-theme-hint.png'),animations:'disabled'});
 });
 
 test('colour mode separates every cell and emphasises the 3×3 blocks without changing other modes',async({page},info)=>{
@@ -491,13 +617,17 @@ test('catalogue, four languages, small screens and printable documents are compl
   await page.goto('/'+lang+'/jackdoku-info/');await expect(page.locator('.header-launch')).toHaveAttribute('href','/'+lang+'/jackdoku/');
   await page.goto('/'+lang+'/jackdoku/');await acknowledge(page);await expect(page.locator('#doku-auto-notes')).toHaveCount(0);await expect(page.locator('html')).toHaveAttribute('lang',lang);await expect(page.locator('.site-header')).toBeHidden();
   await expect(page.locator('.doku-menu-footer a')).toHaveCount(0);await expect(page.locator('#doku-privacy')).toBeVisible();
-  await expect(page.locator('#doku-storage')).toBeHidden();await expect(page.locator('#doku-storage')).toBeEmpty();await expect(page.locator('.doku-how')).toHaveCount(0);await expect(page.getByRole('slider',{name:jackdokuCopy[lang].transparency})).toBeVisible();
+  await expect(page.locator('#doku-storage')).toBeHidden();await expect(page.locator('#doku-storage')).toBeEmpty();await expect(page.locator('.doku-how')).toHaveCount(0);await expect(page.locator('#doku-overlay [data-doku-mode]')).toHaveCount(0);
   for(const doc of ['privacy','terms','usage'])await expect(page.locator(`#doku-entry nav a[href="/${lang}/jackdoku-${doc}/"]`)).toHaveCount(1);
   for(const viewport of [{width:1440,height:1000},{width:1024,height:600},{width:390,height:844},{width:320,height:568},{width:844,height:390}]){
    await page.setViewportSize(viewport);expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth&&document.documentElement.scrollHeight<=innerHeight+1)).toBe(true);
    const menu=await page.locator('.doku-menu').boundingBox();expect(menu!.x).toBeGreaterThanOrEqual(0);expect(menu!.x+menu!.width).toBeLessThanOrEqual(viewport.width);
   }
   await page.setViewportSize(info.project.use.viewport!);await page.locator('#doku-start').click();
+  for(const mode of ['numbers','symbols','colors'] as const){
+   const button=page.getByRole('button',{name:jackdokuCopy[lang][mode],exact:true});await expect(button).toBeVisible();await expect(button).toHaveAttribute('title',jackdokuCopy[lang][mode]);await expect(button).toHaveText('');await expect(button.locator('svg')).toHaveCount(1);
+   const box=(await button.boundingBox())!;expect(box.width).toBeGreaterThanOrEqual(44);expect(box.height).toBeGreaterThanOrEqual(44);
+  }
   for(const key of await page.locator('#doku-keypad button').all()){const b=(await key.boundingBox())!;expect(b.width).toBeGreaterThanOrEqual(44);expect(b.height).toBeGreaterThanOrEqual(44);}
   expect(await page.locator('#doku-board .doku-cell').count()).toBe(81);
   for(const doc of ['privacy','terms','usage']){

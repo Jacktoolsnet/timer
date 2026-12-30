@@ -1,10 +1,4 @@
 import type {DisplayMode} from './jackdoku-engine';
-export const DOKU_TRANSPARENCY_MAX=70;
-/** Old saves remain opaque; only a bounded numeric preference reaches CSS. */
-export function transparencyPreference(settings:unknown):number{
- const value=settings&&typeof settings==='object'?(settings as Record<string,unknown>).transparency:undefined;
- return typeof value==='number'&&Number.isFinite(value)?Math.max(0,Math.min(DOKU_TRANSPARENCY_MAX,Math.round(value/5)*5)):0;
-}
 // Separate hues and lightness levels: no second blue, clear yellow and bright cyan.
 export const TOKEN_COLORS=['#2457ed','#ff8a18','#8139bf','#21aa48','#ef43ad','#f5d524','#25d8e5','#db2538','#30343b'];
 const shapes=['<circle cx="12" cy="12" r="7"/>','<path d="m12 3 9 9-9 9-9-9Z"/>','<path d="m12 2 3 7 7 1-5 5 1 7-6-4-6 4 1-7-5-5 7-1Z"/>','<path d="m12 3 10 17H2Z"/>','<path d="m7 3 10 0 5 9-5 9H7l-5-9Z"/>','<path d="M9 3h6v6h6v6h-6v6H9v-6H3V9h6Z"/>','<path d="m14 2-10 12h7l-1 8L21 9h-8Z"/>','<path d="M16 3a9 9 0 1 0 5 14A9 9 0 0 1 16 3Z"/>','<rect x="5" y="5" width="14" height="14" rx="2"/>'];
@@ -16,3 +10,6 @@ export function token(value:number,mode:DisplayMode){
  if(mode==='symbols')return `<span class="doku-symbol" aria-hidden="true">${tokenSymbol(value)}</span>`;
  return `<span class="doku-color" style="--token-color:${TOKEN_COLORS[value-1]}" aria-hidden="true"></span>`;
 }
+
+/** Selection cursor, separate from the nine pure Sudoku colour values. */
+export const colorCursor='<span class="doku-color-cursor" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m9 12 9-9a2.1 2.1 0 0 1 3 3l-9 9M9 12l3 3M7 14a3 3 0 0 0-3 3c0 1.7-2 3-2 3s6 2 8-2a3 3 0 0 0-3-4Z"/></svg></span>';

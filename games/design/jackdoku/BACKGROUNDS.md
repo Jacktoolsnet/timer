@@ -26,18 +26,8 @@ Glühwürmchenwiese. Keine Stockbilder, Schriften oder vorgerenderten Spieleleme
 - Standard bleibt der bisherige schlichte Hintergrund. Die Auswahl und der
   separate Animationsschalter werden im bestehenden Schlüssel
   `jacktools.jackdoku.settings.v1` gespeichert, zusammen mit Darstellung und Ton.
-- Im Pausenmenü regelt „Transparenz“ die Oberflächen von Spielfeld, Zahlentasten,
-  Werkzeugen und HUD in 5-%-Schritten von 0 bis 70 %. Standard 0 % erhält die
-  bisherige Ansicht; der Wert liegt als `transparency` im selben Einstellungsschlüssel.
-  Die Änderung betrifft keine Rätselwerte, Hilfezähler oder Spielstände.
-- Nur Hintergründe werden durchsichtig, nicht ganze Elemente: Zahlen und Symbole
-  behalten kontrastreiche helle Unterlagen, Farben mindestens 65 % Deckkraft.
-  Werkzeugbeschriftungen behalten eine dunkle Unterlage; Raster, Fokus, Auswahl,
-  Prüfleuchten und Fehler bleiben deckend. Nur zwei gemeinsame Glasschichten
-  nutzen einen dezenten Blur, nicht jede einzelne Kachel.
-- Menü und Bestätigungsdialoge bleiben unverändert lesbar. Ohne Bild funktioniert
-  der Regler ebenfalls; er verändert nicht die Motivwahl. Native Hochkontrastfarben
-  deaktivieren den Glaseffekt. „Lokale Spieldaten löschen“ setzt auch Transparenz zurück.
+- Zahlen, Symbole und Farben des Rätsels bleiben unverändert und undurchsichtig.
+  Bei einem Bild erhält die Bedienleiste eine dunkle, gut lesbare Unterlage.
   Der Header und die Vollbildansicht behalten ihre gewohnten Bedienelemente.
 
 ## Dezente Bewegung

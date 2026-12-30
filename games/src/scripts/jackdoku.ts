@@ -1,6 +1,6 @@
 import {ACK_KEY,ACK_VERSION,RUN_KEY,STATS_KEY,PEERS,assisted,conflicts,createRun,digits,enter,finished,nextHint,restore,serialize,undo,type Difficulty,type DisplayMode,type Run} from '../lib/jackdoku-engine';
 import {jackdokuCopy} from '../lib/jackdoku-copy';
-import {token,transparencyPreference} from '../lib/jackdoku-view';
+import {token,colorCursor} from '../lib/jackdoku-view';
 import {JackDokuAudio} from '../lib/jackdoku-audio';
 import {JackDokuBackground,backgroundPreferences,backgroundName,dokuBackground,backgroundAsset} from '../lib/jackdoku-backgrounds';
 import {connectGameExit,gameExitOpen} from '../lib/game-viewport';
@@ -10,6 +10,7 @@ if(shell){
  const lang=document.documentElement.lang as Language,c=jackdokuCopy[lang]??jackdokuCopy.en;
  const el=<T extends HTMLElement=HTMLElement>(id:string)=>document.getElementById('doku-'+id) as T;
  const overlay=el('overlay'),entry=el<HTMLDialogElement>('entry'),replace=el<HTMLDialogElement>('replace');
+ const play=shell.querySelector<HTMLElement>('.doku-play')!,stage=shell.querySelector<HTMLElement>('.doku-stage')!;
  const cells=Array.from(shell.querySelectorAll<HTMLButtonElement>('[data-cell]')),keys=Array.from(shell.querySelectorAll<HTMLButtonElement>('[data-value]'));
  const switches=Array.from(entry.querySelectorAll<HTMLInputElement>('input[type=checkbox]'));
  let storage:Storage|null=null,storageOK=true;try{storage=localStorage;}catch{storageOK=false;}
@@ -19,14 +20,15 @@ if(shell){
  const parsed=(key:string)=>{try{const raw=read(key);return raw&&raw.length<200000?JSON.parse(raw):null;}catch{return null;}};
  const settingsKey='jacktools.jackdoku.settings.v1',settings=parsed(settingsKey);
  const audio=new JackDokuAudio({sound:settings?.sound!==false,music:settings?.music!==false});
- let background=backgroundPreferences(settings),transparency=transparencyPreference(settings);
+ let background=backgroundPreferences(settings);
  const reducedMotion=window.matchMedia('(prefers-reduced-motion: reduce)');
  const backdrop=new JackDokuBackground(el('backdrop'),reducedMotion,()=>syncBackground());
  let mode:DisplayMode=['numbers','symbols','colors'].includes(settings?.mode)?settings.mode:'numbers',noteMode=false;
  const restored=restore(read(RUN_KEY));
  let run:Run=restored??createRun('easy',Math.floor(Math.random()*0xffffffff));
  let started=!!restored,playing=false,selected=run.givens.findIndex(v=>!v),accepted=read(ACK_KEY)===ACK_VERSION;
- let checking=false,checkTimer:number|undefined;
+ let toastTimer:number|undefined,toastClearTimer:number|undefined;
+ let checking=false,checkTimer:number|undefined,hintOrigin:number|null=null,hintScroll:number|null=null;
  let bad=new Set<number>(),pending:ReturnType<typeof nextHint>=null,operation:'new'|'clear'='new',lastTime=performance.now(),saveElapsed=0;
  type Stat={solved:number;helped:number;best:number};
  const stats:Record<Difficulty,Stat>={easy:{solved:0,helped:0,best:0},medium:{solved:0,helped:0,best:0},hard:{solved:0,helped:0,best:0}},storedStats=parsed(STATS_KEY);
@@ -37,16 +39,8 @@ if(shell){
  const position=(cell:number)=>`${c.row} ${Math.floor(cell/9)+1}, ${c.column} ${cell%9+1}`;
  function storageMessage(){const message=el('storage');message.textContent=storageOK?'':c.notSaved;message.hidden=storageOK;message.dataset.failed=String(!storageOK);}
  function save(){if(started)write(RUN_KEY,serialize(run));storageMessage();}
- function saveSettings(){write(settingsKey,JSON.stringify({mode,...audio.channels,...background,transparency}));storageMessage();}
+ function saveSettings(){write(settingsKey,JSON.stringify({mode,...audio.channels,...background}));storageMessage();}
  function syncAudio(){const channels=audio.channels;el<HTMLInputElement>('sound').checked=channels.sound;el<HTMLInputElement>('music').checked=channels.music;shell!.dataset.sound=String(channels.sound);shell!.dataset.music=String(channels.music);}
- function syncTransparency(){
-  const value=String(transparency),range=el<HTMLInputElement>('transparency');range.value=value;range.setAttribute('aria-valuetext',value+' %');el('transparency-value').textContent=value+' %';
-  shell!.dataset.translucent=String(transparency>0);
-  shell!.style.setProperty('--doku-surface-opacity',(100-transparency)+'%');
-  // Control labels keep a darker scrim; coloured values retain their identity.
-  shell!.style.setProperty('--doku-control-opacity',(100-transparency/2)+'%');
-  shell!.style.setProperty('--doku-color-opacity',Math.max(65,100-transparency)+'%');
- }
  function syncBackground(){
   shell!.dataset.background=background.background;backdrop.apply(background);
   const name=backgroundName(background.background,lang,c.noBackground),record=dokuBackground(background.background),preview=el<HTMLImageElement>('background-preview');
@@ -58,13 +52,51 @@ if(shell){
  }
  function closeBackgrounds(focus=false){el('background-panel').hidden=true;el('main-menu').hidden=false;overlay.scrollTop=0;if(focus)el('background-open').focus({preventScroll:true});}
  function setStatus(text:string){el('status').textContent=text;}
+ function dismissToast(immediate=true){
+  window.clearTimeout(toastTimer);window.clearTimeout(toastClearTimer);toastTimer=toastClearTimer=undefined;
+  el('toast').dataset.visible='false';
+  const clear=()=>{el('toast-message').textContent='';toastClearTimer=undefined;};
+  if(immediate||reducedMotion.matches)clear();else toastClearTimer=window.setTimeout(clear,180);
+ }
+ function showToast(text:string){
+  dismissToast();el('toast-message').textContent=text;el('toast').dataset.visible='true';
+  toastTimer=window.setTimeout(()=>dismissToast(false),3000);
+ }
+
  function active(){return playing&&accepted&&!entry.open&&!replace.open&&!gameExitOpen();}
  function cancelCheck(){
   window.clearTimeout(checkTimer);checkTimer=undefined;checking=false;shell!.dataset.checking='false';
   el('board').setAttribute('aria-busy','false');el<HTMLButtonElement>('check').disabled=false;
   for(const cell of cells)cell.classList.remove('check-scan');
  }
- function clearHint(){cancelCheck();pending=null;bad.clear();el('hint-panel').hidden=true;}
+ function clearHint(){
+  dismissToast();cancelCheck();pending=null;bad.clear();el('hint-panel').hidden=true;play.hidden=false;
+  if(hintOrigin!==null){selected=hintOrigin;hintOrigin=null;}
+  if(hintScroll!==null){stage.scrollTop=hintScroll;hintScroll=null;}
+ }
+ function backFromHint(){if(el('hint-panel').hidden)return;clearHint();resume();el('hint').focus({preventScroll:true});}
+ function suspendPlay(){
+  audio.setActive(false);
+  if(playing){run.elapsed+=Math.max(0,Math.min(5000,performance.now()-lastTime));playing=false;}
+ }
+ function showHint(){
+  const hint=pending;if(!hint)return;
+  hintOrigin=selected;hintScroll=stage.scrollTop;selected=hint.cell;el('hint-steps').replaceChildren();el('hint-board').replaceChildren();
+  const focus=new Set(hint.steps.flatMap(step=>step.cells)),removed=new Set(hint.steps.flatMap(step=>step.remove?.map(item=>item.cell)??[]));
+  for(let i=0;i<81;i++){
+   const cell=document.createElement('span');cell.className='doku-hint-cell';cell.dataset.hintCell=String(i);
+   cell.classList.toggle('given',!!run.givens[i]);cell.classList.toggle('focus',focus.has(i));cell.classList.toggle('removed',removed.has(i));cell.classList.toggle('target',i===hint.cell);
+   cell.innerHTML=token(i===hint.cell?hint.value:run.values[i],mode);el('hint-board').append(cell);
+  }
+  for(const step of hint.steps){
+   const li=document.createElement('li'),reason=document.createElement('p');reason.textContent=c[step.kind];li.append(reason);
+   if(step.remove?.length){const command=document.createElement('b');command.textContent=format(c.hintRemove,{value:step.digits.map(label).join(', '),cells:step.remove.map(r=>`(${Math.floor(r.cell/9)+1}, ${r.cell%9+1})`).join(', ')});li.append(command);}
+   el('hint-steps').append(li);
+  }
+  el('hint-value').innerHTML=token(hint.value,mode);el('hint-place').textContent=format(c.hintPlace,{value:label(hint.value),row:Math.floor(hint.cell/9)+1,col:hint.cell%9+1});
+  suspendPlay();save();render();play.hidden=true;play.inert=true;el('hint-panel').hidden=false;overlay.hidden=true;shell!.dataset.state='hint';stage.scrollTop=0;
+  void audio.cue('hint');el('hint-title').focus({preventScroll:true});
+ }
  function checkEntries(){
   if(!active()||checking)return;
   clearHint();run.checks++;setStatus('');save();render();
@@ -72,7 +104,7 @@ if(shell){
   const inspect=(i:number)=>{
    if(run.values[i]!==run.solution[i]){bad.add(i);cells[i].classList.add('error');cells[i].setAttribute('aria-invalid','true');}
   };
-  const finish=()=>{cancelCheck();setStatus(bad.size?c.checkBad:c.checkGood);void audio.cue(bad.size?'conflict':'good');render();};
+  const finish=()=>{cancelCheck();setStatus(bad.size?c.checkBad:'');if(!bad.size)showToast(c.checkGood);void audio.cue(bad.size?'conflict':'good');render();};
   // Respect reduced motion and never let a delayed result outlive an edit,
   // a pause or the current puzzle. One timer drives the overlapping light sweep.
   checking=true;shell!.dataset.checking='true';el('board').setAttribute('aria-busy','true');el<HTMLButtonElement>('check').disabled=true;
@@ -102,6 +134,7 @@ if(shell){
    cell.dataset.value=String(v);cell.dataset.given=String(!!run.givens[i]);cell.setAttribute('aria-selected',String(i===selected));cell.setAttribute('aria-readonly',String(!!run.givens[i]));cell.setAttribute('aria-invalid',String(errors.has(i)));cell.tabIndex=i===selected?0:-1;
    cell.setAttribute('aria-label',`${position(i)}: ${v?label(v):c.empty}${run.givens[i]?', '+c.given:''}${!v&&notes.length?', '+c.candidates+': '+notes.map(label).join(', '):''}`);
    cell.innerHTML=v?token(v,mode):notes.length?`<span class="doku-notes-grid" aria-hidden="true">${Array.from({length:9},(_,n)=>`<span>${run.notes[i]&(1<<n)?token(n+1,mode):''}</span>`).join('')}</span>`:'';
+   if(mode==='colors'&&i===selected)cell.insertAdjacentHTML('beforeend',colorCursor);
   }
   for(const key of keys){const v=Number(key.dataset.value);key.querySelector('[data-token]')!.innerHTML=token(v,mode);const badge=key.querySelector<HTMLElement>('[data-key]')!;badge.textContent=String(v);badge.hidden=mode!=='symbols';key.setAttribute('aria-label',mode==='numbers'?String(v):`${v}: ${label(v)}`);key.disabled=!playing||finished(run);}
   for(const button of shell!.querySelectorAll<HTMLButtonElement>('[data-doku-mode]'))button.setAttribute('aria-pressed',String(button.dataset.dokuMode===mode));
@@ -112,20 +145,21 @@ if(shell){
   shell!.dataset.mode=mode;shell!.dataset.difficulty=run.difficulty;shell!.dataset.hints=String(run.hints);shell!.dataset.assisted=String(assisted(run));
  }
  function pause(won=finished(run)){
-  cancelCheck();audio.setActive(false);closeBackgrounds();
-  if(playing){run.elapsed+=Math.max(0,Math.min(5000,performance.now()-lastTime));playing=false;}
+  if(!el('hint-panel').hidden)clearHint();
+  dismissToast();cancelCheck();suspendPlay();closeBackgrounds();
   overlay.hidden=false;shell!.dataset.state=won?'won':started?'paused':'ready';
   overlay.scrollTop=0;
-  shell!.querySelector<HTMLElement>('.doku-play')!.inert=true;
+  play.inert=true;
   el('menu-title').textContent=won?c.won:started?c.paused:c.ready;
   el('menu-body').textContent=won?`${c.wonBody} ${time(run.elapsed)} · ${assisted(run)?c.assisted:c.unassisted}`:c.pitch;
   el('start').textContent=started&&!won?c.resume:c.play;
   save();render();renderStats();
  }
  function resume(){
+  if(!el('hint-panel').hidden)clearHint();
   if(!accepted){showEntry();return;}
   if(!started||finished(run)){newPuzzle();return;}
-  overlay.hidden=true;playing=true;lastTime=performance.now();shell!.dataset.state='playing';shell!.querySelector<HTMLElement>('.doku-play')!.inert=false;render();cells[selected].focus({preventScroll:true});audio.setActive(true);
+  overlay.hidden=true;playing=true;lastTime=performance.now();shell!.dataset.state='playing';play.inert=false;render();cells[selected].focus({preventScroll:true});audio.setActive(true);
  }
  function newPuzzle(){
   if(!accepted){showEntry();return;}
@@ -152,18 +186,19 @@ if(shell){
  el('check').addEventListener('click',checkEntries);
  el('hint').addEventListener('click',()=>{
   if(!active()||pending)return;
-  cancelCheck();bad=new Set(run.values.flatMap((v,i)=>v&&v!==run.solution[i]?[i]:[]));
+  dismissToast();cancelCheck();bad=new Set(run.values.flatMap((v,i)=>v&&v!==run.solution[i]?[i]:[]));
   run.hints++;
   if(bad.size){setStatus(c.checkBad);void audio.cue('conflict');render();save();return;}
   pending=nextHint(run.values);if(!pending){setStatus(c.checkBad);render();save();return;}
-  selected=pending.cell;el('hint-steps').replaceChildren();
-  for(const step of pending.steps){const li=document.createElement('li');li.textContent=c[step.kind]+' '+(step.cell!==undefined?format(c.hintPlace,{value:label(step.value!),row:Math.floor(step.cell/9)+1,col:step.cell%9+1}):format(c.hintRemove,{value:step.digits.map(label).join(', '),cells:(step.remove??[]).map(r=>`(${Math.floor(r.cell/9)+1}, ${r.cell%9+1})`).join(', ')}));el('hint-steps').append(li);}
-  el('hint-panel').hidden=false;void audio.cue('hint');setStatus(c.hintIntro);render();save();el('hint-panel').scrollIntoView({block:'nearest'});
+  showHint();
  });
- el('apply-hint').addEventListener('click',()=>{if(pending&&active()){const h=pending;input(h.value,h.cell,true);if(playing){cells[h.cell].focus({preventScroll:true});cells[h.cell].scrollIntoView({block:'nearest'});}}});
- for(const button of shell.querySelectorAll<HTMLButtonElement>('[data-doku-mode]'))button.addEventListener('click',()=>{mode=button.dataset.dokuMode as DisplayMode;saveSettings();clearHint();render();});
- el('transparency').addEventListener('input',()=>{transparency=transparencyPreference({transparency:Number(el<HTMLInputElement>('transparency').value)});syncTransparency();});
- el('transparency').addEventListener('change',saveSettings);
+ el('hint-back').addEventListener('click',backFromHint);
+ el('apply-hint').addEventListener('click',()=>{
+  if(!pending||el('hint-panel').hidden||!accepted||entry.open||replace.open||gameExitOpen())return;
+  const hint=pending;clearHint();resume();input(hint.value,hint.cell,true);
+  if(playing){cells[hint.cell].focus({preventScroll:true});cells[hint.cell].scrollIntoView({block:'nearest'});}
+ });
+ for(const button of shell.querySelectorAll<HTMLButtonElement>('[data-doku-mode]'))button.addEventListener('click',()=>{if(!active())return;mode=button.dataset.dokuMode as DisplayMode;saveSettings();clearHint();render();});
  el('background-open').addEventListener('click',()=>{pause();el('main-menu').hidden=true;el('background-panel').hidden=false;overlay.scrollTop=0;el('background-title').focus({preventScroll:true});});
  el('background-back').addEventListener('click',()=>closeBackgrounds(true));
  for(const input of shell.querySelectorAll<HTMLInputElement>('input[name=doku-background]'))input.addEventListener('change',()=>{if(input.checked){background={...background,background:dokuBackground(input.value)?.id??'none'};syncBackground();saveSettings();}});
@@ -176,7 +211,7 @@ if(shell){
  const fullscreenButton=shell.querySelector<HTMLButtonElement>('[data-doku-fullscreen]')!;
  fullscreenButton.addEventListener('click',fullscreen);
  document.addEventListener('fullscreenchange',()=>{const active=String(document.fullscreenElement===shell);fullscreenButton.setAttribute('aria-pressed',active);shell!.dataset.fullscreen=active;});
- el('pause').addEventListener('click',()=>{if(playing)pause();else resume();});el('start').addEventListener('click',resume);
+ el('pause').addEventListener('click',()=>{if(playing||!el('hint-panel').hidden)pause();else resume();});el('start').addEventListener('click',resume);
  el('new').addEventListener('click',()=>{
   if(!started||finished(run)){newPuzzle();return;}
   pause();operation='new';el('replace-title').textContent=c.replaceTitle;el('replace-body').textContent=c.replaceBody;el('replace-confirm').textContent=c.replace;replace.showModal();
@@ -187,7 +222,7 @@ if(shell){
   replace.close();if(operation==='new'){newPuzzle();return;}
   for(const key of [RUN_KEY,STATS_KEY,settingsKey])remove(key);
   for(const s of Object.values(stats)){s.solved=0;s.helped=0;s.best=0;}
-  run=createRun('easy',Math.floor(Math.random()*0xffffffff));started=false;mode='numbers';background=backgroundPreferences(null);transparency=0;syncTransparency();syncBackground();audio.setChannels({sound:true,music:true});syncAudio();noteMode=false;selected=run.givens.findIndex(v=>!v);clearHint();pause();el('menu-body').textContent=c.cleared;
+  run=createRun('easy',Math.floor(Math.random()*0xffffffff));started=false;mode='numbers';background=backgroundPreferences(null);syncBackground();audio.setChannels({sound:true,music:true});syncAudio();noteMode=false;selected=run.givens.findIndex(v=>!v);clearHint();pause();el('menu-body').textContent=c.cleared;
   for(const input of shell!.querySelectorAll<HTMLInputElement>('input[name=doku-level]'))input.checked=input.value==='easy';
  });
  function syncEntry(){
@@ -208,6 +243,11 @@ if(shell){
  document.addEventListener('keydown',event=>{
   const target=event.target as HTMLElement;
   if(entry.open||replace.open||gameExitOpen())return;
+  if(!el('hint-panel').hidden){
+   if(event.code==='Escape'){event.preventDefault();backFromHint();}
+   else if(['Space','KeyP'].includes(event.code)&&!target.closest('button')){event.preventDefault();pause();}
+   return;
+  }
   if(!el('background-panel').hidden){if(event.code==='Escape'){event.preventDefault();closeBackgrounds(true);}return;}
   if(target.closest('.doku-menu')||target.matches('input,select,textarea'))return;
   if((event.ctrlKey||event.metaKey)&&event.code==='KeyZ'){if(active()){event.preventDefault();el('undo').click();}return;}
@@ -224,5 +264,5 @@ if(shell){
  window.addEventListener('blur',()=>{if(playing)pause();});
  window.addEventListener('pagehide',event=>{pause();if(!event.persisted){window.clearInterval(tick);audio.dispose();backdrop.dispose();}});
  const picked=shell.querySelector<HTMLInputElement>(`input[name=doku-level][value=${run.difficulty}]`);if(picked)picked.checked=true;
- syncAudio();syncBackground();syncTransparency();pause();if(!accepted)showEntry();
+ syncAudio();syncBackground();pause();if(!accepted)showEntry();
 }

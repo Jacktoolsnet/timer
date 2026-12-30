@@ -1,15 +1,15 @@
-#jackdoku-shell{--doku-ink:#173b3b;--doku-accent:#83e5cd;position:relative;display:flex;flex-direction:column;height:100%;width:100%;overflow:hidden;background:radial-gradient(ellipse at 18% 0%,#1e4545,transparent 58%),radial-gradient(ellipse at 95% 100%,#263042,transparent 55%),#081b23;color:#d9f3ec;font:14px/1.5 system-ui,sans-serif;color-scheme:dark;isolation:isolate}
+#jackdoku-shell{--doku-ink:#173b3b;--doku-accent:var(--accent,#396315);--doku-accent-light:color-mix(in srgb,var(--doku-accent) 70%,#fff);--doku-accent-ink:color-mix(in srgb,var(--doku-accent) 50%,#081820);--doku-related:color-mix(in srgb,var(--doku-accent) 9%,#f5f8ee);--doku-matched:color-mix(in srgb,var(--doku-accent) 23%,#f5f8ee);--doku-selected:color-mix(in srgb,var(--doku-accent) 32%,#f5f8ee);--doku-glow:color-mix(in srgb,var(--doku-accent) 65%,#fff);--doku-glow-rim:color-mix(in srgb,var(--doku-accent) 30%,#fff);position:relative;display:flex;flex-direction:column;height:100%;width:100%;overflow:hidden;background:radial-gradient(ellipse at 18% 0%,#1e4545,transparent 58%),radial-gradient(ellipse at 95% 100%,#263042,transparent 55%),#081b23;color:#d9f3ec;font:14px/1.5 system-ui,sans-serif;color-scheme:dark;isolation:isolate}
 #jackdoku-shell *{box-sizing:border-box}
 #jackdoku-shell [hidden]{display:none!important}
 #jackdoku-shell button,#jackdoku-shell select{font:inherit;cursor:pointer}
 #jackdoku-shell button{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:10px 12px;border:1px solid #416368;border-radius:10px;background:#19343f;color:#e3f7ef;touch-action:manipulation;box-shadow:none}
-#jackdoku-shell button:hover{border-color:#9cebd6;background:#254b55}
+#jackdoku-shell button:hover{border-color:var(--doku-accent-light);background:#254b55}
 #jackdoku-shell button:disabled{opacity:.45;cursor:default}
-#jackdoku-shell :is(button,input,a,summary):focus-visible{outline:3px solid #dfb56b;outline-offset:3px}
+#jackdoku-shell :is(button,input,a,summary):focus-visible{outline:3px solid var(--doku-accent-light);outline-offset:3px}
 #jackdoku-shell button svg{display:block;width:21px;height:21px;flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 .doku-hud{display:flex;align-items:center;gap:28px;flex:none;min-height:80px;padding:calc(12px + var(--game-safe-top)) calc(76px + var(--game-safe-right)) 12px max(24px,env(safe-area-inset-left));border-bottom:1px solid #416368;background:#0b252cbf}
 .doku-hud h1{display:flex;align-items:center;margin:0;font:650 24px/1 system-ui,sans-serif;letter-spacing:-1px;color:#e1f4ee;white-space:nowrap}
-.doku-hud h1 img{margin-right:12px}.doku-hud h1 span{color:#83e5cd}
+.doku-hud h1 img{margin-right:12px}.doku-hud h1 span{color:var(--doku-accent-light)}
 .doku-metrics{display:flex;justify-content:center;gap:32px;margin-left:auto}
 .doku-metrics div{display:grid;gap:2px}.doku-metrics span{font-size:10px;color:#a6c2c1}.doku-metrics b{font:600 16px ui-monospace,monospace;font-variant-numeric:tabular-nums}
 .doku-hud-actions{display:flex;gap:8px;align-self:start}.doku-hud-actions button{width:44px;height:44px;padding:0!important}
@@ -17,25 +17,25 @@
 .doku-play{display:grid;grid-template-columns:minmax(0,620px) minmax(250px,320px);gap:34px;align-items:center;justify-content:center;width:100%;max-width:1120px;margin:auto;padding:28px 30px calc(36px + var(--game-safe-bottom))}
 .doku-board{width:100%;border:3px solid #638784;border-radius:9px;overflow:hidden;background:#e8f1ea;box-shadow:0 12px 55px #0004;aspect-ratio:1;color-scheme:light;display:grid;grid-template-rows:repeat(9,minmax(0,1fr));user-select:none;container-type:inline-size}
 .doku-row{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));min-height:0}
-#jackdoku-shell .doku-cell{position:relative;display:flex;min-width:0;min-height:0;padding:0;border:0;border-right:1px solid #b2c9c4;border-bottom:1px solid #b2c9c4;border-radius:0;--doku-cell-fill:#f5f8ee;background:var(--doku-cell-fill);color:#294c4f;font:450 30px/1 ui-monospace,monospace;font-size:clamp(18px,5cqw,38px)}
+#jackdoku-shell .doku-cell{position:relative;display:flex;min-width:0;min-height:0;padding:0;border:0;border-right:1px solid #b2c9c4;border-bottom:1px solid #b2c9c4;border-radius:0;background:#f5f8ee;color:#294c4f;font:450 30px/1 ui-monospace,monospace;font-size:clamp(18px,5cqw,38px)}
 #jackdoku-shell .doku-cell:nth-child(3n){border-right:2px solid #638784}
 #jackdoku-shell .doku-cell:last-child{border-right:0}
 .doku-row:nth-child(3n) .doku-cell{border-bottom:2px solid #638784!important}
 .doku-row:last-child .doku-cell{border-bottom:0!important}
-#jackdoku-shell .doku-cell.given{font-weight:750;color:#183737;--doku-cell-fill:#e9f0e5}
-#jackdoku-shell .doku-cell.related{--doku-cell-fill:#dcebe3}
-#jackdoku-shell .doku-cell.same{--doku-cell-fill:#b3dfcf;color:#153a32}
-#jackdoku-shell .doku-cell.selected{--doku-cell-fill:#a1dbc7;box-shadow:inset 0 0 0 3px #24786a;z-index:1}
-#jackdoku-shell .doku-cell.error{color:#a22636;--doku-cell-fill:#f7d8d6}
+#jackdoku-shell .doku-cell.given{font-weight:750;color:#183737;background:#e9f0e5}
+#jackdoku-shell .doku-cell.related{background:var(--doku-related)}
+#jackdoku-shell .doku-cell.same{background:var(--doku-matched);color:var(--doku-accent-ink)}
+#jackdoku-shell .doku-cell.selected{background:var(--doku-selected);box-shadow:inset 0 0 0 3px var(--doku-accent-ink);z-index:1}
+#jackdoku-shell .doku-cell.error{color:#a22636;background:#f7d8d6}
 /* An inset red light remains visible over numbers, symbols and full colour fills. */
 #jackdoku-shell .doku-cell.error:after{content:'';position:absolute;inset:0;z-index:3;pointer-events:none;background:#ff25452e;box-shadow:inset 0 0 0 3px #e5324c,inset 0 0 20px 4px #ff2545b3}
 #jackdoku-shell .doku-cell.error .doku-symbol{color:#a22636}
 #jackdoku-shell .doku-cell.check-scan:not(.error):after{content:'';position:absolute;inset:0;z-index:3;pointer-events:none;animation:doku-check-light 280ms ease-out both}
-@keyframes doku-check-light{0%,20%{background:#d7fff1aa;box-shadow:inset 0 0 0 3px #f4fff9,inset 0 0 24px 6px #7fffdde6}100%{background:transparent;box-shadow:inset 0 0 0 0 transparent,inset 0 0 0 0 transparent}}
+@keyframes doku-check-light{0%,20%{background:color-mix(in srgb,var(--doku-glow) 65%,transparent);box-shadow:inset 0 0 0 3px var(--doku-glow-rim),inset 0 0 24px 6px var(--doku-glow)}100%{background:transparent;box-shadow:inset 0 0 0 0 transparent,inset 0 0 0 0 transparent}}
 @media(prefers-reduced-motion:reduce){#jackdoku-shell .doku-cell.check-scan:after{animation:none}}
-#jackdoku-shell .doku-cell.hint-cell{box-shadow:inset 0 0 0 3px #bb8439}
-#jackdoku-shell .doku-cell:focus-visible{outline:3px solid #173b3b;outline-offset:-4px;z-index:2}
-.doku-cell .doku-symbol{color:#246f69}.doku-cell.given .doku-symbol{color:#143f40}
+#jackdoku-shell .doku-cell.hint-cell{box-shadow:inset 0 0 0 3px var(--doku-accent-ink)}
+#jackdoku-shell .doku-cell:focus-visible{outline:3px solid var(--doku-accent-ink);outline-offset:-4px;z-index:2}
+.doku-cell .doku-symbol{color:var(--doku-accent-ink)}.doku-cell.given .doku-symbol{color:#143f40}
 .doku-symbol{display:grid;place-items:center;width:64%;height:64%;max-width:42px;max-height:42px}
 #jackdoku-shell .doku-symbol svg{width:100%;height:100%}
 .doku-color{display:grid;place-items:center;width:92%;height:92%;border-radius:8%;background:var(--token-color);color:white;box-shadow:inset 0 0 0 1px #0003,0 1px 3px #0002;flex:none}
@@ -47,15 +47,21 @@
 #jackdoku-shell[data-mode=colors] .doku-row:nth-child(3n):not(:last-child) .doku-cell{border-bottom:4px solid #163c3b!important}
 /* Full colour cells keep the Sudoku grid visible; matching values glow above the fill. */
 #jackdoku-shell .doku-cell>.doku-color{width:100%;height:100%;border-radius:0;box-shadow:none}
-#jackdoku-shell[data-mode=colors] .doku-cell.same>.doku-color{box-shadow:inset 0 0 0 3px #ffffffd9,inset 0 0 22px 5px #ffffff9e;filter:brightness(1.15)}
-#jackdoku-shell[data-mode=colors] .doku-cell:is(.selected,.hint-cell):before{content:'';position:absolute;inset:3px;border:2px solid #fff;border-radius:2px;box-shadow:0 0 0 2px #173b3b,inset 0 0 0 1px #173b3b;z-index:2;pointer-events:none}
-#jackdoku-shell[data-mode=colors] .doku-cell.hint-cell:before{border-color:#ffe19c;box-shadow:0 0 0 2px #795113}
+#jackdoku-shell[data-mode=colors] .doku-cell.same>.doku-color{box-shadow:inset 0 0 0 3px var(--doku-glow-rim),inset 0 0 22px 5px var(--doku-glow);filter:brightness(1.15)}
+/* A brush marks selection without recolouring the chosen Sudoku tile. */
+#jackdoku-shell[data-mode=colors] .doku-cell.selected{background:#f5f8ee;box-shadow:none}
+#jackdoku-shell[data-mode=colors] .doku-cell.hint-cell:before{content:'';position:absolute;inset:3px;border:2px solid var(--doku-glow-rim);border-radius:2px;box-shadow:0 0 0 2px var(--doku-accent-ink);z-index:2;pointer-events:none}
+#jackdoku-shell .doku-color-cursor{position:absolute;right:3px;top:3px;display:grid;place-items:center;width:clamp(20px,4.7cqw,29px);aspect-ratio:1;border:1.5px solid var(--doku-accent-ink);border-radius:50%;background:#fffffff2;color:var(--doku-accent-ink);box-shadow:0 1px 5px #08182066;pointer-events:none;z-index:4}
+#jackdoku-shell .doku-color-cursor svg{width:74%;height:74%;stroke-width:1.8}
+#jackdoku-shell .doku-cell[data-value="0"]:not(:has(.doku-notes-grid)) .doku-color-cursor{width:clamp(24px,6cqw,38px);right:50%;top:50%;transform:translate(50%,-50%)}
 .doku-notes-grid{position:absolute;inset:4px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(3,minmax(0,1fr));font:11px/1 ui-monospace,monospace;color:#4a6d6c}
 .doku-notes-grid>span{display:grid;place-items:center;min-height:0;min-width:0}.doku-notes-grid .doku-symbol{width:80%;height:80%}.doku-notes-grid .doku-color{width:90%;height:90%;border-radius:2px}
 .doku-tools{min-width:0;display:grid;gap:16px}
-.doku-display{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
-#jackdoku-shell .doku-display button{min-width:0;font-size:12px;padding:10px 5px}
-#jackdoku-shell button[aria-pressed=true]{background:#86e2cb;border-color:#a6f1dc;color:#123735}
+.doku-display{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding:4px;border:1px solid #416368;border-radius:12px;background:#0b252cbf}
+#jackdoku-shell .doku-display button{min-width:0;min-height:44px;padding:8px}
+#jackdoku-shell .doku-display button svg{width:26px;height:26px}
+#jackdoku-shell .doku-display button[aria-pressed=true]{box-shadow:inset 0 0 0 1px var(--doku-glow-rim)}
+#jackdoku-shell button[aria-pressed=true]{background:var(--doku-accent-light);border-color:var(--doku-glow-rim);color:#081820}
 .doku-keypad{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 #jackdoku-shell .doku-keypad button{position:relative;height:76px;padding:10px;font:600 26px/1 ui-monospace,monospace;background:#eff5e9;color:#214846;border-color:#becfc1}
 #jackdoku-shell .doku-keypad button:has(.doku-color){padding:3px}
@@ -65,33 +71,30 @@
 #jackdoku-shell .doku-actions button{font-size:12px;justify-content:flex-start;padding:11px 9px}
 #doku-check{grid-column:span 2}
 .doku-status{min-height:2.8em;margin:0;color:#c5e3d8;font-size:12px;line-height:1.6}
-.doku-controls{margin:0;color:#91b3b3;font-size:11px;line-height:1.65}
-.doku-hint-panel{border:1px solid #a68a50;border-radius:10px;padding:16px;background:#27382e}
-.doku-hint-panel h2{margin:0;font:600 14px/1.5 system-ui;color:#f1ddac}.doku-hint-panel ol{padding-left:20px;font-size:12px;line-height:1.7}.doku-hint-panel li+li{margin-top:9px}
 #doku-overlay{position:absolute;inset:0;display:grid;align-items:safe center;justify-items:center;overflow:auto;overscroll-behavior:contain;padding:22px;background:#04171dbe;backdrop-filter:blur(6px);z-index:4}
 #jackdoku-shell:has(#doku-overlay:not([hidden])) .doku-stage{overflow:hidden}
-.doku-menu{box-sizing:border-box;width:min(100%,920px);padding:28px;border:1px solid #72958e;border-top:3px solid #9de8d0;border-radius:8px 8px 24px 8px;background:linear-gradient(130deg,#1b3d42f8,#10262efb);box-shadow:0 12px 65px #0005;text-align:left}
+.doku-menu{box-sizing:border-box;width:min(100%,920px);padding:28px;border:1px solid #72958e;border-top:3px solid var(--doku-accent-light);border-radius:8px 8px 24px 8px;background:linear-gradient(130deg,#1b3d42f8,#10262efb);box-shadow:0 12px 65px #0005;text-align:left}
 .doku-menu-heading{display:flex;align-items:center;gap:18px;padding-bottom:22px;border-bottom:1px solid #416368}
 .doku-menu-heading img{flex:none}.doku-menu-heading p{margin:0;color:#9ebfb9;font-size:12px}.doku-menu-heading p:first-child{font:10px ui-monospace,monospace;letter-spacing:2px;color:#91d8c6}
 .doku-menu h2{margin:8px 0;color:#eff8ed;font:650 clamp(20px,3vw,27px)/1.25 system-ui,sans-serif;letter-spacing:-.5px}
 .doku-menu h3{margin:0 0 14px;color:#b9dfd0;font:600 12px system-ui;letter-spacing:1px;text-transform:uppercase}
 .doku-menu-columns{display:grid;grid-template-columns:1fr 1fr;gap:28px;margin-top:22px}.doku-menu-columns>section{min-width:0}
-#jackdoku-shell .doku-primary{background:#95e5c8;border-color:#baf3d9;color:#123d35;font-weight:700}
-#jackdoku-shell .doku-primary:hover{background:#bcf5dc}
+#jackdoku-shell .doku-primary{background:var(--doku-accent-light);border-color:var(--doku-glow-rim);color:#081820;font-weight:700}
+#jackdoku-shell .doku-primary:hover{background:var(--doku-glow-rim)}
 .doku-puzzle-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 #doku-start,#doku-new{width:100%;min-width:0}
 .doku-difficulties{border:0;padding:0;margin:18px 0;display:grid;gap:7px}.doku-difficulties legend{font-size:11px;color:#a5c7bf;margin-bottom:8px}
 .doku-difficulties label{display:flex;align-items:center;gap:12px;padding:9px 12px;border:1px solid #416368;border-radius:9px;cursor:pointer;background:#142e37}
-.doku-difficulties label:has(input:checked){border-color:#8de3c7;background:#20463e}
-.doku-difficulties input{accent-color:#95e5c8;width:18px;height:18px;flex:none;margin:0}
+.doku-difficulties label:has(input:checked){border-color:var(--doku-accent-light);background:color-mix(in srgb,var(--doku-accent) 20%,#142e37)}
+.doku-difficulties input{accent-color:var(--doku-accent-light);width:18px;height:18px;flex:none;margin:0}
 .doku-difficulties span{display:grid;gap:2px;font-size:12px}.doku-difficulties small{font-size:10px;color:#9cbbb2}
 .doku-storage{font-size:11px;color:#a5c5b7;line-height:1.7;margin-bottom:0}.doku-storage[data-failed=true]{color:#ffcb98}
 .doku-switch{display:flex;align-items:center;justify-content:space-between;gap:16px;cursor:pointer;padding:14px 0;font-size:12px;line-height:1.6}
 .doku-switch input{appearance:none;position:relative;flex:none;width:44px;height:26px;margin:0;background:#1a3039;border:1px solid #6c8985;border-radius:99px;cursor:pointer}
 .doku-switch input:before{content:'';position:absolute;left:3px;top:3px;width:18px;height:18px;border-radius:50%;background:#c9e6d9}
-.doku-switch input:checked{background:#95e5c8}.doku-switch input:checked:before{transform:translateX(18px);background:#193e37}
+.doku-switch input:checked{background:var(--doku-accent-light)}.doku-switch input:checked:before{transform:translateX(18px);background:#193e37}
 .doku-menu details{padding:12px 0;border-top:1px solid #416368}.doku-menu summary{cursor:pointer;color:#d8eee4;font-size:13px}
-.doku-stat{display:grid;grid-template-columns:1fr auto;gap:6px;margin:12px 0;padding:10px;background:#102b32;border-radius:8px;font-size:11px}.doku-stat b{color:#9fe8cf}.doku-stat span{color:#a7c7bf}
+.doku-stat{display:grid;grid-template-columns:1fr auto;gap:6px;margin:12px 0;padding:10px;background:#102b32;border-radius:8px;font-size:11px}.doku-stat b{color:var(--doku-accent-light)}.doku-stat span{color:#a7c7bf}
 .doku-menu-footer{display:flex;flex-wrap:wrap;gap:8px;border-top:1px solid #416368;padding-top:18px;margin-top:22px}
 #jackdoku-shell .doku-menu-footer button{font-size:11px}
 @media(min-width:850px) and (max-height:760px){
@@ -102,23 +105,23 @@
 #jackdoku-shell dialog::backdrop{background:#031019c9;backdrop-filter:blur(5px)}
 #jackdoku-shell dialog h2{margin:10px 0 16px;color:#e8f5e9;font:650 24px/1.25 system-ui}
 #jackdoku-shell dialog p{color:#abc6bd;font-size:13px}
-.doku-eyebrow{font:10px ui-monospace,monospace!important;letter-spacing:2px;color:#95e5c8!important;padding-right:44px}
+.doku-eyebrow{font:10px ui-monospace,monospace!important;letter-spacing:2px;color:var(--doku-accent-light)!important;padding-right:44px}
 #doku-entry-form{display:grid;grid-template-columns:1fr 1.15fr;gap:18px 28px}
 .doku-entry-checks .doku-switch{justify-content:flex-start;padding:10px 0}.doku-entry-checks .doku-switch input{order:-1}
 .doku-entry-checks nav{display:flex;flex-wrap:wrap;gap:8px 16px;margin:12px 0}.doku-entry-checks a{font-size:12px;color:#b8e4d7}
 .doku-entry-actions{display:flex;gap:12px;grid-column:1/-1;justify-content:flex-end;align-items:center}.doku-entry-actions>*{flex:1;min-height:46px}.doku-entry-actions a{display:grid;place-items:center;text-align:center;color:#c7e5d6}
 #jackdoku-shell #doku-replace{max-width:480px}
-@media(min-width:1000px) and (max-height:850px){.doku-play{grid-template-columns:minmax(0,min(58vw,calc(100dvh - 145px))) 290px;gap:24px;padding-top:20px}.doku-keypad button{height:60px!important}.doku-tools{gap:12px}.doku-controls{display:none}}
+@media(min-width:1000px) and (max-height:850px){.doku-play{grid-template-columns:minmax(0,min(58vw,calc(100dvh - 145px))) 290px;gap:24px;padding-top:20px}.doku-keypad button{height:60px!important}.doku-tools{gap:12px}}
 @media(max-width:850px){
  .doku-hud{gap:14px;padding-left:16px;flex-wrap:wrap;min-height:80px}.doku-hud h1{font-size:21px}.doku-hud h1 img{width:32px;height:32px;margin-right:8px}.doku-metrics{order:3;flex:1 0 calc(100% + 60px);gap:18px;justify-content:flex-start}.doku-metrics div{display:flex;align-items:center;gap:6px}.doku-metrics span{font-size:9px}.doku-metrics b{font-size:12px;white-space:nowrap}.doku-hud-actions{margin-left:auto}
  .doku-play{grid-template-columns:minmax(0,560px);gap:18px;padding:18px 18px calc(26px + var(--game-safe-bottom))}.doku-tools{gap:12px}.doku-keypad{grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}.doku-keypad button{height:50px!important;min-height:44px!important;padding:5px!important;font-size:20px!important}.doku-keypad small{font-size:8px;right:3px;bottom:2px}.doku-keypad .doku-symbol{width:90%;height:70%}.doku-keypad .doku-color{width:94%;height:94%}
- .doku-actions{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.doku-actions button{font-size:11px!important;gap:5px!important;padding:9px 6px!important}.doku-actions button svg{width:18px!important;height:18px!important}.doku-controls{display:none}.doku-status{min-height:1.5em}.doku-notes-grid{inset:2px;font-size:9px}
+ .doku-actions{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.doku-actions button{font-size:11px!important;gap:5px!important;padding:9px 6px!important}.doku-actions button svg{width:18px!important;height:18px!important}.doku-status{min-height:1.5em}.doku-notes-grid{inset:2px;font-size:9px}
 }
 @media(max-width:650px){.doku-menu-columns,#doku-entry-form{grid-template-columns:minmax(0,1fr)}.doku-menu{padding:20px}.doku-menu-heading{gap:12px}.doku-menu-heading img{width:44px;height:44px}.doku-menu-heading p:first-child{letter-spacing:1px;font-size:9px}.doku-menu-columns{gap:22px}#doku-overlay{padding:14px}.doku-entry-actions{flex-wrap:wrap}.doku-entry-actions>*{min-width:120px}.doku-menu-footer button{flex:1 1 140px}}
 @media(max-width:360px){.doku-play{padding-inline:10px}.doku-hud{padding-left:12px;gap:8px}.doku-hud h1{font-size:19px}.doku-hud h1 img{display:none}.doku-metrics{gap:14px}.doku-notes-grid{font-size:8px}.doku-actions button{font-size:10px!important}.doku-actions button svg{display:none!important}}
 @media(orientation:landscape) and (max-height:500px) and (min-width:650px){
  .doku-hud{flex-wrap:nowrap}.doku-metrics{order:0;flex:0 1 auto;gap:14px}.doku-metrics div{display:grid;gap:2px}.doku-hud-actions{margin-left:0}
- .doku-play{max-width:800px;grid-template-columns:minmax(0,min(42vw,calc(100dvh - 120px))) minmax(0,320px);gap:22px;padding:16px}.doku-tools{gap:9px}.doku-keypad button{height:44px!important}.doku-display button{min-height:40px!important;padding-block:7px!important}.doku-status{font-size:11px}
+ .doku-play{max-width:800px;grid-template-columns:minmax(0,min(42vw,calc(100dvh - 120px))) minmax(0,320px);gap:22px;padding:16px}.doku-tools{gap:9px}.doku-keypad button{height:44px!important}.doku-status{font-size:11px}
 }
 /* Centre the complete board/tool group in the space below the fullscreen HUD.
  * Auto margins collapse to zero when content is taller, keeping its top reachable. */
@@ -170,7 +173,7 @@
 .doku-menu-toggles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;padding:14px 0}
 .doku-menu-toggles .doku-switch{padding:0;flex-direction:column;align-items:flex-start;justify-content:space-between;gap:8px;font-size:11px}
 .doku-switch input:disabled{opacity:.45;cursor:default}
-.doku-background-panel{width:min(100%,1040px);min-width:0;padding:24px;border:1px solid #72958e;border-top:3px solid #9de8d0;border-radius:8px 8px 24px 8px;background:#102d35f7;box-shadow:0 12px 65px #0005}
+.doku-background-panel{width:min(100%,1040px);min-width:0;padding:24px;border:1px solid #72958e;border-top:3px solid var(--doku-accent-light);border-radius:8px 8px 24px 8px;background:#102d35f7;box-shadow:0 12px 65px #0005}
 .doku-background-heading{position:sticky;top:0;z-index:3;display:flex;align-items:center;gap:16px;padding:10px 0 16px;background:#102d35;border-bottom:1px solid #416368}
 .doku-background-heading h2{margin:0;color:#e5f4e9;font:650 clamp(19px,2.4vw,25px)/1.3 system-ui;letter-spacing:-.4px}
 #jackdoku-shell #doku-background-back{width:44px;height:44px;flex:none;padding:0}
@@ -183,7 +186,7 @@
 .doku-background-option>span:not(.doku-background-check):not(.doku-background-empty){display:flex;align-items:center;min-height:36px;padding:7px 10px;font:12px/1.35 system-ui}
 .doku-background-option:hover{border-color:#b1e6d6}
 .doku-background-option:has(input:checked){border-color:#a1edcf;box-shadow:0 0 0 2px #a1edcf;background:#234b43}
-.doku-background-option:has(input:focus-visible){outline:3px solid #dfb56b;outline-offset:3px}
+.doku-background-option:has(input:focus-visible){outline:3px solid var(--doku-accent-light);outline-offset:3px}
 .doku-background-check{position:absolute;top:8px;right:8px;display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:#a1edcf;color:#153a30;font:bold 14px system-ui;opacity:0}
 .doku-background-option:has(input:checked) .doku-background-check{opacity:1}
 .doku-background-none{flex:1 1 200px;flex-direction:row;align-items:center;gap:12px;min-height:46px;padding:8px 12px}
@@ -195,26 +198,41 @@
 @media(max-width:650px){.doku-background-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.doku-background-panel{padding:14px}.doku-background-heading{top:0;gap:12px}.doku-background-toolbar{gap:14px}.doku-background-toolbar>.doku-switch{width:100%;margin-left:0}.doku-background-option>span:not(.doku-background-check):not(.doku-background-empty){font-size:11px;min-height:38px}.doku-background-none{flex-basis:100%}}
 @media(prefers-reduced-motion:reduce){.doku-background-images picture{transition:none}.doku-backdrop :is(.doku-mist,.doku-particles){display:none!important}.doku-backdrop *{animation:none!important}}
 
-/* Fade surfaces rather than whole elements: glyphs, focus and error lights stay
- * opaque. Two shared glass layers avoid 81 individual backdrop filters. */
-.doku-transparency{margin-top:12px;padding:10px 12px 0;border:1px solid #416368;border-radius:10px;background:#142e3759}
-.doku-transparency>div{display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:12px}
-.doku-transparency output{font:12px ui-monospace,monospace;font-variant-numeric:tabular-nums;color:#a1edcf}
-#jackdoku-shell #doku-transparency{display:block;width:100%;height:44px;margin:0;accent-color:#95e5c8;cursor:pointer}
-@media(forced-colors:none){
- #jackdoku-shell[data-translucent=true] .doku-board{background:transparent;backdrop-filter:blur(4px)}
- #jackdoku-shell[data-translucent=true] .doku-cell{background:color-mix(in srgb,var(--doku-cell-fill) var(--doku-surface-opacity),transparent)}
- #jackdoku-shell[data-translucent=true][data-background] .doku-hud{background:color-mix(in srgb,#0b252c var(--doku-control-opacity),transparent);backdrop-filter:blur(6px)}
- #jackdoku-shell[data-translucent=true][data-background] .doku-tools{background:color-mix(in srgb,#0c262e var(--doku-surface-opacity),transparent);border:1px solid #6c968580;border-radius:14px;padding:14px;backdrop-filter:blur(6px)}
- #jackdoku-shell[data-translucent=true] .doku-keypad button{background:color-mix(in srgb,#eff5e9 var(--doku-surface-opacity),transparent)}
- #jackdoku-shell[data-translucent=true] .doku-keypad small{padding:1px 2px;border-radius:3px;background:#f4faefeb;color:#214846}
- #jackdoku-shell[data-translucent=true] .doku-actions button{background:color-mix(in srgb,#19343f var(--doku-control-opacity),transparent)}
- #jackdoku-shell[data-translucent=true] .doku-actions button[aria-pressed=true]{background:color-mix(in srgb,#86e2cb var(--doku-control-opacity),transparent)}
- #jackdoku-shell[data-translucent=true] :is(.doku-cell,.doku-keypad) .doku-digit{padding:2px 6px;border-radius:6px;background:#f4faefeb}
- #jackdoku-shell[data-translucent=true] :is(.doku-cell,.doku-keypad) .doku-symbol{padding:3px;border-radius:7px;background:#f4faefeb}
- #jackdoku-shell[data-translucent=true] .doku-notes-grid .doku-digit{padding:0 1px;border-radius:2px}
- #jackdoku-shell[data-translucent=true] .doku-notes-grid .doku-symbol{padding:0;border-radius:2px}
- #jackdoku-shell[data-translucent=true] .doku-cell:has(>.doku-color){background:transparent}
- #jackdoku-shell[data-translucent=true] :is(.doku-cell>.doku-color,.doku-keypad .doku-color){background:color-mix(in srgb,var(--token-color) var(--doku-color-opacity),transparent)}
- #jackdoku-shell[data-translucent=true] .doku-tools :is(.doku-status,.doku-controls):not(:empty){padding:6px 8px;border-radius:7px;background:#0c262edb}
-}
+/* A dedicated full-stage hint view replaces the puzzle and tools, not a sidebar. */
+.doku-hint-panel{display:grid;place-items:center;min-height:100%;width:100%;padding:28px;background:radial-gradient(ellipse at 10% 0%,#214d47,transparent 65%),#0a2029}
+.doku-hint-content{width:100%;max-width:1080px;min-width:0}
+.doku-hint-heading{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:16px;padding:12px 0 20px;margin-bottom:24px;border-bottom:1px solid #4d756f;background:#102e34}
+#jackdoku-shell #doku-hint-back{flex:none;width:44px;height:44px;padding:0;border-color:#72958e;background:#183c42}
+.doku-hint-emblem{display:grid;place-items:center;flex:none;width:50px;height:50px;border:1px solid var(--doku-accent-light);border-radius:14px;background:color-mix(in srgb,var(--doku-accent) 15%,transparent);color:var(--doku-accent-light)}
+.doku-hint-emblem svg{width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.doku-hint-heading h2{margin:0;color:#e8f6ec;font:650 clamp(20px,3vw,30px)/1.2 system-ui;letter-spacing:-.4px}
+.doku-hint-heading p{margin:6px 0 0;color:#a9c9bf;font-size:13px}
+.doku-hint-layout{display:grid;grid-template-columns:minmax(0,440px) minmax(0,1fr);align-items:start;gap:32px}
+.doku-hint-preview{min-width:0;display:grid;gap:16px}
+.doku-hint-board{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));width:100%;max-width:440px;margin:auto;border:3px solid #6d958b;border-radius:12px;overflow:hidden;background:#e8f1ea}
+.doku-hint-cell{position:relative;display:grid;place-items:center;aspect-ratio:1;min-width:0;border-right:1px solid #b2c9c4;border-bottom:1px solid #b2c9c4;background:#f5f8ee;color:#294c4f;font:500 clamp(16px,2.4vw,27px)/1 ui-monospace,monospace}
+.doku-hint-cell:nth-child(3n){border-right:2px solid #638784}.doku-hint-cell:nth-child(9n){border-right:0}
+.doku-hint-cell:is(:nth-child(n+19):nth-child(-n+27),:nth-child(n+46):nth-child(-n+54)){border-bottom:2px solid #638784}.doku-hint-cell:nth-last-child(-n+9){border-bottom:0}
+.doku-hint-cell.given{font-weight:750;background:#e9f0e5;color:#183737}.doku-hint-cell.focus{background:var(--doku-related)}.doku-hint-cell.removed{background:var(--doku-matched)}.doku-hint-cell.target{background:var(--doku-selected);color:var(--doku-accent-ink);font-weight:800}
+.doku-hint-cell.target:after{content:'';position:absolute;inset:0;border:3px solid var(--doku-accent-ink);pointer-events:none}
+.doku-hint-board .doku-color{width:100%;height:100%;border-radius:0;box-shadow:none}.doku-hint-board .doku-symbol{color:#246f69}
+.doku-hint-result{display:flex;align-items:center;gap:14px;padding:14px;border:1px solid #6d958b;border-radius:12px;background:#153a3b}
+#doku-hint-value{display:grid;place-items:center;flex:none;width:54px;height:54px;overflow:hidden;border:1px solid var(--doku-accent-light);border-radius:10px;background:var(--doku-selected);color:var(--doku-accent-ink);font:700 30px/1 ui-monospace,monospace}
+#doku-hint-value .doku-color{width:100%;height:100%;border-radius:0}#doku-hint-value .doku-symbol{width:74%;height:74%}
+.doku-hint-result p{margin:0;color:#def1e7;font-size:15px;font-weight:600;line-height:1.6;overflow-wrap:anywhere}
+.doku-hint-explanation{display:grid;gap:20px;min-width:0}
+#doku-hint-steps{display:grid;gap:12px;counter-reset:doku-hint-step;list-style:none;padding:0;margin:0}
+#doku-hint-steps li{position:relative;padding:18px 18px 18px 64px;border:1px solid #577f72;border-radius:14px;background:#183b3d;overflow-wrap:anywhere}
+#doku-hint-steps li:before{counter-increment:doku-hint-step;content:counter(doku-hint-step,decimal-leading-zero);position:absolute;top:18px;left:18px;color:var(--doku-accent-light);font:600 16px/1.6 ui-monospace,monospace}
+#doku-hint-steps p{margin:0;color:#d9ede3;font-size:16px;line-height:1.8}#doku-hint-steps b{display:block;margin-top:12px;color:var(--doku-accent-light);font:500 13px/1.7 ui-monospace,monospace}
+#jackdoku-shell #doku-apply-hint{width:100%;min-height:48px;font-weight:700;scroll-margin-block:110px 20px}
+@media(min-width:851px) and (max-height:750px){.doku-hint-panel{padding:18px 24px}.doku-hint-heading{padding:8px 0 14px;margin-bottom:18px}.doku-hint-board{max-width:max(220px,calc(100dvh - 300px))}.doku-hint-heading h2{font-size:24px}.doku-hint-layout{grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:24px}}
+@media(max-width:650px){.doku-hint-panel{padding:14px}.doku-hint-heading{gap:12px;padding:10px 0 14px;margin-bottom:18px}.doku-hint-emblem{display:none}.doku-hint-heading p{font-size:12px}.doku-hint-layout{grid-template-columns:minmax(0,1fr);gap:20px}.doku-hint-cell{font-size:21px}#doku-hint-steps li{padding:14px 14px 14px 50px}#doku-hint-steps li:before{left:14px;top:14px;font-size:14px}#doku-hint-steps p{font-size:14px}.doku-hint-result{padding:12px;gap:12px}}
+
+/* Success feedback floats above the puzzle without moving it or blocking taps. */
+.doku-toast{position:absolute;left:50%;bottom:calc(20px + var(--game-safe-bottom,0px));z-index:3;display:flex;align-items:center;gap:12px;width:max-content;max-width:calc(100% - 32px - var(--game-safe-left,0px) - var(--game-safe-right,0px));padding:14px 20px 14px 14px;border:1px solid var(--doku-accent-light);border-radius:16px;background:#102b32fa;color:#eff8ed;box-shadow:0 12px 36px #0006,0 0 24px color-mix(in srgb,var(--doku-accent) 15%,transparent);font-size:14px;line-height:1.5;pointer-events:none;visibility:hidden;opacity:0;transform:translate(-50%,8px)}
+.doku-toast[data-visible=true]{visibility:visible;opacity:1;transform:translate(-50%,0)}
+.doku-toast-icon{display:grid;place-items:center;flex:none;width:32px;height:32px;border:1px solid var(--doku-accent-light);border-radius:50%;background:color-mix(in srgb,var(--doku-accent) 20%,#102b32);color:var(--doku-accent-light)}
+.doku-toast-icon svg{width:21px;height:21px;stroke-width:2}
+@media(prefers-reduced-motion:no-preference){.doku-toast{transition:opacity .18s ease,transform .18s ease,visibility .18s}.doku-toast[data-visible=true]{transition-delay:0s}}
+@media(max-width:650px){.doku-toast{bottom:calc(14px + var(--game-safe-bottom,0px));padding:12px;gap:10px;font-size:13px;border-radius:13px}}

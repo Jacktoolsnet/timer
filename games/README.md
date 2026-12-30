@@ -20,8 +20,18 @@ neun semantische Farben sind reine Darstellungen derselben Werte 1–9; ein Wech
 Farbflächen, ohne Symbole oder Ziffern. Im Spielfeld füllen sie die ganze Kachel;
 gleiche ausgewählte Werte leuchten mit einem hellen Innenrahmen und Lichtsaum.
 Zugängliche Farbnamen bleiben erhalten;
-die Symbolansicht ist separat wählbar. Die Portal-Farbpalette bleibt unverändert.
+die Symbolansicht ist separat wählbar. Ein Pinsel markiert in der Farbansicht das
+gewählte Feld: mittig auf freien Feldern, als kleine Eckmarkierung auf Farbwerten
+und Notizen. Er liegt außerhalb der reinen Farbfläche und fängt keine Eingaben ab.
+Markierungen, Gleichwert-Leuchten, Prüflicht, Hinweise und aktive Bedienelemente
+folgen dem gespeicherten Portal-Farbschema (alle acht Paletten, hell/dunkel) auch
+bei laufenden Änderungen. Die neun Spielfarben und rote Fehlersignale bleiben
+unverändert; reduzierte Bewegung und Tastaturfokus werden weiter berücksichtigt.
 
+- Zahlen, Formen und Farben sind direkt im Spiel über drei Icon-Buttons oberhalb
+  der Elementtasten wählbar, nicht im Pausenmenü. Die aktive Darstellung ist markiert;
+  lokalisierte Beschriftungen/Tooltips, Tastatur und große Touch-Flächen bleiben erhalten.
+  Wechsel behalten Rätselwerte, Notizen und Verlauf und werden lokal gespeichert.
 - 9×9, drei logisch geprüfte Schwierigkeiten: einzelne Kandidaten, versteckte
   Einzelwerte sowie gebundene Kandidaten/Paare. Neun selbst erstellte Vorlagen
   werden durch Sudoku-erhaltende Zeilen-/Spalten-/Band-/Ziffernpermutationen und
@@ -30,7 +40,16 @@ die Symbolansicht ist separat wählbar. Die Portal-Farbpalette bleibt unverände
 - Manuelle Notizen, Radieren, Rückgängig (bis 60 Aktionen),
   Markierungen von Zeile/Spalte/Block und gleichen Werten. Fehler durch doppelte
   Werte sind sichtbar; erst „Einträge prüfen“ oder ein Hinweis vergleicht mit
-  der Lösung. Logische Hinweise erklären die Schritte vor dem Anwenden.
+  der Lösung. Erfolgreiches Prüfen meldet ein farbschemaabhängiger, nicht
+  blockierender Toast mit Häkchen für drei Sekunden, auch im Vollbild.
+  Pause, neue Prüfungen, Hinweise und Änderungen entfernen veraltete Meldungen.
+  Logische Hinweise erklären die Schritte vor dem Anwenden.
+- Logische Hinweise nutzen eine eigene Ansicht über die gesamte Spielfläche:
+  schreibgeschützte Vorschau mit markiertem Zielfeld, nummerierte Begründungen,
+  „Hinweis verwenden“ und ein beschriftetes Zurück-Icon. Zurück/Escape verändert
+  keine Einträge; Verwenden setzt genau einen normalen, rückgängig machbaren Wert.
+  Hilfe bleibt für die Bestzeit als Unterstützung gezählt. Während des Lesens
+  pausieren Uhr und Musik; Header, Vollbild und X bleiben erreichbar.
 - Automatischer lokaler Spielstand inkl. Notizen, Verlauf, aktiver Zeit und
   Hilfestatistik; Neuladen startet pausiert. Hilfezähler werden beim Rückgängig-
   machen nicht zurückgesetzt. Persönliche Bestzeiten gelten nur ohne Hinweise,
@@ -46,10 +65,6 @@ die Symbolansicht ist separat wählbar. Die Portal-Farbpalette bleibt unverände
   Auswahl und Bewegungseinstellung bleiben im vorhandenen Einstellungsschlüssel.
   Bilder: `public/images/jackdoku/backgrounds/`, Prompts und Konzept:
   `design/jackdoku/background-prompts.json`, `design/jackdoku/BACKGROUNDS.md`.
-- Optionaler Transparenzregler im Pausenmenü (0–70 %, Standard 0 %): Glasflächen
-  für Spielfeld und Steuerelemente, ohne Zahlen, Symbole, Raster oder Fehlerlichter
-  auszublenden. Im vorhandenen Einstellungsschlüssel gespeichert und beim Löschen
-  zurückgesetzt; native Hochkontrastfarben behalten deckende Flächen.
 - Touch mit großen Elementtasten, Tastatur 1–9/Pfeile/Entf, N, Strg/Cmd+Z und
   Leertaste/P für Pause; freiwilliger Browser-Vollbildmodus über den Header-Button
   (kein zusätzlicher Schalter im Pausenmenü), gemeinsames X,
