@@ -35,6 +35,36 @@ async function openBackgrounds(page:Page){
 async function chooseBackground(page:Page,id:string){await page.locator(`[data-doku-background="${id}"]`).click();await expect(page.locator('#jackdoku-shell')).toHaveAttribute('data-background',id);}
 async function saved(page:Page){return JSON.parse((await page.evaluate(key=>localStorage.getItem(key),RUN_KEY))!);}
 
+test('completed keypad values disable in all display modes and reactivate after deleting, replacing or undoing',async({page},info)=>{
+ const run=createRun('hard',4371),holes=Array.from({length:9},(_,i)=>run.solution.findIndex((v,cell)=>v===i+1&&!run.givens[cell]));
+ expect(holes.every(i=>i>=0)).toBe(true);run.values=[...run.solution];holes.forEach(i=>run.values[i]=0);
+ await page.addInitScript(({key,raw})=>{if(!localStorage.getItem(key))localStorage.setItem(key,raw);if(!localStorage.getItem('jacktools.jackdoku.settings.v1'))localStorage.setItem('jacktools.jackdoku.settings.v1',JSON.stringify({sound:false,music:false}));},{key:RUN_KEY,raw:serialize(run)});
+ await page.goto(route);await start(page);const one=page.locator('#doku-keypad [data-value="1"]'),two=page.locator('#doku-keypad [data-value="2"]'),cell=page.locator(`[data-cell="${holes[0]}"]`);
+ for(const key of await page.locator('#doku-keypad button').all())await expect(key).toBeEnabled();
+ // A candidate is not a placed value and must not consume the ninth occurrence.
+ await cell.click();await page.locator('#doku-notes').click();await one.click();await expect(cell.locator('.doku-notes-grid')).toBeVisible();await expect(one).toBeEnabled();
+ await page.locator('#doku-notes').click();await one.click();await expect(one).toBeDisabled();await expect(one).toHaveAttribute('data-complete','true');await expect(two).toBeEnabled();
+ for(const mode of ['numbers','symbols','colors'] as const){
+  await setDisplay(page,mode);await expect(one).toBeDisabled();await expect(two).toBeEnabled();
+  const before=await saved(page);await page.locator(`[data-cell="${holes[1]}"]`).click();await one.evaluate((button:HTMLButtonElement)=>button.click());expect((await saved(page)).values).toEqual(before.values);
+ }
+ await page.screenshot({path:info.outputPath('jackdoku-completed-key-disabled.png')});
+ await cell.click();await page.keyboard.press('Delete');await expect(one).toBeEnabled();await page.locator('#doku-undo').click();await expect(one).toBeDisabled();
+ await two.click();await expect(one).toBeEnabled();await expect(two).toBeDisabled();await page.locator('#doku-undo').click();await expect(one).toBeDisabled();await expect(two).toBeEnabled();
+ await page.reload();await start(page);await expect(one).toBeDisabled();await expect(two).toBeEnabled();await cell.click();await page.locator('#doku-erase').click();await expect(one).toBeEnabled();
+ await page.locator('#doku-pause').click();await page.locator('#doku-new').click();await page.locator('#doku-replace-confirm').click();await expect(page.locator('#jackdoku-shell')).toHaveAttribute('data-state','playing');
+ const fresh=await saved(page);for(let value=1;value<=9;value++){const key=page.locator(`#doku-keypad [data-value="${value}"]`),complete=fresh.values.filter((v:number)=>v===value).length>=9;await expect(key).toHaveAttribute('data-complete',String(complete));expect(await key.isDisabled()).toBe(complete);}
+});
+
+test('restored nearly complete puzzles disable all nine values correctly regardless of their representation',async({page})=>{
+ const {run,last}=await prepareVictory(page,'hard','numbers'),missing=run.solution[last];
+ for(const mode of ['numbers','symbols','colors'] as const){
+  await setDisplay(page,mode);
+  for(let value=1;value<=9;value++){const key=page.locator(`#doku-keypad [data-value="${value}"]`);expect(await key.isDisabled()).toBe(value!==missing);await expect(key).toHaveAttribute('data-complete',String(value!==missing));}
+ }
+ await page.locator(`#doku-keypad [data-value="${missing}"]`).click();await expect(page.locator('#jackdoku-shell')).toHaveAttribute('data-state','won');for(const key of await page.locator('#doku-keypad button').all())await expect(key).toBeDisabled();
+});
+
 test('one puzzle survives switching numbers, symbols, colours, notes, undo and a reload',async({page},info)=>{
  const errors:string[]=[];page.on('pageerror',e=>errors.push(e.message));await page.goto(route);await start(page);
  const state=await saved(page),puzzle=createPuzzle(state.difficulty,state.seed),free=puzzle.givens.flatMap((v,i)=>!v?[i]:[]),given=puzzle.givens.findIndex(Boolean),cell=page.locator(`[data-cell="${free[0]}"]`);
@@ -942,6 +972,43 @@ test('glass reveals the chosen scenery without fading controls, and red error si
    const warning=await cell.evaluate(el=>({shadow:getComputedStyle(el,':after').boxShadow,content:getComputedStyle(el,':after').content}));
    expect(warning.shadow).toContain('229, 50, 76');expect(warning.content).not.toBe('none');await expect(cell.locator('.doku-selection-ring')).toBeVisible();
   }
+ }
+});
+
+test('settings backgrounds reuse the gallery, preserve the puzzle and persist both menu previews',async({page},info)=>{
+ const errors:string[]=[];page.on('pageerror',e=>errors.push(e.message));await page.goto(route);await start(page);
+ const initial=await saved(page),puzzle=createPuzzle(initial.difficulty,initial.seed),free=puzzle.givens.findIndex(v=>!v),cell=page.locator(`[data-cell="${free}"]`);
+ await cell.click();await page.keyboard.press(String(puzzle.solution[free]));await openSettings(page);
+ const frozen=await saved(page),dialog=page.locator('#doku-settings');
+ await page.locator('#doku-settings-background-open').click();await expect(page.locator('#doku-settings #doku-background-panel')).toBeVisible();await expect(page.locator('#doku-settings-title')).toHaveText(jackdokuCopy.de.chooseBackground);
+ await expect(page.locator('.doku-background-grid label')).toHaveCount(12);await expect(page.locator('input[name=doku-background]')).toHaveCount(13);
+ await chooseBackground(page,'bamboo');await expect(page.locator('#doku-backdrop picture.visible img')).toHaveAttribute('src',/bamboo.webp$/);
+ await expect(page.locator('#doku-background-motion')).toBeDisabled();await expect(page.locator('#doku-background-reduced')).toBeVisible();
+ await page.waitForTimeout(300);const unchanged=await saved(page);expect(unchanged.values).toEqual(frozen.values);expect(unchanged.notes).toEqual(frozen.notes);expect(unchanged.elapsed).toBe(frozen.elapsed);
+ // Escape only returns to the settings view; the next Escape closes it.
+ await page.keyboard.press('Escape');await expect(dialog).toBeVisible();await expect(page.locator('#doku-settings-background-open')).toBeFocused();await expect(page.locator('#doku-settings-background-current')).toHaveText('Bambuswald');
+ await expect(page.locator('#doku-settings-background-preview')).toHaveAttribute('src',/bamboo-thumb.webp$/);
+ await page.keyboard.press('Escape');await expect(dialog).toBeHidden();await expect(page.locator('#jackdoku-shell')).toHaveAttribute('data-state','playing');await expect(cell).toHaveAttribute('data-value',String(puzzle.solution[free]));
+ await page.locator('#doku-pause').click();await expect(page.locator('#doku-background-current')).toHaveText('Bambuswald');
+ await openSettings(page);await page.locator('#doku-settings-background-open').click();await chooseBackground(page,'none');await closeSettings(page);await expect(page.locator('#jackdoku-shell')).toHaveAttribute('data-state','paused');await expect(page.locator('#doku-overlay>#doku-background-panel')).toBeHidden();
+ await openBackgrounds(page);await chooseBackground(page,'zen-garden');await page.locator('#doku-background-back').click();
+ await openSettings(page);await expect(page.locator('#doku-settings-background-current')).toHaveText('Zen-Garten');await page.locator('#doku-settings-background-open').click();await expect(page.locator('input[name=doku-background][value=zen-garden]')).toBeChecked();
+ await page.screenshot({path:info.outputPath('jackdoku-settings-background-gallery.png')});
+ // Revocation also returns the shared gallery to its pause-menu home.
+ await page.evaluate(()=>document.dispatchEvent(new Event('entry-confirmation-cleared')));await expect(dialog).toBeHidden();await expect(page.locator('#doku-entry')).toBeVisible();await expect(page.locator('#doku-overlay>#doku-background-panel')).toBeHidden();
+ await acknowledge(page);await page.reload();await openSettings(page);await expect(page.locator('#doku-settings-background-current')).toHaveText('Zen-Garten');await expect(page.locator('#jackdoku-shell')).not.toHaveAttribute('data-state','playing');
+ expect(errors).toEqual([]);
+});
+
+test('settings background controls are localized, keyboard accessible and use the saved motion preference',async({page})=>{
+ for(const lang of ['de','en','es','fr'] as const){
+  await page.goto('/'+lang+'/jackdoku/');await acknowledge(page);await openSettings(page);const c=jackdokuCopy[lang];
+  await expect(page.locator('#doku-settings-background-open b')).toHaveText(c.backgrounds);await page.locator('#doku-settings-background-open').click();
+  await expect(page.locator('#doku-settings-title')).toHaveText(c.chooseBackground);await expect(page.locator('#doku-settings-background-back')).toHaveAttribute('aria-label',c.backgroundBack);
+  await page.locator('input[name=doku-background]:checked').focus();await page.keyboard.press('ArrowRight');await expect(page.locator('#jackdoku-shell')).not.toHaveAttribute('data-background','none');
+  await page.emulateMedia({reducedMotion:'no-preference'});await expect(page.locator('#doku-background-motion')).toBeEnabled();await page.locator('#doku-background-motion').uncheck();
+  await expect(page.locator('#doku-backdrop')).toHaveAttribute('data-motion','false');
+  await page.locator('#doku-settings-background-back').click();await expect(page.locator('#doku-settings-background-open')).toBeFocused();await closeSettings(page);await expect(page.locator('#jackdoku-shell')).toHaveAttribute('data-state',/ready|paused/);
  }
 });
 

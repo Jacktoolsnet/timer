@@ -44,6 +44,12 @@ export function connectGameAudioSettings(shell:HTMLElement,session:{
   if(selected(source)!==input.checked&&!source.disabled)source.click();sync();
  });
  const observer=new MutationObserver(sync);
+ // Revoking confirmations (including in another tab) may open the mandatory
+ // entry dialog programmatically. Drop this modal and its resume intent then.
+ const modalObserver=new MutationObserver(()=>{
+  if(dialog.open&&Array.from(document.querySelectorAll<HTMLDialogElement>('dialog[open]')).some(other=>other!==dialog))dismiss();
+ });
+ modalObserver.observe(shell,{subtree:true,attributes:true,attributeFilter:['open']});
  for(const source of Object.values(session.controls)){
   source.addEventListener('change',sync);observer.observe(source,{attributes:true,attributeFilter:['aria-pressed','disabled']});
  }
@@ -52,7 +58,7 @@ export function connectGameAudioSettings(shell:HTMLElement,session:{
  document.addEventListener('visibilitychange',visibility);
  shell.addEventListener(GAME_EXIT_REQUEST,dismiss);
  window.addEventListener('pagehide',()=>{
-  dismiss();observer.disconnect();window.removeEventListener('blur',invalidateResume);document.removeEventListener('visibilitychange',visibility);
+  dismiss();observer.disconnect();modalObserver.disconnect();window.removeEventListener('blur',invalidateResume);document.removeEventListener('visibilitychange',visibility);
   shell.removeEventListener(GAME_EXIT_REQUEST,dismiss);for(const source of Object.values(session.controls))source.removeEventListener('change',sync);
  },{once:true});
  trigger.disabled=false;sync();

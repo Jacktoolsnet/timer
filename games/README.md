@@ -50,6 +50,17 @@ unverändert; reduzierte Bewegung und Tastaturfokus werden weiter berücksichtig
   nur dort wählbar, nicht mehr über der Elementtastatur. Eine dekorative 3×3-Vorschau
   zeigt jede Kombination sofort. Auswahl, Notizen, Fehler und Hilfezähler bleiben
   erhalten, einschließlich eines bereits geöffneten logischen Hinweises.
+- Die Elementtastatur deaktiviert einen Wert, sobald er mindestens neunmal auf
+  dem Brett steht (Vorgaben eingeschlossen, Notizen ausgenommen). Löschen,
+  Ersetzen, Rückgängig, Laden und neue Rätsel berechnen die Verfügbarkeit neu.
+  Zahlen, Symbole und Farben teilen dieselben kanonischen Zähler; die Sperre
+  betrifft die Schaltflächen, nicht die bestehende freie Tastatureingabe.
+- Auch die zwölf Hintergrundmotive, „Ohne Hintergrund“ und die dezente Animation
+  sind über eine Vorschaukachel im Einstellungsfenster erreichbar. Die bestehende
+  Galerie wird als Unteransicht wiederverwendet, nicht dupliziert. Zurück/Escape
+  kehrt zu den Einstellungen zurück; X oder Fertig schließt den ganzen Dialog.
+  Vorschau, Speicherung, reduzierte Bewegung und der Zugang im Pausenmenü bleiben
+  synchron. Rätsel und aktive Spielzeit ändern sich während der Auswahl nicht.
 - Die aktive Spielzeit und Musik pausieren während der Einstellungen. Schließen
   stellt exakt den vorigen Spiel-/Menü-/Hinweiszustand wieder her, ohne ein neues
   Rätsel oder zusätzliche Hilfe auszulösen. Fokus und Scrollposition werden
@@ -143,6 +154,28 @@ verpflichtend; ihr eigenes X erlaubt nur die Navigation zurück zur Übersicht.
 Auf kurzen Displays scrollt allein die Menüfläche, nicht zusätzlich die Website oder
 jede einzelne Menükarte. Safe-Area-Abstände berücksichtigen Geräte-Aussparungen.
 Zentrale Implementierung: `game-viewport.ts`, `game-viewport.css` und `GameExit.astro`.
+
+### Schnelle Audio-Einstellungen im Spielheader
+
+Racer (Endloslauf, Neon-Ring und Speedway), JackInvaders und Robby Quest haben
+wie JackDoku ein Zahnrad im HUD. Das kompakte, in DE/EN/ES/FR übersetzte Fenster
+enthält ausschließlich getrennte Slide-Toggles für Musik und Geräusche.
+`GameAudioSettings.astro` und `game-audio-settings.ts` spiegeln die vorhandenen
+Pausenmenü-Schalter; es entstehen weder eine zweite Audio-Engine noch abweichende
+Kanalzustände. Die bisherigen Menüschalter bleiben als synchronisierte Abkürzungen.
+
+Öffnen während einer Partie pausiert den echten Controller und leert gehaltene
+Eingaben. Fertig, X und Escape führen über den bestehenden **3–2–1-Countdown**
+zur unveränderten Partie zurück. Öffnen aus Start-, Pausen- oder Ergebnisansichten
+startet dagegen nichts. Fokusverlust/Tabwechsel, fehlende Bestätigungen, Spielende,
+Fehler und Verlassen der Seite verhindern automatisches Fortsetzen. Tastaturfokus
+bleibt im nativen Dialog; Fahr-/Pause-/Neustart-Tasten und Racer-Gamepads steuern
+keine Partie hinter dem Fenster. JackDoku behält sein bewusst countdownfreies
+Einstellungsfenster mit zusätzlichen Darstellungsoptionen.
+
+Browserregression: `tests/game-audio-settings.spec.ts` (alle fünf Arcade-Routen,
+Desktop/Touch, unabhängige Kanäle, Menü-/Partierückkehr, Countdown, Fokus und
+kleine/kurze Viewports).
 
 ## Robby Quest: aktuelle Qualitätsrunde
 

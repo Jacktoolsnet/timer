@@ -1,4 +1,5 @@
 ---
+import GameResultSupport from '../../components/GameResultSupport.astro';
 import GameSettingsButton from '../../components/GameSettingsButton.astro';
 import GameAudioSettings from '../../components/GameAudioSettings.astro';
 import {invadersWaveCopy} from '../../lib/invaders-wave-copy';
@@ -68,6 +69,7 @@ const schema={'@context':'https://schema.org','@type':'VideoGame',name:'JackInva
       <button id="classic-start" class="race-menu-button race-menu-play" type="button" disabled><RaceIcon name="play"/><span data-label>{c.start}</span><span aria-hidden="true">→</span></button>
       <button id="classic-restart" class="race-menu-button" type="button" hidden><RaceIcon name="restart"/><span>{t.restart}</span></button>
      </div>
+     <GameResultSupport lang={lang} id="classic-result-support" hidden/>
      <div class="classic-settings race-menu-grid">
       <button id="classic-fullscreen" class="race-menu-button race-menu-toggle" type="button" aria-pressed="false"><RaceIcon name="fullscreen"/><span data-label>{t.fullscreen}</span><i aria-hidden="true"></i></button>
       <label class="race-menu-button classic-setting"><svg class="race-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="12" r="7"/><path d="M12 1v6m0 10v6M1 12h6m10 0h6"/></svg><span>{t.auto}</span><input id="classic-auto" type="checkbox" role="switch"/></label>

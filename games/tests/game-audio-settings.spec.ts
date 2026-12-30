@@ -10,14 +10,24 @@ const games=[
 ];
 test.beforeEach(async({page})=>{
  await page.emulateMedia({reducedMotion:'reduce'});
- await page.addInitScript(()=>Object.defineProperty(window,'devicePixelRatio',{get:()=>.4}));
+ await page.addInitScript(()=>Object.defineProperty(window,'devicePixelRatio',{get:()=>.1}));
  await page.route('**/*',r=>['127.0.0.1','localhost'].includes(new URL(r.request().url()).hostname)?r.continue():r.abort());
  await page.route('**/api/v1/games/**',r=>r.fulfill({status:503,json:{error:'unavailable'}}));
+ // The circuit's real scene provides the initial reference frame. Subsequent
+ // rendering is irrelevant to these UI/controller tests and extremely slow on
+ // SwiftShader. Keep the actual engine, frame clock and three-second countdown;
+ // only the scene adapter's drawing is frozen. circuit.spec.ts covers driving.
+ await page.route('**/src/lib/circuit-scene.ts*',async route=>{
+  const response=await route.fetch(),code=await response.text();
+  const replacement=code.replace(/return\s*\{\s*draw,\s*dispose,\s*renderer,\s*get dirty\(\)\s*\{\s*return dirty;?\s*\}\s*\};?/,
+   'let firstSettingsFrame=true; return {draw(...args){if(firstSettingsFrame){firstSettingsFrame=false;draw(...args);}},dispose,renderer,get dirty(){return false;}};');
+  expect(replacement).not.toBe(code);await route.fulfill({response,body:replacement});
+ });
 });
 async function sourceSelected(page:Page,selector:string){return page.locator(selector).evaluate(el=>el instanceof HTMLInputElement?el.checked:el.getAttribute('aria-pressed')==='true');}
 
 for(const game of games)test(game.route+': shared audio settings pause safely and resume through 3, 2, 1',async({page},info)=>{
- test.setTimeout(120000);const errors:string[]=[];page.on('pageerror',e=>{errors.push(e.message);console.log('Game page error:',e.message);});
+ test.setTimeout(180000);const errors:string[]=[];page.on('pageerror',e=>errors.push(e.message));
  await page.goto('/de/'+game.route+'/');const shell=page.locator('#'+game.prefix+'-shell'),entry=page.locator(game.entry);
  await expect(page.locator(game.start)).toBeEnabled({timeout:45000});
  // The gear cannot bypass the mandatory entry confirmation.
@@ -37,7 +47,8 @@ for(const game of games)test(game.route+': shared audio settings pause safely an
  await page.screenshot({path:info.outputPath(game.prefix+'-audio-settings.png')});
  await dialog.locator('.game-audio-done').click();await expect(dialog).not.toBeVisible();await expect(shell).toHaveAttribute('data-state',state!);await expect(trigger).toBeFocused();
  // Opening from an already paused menu must stay paused too, not start a timer.
- await page.locator(game.start).click();await expect(shell).toHaveAttribute('data-state','countdown');await expect(shell).toHaveAttribute('data-state',game.play,{timeout:30000});
+ await page.locator(game.start).click();await expect(shell).toHaveAttribute('data-state','countdown');
+ await expect(shell).toHaveAttribute('data-state',game.play,{timeout:60000});
  await trigger.focus();await page.keyboard.press('Space');await expect(dialog).toBeVisible();await expect(shell).toHaveAttribute('data-state','paused');
  const frozen=await shell.getAttribute(game.metric);await page.waitForTimeout(300);await expect(shell).toHaveAttribute(game.metric,frozen!);
  await page.keyboard.press('KeyP');await page.keyboard.press('KeyR');await expect(dialog).toBeVisible();await expect(shell).toHaveAttribute('data-state','paused');
@@ -49,14 +60,36 @@ for(const game of games)test(game.route+': shared audio settings pause safely an
  await page.locator(game.sound).click();await trigger.click();await expect(sound).not.toBeChecked();await expect(music).toBeChecked();await dialog.locator('.game-audio-done').click();
  // Losing focus while settings is open cancels automatic resumption.
  await page.locator(game.start).click();await expect(shell).toHaveAttribute('data-state',game.play,{timeout:30000});await trigger.click();await page.evaluate(()=>window.dispatchEvent(new Event('blur')));await dialog.locator('.game-audio-done').click();await expect(shell).toHaveAttribute('data-state','paused');
+ // A newly required confirmation closes settings without starting a countdown.
+ await trigger.click();await page.evaluate(()=>document.dispatchEvent(new Event('entry-confirmation-cleared')));await expect(entry).toBeVisible();await expect(dialog).not.toBeVisible();await expect(shell).toHaveAttribute('data-state','paused');
  expect(errors).toEqual([]);
 });
 
-test('all games localize the audio-only dialog and fit narrow/short screens',async({page},info)=>{
- test.setTimeout(120000);
+test.describe('localized settings markup',()=>{
+ test.use({javaScriptEnabled:false});
+ test('all games localize the audio-only dialog',async({page})=>{
  for(const lang of ['en','es','fr'] as const)for(const game of games){
   await page.goto('/'+lang+'/'+game.route+'/');await expect(page.locator('[data-game-settings-open]')).toHaveAttribute('aria-label',gameAudioSettingsCopy[lang].title);await expect(page.locator('#game-audio-settings h2')).toHaveText(gameAudioSettingsCopy[lang].title);
  }
+ });
+});
+
+test.describe('header layout without rendering',()=>{
+ test.use({javaScriptEnabled:false});
+ test('gear stays level with the exit instead of wrapping over menu content',async({page},info)=>{
+  for(const viewport of [{width:320,height:568},{width:390,height:844},{width:844,height:390},{width:1024,height:600}]){
+   await page.setViewportSize(viewport);
+   for(const game of games){
+    await page.goto('/de/'+game.route+'/');const gear=(await page.locator('[data-game-settings-open]').boundingBox())!,exit=(await page.locator('[data-game-exit]>.game-exit-link').boundingBox())!;
+    expect(Math.abs(gear.y-exit.y)).toBeLessThanOrEqual(8);expect(gear.x).toBeGreaterThanOrEqual(0);expect(gear.x+gear.width).toBeLessThanOrEqual(exit.x);
+    if(game.prefix==='classic'&&viewport.width===320)await page.screenshot({path:info.outputPath('invaders-header-320-aligned.png')});
+   }
+  }
+ });
+});
+
+test('audio settings and headers fit narrow and short screens',async({page},info)=>{
+ test.setTimeout(240000);
  for(const viewport of [{width:320,height:568},{width:390,height:844},{width:844,height:390},{width:1024,height:600}]){
   await page.setViewportSize(viewport);
   for(const game of games){

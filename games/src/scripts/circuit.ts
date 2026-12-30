@@ -41,7 +41,7 @@ function updateClassification(){
 }
 function clear(){Object.assign(keyboard,emptyControls());analog=emptyControls();drivingInput?.reset();}
 function controls(){return {...mergeDriving(keyboard,drivingInput?.read()??analog),holdSpeed:hold};}
-function menu(){button('publish').hidden=run.phase!=='finished';el('overlay').hidden=false;button('pause').disabled=true;el('title').textContent=run.phase==='finished'?t.finished:started?t.pause:t.ready;el('body').textContent=t.rules;button('start').querySelector('span')!.textContent=run.phase==='finished'?t.restart:started?t.resume:t.start;el('result').hidden=run.phase!=='finished';}
+function menu(){button('publish').hidden=run.phase!=='finished';el('overlay').hidden=false;button('pause').disabled=true;el('title').textContent=run.phase==='finished'?t.finished:started?t.pause:t.ready;el('body').textContent=t.rules;button('start').querySelector('span')!.textContent=run.phase==='finished'?t.restart:started?t.resume:t.start;el('result').hidden=run.phase!=='finished';el('result-support').hidden=run.phase!=='finished';}
 function pause(){if(!running)return;running=false;clear();audio.setPlaying(false);previous=0;accumulator=0;shell.dataset.state=run.phase==='finished'?'finished':'paused';binding=null;syncBindings();menu();scene?.draw(run,lineEnabled);button('start').focus({preventScroll:true});}
 function start(){
  if(failed||gameExitOpen())return;entry.request(()=>{
@@ -50,7 +50,7 @@ function start(){
   running=true;started=true;clear();previous=0;accumulator=0;el('overlay').hidden=true;button('pause').disabled=false;shell.dataset.state='countdown';stage.focus({preventScroll:true});audio.setPlaying(true);
  });
 }
-function reset(){button('publish').hidden=true;classificationVersion='';generation++;published=null;maxSpeed=0;button('publish').disabled=false;el('publish-status').textContent='';run=freshRun();laps=0;started=false;lastCue='';el('result').hidden=true;clear();audioRace.boostCount=0;scene?.draw(run,lineEnabled);hud();}
+function reset(){button('publish').hidden=true;classificationVersion='';generation++;published=null;maxSpeed=0;button('publish').disabled=false;el('publish-status').textContent='';run=freshRun();laps=0;started=false;lastCue='';el('result').hidden=true;el('result-support').hidden=true;clear();audioRace.boostCount=0;scene?.draw(run,lineEnabled);hud();}
 connectGameExit(shell,{hasProgress:()=>started&&run.phase!=='finished'&&!failed,pause});
 const audioSettings=connectGameAudioSettings(shell,{
  controls:{sound:button('sound'),music:button('music')},

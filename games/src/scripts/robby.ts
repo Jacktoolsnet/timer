@@ -82,7 +82,7 @@ function menu(kind:typeof menuKind,focus=true,reveal=false,decision=kind==='lost
  el('quick-title').textContent=title;el('quick-body').textContent=el('body').textContent;
  el<HTMLButtonElement>('start').disabled=failed;el('start').querySelector('span')!.textContent=kind==='won'&&levelIndex<ROBBY_LEVEL_COUNT-1?c.nextLevel:kind==='paused'?c.resume:kind==='lost'||kind==='won'||kind==='restart'||kind==='blocked'?c.restart:c.start;
  el('cancel').hidden=kind!=='restart';
- el('result').hidden=!['won','lost'].includes(kind);el('final-hearts').textContent=game.hearts+' / '+game.total;el('final-moves').textContent=String(ownSteps);el('final-points').textContent=String(game.score??0);el('final-flowers').textContent=String(game.flowers?.filter(f=>f.collectedAt!==undefined).length??0);
+ el('result-support').hidden=decision||!['won','lost','blocked'].includes(kind);el('result').hidden=!['won','lost'].includes(kind);el('final-hearts').textContent=game.hearts+' / '+game.total;el('final-moves').textContent=String(ownSteps);el('final-points').textContent=String(game.score??0);el('final-flowers').textContent=String(game.flowers?.filter(f=>f.collectedAt!==undefined).length??0);
  el<HTMLButtonElement>('restart').disabled=failed||kind==='restart';hud();view?.draw(game,0,false,undefined,undefined,exitElapsed??undefined);
  music?.setPlaying(false);
  // A failed gate opening can show this menu on the explosion tick. Let its
@@ -166,7 +166,7 @@ window.addEventListener('keydown',event=>{
  if(entry.open||!entry.accepted||failed||disposed||event.altKey||event.metaKey||event.ctrlKey)return;
  if(quickResult){
   if(event.code==='Tab'){
-   event.preventDefault();const buttons=[el('quick-restart'),el('quick-menu')],index=buttons.indexOf(document.activeElement as HTMLElement);
+   event.preventDefault();const buttons=Array.from(el('quick').querySelectorAll<HTMLElement>('button:not(:disabled),a[href]')),index=buttons.indexOf(document.activeElement as HTMLElement);
    buttons[(index+(event.shiftKey?-1:1)+buttons.length)%buttons.length].focus({preventScroll:true});
   }else if(event.code==='Escape'||event.code==='KeyP'){event.preventDefault();menu(menuKind,true,false,false);}
   else if(event.code==='KeyR'&&!event.repeat){event.preventDefault();restart();}

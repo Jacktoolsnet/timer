@@ -1,4 +1,5 @@
 ---
+import GameResultSupport from '../../components/GameResultSupport.astro';
 import GameSettingsButton from '../../components/GameSettingsButton.astro';
 import GameAudioSettings from '../../components/GameAudioSettings.astro';
 import RaceControlChoice from '../../components/RaceControlChoice.astro';
@@ -58,6 +59,7 @@ const keyActions={gas:t.accelerate,brake:t.brake,left:t.left,right:t.right,pause
      <p id="race-run-note" hidden><span>{t.topSpeed}: <b id="race-result-top"></b> km/h</span><br/><span id="race-record-note">{t.noRecords}</span></p>
      <div id="race-submit-section" hidden><button type="button" class="race-menu-button" id="race-submit-run"><RaceIcon name="trophy"/><span data-label>{t.rankPreviewOpen}</span></button><p id="race-submit-status" role="status" aria-live="polite"></p></div>
      <button type="button" class="race-menu-button race-menu-play" id="race-start" disabled><RaceIcon name="play"/><span data-label>{t.start}</span><span aria-hidden="true">→</span></button>
+     <GameResultSupport lang={lang} id="race-result-support" hidden/>
      <div class="race-menu-grid">
       <button type="button" class="race-menu-button" id="race-restart" disabled><RaceIcon name="restart"/><span data-label>{t.restart}</span></button>
       <button type="button" class="race-menu-button race-menu-toggle" id="race-fullscreen" aria-pressed="false"><RaceIcon name="fullscreen"/><span data-label>{t.fullscreen}</span><i aria-hidden="true"></i></button>

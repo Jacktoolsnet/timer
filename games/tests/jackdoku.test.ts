@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {PUZZLE_BANK,ALL,PEERS,UNITS,solutions,logicalSolve,grade,createPuzzle,createRun,enter,undo,fillNotes,candidates,conflicts,nextHint,finished,assisted,serialize,restore} from '../src/lib/jackdoku-engine.ts';
 import {jackdokuCopy} from '../src/lib/jackdoku-copy.ts';
-import {token,selectionRing,PIECE_STYLES,pieceStylePreference,BOARD_MATERIALS,boardMaterialPreference,TOKEN_COLORS,CELEBRATION_ORDER,CELEBRATION_STEP_MS,CELEBRATION_CELL_MS,CELEBRATION_DURATION_MS} from '../src/lib/jackdoku-view.ts';
+import {token,selectionRing,placedValueCounts,PIECE_STYLES,pieceStylePreference,BOARD_MATERIALS,boardMaterialPreference,TOKEN_COLORS,CELEBRATION_ORDER,CELEBRATION_STEP_MS,CELEBRATION_CELL_MS,CELEBRATION_DURATION_MS} from '../src/lib/jackdoku-view.ts';
 
 test('81 cells have 20 distinct peers and the 27 Sudoku units',()=>{
  assert.equal(UNITS.length,27);for(const unit of UNITS)assert.equal(new Set(unit).size,9);
@@ -82,4 +82,22 @@ test('board materials are independent, bounded preferences with a marble fallbac
  assert.deepEqual(BOARD_MATERIALS,['marble','wood','glass']);
  for(const material of BOARD_MATERIALS)assert.equal(boardMaterialPreference(material),material);
  for(const invalid of [undefined,null,'','flat','constructor','__proto__',1,{},['wood']])assert.equal(boardMaterialPreference(invalid),'marble');
+});
+
+test('keypad counts placed values including givens, but not blanks or notes, and follows edits/undo',()=>{
+ assert.deepEqual(placedValueCounts(Array(81).fill(0)),Array(10).fill(0));
+ assert.deepEqual(placedValueCounts(Array.from({length:81},(_,i)=>i%9+1)),[0,9,9,9,9,9,9,9,9,9]);
+ assert.deepEqual(placedValueCounts([0,-1,10,NaN,1.5,1,1,9]),[0,2,0,0,0,0,0,0,0,1]);
+ assert.equal(placedValueCounts(Array(10).fill(1))[1],10); // Legacy conflicting saves remain unavailable at >=9.
+ const run=createRun('hard',4371),givenCounts=placedValueCounts(run.givens);
+ assert.deepEqual(placedValueCounts(run.values),givenCounts);
+ const places=run.solution.flatMap((v,i)=>v===1&&!run.givens[i]?[i]:[]),last=places.at(-1)!;
+ for(const cell of places.slice(0,-1))enter(run,cell,1);
+ assert.equal(placedValueCounts(run.values)[1],8);
+ enter(run,last,1,true);assert.ok(run.notes[last]);assert.equal(placedValueCounts(run.values)[1],8);
+ enter(run,last,1);assert.equal(placedValueCounts(run.values)[1],9);
+ enter(run,last,2);assert.equal(placedValueCounts(run.values)[1],8);
+ undo(run);assert.equal(placedValueCounts(run.values)[1],9);
+ enter(run,last,0);assert.equal(placedValueCounts(run.values)[1],8);
+ undo(run);assert.equal(placedValueCounts(run.values)[1],9);
 });

@@ -1,4 +1,5 @@
 ---
+import GameResultSupport from './GameResultSupport.astro';
 import GameSettingsButton from './GameSettingsButton.astro';
 import GameAudioSettings from './GameAudioSettings.astro';
 import RaceControlChoice from './RaceControlChoice.astro';
@@ -43,6 +44,7 @@ const actions={gas:common.accelerate,brake:common.brake,left:common.left,right:c
      <button type="button" class="race-menu-button race-menu-play" id="circuit-start" disabled><RaceIcon name="play"/><span>{t.start}</span></button>
     </div>
     <p id="circuit-publish-status" role="status"></p>
+    <GameResultSupport lang={lang} id="circuit-result-support" hidden/>
     <div class="race-menu-grid"><button type="button" class="race-menu-button" id="circuit-restart" disabled><RaceIcon name="restart"/>{t.restart}</button><button type="button" class="race-menu-button race-menu-toggle race-fullscreen-toggle" id="circuit-fullscreen" aria-pressed="false"><RaceIcon name="fullscreen"/><span data-label>{t.fullscreen}</span><i aria-hidden="true"></i></button>
     {[['sound',t.sound,'sound',true],['music',t.music,'music',true],['line',t.line,'line',true],['hold',t.hold,'speed',false]].map(([id,label,icon,on])=><button type="button" class="race-menu-button race-menu-toggle" id={'circuit-'+id} aria-pressed={on?'true':'false'}><RaceIcon name={icon as 'sound'}/><span>{label}</span><i aria-hidden="true"></i></button>)}</div>
     <RaceControlChoice lang={lang}/>

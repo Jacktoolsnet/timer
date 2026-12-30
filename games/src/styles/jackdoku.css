@@ -77,6 +77,7 @@
 #jackdoku-shell .doku-keypad button{position:relative;height:76px;padding:10px;font:600 26px/1 ui-monospace,monospace;background:#eff5e9;color:#214846;border-color:#becfc1}
 #jackdoku-shell .doku-keypad button:has(:is(.doku-color,.doku-piece)){padding:3px;background:#dce6db;border-color:#94afa3}
 .doku-keypad [data-token]{display:grid;place-items:center;width:100%;height:100%}
+#jackdoku-shell .doku-keypad button[data-complete=true]{opacity:.3}
 
 .doku-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 #jackdoku-shell .doku-actions button{font-size:12px;justify-content:flex-start;padding:11px 9px}
@@ -176,9 +177,9 @@
 @keyframes doku-water-shimmer{from{transform:translateX(-8px) scaleX(.65);opacity:.08}to{transform:translateX(10px) scaleX(1.2);opacity:.3}}
 
 /* Compact menu entry; the full catalogue has its own view, not a nested scroller. */
-#jackdoku-shell #doku-background-open{width:100%;margin-top:12px;padding:8px;gap:12px;text-align:left}
-#doku-background-open>span:nth-child(2){display:grid;gap:3px;flex:1;min-width:0}
-#doku-background-open b{font-size:12px;font-weight:600}#doku-background-open small{font-size:11px;color:#accdc3}
+#jackdoku-shell :is(#doku-background-open,#doku-settings-background-open){width:100%;margin-top:12px;padding:8px;gap:12px;text-align:left}
+:is(#doku-background-open,#doku-settings-background-open)>span:nth-child(2){display:grid;gap:3px;flex:1;min-width:0}
+:is(#doku-background-open,#doku-settings-background-open) b{font-size:12px;font-weight:600}:is(#doku-background-open,#doku-settings-background-open) small{font-size:11px;color:#accdc3}
 .doku-background-mini{position:relative;display:grid;place-items:center;flex:none;width:72px;height:42px;overflow:hidden;border:1px solid #5b807b;border-radius:6px;background:linear-gradient(145deg,#24484a,#102a37)}
 .doku-background-mini img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:1}
 .doku-menu-toggles{display:flex;flex-wrap:wrap;gap:8px 24px;padding:14px 0}
@@ -259,8 +260,9 @@
 @keyframes doku-win-light{0%{opacity:0}22%{opacity:1}55%{opacity:.7}100%{opacity:0}0%,100%{background:transparent;box-shadow:none}22%,55%{background:radial-gradient(circle,var(--doku-glow-rim),color-mix(in srgb,var(--doku-glow) 45%,transparent));box-shadow:inset 0 0 0 2px var(--doku-glow-rim),inset 0 0 26px 8px var(--doku-glow)}}
 @keyframes doku-win-pop{0%,100%{transform:none}32%{transform:scale(1.13) translateY(-2px)}}
 .doku-sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}
-#doku-overlay[data-screen=result]{background:#04171d65;backdrop-filter:blur(1px);overflow:hidden;padding:16px}
-.doku-result{display:flex;align-items:center;justify-content:center;gap:clamp(18px,4vw,36px);width:100%;margin:auto}
+#doku-overlay[data-screen=result]{background:#04171d65;backdrop-filter:blur(1px);overflow:auto;padding:16px}
+.doku-result{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;width:min(520px,100%);min-width:0;margin:auto}
+.doku-result-actions{display:flex;align-items:center;justify-content:center;gap:clamp(18px,4vw,36px)}
 #jackdoku-shell .doku-result button{flex:none;display:grid;place-items:center;width:clamp(100px,17vw,144px);height:clamp(100px,17vw,144px);padding:0;border:1px solid var(--doku-accent-light);border-radius:24px;background:linear-gradient(145deg,color-mix(in srgb,var(--doku-accent) 32%,#19343f),#10262eee);color:var(--doku-glow-rim);box-shadow:inset 0 1px #ffffff30,0 12px 32px #0006,0 0 24px color-mix(in srgb,var(--doku-accent) 12%,transparent)}
 #jackdoku-shell .doku-result button:last-child{background:linear-gradient(145deg,#29414bee,#10262eee);color:var(--doku-accent-light)}
 #jackdoku-shell .doku-result button svg{width:clamp(44px,6vw,58px);height:clamp(44px,6vw,58px);stroke-width:1.55}
@@ -299,6 +301,13 @@
 .doku-settings-heading{position:sticky;top:-18px;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 0 8px;margin-bottom:12px;border-bottom:1px solid #416368;background:#122d35}
 #jackdoku-shell .doku-settings-heading h2{margin:0;font:650 24px/1.3 system-ui}
 #jackdoku-shell #doku-settings-close{flex:none;width:44px;height:44px;padding:0}
+#jackdoku-shell #doku-settings-background-back{flex:none;width:44px;height:44px;padding:0}
+.doku-settings-heading h2{flex:1;min-width:0}
+#jackdoku-shell #doku-settings[data-screen=backgrounds]{width:min(940px,calc(100vw - 24px));max-width:940px}
+#doku-settings-background-host .doku-background-panel{width:100%;padding:0;border:0;border-radius:0;background:none;box-shadow:none}
+#doku-settings-background-host .doku-background-heading{display:none}
+#doku-settings-background-host .doku-background-toolbar{margin-top:4px}
+#doku-settings-background-host .doku-background-toolbar>.doku-switch{padding:0;gap:12px}
 .doku-settings-layout{display:grid;grid-template-columns:190px minmax(0,1fr);align-items:center;gap:24px}
 #doku-settings .doku-appearance{gap:4px}
 #doku-settings :is(.doku-display,.doku-piece-styles,.doku-board-materials){padding:2px}

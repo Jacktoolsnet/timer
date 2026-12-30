@@ -45,4 +45,12 @@ const c=gameAudioSettingsCopy[Astro.props.lang];
  #race-shell .race-hud-actions,#circuit-shell .race-hud-actions{z-index:6}
  #classic-shell .classic-hud-actions{position:relative;z-index:6}
  @media(max-width:380px){body[data-game-page] #robby-shell .robby-hud{gap:6px;padding-left:18px}#robby-shell .robby-hud-actions{gap:4px}#robby-shell .robby-cores{gap:4px;padding-inline:4px}#robby-shell .robby-hud .robby-cores svg{width:22px;height:22px}}
+ /* Four header actions (including the page exit) need their own row on narrow
+  * phones. Never let a wrapped action row cover the menu's title. */
+ @media(max-width:380px){
+  body[data-game-page] #classic-shell .classic-hud{top:calc(12px + var(--game-safe-top));padding-top:54px;gap:12px;flex-wrap:nowrap}
+  #classic-shell .classic-hud .classic-hud-actions{position:absolute;top:0;right:0}
+  #classic-shell .classic-formation-status{top:126px}
+  #classic-shell .classic-map{top:152px}
+ }
 </style>

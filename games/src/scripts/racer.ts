@@ -130,7 +130,7 @@ let drivingInput:ReturnType<typeof createRaceDrivingInput>|undefined;
 function clearInput(){Object.assign(keyboard,emptyControls());drivingInput?.reset();}
 const controls=():Controls=>({...mergeDriving(keyboard,drivingInput?.read()??padInput),holdSpeed:holdSpeedEnabled});
 function showOverlay(){
- const finished=run.phase==='finished';overlay.hidden=false;results.hidden=!finished;runNote.hidden=!finished;
+ const finished=run.phase==='finished';overlay.hidden=false;results.hidden=!finished;runNote.hidden=!finished;document.getElementById('race-result-support')!.hidden=!finished;
  buttonLabel(start,finished?t.restart:started?t.resume:t.start);title.textContent=finished?t.timeUp:started?t.paused:t.ready;
  body.textContent='';body.hidden=true;
  updateStory();
