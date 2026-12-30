@@ -538,3 +538,22 @@ Anfragen und prüft auch statisches HTML ohne JavaScript. Nach dem Build kann
 `python3 scripts/check-discovery.py` aus diesem Verzeichnis alle Sitemap-Ziele
 und die Produktinformationen im Build sowie der vorhandenen Deployment-ZIP
 prüfen. Die ZIP nach jeder Änderung mit dem Repository-Packer neu erzeugen.
+
+## JackDoku on Company
+
+The shared game catalogue includes JackDoku in the Games cards, rotating Games
+spotlight and homepage ItemList. Local detail pages at `/{lang}/games/jackdoku/`
+use `jackdoku-company.json` (DE/EN/ES/FR) and the existing Company game layout.
+The cover is copied unchanged from `games/public/images/jackdoku-preview.png`.
+Game links open the corresponding Games language; instructions and game-specific
+privacy/terms links stay on Games. No game engine, confirmation, audio or saved
+puzzle state is loaded or modified on Company.
+
+The detail describes current views, piece/board styles, three difficulties,
+manual notes, logical hints, checking, local records and twelve backgrounds.
+There is no claim of daily challenges or a public JackDoku leaderboard.
+Game IDs are shared between the catalogue, detail routes, language links and
+sitemap so future additions cannot silently miss one of these lists.
+
+Checks: `tests/jackdoku.spec.ts`, `tests/games-spotlight.spec.ts`,
+`tests/home-catalogue.spec.ts` and `tests/games.spec.ts`.

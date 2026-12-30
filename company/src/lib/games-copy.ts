@@ -1,12 +1,13 @@
+import type {GameId} from './game-catalogue';
 import type {Language} from './i18n';
-export const gamePath=(lang:Language,page:'index'|'jacktools-racer'|'jackinvaders'|'jacktools-robby-quest'='index')=>page==='index'?`/${lang}/#games`:`/${lang}/games/${page}/`;
+export const gamePath=(lang:Language,page:'index'|GameId='index')=>page==='index'?`/${lang}/#games`:`/${lang}/games/${page}/`;
 export const gameCopy={
  de:{
   nav:"Games",
   title:"Browser-Games von JackTools",
-  description:"Entdecke JackTools Racer: kostenloses Browser-Rennspiel mit Rennwagen und Motorrad, Endlosfahrt und zwei Rundkursen. Ohne Download und ohne Konto.",
+  description:"JackTools Racer, JackInvaders, Robby Quest und JackDoku: kostenlose Browser-Spiele für Rennen, Arcade-Action, Roboter-Rätsel und Sudoku. Ohne Download und ohne Konto.",
   heading:"Eine kleine Pause. Ein neues Abenteuer.",
-  intro:"Neben Werkzeugen für den Alltag gibt es bei JackTools auch etwas zum Spielen. Direkt im Browser, ohne Download und ohne Konto. Den Anfang macht unser eigener Arcade-Racer.",
+  intro:"Eine kurze Auszeit, ganz nach deinem Geschmack: Rennen fahren, Invasoren abwehren, Robby durch knifflige Werkstätten führen oder Sudoku lösen. Direkt im Browser, ohne Download und ohne Konto.",
   collection:"Unsere Spiele",
   status:"Spielbarer Prototyp",
   genre:"Arcade-Rennen · Einzelspieler",
@@ -44,9 +45,9 @@ export const gameCopy={
  en:{
   nav:"Games",
   title:"Browser games by JackTools",
-  description:"Discover JackTools Racer: free browser racing with a car and motorcycle, an endless drive and two circuits. No download or account needed.",
+  description:"JackTools Racer, JackInvaders, Robby Quest and JackDoku: free browser racing, arcade action, robot puzzles and Sudoku. No download or account needed.",
   heading:"A little break. A new adventure.",
-  intro:"Alongside everyday tools, JackTools also has something to play. Right in your browser, without downloads or an account. Our own arcade racer is the first on the grid.",
+  intro:"Take a break your way: race, repel invaders, guide Robby through tricky workshops or solve a Sudoku. Right in your browser, without downloads or an account.",
   collection:"Our games",
   status:"Playable prototype",
   genre:"Arcade racing · Single player",
@@ -84,9 +85,9 @@ export const gameCopy={
  es:{
   nav:"Juegos",
   title:"Juegos de navegador de JackTools",
-  description:"Descubre JackTools Racer: carreras gratis en el navegador con coche y moto, modo infinito y dos circuitos. Sin descargas ni cuenta.",
+  description:"JackTools Racer, JackInvaders, Robby Quest y JackDoku: carreras, acción arcade, puzles de robots y Sudoku gratis en el navegador. Sin descargas ni cuenta.",
   heading:"Una pequeña pausa. Una nueva aventura.",
-  intro:"Además de herramientas para el día a día, JackTools ofrece diversión. Directamente en el navegador, sin descargas ni cuenta. Nuestro propio juego de carreras arcade toma la primera salida.",
+  intro:"Tómate una pausa a tu manera: compite, frena invasores, guía a Robby por talleres llenos de enigmas o resuelve un Sudoku. En el navegador, sin descargas ni cuenta.",
   collection:"Nuestros juegos",
   status:"Prototipo jugable",
   genre:"Carreras arcade · Un jugador",
@@ -124,9 +125,9 @@ export const gameCopy={
  fr:{
   nav:"Jeux",
   title:"Jeux sur navigateur de JackTools",
-  description:"Découvrez JackTools Racer : course gratuite sur navigateur avec voiture et moto, mode infini et deux circuits. Sans téléchargement ni compte.",
+  description:"JackTools Racer, JackInvaders, Robby Quest et JackDoku : courses, action arcade, énigmes robotiques et Sudoku gratuits sur navigateur. Sans téléchargement ni compte.",
   heading:"Une petite pause. Une nouvelle aventure.",
-  intro:"En plus des outils du quotidien, JackTools propose aussi de jouer. Directement dans le navigateur, sans téléchargement ni compte. Notre propre jeu de course arcade ouvre la grille de départ.",
+  intro:"Une pause à votre goût : faites la course, repoussez les envahisseurs, guidez Robby dans ses ateliers ou résolvez un Sudoku. Sur navigateur, sans téléchargement ni compte.",
   collection:"Nos jeux",
   status:"Prototype jouable",
   genre:"Course arcade · Un joueur",

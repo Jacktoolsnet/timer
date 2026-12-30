@@ -1,3 +1,4 @@
+import {gameIds} from '../src/lib/game-catalogue';
 import {test,expect} from '@playwright/test';
 
 test.beforeEach(async({page})=>{
@@ -18,8 +19,8 @@ for(const lang of ['de','en','es','fr']){
   await expect(page.locator('#tools')).toBeHidden();await expect(page.locator('#games')).toBeVisible();
   await expect(page.locator('#company-spotlight')).toHaveAttribute('data-catalogue','games');
   await expect(page.locator('#company-spotlight')).toBeInViewport();
-  await expect(page.locator('#games .product-card')).toHaveCount(3);
-  await expect(page.locator('#games .product-card a')).toHaveCount(6);
+  await expect(page.locator('#games .product-card')).toHaveCount(gameIds.length);
+  await expect(page.locator('#games .product-card a')).toHaveCount(gameIds.length*2);
   await page.locator('#palette-dropdown > summary').click();
   for(const other of ['de','en','es','fr'])await expect(page.locator(`.language-menu a[lang=${other}]`)).toHaveAttribute('href',new RegExp(`/${other}/#games$`));
   await page.locator('#preferences-close').click();
@@ -44,7 +45,7 @@ test.describe('without JavaScript',()=>{
  test('both catalogues remain reachable through ordinary header anchors',async({page})=>{
   await page.goto('/de/');
   await expect(page.locator('#tools')).toBeVisible();await expect(page.locator('#games')).toBeVisible();
-  await expect(page.locator('#games .product-card')).toHaveCount(3);
+  await expect(page.locator('#games .product-card')).toHaveCount(gameIds.length);
   await expect(page.locator('.catalogue-tabs')).toHaveCount(0);
   await page.locator('.header-nav a[href$="#games"]').click();
   await expect(page).toHaveURL(/#games$/);

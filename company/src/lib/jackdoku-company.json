@@ -1,0 +1,178 @@
+{
+  "de": {
+    "heading": "JackDoku – Sudoku mit Zahlen, Symbolen oder Farben",
+    "pitch": "Neun Elemente. Ein klarer Kopf.",
+    "summary": "Deine Sudoku-Auszeit im Browser: Löse 9×9-Rätsel mit Zahlen, Symbolen oder Farben. Drei Schwierigkeitsgrade, logische Hinweise und ein individuell gestaltbares Spielbrett – kostenlos und ohne Konto.",
+    "intro": "In jeder Zeile, jeder Spalte und jedem 3×3-Block darf jedes der neun Elemente genau einmal vorkommen. JackDoku bietet lokal erzeugte Rätsel mit eindeutiger Lösung in Leicht, Mittel und Schwer. Du kannst dieselbe Partie jederzeit mit Zahlen, Symbolen oder Farben weiterspielen: Nur die Darstellung ändert sich, nicht das Rätsel oder deine Einträge.",
+    "controls": "Wähle per Maus oder Touch ein Feld und anschließend ein Element im Eingabebereich. Mit der Tastatur verwendest du 1–9, Pfeiltasten, Entf oder Rücktaste zum Löschen, N für Notizen und Strg/Cmd+Z für Rückgängig. Leertaste oder P öffnet das Pausenmenü. Das Zahnrad führt direkt zu Darstellung, Hintergrund, Musik und Geräuschen; Vollbild ist über den Spielheader erreichbar.",
+    "caption": "JackDoku: stilisierte Vorschau des Sudoku-Spielfelds mit Zahlen sowie Beispielen für Symbole und Farben.",
+    "linksTitle": "Anleitung und Hinweise zum Spiel",
+    "info": "Zur Spielbeschreibung auf Games",
+    "guide": "Spielanleitung",
+    "privacy": "Datenschutz zum Spiel",
+    "terms": "Nutzungsbedingungen zum Spiel",
+    "catalogue": "Alle Spiele auf Games",
+    "sections": [
+      {
+        "id": "darstellung",
+        "title": "Dein Brett. Deine Spielsteine.",
+        "paragraphs": [
+          "Zahlen, Symbole und neun klar unterscheidbare Farben sind gleichwertige Ansichten desselben Rätsels. Wähle unabhängig davon flache, eckige Keramik- oder runde Spielsteine und ein Brett aus Marmor, Holz oder Glas. Ein leuchtender Rahmen markiert das gewählte Feld. Ein Element, das bereits neunmal gesetzt ist, wird im Eingabebereich deaktiviert; nach dem Löschen ist es wieder verfügbar."
+        ]
+      },
+      {
+        "id": "logik",
+        "title": "Weiterkommen, ohne einfach zu raten",
+        "paragraphs": [
+          "Trage eigene Kandidatennotizen ein, mache einen Schritt rückgängig oder lies einen logischen Hinweis, bevor du ihn verwendest. Hinweise erklären etwa einzelne Kandidaten, versteckte Einzelwerte, blockierte Kandidaten und Paare. Beim Prüfen leuchten die Einträge nacheinander auf; falsche Einträge werden rot markiert. Hinweise und Prüfungen zählen als Hilfe bei den lokalen Bestzeiten."
+        ]
+      },
+      {
+        "id": "atmosphaere",
+        "title": "Eine ruhige Auszeit nach deinem Geschmack",
+        "paragraphs": [
+          "Zwölf auswählbare Hintergründe mit feinen, optionalen Animationen sorgen für Abwechslung. Du kannst auch ganz ohne Hintergrund spielen. Musik und Geräusche lassen sich getrennt schalten. In Einstellungen und Pausenmenü pausieren Spielzeit und Musik; JackDoku kehrt ohne Renn-Countdown zum Rätsel zurück."
+        ]
+      },
+      {
+        "id": "spielstand",
+        "title": "Dein Fortschritt bleibt bei dir",
+        "paragraphs": [
+          "Rätsel, Notizen, Rückgängig-Verlauf, Einstellungen und persönliche Bestwerte werden im Browser gespeichert. Für Bestzeiten wird zwischen Partien mit und ohne Hilfe unterschieden. Ohne verfügbaren Speicher kannst du in der aktuellen Registerkarte spielen, der Fortschritt überlebt dann aber kein Neuladen. JackDoku hat derzeit weder ein Konto noch eine globale Bestenliste oder tägliche Herausforderungen. Gespeicherte Spieldaten kannst du im Pausenmenü löschen; deine Startbestätigungen verwaltest du getrennt."
+        ]
+      }
+    ]
+  },
+  "en": {
+    "heading": "JackDoku — Sudoku with numbers, symbols or colours",
+    "pitch": "Nine elements. A clear mind.",
+    "summary": "Your browser Sudoku break: solve 9×9 puzzles with numbers, symbols or colours. Three difficulty levels, logical hints and a board you can make your own — free and without an account.",
+    "intro": "Each of the nine elements must appear exactly once in every row, column and 3×3 block. JackDoku offers locally generated puzzles with a unique solution at Easy, Medium and Hard difficulty. Switch the same game between numbers, symbols and colours at any time: only the appearance changes, not the puzzle or your entries.",
+    "controls": "Choose a cell with your mouse or touchscreen, then an element from the input panel. On a keyboard, use 1–9, arrow keys, Delete or Backspace to erase, N for notes and Ctrl/Cmd+Z to undo. Space or P opens the pause menu. The gear opens appearance, background, music and sound settings; fullscreen is available in the game header.",
+    "caption": "JackDoku: a stylised Sudoku board preview with numbers and examples of symbols and colours.",
+    "linksTitle": "Game instructions and information",
+    "info": "Game details on Games",
+    "guide": "How to play",
+    "privacy": "Game privacy notice",
+    "terms": "Game terms of use",
+    "catalogue": "All games on Games",
+    "sections": [
+      {
+        "id": "appearance",
+        "title": "Your board. Your pieces.",
+        "paragraphs": [
+          "Numbers, symbols and nine distinct colours are equivalent views of the same puzzle. Independently choose flat pieces, angular ceramic tiles or round stones and a marble, wood or glass board. A glowing frame marks the selected cell. An element already placed nine times is disabled in the input panel; erasing an occurrence makes it available again."
+        ]
+      },
+      {
+        "id": "logic",
+        "title": "Find the next step without guessing",
+        "paragraphs": [
+          "Add your own candidate notes, undo a move or read a logical hint before using it. Hints explain techniques such as singles, hidden singles, locked candidates and pairs. Checking entries lights them up in sequence and marks incorrect ones red. Hints and checks count as assistance for local best times."
+        ]
+      },
+      {
+        "id": "atmosphere",
+        "title": "A quiet break in your own style",
+        "paragraphs": [
+          "Twelve backgrounds with subtle, optional animation add variety. You can also play without a background. Music and sound effects have separate switches. The clock and music pause in settings and the pause menu; JackDoku returns to the puzzle without a racing countdown."
+        ]
+      },
+      {
+        "id": "progress",
+        "title": "Your progress stays with you",
+        "paragraphs": [
+          "Your browser stores the puzzle, notes, undo history, settings and personal records. Best times distinguish assisted and unassisted games. If storage is unavailable, you can play in the current tab, but reloading loses that progress. JackDoku currently has no account, global leaderboard or daily challenges. Delete saved game data from the pause menu; manage your entry confirmations separately."
+        ]
+      }
+    ]
+  },
+  "es": {
+    "heading": "JackDoku — Sudoku con números, símbolos o colores",
+    "pitch": "Nueve elementos. La mente despejada.",
+    "summary": "Tu pausa Sudoku en el navegador: resuelve puzles de 9×9 con números, símbolos o colores. Tres dificultades, pistas lógicas y un tablero personalizable, gratis y sin cuenta.",
+    "intro": "Cada uno de los nueve elementos debe aparecer una sola vez en cada fila, columna y bloque de 3×3. JackDoku genera puzles localmente con solución única en Fácil, Medio y Difícil. Puedes cambiar la misma partida entre números, símbolos y colores en cualquier momento: solo cambia la vista, no el puzle ni tus entradas.",
+    "controls": "Elige una casilla con el ratón o la pantalla táctil y después un elemento del panel. Con teclado: 1–9, flechas, Supr o Retroceso para borrar, N para notas y Ctrl/Cmd+Z para deshacer. Espacio o P abre el menú de pausa. El engranaje da acceso a vista, fondo, música y sonidos; la pantalla completa está en la cabecera del juego.",
+    "caption": "JackDoku: vista estilizada de un tablero Sudoku con números y ejemplos de símbolos y colores.",
+    "linksTitle": "Instrucciones e información del juego",
+    "info": "Descripción del juego en Games",
+    "guide": "Cómo jugar",
+    "privacy": "Privacidad del juego",
+    "terms": "Condiciones de uso del juego",
+    "catalogue": "Todos los juegos en Games",
+    "sections": [
+      {
+        "id": "apariencia",
+        "title": "Tu tablero. Tus piezas.",
+        "paragraphs": [
+          "Números, símbolos y nueve colores distinguibles son vistas equivalentes del mismo puzle. Elige por separado piezas planas, fichas de cerámica angulares o piedras redondas y un tablero de mármol, madera o cristal. Un marco luminoso señala la casilla seleccionada. Cuando colocas nueve veces un elemento, su botón se desactiva; al borrar una aparición, vuelve a estar disponible."
+        ]
+      },
+      {
+        "id": "logica",
+        "title": "Encuentra el siguiente paso sin adivinar",
+        "paragraphs": [
+          "Anota tus propios candidatos, deshaz un paso o lee una pista lógica antes de usarla. Las pistas explican candidatos únicos, únicos ocultos, candidatos bloqueados y parejas. Al comprobar, las entradas se iluminan en secuencia y las incorrectas se marcan en rojo. Las pistas y comprobaciones cuentan como ayuda para los mejores tiempos locales."
+        ]
+      },
+      {
+        "id": "ambiente",
+        "title": "Una pausa tranquila a tu gusto",
+        "paragraphs": [
+          "Doce fondos con animaciones suaves y opcionales aportan variedad. También puedes jugar sin fondo. Música y efectos tienen interruptores separados. En ajustes y en el menú de pausa se detienen el reloj y la música; JackDoku vuelve al puzle sin una cuenta atrás de carreras."
+        ]
+      },
+      {
+        "id": "progreso",
+        "title": "Tu progreso se queda contigo",
+        "paragraphs": [
+          "El navegador guarda puzle, notas, historial de deshacer, ajustes y marcas personales. Los mejores tiempos distinguen partidas con y sin ayuda. Sin almacenamiento puedes jugar en la pestaña actual, pero recargar borra ese progreso. JackDoku no tiene por ahora cuenta, clasificación global ni retos diarios. Borra los datos guardados desde el menú de pausa y gestiona las confirmaciones iniciales por separado."
+        ]
+      }
+    ]
+  },
+  "fr": {
+    "heading": "JackDoku — Sudoku avec chiffres, symboles ou couleurs",
+    "pitch": "Neuf éléments. Les idées claires.",
+    "summary": "Votre pause Sudoku sur navigateur : résolvez des grilles 9×9 avec des chiffres, des symboles ou des couleurs. Trois difficultés, des indices logiques et un plateau personnalisable, gratuitement et sans compte.",
+    "intro": "Chacun des neuf éléments doit apparaître une seule fois dans chaque ligne, colonne et région de 3×3. JackDoku génère localement des grilles à solution unique en Facile, Moyen et Difficile. Passez à tout moment des chiffres aux symboles ou aux couleurs dans la même partie : seul l’affichage change, jamais la grille ni vos saisies.",
+    "controls": "Choisissez une case à la souris ou au toucher, puis un élément du panneau de saisie. Au clavier : 1–9, flèches, Suppr ou Retour arrière pour effacer, N pour les notes et Ctrl/Cmd+Z pour annuler. Espace ou P ouvre le menu pause. L’engrenage donne accès à l’affichage, au fond, à la musique et aux sons ; le plein écran se trouve dans l’en-tête du jeu.",
+    "caption": "JackDoku : aperçu stylisé d’une grille Sudoku avec des chiffres et des exemples de symboles et de couleurs.",
+    "linksTitle": "Instructions et informations du jeu",
+    "info": "Présentation du jeu sur Games",
+    "guide": "Comment jouer",
+    "privacy": "Confidentialité du jeu",
+    "terms": "Conditions d’utilisation du jeu",
+    "catalogue": "Tous les jeux sur Games",
+    "sections": [
+      {
+        "id": "apparence",
+        "title": "Votre plateau. Vos pièces.",
+        "paragraphs": [
+          "Chiffres, symboles et neuf couleurs distinctes sont des affichages équivalents de la même grille. Choisissez indépendamment des pièces plates, des tuiles en céramique angulaires ou des pierres rondes et un plateau en marbre, bois ou verre. Un cadre lumineux marque la case sélectionnée. Un élément placé neuf fois est désactivé dans le panneau ; effacer une occurrence le rend de nouveau disponible."
+        ]
+      },
+      {
+        "id": "logique",
+        "title": "Avancer sans deviner",
+        "paragraphs": [
+          "Notez vos propres candidats, annulez un coup ou lisez un indice logique avant de l’utiliser. Les indices expliquent notamment les candidats uniques, les uniques cachés, les candidats bloqués et les paires. La vérification éclaire les saisies successivement et marque les erreurs en rouge. Indices et vérifications comptent comme aide pour les meilleurs temps locaux."
+        ]
+      },
+      {
+        "id": "ambiance",
+        "title": "Une pause paisible à votre goût",
+        "paragraphs": [
+          "Douze arrière-plans aux animations fines et facultatives apportent de la variété. Vous pouvez aussi jouer sans fond. Musique et effets sonores se règlent séparément. Le temps et la musique sont en pause dans les réglages et le menu ; JackDoku reprend sans compte à rebours de course."
+        ]
+      },
+      {
+        "id": "progression",
+        "title": "Votre progression reste avec vous",
+        "paragraphs": [
+          "Le navigateur conserve grille, notes, historique d’annulation, réglages et records personnels. Les meilleurs temps distinguent les parties avec et sans aide. Sans stockage, vous pouvez jouer dans l’onglet actuel, mais un rechargement efface cette progression. JackDoku ne propose actuellement ni compte, ni classement global, ni défis quotidiens. Effacez les données enregistrées depuis le menu pause et gérez les confirmations initiales séparément."
+        ]
+      }
+    ]
+  }
+}

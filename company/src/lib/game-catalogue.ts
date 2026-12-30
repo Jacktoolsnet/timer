@@ -1,6 +1,7 @@
+import dokuCopy from './jackdoku-company.json' with { type: 'json' };
 import robbyCopy from './robby-company.json' with { type: 'json' };
 import type {Language} from './i18n';
-export const gameIds=['jacktools-racer','jackinvaders','jacktools-robby-quest'] as const;
+export const gameIds=['jacktools-racer','jackinvaders','jacktools-robby-quest','jackdoku'] as const;
 export type GameId=typeof gameIds[number];
 const copy={
  de:{heading:'Dein nächstes Abenteuer.',discover:'Unsere Spiele entdecken',play:'Spiel öffnen',details:'Mehr über das Spiel',about:'Das erwartet dich',controls:'So spielst du',notice:'Gut zu wissen',noticeText:'Die Spiele laufen auf games.jacktools.net. Dort findest du die aktuellen Spielmodi, Steuerung sowie Datenschutz- und Nutzungshinweise. Die Spiele werden weiterentwickelt; Funktionen und Level können sich ändern.',back:'Alle Games',
@@ -18,10 +19,11 @@ const copy={
 };
 export const catalogueCopy=(lang:Language)=>copy[lang];
 export function gameCatalogue(lang:Language){
- const t=copy[lang];
+ const t=copy[lang],doku=dokuCopy[lang];
  return [
   {id:'jacktools-racer' as const,name:'JackTools Racer',image:'/images/games/jacktools-racer-concept.png',width:1672,height:941,play:`https://games.jacktools.net/${lang}/jacktools-racer-modes/`,content:null},
   {id:'jackinvaders' as const,name:'JackInvaders',image:'/images/games/jackinvaders-classic-preview.png',width:1150,height:780,play:`https://games.jacktools.net/${lang}/jackinvaders-info/`,content:t.invaders},
   {id:'jacktools-robby-quest' as const,name:'JackTools Robby Quest',image:'/images/games/robby-quest-chapter8-level76.png',width:1920,height:1200,play:`https://games.jacktools.net/${lang}/jacktools-robby-quest/`,content:t.robby},
+  {id:'jackdoku' as const,name:'JackDoku',image:'/images/games/jackdoku-preview.png',width:1200,height:750,play:`https://games.jacktools.net/${lang}/jackdoku/`,content:[doku.pitch,doku.summary,doku.intro,doku.controls,doku.caption]},
  ];
 }

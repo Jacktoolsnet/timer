@@ -2,7 +2,7 @@
 import SupportReminder from '../../../shared/SupportReminder.astro';
 import HeaderNavIcon from '../components/HeaderNavIcon.astro';
 import SupportLink from '../../../shared/SupportLink.astro';
-import {gameCatalogue} from '../lib/game-catalogue';
+import {gameCatalogue,type GameId} from '../lib/game-catalogue';
 import OpenSourceLink from '../../../shared/OpenSourceLink.astro';
 import { backgroundCopy } from '../lib/background-copy';
 import ThemeInit from '../../../shared/ThemeInit.astro';
@@ -25,7 +25,7 @@ import {invadersBlogCopy} from '../lib/invaders-blog';
 import {adminText} from '../lib/admin-text';
 import '../../../shared/content-links.css';
 import '../styles/header-navigation.css';
-interface Props { gamePage?:'index'|'jacktools-racer'|'jackinvaders'|'jacktools-robby-quest'; adminView?:'overview'|'profile'|'users'|'certificates'; blogKey?:BlogKey|'index'; lang: Language; title: string; description: string; route: string; noindex?: boolean; legal?: boolean; homeAlternates?: boolean; canonicalPath?:string; socialImageProject?:SocialProject; guideSlug?:string; quietBackground?:boolean; ogType?:'website'|'article' }
+interface Props { gamePage?:'index'|GameId; adminView?:'overview'|'profile'|'users'|'certificates'; blogKey?:BlogKey|'index'; lang: Language; title: string; description: string; route: string; noindex?: boolean; legal?: boolean; homeAlternates?: boolean; canonicalPath?:string; socialImageProject?:SocialProject; guideSlug?:string; quietBackground?:boolean; ogType?:'website'|'article' }
 const { lang, title, description, noindex = false, legal = false, homeAlternates = true } = Astro.props;
 const t = getCompanyDictionary(lang);
 const motion = backgroundCopy[lang];

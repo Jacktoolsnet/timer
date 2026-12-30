@@ -1,6 +1,7 @@
 import { sitemapResponse } from '../lib/sitemap';
 import { languages } from '../lib/i18n';
 import { getBlogPath } from '../lib/blog';
+import {gameIds} from '../lib/game-catalogue';
 import {gamePath} from '../lib/games-copy';
 import { toolGuides } from '../lib/tool-guides';
 export function GET({ site }: { site: URL | undefined }) {
@@ -17,7 +18,7 @@ export function GET({ site }: { site: URL | undefined }) {
     url:new URL(getBlogPath(lang,key),site),
     alternatives:[...languages.map(language=>({language,url:new URL(getBlogPath(language,key),site)})),{language:'x-default',url:new URL(getBlogPath('en',key),site)}],
   })));
-  const gameEntries=(['jacktools-racer','jackinvaders','jacktools-robby-quest'] as const).flatMap(page=>languages.map(lang=>({
+  const gameEntries=gameIds.flatMap(page=>languages.map(lang=>({
     url:new URL(gamePath(lang,page),site),
     alternatives:[...languages.map(language=>({language,url:new URL(gamePath(language,page),site)})),{language:'x-default',url:new URL(gamePath('en',page),site)}],
   })));
