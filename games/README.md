@@ -75,16 +75,27 @@ unverändert; reduzierte Bewegung und Tastaturfokus werden weiter berücksichtig
   werden durch Sudoku-erhaltende Zeilen-/Spalten-/Band-/Ziffernpermutationen und
   Transposition variiert. Jede Vorlage hat genau eine Lösung und benötigt kein
   Raten. Die Schwierigkeitsstufe ergibt sich aus dem logischen Solver.
-- Manuelle Notizen, Radieren, Rückgängig (bis 60 Aktionen),
-  Markierungen von Zeile/Spalte/Block und gleichen Werten. Fehler durch doppelte
+- Manuelle Notizen, Radieren, Rückgängig (bis 60 Aktionen) und
+  Markierungen von Zeile/Spalte/Block und gleichen Werten.
+  Rückgängig und Radieren stehen als hervorgehobene primäre Aktionen zusammen
+  in der ersten zweispaltigen Reihe – auch auf kleinen Bildschirmen mit Icons.
+  Notizen und logischer Hinweis folgen darunter, Einträge prüfen bleibt breit. Fehler durch doppelte
   Werte sind sichtbar; erst „Einträge prüfen“ oder ein Hinweis vergleicht mit
   der Lösung. Erfolgreiches Prüfen meldet ein farbschemaabhängiger, nicht
   blockierender Toast mit Häkchen für drei Sekunden, auch im Vollbild.
   Pause, neue Prüfungen, Hinweise und Änderungen entfernen veraltete Meldungen.
   Logische Hinweise erklären die Schritte vor dem Anwenden.
+  Direkte Einzelkandidaten nennen die bereits gesetzten Elemente in Zeile,
+  Spalte und Block und den verbleibenden Wert. Nach vorgeschalteten Ausschlüssen
+  wird ausdrücklich darauf verwiesen; versteckte Einzelwerte nennen ihre Einheit
+  und eindeutige Position, nicht einen angeblich einzigen Kandidaten im Feld.
+  Die Begründung wird aus dem sichtbaren Gitter und den genannten Schritten
+  hergeleitet, nicht aus der Lösung. Das Zielfeld bleibt bis zum Übernehmen mit
+  „?“ markiert; der vorgeschlagene Stein steht getrennt darunter.
 - Logische Hinweise nutzen eine eigene Ansicht über die gesamte Spielfläche:
   schreibgeschützte Vorschau mit markiertem Zielfeld, nummerierte Begründungen,
-  „Hinweis verwenden“ und ein beschriftetes Zurück-Icon. Zurück/Escape verändert
+  „Hinweis verwenden“ und direkt darunter „Abbrechen“ als gleich breiter,
+  sekundärer Button. Der frühere Zurück-Button im Kopf entfällt. Abbrechen/Escape verändert
   keine Einträge; Verwenden setzt genau einen normalen, rückgängig machbaren Wert.
   Hilfe bleibt für die Bestzeit als Unterstützung gezählt. Während des Lesens
   pausieren Uhr und Musik; Header, Vollbild und X bleiben erreichbar.
@@ -109,6 +120,10 @@ unverändert; reduzierte Bewegung und Tastaturfokus werden weiter berücksichtig
   im Pausenmenü. „Ohne Hintergrund“ bleibt Standard. Sanfte CSS-Animationen sind
   unabhängig abschaltbar und respektieren reduzierte Bewegung sowie Tabwechsel.
   Auswahl und Bewegungseinstellung bleiben im vorhandenen Einstellungsschlüssel.
+  Die Bildauswahl wird sofort übernommen und schließt die Galerie bzw. das
+  Einstellungsfenster – auch beim erneut gewählten Bild oder „Ohne Hintergrund“.
+  Ein zuvor laufendes Spiel geht weiter; vor dem Öffnen pausierte Spiele bleiben
+  pausiert. Die Galerie aus dem Pausenmenü kehrt dorthin zurück, ohne Spielstart.
   Bilder: `public/images/jackdoku/backgrounds/`, Prompts und Konzept:
   `design/jackdoku/background-prompts.json`, `design/jackdoku/BACKGROUNDS.md`.
 - Touch mit großen Elementtasten, Tastatur 1–9/Pfeile/Entf, N, Strg/Cmd+Z und

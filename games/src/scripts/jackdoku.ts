@@ -3,6 +3,7 @@ import {jackdokuCopy} from '../lib/jackdoku-copy';
 import {token,selectionRing,placedValueCounts,pieceStylePreference,boardMaterialPreference,CELEBRATION_ORDER,CELEBRATION_STEP_MS,CELEBRATION_CELL_MS,CELEBRATION_DURATION_MS} from '../lib/jackdoku-view';
 import {JackDokuAudio} from '../lib/jackdoku-audio';
 import {bindDokuTap} from '../lib/jackdoku-input';
+import {hintEvidence} from '../lib/jackdoku-hints';
 import {JackDokuBackground,backgroundPreferences,backgroundName,dokuBackground,backgroundAsset} from '../lib/jackdoku-backgrounds';
 import {connectGameExit,gameExitOpen} from '../lib/game-viewport';
 import type {Language} from '../lib/i18n';
@@ -150,14 +151,26 @@ if(shell){
  }
  function renderHint(){
   const hint=pending;if(!hint)return;el('hint-steps').replaceChildren();el('hint-board').replaceChildren();
+  const unitName=(unit:number)=>`${unit<9?c.row:unit<18?c.column:c.block} ${unit%9+1}`;
+  const evidence=hintEvidence(run.values,hint.steps);
   const focus=new Set(hint.steps.flatMap(step=>step.cells)),removed=new Set(hint.steps.flatMap(step=>step.remove?.map(item=>item.cell)??[]));
   for(let i=0;i<81;i++){
    const cell=document.createElement('span');cell.className='doku-hint-cell';cell.dataset.hintCell=String(i);
-   cell.classList.toggle('given',!!run.givens[i]);cell.classList.toggle('focus',focus.has(i));cell.classList.toggle('removed',removed.has(i));cell.classList.toggle('target',i===hint.cell);
-   cell.innerHTML=token(i===hint.cell?hint.value:run.values[i],mode);el('hint-board').append(cell);
+   cell.classList.toggle('given',!!run.givens[i]);cell.classList.toggle('related',PEERS[hint.cell].includes(i));cell.classList.toggle('focus',focus.has(i));cell.classList.toggle('removed',removed.has(i));cell.classList.toggle('target',i===hint.cell);
+   cell.innerHTML=i===hint.cell?'<span class="doku-hint-target-mark">?</span>':token(run.values[i],mode);el('hint-board').append(cell);
   }
-  for(const step of hint.steps){
-   const li=document.createElement('li'),reason=document.createElement('p');reason.textContent=c[step.kind];li.append(reason);
+  for(const proof of evidence){
+   const step=proof.step,li=document.createElement('li'),reason=document.createElement('p');
+   const values={value:label(step.value??hint.value),row:Math.floor((step.cell??hint.cell)/9)+1,col:(step.cell??hint.cell)%9+1,unit:step.unit===undefined?'':unitName(step.unit)};
+   reason.textContent=step.kind==='single'?format(proof.initial.length===proof.remaining.length?c.hintSingleDirect:c.hintSingleDerived,values):step.kind==='hidden'?format(c.hintHiddenAt,values):c[step.kind];li.append(reason);
+   const details=document.createElement('div');details.className='doku-hint-evidence';
+   const fact=(text:string)=>{const p=document.createElement('p');p.textContent=text;details.append(p);};
+   for(const unit of proof.units)fact(format(c.hintUnitValues,{unit:unitName(unit.unit),values:unit.values.map(label).join(', ')||c.none}));
+   if(step.kind==='single'){
+    if(proof.initial.length!==proof.remaining.length)fact(format(c.hintInitial,{values:proof.initial.map(label).join(', ')}));
+    fact(format(c.hintRemaining,{values:proof.remaining.map(label).join(', ')}));
+   }else if(step.kind==='hidden')fact(format(c.hintPositions,{value:label(step.value!),cells:proof.positions.map(position).join('; ')}));
+   if(details.childElementCount)li.append(details);
    if(step.remove?.length){const command=document.createElement('b');command.textContent=format(c.hintRemove,{value:step.digits.map(label).join(', '),cells:step.remove.map(r=>`(${Math.floor(r.cell/9)+1}, ${r.cell%9+1})`).join(', ')});li.append(command);}
    el('hint-steps').append(li);
   }
@@ -298,7 +311,21 @@ if(shell){
  for(const id of ['settings-close','settings-done'])el(id).addEventListener('click',()=>settingsDialog.close());
  el('background-open').addEventListener('click',()=>{pause();el('main-menu').hidden=true;el('background-panel').hidden=false;overlay.scrollTop=0;el('background-title').focus({preventScroll:true});});
  el('background-back').addEventListener('click',()=>closeBackgrounds(true));
- for(const input of shell.querySelectorAll<HTMLInputElement>('input[name=doku-background]'))input.addEventListener('change',()=>{if(input.checked){background={...background,background:dokuBackground(input.value)?.id??'none'};syncBackground();saveSettings();}});
+ for(const input of shell.querySelectorAll<HTMLInputElement>('input[name=doku-background]')){
+  const choose=()=>{
+   const inSettings=canConfigure()&&settingsBackgroundOrigin!==null;
+   const inMenu=!settingsDialog.open&&settingsBackgroundOrigin===null&&!backgroundPanel.hidden&&!overlay.hidden;
+   if(!input.checked||!accepted||entry.open||replace.open||gameExitOpen()||(!inSettings&&!inMenu))return;
+   background={...background,background:dokuBackground(input.value)?.id??'none'};syncBackground();saveSettings();
+   // Restore the state from before settings: playing resumes, paused stays paused.
+   if(inSettings)settingsDialog.close();else closeBackgrounds(true);
+  };
+  input.addEventListener('change',choose); // Native radio/arrow-key selection.
+  input.addEventListener('click',choose); // Selecting the already checked image also closes.
+  input.addEventListener('keydown',event=>{
+   if(['Space','Enter','NumpadEnter'].includes(event.code)){event.preventDefault();input.click();}
+  });
+ }
  el('background-motion').addEventListener('change',()=>{background.backgroundMotion=el<HTMLInputElement>('background-motion').checked;syncBackground();saveSettings();});
  for(const input of shell.querySelectorAll<HTMLInputElement>('[data-doku-audio]'))input.addEventListener('change',()=>{const channel=input.dataset.dokuAudio;if(channel!=='sound'&&channel!=='music')return;audio.setChannels({...audio.channels,[channel]:input.checked});syncAudio();saveSettings();if(channel==='sound'&&audio.channels.sound)void audio.cue('note');});
  async function fullscreen(){

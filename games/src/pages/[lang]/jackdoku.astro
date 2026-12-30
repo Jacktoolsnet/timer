@@ -31,9 +31,9 @@ const docs=(['privacy','terms','usage'] as const).map(kind=>({kind,label:c[kind]
     <aside class="doku-tools" aria-label={c.settings}>
      <div id="doku-keypad" class="doku-keypad" role="group" aria-label={c.display}>{Array.from({length:9},(_,i)=><button type="button" data-value={i+1}><span data-token>{i+1}</span></button>)}</div>
      <div class="doku-actions">
+      <button id="doku-undo" class="doku-primary" type="button"><RaceIcon name="restart"/><span>{c.undo}</span></button>
+      <button id="doku-erase" class="doku-primary" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14 4 6 6-10 10H6l-4-4L14 4ZM8 10l6 6m-4 4h11"/></svg><span>{c.erase}</span></button>
       <button id="doku-notes" type="button" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 16 12-12 4 4L8 20H4ZM13 7l4 4"/></svg>{c.notes}</button>
-      <button id="doku-erase" type="button"><RaceIcon name="trash"/>{c.erase}</button>
-      <button id="doku-undo" type="button"><RaceIcon name="restart"/>{c.undo}</button>
       <button id="doku-hint" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6m-5 3h4M8 14a6 6 0 1 1 8 0l-1 2H9Z"/></svg>{c.hint}</button>
       <button id="doku-check" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 12 5 5L20 6"/></svg>{c.check}</button>
      </div>
@@ -42,10 +42,10 @@ const docs=(['privacy','terms','usage'] as const).map(kind=>({kind,label:c[kind]
    </div>
    <section id="doku-hint-panel" class="doku-hint-panel" hidden aria-labelledby="doku-hint-title">
     <div class="doku-hint-content">
-     <header class="doku-hint-heading"><button id="doku-hint-back" type="button" aria-label={c.hintBack} title={c.hintBack}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14 5-7 7 7 7M7 12h14"/></svg></button><span class="doku-hint-emblem" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 18h6m-5 3h4M8 14a6 6 0 1 1 8 0l-1 2H9Z"/></svg></span><div><h2 id="doku-hint-title" tabindex="-1">{c.hint}</h2><p>{c.hintIntro}</p></div></header>
+     <header class="doku-hint-heading"><span class="doku-hint-emblem" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 18h6m-5 3h4M8 14a6 6 0 1 1 8 0l-1 2H9Z"/></svg></span><div><h2 id="doku-hint-title" tabindex="-1">{c.hint}</h2><p>{c.hintIntro}</p></div></header>
      <div class="doku-hint-layout">
       <div class="doku-hint-preview"><div id="doku-hint-board" class="doku-hint-board" aria-hidden="true"></div><div class="doku-hint-result"><span id="doku-hint-value" aria-hidden="true"></span><p id="doku-hint-place"></p></div></div>
-      <div class="doku-hint-explanation"><ol id="doku-hint-steps" aria-label={c.hint}></ol><button id="doku-apply-hint" class="doku-primary" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 12 5 5L20 6"/></svg>{c.applyHint}</button></div>
+      <div class="doku-hint-explanation"><ol id="doku-hint-steps" aria-label={c.hint}></ol><div class="doku-hint-actions"><button id="doku-apply-hint" class="doku-primary" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 12 5 5L20 6"/></svg>{c.applyHint}</button><button id="doku-hint-back" type="button" aria-label={c.cancel} title={c.cancel}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>{c.cancel}</button></div></div>
      </div>
     </div>
    </section>
