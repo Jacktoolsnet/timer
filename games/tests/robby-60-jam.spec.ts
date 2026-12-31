@@ -1,4 +1,4 @@
-import {test,expect} from '@playwright/test';
+import {test,expect} from './fixtures';
 import {robbyLevelRows,robbySnapshot} from '../src/lib/robby-engine';
 import {robby60Workshop} from './robby-60-jam-fixture';
 
@@ -19,8 +19,8 @@ test('60: the photographed stranded supply opens the two-icon decision and resta
  const errors:string[]=[];page.on('pageerror',e=>errors.push(e.message));
  await page.goto('/de/jacktools-robby-quest/');const shell=page.locator('#robby-shell');
  await expect(shell).toHaveAttribute('data-state','ready',{timeout:45000});
- for(const input of await page.locator('#robby-entry input').all())await input.check();
- await page.locator('#robby-entry-confirm').click();
+
+ await expect(page.locator('#robby-entry')).toBeHidden();
  await page.locator('#robby-sound').uncheck();await page.locator('#robby-music').uncheck();
  await page.locator('#robby-level-open').click();await page.locator('[data-robby-level="59"]').click();
  await expect(shell).toHaveAttribute('data-state','blocked',{timeout:60000});

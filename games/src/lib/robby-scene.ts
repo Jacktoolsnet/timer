@@ -798,6 +798,7 @@ export function createRobbyScene(canvas:HTMLCanvasElement,host:HTMLElement,initi
   renderer.setSize(width,height,false);
   const frame=robbyBoardFrame(width,height,initial);
   host.style.backgroundSize=frame.backgroundSize;
+  host.style.backgroundPosition=frame.backgroundPosition;
   camera.left=frame.left;camera.right=frame.right;camera.top=frame.top;camera.bottom=frame.bottom;
   camera.updateProjectionMatrix();renderer.render(scene,camera);
  }

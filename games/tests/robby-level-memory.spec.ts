@@ -1,4 +1,4 @@
-import {test,expect,type Page} from '@playwright/test';
+import {test,expect,type Page} from './fixtures';
 import {ROBBY_LAST_LEVEL_KEY} from '../src/lib/robby-storage';
 
 const route='/de/jacktools-robby-quest/';
@@ -34,8 +34,8 @@ async function ready(page:Page,level:string){
  await expect(page.locator('[data-robby-level][aria-current=true]')).toHaveCount(1);
  await expect(page.locator('#robby-level-title')).toContainText(level.padStart(2,'0')+' / ');
  if(await page.locator('#robby-entry').isVisible()){
-  for(const input of await page.locator('#robby-entry input').all())await input.check();
-  await page.locator('#robby-entry-confirm').click();
+
+  await expect(page.locator('#robby-entry')).toBeHidden();
  }
  await page.locator('#robby-sound').uncheck();await page.locator('#robby-music').uncheck();
  return shell;

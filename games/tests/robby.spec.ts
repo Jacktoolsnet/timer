@@ -1,10 +1,9 @@
 import {useRobbyPrototype} from './robby-prototype-browser';
 import {robbyCampaignCopy} from '../src/lib/robby-campaign-copy';
-import {test,expect} from '@playwright/test';
+import {test,expect} from './fixtures';
 import {robbyCellBox} from '../src/lib/robby-tap';
 import {ROBBY_LEVEL_COUNT} from '../src/lib/robby-engine';
 import {robbyCopy} from '../src/lib/robby-copy';
-import {ROBBY_ACK_REVISION} from '../src/lib/robby-storage';
 const route='/de/jacktools-robby-quest/';
 test.beforeEach(async({page},info)=>{
  if(info.title.startsWith('prototype regression:'))await useRobbyPrototype(page);
@@ -13,9 +12,7 @@ test.beforeEach(async({page},info)=>{
 });
 async function confirm(page:import('@playwright/test').Page){
  await expect(page.locator('#robby-shell')).toHaveAttribute('data-state','ready',{timeout:45000});
- await expect(page.locator('#robby-entry')).toBeVisible();
- for(const input of await page.locator('#robby-entry input').all())await input.check();
- await page.locator('#robby-entry-confirm').click();
+ await expect(page.locator('#robby-entry')).toBeHidden();
 }
 async function start(page:import('@playwright/test').Page){
  await (await page.locator('#robby-quick').isVisible()?page.locator('#robby-quick-restart'):page.locator('#robby-start')).click();await expect(page.locator('#robby-shell')).toHaveAttribute('data-state','countdown');
@@ -110,15 +107,12 @@ test('pause menu keeps document links only in the privacy overlay',async({page})
   await page.locator('#robby-entry-confirm').click();
  }
 });
-test('confirmations persist, are separate from other games, and cannot be bypassed after withdrawal',async({page})=>{
- test.setTimeout(120000);await page.goto(route);await confirm(page);await page.reload();
- await expect(page.locator('#robby-shell')).toHaveAttribute('data-state','ready',{timeout:45000});await expect(page.locator('#robby-entry')).not.toBeVisible();
- expect(await page.evaluate(()=>localStorage.getItem('jacktools.robby-quest.entry.v1'))).toBe(ROBBY_ACK_REVISION);
- expect(await page.evaluate(()=>localStorage.getItem('jacktools-invaders-entry-v1'))).toBeNull();
- await page.locator('#robby-review').click();await page.locator('#robby-entry-revoke').click();
- await page.keyboard.press('Escape');await expect(page.locator('#robby-entry')).toBeVisible();await expect(page.locator('#robby-entry-confirm')).toBeDisabled();
+test('entry needs no saved confirmation and information closes without unlocking anything',async({page})=>{
+ test.setTimeout(120000);await page.goto(route);await confirm(page);await page.reload();await confirm(page);
  expect(await page.evaluate(()=>localStorage.getItem('jacktools.robby-quest.entry.v1'))).toBeNull();
- await expect(page.locator('#robby-entry a').last()).toHaveAttribute('href','/de/jacktools-robby-quest-info/');
+ await page.locator('#robby-review').click();await expect(page.locator('#robby-entry')).toBeVisible();
+ await expect(page.locator('#robby-entry input')).toHaveCount(0);await page.keyboard.press('Escape');await expect(page.locator('#robby-entry')).toBeHidden();
+ await expect(page.locator('#robby-start')).toBeEnabled();
 });
 test('catalogue and four localized information pages include SEO and game documents',async({page})=>{
  for(const lang of ['de','en','es','fr'] as const){
@@ -131,19 +125,19 @@ test('catalogue and four localized information pages include SEO and game docume
   for(const kind of ['privacy','terms','usage'] as const){
    await page.goto(`/${lang}/jacktools-robby-quest-${kind}/`);await expect(page.locator('h1')).toHaveText(c[kind]);
    await expect(page.locator('html')).toHaveAttribute('lang',lang);
-   if(kind==='privacy')await expect(page.locator('article')).toContainText('jacktools.robby-quest.entry.v1');
+   if(kind==='privacy')await expect(page.locator('article')).toContainText('jacktools.robby-quest.last-level.v1');
    await page.emulateMedia({media:'print'});await expect(page.locator('.site-header')).toBeHidden();await expect(page.locator('article')).toBeVisible();await page.emulateMedia({media:'screen'});
   }
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
  }
  const xml=await(await page.request.get('/sitemap.xml')).text();expect(xml).toContain('jacktools-robby-quest-info/');expect(xml).not.toContain('jacktools-robby-quest-privacy/');
 });
-test('blocked storage keeps page-local acknowledgement and renderer failure has a useful fallback',async({page})=>{
+test('blocked storage needs no acknowledgement and renderer failure has a useful fallback',async({page})=>{
  test.setTimeout(120000);
  await page.addInitScript(()=>{Storage.prototype.setItem=function(){throw new DOMException('blocked','SecurityError');};});
  await page.goto(route);await confirm(page);await expect(page.locator('#robby-entry')).not.toBeVisible();
- await page.locator('#robby-review').click();await expect(page.locator('#robby-entry-status')).toContainText('blockiert');
- await expect(page.locator('#robby-entry input:checked')).toHaveCount(3);
+ await page.locator('#robby-review').click();await expect(page.locator('#robby-entry')).toBeVisible();
+ await expect(page.locator('#robby-entry input')).toHaveCount(0);
  await page.locator('#robby-entry-confirm').click();
  await page.addInitScript(()=>{const original=HTMLCanvasElement.prototype.getContext;HTMLCanvasElement.prototype.getContext=function(this:HTMLCanvasElement,type:string,...args:unknown[]){if(type.includes('webgl'))return null;return (original as Function).call(this,type,...args);} as typeof original;});
  await page.reload();await expect(page.locator('#robby-shell')).toHaveAttribute('data-state','error');
@@ -629,7 +623,7 @@ test('laptop pause menus use two columns and fit short viewports in all four lan
   await page.setViewportSize({width:1280,height:720});await page.goto('/'+lang+'/jacktools-robby-quest/');
   await expect(page.locator('#robby-shell')).toHaveAttribute('data-state','ready',{timeout:45000});
   if(await page.locator('#robby-entry').isVisible()){
-   for(const input of await page.locator('#robby-entry input').all())await input.check();await page.locator('#robby-entry-confirm').click();
+   await expect(page.locator('#robby-entry')).toBeHidden();
   }
   await chooseLevel(page,'14');
   await page.locator('#robby-sound').uncheck();await page.locator('#robby-music').uncheck();await start(page);await page.locator('#robby-pause').click();

@@ -1,4 +1,4 @@
-import {test,expect} from '@playwright/test';
+import {test,expect} from './fixtures';
 test.beforeEach(async({page})=>{await page.route('**/api/v1/games/invaders/**',r=>r.fulfill({json:r.request().url().includes('/tickets/')?{ticket:'a'.repeat(64)}:{entries:[],ownRun:null}}));});
 async function roleFixture(page:import('@playwright/test').Page,freeze:boolean){
  await page.route('**/src/lib/classic-invaders-engine.ts*',async route=>{
@@ -8,16 +8,17 @@ async function roleFixture(page:import('@playwright/test').Page,freeze:boolean){
  });
 }
 async function start(page:import('@playwright/test').Page){
- await page.goto('/de/jackinvaders/');for(const name of ['age','terms','privacy'])await page.locator('#invaders-entry input[name='+name+']').check();await page.locator('#invaders-confirm').click();
+ await page.goto('/de/jackinvaders/');await expect(page.locator('#invaders-entry')).toBeHidden();
  await expect(page.locator('#classic-shell')).toHaveAttribute('data-state','ready',{timeout:45000});
- await expect(page.locator('#classic-overlay [data-enemy-role]')).toHaveCount(3);
+ await expect(page.locator('#classic-overlay [data-enemy-role]')).toHaveCount(0);
  await page.locator('#classic-start').click();await expect(page.locator('#classic-shell')).toHaveAttribute('data-state','playing');
 }
 test('three original role silhouettes and charge tell render in cockpit and map',async({page},info)=>{
  test.setTimeout(120000);await roleFixture(page,true);await start(page);
  const canvas=page.locator('#classic-canvas');await expect(canvas).toHaveAttribute('data-enemy-roles','scout,gunner,armored');await expect(canvas).toHaveAttribute('data-charging-enemies','1');await expect(canvas).toHaveAttribute('data-heavy-bolts','0');
  await page.locator('#classic-stage').screenshot({path:info.outputPath('enemy-roles.png')});
- await page.locator('#classic-pause').click();await page.locator('.classic-help summary').filter({hasText:'Kenne deine Gegner'}).click();await expect(page.locator('#classic-overlay [data-enemy-role=gunner]')).toContainText('Doppelschuss');
+ await page.locator('#classic-pause').click();await expect(page.locator('#classic-overlay .invaders-role-guide')).toHaveCount(0);
+ await page.goto('/de/jackinvaders-usage/');await expect(page.locator('.invaders-role-guide [data-enemy-role=gunner]')).toContainText('Doppelschuss');
 });
 test('a visibly charged gunner releases a bounded gold double shot without changing movement controls',async({page},info)=>{
  test.setTimeout(120000);await roleFixture(page,false);await start(page);

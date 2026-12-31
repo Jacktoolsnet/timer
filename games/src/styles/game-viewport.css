@@ -20,7 +20,7 @@ body[data-game-page] #robby-shell:fullscreen:has(#robby-overlay:not([hidden])) #
 body[data-game-page] #robby-shell:fullscreen #robby-overlay{min-height:0}
 body[data-game-page] .robby-journey-heading{position:sticky;top:-20px;z-index:5;background:#0a211c;box-shadow:0 10px 20px -12px #000b}
 /* The exit is always reachable, above menu content and away from HUD controls. */
-body[data-game-page] .game-exit-link{position:fixed;z-index:20;right:calc(12px + var(--game-safe-right));top:calc(12px + var(--game-safe-top));display:grid;place-items:center;width:44px;height:44px;padding:0;border:1px solid #6c98a9;border-radius:10px;background:#0a1a2fee;color:#e3fbff;text-decoration:none;box-shadow:0 3px 14px #0005;touch-action:manipulation;box-sizing:border-box}
+body[data-game-page] .game-exit-link{position:fixed;z-index:20;right:calc(12px + var(--game-safe-right));top:var(--game-exit-hud-top,calc(12px + var(--game-safe-top)));display:grid;place-items:center;width:44px;height:44px;padding:0;border:1px solid #6c98a9;border-radius:10px;background:#0a1a2fee;color:#e3fbff;text-decoration:none;box-shadow:0 3px 14px #0005;touch-action:manipulation;box-sizing:border-box}
 body[data-game-page] .game-exit-link:hover{background:#193b4b;border-color:#a6f4ff}
 body[data-game-page] .game-exit-link:focus-visible{outline:3px solid #b6ffff;outline-offset:3px}
 body[data-game-page] .game-exit-link svg{display:block;width:24px;height:24px;stroke:currentColor;stroke-width:2;stroke-linecap:round}
@@ -32,7 +32,7 @@ body[data-game-page] .robby-hud{padding-right:calc(76px + var(--game-safe-right)
 /* Use the HUD's top inset for all three controls, including the two-row
  * mobile HUD. Consent-dialog exits keep their own positioning. */
 body[data-game-page] .robby-hud-actions{align-self:start}
-body[data-game-page]:has(#robby-shell) [data-game-exit] > .game-exit-link{top:max(15px,var(--game-safe-top))}
+body[data-game-page]:has(#robby-shell) [data-game-exit] > .game-exit-link{top:var(--game-exit-hud-top,max(15px,var(--game-safe-top)))}
 body[data-game-page] .classic-hud{right:calc(76px + var(--game-safe-right));top:calc(18px + var(--game-safe-top));gap:clamp(6px,2vw,36px)}
 body[data-game-page] .race-hud-actions{top:calc(12px + var(--game-safe-top))}
 body[data-game-page] .checkpoint-hud{top:calc(72px + var(--game-safe-top))}

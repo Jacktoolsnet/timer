@@ -1,4 +1,4 @@
-import {test,expect,type Page} from '@playwright/test';
+import {test,expect,type Page} from './fixtures';
 import {createRun,serialize,RUN_KEY,ACK_KEY,ACK_VERSION} from '../src/lib/jackdoku-engine';
 
 // Desktop is deliberately a hybrid laptop: a normal desktop layout WITH touch.

@@ -16,8 +16,8 @@ import {ROBBY_TRANSPORT_SECONDS} from '../lib/robby-transport-view';
 import {robbyLevelFade} from '../lib/robby-level-transition';
 import {ROBBY_IMPACT_SECONDS} from '../lib/robby-impact';
 import {robbyCopy} from '../lib/robby-copy';
-import {createRaceEntry} from '../lib/race-entry';
-import {ROBBY_ACK_KEY,robbyConfirmationStore,robbyLevelStore} from '../lib/robby-storage';
+import {createGameInformation} from '../lib/game-information';
+import {robbyLevelStore} from '../lib/robby-storage';
 import type {Language} from '../lib/i18n';
 const c=robbyCopy[document.documentElement.lang as Language]??robbyCopy.en;
 const {titles:levelTitles,bodies:levelBodies}=robbyCampaignCopy(document.documentElement.lang as Language in robbyCopy?document.documentElement.lang as Language:'en');
@@ -97,7 +97,7 @@ function result(kind:'lost'|'blocked'){
 }
 function pause(){if(running){if(pendingResult)menu(pendingResult,true,true);else menu(exitElapsed!==null||portalOut!==null||game.phase==='playing'?'paused':game.phase);}}
 connectGameExit(shell,{hasProgress:()=>!failed&&game.phase==='playing'&&(menuKind!=='ready'||game.tick>0),pause});
-const entry=createRaceEntry(el<HTMLDialogElement>('entry'),()=>{pause();el<HTMLButtonElement>('start').disabled=true;},{storageKey:ROBBY_ACK_KEY,store:robbyConfirmationStore,ids:{confirm:'robby-entry-confirm',revoke:'robby-entry-revoke',status:'robby-entry-status'}});
+const entry=createGameInformation(el<HTMLDialogElement>('entry'),pause);
 function loadLevel(index:number,carry=false){
  const finished=robbyFinalResult(game,ownSteps);
  clear();boardMenu.reset();ownSteps=0;
@@ -116,13 +116,14 @@ function setLevelMap(open:boolean,focus=true){
  overlay.dataset.screen=open?'levels':'menu';el('level-open').setAttribute('aria-expanded',String(open));
  if(focus)(open?el('journey-title'):el('level-open')).focus();
 }
-el('level-open').addEventListener('click',()=>{if(!failed&&!entry.open&&entry.accepted&&!running){clear();setLevelMap(true);}});
+el('level-open').addEventListener('click',()=>{if(!failed&&!entry.open&&!running){clear();setLevelMap(true);}});
 el('level-back').addEventListener('click',()=>setLevelMap(false));
 shell.querySelectorAll<HTMLButtonElement>('[data-robby-level]').forEach(button=>button.addEventListener('click',()=>{
- if(failed||entry.open||!entry.accepted||running||!levelMapOpen)return;
+ if(failed||entry.open||running||!levelMapOpen)return;
  try{completedPoints=0;loadLevel(Number(button.dataset.robbyLevel));setLevelMap(false,false);startCountdown();shell.scrollTop=0;stage.scrollIntoView({block:'nearest',behavior:'instant'});}catch{fatal();}
 }));
 function startCountdown(reveal=false){
+ if(!entry.accepted){entry.request(()=>startCountdown(reveal));return;}
  lastLevel.save(levelIndex);
  boardMenu.start(levelIndex);
  quickResult=false;el('quick').hidden=true;
@@ -139,7 +140,7 @@ function begin(){
  });
 }
 function restart(){
- if(failed||impactElapsed!==null||resultElapsed!==null||entry.open||!entry.accepted||menuKind==='restart')return;
+ if(failed||impactElapsed!==null||resultElapsed!==null||entry.open||menuKind==='restart')return;
  // A deliberate menu action restarts immediately; only the in-game shortcut
  // needs confirmation to avoid throwing away progress on an accidental keypress.
  if(!running){try{loadLevel(levelIndex);startCountdown();}catch{fatal();}return;}
@@ -148,12 +149,12 @@ function restart(){
 el('start').addEventListener('click',begin);el('pause').addEventListener('click',pause);el('restart').addEventListener('click',restart);el('cancel').addEventListener('click',()=>menu(beforeRestart));
 el('quick-restart').addEventListener('click',()=>{if(quickResult)restart();});
 el('quick-menu').addEventListener('click',()=>{if(quickResult)menu(menuKind,true,false,false);});
-el('review').addEventListener('click',()=>{pause();entry.review(()=>{el<HTMLButtonElement>('start').disabled=failed;el('start').focus({preventScroll:true});});});
+el('review').addEventListener('click',()=>{pause();entry.review(()=>{el<HTMLButtonElement>('start').disabled=failed;el('review').focus({preventScroll:true});});});
 el('sound').addEventListener('change',()=>{if(el<HTMLInputElement>('sound').checked){unlock();tone(520);}else{resultAudio?.stop();explosionAudio?.stop();if(!running||!el<HTMLInputElement>('music').checked)void audio?.suspend().catch(()=>{});}});
 el('music').addEventListener('change',()=>{music?.setEnabled(el<HTMLInputElement>('music').checked);if(running){unlock();music?.setPlaying(countdown===0&&resultElapsed===null&&impactElapsed===null&&portalOut===null&&game.phase==='playing');}});
 const audioSettings=connectGameAudioSettings(shell,{
  controls:{sound:el<HTMLInputElement>('sound'),music:el<HTMLInputElement>('music')},
- canOpen:()=>!failed&&!disposed&&entry.accepted&&!entry.open&&exitElapsed===null&&portalOut===null&&impactElapsed===null&&resultElapsed===null,
+ canOpen:()=>!failed&&!disposed&&!entry.open&&exitElapsed===null&&portalOut===null&&impactElapsed===null&&resultElapsed===null,
  isRunning:()=>running,pause,resume:()=>{if(menuKind==='paused'&&game.phase==='playing')begin();},
 });
 async function fullscreen(){
@@ -163,7 +164,7 @@ shell.querySelectorAll<HTMLButtonElement>('.robby-fullscreen').forEach(button=>{
 document.addEventListener('fullscreenchange',()=>{const active=document.fullscreenElement===shell;shell.querySelectorAll<HTMLElement>('.robby-fullscreen').forEach(button=>{button.setAttribute('aria-pressed',String(active));button.setAttribute('aria-label',active?c.exitFullscreen:c.fullscreen);button.title=active?c.exitFullscreen:c.fullscreen;});clear();});
 window.addEventListener('keydown',event=>{
  if(audioSettings.open)return;
- if(entry.open||!entry.accepted||failed||disposed||event.altKey||event.metaKey||event.ctrlKey)return;
+ if(entry.open||failed||disposed||event.altKey||event.metaKey||event.ctrlKey)return;
  if(quickResult){
   if(event.code==='Tab'){
    event.preventDefault();const buttons=Array.from(el('quick').querySelectorAll<HTMLElement>('button:not(:disabled),a[href],input:not(:disabled)')).filter(node=>node.getClientRects().length>0),index=buttons.indexOf(document.activeElement as HTMLElement);
@@ -186,7 +187,7 @@ window.addEventListener('keydown',event=>{
  const direction=keyDirections[event.code];if(!direction||!running)return;event.preventDefault();if(countdown||exitElapsed!==null||transportElapsed!==null||portalOut!==null||impactElapsed!==null||resultElapsed!==null)return;if(event.repeat&&!held.has(event.code))return;walk=undefined;showTarget();if(!held.has(event.code)){held.set(event.code,direction);pending=direction;}
 });
 window.addEventListener('keyup',event=>held.delete(event.code));
-function canTap(){return running&&!countdown&&exitElapsed===null&&transportElapsed===null&&portalOut===null&&impactElapsed===null&&resultElapsed===null&&!entry.open&&entry.accepted&&game.phase==='playing';}
+function canTap(){return running&&!countdown&&exitElapsed===null&&transportElapsed===null&&portalOut===null&&impactElapsed===null&&resultElapsed===null&&!entry.open&&game.phase==='playing';}
 canvas.addEventListener('pointerdown',event=>{
  if(!canTap()||!event.isPrimary||event.button!==0||tap)return;
  tap={id:event.pointerId,x:event.clientX,y:event.clientY};canvas.setPointerCapture(event.pointerId);
@@ -284,13 +285,13 @@ function frame(now:number){
   }
   if(running)view!.draw(game,now,true);
 }
-const boardMenu=createRobbyLeaderboardMenu(shell,boardCopy,()=>entry.accepted&&!entry.open);
+const boardMenu=createRobbyLeaderboardMenu(shell,boardCopy,()=>!entry.open);
 function closeBoard(focus=true){
  if(!boardOpen)return;if(focus&&boardMenu.back())return;boardOpen=false;boardMenu.hide();setLevelMap(boardFromMap,false);
  if(focus)(boardFromMap?el('journey-title'):shell.querySelector<HTMLElement>('[data-robby-board-open]')!).focus({preventScroll:true});
 }
 for(const button of shell.querySelectorAll<HTMLButtonElement>('[data-robby-board-open]'))button.addEventListener('click',()=>{
- if(running||failed||entry.open||!entry.accepted)return;boardFromMap=levelMapOpen;boardOpen=true;
+ if(running||failed||entry.open)return;boardFromMap=levelMapOpen;boardOpen=true;
  el('journey').hidden=true;shell.querySelector<HTMLElement>('.robby-menu')!.hidden=true;overlay.dataset.screen='leaderboard';boardMenu.show(levelIndex);shell.scrollTop=0;
 });
 el('board-back').addEventListener('click',()=>closeBoard());

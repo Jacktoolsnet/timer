@@ -1,4 +1,4 @@
-import {test,expect} from '@playwright/test';
+import {test,expect} from './fixtures';
 
 // Exercise the real renderer and its material instances, not just DOM counters.
 // This isolated visual fixture never modifies production game/controller state.

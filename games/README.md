@@ -11,22 +11,53 @@ automatische/helle/dunkle Darstellung, Schriftgröße, optionale lokale Einstell
 Seitenanimationen, stilabhängige Hintergrundanimationen und DE/EN/ES/FR. Impressum, Datenschutz und Nutzungsbedingungen
 wie im bisherigen Muster in DE (Original) und EN. Optionale namenlose Bestenliste über das eigenständige JackTools-Backend.
 
+## Spieleinstieg ohne pauschale Volljährigkeitssperre (31. Dezember 2026)
+
+Alle vier Spiele und beide Racer-Rundkurse verlangen vor dem ersten Spielen zwei
+separate Slide-Toggles: Datenschutzhinweise zur Kenntnis genommen und Nutzungsbedingungen
+akzeptiert. Es gibt weiterhin **keine 18+-Selbstauskunft**. Die Datenschutz-Kenntnisnahme
+ist keine Einwilligung in zusätzliche Datenverarbeitung. Speicherung, Veröffentlichung
+und andere optionale Funktionen behalten ihre getrennten Entscheidungen.
+`GameInformation.astro`, `game-information.ts`, `game-confirmations.ts` und
+`game-information-copy.ts` werden von allen Spielen verwendet. Pro Spiel werden nur
+die Hinweisversion und beide Bestätigungswerte lokal gemerkt; die Racer-Modi teilen
+dieselbe Bestätigung. Neue/ungültige Versionen fragen erneut. Alte Altersmarker werden
+entfernt, aber **nie** als neue Bestätigung übernommen. Andere lokale Spieldaten bleiben
+unverändert. Ohne Browserspeicher gilt die Bestätigung nur für den aktuellen Besuch.
+„Datenschutz & Daten“ öffnet den Dialog erneut. Das Ausschalten eines Schalters nimmt
+die Bestätigung sofort zurück, pausiert das Spiel und sperrt den Start. Escape, native
+Schließen-Aktionen und ein programmatisches `close()` umgehen fehlende Bestätigungen
+nicht. Zur Spielbeschreibung und über X zur Games-Übersicht kann man jederzeit wechseln.
+Nach erneutem Bestätigen geht es ins Menü, nicht automatisch zurück ins laufende Spiel.
+Das Löschen aller lokalen Website-Daten und das Zurücknehmen in anderen Tabs werden
+auch in der geöffneten Partie berücksichtigt.
+
+Öffentliche Ergebnisveröffentlichung bleibt auf ausdrücklichen Wunsch des Betreibers
+unverändert verfügbar, einschließlich Robbys ausdrücklich gewählter Sitzungsoption.
+Die Dialoge enthalten zusätzlich Datenhinweise und einen Link zur Spiel-Datenschutzerklärung.
+Spielen und Lesen vorhandener Bestenlisten sind unabhängig vom Veröffentlichen.
+**Noch keine jugendschutz-/datenschutzrechtliche Freigabe für alle Altersgruppen:**
+Alterseinstufungen/Kennzeichnung und Veröffentlichungen Minderjähriger müssen vor
+öffentlicher Freigabe fachlich geprüft werden. Keine erfundenen USK-Siegel oder Altersstufen.
+Offene Punkte und Primärquellen: [Freigabecheck](design/AGE-AND-PRIVACY-REVIEW.md).
+
 ## JackDoku – erster Prototyp (29. Dezember 2026)
 
 `/{de,en,es,fr}/jackdoku/` ist das vierte Spiel. Der Katalog verlinkt auf das
 fensterfüllende Spiel sowie eine eigene Infoseite. Zahlen, neun SVG-Symbole und
 neun semantische Farben sind reine Darstellungen derselben Werte 1–9; ein Wechsel
-ändert das Rätsel nicht. Die Farbansicht zeigt eigene Mahjong-inspirierte
+ändert das Rätsel nicht. Standard sind **Farben, runde Steine und Marmor**; gültige
+gespeicherte Einstellungen bleiben erhalten. Die optionale Keramikoptik zeigt eigene Mahjong-inspirierte
 Keramiksteine mit elfenbeinfarbenem Körper, kräftig gefärbter glasierter Oberseite,
 abgerundeten Kanten und niedriger plastischer Seitenkante – vollständig aus CSS,
 ohne Bilder, Ziffern oder Schriftzeichen. Auch Elementtasten, Notizen und
 Hinweisvorschau verwenden die Steine; neun Spielfarben und zugängliche Farbnamen
 bleiben stabil. Gleiche Werte leuchten zusätzlich an der Steinoberfläche.
 Im Einstellungsdialog erlaubt die zweite Icon-Reihe unabhängig von Zahlen/Symbolen/Farben
-die Optiken **Flach**, **Keramiksteine** (Standard) und **Runde Steine**. Alle neun
+die Optiken **Flach**, **Keramiksteine** und **Runde Steine** (Standard). Alle neun
 Kombinationen gelten für Spielfeld, Elementtasten, Notizen und Hinweisvorschau;
 `pieceStyle` wird in den bestehenden lokalen Einstellungen gespeichert und validiert.
-Ältere oder ungültige Einstellungen verwenden Keramik; „Lokale Spieldaten löschen“
+Fehlende oder ungültige Einstellungen verwenden runde Steine; „Lokale Spieldaten löschen“
 setzt die Optik zurück. Der Wechsel ändert keine Rätselwerte, Hilfen oder Notizen.
 Die dritte Icon-Reihe im Dialog wählt das Brettmaterial **Marmor** (Standard), **Holz** oder
 **Glas**, unabhängig von Darstellung und Steinoptik (27 Kombinationen).
@@ -59,17 +90,20 @@ unverändert; reduzierte Bewegung und Tastaturfokus werden weiter berücksichtig
   sind über eine Vorschaukachel im Einstellungsfenster erreichbar. Die bestehende
   Galerie wird als Unteransicht wiederverwendet, nicht dupliziert. Zurück/Escape
   kehrt zu den Einstellungen zurück; X oder Fertig schließt den ganzen Dialog.
-  Vorschau, Speicherung, reduzierte Bewegung und der Zugang im Pausenmenü bleiben
-  synchron. Rätsel und aktive Spielzeit ändern sich während der Auswahl nicht.
+  Vorschau, Speicherung und reduzierte Bewegung bleiben erhalten. Die Galerie liegt
+  dauerhaft im Einstellungsdialog; im Pausenmenü gibt es keine zweite Ansicht mehr.
+  Rätsel und aktive Spielzeit ändern sich während der Auswahl nicht.
 - Die aktive Spielzeit und Musik pausieren während der Einstellungen. Schließen
   stellt exakt den vorigen Spiel-/Menü-/Hinweiszustand wieder her, ohne ein neues
   Rätsel oder zusätzliche Hilfe auszulösen. Fokus und Scrollposition werden
   wiederhergestellt. Widerruf, Verlassen und Seitenwechsel schließen den Dialog
   ohne automatisches Fortsetzen. Native Space-Aktivierung der Headerbuttons bleibt
   von der globalen Pause-Taste getrennt; Space auf dem Spielfeld pausiert weiter.
-- Musik und Geräusche sind im Einstellungsdialog unabhängig schaltbar. Die vertrauten
-  Schalter im Pausenmenü bleiben synchronisierte Abkürzungen derselben gespeicherten
-  Einstellungen, keine separaten Audiokanäle oder zusätzlichen Audio-Instanzen.
+- Musik und Geräusche sind ausschließlich im Einstellungsdialog unabhängig schaltbar.
+  Der Header-Zahnradbutton ist auch aus dem Pausenmenü erreichbar. Im Pausenmenü
+  stehen Spielaktionen links sowie Schwierigkeit, Bestwerte und Datenaktionen rechts;
+  auf schmalen Bildschirmen folgen die beiden Gruppen untereinander. Keine neuen
+  Audiokanäle, Speicherwerte oder Audio-Instanzen.
 - 9×9, drei logisch geprüfte Schwierigkeiten: einzelne Kandidaten, versteckte
   Einzelwerte sowie gebundene Kandidaten/Paare. Neun selbst erstellte Vorlagen
   werden durch Sudoku-erhaltende Zeilen-/Spalten-/Band-/Ziffernpermutationen und
@@ -113,30 +147,30 @@ unverändert; reduzierte Bewegung und Tastaturfokus werden weiter berücksichtig
 - Ruhiger, lokal ausgelieferter Ambient-Loop und dezente Web-Audio-Effekte.
   Jeder bewusste Tap zur Feldauswahl wird mit einem kurzen Ton bestätigt, auch
   beim erneuten Antippen desselben Feldes. Der Geräusche-Schalter schaltet ihn stumm.
-  Musik und Geräusche sind im Pausenmenü unabhängig schaltbar und werden
+  Musik und Geräusche sind im Einstellungsdialog unabhängig schaltbar und werden
   gespeichert. Kein Autoplay vor einer Interaktion; Pause und Tabwechsel stoppen
   die Musik, Fortsetzen setzt an derselben Stelle an. Details: `design/jackdoku/AUDIO.md`.
 - Zwölf optionale illustrierte Hintergründe, separat auswählbar in einer Galerie
-  im Pausenmenü. „Ohne Hintergrund“ bleibt Standard. Sanfte CSS-Animationen sind
+  im Einstellungsdialog. „Ohne Hintergrund“ bleibt Standard. Sanfte CSS-Animationen sind
   unabhängig abschaltbar und respektieren reduzierte Bewegung sowie Tabwechsel.
   Auswahl und Bewegungseinstellung bleiben im vorhandenen Einstellungsschlüssel.
   Die Bildauswahl wird sofort übernommen und schließt die Galerie bzw. das
   Einstellungsfenster – auch beim erneut gewählten Bild oder „Ohne Hintergrund“.
   Ein zuvor laufendes Spiel geht weiter; vor dem Öffnen pausierte Spiele bleiben
-  pausiert. Die Galerie aus dem Pausenmenü kehrt dorthin zurück, ohne Spielstart.
+  pausiert. Aus dem Pausenmenü geöffnete Einstellungen kehren dorthin zurück, ohne Spielstart.
   Bilder: `public/images/jackdoku/backgrounds/`, Prompts und Konzept:
   `design/jackdoku/background-prompts.json`, `design/jackdoku/BACKGROUNDS.md`.
 - Touch mit großen Elementtasten, Tastatur 1–9/Pfeile/Entf, N, Strg/Cmd+Z und
   Leertaste/P für Pause; freiwilliger Browser-Vollbildmodus über den Header-Button
   (kein zusätzlicher Schalter im Pausenmenü), gemeinsames X,
-  automatische Pause beim Verlassen des Tabs, Startbestätigungen mit Widerruf.
+  automatische Pause beim Verlassen des Tabs und frei zugängliche Datenschutzinformationen.
 - Eigene Datenschutz-/Nutzungs-/Anleitungsseiten in vier Sprachen, Druckansicht,
   SEO/Schema, SVG-Markenzeichen und PNG-Vorschau aus der nativen SVG-Quelldatei
   `design/jackdoku/preview-source.svg` (kein generiertes Foto).
 
-Schlüssel: `jacktools.jackdoku.run.v1`, `.settings.v1`, `.stats.v1`, `.entry.v1`.
+Schlüssel: `jacktools.jackdoku.run.v1`, `.settings.v1`, `.stats.v1`.
 Der Pausenmenüpunkt „Lokale Spieldaten löschen“ entfernt Rätsel/Einstellungen/
-Bestwerte, nicht die separat verwalteten Bestätigungen. Blockierter Speicher
+Bestwerte. Der alte `.entry.v1`-Marker wird nur noch entfernt. Blockierter Speicher
 verhindert das Spielen nicht; dann warnt das Menü und das X fragt vor dem Verlust
 der Sitzung nach. Keine JackDoku-Backend-Anfragen, keine Werbung, kein Konto.
 Tägliche Rätsel, globale Bestenliste und Company-Integration sind Folgeausbau,
@@ -171,8 +205,8 @@ Ein gemeinsames, in DE/EN/ES/FR beschriftetes X führt zur jeweiligen Games-Star
 Bei laufender Partie fragt der echte Spielcontroller vor dem Pausieren seinen Zustand ab:
 Die Rückfrage veröffentlicht oder löscht nichts; Abbrechen lässt das Spiel pausiert.
 Der bestehende Browser-Vollbildmodus bleibt freiwillig. X und Rückfrage liegen innerhalb
-seines Elements und sind deshalb auch dort verfügbar. Die Startbestätigung bleibt
-verpflichtend; ihr eigenes X erlaubt nur die Navigation zurück zur Übersicht.
+seines Elements und sind deshalb auch dort verfügbar. Auch der Informationsdialog
+„Datenschutz & Daten“ bietet ein X zur Navigation zurück zur Übersicht.
 Auf kurzen Displays scrollt allein die Menüfläche, nicht zusätzlich die Website oder
 jede einzelne Menükarte. Safe-Area-Abstände berücksichtigen Geräte-Aussparungen.
 Zentrale Implementierung: `game-viewport.ts`, `game-viewport.css` und `GameExit.astro`.
@@ -205,7 +239,7 @@ Kanalzustände. Die bisherigen Menüschalter bleiben als synchronisierte Abkürz
 Öffnen während einer Partie pausiert den echten Controller und leert gehaltene
 Eingaben. Fertig, X und Escape führen über den bestehenden **3–2–1-Countdown**
 zur unveränderten Partie zurück. Öffnen aus Start-, Pausen- oder Ergebnisansichten
-startet dagegen nichts. Fokusverlust/Tabwechsel, fehlende Bestätigungen, Spielende,
+startet dagegen nichts. Fokusverlust/Tabwechsel, ein anderes offenes Dialogfenster, Spielende,
 Fehler und Verlassen der Seite verhindern automatisches Fortsetzen. Tastaturfokus
 bleibt im nativen Dialog; Fahr-/Pause-/Neustart-Tasten und Racer-Gamepads steuern
 keine Partie hinter dem Fenster. JackDoku behält sein bewusst countdownfreies
@@ -414,8 +448,8 @@ Games ist außerdem im gemeinsamen Build-/ZIP-Runner registriert.
   Soundeffekte und ruhige, lokal synthetisierte Werkstattmusik getrennt abschaltbar.
   Musik startet erst nach dem Countdown, pausiert mit dem Spiel und benötigt keine
   externen Audiodateien. Fokusverlust pausiert das Spiel.
-- Alle vier Sprachen, eigene Anleitung und Spielhinweise. Startbestätigungen werden
-  getrennt unter `jacktools.robby-quest.entry.v1` gemerkt und können im Menü widerrufen werden.
+- Alle vier Sprachen, eigene Anleitung und Spielhinweise; frei zugängliche Dokumente
+  im Menü „Datenschutz & Daten“. Vor dem Spielen sind Kenntnisnahme der Datenschutzhinweise und Annahme der Nutzungsbedingungen erforderlich.
 - Fortschritt nur für den aktuellen Seitenaufruf. Noch keine Bestenliste, Spielstandspeicherung,
   Musik oder zusätzlichen Level. Das Vorschaubild ist ausdrücklich ein Konzeptbild.
 
@@ -880,100 +914,18 @@ removed. The dialog's ranking and publication controls are unchanged. Only the
 standard Google head script remains; account-managed placements require separate
 review and gameplay exclusions.
 
-## Portalhinweise und Startbestätigung
+## Portalhinweise und Spielinformationen
 
-`/[lang]/usage/` enthält allgemeine Nutzungshinweise für Games. Die ausführliche
-Racer-Beschreibung ist separat unter `/[lang]/jacktools-racer-info/` erreichbar
-(„Mehr Infos“ auf der Spielkachel). Beide sind in vier Sprachen vorhanden;
-Datenschutz/Nutzungsbedingungen bleiben DE/EN mit klar gekennzeichneten Links.
+`/[lang]/usage/` enthält allgemeine Nutzungshinweise für Games. Ausführliche
+Spielbeschreibungen, Dokumente und Hinweise sind vor dem Start erreichbar.
+Die Racer-Dokumente bleiben in DE/EN mit klar gekennzeichneten Sprach-Fallbacks;
+die anderen Spiele bieten Dokumente in allen vier Sprachen.
 
-Ohne gespeicherte, aktuelle Bestätigung fordert direkt beim Öffnen ein nativer
-Dialog drei unvorbelegte Bestätigungen: mindestens 18 Jahre (Selbstauskunft),
-Nutzungsbedingungen akzeptiert/Nutzungshinweise gelesen, Datenschutz zur Kenntnis
-genommen. Zusätzlich klarer Hinweis: Arcade-Fahrphysik und riskante Manöver nicht
-im öffentlichen Straßenverkehr nachahmen. Escape schließt den Bestätigungsdialog niemals;
-auch Neustart und alternative Eingaben führen durch dieselbe Startprüfung.
-Die erste Bestätigung führt ins Startmenü, ohne ein Rennen zu starten. Erst beim
-anschließenden Losfahren beginnen Countdown und Ticketanfrage. Ohne gültige Bestätigungen bleibt der Dialog offen; „Zur Spielbeschreibung“
-führt stattdessen auf die lokalisierte Informationsseite zurück. Bei Neustarts auf
-demselben Gerät keine Wiederholung: Ein versionierter Local-Storage-Marker
-(`jacktools.racer.entry-confirmation.v1`) enthält nur Hinweisversion und
-`confirmed: true`. Kein Cookie, Session-Storage, Geburtstag, Zeitstempel,
-Identitätsdokument oder Bestätigungs-Upload. Neue Hinweisversionen müssen den
-Revisionswert in `race-entry-storage.ts` erhöhen und werden erneut bestätigt.
-Zurücknehmen/einen Schalter ausschalten löscht den Marker; andere Tabs pausieren
-und fragen erneut. „Lokale Einstellungen“ löscht ihn ebenfalls. Blockierter
-Speicher fällt auf die aktuelle Seite zurück. Werbeeinwilligung, Bestwerte und
-Design-Speicherung werden dadurch nicht aktiviert.
-
-Die 18+-Vorgabe ist eine Betreiberentscheidung für diesen Prototyp, keine
-behördliche Altersfreigabe oder belastbare Altersverifikation. Diese technische
-Umsetzung ersetzt keine rechtliche Prüfung der Altersregelung, Bedingungen und
-Datenschutzhinweise vor Veröffentlichung.
-
-### Druckansicht und Schiebeschalter
-
-Impressum, Datenschutz, Nutzungsbedingungen und allgemeine Nutzungshinweise
-verwenden die gemeinsame A4-Druckansicht (Browser-Drucken / als PDF speichern).
-Weißes Papier, schwarze 11-pt-Schrift, feste Ränder und umbruchgeschützte
-Überschriften sind unabhängig von Farbpalette, Nachtmodus und Textzoom. Header,
-Footer, Hintergrundanimationen, Dialoge und reine Zurück-/Navigationslinks werden
-nicht mitgedruckt. Kein zusätzlicher Druckbutton. `legal-print.spec.ts` prüft alle
-zehn vorhandenen Sprach-/Dokumentkombinationen und erzeugt Desktop-Test-PDFs.
-
-Bestätigungen im Einstiegsdialog sind unvorbelegte native Checkboxen mit
-Switch-Rolle und sichtbarem Schieberegler. Die Ein/Aus-Einstellungen im Rennmenü
-haben ebenfalls Schieberegler; Verhalten und Speicherentscheidungen bleiben
-unverändert. Tastaturfokus, reduzierte Bewegung und erzwungene Systemfarben
-werden berücksichtigt.
-
-Im Start-/Pausenmenü öffnet „Datenschutz & Bestätigungen“ denselben Dialog erneut,
-auch im Vollbild. „Bestätigungen zurücknehmen“ setzt alle drei Schalter zurück;
-das Rennen bleibt pausiert und Start/Fortsetzen ist bis zur erneuten Bestätigung
-gesperrt. Auch das Ausschalten eines einzelnen Schalters hebt die Bestätigung
-auf. Reines Ansehen und erneutes Bestätigen ändern die Auswahl nicht. Während der Dialog offen ist, können
-Tastatur- oder Gamepad-Pausentasten die Fahrt nicht im Hintergrund fortsetzen.
-Dies betrifft nur die browserlokale Startbestätigung, nicht Werbeeinwilligung oder
-die separaten lokalen Speicheroptionen.
-
-Das Zurücknehmen lässt den Bestätigungsdialog offen und setzt alle drei Schalter
-zurück. Escape und native Schließanfragen können ihn unabhängig vom Bestätigungsstand
-nicht schließen. „Zur Spielbeschreibung“ ist ein echter Navigationslink, kein Schließen
-des Dialogs; erst explizites erneutes Bestätigen gibt das Rennmenü wieder frei.
-
-### Gegner-Bremslichter
-
-Die KI verzögert bereits vor Kurven, hinter Verkehr/Spieler und beim Wechsel zu
-einem niedrigeren Zieltempo. Das zentrale rote LED-Feld zeigt jetzt die tatsächlich
-zurückgelegte Bewegung je Simulationsschritt, nicht nur das freie Wunschtempo:
-ab 0,6 m/s² Verzögerung hellrot, ab 6,5 m/s² rot blinkend (2 Hz). Eine kurze
-Nachleuchtdauer von 0,35 s verhindert flackernde Einzelbilder; nach starkem Bremsen
-klingt die Warnung auch bei anschließend leichterem Bremsen wieder ab.
-Normale Fahrt bleibt gedimmt rot. Obere Lichtleiste, Konturen und Unterbodenlicht
-bleiben konstant, damit die Autos gut erkennbar bleiben. Jede KI besitzt ein
-unabhängiges Bremslichtmaterial, ohne zusätzliche Echtzeit-Lichtquellen. Spiegel
-zeigen denselben Zustand. Die Blinkphase nutzt die Rennzeit und friert bei Pause
-ein; bei reduzierter Bewegung leuchtet auch die starke Warnung konstant.
-Beim Wiederverwenden eines entfernten Autos wird der Bremszustand zurückgesetzt.
-
-### Ruhige Bestenlisten-Filter
-
-Zeitraumwechsel auf der Übersicht, im Rennmenü und in der Rangvorschau lassen die
-vorherigen Werte weich ausblenden und zeigen einen zentrierten Spinner. Er bleibt
-mindestens 2 Sekunden sichtbar, bei längeren Anfragen bis zur Antwort. Netzwerk-
-anfragen beginnen sofort; nur die Darstellung wartet. Nur die neuesten Ergebnisse
-werden übernommen; neue Tabellen blenden lokal in 300 ms ein. Bereits gemessene Ergebnishöhe und Statuszeilen bleiben reserviert,
-sodass weniger/fehlende Einträge den Footer oder Dialog nicht zusammenschieben.
-Die Seite wird nicht neu geladen und ihre gemeinsame Eingangsanimation wird
-nicht wiederholt. Reduzierte Bewegung/Systemkontrast deaktivieren die Animation.
-Ein erneuter Klick auf den bereits ausgewählten Zeitraum startet keine Anfrage.
-
-Die Spinner-Darstellung wird mit der Tabelle überblendet (220 ms hinein/300 ms
-zurück). Fehler und leere Zeiträume beenden den Spinner ebenfalls erst nach der
-Mindestanzeige. Bei reduzierter Bewegung bleibt die Ladeanzeige statisch. Die
-Top-10-Fläche reserviert schon initial Platz, damit der Spinner mittig steht und
-die erste Antwort die Seite möglichst wenig verschiebt. Browser-Tests prüfen
-schnelle Antworten, langsame Antworten (>2 s) und stabile Höhen auf Desktop/Mobil.
+Der gemeinsame Dialog verlangt die oben beschriebenen zwei Bestätigungen, ohne
+Altersabfrage. Solange eine Bestätigung fehlt, bleibt er offen; Zurück führt zur
+Spielbeschreibung statt ins Spiel. Bei bereits bestätigten Hinweisen ist der
+Dialog frei schließbar. Schließen oder Lesen aktiviert keine optionale Speicherung
+oder Ergebnisveröffentlichung und setzt eine pausierte Partie nicht automatisch fort.
 
 ## Rundstrecke: Neon-Ring v1
 
@@ -1555,7 +1507,7 @@ Es entsteht kein eigener Menü-Scroller und keine abgeschnittene Maximalhöhe.
 Die freiwillig aufgeklappte Anleitung kann weiterhin die Seite verlängern.
 Auf Smartphones bleibt das großzügige einspaltige Layout mit normalem Seiten-
 Scrollen erhalten. Die Umordnung gilt auch für Start-, Neustart- und Ergebnis-
-Menüs; Einblenden, Bestätigungen und Spiellogik bleiben unverändert.
+Menüs; Einblenden und Spiellogik bleiben unverändert.
 Browserregressionen prüfen 1366×768, 1280×720 und 1024×600 in DE/EN/ES/FR,
 Vollbild ohne innere Scrollleiste sowie das Smartphone-Layout.
 
@@ -1926,7 +1878,7 @@ Die Spielaktionen stehen als eigene Gruppe **Abenteuer** zusammen: Start bzw.
 Fortsetzen als Hauptaktion, darunter Levelwahl und Neustart nebeneinander.
 **Einstellungen** bündelt ausschließlich Sound und Musik. Vollbild wird nur über
 den Icon-Button im Spielheader ein- und ausgeschaltet. Auf kleinen Geräten stehen
-die Audio-Einstellungen untereinander. Hilfe, Datenschutz/Bestätigungen
+die Audio-Einstellungen untereinander. Hilfe, Datenschutz/Daten
 und Rückkehr zur Games-Seite bleiben davon getrennt. Native Fieldsets/Legenden
 machen die Gruppierung auch für assistive Technik nachvollziehbar. Überschriften
 sind in DE/EN/ES/FR übersetzt; IDs und bestehende Spiel-/Schalterfunktionen bleiben.
@@ -1963,7 +1915,7 @@ sichtbare/klickbare Navigation nach längerem Scrollen und die direkte Levelwahl
   außerhalb der Top 100. Vorschau mit zwei Nachbarn davor/danach, Veröffentlichung
   nur per Button. Fehlversuche werden nicht gewertet. Freie Levelwahl ist erlaubt.
 - Gemeinsamer stabiler Spinner/Überblendung; weiterhin nur ein Scrollbereich.
-  UI, Spielanleitung und Datenschutz in DE/EN/ES/FR. Bestätigungsrevision 2026-12-23.
+  UI, Spielanleitung und Datenschutz in DE/EN/ES/FR. Bestätigungsrevision siehe `GAME_CONFIRMATION_REVISION`.
 - `backend/migrations/006_robby_leaderboard.sql` wird beim Backendstart automatisch
   angewendet. Bestehende `GAMES_ENABLED`, `GAMES_ALLOWED_ORIGINS` und
   `PUBLIC_BACKEND_URL` gelten unverändert, keine neuen .env-Schlüssel. Lokal läuft
@@ -1978,15 +1930,14 @@ sichtbare/klickbare Navigation nach längerem Scrollen und die direkte Levelwahl
   vergleichen die Caps gegen die tatsächlichen 24 Leveldefinitionen.
 - Noch offen: getrennte Abenteuerwertung für einen zusammenhängenden Durchlauf.
 
-### Robby Quest: kompakter Bestätigungsdialog
+### Robby Quest: kompakte Datenschutzinformationen
 
-Ab 900 px Bildschirmbreite stehen Einführung/Sicherheit links und die drei
-Bestätigungen samt Dokumentlinks rechts. Hinweis und Aktionen nutzen die zweite
-Zeile, Widerruf bzw. Statusmeldungen eine zusätzliche kompakte Zeile. Damit passt
-der Dialog auch auf 900/1024 × 600 px ohne inneres Scrollen, in allen vier Sprachen
-und beim erneuten Öffnen/Widerrufen. Auf schmalen Geräten bleibt die einspaltige
-Ansicht mit Scrollmöglichkeit erhalten; auch bei starkem Zoom oder sehr geringer
-Höhe werden keine Inhalte abgeschnitten. Die Bestätigungslogik bleibt unverändert.
+Der gemeinsame Bestätigungsdialog zeigt zwei getrennte Slide-Toggles. Zusätzliche
+Datenhinweise sind bei Bedarf aufklappbar, damit die Bestätigung auch auf breiten,
+kurzen Bildschirmen ohne Scrollen passt. Auf schmalen Bildschirmen oder bei starkem
+Zoom bleibt Scrollen als Fallback möglich. Fehlt eine Bestätigung, ist Escape gesperrt
+und Zurück führt zur Spielbeschreibung. Beide Bestätigungen werden pro Hinweisversion
+lokal gemerkt und können durch Ausschalten der Schalter zurückgenommen werden.
 
 ### Robby Quest: Veröffentlichung direkt nach Levelabschluss
 
@@ -2009,7 +1960,7 @@ Ergebnis bleibt vorgemerkt und die Sitzungspräferenz unverändert.
   gefragt. Escape überspringt nur diesen Lauf und merkt keine Antwort.
 - Auswahl gilt ausschließlich in dieser geöffneten Spielsitzung, nicht im
   LocalStorage; Neuladen beginnt wieder mit Nachfragen. Sie ist unabhängig von
-  Alter-/Datenschutzbestätigungen und Werbeeinwilligungen.
+  den Bestätigungen zu Datenschutzhinweisen und Nutzungsbedingungen; diese erteilen keine Veröffentlichungserlaubnis.
 - Beide Auswahlfelder im Pausenmenü unter „So wird gespielt“ sowie oben in der
   Bestenliste sind synchron: Nachfragen / automatisch / nicht veröffentlichen.
 - Automatische Veröffentlichung läuft im Hintergrund, ohne den nächsten Level

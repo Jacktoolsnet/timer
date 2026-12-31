@@ -1,4 +1,5 @@
 ---
+import GameConfirmationDetails from './GameConfirmationDetails.astro';
 import Layout from '../layouts/Layout.astro';
 import {jackdokuCopy} from '../lib/jackdoku-copy';
 import type {Language} from '../lib/i18n';
@@ -6,7 +7,7 @@ const {lang,kind}=Astro.props as {lang:Language;kind:'privacy'|'terms'|'usage'},
 ---
 <Layout lang={lang} title={c[kind]+' · JackDoku'} description={c.description} route={'jackdoku-'+kind} noindex={kind!=='usage'} legal>
  <article class="legal-page"><p class="eyebrow">JACKTOOLS / JACKDOKU</p><h1>{c[kind]}</h1>
-  {kind==='privacy'?<><p>{c.privacyBody}</p><h2>{c.saved}</h2><p>{c.storageBody}</p><p><a href={'/'+portalLang+'/privacy/'}>{c.portalPrivacy}</a></p></>:kind==='terms'?<><p>{c.termsBody}</p><p><a href={'/'+portalLang+'/terms/'}>{c.portalTerms}</a></p></>:<><h2>Sudoku · 9×9</h2><p>{c.rules}</p><h2>{c.usage}</h2><p>{c.controls}</p><p>{c.helpBody}</p><h2>{c.display}</h2><p>{c.description}</p></>}
+  {kind==='privacy'?<><p>{c.privacyBody}</p><h2>{c.saved}</h2><p>{c.storageBody}</p><GameConfirmationDetails lang={lang} game="doku"/><p><a href={'/'+portalLang+'/privacy/'}>{c.portalPrivacy}</a></p></>:kind==='terms'?<><p>{c.termsBody}</p><GameConfirmationDetails lang={lang} game="doku" kind="terms"/><p><a href={'/'+portalLang+'/terms/'}>{c.portalTerms}</a></p></>:<><h2>Sudoku · 9×9</h2><p>{c.rules}</p><h2>{c.usage}</h2><p>{c.controls}</p><p>{c.helpBody}</p><h2>{c.display}</h2><p>{c.description}</p></>}
   <nav class="legal-nav">{(['privacy','terms','usage'] as const).map(doc=><a href={'/'+lang+'/jackdoku-'+doc+'/'}>{c[doc]}</a>)}</nav><p><a href={'/'+lang+'/jackdoku/'}>{c.play}</a> · <a href={'/'+lang+'/jackdoku-info/'}>{c.more}</a></p>
  </article>
 </Layout>

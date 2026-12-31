@@ -1,4 +1,4 @@
-import {test,expect} from '@playwright/test';
+import {test,expect} from './fixtures';
 test('empty Invaders leaderboard has visible contrasting artwork in both themes',async({page},info)=>{
  await page.emulateMedia({reducedMotion:'reduce'});
  await page.route('**/*',route=>{

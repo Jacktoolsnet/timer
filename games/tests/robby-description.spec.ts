@@ -1,4 +1,4 @@
-import {test,expect} from '@playwright/test';
+import {test,expect} from './fixtures';
 import {robbyCopy} from '../src/lib/robby-copy';
 import company from '../../company/src/lib/robby-company.json' with {type:'json'};
 import blog from '../../company/src/lib/robby-blog.json' with {type:'json'};

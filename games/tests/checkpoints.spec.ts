@@ -71,7 +71,7 @@ test('HUD groups instruments on the left and shows a live track radar on the rig
  await expect(page.locator('#race-time')).toHaveText(frozen!);
  expect(await radar.evaluate(el=>(el as HTMLCanvasElement).toDataURL())).toBe(frozenMap);
  if(testInfo.project.name==='desktop'){
-  await page.locator('#race-fullscreen').click();
+  await page.locator('#race-hud-fullscreen').click();
   await expect.poll(()=>page.evaluate(()=>document.fullscreenElement?.id)).toBe('race-shell');
   const fullscreenPanel=await panel.boundingBox(),fullscreenStage=await page.locator('#race-stage').boundingBox();
   expect(fullscreenPanel!.y-fullscreenStage!.y).toBeCloseTo(22,0);

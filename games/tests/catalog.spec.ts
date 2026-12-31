@@ -36,8 +36,8 @@ test('catalogue shows read-only top ten, periods, errors, empty state and locali
  const more=page.getByRole('article',{name:'JackTools Racer'}).getByRole('link',{name:'Mehr Infos'});await expect(more).toHaveAttribute('href','/de/jacktools-racer-info/');
  await expect(board.locator('[data-catalog-period]')).toHaveCount(3);
  await board.getByRole('button',{name:'Diese Woche',exact:true}).click();
- await expect(board.locator('[data-catalog-status]')).toHaveText('Bestenliste gerade nicht erreichbar.');
- await expect(board.getByRole('button',{name:'Erneut laden'})).toBeVisible();
+ await expect(board.locator('[data-catalog-status]')).toHaveText('Die Ranglistenwerte können aktuell nicht geladen werden.');
+ await expect(board.getByRole('button',{name:'Erneut laden'})).toHaveCount(0);
  await board.getByRole('button',{name:'Gesamt',exact:true}).click();
  await expect(board.locator('[data-leaderboard-empty]')).toBeVisible();
  await expect(board.locator('[data-empty-title]')).toHaveText('Die Pole Position wartet auf dich');
@@ -146,7 +146,7 @@ test('Invaders tile has its own localized read-only top ten and independent peri
   await expect(racer.locator('tbody tr')).toHaveCount(1);
   if(lang==='de'){
    await board.locator('[data-catalog-period=week]').click();
-   await expect(board.locator('[data-catalog-retry]')).toBeVisible();await expect(empty).toBeHidden();
+   await expect(board.locator('[data-catalog-retry]')).toHaveCount(0);await expect(empty).toBeHidden();
    await board.locator('[data-catalog-period=today]').click();await expect(board.locator('tbody tr')).toHaveCount(10);
    await board.screenshot({path:info.outputPath('invaders-catalog-board.png')});
   }

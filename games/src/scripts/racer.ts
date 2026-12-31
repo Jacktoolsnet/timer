@@ -12,7 +12,7 @@ import {updateDraftIndicator} from '../lib/draft-indicator';
 import {damageFraction,speedLimit} from '../lib/race-damage';
 import {blindSpots} from '../lib/blind-spot';
 import {speedLabel} from '../lib/player-drive';
-import {createRaceEntry} from '../lib/race-entry';
+import {createGameInformation} from '../lib/game-information';
 import {createLeaderboardMenu} from './racer-leaderboard-menu';
 import {bindingActions,DEFAULT_BINDINGS,assignKey,boundAction,keyLabel,type BindingAction,type KeyBindings} from '../lib/race-keyboard';
 import {createRaceMirrors} from '../lib/race-mirrors';
@@ -46,7 +46,7 @@ const stage=document.querySelector<HTMLElement>('#race-stage')!;
 const canvas=document.querySelector<HTMLCanvasElement>('#race-canvas')!;
 const t=JSON.parse(shell.dataset.copy!) as Labels;
 const leaderboard=createLeaderboardMenu(shell,t);
-const entry=createRaceEntry(shell.querySelector<HTMLDialogElement>('#race-entry-dialog')!,()=>{if(running)setRunning(false);clearInput();});
+const entry=createGameInformation(shell.querySelector<HTMLDialogElement>('#race-entry-dialog')!,()=>setRunning(false));
 const overlay=document.querySelector<HTMLElement>('#race-overlay')!;
 const title=document.querySelector<HTMLElement>('#race-overlay-title')!;
 const body=document.querySelector<HTMLElement>('#race-overlay-body')!;
@@ -54,7 +54,7 @@ const start=document.querySelector<HTMLButtonElement>('#race-start')!;
 entry.request(()=>start.focus({preventScroll:true}));
 const pause=document.querySelector<HTMLButtonElement>('#race-pause')!;
 const restart=document.querySelector<HTMLButtonElement>('#race-restart')!;
-const fullscreen=document.querySelector<HTMLButtonElement>('#race-fullscreen')!;
+const fullscreen=document.querySelector<HTMLButtonElement>('#race-hud-fullscreen')!;
 const speed=document.querySelector<HTMLElement>('#race-speed')!;
 const gForce=document.querySelector<HTMLElement>('#race-g-force')!;
 const region=document.querySelector<HTMLElement>('#race-region')!;
@@ -139,8 +139,8 @@ function showOverlay(){
 let renderFrame:()=>void=()=>{};
 function setRunning(next:boolean,focusButton=false){
  if((next&&gameExitOpen())||failed||(next&&(run.phase==='finished'||entry.open)))return;
- if(next&&!entry.accepted){clearInput();entry.request(()=>setRunning(true));return;}
- if(next&&!started)leaderboard.start(race.courseSeed);
+ if(next&&!entry.accepted){entry.request(()=>setRunning(true,focusButton));return;}
+  if(next&&!started)leaderboard.start(race.courseSeed);
  if(next&&!running&&started){resumeCheckpointRun(run);lastCount='';}
  cancelBindingCapture();
  running=next;clearInput();resetFrameClock();
@@ -151,7 +151,7 @@ function setRunning(next:boolean,focusButton=false){
 }
 connectGameExit(shell,{hasProgress:()=>started&&run.phase!=='finished'&&!failed,pause:()=>{if(running)setRunning(false);}});
 const audioSettings=connectGameAudioSettings(shell,{
- controls:{sound,music},canOpen:()=>!failed&&entry.accepted&&!entry.open,
+ controls:{sound,music},canOpen:()=>!failed&&!entry.open,
  isRunning:()=>running,pause:()=>setRunning(false),
  resume:()=>{if(started&&run.phase!=='finished')setRunning(true);},
 });
@@ -192,9 +192,7 @@ privacyMenu.addEventListener('click',()=>{
  clearInput();entry.review(()=>privacyMenu.focus({preventScroll:true}));
 });
 fullscreen.addEventListener('click',async()=>{try{if(document.fullscreenElement===shell)await document.exitFullscreen();else if(shell.requestFullscreen)await shell.requestFullscreen();else status.textContent=t.fullscreenError;}catch{status.textContent=t.fullscreenError;}});
-const hudFullscreen=document.querySelector<HTMLButtonElement>('#race-hud-fullscreen')!;
-hudFullscreen.addEventListener('click',()=>fullscreen.click());
-function syncFullscreen(){const active=document.fullscreenElement===shell,label=active?t.exitFullscreen:t.fullscreen;buttonLabel(fullscreen,label);for(const button of [fullscreen,hudFullscreen]){button.setAttribute('aria-pressed',String(active));button.setAttribute('aria-label',label);button.title=label;}}
+function syncFullscreen(){const active=document.fullscreenElement===shell,label=active?t.exitFullscreen:t.fullscreen;fullscreen.setAttribute('aria-pressed',String(active));fullscreen.setAttribute('aria-label',label);fullscreen.title=label;}
 document.addEventListener('fullscreenchange',syncFullscreen);syncFullscreen();
 const bindingButtons=[...document.querySelectorAll<HTMLButtonElement>('[data-bind-action]')];
 const keyStatus=document.querySelector<HTMLElement>('#race-key-status')!;

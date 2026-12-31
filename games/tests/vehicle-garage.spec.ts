@@ -25,7 +25,7 @@ test('garage inside every race menu isolates pause and arrow input and never res
  test.setTimeout(150000);const errors:string[]=[];page.on('pageerror',e=>errors.push(e.message));
  for(const [route,prefix] of [['jacktools-racer','race'],['jacktools-racer-circuit','circuit'],['jacktools-racer-speedway','circuit']]){
   await page.goto('/de/'+route+'/');const shell=page.locator('#'+prefix+'-shell');await expect(shell).toHaveAttribute('data-state','ready',{timeout:45000});
-  if(route==='jacktools-racer'&&info.project.name==='desktop'){await page.locator('#race-fullscreen').click();await expect.poll(()=>page.evaluate(()=>!!document.fullscreenElement)).toBe(true);}
+  if(route==='jacktools-racer'&&info.project.name==='desktop'){await page.locator('#race-hud-fullscreen').click();await expect.poll(()=>page.evaluate(()=>!!document.fullscreenElement)).toBe(true);}
   await page.locator('.garage-launch').click();await expect(page.locator('#vehicle-status')).toBeHidden();await page.locator('[data-vehicle-id=future-bike]').click();await expect(page.locator('#vehicle-stage')).toHaveAttribute('data-model','jacktools-future-bike-v1');await page.locator('#vehicle-stage').focus();await page.keyboard.press('Space');await page.keyboard.press('ArrowUp');await expect(shell).toHaveAttribute('data-state','ready');
   if(route==='jacktools-racer')await page.locator('#vehicle-dialog').screenshot({path:info.outputPath('garage-in-race-menu.png')});
   await page.locator('#vehicle-dialog [data-garage-close]').first().click();await expect(page.locator('#vehicle-dialog')).not.toBeVisible();await expect(shell).toHaveAttribute('data-state','ready');await expect(page.locator('.garage-launch')).toBeFocused();

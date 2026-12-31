@@ -1,4 +1,5 @@
-import {test,expect} from '@playwright/test';
+import {test,expect} from './fixtures';
+import {leaderboardCopy} from '../src/lib/leaderboard-copy';
 import {ROBBY_LEVEL_COUNT} from '../src/lib/robby-expansion-levels';
 import {robbyCampaignCopy} from '../src/lib/robby-campaign-copy';
 for(const lang of ['de','en','es','fr'] as const){
@@ -36,8 +37,8 @@ for(const lang of ['de','en','es','fr'] as const){
   await expect(board.locator('[data-leaderboard-empty] [data-robby-artwork]')).toBeVisible();
   await board.locator('[data-catalog-period=all]').click();await expect(board).not.toHaveAttribute('aria-busy','true');
   expect(requests.at(-1)!.searchParams.get('period')).toBe('all');expect(requests.at(-1)!.searchParams.get('track')).toBe('level-02');
-  fail=true;await select.selectOption('2');await expect(board.locator('[data-catalog-retry]')).toBeVisible();
-  fail=false;await board.locator('[data-catalog-retry]').click();await expect(board.locator('tbody tr')).toHaveCount(1);
+  fail=true;await select.selectOption('2');await expect(board.locator('[data-catalog-status]')).toHaveText(leaderboardCopy[lang].leaderboardError);await expect(board.locator('[data-catalog-retry]')).toHaveCount(0);
+  fail=false;await board.locator('[data-catalog-period=week]').click();await expect(board.locator('tbody tr')).toHaveCount(1);
   await select.selectOption(String(ROBBY_LEVEL_COUNT-1));await expect(board).not.toHaveAttribute('aria-busy','true');
   expect(requests.at(-1)!.searchParams.get('track')).toBe('level-100');
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);

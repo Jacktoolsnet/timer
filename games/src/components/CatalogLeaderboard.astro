@@ -35,7 +35,6 @@ const base=import.meta.env.DEV?'':import.meta.env.PUBLIC_BACKEND_URL||'https://b
  <div class="catalog-results" data-catalog-results>
  <p data-catalog-status role="status" aria-live="polite">{t.leaderboardLoading}</p>
  {isRobby?<div class="catalog-empty" data-leaderboard-empty hidden role="status" aria-live="polite"><div class="catalog-empty-art" aria-hidden="true"><RobbyArtwork/></div><h5 data-empty-title>{robby.empty}</h5><p>{robby.emptyBody}</p><a class="catalog-empty-play" href={'/'+lang+'/jacktools-robby-quest/'}>{robbyCopy[lang].start}<span aria-hidden="true"> →</span></a></div>:isInvaders?<div class="catalog-empty" data-leaderboard-empty hidden role="status" aria-live="polite"><div class="catalog-empty-art" aria-hidden="true"><InvadersTurretArtwork/></div><h5 data-empty-title>{inv.emptyTitle}</h5><p>{inv.emptyBody}</p><a class="catalog-empty-play" href={'/'+lang+'/jackinvaders/'}>{invadersBoardCopy(lang).play}<span aria-hidden="true"> →</span></a></div>:<LeaderboardEmpty lang={lang} playHref={'/'+lang+'/jacktools-racer-modes/'}/>}
- <button type="button" class="catalog-retry" data-catalog-retry hidden>{t.leaderboardRetry}</button>
  <div class="catalog-table-wrap" data-catalog-table hidden tabindex="0" role="region" aria-label={title}>
  <table><thead><tr><th scope="col">{t.leaderboardRank}</th><th scope="col">{t.points}</th><th scope="col">{isRobby?robby.steps:isInvaders?inv.wave:t.distance}</th><th scope="col">{isRobby?robby.time:isInvaders?inv.kills:t.leaderboardCheckpoints}</th></tr></thead><tbody></tbody></table>
  </div>
@@ -69,7 +68,7 @@ const base=import.meta.env.DEV?'':import.meta.env.PUBLIC_BACKEND_URL||'https://b
  .catalog-board .eyebrow{justify-content:flex-start;margin:0 0 6px;font-size:10px;letter-spacing:1px}
  h4{margin:0;font-size:clamp(20px,2.2vw,24px);font-weight:650}
  .catalog-periods{display:flex;flex-wrap:wrap;gap:6px}
- .catalog-periods button,.catalog-retry{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:11px 15px;color:var(--text);font-size:13px}
+ .catalog-periods button{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:11px 15px;color:var(--text);font-size:13px}
  .catalog-periods button[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:var(--bg)}
  [hidden]{display:none!important}
  .catalog-results{display:flow-root;min-height:550px}

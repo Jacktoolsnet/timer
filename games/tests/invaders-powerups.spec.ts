@@ -1,4 +1,4 @@
-import {test,expect} from '@playwright/test';
+import {test,expect} from './fixtures';
 for(const kind of ['double','shield','repair'] as const)test('rare '+kind+' supply catches in the real cockpit, pauses and resets',async({page},info)=>{
  test.setTimeout(150000);const errors:string[]=[];page.on('pageerror',e=>errors.push(e.message));
  await page.route('**/api/v1/games/invaders/**',r=>r.fulfill({json:r.request().url().includes('/tickets/')?{ticket:'a'.repeat(64)}:{entries:[],ownRun:null}}));
@@ -7,7 +7,7 @@ for(const kind of ['double','shield','repair'] as const)test('rare '+kind+' supp
   const body=source.replace('export function newClassic(', 'function powerOriginalNew(').replace('export function stepClassic(', 'function powerOriginalStep(');expect(body).not.toBe(source);
   await route.fulfill({response,body:body+`\nexport function newClassic(seed){const s=powerOriginalNew(seed);s.march=s.enemyFire=s.ufoDelay=99;s.powerDropMade=true;s.pickups=[{id:9999,kind:'${kind}',x:0,z:-6}];${kind==='repair'?'s.lives=2;s.hits=1;':''}return s;}export function stepClassic(s,input,dt){powerOriginalStep(s,input,dt);if(s.powerCollected&&!s.testCollectedAt)s.testCollectedAt=s.time;if('${kind}'==='shield'&&s.testCollectedAt&&s.time-s.testCollectedAt>1&&!s.testShieldFired){s.testShieldFired=true;s.bolts.push({id:s.id++,x:s.x,z:16.3,friendly:false});}}\n`});
  });
- await page.goto('/de/jackinvaders/');for(const name of ['age','terms','privacy'])await page.locator('#invaders-entry input[name='+name+']').check();await page.locator('#invaders-confirm').click();
+ await page.goto('/de/jackinvaders/');await expect(page.locator('#invaders-entry')).toBeHidden();
  const shell=page.locator('#classic-shell');await expect(shell).toHaveAttribute('data-state','ready',{timeout:45000});
  await expect(page.locator('[data-power-guide]')).toHaveCount(3);await page.locator('#classic-start').click();await expect(shell).toHaveAttribute('data-state','playing');
  await expect(page.locator('#classic-canvas')).toHaveAttribute('data-pickups',kind);await expect(page.locator('#classic-supply')).toBeVisible();

@@ -6,7 +6,7 @@ type Labels=ReturnType<typeof invadersBoardCopy>;
 export function createInvadersLeaderboardMenu(shell:HTMLElement,t:Labels){
  const api=createInvadersLeaderboardApi(shell.dataset.apiBase||'');
  const el=<T extends HTMLElement>(selector:string)=>shell.querySelector<T>(selector)!;
- const details=el<HTMLDetailsElement>('#invaders-leaderboard'),rows=el('#invaders-board-rows'),listStatus=el('#invaders-board-status'),retry=el<HTMLButtonElement>('#invaders-board-retry');
+ const details=el<HTMLDetailsElement>('#invaders-leaderboard'),rows=el('#invaders-board-rows'),listStatus=el('#invaders-board-status');
  const scroll=el('.race-board-scroll'),own=el('#invaders-board-own'),section=el('#invaders-submit-section');
  const submit=el<HTMLButtonElement>('#invaders-submit-run'),submitStatus=el('#invaders-submit-status');
  const dialog=el<HTMLDialogElement>('#invaders-rank-dialog'),publish=el<HTMLButtonElement>('#invaders-rank-publish'),cancel=el<HTMLButtonElement>('#invaders-rank-cancel');
@@ -30,7 +30,7 @@ export function createInvadersLeaderboardMenu(shell:HTMLElement,t:Labels){
   return tr;
  }
  async function load(){
-  const version=++requestVersion;const loading=boardTransition.begin();retry.hidden=true;listStatus.textContent=t.leaderboardLoading;
+  const version=++requestVersion;const loading=boardTransition.begin();listStatus.textContent=t.leaderboardLoading;
   details.setAttribute('aria-busy','true');
   try{
    const data=await api.list(period,ownRunId);await loading;if(version!==requestVersion)return;
@@ -39,7 +39,7 @@ export function createInvadersLeaderboardMenu(shell:HTMLElement,t:Labels){
    if(data.ownRun){
     const run=data.ownRun;own.textContent=t.leaderboardOwn+' · #'+number.format(run.rank)+' · '+number.format(run.points)+' '+t.score+' · '+t.wave+' '+number.format(run.wave)+' · '+number.format(run.kills)+' '+t.kills;own.hidden=false;
    }
-  }catch{await loading;if(version===requestVersion){rows.replaceChildren();scroll.hidden=true;own.hidden=true;empty.hidden=true;listStatus.textContent=t.leaderboardError;retry.hidden=false;}}
+  }catch{await loading;if(version===requestVersion){rows.replaceChildren();scroll.hidden=true;own.hidden=true;empty.hidden=true;listStatus.textContent=t.leaderboardError;}}
   finally{if(version===requestVersion){details.removeAttribute('aria-busy');boardTransition.finish();}}
  }
  let wasOpen=details.open;
@@ -50,7 +50,6 @@ export function createInvadersLeaderboardMenu(shell:HTMLElement,t:Labels){
   period=button.dataset.boardPeriod as LeaderboardPeriod;
   for(const b of periods)b.setAttribute('aria-pressed',String(b===button));void load();
  });
- retry.addEventListener('click',()=>void load());
  function syncPeriods(){
   for(const b of periods)b.setAttribute('aria-pressed',String(b.dataset.boardPeriod===period));
   for(const b of previewPeriods)b.setAttribute('aria-pressed',String(b.dataset.previewPeriod===period));

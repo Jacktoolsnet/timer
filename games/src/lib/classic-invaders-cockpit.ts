@@ -13,6 +13,7 @@ export const cockpitCopy={
 } satisfies Record<Language,Record<string,string>>;
 
 export const CLASSIC_COCKPIT_ASPECT=1.65;
+export const CLASSIC_COCKPIT_FOV=62;
 
 /** An isolated camera-space cockpit. Telemetry and effects never change game state. */
 export function createClassicCockpit(canvas?:HTMLCanvasElement,lang:Language='en'){
@@ -37,7 +38,9 @@ export function createClassicCockpit(canvas?:HTMLCanvasElement,lang:Language='en
  const box=(parent:T.Group,batch:Batch,w:number,h:number,d:number,x:number,y:number,z:number,r:[number,number,number]=[0,0,0])=>piece(parent,batch,new T.BoxGeometry(w,h,d),[x,y,z],r);
  const ring=(parent:T.Group,batch:Batch,radius:number,tube:number,x:number,y:number,z:number)=>piece(parent,batch,new T.TorusGeometry(radius,tube,6,24),[x,y,z]);
  // Chamfered armour, recessed seams and layered console shoulders.
- piece(body,'armor',panel(3.9,.7,.5),[0,-1.25,-1.65]);
+ // Keep the upper console edge fixed, but let its lower armour reach beyond
+ // the camera frustum on tall phones instead of revealing space below it.
+ const lowerArmour=add(panel(3.9,.7,.5),materials.armor,body,0,-1.25,-1.65);lowerArmour.name='cockpit-lower-armour';
  piece(body,'dark',panel(2.95,.38,.16),[0,-.99,-1.35]);
  box(body,'titanium',2.9,.045,.08,0,-.86,-1.43);
  for(const side of [-1,1]){
@@ -171,6 +174,10 @@ export function createClassicCockpit(canvas?:HTMLCanvasElement,lang:Language='en
  function setAspect(aspect:number){
   const fit=Math.min(1,aspect/CLASSIC_COCKPIT_ASPECT),verticalFit=T.MathUtils.lerp(fit,1,T.MathUtils.clamp((aspect-.75)/.5,0,1));
   scene.scale.set(.5*fit,.5*verticalFit,.5);scene.position.y=-.11*(1-verticalFit);frame.scale.y=1/verticalFit;
+  const armourRearDepth=(-lowerArmour.position.z+.25)*scene.scale.z;
+  const bottom=(-armourRearDepth*Math.tan(T.MathUtils.degToRad(CLASSIC_COCKPIT_FOV/2))-.02-scene.position.y)/scene.scale.y;
+  const armourHeight=Math.max(.7,-.9-bottom);
+  lowerArmour.scale.y=armourHeight/.7;lowerArmour.position.y=-.9-armourHeight/2;
  }
  return {scene,gun,twin,draw,texture,setAspect,dispose(){texture?.dispose();}};
 }

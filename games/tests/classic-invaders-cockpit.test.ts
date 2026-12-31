@@ -1,7 +1,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import * as T from 'three';
-import {createClassicCockpit,cockpitCopy} from '../src/lib/classic-invaders-cockpit.ts';
+import {createClassicCockpit,cockpitCopy,CLASSIC_COCKPIT_FOV} from '../src/lib/classic-invaders-cockpit.ts';
 import {newClassic} from '../src/lib/classic-invaders-engine.ts';
 
 test('detailed cockpit caches single/twin magnetic weapons, recessed telemetry and bounded batched detail',()=>{
@@ -51,5 +51,25 @@ test('physical console trim does not cover the telemetry and the rear cannon sta
    const target=display.localToWorld(new T.Vector3(x,y,0)),hit=new T.Raycaster(new T.Vector3(),target.clone().normalize()).intersectObjects(cockpit.scene.children,true)[0];assert.equal(hit.object.name,'live-system-display','armour, handrails and lamp housings must not obstruct the display');
   }
   const target=cockpit.gun.localToWorld(new T.Vector3(0,.13,.83)),hit=new T.Raycaster(new T.Vector3(),target.clone().normalize()).intersectObjects(cockpit.scene.children,true)[0];assert.equal(hit.object.name,'cockpit-batch-cyan');assert.equal(hit.object.parent?.name,'single-ion-cannon');
+ }
+});
+
+test('lower turret armour seals tall phone viewports without rebuilding or moving the instruments',()=>{
+ const cockpit=createClassicCockpit(),armour=cockpit.scene.getObjectByName('cockpit-lower-armour') as T.Mesh;
+ const geometry=armour.geometry,ray=new T.Raycaster();
+ for(const [width,height] of [[320,960],[320,740],[393,873],[412,915],[412,823],[448,998],[390,640],[412,915]]){
+  const aspect=width/height,camera=new T.PerspectiveCamera(CLASSIC_COCKPIT_FOV,aspect,.05,30);
+  cockpit.setAspect(aspect);cockpit.scene.updateMatrixWorld(true);camera.updateMatrixWorld(true);
+  assert.equal(armour.geometry,geometry,'resizing reuses the same armour mesh');
+  assert.ok(armour.scale.y>=1&&Number.isFinite(armour.scale.y));
+  for(const y of [-.999,-.95,-.85,-.75,-.64])for(const x of [-.999,-.8,-.6,-.4,-.2,0,.2,.4,.6,.8,.999]){
+   ray.setFromCamera(new T.Vector2(x,y),camera);
+   assert.ok(ray.intersectObject(armour,false).length,`no space behind the lower console at ${width}×${height}, ${x}/${y}`);
+  }
+  const display=cockpit.scene.getObjectByName('live-system-display')!;
+  for(const x of [-.27,.27])for(const y of [-.12,.12]){
+   const target=display.localToWorld(new T.Vector3(x,y,0));ray.set(new T.Vector3(),target.clone().normalize());
+   assert.equal(ray.intersectObjects(cockpit.scene.children,true)[0].object.name,'live-system-display','extended armour never hides telemetry');
+  }
  }
 });

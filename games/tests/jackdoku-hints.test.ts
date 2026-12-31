@@ -1,7 +1,22 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {ALL,conflicts,createRun,digits,enter,finished,nextHint} from '../src/lib/jackdoku-engine.ts';
+import {ALL,candidates,conflicts,createRun,digits,enter,finished,nextHint} from '../src/lib/jackdoku-engine.ts';
 import {hintEvidence} from '../src/lib/jackdoku-hints.ts';
+import {RED_HINT_BOARD} from './jackdoku-hint-fixture.ts';
+
+test('the red screenshot is a cell single, although red is also a candidate elsewhere in block two',()=>{
+ const board=[...RED_HINT_BOARD],hint=nextHint(board)!;
+ assert.deepEqual(conflicts(board),[]);assert.equal(hint.cell,12);assert.equal(hint.value,8);
+ const [proof]=hintEvidence(board,hint.steps);
+ assert.deepEqual(proof.units.map(u=>u.missing),[[2,4,8],[1,2,4,8],[5,8]]);
+ assert.deepEqual(proof.initial,[8]);assert.deepEqual(proof.remaining,[8]);
+ assert.deepEqual(proof.blockAlternatives,[5]);
+ assert.deepEqual(digits(candidates(board,5)),[5,8]); // Pink or red in row 1, column 6.
+ // Red in that other cell is locally a candidate, but it would leave the
+ // marked row-2 cell with no possible value. No saved solution is consulted.
+ board[5]=8;assert.deepEqual(digits(candidates(board,12)),[]);
+ assert.deepEqual(RED_HINT_BOARD[5],0);
+});
 
 test('the reported pink proposal is proven by visible row, column and block values',()=>{
  const board=['050607209','920030040','000080030','030492005','009000070','500376490','005100024','306720050','070908103'].flatMap(row=>[...row].map(Number));
@@ -28,6 +43,7 @@ test('evidence distinguishes direct singles, earlier eliminations and unique pos
    assert.equal(hint.value,run.solution[hint.cell]);
    if(proof.step.kind==='single'){
     assert.deepEqual(proof.remaining,[hint.value]);
+    assert.deepEqual(proof.units.map(u=>u.missing).reduce((common,missing)=>common.filter(value=>missing.includes(value))),proof.initial);
     if(proof.initial.length===1){direct++;assert.deepEqual(proof.initial,proof.remaining);}
     else {derived++;assert.ok(proofs.slice(0,-1).some(p=>p.step.remove?.length));assert.ok(proof.initial.includes(hint.value));}
    }else{

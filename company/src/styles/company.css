@@ -83,6 +83,11 @@ html{scroll-behavior:smooth;scroll-padding-top:30px}.header-tools{display:flex;a
 .hero-actions .text-link { display:inline-flex; align-items:center; justify-content:center; min-height:50px; padding:13px 20px; border:1.5px solid var(--accent); border-radius:10px; background:var(--accent-soft); color:var(--accent); font-weight:650; text-decoration:none; text-align:center; box-shadow:0 3px 12px color-mix(in srgb,var(--accent) 12%,transparent); }
 .hero-actions .text-link:hover { background:color-mix(in srgb,var(--accent) 20%,var(--surface)); }
 .hero-actions .text-link:focus-visible { outline:3px solid var(--accent); outline-offset:4px; }
+@media(max-width:760px) {
+ /* Match the cards' full-width, centered action stack without escaping the page gutters. */
+ .company-hero .hero-actions { display:grid; grid-template-columns:minmax(0,1fr); gap:12px; width:100%; max-width:360px; margin-inline:auto; }
+ .company-hero .hero-actions>a { display:flex; align-items:center; justify-content:center; width:100%; min-width:0; min-height:52px; padding:12px 18px; font-size:calc(14px * var(--font-scale,1)); line-height:1.5; text-align:center; white-space:normal; overflow-wrap:anywhere; }
+}
 
 /* Static Relax previews: no audio, motion or extra downloads on the company page. */
 .company-relax-scene {position:relative;width:min(100%,360px);aspect-ratio:1.5;overflow:hidden;border-radius:28px;background:radial-gradient(ellipse at 30% 30%,var(--accent-soft),var(--surface));isolation:isolate;}

@@ -1,4 +1,4 @@
-import {test,expect} from '@playwright/test';
+import {test,expect} from './fixtures';
 import {robbyGuideCopy,ROBBY_GUIDE_TOPICS} from '../src/lib/robby-guide-copy';
 import {robbyCopy} from '../src/lib/robby-copy';
 import {robbyBoardCopy} from '../src/lib/robby-board-copy';

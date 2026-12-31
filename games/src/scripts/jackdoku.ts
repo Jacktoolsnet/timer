@@ -1,4 +1,5 @@
-import {ACK_KEY,ACK_VERSION,RUN_KEY,STATS_KEY,PEERS,assisted,conflicts,createRun,digits,enter,finished,nextHint,restore,serialize,undo,type Difficulty,type DisplayMode,type Run} from '../lib/jackdoku-engine';
+import {createGameInformation} from '../lib/game-information';
+import {RUN_KEY,STATS_KEY,PEERS,assisted,conflicts,createRun,digits,enter,finished,nextHint,restore,serialize,undo,type Difficulty,type DisplayMode,type Run} from '../lib/jackdoku-engine';
 import {jackdokuCopy} from '../lib/jackdoku-copy';
 import {token,selectionRing,placedValueCounts,pieceStylePreference,boardMaterialPreference,CELEBRATION_ORDER,CELEBRATION_STEP_MS,CELEBRATION_CELL_MS,CELEBRATION_DURATION_MS} from '../lib/jackdoku-view';
 import {JackDokuAudio} from '../lib/jackdoku-audio';
@@ -13,8 +14,8 @@ if(shell){
  const el=<T extends HTMLElement=HTMLElement>(id:string)=>document.getElementById('doku-'+id) as T;
  const overlay=el('overlay'),entry=el<HTMLDialogElement>('entry'),replace=el<HTMLDialogElement>('replace');
  const settingsDialog=el<HTMLDialogElement>('settings');
- const backgroundPanel=el('background-panel'),backgroundHome=backgroundPanel.parentElement!;
- let settingsBackgroundOrigin:boolean|null=null;
+ const backgroundPanel=el('background-panel');
+ let settingsBackgroundOpen=false;
  let settingsReturn:{playing:boolean;state:string;focus:HTMLElement|null;scroll:number}|null=null;
  const play=shell.querySelector<HTMLElement>('.doku-play')!,stage=shell.querySelector<HTMLElement>('.doku-stage')!;
  const cells=Array.from(shell.querySelectorAll<HTMLButtonElement>('[data-cell]')),keys=Array.from(shell.querySelectorAll<HTMLButtonElement>('[data-value]'));
@@ -23,7 +24,6 @@ if(shell){
   if(renderedTokens.get(element)===markup)return;
   element.innerHTML=markup;renderedTokens.set(element,markup);
  }
- const switches=Array.from(entry.querySelectorAll<HTMLInputElement>('input[type=checkbox]'));
  let storage:Storage|null=null,storageOK=true;try{storage=localStorage;}catch{storageOK=false;}
  const read=(key:string)=>{try{return storage?.getItem(key)??null;}catch{storageOK=false;return null;}};
  const write=(key:string,value:string)=>{try{if(!storage)throw new Error('Storage unavailable');storage.setItem(key,value);return true;}catch{storageOK=false;return false;}};
@@ -34,12 +34,12 @@ if(shell){
  let background=backgroundPreferences(settings);
  const reducedMotion=window.matchMedia('(prefers-reduced-motion: reduce)');
  const backdrop=new JackDokuBackground(el('backdrop'),reducedMotion,()=>syncBackground());
- let mode:DisplayMode=['numbers','symbols','colors'].includes(settings?.mode)?settings.mode:'numbers',noteMode=false;
+ let mode:DisplayMode=['numbers','symbols','colors'].includes(settings?.mode)?settings.mode:'colors',noteMode=false;
  let pieceStyle=pieceStylePreference(settings?.pieceStyle);
  let boardMaterial=boardMaterialPreference(settings?.boardMaterial);
  const restored=restore(read(RUN_KEY));
  let run:Run=restored??createRun('easy',Math.floor(Math.random()*0xffffffff));
- let started=!!restored,playing=false,selected=run.givens.findIndex(v=>!v),accepted=read(ACK_KEY)===ACK_VERSION;
+ let started=!!restored,playing=false,selected=run.givens.findIndex(v=>!v);
  let toastTimer:number|undefined,toastClearTimer:number|undefined,celebrationTimer:number|undefined,celebrating=false;
  shell.style.setProperty('--doku-win-cell-duration',CELEBRATION_CELL_MS+'ms');
  CELEBRATION_ORDER.forEach((cell,order)=>cells[cell].style.setProperty('--doku-win-delay',order*CELEBRATION_STEP_MS+'ms'));
@@ -59,7 +59,7 @@ if(shell){
  function syncBackground(){
   shell!.dataset.background=background.background;backdrop.apply(background);
   const name=backgroundName(background.background,lang,c.noBackground),record=dokuBackground(background.background);
-  for(const prefix of ['background','settings-background']){
+  for(const prefix of ['settings-background']){
    const preview=el<HTMLImageElement>(prefix+'-preview');el(prefix+'-current').textContent=name;preview.hidden=!record;
    if(record){const src=backgroundAsset(record.id,'thumb');if(preview.getAttribute('src')!==src)preview.src=src;}else preview.removeAttribute('src');
   }
@@ -67,7 +67,6 @@ if(shell){
   const motion=el<HTMLInputElement>('background-motion');motion.checked=background.backgroundMotion&&!reducedMotion.matches;motion.disabled=!record||reducedMotion.matches;
   el('background-reduced').hidden=!record||!reducedMotion.matches;
  }
- function closeBackgrounds(focus=false){el('background-panel').hidden=true;el('main-menu').hidden=false;overlay.scrollTop=0;if(focus)el('background-open').focus({preventScroll:true});}
  function setStatus(text:string){
   // Validation feedback uses the floating toast, never the inline help area.
   el('status').textContent=text===c.checkBad?'':text;
@@ -84,27 +83,26 @@ if(shell){
   toastTimer=window.setTimeout(()=>dismissToast(false),3000);
  }
 
- function active(){return playing&&accepted&&!settingsDialog.open&&!entry.open&&!replace.open&&!gameExitOpen();}
- function canConfigure(){return settingsDialog.open&&accepted&&!entry.open&&!replace.open&&!gameExitOpen();}
+ function active(){return playing&&!settingsDialog.open&&!entry.open&&!replace.open&&!gameExitOpen();}
+ function canConfigure(){return settingsDialog.open&&!entry.open&&!replace.open&&!gameExitOpen();}
  function renderSettingsPreview(){el('settings-preview').innerHTML=Array.from({length:9},(_,i)=>`<span class="doku-preview-cell">${token(i+1,mode)}</span>`).join('');}
- // Reuse the one existing gallery, including its radio group and motion switch.
- // Return it to the pause menu afterwards, preserving that menu's prior view.
+ // The gallery belongs to settings; closing restores the prior game/menu state.
  function closeSettingsBackgrounds(focus=false){
-  if(settingsBackgroundOrigin!==null){backgroundPanel.hidden=!settingsBackgroundOrigin;backgroundHome.append(backgroundPanel);settingsBackgroundOrigin=null;}
+  settingsBackgroundOpen=false;backgroundPanel.hidden=true;
   el('settings-main').hidden=false;el('settings-background-host').hidden=true;el('settings-background-back').hidden=true;
   el('settings-background-open').setAttribute('aria-expanded','false');el('settings-title').textContent=c.preferences;settingsDialog.dataset.screen='settings';
   settingsDialog.scrollTop=0;if(focus)el('settings-background-open').focus({preventScroll:true});
  }
  function openSettingsBackgrounds(){
-  if(!canConfigure()||settingsBackgroundOrigin!==null)return;
-  settingsBackgroundOrigin=!backgroundPanel.hidden;el('settings-background-host').append(backgroundPanel);backgroundPanel.hidden=false;
+  if(!canConfigure()||settingsBackgroundOpen)return;
+  settingsBackgroundOpen=true;backgroundPanel.hidden=false;
   el('settings-main').hidden=true;el('settings-background-host').hidden=false;el('settings-background-back').hidden=false;
   el('settings-background-open').setAttribute('aria-expanded','true');el('settings-title').textContent=c.chooseBackground;settingsDialog.dataset.screen='backgrounds';
   settingsDialog.scrollTop=0;el('settings-title').focus({preventScroll:true});
  }
  function dismissSettings(){settingsReturn=null;closeSettingsBackgrounds();if(settingsDialog.open)settingsDialog.close();el('settings-open').setAttribute('aria-expanded','false');}
  function openSettings(){
-  if(settingsDialog.open||!accepted||entry.open||replace.open||gameExitOpen()||celebrating)return;
+  if(settingsDialog.open||entry.open||replace.open||gameExitOpen()||celebrating)return;
   settingsReturn={playing,state:shell!.dataset.state??'paused',focus:document.activeElement as HTMLElement|null,scroll:stage.scrollTop};
   dismissToast();cancelCheck();suspendPlay();save();play.inert=true;shell!.dataset.state='settings';
   renderSettingsPreview();settingsDialog.showModal();el('settings-open').setAttribute('aria-expanded','true');el('settings-title').focus({preventScroll:true});
@@ -112,14 +110,14 @@ if(shell){
  settingsDialog.addEventListener('close',()=>{
   closeSettingsBackgrounds();
   const origin=settingsReturn;settingsReturn=null;el('settings-open').setAttribute('aria-expanded','false');if(!origin)return;
-  if(!accepted||entry.open||replace.open||gameExitOpen()||(origin.playing&&(document.hidden||!document.hasFocus()))){pause();return;}
+  if(entry.open||replace.open||gameExitOpen()||(origin.playing&&(document.hidden||!document.hasFocus()))){pause();return;}
   shell!.dataset.state=origin.state;play.inert=!origin.playing;
   if(origin.playing){playing=true;lastTime=performance.now();audio.setActive(true);}
   render();stage.scrollTop=origin.scroll;
   (origin.focus?.isConnected?origin.focus:el('settings-open')).focus({preventScroll:true});
  });
  settingsDialog.addEventListener('cancel',event=>{
-  if(settingsBackgroundOrigin!==null){event.preventDefault();closeSettingsBackgrounds(true);}
+  if(settingsBackgroundOpen){event.preventDefault();closeSettingsBackgrounds(true);}
  });
  settingsDialog.addEventListener('keydown',event=>{
   if(event.key!=='Tab'||!settingsDialog.open)return;
@@ -151,6 +149,8 @@ if(shell){
  }
  function renderHint(){
   const hint=pending;if(!hint)return;el('hint-steps').replaceChildren();el('hint-board').replaceChildren();
+  shell!.querySelectorAll<HTMLElement>('[data-hint-column]').forEach(label=>{label.dataset.active=String(Number(label.dataset.hintColumn)===hint.cell%9+1);});
+  shell!.querySelectorAll<HTMLElement>('[data-hint-row]').forEach(label=>{label.dataset.active=String(Number(label.dataset.hintRow)===Math.floor(hint.cell/9)+1);});
   const unitName=(unit:number)=>`${unit<9?c.row:unit<18?c.column:c.block} ${unit%9+1}`;
   const evidence=hintEvidence(run.values,hint.steps);
   const focus=new Set(hint.steps.flatMap(step=>step.cells)),removed=new Set(hint.steps.flatMap(step=>step.remove?.map(item=>item.cell)??[]));
@@ -164,11 +164,12 @@ if(shell){
    const values={value:label(step.value??hint.value),row:Math.floor((step.cell??hint.cell)/9)+1,col:(step.cell??hint.cell)%9+1,unit:step.unit===undefined?'':unitName(step.unit)};
    reason.textContent=step.kind==='single'?format(proof.initial.length===proof.remaining.length?c.hintSingleDirect:c.hintSingleDerived,values):step.kind==='hidden'?format(c.hintHiddenAt,values):c[step.kind];li.append(reason);
    const details=document.createElement('div');details.className='doku-hint-evidence';
-   const fact=(text:string)=>{const p=document.createElement('p');p.textContent=text;details.append(p);};
-   for(const unit of proof.units)fact(format(c.hintUnitValues,{unit:unitName(unit.unit),values:unit.values.map(label).join(', ')||c.none}));
+   const fact=(text:string,kind?:string)=>{const p=document.createElement('p');p.textContent=text;if(kind)p.dataset.hintFact=kind;details.append(p);};
+   for(const unit of proof.units)fact(format(step.kind==='single'?c.hintUnitMissing:c.hintUnitValues,{unit:unitName(unit.unit),values:(step.kind==='single'?unit.missing:unit.values).map(label).join(', ')||c.none}));
    if(step.kind==='single'){
     if(proof.initial.length!==proof.remaining.length)fact(format(c.hintInitial,{values:proof.initial.map(label).join(', ')}));
-    fact(format(c.hintRemaining,{values:proof.remaining.map(label).join(', ')}));
+    if(proof.blockAlternatives.length)fact(format(c.hintSingleOtherPositions,{value:label(step.value!),cells:proof.blockAlternatives.map(position).join('; ')}),'alternatives');
+    fact(format(c.hintRemaining,{values:proof.remaining.map(label).join(', ')}),'remaining');
    }else if(step.kind==='hidden')fact(format(c.hintPositions,{value:label(step.value!),cells:proof.positions.map(position).join('; ')}));
    if(details.childElementCount)li.append(details);
    if(step.remove?.length){const command=document.createElement('b');command.textContent=format(c.hintRemove,{value:step.digits.map(label).join(', '),cells:step.remove.map(r=>`(${Math.floor(r.cell/9)+1}, ${r.cell%9+1})`).join(', ')});li.append(command);}
@@ -239,7 +240,7 @@ if(shell){
  function pause(won=finished(run)){
   dismissSettings();
   if(!el('hint-panel').hidden)clearHint();
-  cancelCelebration();dismissToast();cancelCheck();suspendPlay();closeBackgrounds();el('result').hidden=true;overlay.dataset.screen='menu';
+  cancelCelebration();dismissToast();cancelCheck();suspendPlay();el('main-menu').hidden=false;el('result').hidden=true;overlay.dataset.screen='menu';
   overlay.hidden=false;shell!.dataset.state=won?'won':started?'paused':'ready';
   overlay.scrollTop=0;
   play.inert=true;
@@ -249,13 +250,15 @@ if(shell){
   save();render();renderStats();
  }
  function resume(){
+  if(entry.open||settingsDialog.open||replace.open||gameExitOpen())return;
+  if(!information.accepted){information.request(()=>resume());return;}
   if(!el('hint-panel').hidden)clearHint();
-  if(!accepted){showEntry();return;}
   if(!started||finished(run)){newPuzzle();return;}
   overlay.hidden=true;playing=true;lastTime=performance.now();shell!.dataset.state='playing';play.inert=false;render();cells[selected].focus({preventScroll:true});audio.setActive(true);
  }
  function newPuzzle(sameDifficulty?:Difficulty){
-  if(!accepted){showEntry();return;}
+  if(entry.open||settingsDialog.open||replace.open||gameExitOpen())return;
+  if(!information.accepted){information.request(()=>newPuzzle(sameDifficulty));return;}
   const choice=shell!.querySelector<HTMLInputElement>('input[name=doku-level]:checked')?.value;
   const difficulty:Difficulty=sameDifficulty??(choice==='medium'||choice==='hard'?choice:'easy');
   cancelCelebration();el('result').hidden=true;overlay.dataset.screen='menu';
@@ -297,7 +300,7 @@ if(shell){
  });
  el('hint-back').addEventListener('click',backFromHint);
  el('apply-hint').addEventListener('click',()=>{
-  if(!pending||el('hint-panel').hidden||!accepted||entry.open||replace.open||gameExitOpen())return;
+  if(!pending||el('hint-panel').hidden||entry.open||replace.open||gameExitOpen())return;
   const hint=pending;clearHint();resume();input(hint.value,hint.cell,true);
   if(playing){cells[hint.cell].focus({preventScroll:true});cells[hint.cell].scrollIntoView({block:'nearest'});}
  });
@@ -309,16 +312,12 @@ if(shell){
  el('settings-background-open').addEventListener('click',openSettingsBackgrounds);
  el('settings-background-back').addEventListener('click',()=>closeSettingsBackgrounds(true));
  for(const id of ['settings-close','settings-done'])el(id).addEventListener('click',()=>settingsDialog.close());
- el('background-open').addEventListener('click',()=>{pause();el('main-menu').hidden=true;el('background-panel').hidden=false;overlay.scrollTop=0;el('background-title').focus({preventScroll:true});});
- el('background-back').addEventListener('click',()=>closeBackgrounds(true));
  for(const input of shell.querySelectorAll<HTMLInputElement>('input[name=doku-background]')){
   const choose=()=>{
-   const inSettings=canConfigure()&&settingsBackgroundOrigin!==null;
-   const inMenu=!settingsDialog.open&&settingsBackgroundOrigin===null&&!backgroundPanel.hidden&&!overlay.hidden;
-   if(!input.checked||!accepted||entry.open||replace.open||gameExitOpen()||(!inSettings&&!inMenu))return;
+   if(!input.checked||!canConfigure()||!settingsBackgroundOpen)return;
    background={...background,background:dokuBackground(input.value)?.id??'none'};syncBackground();saveSettings();
    // Restore the state from before settings: playing resumes, paused stays paused.
-   if(inSettings)settingsDialog.close();else closeBackgrounds(true);
+   settingsDialog.close();
   };
   input.addEventListener('change',choose); // Native radio/arrow-key selection.
   input.addEventListener('click',choose); // Selecting the already checked image also closes.
@@ -336,7 +335,7 @@ if(shell){
  fullscreenButton.addEventListener('click',fullscreen);
  document.addEventListener('fullscreenchange',()=>{const active=String(document.fullscreenElement===shell);fullscreenButton.setAttribute('aria-pressed',active);shell!.dataset.fullscreen=active;});
  el('pause').addEventListener('click',()=>{if(playing||celebrating||!el('result').hidden||!el('hint-panel').hidden)pause();else resume();});el('start').addEventListener('click',resume);
- el('again').addEventListener('click',()=>{if(!el('result').hidden&&finished(run)&&accepted)newPuzzle(run.difficulty);});
+ el('again').addEventListener('click',()=>{if(!el('result').hidden&&finished(run))newPuzzle(run.difficulty);});
  el('result-menu').addEventListener('click',()=>{pause(true);el('menu-title').focus({preventScroll:true});});
  el('new').addEventListener('click',()=>{
   if(!started||finished(run)){newPuzzle();return;}
@@ -348,21 +347,11 @@ if(shell){
   replace.close();if(operation==='new'){newPuzzle();return;}
   for(const key of [RUN_KEY,STATS_KEY,settingsKey])remove(key);
   for(const s of Object.values(stats)){s.solved=0;s.helped=0;s.best=0;}
-  run=createRun('easy',Math.floor(Math.random()*0xffffffff));started=false;mode='numbers';pieceStyle=pieceStylePreference(null);boardMaterial=boardMaterialPreference(null);background=backgroundPreferences(null);syncBackground();audio.setChannels({sound:true,music:true});syncAudio();noteMode=false;selected=run.givens.findIndex(v=>!v);clearHint();pause();el('menu-body').textContent=c.cleared;
+  run=createRun('easy',Math.floor(Math.random()*0xffffffff));started=false;mode='colors';pieceStyle=pieceStylePreference(null);boardMaterial=boardMaterialPreference(null);background=backgroundPreferences(null);syncBackground();audio.setChannels({sound:true,music:true});syncAudio();noteMode=false;selected=run.givens.findIndex(v=>!v);clearHint();pause();el('menu-body').textContent=c.cleared;
   for(const input of shell!.querySelectorAll<HTMLInputElement>('input[name=doku-level]'))input.checked=input.value==='easy';
  });
- function syncEntry(){
-  const all=switches.every(input=>input.checked);el<HTMLButtonElement>('confirm').disabled=!all;
-  if(!all&&accepted){accepted=false;remove(ACK_KEY);pause();}
-  el('revoke').hidden=!accepted;
- }
- function showEntry(){pause();for(const input of switches)input.checked=accepted;syncEntry();if(!entry.open)entry.showModal();}
- switches.forEach(input=>input.addEventListener('change',syncEntry));
- el('entry-form').addEventListener('submit',event=>{event.preventDefault();if(!switches.every(input=>input.checked))return;accepted=true;write(ACK_KEY,ACK_VERSION);entry.close();el('start').focus({preventScroll:true});storageMessage();});
- entry.addEventListener('cancel',event=>{if(!accepted||!switches.every(input=>input.checked))event.preventDefault();});
- el('privacy').addEventListener('click',showEntry);
- document.addEventListener('entry-confirmation-cleared',()=>{accepted=false;showEntry();});
- el('revoke').addEventListener('click',()=>{accepted=false;remove(ACK_KEY);for(const input of switches)input.checked=false;syncEntry();pause();});
+ const information=createGameInformation(entry,()=>pause());
+ el('privacy').addEventListener('click',()=>{pause();information.review(()=>el('privacy').focus({preventScroll:true}));});
  // Autosaved puzzles can leave directly. If storage is blocked, the common X
  // confirmation protects the only remaining in-memory copy instead.
  connectGameExit(shell,{hasProgress:()=>started&&!finished(run)&&!storageOK,pause:()=>pause()});
@@ -381,7 +370,6 @@ if(shell){
    else if(['Space','KeyP'].includes(event.code)&&!target.closest('button')){event.preventDefault();pause();}
    return;
   }
-  if(!el('background-panel').hidden){if(event.code==='Escape'){event.preventDefault();closeBackgrounds(true);}return;}
   if(target.closest('.doku-menu')||target.matches('input,select,textarea'))return;
   if((event.ctrlKey||event.metaKey)&&event.code==='KeyZ'){if(active()){event.preventDefault();el('undo').click();}return;}
   if(event.ctrlKey||event.metaKey||event.altKey)return;
@@ -398,5 +386,6 @@ if(shell){
  reducedMotion.addEventListener('change',()=>{if(reducedMotion.matches&&celebrating)showResult();});
  window.addEventListener('pagehide',event=>{pause();if(!event.persisted){window.clearInterval(tick);audio.dispose();backdrop.dispose();}});
  const picked=shell.querySelector<HTMLInputElement>(`input[name=doku-level][value=${run.difficulty}]`);if(picked)picked.checked=true;
- syncAudio();syncBackground();if(finished(run))showResult();else pause();if(!accepted)showEntry();
+ syncAudio();syncBackground();if(finished(run))showResult();else pause();
+ information.request(()=>el('start').focus({preventScroll:true}));
 }

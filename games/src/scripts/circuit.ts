@@ -14,7 +14,7 @@ import {createLeaderboardApi,type LeaderboardPeriod} from '../lib/racer-leaderbo
 import {createCircuitRun,stepCircuitRun,stepCircuitFinishers,resumeCircuitRun,circuitPosition,circuitGap} from '../lib/circuit-run';
 import {createCircuitScene} from '../lib/circuit-scene';
 import {raceTime,circuitCopy} from '../lib/circuit-copy';
-import {createRaceEntry} from '../lib/race-entry';
+import {createGameInformation} from '../lib/game-information';
 import {createRace,emptyControls,FIXED_STEP} from '../lib/race-engine';
 import {RaceAudio} from '../lib/race-audio';
 import {DEFAULT_BINDINGS,boundAction,keyLabel,assignKey,type KeyBindings,type BindingAction} from '../lib/race-keyboard';
@@ -31,7 +31,7 @@ const boardTransition=createStableResults(el('board-results'),el('board-list'),[
 const api=createLeaderboardApi(shell.dataset.apiBase||'',fetch,track.board);
 let ticket:Promise<string|null>=Promise.resolve(null),generation=0,period:LeaderboardPeriod='all',boardRequest=0,published:string|null=null,maxSpeed=0;
 const audio=new RaceAudio({sound:true,music:true}),audioRace=createRace();audioRace.traffic=[];
-const entry=createRaceEntry(document.querySelector<HTMLDialogElement>('#race-entry-dialog')!,()=>{pause();clear();});
+const entry=createGameInformation(document.querySelector<HTMLDialogElement>('#race-entry-dialog')!,pause);
 let scene:ReturnType<typeof createCircuitScene>|undefined;
 let drivingInput:ReturnType<typeof createRaceDrivingInput>|undefined;
 let classificationVersion='';
@@ -54,7 +54,7 @@ function reset(){button('publish').hidden=true;classificationVersion='';generati
 connectGameExit(shell,{hasProgress:()=>started&&run.phase!=='finished'&&!failed,pause});
 const audioSettings=connectGameAudioSettings(shell,{
  controls:{sound:button('sound'),music:button('music')},
- canOpen:()=>!failed&&entry.accepted&&!entry.open,isRunning:()=>running,pause,
+ canOpen:()=>!failed&&!entry.open,isRunning:()=>running,pause,
  resume:()=>{if(started&&run.phase!=='finished')start();},
 });
 window.addEventListener('racer:vehicle',()=>{if(run.player.vehicleId===selectedVehicle())return;pause();reset();shell.dataset.state='ready';menu();});
@@ -78,13 +78,13 @@ async function loadBoard(){
   const data=await api.list(period,published??undefined);await loading;if(request!==boardRequest)return;
   el('board-status').textContent='';el('board-list').replaceChildren();el('board-list').hidden=!data.entries.length;boardEmpty.hidden=!!data.entries.length;
   for(const item of data.entries){const li=document.createElement('li');li.textContent=item.rank+'. '+raceTime(item.elapsedMs/1000)+(item.isOwn?' · '+t.you:'');el('board-list').append(li);}
- }catch{await loading;if(request===boardRequest){el('board-list').replaceChildren();el('board-list').hidden=true;boardEmpty.hidden=true;el('board-status').textContent=t.unavailable;}}
+ }catch{await loading;if(request===boardRequest){el('board-list').replaceChildren();el('board-list').hidden=true;boardEmpty.hidden=true;el('board-status').textContent=common.leaderboardError;}}
  finally{if(request===boardRequest)boardTransition.finish();}
 }
 el('board').addEventListener('toggle',()=>{if((el('board') as HTMLDetailsElement).open)void loadBoard();});
 document.querySelectorAll<HTMLButtonElement>('[data-period]').forEach(b=>b.addEventListener('click',()=>{period=b.dataset.period as LeaderboardPeriod;document.querySelectorAll<HTMLButtonElement>('[data-period]').forEach(other=>other.setAttribute('aria-pressed',String(other===b)));void loadBoard();}));
 button('start').addEventListener('click',start);button('pause').addEventListener('click',pause);button('restart').addEventListener('click',()=>{if(running)pause();reset();start();});
-button('privacy').addEventListener('click',()=>{pause();entry.review(()=>button('start').focus({preventScroll:true}));});
+button('privacy').addEventListener('click',()=>{pause();entry.review(()=>button('privacy').focus({preventScroll:true}));});
 entry.request(()=>button('start').focus({preventScroll:true}));
 for(const channel of ['sound','music'] as const)button(channel).addEventListener('click',async()=>{
  const current=audio.channels[channel];button('sound').disabled=button('music').disabled=true;
@@ -96,8 +96,8 @@ audio.onUnavailable=syncAudio;
 button('line').addEventListener('click',()=>{lineEnabled=!lineEnabled;button('line').setAttribute('aria-pressed',String(lineEnabled));scene?.draw(run,lineEnabled);});
 button('hold').addEventListener('click',()=>{hold=!hold;button('hold').setAttribute('aria-pressed',String(hold));});
 async function toggleFullscreen(){try{if(document.fullscreenElement===shell)await document.exitFullscreen();else await shell.requestFullscreen();}catch{/* Browser may deny fullscreen; gameplay remains available. */}}
-for(const id of ['fullscreen','hud-fullscreen'])button(id).addEventListener('click',toggleFullscreen);
-function syncFullscreen(){const active=document.fullscreenElement===shell,label=active?common.exitFullscreen:common.fullscreen;for(const id of ['fullscreen','hud-fullscreen']){const control=button(id);control.setAttribute('aria-pressed',String(active));control.setAttribute('aria-label',label);control.title=label;const text=control.querySelector('[data-label]');if(text)text.textContent=label;}}
+button('hud-fullscreen').addEventListener('click',toggleFullscreen);
+function syncFullscreen(){const active=document.fullscreenElement===shell,label=active?common.exitFullscreen:common.fullscreen,control=button('hud-fullscreen');control.setAttribute('aria-pressed',String(active));control.setAttribute('aria-label',label);control.title=label;}
 document.addEventListener('fullscreenchange',syncFullscreen);syncFullscreen();
 function syncBindings(){document.querySelectorAll<HTMLButtonElement>('[data-circuit-bind]').forEach(b=>{const action=b.dataset.circuitBind as BindingAction;b.setAttribute('aria-pressed',String(action===binding));b.querySelector('kbd')!.textContent=action===binding?'…':keyLabel(bindings[action],common.spaceKey);});}
 document.querySelectorAll<HTMLButtonElement>('[data-circuit-bind]').forEach(b=>b.addEventListener('click',()=>{binding=b.dataset.circuitBind as BindingAction;clear();syncBindings();el('key-status').textContent=t.cancel;}));

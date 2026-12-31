@@ -1,4 +1,4 @@
-import {test,expect} from '@playwright/test';
+import {test,expect} from './fixtures';
 for(const reduced of [false,true])test(`Robby transport: ${reduced?'reduced motion':'dissolve, materialize and freeze puzzle time'}`,async({page},info)=>{
  test.setTimeout(150000);if(info.project.name==='desktop')await page.setViewportSize({width:1024,height:700});
  const errors:string[]=[];page.on('pageerror',e=>errors.push(e.message));
@@ -10,7 +10,7 @@ for(const reduced of [false,true])test(`Robby transport: ${reduced?'reduced moti
  });
  await page.goto('/de/jacktools-robby-quest/');const shell=page.locator('#robby-shell'),view=page.locator('#robby-view');
  await expect(shell).toHaveAttribute('data-state','ready',{timeout:45000});
- for(const i of await page.locator('#robby-entry input').all())await i.check();await page.locator('#robby-entry-confirm').click();
+ await expect(page.locator('#robby-entry')).toBeHidden();
  await page.locator('#robby-sound').uncheck();await page.locator('#robby-music').uncheck();await page.locator('#robby-start').click();
  await expect(shell).toHaveAttribute('data-state','playing',{timeout:45000});await page.locator('#robby-stage').focus();await page.keyboard.press('ArrowRight');
  if(!reduced){

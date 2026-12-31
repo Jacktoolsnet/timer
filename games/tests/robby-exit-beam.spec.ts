@@ -1,4 +1,4 @@
-import {test,expect,type Page} from '@playwright/test';
+import {test,expect,type Page} from './fixtures';
 async function setup(page:Page,reduced:boolean,level=0){
  await page.emulateMedia({reducedMotion:reduced?'reduce':'no-preference'});
  await page.route('**/*',r=>['127.0.0.1','localhost'].includes(new URL(r.request().url()).hostname)?r.continue():r.abort());
@@ -13,7 +13,7 @@ async function setup(page:Page,reduced:boolean,level=0){
   return r.fulfill({json:{entries:[],ownRun:null}});
  });
  await page.goto('/de/jacktools-robby-quest/');const shell=page.locator('#robby-shell');await expect(shell).toHaveAttribute('data-state','ready',{timeout:45000});
- for(const i of await page.locator('#robby-entry input').all())await i.check();await page.locator('#robby-entry-confirm').click();
+ await expect(page.locator('#robby-entry')).toBeHidden();
  await page.locator('#robby-sound').uncheck();await page.locator('#robby-music').uncheck();
  if(level){await page.locator('#robby-level-open').click();await page.locator(`[data-robby-level="${level}"]`).click();}
  else await page.locator('#robby-start').click();

@@ -1,4 +1,4 @@
-import {test,expect} from '@playwright/test';
+import {test,expect} from './fixtures';
 
 const routes=['jacktools-racer-modes','jacktools-racer-circuits'];
 test.beforeEach(async({page})=>{

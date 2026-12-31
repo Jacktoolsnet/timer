@@ -1,4 +1,4 @@
-import {test,expect} from '@playwright/test';
+import {test,expect} from './fixtures';
 import {robbyCellBox} from '../src/lib/robby-tap';
 import {robbyCopy} from '../src/lib/robby-copy';
 
@@ -11,7 +11,7 @@ test.beforeEach(async({page},info)=>{
 async function open(page:import('@playwright/test').Page,level:number){
  await page.goto('/de/jacktools-robby-quest/');const shell=page.locator('#robby-shell');
  await expect(shell).toHaveAttribute('data-state','ready',{timeout:45000});
- for(const input of await page.locator('#robby-entry input').all())await input.check();await page.locator('#robby-entry-confirm').click();
+ await expect(page.locator('#robby-entry')).toBeHidden();
  await page.locator('#robby-sound').uncheck();await page.locator('#robby-music').uncheck();
  await page.locator('#robby-level-open').click();await page.locator(`[data-robby-level="${level-1}"]`).click();
  await expect(shell).toHaveAttribute('data-state','playing',{timeout:60000});return shell;

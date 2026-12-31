@@ -1,4 +1,4 @@
-import {test,expect} from '@playwright/test';
+import {test,expect} from './fixtures';
 import {robbyBoardCopy} from '../src/lib/robby-board-copy';
 const route='/de/jacktools-robby-quest/';
 test.beforeEach(async({page})=>{
@@ -7,7 +7,7 @@ test.beforeEach(async({page})=>{
 });
 async function confirm(page:import('@playwright/test').Page){
  await expect(page.locator('#robby-shell')).toHaveAttribute('data-state','ready',{timeout:45000});
- if(await page.locator('#robby-entry').isVisible()){for(const input of await page.locator('#robby-entry input').all())await input.check();await page.locator('#robby-entry-confirm').click();}
+ if(await page.locator('#robby-entry').isVisible()){await expect(page.locator('#robby-entry')).toBeHidden();}
 }
 test('Robby completed levels remain publishable after automatic transition; publication is explicit and retryable',async({page},info)=>{
  test.setTimeout(180000);const errors:string[]=[],calls:{path:string;body:any}[]=[];page.on('pageerror',e=>errors.push(e.message));
@@ -57,7 +57,7 @@ test('Robby leaderboard supports four localized periods, narrow layouts, fullscr
   for(const width of [320,390,1100]){await page.setViewportSize({width,height:844});expect(await page.locator('#robby-board').evaluate(el=>el.scrollWidth>el.clientWidth+1)).toBe(false);}
   await page.locator('[data-robby-board-level="23"]').click();await expect(page.locator('#robby-board-empty')).toBeVisible();await page.locator('#robby-board-back').click();await expect(page.locator('#robby-board-trail')).toBeVisible();await page.locator('#robby-board-back').click();await expect(page.locator('#robby-journey')).toBeVisible();await page.locator('#robby-level-back').click();
  }
- offline=true;await page.locator('.robby-menu [data-robby-board-open]').click();await page.locator('#robby-board-refresh').click();await expect(page.locator('#robby-board-overview-retry')).toBeVisible();offline=false;await page.locator('#robby-board-overview-retry').click();await expect(page.locator('#robby-board-trail')).toBeVisible();await page.locator('#robby-board-back').click();
+ offline=true;await page.goto('/fr/jacktools-robby-quest/');await confirm(page);await page.locator('.robby-menu [data-robby-board-open]').click();await expect(page.locator('#robby-board-overview-status')).toHaveText(robbyBoardCopy('fr').leaderboardError);await expect(page.locator('#robby-board-overview-retry,#robby-board-refresh')).toHaveCount(0);offline=false;await page.locator('[data-robby-period=week]').click();await expect(page.locator('#robby-board-trail')).toBeVisible();await page.locator('#robby-board-back').click();
  if(await page.evaluate(()=>document.fullscreenEnabled)){
   longList=true;await page.locator('.robby-hud .robby-fullscreen').click();await expect.poll(()=>page.evaluate(()=>document.fullscreenElement?.id)).toBe('robby-shell');await page.locator('.robby-menu [data-robby-board-open]').click();await expect(page.locator('#robby-board-trail')).toBeVisible();await page.locator('[data-robby-board-level="0"]').click();await expect(page.locator('#robby-board-rows tr')).toHaveCount(100);await page.locator('#robby-shell').evaluate(el=>{el.scrollTop=300;});
   await expect.poll(()=>page.locator('#robby-board .robby-journey-heading').evaluate(el=>Math.abs(el.getBoundingClientRect().top))).toBeLessThanOrEqual(1);await page.locator('#robby-board-back').click();await page.evaluate(()=>document.exitFullscreen());
@@ -83,7 +83,7 @@ test('ranked workshop journey shows three runs per level and opens Top100 withou
  await page.locator('#robby-board-back').click();await expect(page.locator('.robby-menu')).toBeVisible();
 });
 
-test('journey and leaderboard back buttons share the centered refresh icon style',async({page},info)=>{
+test('journey and leaderboard back buttons share the centered icon style',async({page},info)=>{
  test.setTimeout(120000);
  await page.route('**/api/v1/games/robby/**',r=>r.fulfill({json:{levels:Array.from({length:100},(_,level)=>({level,entries:[]}))}}));
  await page.goto(route,{waitUntil:'domcontentloaded'});await confirm(page);
@@ -96,8 +96,8 @@ test('journey and leaderboard back buttons share the centered refresh icon style
   const journey=await measure('#robby-level-back'),trophy=await measure('.robby-journey-board');
   expect(journey.width).toBe(46);expect(journey.height).toBe(46);expect(journey.text).toBe('');expect(journey.label).toBeTruthy();expect(journey.centered).toBe(true);expect(journey.top).toBe(trophy.top);
   await page.locator('.robby-journey-board').click();await expect(page.locator('#robby-board')).toBeVisible();await page.mouse.move(0,0);
-  const back=await measure('#robby-board-back'),refresh=await measure('#robby-board-refresh');
-  expect(back).toEqual({...refresh,label:back.label});expect(back.label).toBeTruthy();
+  const back=await measure('#robby-board-back');
+  await expect(page.locator('#robby-board-refresh')).toHaveCount(0);expect(back.label).toBeTruthy();expect(back.text).toBe('');
   for(const key of ['width','height','background','border','radius','centered'] as const)expect(back[key]).toBe(journey[key]);
   await page.locator('#robby-board-back').click();await expect(page.locator('#robby-journey')).toBeVisible();await page.locator('#robby-level-back').click();await expect(page.locator('.robby-menu')).toBeVisible();
  }

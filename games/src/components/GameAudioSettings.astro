@@ -10,6 +10,7 @@ const c=gameAudioSettingsCopy[Astro.props.lang];
  <div class="game-audio-channels">
   <label><RaceIcon name="sound"/><span>{c.sound}</span><input type="checkbox" role="switch" data-game-audio="sound" checked/></label>
   <label><RaceIcon name="music"/><span>{c.music}</span><input type="checkbox" role="switch" data-game-audio="music" checked/></label>
+  <slot/>
  </div>
  <button type="button" class="game-audio-done" data-game-settings-close>{c.done}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg></button>
 </dialog>

@@ -1,4 +1,4 @@
-import {test,expect} from '@playwright/test';
+import {test,expect} from './fixtures';
 import {robbyCampaignCopy} from '../src/lib/robby-campaign-copy';
 
 for(const lang of ['de','en'] as const)test(`${lang}: final heart workshops load through the real journey, countdown and pause menu`,async({page},info)=>{
@@ -11,8 +11,8 @@ for(const lang of ['de','en'] as const)test(`${lang}: final heart workshops load
  await page.route('**/api/v1/games/robby/**',r=>r.fulfill({status:503,body:'{}'}));
  await page.goto(`/${lang}/jacktools-robby-quest/`);
  const shell=page.locator('#robby-shell');await expect(shell).toHaveAttribute('data-state','ready',{timeout:45000});
- for(const input of await page.locator('#robby-entry input').all())await input.check();
- await page.locator('#robby-entry-confirm').click();
+
+ await expect(page.locator('#robby-entry')).toBeHidden();
  for(const [index,mowers,barriers] of [[90,2,5],[94,1,5],[97,2,4],[99,2,4]]){
   await page.locator('#robby-level-open').click();
   const button=page.locator(`[data-robby-level="${index}"]`);

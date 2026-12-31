@@ -1,4 +1,4 @@
-import {test,expect,type Page} from '@playwright/test';
+import {test,expect,type Page} from './fixtures';
 import {newRobby,robbyLevelRows,robbyTile,robbyGateOpen,robbyTransportTarget,ROBBY_DELTAS,stepRobby,type Direction} from '../src/lib/robby-engine';
 import {robbyCellBox} from '../src/lib/robby-tap';
 import {robbyCampaignCopy} from '../src/lib/robby-campaign-copy';
@@ -12,7 +12,7 @@ test.beforeEach(async({page},info)=>{
 async function open(page:Page,level:number,lang:'de'|'en'='de'){
  await page.goto(`/${lang}/jacktools-robby-quest/`);const shell=page.locator('#robby-shell');
  await expect(shell).toHaveAttribute('data-state','ready',{timeout:45000});
- for(const input of await page.locator('#robby-entry input').all())await input.check();await page.locator('#robby-entry-confirm').click();
+ await expect(page.locator('#robby-entry')).toBeHidden();
  await page.locator('#robby-sound').uncheck();await page.locator('#robby-music').uncheck();
  await page.locator('#robby-level-open').click();
  for(let i=50;i<60;i++)await expect(page.locator(`[data-robby-level="${i}"]`)).toContainText(robbyCampaignCopy(lang).titles[i]);

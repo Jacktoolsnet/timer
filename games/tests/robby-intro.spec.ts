@@ -1,4 +1,4 @@
-import {test,expect} from '@playwright/test';
+import {test,expect} from './fixtures';
 import {robbyCampaignCopy} from '../src/lib/robby-campaign-copy';
 import {robbyCellBox} from '../src/lib/robby-tap';
 test.beforeEach(async({page},info)=>{
@@ -12,7 +12,7 @@ test('new first chapter: localized real workshops, safe start, touch movement, c
  for(const lang of langs){
   const copy=robbyCampaignCopy(lang);await page.goto(`/${lang}/jacktools-robby-quest/`,{waitUntil:'domcontentloaded'});
   const shell=page.locator('#robby-shell');await expect(shell).toHaveAttribute('data-state','ready',{timeout:45000});
-  if(await page.locator('#robby-entry').isVisible()){for(const i of await page.locator('#robby-entry input').all())await i.check();await page.locator('#robby-entry-confirm').click();}
+  if(await page.locator('#robby-entry').isVisible()){await expect(page.locator('#robby-entry')).toBeHidden();}
   await expect(page.locator('#robby-body')).toHaveText(copy.bodies[0]);await page.locator('#robby-sound').uncheck();await page.locator('#robby-music').uncheck();
   await page.locator('#robby-level-open').click();
   for(let i=0;i<10;i++)await expect(page.locator(`[data-robby-level="${i}"] .robby-level-card-title`)).toHaveText(copy.titles[i]);
@@ -49,7 +49,7 @@ test('real first workshop completes by ordinary board taps and advances to the n
   return r.fulfill({json:{entries:[],ownRun:null}});
  });
  await page.goto('/de/jacktools-robby-quest/');const shell=page.locator('#robby-shell');await expect(shell).toHaveAttribute('data-state','ready',{timeout:45000});
- for(const i of await page.locator('#robby-entry input').all())await i.check();await page.locator('#robby-entry-confirm').click();
+ await expect(page.locator('#robby-entry')).toBeHidden();
  await page.locator('#robby-sound').uncheck();await page.locator('#robby-music').uncheck();await page.locator('#robby-start').click();
  await expect(shell).toHaveAttribute('data-state','playing',{timeout:30000});
  const tap=async(x:number,y:number)=>{

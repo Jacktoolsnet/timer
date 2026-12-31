@@ -1,4 +1,4 @@
-import {test,expect} from '@playwright/test';
+import {test,expect} from './fixtures';
 for(const kind of ['double','shield','repair'] as const)test('shooting collects a distant '+kind+' capsule before it reaches the turret',async({page},info)=>{
  test.setTimeout(120000);const errors:string[]=[];page.on('pageerror',e=>errors.push(e.message));
  await page.route('**/api/v1/games/invaders/**',r=>r.fulfill({json:r.request().url().includes('/tickets/')?{ticket:'a'.repeat(64)}:{entries:[],ownRun:null}}));
@@ -6,8 +6,8 @@ for(const kind of ['double','shield','repair'] as const)test('shooting collects 
   const response=await route.fetch(),source=await response.text(),body=source.replace('export function newClassic(', 'function shotPowerOriginalNew(');expect(body).not.toBe(source);
   await route.fulfill({response,body:body+`\nexport function newClassic(seed){const s=shotPowerOriginalNew(seed);s.march=s.enemyFire=s.ufoDelay=99;s.powerDropMade=true;s.pickups=[{id:9999,kind:'${kind}',x:0,z:-6}];${kind==='repair'?'s.lives=2;s.hits=1;':''}return s;}\n`});
  });
- await page.goto('/de/jackinvaders/');for(const name of ['age','terms','privacy'])await page.locator('#invaders-entry input[name='+name+']').check();await page.locator('#invaders-confirm').click();
- const shell=page.locator('#classic-shell');await expect(shell).toHaveAttribute('data-state','ready',{timeout:45000});await page.locator('#classic-auto').check();await page.locator('#classic-start').click();await expect(shell).toHaveAttribute('data-state','playing');
+ await page.goto('/de/jackinvaders/');await expect(page.locator('#invaders-entry')).toBeHidden();
+ const shell=page.locator('#classic-shell');await expect(shell).toHaveAttribute('data-state','ready',{timeout:45000});await page.locator('[data-game-settings-open]').click();await page.locator('#game-audio-settings #classic-auto').check();await page.locator('#game-audio-settings .game-audio-done').click();await page.locator('#classic-start').click();await expect(shell).toHaveAttribute('data-state','playing');
  await expect(shell).toHaveAttribute('data-power-collected','1');await page.locator('#classic-pause').click();
  // A capsule starting at -6 needs over three seconds to reach the player rail.
  // A real fired beam must instead activate it near the back of the battlefield.

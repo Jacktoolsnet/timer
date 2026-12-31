@@ -38,7 +38,7 @@
         "id": "spielstand",
         "title": "Dein Fortschritt bleibt bei dir",
         "paragraphs": [
-          "Rätsel, Notizen, Rückgängig-Verlauf, Einstellungen und persönliche Bestwerte werden im Browser gespeichert. Für Bestzeiten wird zwischen Partien mit und ohne Hilfe unterschieden. Ohne verfügbaren Speicher kannst du in der aktuellen Registerkarte spielen, der Fortschritt überlebt dann aber kein Neuladen. JackDoku hat derzeit weder ein Konto noch eine globale Bestenliste oder tägliche Herausforderungen. Gespeicherte Spieldaten kannst du im Pausenmenü löschen; deine Startbestätigungen verwaltest du getrennt."
+          "Rätsel, Notizen, Rückgängig-Verlauf, Einstellungen und persönliche Bestwerte werden im Browser gespeichert. Für Bestzeiten wird zwischen Partien mit und ohne Hilfe unterschieden. Ohne verfügbaren Speicher kannst du in der aktuellen Registerkarte spielen, der Fortschritt überlebt dann aber kein Neuladen. JackDoku hat derzeit weder ein Konto noch eine globale Bestenliste oder tägliche Herausforderungen. Gespeicherte Spieldaten kannst du im Pausenmenü löschen."
         ]
       }
     ]
@@ -82,7 +82,7 @@
         "id": "progress",
         "title": "Your progress stays with you",
         "paragraphs": [
-          "Your browser stores the puzzle, notes, undo history, settings and personal records. Best times distinguish assisted and unassisted games. If storage is unavailable, you can play in the current tab, but reloading loses that progress. JackDoku currently has no account, global leaderboard or daily challenges. Delete saved game data from the pause menu; manage your entry confirmations separately."
+          "Your browser stores the puzzle, notes, undo history, settings and personal records. Best times distinguish assisted and unassisted games. If storage is unavailable, you can play in the current tab, but reloading loses that progress. JackDoku currently has no account, global leaderboard or daily challenges. Delete saved game data from the pause menu."
         ]
       }
     ]
@@ -126,7 +126,7 @@
         "id": "progreso",
         "title": "Tu progreso se queda contigo",
         "paragraphs": [
-          "El navegador guarda puzle, notas, historial de deshacer, ajustes y marcas personales. Los mejores tiempos distinguen partidas con y sin ayuda. Sin almacenamiento puedes jugar en la pestaña actual, pero recargar borra ese progreso. JackDoku no tiene por ahora cuenta, clasificación global ni retos diarios. Borra los datos guardados desde el menú de pausa y gestiona las confirmaciones iniciales por separado."
+          "El navegador guarda puzle, notas, historial de deshacer, ajustes y marcas personales. Los mejores tiempos distinguen partidas con y sin ayuda. Sin almacenamiento puedes jugar en la pestaña actual, pero recargar borra ese progreso. JackDoku no tiene por ahora cuenta, clasificación global ni retos diarios. Borra los datos guardados desde el menú de pausa."
         ]
       }
     ]
@@ -170,7 +170,7 @@
         "id": "progression",
         "title": "Votre progression reste avec vous",
         "paragraphs": [
-          "Le navigateur conserve grille, notes, historique d’annulation, réglages et records personnels. Les meilleurs temps distinguent les parties avec et sans aide. Sans stockage, vous pouvez jouer dans l’onglet actuel, mais un rechargement efface cette progression. JackDoku ne propose actuellement ni compte, ni classement global, ni défis quotidiens. Effacez les données enregistrées depuis le menu pause et gérez les confirmations initiales séparément."
+          "Le navigateur conserve grille, notes, historique d’annulation, réglages et records personnels. Les meilleurs temps distinguent les parties avec et sans aide. Sans stockage, vous pouvez jouer dans l’onglet actuel, mais un rechargement efface cette progression. JackDoku ne propose actuellement ni compte, ni classement global, ni défis quotidiens. Effacez les données enregistrées depuis le menu pause."
         ]
       }
     ]

@@ -1,0 +1,11 @@
+---
+import {gameConfirmationCopy} from '../lib/game-information-copy';
+import {GAME_CONFIRMATION_KEYS,GAME_CONFIRMATION_REVISION,type ConfirmationGame} from '../lib/game-confirmations';
+import type {Language} from '../lib/i18n';
+const {lang,game,kind='privacy'}=Astro.props as {lang:Language;game:ConfirmationGame;kind?:'privacy'|'terms'};
+const c=gameConfirmationCopy[lang];
+---
+<section class="game-confirmation-details">
+ <h3>{c.storageTitle}</h3><p>{kind==='privacy'?c.storageBody:c.termsBody}</p>
+ {kind==='privacy'&&<p><code>{GAME_CONFIRMATION_KEYS[game]}</code> · <code>{GAME_CONFIRMATION_REVISION}</code></p>}
+</section>

@@ -1,4 +1,4 @@
-import {test,expect,type Page} from '@playwright/test';
+import {test,expect,type Page} from './fixtures';
 import {gameAudioSettingsCopy} from '../src/lib/game-audio-settings-copy';
 
 const games=[
@@ -30,13 +30,12 @@ for(const game of games)test(game.route+': shared audio settings pause safely an
  test.setTimeout(180000);const errors:string[]=[];page.on('pageerror',e=>errors.push(e.message));
  await page.goto('/de/'+game.route+'/');const shell=page.locator('#'+game.prefix+'-shell'),entry=page.locator(game.entry);
  await expect(page.locator(game.start)).toBeEnabled({timeout:45000});
- // The gear cannot bypass the mandatory entry confirmation.
- await expect(entry).toBeVisible();await page.locator('[data-game-settings-open]').evaluate((b:HTMLButtonElement)=>b.click());await expect(page.locator('#game-audio-settings')).not.toBeVisible();
- for(const input of await entry.locator('input').all())await input.check();await page.locator(game.confirm).click();await expect(entry).not.toBeVisible();
+ // The game is immediately configurable, without an age/notice gate.
+ await expect(entry).toBeHidden();
  const trigger=page.locator('[data-game-settings-open]'),dialog=page.locator('#game-audio-settings');
  const sound=dialog.locator('[data-game-audio=sound]'),music=dialog.locator('[data-game-audio=music]');
  const state=await shell.getAttribute('data-state');
- await trigger.click();await expect(dialog).toBeVisible();await expect(dialog.getByRole('switch')).toHaveCount(2);await expect(trigger).toHaveAttribute('aria-expanded','true');
+ await trigger.click();await expect(dialog).toBeVisible();await expect(dialog.getByRole('switch')).toHaveCount(game.prefix==='classic'?3:2);await expect(trigger).toHaveAttribute('aria-expanded','true');
  // Keyboard focus stays inside the dialog; game shortcuts must not start a run.
  await page.keyboard.press('Shift+Tab');await expect(dialog.locator('.game-audio-done')).toBeFocused();await page.keyboard.press('Tab');await expect(dialog.locator('.game-audio-close')).toBeFocused();
  await page.keyboard.press('KeyP');await page.keyboard.press('KeyR');await page.keyboard.press('ArrowUp');await expect(shell).toHaveAttribute('data-state',state!);
@@ -60,14 +59,14 @@ for(const game of games)test(game.route+': shared audio settings pause safely an
  await page.locator(game.sound).click();await trigger.click();await expect(sound).not.toBeChecked();await expect(music).toBeChecked();await dialog.locator('.game-audio-done').click();
  // Losing focus while settings is open cancels automatic resumption.
  await page.locator(game.start).click();await expect(shell).toHaveAttribute('data-state',game.play,{timeout:30000});await trigger.click();await page.evaluate(()=>window.dispatchEvent(new Event('blur')));await dialog.locator('.game-audio-done').click();await expect(shell).toHaveAttribute('data-state','paused');
- // A newly required confirmation closes settings without starting a countdown.
- await trigger.click();await page.evaluate(()=>document.dispatchEvent(new Event('entry-confirmation-cleared')));await expect(entry).toBeVisible();await expect(dialog).not.toBeVisible();await expect(shell).toHaveAttribute('data-state','paused');
+ // Obsolete confirmation events cannot interrupt settings or grant consent.
+ await trigger.click();await page.evaluate(()=>document.dispatchEvent(new Event('entry-confirmation-cleared')));await expect(entry).toBeHidden();await expect(dialog).toBeVisible();await dialog.locator('.game-audio-done').click();await expect(shell).toHaveAttribute('data-state','paused');
  expect(errors).toEqual([]);
 });
 
 test.describe('localized settings markup',()=>{
  test.use({javaScriptEnabled:false});
- test('all games localize the audio-only dialog',async({page})=>{
+ test('all games localize the settings dialog',async({page})=>{
  for(const lang of ['en','es','fr'] as const)for(const game of games){
   await page.goto('/'+lang+'/'+game.route+'/');await expect(page.locator('[data-game-settings-open]')).toHaveAttribute('aria-label',gameAudioSettingsCopy[lang].title);await expect(page.locator('#game-audio-settings h2')).toHaveText(gameAudioSettingsCopy[lang].title);
  }

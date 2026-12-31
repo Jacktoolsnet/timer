@@ -1,8 +1,9 @@
 ---
+import GamePublicationNotice from './GamePublicationNotice.astro';
 import RaceIcon from './RaceIcon.astro';
 import {LEADERBOARD_PERIODS} from '../lib/racer-leaderboard';
 import type {copy} from '../lib/copy';
-const {t}=Astro.props as {t:ReturnType<typeof copy>;lang:string};
+const {t,lang}=Astro.props as {t:ReturnType<typeof copy>;lang:import('../lib/i18n').Language};
 ---
 <dialog id="race-rank-dialog" class="race-rank-dialog" aria-labelledby="race-rank-title">
  <div class="race-rank-heading"><RaceIcon name="trophy"/><h2 id="race-rank-title">{t.rankPreviewTitle}</h2></div>
@@ -16,6 +17,7 @@ const {t}=Astro.props as {t:ReturnType<typeof copy>;lang:string};
   <table class="race-board-table"><thead><tr><th scope="col">{t.leaderboardRank}</th><th scope="col">{t.points}</th><th scope="col">{t.distance}</th></tr></thead><tbody id="race-preview-rows"></tbody></table>
  </div>
  </div>
+ <GamePublicationNotice lang={lang} game="racer"/>
  <div class="race-rank-actions">
   <button type="button" id="race-rank-publish" class="race-menu-button race-menu-play" disabled><RaceIcon name="trophy"/><span data-label>{t.rankPreviewPublish}</span></button>
   <button type="button" id="race-rank-cancel" class="race-menu-button" autofocus>{t.rankPreviewCancel}</button>

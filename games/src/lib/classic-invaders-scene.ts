@@ -5,7 +5,7 @@ import * as T from 'three';
 import {orientClassicBattle,positionClassicCockpit,classicStackPoint,CLASSIC_SPACE_LATERAL_SCALE} from './classic-invaders-view.ts';
 import {createClassicSpace} from './classic-invaders-space.ts';
 import {createInvaderModels} from './classic-invader-models.ts';
-import {createClassicCockpit} from './classic-invaders-cockpit.ts';
+import {createClassicCockpit,CLASSIC_COCKPIT_FOV} from './classic-invaders-cockpit.ts';
 import type {Language} from './i18n';
 import {FIELD_HALF,PLAYER_Z,INVASION_Z,BONUS_Z,type ClassicRun} from './classic-invaders-engine.ts';
 /** One unchanged simulation: volumetric cockpit and independent tactical overview. */
@@ -44,7 +44,7 @@ export function createClassicScene(canvas:HTMLCanvasElement,stage:HTMLElement){
  const covers=new T.InstancedMesh(new T.BoxGeometry(.4,.9,.4),metal('#416e78','#1b555d'),216),bolts=new T.InstancedMesh(new T.BoxGeometry(.12,.15,.85),new T.MeshBasicMaterial({color:'white',toneMapped:false}),20),sparks=new T.InstancedMesh(new T.OctahedronGeometry(.13),new T.MeshBasicMaterial({color:'white',toneMapped:false}),160);for(const o of [covers,bolts,sparks]){o.instanceMatrix.setUsage(T.DynamicDrawUsage);o.setColorAt(0,new T.Color('#ffffff'));o.frustumCulled=false;board.add(o);}
  // The detailed turret stays isolated from the world depth/lighting pass.
  const instruments=createClassicCockpit(document.createElement('canvas'),document.documentElement.lang as Language);
- const cockpit=instruments.scene,eye=new T.PerspectiveCamera(62,1,.05,30);
+ const cockpit=instruments.scene,eye=new T.PerspectiveCamera(CLASSIC_COCKPIT_FOV,1,.05,30);
  const space=createClassicSpace(models);
  const reticle=stage.querySelector<HTMLElement>('.classic-reticle')!,slots=[...reticle.querySelectorAll<SVGElement>('[data-reticle-slot]')],aim=new T.Vector3(),viewDirection=new T.Vector3();
  const ray=mesh(new T.BoxGeometry(.16,.18,1),new T.MeshBasicMaterial({color:'#efb7ff',toneMapped:false}));ray.name='map-continuous-laser';

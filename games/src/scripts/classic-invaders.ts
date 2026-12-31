@@ -17,8 +17,7 @@ import {newClassic,startClassic,stepClassic,formationInterval,type ClassicInput}
 import {createClassicScene} from '../lib/classic-invaders-scene';
 import {classicCopy} from '../lib/classic-invaders-copy';
 import {invadersCopy} from '../lib/invaders-copy';
-import {ACK_KEY,invadersConfirmationStore} from '../lib/invaders-storage';
-import {createRaceEntry} from '../lib/race-entry';
+import {createGameInformation} from '../lib/game-information';
 import {createRaceTouchpad} from '../lib/race-touchpad';
 import type {Language} from '../lib/i18n';
 const lang=document.documentElement.lang as Language,c=classicCopy[lang]??classicCopy.en,t=invadersCopy[lang]??invadersCopy.en;
@@ -53,24 +52,24 @@ function announceWave(){
 }
 function hideCountdown(){countdownUntil=0;countdownNumber=-1;el('countdown').hidden=true;}
 function menu(){el('wave-banner').hidden=true;el('title').textContent=failed?'WebGL':run.phase==='gameover'?t.finished:run.phase==='ready'?c.ready:t.paused;el('body').textContent=failed?t.error:run.phase==='gameover'?(run.reason==='invasion'?c.invasion:c.lost):c.pitch;el('start').querySelector('[data-label]')!.textContent=run.phase==='gameover'?t.restart:run.phase==='ready'?c.start:t.resume;el('restart').hidden=run.phase==='ready'||run.phase==='gameover';el('result').hidden=run.phase!=='gameover';el('result-support').hidden=run.phase!=='gameover';el('final-score').textContent=String(run.score);el('final-wave').textContent=String(run.wave);el('final-kills').textContent=String(run.kills);overlay.hidden=false;}
-function completeEnding(){if(!ending)return;ending=false;clearTimeout(endingTimer);endingTimer=undefined;damage.stopTransient();shell.dataset.state=failed?'error':'gameover';menu();el('start').focus({preventScroll:true});const result=invadersFinalResult(run);if(result&&confirmations.accepted&&!failed)leaderboard.finish(result);}
+function completeEnding(){if(!ending)return;ending=false;clearTimeout(endingTimer);endingTimer=undefined;damage.stopTransient();shell.dataset.state=failed?'error':'gameover';menu();el('start').focus({preventScroll:true});const result=invadersFinalResult(run);if(result&&!failed)leaderboard.finish(result);}
 function beginEnding(){running=false;ending=true;clear();hideCountdown();previous=accumulator=0;silence();overlay.hidden=true;shell.dataset.state='ending';damage.draw(run);endingTimer=setTimeout(completeEnding,damage.endDelay);}
 function pause(){if(ending){completeEnding();return;}damage.stopTransient();hideCountdown();if(!running){clear();return;}running=false;clear();previous=accumulator=0;silence();shell.dataset.state=run.phase==='gameover'?'gameover':'paused';menu();el('start').focus({preventScroll:true});}
-function start(){if(failed||running||ending||gameExitOpen())return;if(!confirmations.accepted){confirmations.request(()=>el('start').focus({preventScroll:true}));return;}if(run.phase==='gameover'){run=newClassic();music?.restart();scene?.draw(run);}if(run.phase==='ready')leaderboard.start(run.seed);startClassic(run);running=true;clear();previous=accumulator=0;overlay.hidden=true;el('wave-banner').hidden=true;shell.dataset.state='countdown';el('count').textContent='3';countdownNumber=-1;countdownUntil=-1;el('countdown').hidden=false;hud();stage.focus({preventScroll:true});unlock();}
-// Use the same gate as Racer; keep the existing, separate Invaders marker.
+function start(){if(failed||running||ending||entry.open||gameExitOpen())return;if(!information.accepted){information.request(start);return;}if(run.phase==='gameover'){run=newClassic();music?.restart();scene?.draw(run);}if(run.phase==='ready')leaderboard.start(run.seed);startClassic(run);running=true;clear();previous=accumulator=0;overlay.hidden=true;el('wave-banner').hidden=true;shell.dataset.state='countdown';el('count').textContent='3';countdownNumber=-1;countdownUntil=-1;el('countdown').hidden=false;hud();stage.focus({preventScroll:true});unlock();}
+// Notice acknowledgements gate play but never grant publication permission.
 connectGameExit(shell,{hasProgress:()=>!failed&&run.phase!=='ready'&&run.phase!=='gameover',pause});
-const confirmations=createRaceEntry(entry,()=>{leaderboard.cancel();pause();clear();},{storageKey:ACK_KEY,store:invadersConfirmationStore,ids:{confirm:'invaders-confirm',revoke:'invaders-revoke',status:'invaders-entry-save-status'}});
-el('review').addEventListener('click',()=>{pause();confirmations.review(()=>el('review').focus({preventScroll:true}));});
+const information=createGameInformation(entry,pause);
+el('review').addEventListener('click',()=>{pause();information.review(()=>el('review').focus({preventScroll:true}));});
 el('start').addEventListener('click',start);el('restart').addEventListener('click',()=>{pause();run=newClassic();music?.restart();scene?.draw(run);start();});el('pause').addEventListener('click',pause);
 for(const id of ['sound','music'])el(id).addEventListener('change',()=>{if(!checked('sound'))silenceEffects();syncMusic();if(running&&(checked('sound')||checked('music')))unlock();else if(!checked('sound')&&!checked('music'))void audio?.suspend().catch(()=>{});});
 const audioSettings=connectGameAudioSettings(shell,{
  controls:{sound:el<HTMLInputElement>('sound'),music:el<HTMLInputElement>('music')},
- canOpen:()=>!failed&&!ending&&confirmations.accepted&&!entry.open,
+ canOpen:()=>!failed&&!ending&&!entry.open,
  isRunning:()=>running,pause,resume:()=>{if(run.phase!=='ready'&&run.phase!=='gameover')start();},
 });
 async function toggleFullscreen(){try{if(document.fullscreenElement===shell)await document.exitFullscreen();else await shell.requestFullscreen();}catch{/* Unsupported fullscreen must not interrupt play. */}finally{if(running)stage.focus({preventScroll:true});}}
-for(const id of ['fullscreen','hud-fullscreen'])el(id).addEventListener('click',toggleFullscreen);
-function syncFullscreen(){const active=document.fullscreenElement===shell,label=active?t.exitFullscreen:t.fullscreen;for(const id of ['fullscreen','hud-fullscreen']){const button=el(id);button.setAttribute('aria-pressed',String(active));button.setAttribute('aria-label',label);button.title=label;const text=button.querySelector('[data-label]');if(text)text.textContent=label;}}
+el('hud-fullscreen').addEventListener('click',toggleFullscreen);
+function syncFullscreen(){const active=document.fullscreenElement===shell,label=active?t.exitFullscreen:t.fullscreen,button=el('hud-fullscreen');button.setAttribute('aria-pressed',String(active));button.setAttribute('aria-label',label);button.title=label;}
 document.addEventListener('fullscreenchange',syncFullscreen);syncFullscreen();
 document.addEventListener('keydown',e=>{
  if(audioSettings.open)return;
@@ -109,4 +108,4 @@ try{
   music?.setTension(invadersTension(run.wave,run.lives,run.aliens.length,Math.max(-18,...run.aliens.map(a=>a.z))),run.phase==='wave-clear');scene!.draw(run);hud();
  });
 }catch(error){console.error('JackInvaders Classic renderer:',error);fatal();}
-confirmations.request(()=>el('start').focus({preventScroll:true}));window.addEventListener('pagehide',()=>{running=false;ending=false;clearTimeout(endingTimer);hideCountdown();clear();damage.dispose();pad.dispose();leaderboard.dispose();scene?.dispose();silence();music?.dispose();laser?.dispose();void audio?.close().catch(()=>{});},{once:true});window.addEventListener('pageshow',e=>{if(e.persisted)window.location.reload();});
+information.request(()=>el('start').focus({preventScroll:true}));window.addEventListener('pagehide',()=>{running=false;ending=false;clearTimeout(endingTimer);hideCountdown();clear();damage.dispose();pad.dispose();leaderboard.dispose();scene?.dispose();silence();music?.dispose();laser?.dispose();void audio?.close().catch(()=>{});},{once:true});window.addEventListener('pageshow',e=>{if(e.persisted)window.location.reload();});

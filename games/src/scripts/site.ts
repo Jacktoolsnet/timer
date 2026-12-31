@@ -1,7 +1,7 @@
-import {ROBBY_ACK_KEY,ROBBY_LAST_LEVEL_KEY} from '../lib/robby-storage';
-import {ACK_KEY as DOKU_ACK,RUN_KEY as DOKU_RUN,STATS_KEY as DOKU_STATS} from '../lib/jackdoku-engine';
-import {ACK_KEY} from '../lib/invaders-storage';
-import {ENTRY_CONFIRMATION_KEY} from '../lib/race-entry-storage';
+import {ROBBY_LAST_LEVEL_KEY} from '../lib/robby-storage';
+import {RUN_KEY as DOKU_RUN,STATS_KEY as DOKU_STATS} from '../lib/jackdoku-engine';
+import {clearGameConfirmations,GAME_CONFIRMATIONS_CLEARED} from '../lib/game-confirmations';
+import {retireGameEntryConfirmations} from '../lib/game-entry-migration';
 import {RECORDS_KEY} from '../lib/race-records';
 import { initializeBackgroundAnimation } from './background';
 import { initializeTheme } from '../../../shared/theme';
@@ -15,12 +15,11 @@ document.querySelector('#clear-storage')?.addEventListener('click', e => {
   try {
     localStorage.removeItem(CONSENT_KEY);
     localStorage.removeItem(RECORDS_KEY);
-    localStorage.removeItem(ENTRY_CONFIRMATION_KEY);
-    localStorage.removeItem(ACK_KEY);
-    localStorage.removeItem(ROBBY_ACK_KEY);
+    retireGameEntryConfirmations(localStorage);
+    clearGameConfirmations(localStorage);
+    document.dispatchEvent(new Event(GAME_CONFIRMATIONS_CLEARED));
     localStorage.removeItem(ROBBY_LAST_LEVEL_KEY);
-    for(const key of [DOKU_ACK,DOKU_RUN,DOKU_STATS,'jacktools.jackdoku.settings.v1'])localStorage.removeItem(key);
-    document.dispatchEvent(new Event('entry-confirmation-cleared'));
+    for(const key of [DOKU_RUN,DOKU_STATS,'jacktools.jackdoku.settings.v1'])localStorage.removeItem(key);
     remember.checked = false;
     localStorage.removeItem(APPEARANCE_KEY);
     document.querySelector('#privacy-status')!.textContent = (e.currentTarget as HTMLElement).dataset.message!;

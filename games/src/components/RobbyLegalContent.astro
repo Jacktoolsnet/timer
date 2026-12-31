@@ -1,8 +1,10 @@
 ---
 import SupportPrivacy from '../../../shared/SupportPrivacy.astro';
 import {robbyLegalCopy,ROBBY_PRIVACY_TOPICS,ROBBY_TERMS_TOPICS} from '../lib/robby-legal-copy';
-import {ROBBY_ACK_KEY,ROBBY_LAST_LEVEL_KEY} from '../lib/robby-storage';
+import {ROBBY_LAST_LEVEL_KEY} from '../lib/robby-storage';
 import {ROBBY_LEVEL_COUNT} from '../lib/robby-expansion-levels';
+import {GAME_CONFIRMATION_KEYS,GAME_CONFIRMATION_REVISION} from '../lib/game-confirmations';
+import GameConfirmationDetails from './GameConfirmationDetails.astro';
 import type {Language} from '../lib/i18n';
 const {lang,kind}=Astro.props as {lang:Language;kind:'privacy'|'terms'},g=robbyLegalCopy[lang];
 const sections=kind==='privacy'?ROBBY_PRIVACY_TOPICS.map(id=>({id,...g.privacy[id]})):ROBBY_TERMS_TOPICS.map(id=>({id,...g.terms[id]}));
@@ -16,7 +18,8 @@ const storageLabels={de:['Speicherentscheidung','Sprache, Design, Farbschema und
    <strong>JackTools.Net UG (haftungsbeschränkt)</strong><br/>Im Kirchfeld 27<br/>38304 Wolfenbüttel<br/>{({de:'Deutschland',en:'Germany',es:'Alemania',fr:'Allemagne'})[lang]}<br/>
    <a href="mailto:jacktoolsnet@gmail.com">jacktoolsnet@gmail.com</a><br/><a href="tel:+4917641235774">+49 (0) 176 / 41 23 57 74</a>
   </address>}
-  {kind==='privacy'&&section.id==='confirmation'&&<p><code>{ROBBY_ACK_KEY}</code></p>}
+  {kind==='privacy'&&section.id==='confirmation'&&<p><code>{GAME_CONFIRMATION_KEYS.robby}</code> · <code>{GAME_CONFIRMATION_REVISION}</code></p>}
+  {kind==='terms'&&section.id==='participation'&&<GameConfirmationDetails lang={lang} game="robby" kind="terms"/>}
   {kind==='privacy'&&section.id==='play'&&<p><code>{ROBBY_LAST_LEVEL_KEY}</code></p>}
   {kind==='privacy'&&section.id==='appearance'&&<ul>
    <li><code>jacktools.games.storage-consent.v1</code>: {storageLabels[0]}</li>

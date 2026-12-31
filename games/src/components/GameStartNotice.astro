@@ -1,0 +1,7 @@
+---
+import {gameInformationCopy} from '../lib/game-information-copy';
+import type {Language} from '../lib/i18n';
+const {lang,game}=Astro.props as {lang:Language;game:'racer'|'invaders'|'robby'|'doku'};
+---
+<p class="game-start-notice" data-game-start-notice>{gameInformationCopy[lang].safety[game]}</p>
+<style>.game-start-notice{margin:12px 0;padding:10px 14px;border-left:2px solid #7bc8bb;border-radius:0 8px 8px 0;background:#94dacc0a;color:#c0d8d6;font-size:12px;line-height:1.65;text-align:left;overflow-wrap:anywhere}</style>

@@ -1,5 +1,4 @@
 ---
-import RaceIcon from './RaceIcon.astro';
 import {LEADERBOARD_PERIODS} from '../lib/invaders-leaderboard';
 import {invadersBoardCopy} from '../lib/invaders-board-copy';
 import {classicCopy} from '../lib/classic-invaders-copy';
@@ -15,7 +14,6 @@ const {lang}=Astro.props as {lang:Language},t=invadersBoardCopy(lang);
  <div class="race-results-panel" id="invaders-board-results">
   <p id="invaders-board-status" role="status" aria-live="polite"></p>
   <div class="invaders-board-empty" data-leaderboard-empty hidden role="status"><img src="/images/jackinvaders.svg" width="88" height="88" alt=""/><h3>{t.emptyTitle}</h3><p>{t.emptyBody}</p></div>
-  <button type="button" class="race-menu-button" id="invaders-board-retry" hidden><RaceIcon name="restart"/>{t.leaderboardRetry}</button>
   <div class="race-board-scroll" tabindex="0" role="region" aria-label={t.leaderboardTitle} hidden>
    <table class="race-board-table"><thead><tr><th scope="col">{t.leaderboardRank}</th><th scope="col">{t.score}</th><th scope="col">{t.wave}</th><th scope="col">{t.kills}</th></tr></thead><tbody id="invaders-board-rows"></tbody></table>
   </div>

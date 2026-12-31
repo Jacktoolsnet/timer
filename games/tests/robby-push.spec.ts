@@ -1,4 +1,4 @@
-import {test,expect} from '@playwright/test';
+import {test,expect} from './fixtures';
 import {robbyCellBox} from '../src/lib/robby-tap';
 test('one tap or held key pushes only one cell; a fresh input allows the next push',async({page},info)=>{
  test.setTimeout(150000);if(info.project.name==='desktop')await page.setViewportSize({width:1024,height:700});
@@ -11,7 +11,7 @@ test('one tap or held key pushes only one cell; a fresh input allows the next pu
   await r.fulfill({response,body:source.replace(/export function robbyLevelRows\(/,'function originalLevelRows(')+`\nexport function robbyLevelRows(level=0){return level===0?Array.from({length:11},(_,y)=>y===5?'#R.O..........E#':'################'):originalLevelRows(level);}\n`});
  });
  await page.goto('/de/jacktools-robby-quest/');const shell=page.locator('#robby-shell');await expect(shell).toHaveAttribute('data-state','ready',{timeout:45000});
- for(const i of await page.locator('#robby-entry input').all())await i.check();await page.locator('#robby-entry-confirm').click();
+ await expect(page.locator('#robby-entry')).toBeHidden();
  await page.locator('#robby-sound').uncheck();await page.locator('#robby-music').uncheck();await page.locator('#robby-start').click();
  await expect(shell).toHaveAttribute('data-state','playing',{timeout:30000});
  const tapBeyond=async()=>{
@@ -36,7 +36,7 @@ test('a crate cannot be pushed onto a conveyor by a distant tap or held keyboard
   await r.fulfill({response,body:source.replace(/export function robbyLevelRows\(/,'function originalLevelRows(')+`\nexport function robbyLevelRows(level=0){return level===0?Array.from({length:11},(_,y)=>y===5?'#R.C>>........E#':'################'):originalLevelRows(level);}\n`});
  });
  await page.goto('/de/jacktools-robby-quest/');const shell=page.locator('#robby-shell');await expect(shell).toHaveAttribute('data-state','ready',{timeout:45000});
- for(const i of await page.locator('#robby-entry input').all())await i.check();await page.locator('#robby-entry-confirm').click();
+ await expect(page.locator('#robby-entry')).toBeHidden();
  await page.locator('#robby-sound').uncheck();await page.locator('#robby-music').uncheck();await page.locator('#robby-start').click();
  await expect(shell).toHaveAttribute('data-state','playing',{timeout:30000});
  const canvas=page.locator('#robby-canvas');await canvas.scrollIntoViewIfNeeded();const rect=(await canvas.boundingBox())!,box=robbyCellBox(rect.width,rect.height,{width:16,height:11},{x:7,y:5});

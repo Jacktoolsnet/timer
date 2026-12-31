@@ -1,4 +1,4 @@
-import {test,expect} from '@playwright/test';
+import {test,expect} from './fixtures';
 import {robbyCopy} from '../src/lib/robby-copy';
 
 test.beforeEach(async({page})=>{
@@ -59,7 +59,7 @@ test('localized HUD and real first pickup work on desktop and smartphone',async(
   await expect(page.locator('.robby-cores .robby-sr')).toHaveText(robbyCopy[lang].hearts);
   await expect(page.locator('.robby-cores [data-robby-energy-icon]')).toHaveCount(1);
   await expect(page.locator('#robby-entry-intro')).toHaveText(robbyCopy[lang].description);
-  if(await page.locator('#robby-entry').isVisible()){for(const input of await page.locator('#robby-entry input').all())await input.check();await page.locator('#robby-entry-confirm').click();}
+  if(await page.locator('#robby-entry').isVisible()){await expect(page.locator('#robby-entry')).toBeHidden();}
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
   if(lang!=='de')continue;
   await page.locator('#robby-sound').uncheck();await page.locator('#robby-music').uncheck();await page.locator('#robby-start').click();

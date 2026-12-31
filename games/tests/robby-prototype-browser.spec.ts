@@ -1,4 +1,4 @@
-import {test,expect} from '@playwright/test';
+import {test,expect} from './fixtures';
 import {useRobbyPrototype} from './robby-prototype-browser';
 /** The fixture adapter must not silently turn old mechanic regressions into intro tests. */
 test('archived browser workshops retain bomb, belt, fragile and switch mechanics without changing production maps',async({page},info)=>{

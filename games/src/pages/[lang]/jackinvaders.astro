@@ -1,14 +1,12 @@
 ---
+import GameStartNotice from '../../components/GameStartNotice.astro';
 import GameResultSupport from '../../components/GameResultSupport.astro';
 import GameSettingsButton from '../../components/GameSettingsButton.astro';
 import GameAudioSettings from '../../components/GameAudioSettings.astro';
 import {invadersWaveCopy} from '../../lib/invaders-wave-copy';
 import InvadersLives from '../../components/InvadersLives.astro';
-import InvadersPowerGuide from '../../components/InvadersPowerGuide.astro';
 import {invadersPowerCopy} from '../../lib/invaders-power-copy';
 import {POWER_COLORS,POWER_ICONS,POWER_KINDS} from '../../lib/invaders-powerups';
-import InvadersRoleGuide from '../../components/InvadersRoleGuide.astro';
-import {invadersRolesCopy} from '../../lib/invaders-roles-copy';
 import InvadersLeaderboard from '../../components/InvadersLeaderboard.astro';
 import InvadersRankPreview from '../../components/InvadersRankPreview.astro';
 import InvadersReticle from '../../components/InvadersReticle.astro';
@@ -62,7 +60,8 @@ const schema={'@context':'https://schema.org','@type':'VideoGame',name:'JackInva
     <div class="classic-menu race-overlay-card" role="dialog" aria-labelledby="classic-title" aria-describedby="classic-body">
      <div class="race-menu-primary">
      <p class="race-menu-brand classic-wordmark"><img src="/images/jackinvaders.svg" width="36" height="36" alt=""/>JACK<em>INVADERS</em><span aria-hidden="true">///</span></p>
-     <h2 id="classic-title">{c.ready}</h2><p id="classic-body">{c.pitch}</p>
+     <h2 id="classic-title">{c.ready}</h2>
+     <GameStartNotice lang={lang} game="invaders"/><p id="classic-body">{c.pitch}</p>
      <div id="classic-result" hidden><span>{t.score}<b id="classic-final-score">0</b></span><span>{t.wave}<b id="classic-final-wave">1</b></span><span>{t.kills}<b id="classic-final-kills">0</b></span></div>
      <div id="invaders-submit-section" hidden><button type="button" class="race-menu-button" id="invaders-submit-run"><RaceIcon name="trophy"/><span data-label></span></button><p id="invaders-submit-status" role="status" aria-live="polite"></p></div>
      <div class="classic-actions">
@@ -71,25 +70,21 @@ const schema={'@context':'https://schema.org','@type':'VideoGame',name:'JackInva
      </div>
      <GameResultSupport lang={lang} id="classic-result-support" hidden/>
      <div class="classic-settings race-menu-grid">
-      <button id="classic-fullscreen" class="race-menu-button race-menu-toggle" type="button" aria-pressed="false"><RaceIcon name="fullscreen"/><span data-label>{t.fullscreen}</span><i aria-hidden="true"></i></button>
-      <label class="race-menu-button classic-setting"><svg class="race-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="12" r="7"/><path d="M12 1v6m0 10v6M1 12h6m10 0h6"/></svg><span>{t.auto}</span><input id="classic-auto" type="checkbox" role="switch"/></label>
       <label class="race-menu-button classic-setting"><RaceIcon name="sound"/><span>{t.sound}</span><input id="classic-sound" type="checkbox" role="switch" checked/></label>
       <label class="race-menu-button classic-setting"><RaceIcon name="music"/><span>{t.music}</span><input id="classic-music" type="checkbox" role="switch" checked/></label>
      </div>
-     <details class="race-more classic-help"><summary>{t.usage}</summary><p>{c.controls}</p></details>
-     <details class="race-more classic-help"><summary>{invadersRolesCopy[lang].title}</summary><InvadersRoleGuide lang={lang} showHeading={false}/></details>
-     <details class="race-more classic-help"><summary>{invadersPowerCopy[lang].title}</summary><InvadersPowerGuide lang={lang} showHeading={false}/></details>
      <nav class="classic-menu-links" aria-label={entryCopy[lang].manage}>
       <button id="classic-review" class="race-menu-button" type="button" aria-haspopup="dialog" aria-controls="invaders-entry"><RaceIcon name="privacy"/><span>{entryCopy[lang].manage}</span></button>
      </nav>
-     <nav class="classic-docs" aria-label={t.documents}>{[['privacy',t.privacy],['terms',t.terms],['usage',t.usage]].map(([route,label])=><a href={'/'+lang+'/jackinvaders-'+route+'/'} target="_blank" rel="noopener">{label} ↗</a>)}</nav>
      </div>
      <div class="race-menu-secondary"><InvadersLeaderboard lang={lang}/></div>
     </div>
    </div>
   </div>
   <InvadersRankPreview lang={lang}/>
-  <GameAudioSettings lang={lang}/>
+  <GameAudioSettings lang={lang}>
+   <label><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7"/><path d="M12 1v6m0 10v6M1 12h6m10 0h6"/></svg><span>{t.auto}</span><input id="classic-auto" type="checkbox" role="switch"/></label>
+  </GameAudioSettings>
   <InvadersEntry lang={lang}/>
  </section>
 </Layout>
@@ -116,12 +111,10 @@ const schema={'@context':'https://schema.org','@type':'VideoGame',name:'JackInva
 .classic-setting input:checked:before{transform:translateX(14px);background:#0a2733}
 .classic-setting:has(input:checked){border-color:#39c3cf88;color:#9dfaff;background:#10343d}
 .classic-setting:has(input:checked) .race-icon{color:#72f3f3}
-.classic-setting:has(input:checked) .icon-off,.classic-setting:has(input:not(:checked)) .icon-on,#classic-hud-fullscreen[aria-pressed=false] .icon-exit,#classic-fullscreen[aria-pressed=false] .icon-exit,#classic-hud-fullscreen[aria-pressed=true] .icon-enter,#classic-fullscreen[aria-pressed=true] .icon-enter{display:none}
+.classic-setting:has(input:checked) .icon-off,.classic-setting:has(input:not(:checked)) .icon-on,#classic-hud-fullscreen[aria-pressed=false] .icon-exit,#classic-hud-fullscreen[aria-pressed=true] .icon-enter{display:none}
 .classic-setting input:focus-visible{outline:2px solid #f96dce;outline-offset:3px}
-.classic-help{margin-top:14px}
 .classic-menu-links{display:grid;grid-template-columns:minmax(0,1fr);gap:9px;border-top:1px solid #35526b;padding-top:14px;margin-top:16px}
 .classic-menu-links .race-menu-button{width:100%;min-height:48px;background:#0b1b2f;color:#a9cbdc;text-decoration:none}
-.classic-docs{color:#a9cbdc;font-size:12px;line-height:1.7;display:flex;flex-wrap:wrap;gap:10px 18px;padding:16px 0 0}.classic-docs a{text-decoration:underline;text-underline-offset:4px}
 #classic-result{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0 0 16px}
 #classic-result>span{display:grid;gap:8px;padding:12px 10px;border:1px solid #35526b;border-top:2px solid #67efff;border-radius:4px;background:#091a2d;font-size:10px;color:#a9c1d6}
 #classic-result b{font-size:22px;color:#9dfaff;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}

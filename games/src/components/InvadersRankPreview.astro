@@ -1,4 +1,5 @@
 ---
+import GamePublicationNotice from './GamePublicationNotice.astro';
 import RaceIcon from './RaceIcon.astro';
 import {LEADERBOARD_PERIODS} from '../lib/invaders-leaderboard';
 import {invadersBoardCopy} from '../lib/invaders-board-copy';
@@ -17,6 +18,7 @@ const {lang}=Astro.props as {lang:Language},t=invadersBoardCopy(lang);
   <table class="race-board-table"><thead><tr><th scope="col">{t.leaderboardRank}</th><th scope="col">{t.score}</th><th scope="col">{t.wave}</th><th scope="col">{t.kills}</th></tr></thead><tbody id="invaders-preview-rows"></tbody></table>
  </div>
  </div>
+ <GamePublicationNotice lang={lang} game="invaders"/>
  <div class="race-rank-actions">
   <button type="button" id="invaders-rank-publish" class="race-menu-button race-menu-play" disabled><RaceIcon name="trophy"/><span data-label>{t.rankPreviewPublish}</span></button>
   <button type="button" id="invaders-rank-cancel" class="race-menu-button" autofocus>{t.rankPreviewCancel}</button>

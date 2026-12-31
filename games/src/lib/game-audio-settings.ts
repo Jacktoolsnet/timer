@@ -44,8 +44,8 @@ export function connectGameAudioSettings(shell:HTMLElement,session:{
   if(selected(source)!==input.checked&&!source.disabled)source.click();sync();
  });
  const observer=new MutationObserver(sync);
- // Revoking confirmations (including in another tab) may open the mandatory
- // entry dialog programmatically. Drop this modal and its resume intent then.
+ // Another programmatically opened dialog must not inherit the audio modal’s
+ // resume intent. Game information and exit dialogs remain independent.
  const modalObserver=new MutationObserver(()=>{
   if(dialog.open&&Array.from(document.querySelectorAll<HTMLDialogElement>('dialog[open]')).some(other=>other!==dialog))dismiss();
  });

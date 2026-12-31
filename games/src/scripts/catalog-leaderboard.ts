@@ -11,7 +11,6 @@ export function setupCatalogLeaderboard(root:HTMLElement){
  const robbyApi=isRobby?createRobbyLeaderboardApi(base):null;
  const labels=JSON.parse(root.dataset.copy!);
  const status=root.querySelector<HTMLElement>('[data-catalog-status]')!;
- const retry=root.querySelector<HTMLButtonElement>('[data-catalog-retry]')!;
  const table=root.querySelector<HTMLElement>('[data-catalog-table]')!;
  const rows=root.querySelector('tbody')!;
  const empty=root.querySelector<HTMLElement>('[data-leaderboard-empty]')!;
@@ -22,7 +21,7 @@ export function setupCatalogLeaderboard(root:HTMLElement){
  let period:LeaderboardPeriod='today',version=0;
  async function load(){
   const current=++version;root.setAttribute('aria-busy','true');
-  const loading=transition.begin();retry.hidden=true;status.textContent=labels.loading;
+  const loading=transition.begin();status.textContent=labels.loading;
   try{
    const result=robbyApi?await robbyApi.list(Number(levelSelect!.value),period):await api.list(period);await loading;if(current!==version)return;
    const nextRows:HTMLTableRowElement[]=[];
@@ -37,7 +36,7 @@ export function setupCatalogLeaderboard(root:HTMLElement){
    }
    rows.replaceChildren(...nextRows);
    table.hidden=!rows.children.length;status.textContent='';empty.hidden=!!rows.children.length;
-  }catch{await loading;if(current===version){rows.replaceChildren();table.hidden=true;empty.hidden=true;status.textContent=labels.error;retry.hidden=false;}}
+  }catch{await loading;if(current===version){rows.replaceChildren();table.hidden=true;empty.hidden=true;status.textContent=labels.error;}}
   finally{if(current===version){root.removeAttribute('aria-busy');transition.finish();}}
  }
  for(const button of buttons)button.addEventListener('click',()=>{
@@ -46,5 +45,5 @@ export function setupCatalogLeaderboard(root:HTMLElement){
   for(const other of buttons)other.setAttribute('aria-pressed',String(other===button));void load();
  });
  levelSelect?.addEventListener('change',()=>void load());
- retry.addEventListener('click',()=>void load());void load();
+ void load();
 }

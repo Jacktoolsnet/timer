@@ -1,8 +1,8 @@
 import {test,expect} from '@playwright/test';
 const games=[
- {route:'jacktools-racer',shell:'#race-shell',entry:'#race-entry-dialog',confirm:'#race-entry-confirm',start:'#race-start',state:'paused',full:'#race-fullscreen'},
- {route:'jacktools-racer-circuit',shell:'#circuit-shell',entry:'#race-entry-dialog',confirm:'#race-entry-confirm',start:'#circuit-start',state:'paused',full:'#circuit-fullscreen'},
- {route:'jackinvaders',shell:'#classic-shell',entry:'#invaders-entry',confirm:'#invaders-confirm',start:'#classic-start',state:'paused',full:'#classic-fullscreen'},
+ {route:'jacktools-racer',shell:'#race-shell',entry:'#race-entry-dialog',confirm:'#race-entry-confirm',start:'#race-start',state:'paused',full:'#race-hud-fullscreen'},
+ {route:'jacktools-racer-circuit',shell:'#circuit-shell',entry:'#race-entry-dialog',confirm:'#race-entry-confirm',start:'#circuit-start',state:'paused',full:'#circuit-hud-fullscreen'},
+ {route:'jackinvaders',shell:'#classic-shell',entry:'#invaders-entry',confirm:'#invaders-confirm',start:'#classic-start',state:'paused',full:'#classic-hud-fullscreen'},
  {route:'jacktools-robby-quest',shell:'#robby-shell',entry:'#robby-entry',confirm:'#robby-entry-confirm',start:'#robby-start',state:'paused',full:'.robby-hud .robby-fullscreen'},
 ];
 test.beforeEach(async({page})=>{
@@ -73,7 +73,7 @@ for(const game of games)test(game.route+': exit pauses the real run, confirms, s
  test.setTimeout(180000);const errors:string[]=[];page.on('pageerror',e=>errors.push(e.message));
  await page.goto('/de/'+game.route+'/');const shell=page.locator(game.shell);await expect(shell).toHaveAttribute('data-state','ready',{timeout:60000});
  const entry=page.locator(game.entry);await expect(entry.locator('.game-exit-entry')).toHaveAttribute('href','/de/');
- for(const input of await entry.locator('input[type=checkbox]').all())await input.check();await page.locator(game.confirm).click();
+ await expect(entry).toBeHidden();
  await expect(shell.locator('[data-game-exit]')).toHaveCount(1);
  if(await page.evaluate(()=>document.fullscreenEnabled)){
   await page.locator(game.full).click();await expect.poll(()=>page.evaluate(()=>!!document.fullscreenElement)).toBe(true);

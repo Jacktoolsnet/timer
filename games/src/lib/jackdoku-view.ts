@@ -3,8 +3,8 @@ import type {DisplayMode} from './jackdoku-engine';
 export const TOKEN_COLORS=['#2457ed','#ff8a18','#8139bf','#21aa48','#ef43ad','#f5d524','#25d8e5','#db2538','#30343b'];
 export const PIECE_STYLES=['flat','ceramic','round'] as const;
 export type PieceStyle=typeof PIECE_STYLES[number];
-/** Old settings and untrusted stored values fall back to the existing ceramic look. */
-export const pieceStylePreference=(value:unknown):PieceStyle=>PIECE_STYLES.find(style=>style===value)??'ceramic';
+/** Missing or invalid preferences use round stones; valid saved choices stay unchanged. */
+export const pieceStylePreference=(value:unknown):PieceStyle=>PIECE_STYLES.find(style=>style===value)??'round';
 export const BOARD_MATERIALS=['marble','wood','glass'] as const;
 export type BoardMaterial=typeof BOARD_MATERIALS[number];
 export const boardMaterialPreference=(value:unknown):BoardMaterial=>BOARD_MATERIALS.find(material=>material===value)??'marble';

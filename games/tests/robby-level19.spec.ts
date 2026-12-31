@@ -1,11 +1,11 @@
-import {test,expect} from '@playwright/test';
+import {test,expect} from './fixtures';
 import {robbyCellBox} from '../src/lib/robby-tap';
 test('workshop 19: prepare the receiver through the side access before releasing the load',async({page},info)=>{
  test.setTimeout(300000);if(info.project.name==='desktop')await page.setViewportSize({width:1024,height:700});
  const errors:string[]=[];page.on('pageerror',e=>errors.push(e.message));await page.emulateMedia({reducedMotion:'reduce'});
  await page.route('**/*',r=>['127.0.0.1','localhost'].includes(new URL(r.request().url()).hostname)?r.continue():r.abort());
  await page.goto('/de/jacktools-robby-quest/');const shell=page.locator('#robby-shell');await expect(shell).toHaveAttribute('data-state','ready',{timeout:45000});
- for(const i of await page.locator('#robby-entry input').all())await i.check();await page.locator('#robby-entry-confirm').click();
+ await expect(page.locator('#robby-entry')).toBeHidden();
  await page.locator('#robby-sound').uncheck();await page.locator('#robby-music').uncheck();await page.locator('#robby-level-open').click();await page.locator('[data-robby-level="18"]').click();
  await expect(shell).toHaveAttribute('data-state','playing',{timeout:45000});
  const go=async(x:number,y:number)=>{

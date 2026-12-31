@@ -12,7 +12,7 @@
   Eintragen, Notizen, Radieren, Rückgängig, Hinweis, Prüfung/Konflikt und Abschluss.
   Normales Eintragen verrät keine versteckte Lösung; nur bereits sichtbare
   Konflikte erhalten ein anderes Signal.
-- **Bedienung:** getrennte Geräusch-/Musikschalter im Pausenmenü, beide anfänglich
+- **Bedienung:** getrennte Geräusch-/Musikschalter im Einstellungsdialog, beide anfänglich
   an. Speicherung mit der Darstellung in `jacktools.jackdoku.settings.v1`.
   Keine Wiedergabe und kein Musikdownload beim Laden der Seite oder vor der
   ersten Nutzerinteraktion. Musik läuft nur während des aktiven Rätselns.

@@ -8,7 +8,7 @@ test('empty catalogue has a localized SVG invitation, correct action and no erro
   await expect(empty).toBeVisible();await expect(empty.locator('h3')).toHaveText(titles[lang]);
   await expect(empty.locator('svg.empty-grid-art')).toHaveAttribute('aria-hidden','true');
   await expect(empty.getByRole('link')).toHaveAttribute('href','/'+lang+'/jacktools-racer-modes/');
-  await expect(board.locator('[data-catalog-table]')).toBeHidden();await expect(board.locator('[data-catalog-retry]')).toBeHidden();
+  await expect(board.locator('[data-catalog-table]')).toBeHidden();await expect(board.locator('[data-catalog-retry]')).toHaveCount(0);
   await expect(board).not.toHaveAttribute('aria-busy','true');
   if(lang==='de'){
    await expect(empty.locator('p')).toHaveText('Fahre eine Runde und veröffentliche deinen Lauf.');
@@ -28,9 +28,9 @@ test('empty invitation fades out during reload; failure is not presented as an e
  await expect(empty).toBeVisible();const before=(await board.boundingBox())!.height;fail=true;
  await board.locator('[data-catalog-period=week]').click();await expect(empty).toHaveAttribute('inert','');
  await expect(empty).toHaveCSS('opacity','0');await expect(board.locator('.results-loader')).toHaveCSS('opacity','1');
- await expect(board.locator('[data-catalog-status]')).toHaveText('Bestenliste gerade nicht erreichbar.');await expect(empty).toBeHidden();
+ await expect(board.locator('[data-catalog-status]')).toHaveText('Die Ranglistenwerte können aktuell nicht geladen werden.');await expect(empty).toBeHidden();
  expect(Math.abs((await board.boundingBox())!.height-before)).toBeLessThan(2);
- fail=false;await board.locator('[data-catalog-retry]').click();await expect(empty).toBeVisible();await expect(empty).not.toHaveAttribute('inert','');
+ await expect(board.locator('[data-catalog-retry]')).toHaveCount(0);fail=false;await board.locator('[data-catalog-period=today]').click();await expect(empty).toBeVisible();await expect(empty).not.toHaveAttribute('inert','');
 });
 for(const route of ['jacktools-racer-circuit','jacktools-racer-speedway'])test(route+' boards show the shared compact invitation, switch to results and distinguish errors',async({page},info)=>{
  test.setTimeout(120000);await page.emulateMedia({reducedMotion:'reduce'});const errors:string[]=[];page.on('pageerror',e=>{errors.push(e.message);console.error(e.message);});
@@ -43,7 +43,7 @@ for(const route of ['jacktools-racer-circuit','jacktools-racer-speedway'])test(r
   await expect(empty).toBeVisible();await expect(empty.locator('h3')).toHaveText(titles.de);await expect(empty.locator('a')).toHaveCount(0);
   await board.screenshot({path:info.outputPath(route+'-empty.png')});
   await board.locator('[data-period=today]').click();await expect(board.locator('ol li')).toHaveCount(1);await expect(empty).toBeHidden();
-  await board.locator('[data-period=month]').click();await expect(board.locator('#circuit-board-status')).toHaveText('Bestenliste nicht erreichbar');await expect(empty).toBeHidden();
+  await board.locator('[data-period=month]').click();await expect(board.locator('#circuit-board-status')).toHaveText('Die Ranglistenwerte können aktuell nicht geladen werden.');await expect(empty).toBeHidden();
   await board.locator('[data-period=week]').click();await expect(empty).toBeVisible();await expect(board.locator('ol')).toBeHidden();
  expect(errors).toEqual([]);
 });

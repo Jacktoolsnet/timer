@@ -1,4 +1,4 @@
-import {test,expect} from '@playwright/test';
+import {test,expect} from './fixtures';
 test('current heart is shielded without adding a life; absorption, repair and damage update the same three slots',async({page},info)=>{
  test.setTimeout(150000);const errors:string[]=[];page.on('pageerror',e=>errors.push(e.message));
  await page.route('**/api/v1/games/invaders/**',r=>r.fulfill({json:r.request().url().includes('/tickets/')?{ticket:'a'.repeat(64)}:{entries:[],ownRun:null}}));
@@ -6,7 +6,7 @@ test('current heart is shielded without adding a life; absorption, repair and da
   const response=await route.fetch(),source=await response.text(),body=source.replace('export function newClassic(', 'function heartsOriginalNew(').replace('export function stepClassic(', 'function heartsOriginalStep(');expect(body).not.toBe(source);
   await route.fulfill({response,body:body+`\nexport function newClassic(seed){const s=heartsOriginalNew(seed);s.march=s.enemyFire=s.ufoDelay=99;s.lives=2;s.hits=1;s.powerShield=true;return s;}export function stepClassic(s,input,dt){heartsOriginalStep(s,input,dt);if(input.move>0&&!s.hudShieldTest){s.hudShieldTest=true;s.bolts.push({id:s.id++,x:s.x,z:17.4,friendly:false});}if(input.fire&&s.shieldBlocks&&!s.hudRepairTest){s.hudRepairTest=true;s.pickups=[{id:s.id++,x:s.x,z:16.5,kind:'repair'}];}if(input.move<0&&s.repairs&&!s.hudDamageTest&&s.invulnerable===0){s.hudDamageTest=true;s.bolts.push({id:s.id++,x:s.x,z:17.4,friendly:false});}}\n`});
  });
- await page.goto('/de/jackinvaders/');for(const name of ['age','terms','privacy'])await page.locator('#invaders-entry input[name='+name+']').check();await page.locator('#invaders-confirm').click();
+ await page.goto('/de/jackinvaders/');await expect(page.locator('#invaders-entry')).toBeHidden();
  const shell=page.locator('#classic-shell'),hearts=page.locator('#classic-lives');await expect(shell).toHaveAttribute('data-state','ready',{timeout:45000});
  await expect(hearts.locator('[data-life-slot]')).toHaveCount(3);await expect(hearts.locator('[data-alive=true]')).toHaveCount(2);await expect(hearts.locator('[data-shielded=true]')).toHaveCount(1);await expect(hearts.locator('[data-life-slot="1"]')).toHaveAttribute('data-shielded','true');await expect(hearts).toHaveAccessibleName('Leben: 2 · Aktuelles Leben durch Schild geschützt');
  await page.locator('#classic-start').click();await expect(shell).toHaveAttribute('data-state','playing');await page.locator('#classic-stage').screenshot({path:info.outputPath('shielded-current-heart.png')});

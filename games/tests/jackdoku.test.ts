@@ -73,7 +73,7 @@ test('all display modes share an empty decorative selection frame without a brus
 test('piece styles accept only known preferences and safely migrate older settings',()=>{
  assert.deepEqual(PIECE_STYLES,['flat','ceramic','round']);
  for(const style of PIECE_STYLES)assert.equal(pieceStylePreference(style),style);
- for(const invalid of [null,undefined,'','glass','constructor','__proto__',1,{},['round']])assert.equal(pieceStylePreference(invalid),'ceramic');
+ for(const invalid of [null,undefined,'','glass','constructor','__proto__',1,{},['round']])assert.equal(pieceStylePreference(invalid),'round');
  for(const mode of ['numbers','symbols'] as const)assert.match(token(1,mode),/class="doku-piece" aria-hidden="true"/);
 });
 

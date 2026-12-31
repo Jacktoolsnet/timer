@@ -1,4 +1,4 @@
-import {test,expect} from '@playwright/test';
+import {test,expect} from './fixtures';
 test('Racer titles have no adjacent artwork on selection and game pages',async({page})=>{
  await page.route('**/*',r=>['127.0.0.1','localhost'].includes(new URL(r.request().url()).hostname)?r.continue():r.abort());
  for(const path of ['','jacktools-racer-modes/','jacktools-racer-circuits/','jacktools-racer/','jacktools-racer-circuit/','jacktools-racer-speedway/']){

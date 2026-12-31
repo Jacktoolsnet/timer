@@ -7,7 +7,7 @@
 :root[data-style] :is(.info-sections section,.catalog-board,.race-title,.games-about article){border-radius:var(--portal-radius);box-shadow:var(--shadow)}
 :root[data-style=technical] :is(.info-sections section,.catalog-board){border-top:3px solid var(--accent)}
 :root[data-style] :is(.info-sections h2,.catalog-board h2,.games-about h2){font-family:var(--portal-heading)}
-:root[data-style] :is(.catalog-periods button,.catalog-retry,.game-more-info,.empty-grid-play){border-radius:var(--portal-control-radius)}
+:root[data-style] :is(.catalog-periods button,.game-more-info,.empty-grid-play){border-radius:var(--portal-control-radius)}
 :root .race-title{--race-title-bg:var(--surface);--race-title-ink:var(--text);--race-title-muted:var(--muted);--race-title-accent:var(--accent);--race-title-line:var(--line)}
 :root .racer-brand[data-portal-brand]{color:var(--text)}
 :root .racer-brand[data-portal-brand] .racer-brand-maker{color:var(--muted)}

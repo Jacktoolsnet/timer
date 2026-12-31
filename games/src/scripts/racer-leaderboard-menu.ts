@@ -6,7 +6,7 @@ type Labels=ReturnType<typeof copy>;
 export function createLeaderboardMenu(shell:HTMLElement,t:Labels){
  const api=createLeaderboardApi(shell.dataset.apiBase||'');
  const el=<T extends HTMLElement>(selector:string)=>shell.querySelector<T>(selector)!;
- const details=el<HTMLDetailsElement>('#race-leaderboard'),rows=el('#race-board-rows'),listStatus=el('#race-board-status'),retry=el<HTMLButtonElement>('#race-board-retry');
+ const details=el<HTMLDetailsElement>('#race-leaderboard'),rows=el('#race-board-rows'),listStatus=el('#race-board-status');
  const scroll=el('.race-board-scroll'),own=el('#race-board-own'),section=el('#race-submit-section');
  const submit=el<HTMLButtonElement>('#race-submit-run'),submitStatus=el('#race-submit-status');
  const dialog=el<HTMLDialogElement>('#race-rank-dialog'),publish=el<HTMLButtonElement>('#race-rank-publish'),cancel=el<HTMLButtonElement>('#race-rank-cancel');
@@ -31,7 +31,7 @@ export function createLeaderboardMenu(shell:HTMLElement,t:Labels){
   return tr;
  }
  async function load(){
-  const version=++requestVersion;const loading=boardTransition.begin();retry.hidden=true;listStatus.textContent=t.leaderboardLoading;
+  const version=++requestVersion;const loading=boardTransition.begin();listStatus.textContent=t.leaderboardLoading;
   details.setAttribute('aria-busy','true');
   try{
    const data=await api.list(period,ownRunId);await loading;if(version!==requestVersion)return;
@@ -40,7 +40,7 @@ export function createLeaderboardMenu(shell:HTMLElement,t:Labels){
    if(data.ownRun){
     const run=data.ownRun;own.textContent=t.leaderboardOwn+' · #'+number.format(run.rank)+' · '+number.format(run.points)+' '+t.points+' · '+distance(run.distanceMm)+' · '+run.checkpoints+' CP';own.hidden=false;
    }
-  }catch{await loading;if(version===requestVersion){rows.replaceChildren();scroll.hidden=true;own.hidden=true;empty.hidden=true;listStatus.textContent=t.leaderboardError;retry.hidden=false;}}
+  }catch{await loading;if(version===requestVersion){rows.replaceChildren();scroll.hidden=true;own.hidden=true;empty.hidden=true;listStatus.textContent=t.leaderboardError;}}
   finally{if(version===requestVersion){details.removeAttribute('aria-busy');boardTransition.finish();}}
  }
  let wasOpen=details.open;
@@ -51,7 +51,6 @@ export function createLeaderboardMenu(shell:HTMLElement,t:Labels){
   period=button.dataset.boardPeriod as LeaderboardPeriod;
   for(const b of periods)b.setAttribute('aria-pressed',String(b===button));void load();
  });
- retry.addEventListener('click',()=>void load());
  function syncPeriods(){
   for(const b of periods)b.setAttribute('aria-pressed',String(b.dataset.boardPeriod===period));
   for(const b of previewPeriods)b.setAttribute('aria-pressed',String(b.dataset.previewPeriod===period));

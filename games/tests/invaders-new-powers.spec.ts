@@ -1,4 +1,4 @@
-import {test,expect} from '@playwright/test';
+import {test,expect} from './fixtures';
 for(const kind of ['rapid','laser','split'] as const)test('new '+kind+' supply works with actual firing and has a visible timer',async({page},info)=>{
  test.setTimeout(120000);const errors:string[]=[];page.on('pageerror',e=>errors.push(e.message));
  await page.route('**/api/v1/games/invaders/**',r=>r.fulfill({json:r.request().url().includes('/tickets/')?{ticket:'a'.repeat(64)}:{entries:[],ownRun:null}}));
@@ -9,8 +9,8 @@ for(const kind of ['rapid','laser','split'] as const)test('new '+kind+' supply w
   if(kind==='split')body+=`export function stepClassic(s,input,dt){if(s.splitLinks.length)return;return newPowerOriginalStep(s,input,dt);}\n`;
   await route.fulfill({response,body});
  });
- await page.goto('/de/jackinvaders/');for(const name of ['age','terms','privacy'])await page.locator('#invaders-entry input[name='+name+']').check();await page.locator('#invaders-confirm').click();
- const shell=page.locator('#classic-shell'),canvas=page.locator('#classic-canvas');await expect(shell).toHaveAttribute('data-state','ready',{timeout:45000});await page.locator('#classic-auto').check();await page.locator('#classic-start').click();await expect(shell).toHaveAttribute('data-state','playing');
+ await page.goto('/de/jackinvaders/');await expect(page.locator('#invaders-entry')).toBeHidden();
+ const shell=page.locator('#classic-shell'),canvas=page.locator('#classic-canvas');await expect(shell).toHaveAttribute('data-state','ready',{timeout:45000});await page.locator('[data-game-settings-open]').click();await page.locator('#game-audio-settings #classic-auto').check();await page.locator('#game-audio-settings .game-audio-done').click();await page.locator('#classic-start').click();await expect(shell).toHaveAttribute('data-state','playing');
  await expect(shell).toHaveAttribute('data-power-collected','1');await expect(page.locator('[data-power='+kind+']')).toBeVisible();await expect(page.locator('[data-power='+kind+'] [data-power-time]')).toContainText('s');
  if(kind==='rapid')await expect.poll(async()=>Number(await shell.getAttribute('data-shots'))).toBeGreaterThan(3);
  if(kind==='laser'){await expect(canvas).toHaveAttribute('data-continuous-laser','true');await expect(shell).toHaveAttribute('data-kills','4');}

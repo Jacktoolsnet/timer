@@ -1,4 +1,4 @@
-import {test,expect} from '@playwright/test';
+import {test,expect} from './fixtures';
 test('a belt-driven crate triggers the sideways impact and loss menu',async({page},info)=>{
  test.setTimeout(120000);if(info.project.name==='desktop')await page.setViewportSize({width:1024,height:700});
  const errors:string[]=[];page.on('pageerror',e=>errors.push(e.message));
@@ -8,7 +8,7 @@ test('a belt-driven crate triggers the sideways impact and loss menu',async({pag
   await r.fulfill({response,body:source.replace(/export function robbyLevelRows\(/,'function originalLevelRows(')+`\nexport function robbyLevelRows(level=0){return level===0?Array.from({length:11},(_,y)=>y===4?'###C############':y===5?'#..>R.........E#':'################'):originalLevelRows(level);}\n`});
  });
  await page.goto('/de/jacktools-robby-quest/');const shell=page.locator('#robby-shell');await expect(shell).toHaveAttribute('data-state','ready',{timeout:45000});
- for(const i of await page.locator('#robby-entry input').all())await i.check();await page.locator('#robby-entry-confirm').click();
+ await expect(page.locator('#robby-entry')).toBeHidden();
  await page.locator('#robby-sound').uncheck();await page.locator('#robby-music').uncheck();await page.locator('#robby-start').click();
  await expect(shell).toHaveAttribute('data-state','impact',{timeout:45000});
  await expect(page.locator('#robby-view')).toHaveAttribute('data-impact-pose','crushed');

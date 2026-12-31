@@ -1,4 +1,4 @@
-import {test,expect} from '@playwright/test';
+import {test,expect} from './fixtures';
 import {newRobby,robbyLevelRows,stepRobby,ROBBY_DELTAS,type Direction} from '../src/lib/robby-engine';
 import {robbyCellBox} from '../src/lib/robby-tap';
 import {robby51JamInputs} from './robby-51-jam-fixture';
@@ -17,7 +17,7 @@ test('51: sealing the moss-access room opens the restart/menu choice on desktop 
  const errors:string[]=[];page.on('pageerror',e=>errors.push(e.message));
  await page.goto('/de/jacktools-robby-quest/');const shell=page.locator('#robby-shell');
  await expect(shell).toHaveAttribute('data-state','ready',{timeout:45000});
- for(const input of await page.locator('#robby-entry input').all())await input.check();await page.locator('#robby-entry-confirm').click();
+ await expect(page.locator('#robby-entry')).toBeHidden();
  await page.locator('#robby-sound').uncheck();await page.locator('#robby-music').uncheck();
  await page.locator('#robby-level-open').click();await page.locator('[data-robby-level="50"]').click();
  await expect(shell).toHaveAttribute('data-state','playing',{timeout:60000});

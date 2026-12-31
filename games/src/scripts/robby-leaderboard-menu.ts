@@ -12,7 +12,7 @@ export function createRobbyLeaderboardMenu(shell:HTMLElement,t:Labels,allowed:()
  const overview=el('overview'),detail=el('detail'),trail=el('trail'),loader=el('overview-loader');
  let detailOpen=false,overviewScroll=0,overviewPageScroll=0;
  const overviewCache=new Map<LeaderboardPeriod,{at:number;data:RobbyOverview}>();
- const table=el('table'),empty=el('empty'),status=el('status'),retry=el<HTMLButtonElement>('retry'),resultPanel=el('result');
+ const table=el('table'),empty=el('empty'),status=el('status'),resultPanel=el('result');
  const stable=createStableResults(el('results'),table,[empty]);
  const completed=new Map<number,Attempt>();let attempt:Attempt|null=null,level=0,period:LeaderboardPeriod='today',version=0,visible=false,disposed=false;
  const number=new Intl.NumberFormat(document.documentElement.lang),seconds=new Intl.NumberFormat(document.documentElement.lang,{minimumFractionDigits:2,maximumFractionDigits:2});
@@ -32,7 +32,7 @@ export function createRobbyLeaderboardMenu(shell:HTMLElement,t:Labels,allowed:()
  async function loadDetail(){
   if(disposed||!visible)return;
   const request=++version,selectedLevel=level,selectedPeriod=period,current=completed.get(level);
-  const loading=stable.begin();retry.hidden=true;status.textContent=t.leaderboardLoading;el('own').hidden=true;
+  const loading=stable.begin();status.textContent=t.leaderboardLoading;el('own').hidden=true;
   resultPanel.hidden=!current?.result;publish.disabled=true;el('publish-status').textContent='';el('neighbors').hidden=true;el('preview-rows').replaceChildren();
   if(current?.result){
    el('metrics').textContent=metrics(current.result);el('preview').textContent=current.runId?'':t.leaderboardLoading;publish.querySelector('span')!.textContent=current.runId?t.saved:t.publish;
@@ -49,7 +49,7 @@ export function createRobbyLeaderboardMenu(shell:HTMLElement,t:Labels,allowed:()
    const data=await api.list(selectedLevel,selectedPeriod,current?.runId);await loading;if(request!==version||!visible||disposed)return;
    el('rows').replaceChildren(...rows(data.entries));table.hidden=!data.entries.length;empty.hidden=!!data.entries.length;status.textContent='';
    el('own').hidden=!data.ownRun;if(data.ownRun)el('own').textContent=t.leaderboardOwn+' · #'+number.format(data.ownRun.rank)+' · '+metrics(data.ownRun);
-  }catch{await loading;if(request!==version||!visible||disposed)return;el('rows').replaceChildren();table.hidden=true;empty.hidden=true;status.textContent=t.leaderboardError;retry.hidden=false;}
+  }catch{await loading;if(request!==version||!visible||disposed)return;el('rows').replaceChildren();table.hidden=true;empty.hidden=true;status.textContent=t.leaderboardError;}
   finally{if(request===version&&visible&&!disposed)stable.finish();}
  }
  function renderOverview(data:RobbyOverview){
@@ -69,14 +69,14 @@ export function createRobbyLeaderboardMenu(shell:HTMLElement,t:Labels,allowed:()
   if(disposed||!visible)return;const request=++version,selectedPeriod=period;
   const cached=overviewCache.get(selectedPeriod);
   if(cached&&Date.now()-cached.at<30000){renderOverview(cached.data);trail.hidden=false;loader.hidden=true;overview.removeAttribute('aria-busy');return;}
-  trail.hidden=true;loader.hidden=false;el('overview-retry').hidden=true;el('overview-status').textContent=t.leaderboardLoading;overview.setAttribute('aria-busy','true');
+  trail.hidden=true;loader.hidden=false;el('overview-status').textContent=t.leaderboardLoading;overview.setAttribute('aria-busy','true');
   loader.querySelector<HTMLElement>('.results-spinner')!.hidden=false;
   const wait=new Promise(resolve=>setTimeout(resolve,2000));
   try{
    const data=await api.overview(selectedPeriod);await wait;if(request!==version||!visible||disposed)return;
    overviewCache.set(selectedPeriod,{at:Date.now(),data});renderOverview(data);loader.hidden=true;trail.hidden=false;
    if(!matchMedia('(prefers-reduced-motion: reduce)').matches)trail.animate([{opacity:0},{opacity:1}],{duration:280,easing:'ease-out'});
-  }catch{await wait;if(request===version&&visible&&!disposed){el('overview-status').textContent=t.leaderboardError;el('overview-retry').hidden=false;loader.querySelector<HTMLElement>('.results-spinner')!.hidden=true;}}
+  }catch{await wait;if(request===version&&visible&&!disposed){el('overview-status').textContent=t.leaderboardError;loader.querySelector<HTMLElement>('.results-spinner')!.hidden=true;}}
   finally{if(request===version)overview.removeAttribute('aria-busy');}
  }
  function load(){return detailOpen?loadDetail():loadOverview();}
@@ -87,14 +87,11 @@ export function createRobbyLeaderboardMenu(shell:HTMLElement,t:Labels,allowed:()
   void load();shell.scrollTop=0;panel.scrollIntoView({block:'start',behavior:'instant'});el('detail-title').focus({preventScroll:true});
  }
  shell.querySelectorAll<HTMLButtonElement>('[data-robby-board-level]').forEach(button=>button.addEventListener('click',()=>openLevel(Number(button.dataset.robbyBoardLevel))));
- el('overview-retry').addEventListener('click',()=>void loadOverview());
- el('refresh').addEventListener('click',()=>{overviewCache.delete(period);void load();});
  for(const button of shell.querySelectorAll<HTMLButtonElement>('[data-robby-period]'))button.addEventListener('click',()=>{
   if(period===button.dataset.robbyPeriod)return;period=button.dataset.robbyPeriod as LeaderboardPeriod;
   shell.scrollTop=0;panel.scrollIntoView({block:'start',behavior:'instant'});
   shell.querySelectorAll('[data-robby-period]').forEach(b=>b.setAttribute('aria-pressed',String(b===button)));void load();
  });
- retry.addEventListener('click',()=>void load());
  async function save(current:Attempt){
   if(current.runId)return;
   if(!allowed()||!current.result||current.busy||current.rejected||disposed)throw Error('unavailable');

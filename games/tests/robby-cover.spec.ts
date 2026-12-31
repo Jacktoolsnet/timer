@@ -1,4 +1,4 @@
-import {test,expect} from '@playwright/test';
+import {test,expect} from './fixtures';
 
 test.use({javaScriptEnabled:false});
 test('Robby uses the chapter 8 gameplay screenshot in the catalogue, description and sharing metadata',async({page})=>{

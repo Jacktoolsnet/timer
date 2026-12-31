@@ -1,4 +1,4 @@
-import {test,expect,type Page} from '@playwright/test';
+import {test,expect,type Page} from './fixtures';
 
 const result={points:800,steps:80,elapsedMs:18000};
 const preview={rank:1,entries:[{...result,rank:1,isOwn:true}]};

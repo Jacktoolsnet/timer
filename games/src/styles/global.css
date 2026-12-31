@@ -654,10 +654,10 @@ body { isolation:isolate; }
 .radar-legend{gap:6px}
 @media(max-width:850px){.radar-legend{gap:4px;flex-wrap:wrap}.race-hud .radar-legend span{font-size:6px}}
 
-/* In-game menu: all settings live inside the neon console, never below the track. */
+/* In-game menu; fullscreen stays available in the header even while paused. */
 .race-icon{width:21px;height:21px;flex:0 0 21px}
 .race-menu-trigger{position:absolute;z-index:2;top:12px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:5px;min-height:38px;padding:7px 11px;border:1px solid #54eaff66;border-radius:4px;background:#071322d9;color:#b5f6ff;font:10px ui-monospace,monospace;cursor:pointer}
-.race-shell:not([data-state=running]):not([data-state=countdown]) .race-menu-trigger,
+.race-shell:not([data-state=running]):not([data-state=countdown]) .race-menu-trigger:not(.race-fullscreen-toggle),
 .race-shell:not([data-state=running]):not([data-state=countdown]) .touch-driving{display:none}
 .race-overlay{padding:16px;background:#030918a6;backdrop-filter:blur(5px)}
 .race-overlay-card{width:min(100%,490px);max-width:490px;max-height:100%;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#245a70 #091322;text-align:left;padding:24px;border:1px solid #45d7ec66;border-top:2px solid #67efff;border-radius:4px 4px 18px 4px;background:linear-gradient(135deg,#10213af5,#080f20fa 70%);box-shadow:0 0 0 4px #05102466,0 0 65px #10b6df20}
@@ -686,9 +686,7 @@ body { isolation:isolate; }
 .race-menu-toggle[aria-pressed=true] .race-icon{color:#72f3f3}
 .race-menu-toggle[aria-pressed=true] i{background:#69f6cf;border-color:#69f6cf;box-shadow:none}
 .race-menu-toggle[aria-pressed=true] .icon-off,
-.race-menu-toggle[aria-pressed=false] .icon-on,
-#race-fullscreen[aria-pressed=false] .icon-exit,
-#race-fullscreen[aria-pressed=true] .icon-enter{display:none}
+.race-menu-toggle[aria-pressed=false] .icon-on{display:none}
 .race-overlay-card .race-key-hint{font-size:9px!important;line-height:1.5;color:#7593ad;margin:15px 0 0;text-align:center}
 @media(max-width:850px){
  .race-overlay{padding:12px}
@@ -820,7 +818,6 @@ body { isolation:isolate; }
 #race-submit-status:empty,#race-board-status:empty{display:none}
 @media(max-width:500px){.race-board-periods{grid-template-columns:repeat(2,minmax(0,1fr))}.race-board-table th,.race-board-table td{padding:10px 5px;font-size:10px}.race-board-category{font-size:9px}}
 
-#race-board-retry[hidden]{display:none}
 
 /* Adapt to the actual game area, including fullscreen and narrow embedded views. */
 .race-overlay{container-type:inline-size}

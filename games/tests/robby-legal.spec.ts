@@ -1,7 +1,6 @@
 import {test,expect} from '@playwright/test';
 import {robbyCopy} from '../src/lib/robby-copy';
 import {robbyLegalCopy,ROBBY_LEGAL_DATE,ROBBY_PRIVACY_TOPICS,ROBBY_TERMS_TOPICS} from '../src/lib/robby-legal-copy';
-import {ROBBY_ACK_REVISION} from '../src/lib/robby-storage';
 
 test.use({javaScriptEnabled:false});
 test.beforeEach(async({page})=>{
@@ -13,13 +12,12 @@ for(const lang of ['de','en','es','fr'] as const)for(const kind of ['privacy','t
   await page.goto(`/${lang}/jacktools-robby-quest-${kind}/`);
   await expect(page.locator('h1')).toHaveText(c[kind]);
   await expect(page.locator('time')).toHaveAttribute('datetime',ROBBY_LEGAL_DATE);
-  await expect(page.locator('article')).toContainText(ROBBY_ACK_REVISION);
   if(kind!=='usage'){
    await expect(page.locator('.robby-legal-content > section')).toHaveCount(kind==='privacy'?ROBBY_PRIVACY_TOPICS.length:ROBBY_TERMS_TOPICS.length);
    await expect(page.locator('meta[name=robots]')).toHaveAttribute('content','noindex, follow');
   }
   if(kind==='privacy'){
-   for(const key of ['jacktools.robby-quest.entry.v1','jacktools.robby-quest.last-level.v1','jacktools.games.storage-consent.v1','jacktools.games.appearance.v1'])await expect(page.locator('article')).toContainText(key);
+   for(const key of ['jacktools.robby-quest.last-level.v1','jacktools.games.storage-consent.v1','jacktools.games.appearance.v1'])await expect(page.locator('article')).toContainText(key);
    await expect(page.locator('#robby-privacy-retention')).toContainText('24');
    await expect(page.locator('#robby-privacy-security')).toContainText('15');
    await expect(page.locator('#robby-privacy-rights a')).toHaveAttribute('href','https://www.lfd.niedersachsen.de/beschwerde');
@@ -52,24 +50,21 @@ test('Racer keeps its existing document list and language fallbacks',async({page
  }
 });
 
-test.describe('updated entry confirmations',()=>{
+test.describe('retired age confirmations',()=>{
  test.use({javaScriptEnabled:true});
- test('previous notice revision requires renewed acknowledgement',async({page})=>{
-  // Use the real entry controller and markup without creating a WebGL scene.
+ test('old notice revisions are removed, not exchanged for a new consent',async({page})=>{
   await page.route('**/src/scripts/robby.ts*',route=>route.abort());
-  await page.addInitScript(()=>localStorage.setItem('jacktools.robby-quest.entry.v1','2026-12-26.2'));
+  await page.addInitScript(()=>{localStorage.setItem('jacktools.robby-quest.entry.v1','2026-12-26.2');localStorage.setItem('jacktools.robby-quest.last-level.v1','60');});
   await page.goto('/de/jacktools-robby-quest/',{waitUntil:'domcontentloaded'});
   await page.evaluate(async()=>{
-   const entryModule='/src/lib/race-entry.ts',storageModule='/src/lib/robby-storage.ts';
-   const {createRaceEntry}=await import(entryModule),{robbyConfirmationStore,ROBBY_ACK_KEY}=await import(storageModule);
-   const entry=createRaceEntry(document.querySelector<HTMLDialogElement>('#robby-entry')!,()=>{},{storageKey:ROBBY_ACK_KEY,store:robbyConfirmationStore,ids:{confirm:'robby-entry-confirm',revoke:'robby-entry-revoke',status:'robby-entry-status'}});
-   entry.request(()=>{document.querySelector<HTMLElement>('#robby-shell')!.dataset.legalConfirmed='true';});
+   const module='/src/lib/game-information.ts';const {createGameInformation}=await import(module);
+   const information=createGameInformation(document.querySelector<HTMLDialogElement>('#robby-entry')!);
+   information.request(()=>{document.querySelector<HTMLElement>('#robby-shell')!.dataset.informationReady='true';});
   });
-  const dialog=page.locator('#robby-entry');await expect(dialog).toBeVisible();
-  await expect(dialog.locator('input:checked')).toHaveCount(0);await expect(page.locator('#robby-entry-confirm')).toBeDisabled();
-  for(const checkbox of await dialog.locator('input').all())await checkbox.check();
-  await page.locator('#robby-entry-confirm').click();await expect(dialog).toBeHidden();
-  await expect(page.locator('#robby-shell')).toHaveAttribute('data-legal-confirmed','true');
-  expect(await page.evaluate(()=>localStorage.getItem('jacktools.robby-quest.entry.v1'))).toBe(ROBBY_ACK_REVISION);
+  await expect(page.locator('#robby-entry')).toBeVisible();await expect(page.locator('#robby-shell')).not.toHaveAttribute('data-information-ready','true');
+  for(const input of await page.locator('#robby-entry input').all())await input.check();await page.locator('#robby-entry-confirm').click();
+  await expect(page.locator('#robby-entry')).toBeHidden();await expect(page.locator('#robby-shell')).toHaveAttribute('data-information-ready','true');
+  expect(await page.evaluate(()=>localStorage.getItem('jacktools.robby-quest.entry.v1'))).toBeNull();
+  expect(await page.evaluate(()=>localStorage.getItem('jacktools.robby-quest.last-level.v1'))).toBe('60');
  });
 });

@@ -11,7 +11,7 @@ for(const game of games)test(game.route+': long menus scroll once inside the fix
  });
  await page.goto('/de/'+game.route+'/');const shell=page.locator('#'+game.prefix+'-shell'),stage=page.locator('#'+game.prefix+'-stage'),overlay=page.locator('#'+game.prefix+'-overlay'),card=overlay.locator('.race-overlay-card');
  await expect(shell).toHaveAttribute('data-state','ready',{timeout:60000});
- for(const input of await page.locator(game.entry+' input').all())await input.check();await page.locator(game.confirm).click();
+ await expect(page.locator(game.entry)).toBeHidden();
  const assertViewport=async()=>{
   const h=page.viewportSize()!.height;expect((await shell.boundingBox())!.height).toBe(h);expect((await stage.boundingBox())!.height).toBe(h);
   await expect(overlay).toHaveCSS('overflow-y','auto');await expect(card).toHaveCSS('overflow-y','visible');
@@ -31,7 +31,7 @@ for(const game of games)test(game.route+': long menus scroll once inside the fix
  expect((await stage.boundingBox())!.height).toBe(page.viewportSize()!.height);
  await page.locator('#'+game.prefix+'-pause').click();await expect(overlay).toBeVisible();await assertViewport();
  if(info.project.name==='desktop'){
-  await page.locator('#'+game.prefix+'-fullscreen').click();await expect.poll(()=>page.evaluate(()=>document.fullscreenElement?.id)).toBe(game.prefix+'-shell');
+  await page.locator('#'+game.prefix+'-hud-fullscreen').click();await expect.poll(()=>page.evaluate(()=>document.fullscreenElement?.id)).toBe(game.prefix+'-shell');
   await card.locator('details').evaluateAll(nodes=>nodes.forEach(n=>(n as HTMLDetailsElement).open=true));await expect(overlay).toHaveCSS('overflow-y','auto');await expect(card).toHaveCSS('overflow-y','visible');
   await page.evaluate(()=>document.exitFullscreen());
  }

@@ -1,96 +1,90 @@
 import {test,expect} from '@playwright/test';
-test('full entry confirmation persists across reloads; withdrawal is stored and gates the next visit',async({page})=>{
- let tickets=0;
- await page.route('**/api/v1/games/racer/**',async route=>{
-  if(route.request().url().includes('/tickets/')){tickets++;await route.fulfill({json:{ticket:'a'.repeat(64)}});}
-  else await route.fulfill({json:{entries:[],ownRun:null}});
- });
- await page.goto('/de/jacktools-racer/');const shell=page.locator('#race-shell'),dialog=page.locator('#race-entry-dialog');
- await expect(shell).toHaveAttribute('data-state','ready',{timeout:30000});await expect(dialog).toBeVisible();
- await expect(page.locator('#race-entry-title')).toBeFocused();
- const switches=dialog.getByRole('switch');await expect(switches).toHaveCount(3);
- await switches.first().focus();await page.keyboard.press('Space');await expect(switches.first()).toBeChecked();
- await page.keyboard.press('Space');await expect(switches.first()).not.toBeChecked();
- await switches.nth(0).check();await switches.nth(1).check();await expect(page.locator('#race-entry-confirm')).toBeDisabled();
- expect(await page.evaluate(()=>localStorage.getItem('jacktools.racer.entry-confirmation.v1'))).toBeNull();
- await switches.nth(2).check();await page.locator('#race-entry-confirm').click();
- await expect(dialog).not.toBeVisible();await expect(shell).toHaveAttribute('data-state','ready');expect(tickets).toBe(0);
- const marker=await page.evaluate(()=>JSON.parse(localStorage.getItem('jacktools.racer.entry-confirmation.v1')!));
- expect(marker).toEqual({revision:'2026-12-26.1',confirmed:true});
- await page.reload();await expect(shell).toHaveAttribute('data-state','ready',{timeout:30000});await expect(dialog).not.toBeVisible();
- await page.locator('#race-privacy').click();await expect(dialog.locator('input:checked')).toHaveCount(3);
- await page.locator('#race-entry-revoke').click();await expect(dialog).toBeVisible();
- expect(await page.evaluate(()=>localStorage.getItem('jacktools.racer.entry-confirmation.v1'))).toBeNull();
- await page.keyboard.press('Escape');await expect(dialog).toBeVisible();
- await page.reload();await expect(shell).toHaveAttribute('data-state','ready',{timeout:30000});await expect(dialog).toBeVisible();
- await expect(dialog.locator('input:checked')).toHaveCount(0);expect(tickets).toBe(0);
+import {LEGACY_GAME_ENTRY_KEYS} from '../src/lib/game-entry-migration';
+import {GAME_CONFIRMATION_KEYS,GAME_CONFIRMATION_REVISION,GAME_CONFIRMATIONS_CLEARED} from '../src/lib/game-confirmations';
+import {gameInformationCopy,gameConfirmationCopy} from '../src/lib/game-information-copy';
+
+const games=[
+ {route:'jacktools-racer',prefix:'race',game:'racer',entry:'#race-entry-dialog',review:'#race-privacy',close:'#race-entry-confirm'},
+ {route:'jacktools-racer-circuit',prefix:'circuit',game:'racer',entry:'#race-entry-dialog',review:'#circuit-privacy',close:'#race-entry-confirm'},
+ {route:'jacktools-racer-speedway',prefix:'circuit',game:'racer',entry:'#race-entry-dialog',review:'#circuit-privacy',close:'#race-entry-confirm'},
+ {route:'jackinvaders',prefix:'classic',game:'invaders',entry:'#invaders-entry',review:'#classic-review',close:'#invaders-confirm'},
+ {route:'jacktools-robby-quest',prefix:'robby',game:'robby',entry:'#robby-entry',review:'#robby-review',close:'#robby-entry-confirm'},
+ {route:'jackdoku',prefix:'doku',game:'doku',entry:'#doku-entry',review:'#doku-privacy',close:'#doku-confirm'},
+] as const;
+test.beforeEach(async({page})=>{
+ await page.emulateMedia({reducedMotion:'reduce'});
+ await page.addInitScript(()=>Object.defineProperty(window,'devicePixelRatio',{get:()=>.1}));
+ await page.route('**/*',r=>['127.0.0.1','localhost'].includes(new URL(r.request().url()).hostname)?r.continue():r.abort());
+ await page.route('**/api/v1/games/**',r=>r.fulfill({status:503,json:{error:'unavailable'}}));
 });
-test('portal notices are general; game details remain separate in all four languages',async({page})=>{
- for(const lang of ['de','en','es','fr']){
-  await page.goto('/'+lang+'/usage/');await expect(page.locator('html')).toHaveAttribute('lang',lang);
-  await expect(page.locator('a[href="/'+lang+'/jacktools-racer-info/"]')).toBeVisible();
-  await page.goto('/'+lang+'/jacktools-racer-info/');await expect(page.locator('.info-sections section')).toHaveCount(7);
+for(const game of games)test(`${game.route}: both switches required, remembered, revocable and not bypassed by Escape`,async({page},info)=>{
+ test.setTimeout(240000);const errors:string[]=[];page.on('pageerror',e=>errors.push(e.message));
+ await page.addInitScript((keys:readonly string[])=>{for(const key of keys)localStorage.setItem(key,'old-confirmation');},[...LEGACY_GAME_ENTRY_KEYS]);
+ await page.goto('/de/'+game.route+'/');const shell=page.locator('#'+(game.prefix==='doku'?'jackdoku':game.prefix)+'-shell'),dialog=page.locator(game.entry);
+ await expect(shell).toHaveAttribute('data-state','ready',{timeout:60000});await expect(dialog).toBeVisible();
+ const privacy=dialog.locator('[data-confirmation=privacy]'),terms=dialog.locator('[data-confirmation=terms]'),confirm=page.locator(game.close);
+ await expect(dialog.getByRole('switch')).toHaveCount(2);await expect(privacy).not.toBeChecked();await expect(terms).not.toBeChecked();await expect(page.locator('[name=age]')).toHaveCount(0);
+ await expect(confirm).toBeDisabled();await page.keyboard.press('Escape');await expect(dialog).toBeVisible();
+ await privacy.check();await expect(confirm).toBeDisabled();await page.keyboard.press('Escape');await expect(dialog).toBeVisible();
+ // Native validation and the controller both reject a partial confirmation.
+ await dialog.locator('form').evaluate(form=>form.dispatchEvent(new Event('submit',{bubbles:true,cancelable:true})));await expect(dialog).toBeVisible();
+ await expect(dialog.locator('nav a')).toHaveCount(3);await expect(dialog.locator('.information-back')).toHaveAttribute('href',/.*-info\//);
+ await terms.check();await expect(confirm).toBeEnabled();await page.keyboard.press('Escape');await expect(dialog).toBeVisible();
+ // A programmatic close cannot bypass the UI's missing final confirmation either.
+ await dialog.evaluate((d:HTMLDialogElement)=>d.close());await expect(dialog).toBeVisible();
+ if(info.project.name==='desktop'){
+  const size=await dialog.evaluate(el=>({scroll:el.scrollHeight,height:el.clientHeight}));expect(size.scroll).toBeLessThanOrEqual(size.height+1);
+  await page.screenshot({path:info.outputPath(game.game+'-confirmations.png'),animations:'disabled'});
  }
-});
-test('menu reopens entry dialog; withdrawal blocks resume until explicitly confirmed again',async({page})=>{
- await page.route('**/api/v1/games/racer/**',route=>route.fulfill({json:route.request().url().includes('/tickets/')?{ticket:'a'.repeat(64)}:{entries:[],ownRun:null}}));
- await page.goto('/de/jacktools-racer/');const dialog=page.locator('#race-entry-dialog'),shell=page.locator('#race-shell');
- await expect(shell).toHaveAttribute('data-state','ready',{timeout:30000});
- const accept=async()=>{for(const input of await dialog.locator('input').all())await input.check();await page.locator('#race-entry-confirm').click();};
- await accept();await page.locator('#race-start').click();await expect(shell).toHaveAttribute('data-state',/countdown|running/);
- await page.locator('#race-stage').focus();await page.keyboard.press('Space');await expect(shell).toHaveAttribute('data-state','paused');
- await page.locator('#race-privacy').click();await expect(dialog).toBeVisible();await expect(dialog.locator('input:checked')).toHaveCount(3);
- await expect(page.locator('#race-entry-revoke')).toBeVisible();
- await page.locator('#race-entry-title').focus();await page.keyboard.press('Space');await expect(shell).toHaveAttribute('data-state','paused');
- // Escape cannot dismiss even an unchanged, fully confirmed review.
+ await confirm.click();await expect(dialog).toBeHidden();await expect(shell).toHaveAttribute('data-state','ready');
+ const key=GAME_CONFIRMATION_KEYS[game.game];
+ expect(await page.evaluate(k=>JSON.parse(localStorage.getItem(k)!),key)).toEqual({revision:GAME_CONFIRMATION_REVISION,privacy:true,terms:true});
+ expect(await page.evaluate(keys=>keys.map(key=>localStorage.getItem(key)),[...LEGACY_GAME_ENTRY_KEYS])).toEqual([null,null,null,null]);
+ // The shared circuit controller and store are also covered below. Avoid
+ // recompiling two full SwiftShader arenas just to reread the same marker.
+ if(game.prefix!=='circuit')await page.reload();await expect(shell).toHaveAttribute('data-state','ready',{timeout:60000});await expect(dialog).toBeHidden();
+ await page.locator(game.review).click();await expect(privacy).toBeChecked();await expect(terms).toBeChecked();await page.keyboard.press('Escape');await expect(dialog).toBeHidden();await expect(page.locator(game.review)).toBeFocused();
+ await page.locator('#'+game.prefix+'-start').click();await expect(shell).toHaveAttribute('data-state',/countdown|running|playing/);
+ // Clearing in another tab stops a current run and requires both again.
+ await page.evaluate(k=>{localStorage.removeItem(k);window.dispatchEvent(new StorageEvent('storage',{key:k,newValue:null}));},key);
+ await expect(dialog).toBeVisible();await expect(shell).not.toHaveAttribute('data-state',/countdown|running|playing/);await expect(privacy).not.toBeChecked();await expect(terms).not.toBeChecked();
+ await privacy.check();await terms.check();await confirm.click();await expect(dialog).toBeHidden();
+ await page.locator(game.review).click();await terms.uncheck();await expect(confirm).toBeDisabled();expect(await page.evaluate(k=>localStorage.getItem(k),key)).toBeNull();
  await page.keyboard.press('Escape');await expect(dialog).toBeVisible();
- await dialog.evaluate(el=>{const event=new Event('cancel',{cancelable:true});el.dispatchEvent(event);if(!event.defaultPrevented)(el as HTMLDialogElement).close();});
- await expect(dialog).toBeVisible();
- await page.locator('#race-entry-confirm').click();await expect(dialog).not.toBeVisible();
- await page.locator('#race-privacy').click();await page.locator('#race-entry-revoke').click();
- await expect(dialog).toBeVisible();await expect(shell).toHaveAttribute('data-state','paused');
- await page.keyboard.press('Escape');await expect(dialog).toBeVisible();
- await expect(dialog.locator('input:checked')).toHaveCount(0);await expect(page.locator('#race-entry-confirm')).toBeDisabled();
- await expect(shell).toHaveAttribute('data-state','paused');
- await accept();await expect(shell).toHaveAttribute('data-state','paused');
- await page.locator('#race-start').click();await expect(shell).toHaveAttribute('data-state','countdown');
- await page.locator('#race-stage').focus();await page.keyboard.press('Space');await page.locator('#race-privacy').click();
- // Turning off a single switch also invalidates the entry confirmation.
- await dialog.locator('input[name=privacy]').uncheck();await page.keyboard.press('Escape');
- await expect(dialog).toBeVisible();await expect(page.locator('#race-entry-confirm')).toBeDisabled();
- await page.locator('#race-entry-back').click();await expect(page).toHaveURL(/\/de\/jacktools-racer-info\/$/);
- await expect(page.getByRole('heading',{level:1})).toHaveText('JackTools Racer');
+ await terms.check();await confirm.click();await expect(dialog).toBeHidden();await expect(shell).not.toHaveAttribute('data-state',/countdown|running|playing/);
+ // Global data deletion also clears in-memory confirmations, not just storage.
+ await page.evaluate(event=>document.dispatchEvent(new Event(event)),GAME_CONFIRMATIONS_CLEARED);await expect(dialog).toBeVisible();await expect(confirm).toBeDisabled();
+ expect(errors).toEqual([]);
 });
 
-test('withdrawal in a second tab pauses the running game and reopens the entry dialog',async({page,context})=>{
- await context.route('**/api/v1/games/racer/**',route=>route.fulfill({json:route.request().url().includes('/tickets/')?{ticket:'a'.repeat(64)}:{entries:[],ownRun:null}}));
- await page.goto('/de/jacktools-racer/');await expect(page.locator('#race-shell')).toHaveAttribute('data-state','ready',{timeout:30000});
- for(const input of await page.locator('#race-entry-dialog input').all())await input.check();await page.locator('#race-entry-confirm').click();
- const other=await context.newPage();await other.goto('/de/jacktools-racer/');
- await expect(other.locator('#race-shell')).toHaveAttribute('data-state','ready',{timeout:30000});await expect(other.locator('#race-entry-dialog')).not.toBeVisible();
- await other.locator('#race-privacy').click();
- // Removing the marker from the other browser tab must invalidate this tab too.
- await other.locator('#race-entry-revoke').click();
- await expect(page.locator('#race-entry-dialog')).toBeVisible();await expect(page.locator('#race-entry-dialog input:checked')).toHaveCount(0);
- await expect(other.locator('#race-entry-dialog')).toBeVisible();
- await other.close();
-});
-test('unavailable storage never prevents a confirmed page from playing',async({page})=>{
- await page.addInitScript(()=>{Storage.prototype.setItem=function(){throw new DOMException('blocked','SecurityError');};});
- await page.goto('/de/jacktools-racer/');await expect(page.locator('#race-shell')).toHaveAttribute('data-state','ready',{timeout:30000});
- for(const input of await page.locator('#race-entry-dialog input').all())await input.check();await page.locator('#race-entry-confirm').click();
- await expect(page.locator('#race-entry-dialog')).not.toBeVisible();await page.locator('#race-privacy').click();
- await expect(page.locator('#race-entry-save-status')).toContainText('blockiert');
- await page.locator('#race-entry-confirm').click();await page.locator('#race-start').click();
- await expect(page.locator('#race-shell')).toHaveAttribute('data-state',/countdown|running/);
- await page.reload();await expect(page.locator('#race-entry-dialog')).toBeVisible();
+test('blocked storage allows confirmed play for the visit but asks again after reload',async({page})=>{
+ test.setTimeout(180000);
+ await page.addInitScript(()=>{for(const key of ['getItem','setItem','removeItem'] as const)Storage.prototype[key]=()=>{throw new Error('Storage blocked');};});
+ for(const game of games.filter(g=>g.prefix!=='circuit')){
+  await page.goto('/en/'+game.route+'/');const dialog=page.locator(game.entry);
+  await expect(dialog).toBeVisible({timeout:60000});await dialog.locator('[data-confirmation=privacy]').check();await dialog.locator('[data-confirmation=terms]').check();await page.locator(game.close).click();await expect(dialog).toBeHidden();
+  await page.locator('#'+game.prefix+'-start').click();await expect(page.locator('#'+(game.prefix==='doku'?'jackdoku':game.prefix)+'-shell')).toHaveAttribute('data-state',/countdown|running|playing/);
+ }
+ await page.reload();await expect(page.locator('#doku-entry')).toBeVisible();await expect(page.locator('#doku-confirm')).toBeDisabled();
 });
 
-test('previous portal confirmations require acknowledgement of the new game-specific documents',async({page})=>{
- await page.addInitScript(()=>localStorage.setItem('jacktools.racer.entry-confirmation.v1',JSON.stringify({revision:'2026-11-30.1',confirmed:true})));
- await page.goto('/de/jacktools-racer/');const dialog=page.locator('#race-entry-dialog');
- await expect(dialog).toBeVisible();await expect(dialog.locator('input:checked')).toHaveCount(0);
- await expect(dialog.locator('a[href="/de/jacktools-racer-terms/"]')).toBeVisible();
- await expect(dialog.locator('a[href="/de/jacktools-racer-privacy/"]')).toBeVisible();
- await expect(dialog.locator('a[href="/de/jacktools-racer-usage/"]')).toBeVisible();
+test('Racer confirmations are shared with both circuits, but not with the other games',async({page})=>{
+ test.setTimeout(120000);
+ await page.route('**/src/scripts/circuit.ts*',r=>r.abort());
+ await page.goto('/de/jacktools-racer/');await expect(page.locator('#race-entry-dialog')).toBeVisible({timeout:60000});for(const input of await page.locator('#race-entry-dialog input').all())await input.check();await page.locator('#race-entry-confirm').click();
+ for(const route of ['jacktools-racer-circuit','jacktools-racer-speedway']){
+  await page.goto('/de/'+route+'/');
+  await page.evaluate(async()=>{const module='/src/lib/game-information.ts';const {createGameInformation}=await import(module);createGameInformation(document.querySelector<HTMLDialogElement>('#race-entry-dialog')!).request(()=>{});});
+  await expect(page.locator('#race-entry-dialog')).toHaveAttribute('data-confirmed','true');await expect(page.locator('#race-entry-dialog')).toBeHidden();
+ }
+ await page.goto('/de/jackdoku/');await expect(page.locator('#doku-entry')).toBeVisible();
+});
+
+test('confirmation switches and document links are translated in all four languages',async({page})=>{
+ for(const lang of ['de','en','es','fr'] as const){
+  await page.goto('/'+lang+'/jackdoku/');const dialog=page.locator('#doku-entry');await expect(dialog).toBeVisible();
+  await expect(dialog.locator('h2')).toHaveText(gameInformationCopy[lang].manage);
+  await expect(dialog.getByRole('switch',{name:gameConfirmationCopy[lang].privacy,exact:true})).toBeVisible();await expect(dialog.getByRole('switch',{name:gameConfirmationCopy[lang].terms,exact:true})).toBeVisible();
+  await expect(page.locator('#doku-confirm')).toHaveText(gameConfirmationCopy[lang].continue);await expect(page.locator('[name=age]')).toHaveCount(0);
+ }
 });
