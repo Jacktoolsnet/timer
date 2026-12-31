@@ -1,3 +1,4 @@
+import {validDokuDay} from './doku-daily.ts';
 export type Difficulty='easy'|'medium'|'hard';
 export type DisplayMode='numbers'|'symbols'|'colors';
 export const ALL=0x1ff;
@@ -105,7 +106,7 @@ export function createPuzzle(difficulty:Difficulty,seed:number){
  return {difficulty,seed:seed>>>0,givens,solution};
 }
 export interface Snapshot {values:number[];notes:number[]}
-export interface Run extends ReturnType<typeof createPuzzle>{values:number[];notes:number[];history:Snapshot[];elapsed:number;hints:number;checks:number;autoNotes:number;counted:boolean;ranking?:{ruleset:'sudoku-v1';ticket:string;offered?:boolean;runId?:string}}
+export interface Run extends ReturnType<typeof createPuzzle>{values:number[];notes:number[];history:Snapshot[];elapsed:number;hints:number;checks:number;autoNotes:number;counted:boolean;daily?:{day:string;ruleset:'sudoku-v1'};ranking?:{ruleset:'sudoku-v1';ticket:string;offered?:boolean;runId?:string}}
 export const createRun=(difficulty:Difficulty,seed:number):Run=>{const p=createPuzzle(difficulty,seed);return {...p,values:[...p.givens],notes:Array(81).fill(0),history:[],elapsed:0,hints:0,checks:0,autoNotes:0,counted:false};};
 export const finished=(run:Run)=>run.values.every((v,i)=>v===run.solution[i]);
 export const assisted=(run:Run)=>run.hints+run.checks+run.autoNotes>0;
@@ -122,7 +123,7 @@ export function enter(run:Run,cell:number,value:number,note=false){
 export function undo(run:Run){const prev=run.history.pop();if(!prev||finished(run))return false;run.values=prev.values;run.notes=prev.notes;return true;}
 export function fillNotes(run:Run){if(finished(run))return;remember(run);run.notes=run.values.map((_,i)=>candidates(run.values,i));run.autoNotes++;}
 export const RUN_KEY='jacktools.jackdoku.run.v1',STATS_KEY='jacktools.jackdoku.stats.v1',ACK_KEY='jacktools.jackdoku.entry.v1',ACK_VERSION='2026-12-29';
-export function serialize(run:Run){return JSON.stringify({version:1,difficulty:run.difficulty,seed:run.seed,values:run.values,notes:run.notes,history:run.history,elapsed:run.elapsed,hints:run.hints,checks:run.checks,autoNotes:run.autoNotes,counted:run.counted,...(run.ranking?{ranking:run.ranking}:{})});}
+export function serialize(run:Run){return JSON.stringify({version:1,difficulty:run.difficulty,seed:run.seed,values:run.values,notes:run.notes,history:run.history,elapsed:run.elapsed,hints:run.hints,checks:run.checks,autoNotes:run.autoNotes,counted:run.counted,...(run.daily?{daily:run.daily}:{}),...(run.ranking?{ranking:run.ranking}:{})});}
 export function restore(raw:string|null):Run|null{
  if(!raw||raw.length>200000)return null;
  try{
@@ -131,6 +132,7 @@ export function restore(raw:string|null):Run|null{
   const snapshot=(v:unknown,n:unknown)=>validBoard(v)&&v.every((d,i)=>!run.givens[i]||d===run.givens[i])&&Array.isArray(n)&&n.length===81&&n.every((m,i)=>Number.isInteger(m)&&m>=0&&m<=ALL&&(!v[i]||m===0));
   if(!snapshot(s.values,s.notes)||!['elapsed','hints','checks','autoNotes'].every(k=>Number.isFinite(s[k])&&s[k]>=0&&s[k]<=1e9))return null;
   run.values=s.values;run.notes=s.notes;run.elapsed=s.elapsed;run.hints=s.hints;run.checks=s.checks;run.autoNotes=s.autoNotes;run.counted=s.counted===true&&finished(run);
+  if(s.daily!==undefined){if(s.daily?.ruleset!=='sudoku-v1'||!validDokuDay(s.daily.day))return null;run.daily={day:s.daily.day,ruleset:'sudoku-v1'};}
   const r=s.ranking;if(r?.ruleset==='sudoku-v1'&&typeof r.ticket==='string'&&/^[a-f0-9]{64}$/.test(r.ticket))run.ranking={ruleset:'sudoku-v1',ticket:r.ticket,offered:r.offered===true,...(typeof r.runId==='string'&&/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(r.runId)?{runId:r.runId}:{})};
   if(Array.isArray(s.history))run.history=s.history.slice(-60).filter((h:Snapshot)=>h&&snapshot(h.values,h.notes));return run;
  }catch{return null;}

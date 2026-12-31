@@ -1,16 +1,17 @@
 ---
+import {dokuDailyCopy} from '../../lib/doku-daily-copy';
 import {dokuBoardCopy} from '../../lib/doku-board-copy';
 import Layout from '../../layouts/Layout.astro';
 import {languages,type Language} from '../../lib/i18n';
 import {jackdokuCopy} from '../../lib/jackdoku-copy';
 import '../../styles/game-info.css';
 export function getStaticPaths(){return languages.map(lang=>({params:{lang},props:{lang}}));}
-const {lang}=Astro.props as {lang:Language},c=jackdokuCopy[lang],board=dokuBoardCopy(lang);
+const {lang}=Astro.props as {lang:Language},c=jackdokuCopy[lang],board=dokuBoardCopy(lang),daily=dokuDailyCopy(lang);
 ---
 <Layout lang={lang} title={c.more+' · JackDoku'} description={c.description} route="jackdoku-info">
  <a slot="header-focus" class="primary header-launch" href={'/'+lang+'/jackdoku/'}><img src="/images/jackdoku.svg" width="24" height="24" alt=""/><span>{c.play}</span></a>
  <article class="game-info"><header class="info-heading"><p class="eyebrow">{c.genre}</p><h1>JackDoku</h1><p class="game-pitch">{c.pitch}</p><p>{c.description}</p></header>
  <figure class="info-art"><img src="/images/jackdoku-preview.png" width="1200" height="750" alt={c.art}/></figure>
- <div class="info-sections"><section><h2>Sudoku · 9×9</h2><p>{c.rules}</p></section><section><h2>{c.difficulty}</h2><ul>{(['easy','medium','hard'] as const).map(d=><li><strong>{c[d]}:</strong> {c[(d+'Body') as 'easyBody']}</li>)}</ul><p>{c.helpBody}</p></section><section><h2>{c.usage}</h2><p>{c.controls}</p></section><section><h2>{board.title}</h2><p>{board.usage}</p><p>{board.help}</p></section><section><h2>{c.privacy}</h2><p>{c.privacyBody}</p><p>{c.storageBody}</p><nav class="info-actions">{(['privacy','terms','usage'] as const).map(doc=><a href={'/'+lang+'/jackdoku-'+doc+'/'}>{c[doc]}</a>)}</nav></section></div>
+ <div class="info-sections"><section><h2>Sudoku · 9×9</h2><p>{c.rules}</p></section><section><h2>{c.difficulty}</h2><ul>{(['easy','medium','hard'] as const).map(d=><li><strong>{c[d]}:</strong> {c[(d+'Body') as 'easyBody']}</li>)}</ul><p>{c.helpBody}</p></section><section><h2>{c.usage}</h2><p>{c.controls}</p></section><section><h2>{board.title}</h2><p>{board.usage}</p><p>{board.help}</p></section><section><h2>{daily.daily}</h2><p>{daily.help}</p></section><section><h2>{c.privacy}</h2><p>{c.privacyBody}</p><p>{c.storageBody}</p><nav class="info-actions">{(['privacy','terms','usage'] as const).map(doc=><a href={'/'+lang+'/jackdoku-'+doc+'/'}>{c[doc]}</a>)}</nav></section></div>
  <nav class="info-actions"><a href={'/'+lang+'/'}>← {c.back}</a></nav></article>
 </Layout>

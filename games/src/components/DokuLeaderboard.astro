@@ -1,17 +1,19 @@
 ---
+import {dokuDailyCopy} from '../lib/doku-daily-copy';
 import {dokuBoardCopy} from '../lib/doku-board-copy';
 import {jackdokuCopy} from '../lib/jackdoku-copy';
 import {DOKU_DIFFICULTIES,LEADERBOARD_PERIODS} from '../lib/doku-leaderboard';
 import GamePublicationNotice from './GamePublicationNotice.astro';
 import RaceIcon from './RaceIcon.astro';
 import type {Language} from '../lib/i18n';
-const {lang}=Astro.props as {lang:Language},t=dokuBoardCopy(lang),c=jackdokuCopy[lang];
+const {lang}=Astro.props as {lang:Language},t=dokuBoardCopy(lang),c=jackdokuCopy[lang],daily=dokuDailyCopy(lang);
 ---
 <dialog id="doku-leaderboard" class="doku-board-dialog" aria-labelledby="doku-board-title">
  <header class="doku-board-heading"><div><p class="doku-eyebrow">JACKTOOLS / JACKDOKU</p><h2 id="doku-board-title" tabindex="-1">{t.title}</h2></div><div><button id="doku-board-reload" type="button" title={t.reload} aria-label={t.reload}><RaceIcon name="restart"/></button><button id="doku-board-close" type="button" title={t.close} aria-label={t.close}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div></header>
  <div class="doku-board-body">
- <div class="doku-board-tabs" role="group" aria-label={c.difficulty}>{DOKU_DIFFICULTIES.map((difficulty,i)=><button type="button" data-doku-board-difficulty={difficulty} aria-pressed={i===0?'true':'false'}>{c[difficulty]}</button>)}</div>
- <div class="doku-board-tabs doku-board-periods" role="group" aria-label={t.title}>{LEADERBOARD_PERIODS.map((period,i)=><button type="button" data-doku-board-period={period} aria-pressed={i===0?'true':'false'}>{t.periods[i]}</button>)}</div>
+ <div class="doku-board-tabs" role="group" aria-label="JackDoku"><button type="button" data-doku-board-mode="random" aria-pressed="true">{daily.free}</button><button type="button" data-doku-board-mode="daily" aria-pressed="false">{daily.daily}</button></div><p id="doku-board-context" hidden></p>
+ <div id="doku-board-difficulties" class="doku-board-tabs" role="group" aria-label={c.difficulty}>{DOKU_DIFFICULTIES.map((difficulty,i)=><button type="button" data-doku-board-difficulty={difficulty} aria-pressed={i===0?'true':'false'}>{c[difficulty]}</button>)}</div>
+ <div id="doku-board-periods" class="doku-board-tabs doku-board-periods" role="group" aria-label={t.title}>{LEADERBOARD_PERIODS.map((period,i)=><button type="button" data-doku-board-period={period} aria-pressed={i===0?'true':'false'}>{t.periods[i]}</button>)}</div>
  <p>{t.rule}</p>
  <div id="doku-board-results" class="doku-board-results">
   <p id="doku-board-status" role="status" aria-live="polite"></p>

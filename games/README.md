@@ -2351,8 +2351,32 @@ ohne Schrumpfen, Drehung oder Partikel. Der vorhandene Abschlussklang bleibt
   Dies ist kein autoritativer Replay und kein vollständiger Manipulationsschutz.
 - Browser/Backend-Bank und Transformation sind für `sudoku-v1` festgeschrieben;
   `tests/doku-leaderboard.test.ts` prüft ihre Gleichheit. Änderungen benötigen ein
-  neues Ruleset. Keine täglichen Rätsel in dieser Ausbaustufe.
+  neues Ruleset. Die Tagesaufgaben-Erweiterung ist im folgenden Abschnitt beschrieben.
 - Backendstart installiert `007_doku_leaderboard.sql` automatisch. Keine neue
   `.env`-Option nötig: bestehende `GAMES_ENABLED`/Origins/Backend-URL gelten weiter.
 - Neue Tests: `tests/doku-leaderboard.test.ts`, `tests/doku-leaderboard.spec.ts`,
   Backend `test/doku.test.ts` und JackDoku-Integrationstest mit echter Wegwerf-PostgreSQL-Datenbank.
+
+### JackDoku: gemeinsame Tagesaufgabe
+
+- Start-/Pausenmenü: **Freies Spiel / Tagesaufgabe**, optionaler Direktlink
+  `/<lang>/jackdoku/?mode=daily`. Zahlen/Symbole/Farben, Stein/Brett, Hintergrund
+  und Audio bleiben frei; nur Rätsel und Schwierigkeit sind im Tagesmodus fix.
+- `GET /api/v1/games/doku/daily/` liefert die kanonische Definition. Die erste
+  Anfrage eines Berlin-Tages legt einen zufälligen Seed dauerhaft in der Datenbank
+  an; konkurrierende Anfragen einigen sich über den eindeutigen Datumsschlüssel.
+  Schwierigkeit rotiert Leicht → Mittel → Schwer, ohne clientseitige Datumsberechnung.
+- Tagesfortschritt hat einen separaten Save `jacktools.jackdoku.daily.v1` und
+  überschreibt den freien Save nie. Beide sind über die Modusbuttons fortsetzbar.
+  Gespeicherte Tagesversuche behalten nach Mitternacht ihr ursprüngliches Datum.
+- „Neu versuchen“/„Heutige Aufgabe starten“ lädt im Menü die aktuelle Serveraufgabe;
+  bei laufendem Versuch gilt die vorhandene Ersetzen-Rückfrage. Das Nochmal-Icon
+  nach einem Erfolg wiederholt genau dieselbe Aufgabe mit neuem Ticket und frischer Zeit.
+  Auch ältere gespeicherte Aufgaben sind wiederholbar; jede Veröffentlichung ist ein eigener Versuch.
+- Tagesergebnisse zählen nicht in die persönlichen Freispiel-Bestzeiten hinein.
+  Ihre Bestenliste ist nach Aufgabendatum isoliert, immer ohne Veröffentlichungszeitraum-
+  Filter (`period=all`). Damit bleiben nach Mitternacht veröffentlichte Ergebnisse richtig zugeordnet.
+- Ohne Backend wird keine neue Tagesaufgabe erfunden. Freies Spiel und bereits
+  gespeicherte Tagesrätsel funktionieren weiter. Späte Antworten dürfen nach
+  Moduswechsel, Verlassen, Fokusverlust oder bei offenem Dialog kein Spiel starten.
+- Datenbankmigration `008_doku_daily.sql`, keine neue `.env`-Option.

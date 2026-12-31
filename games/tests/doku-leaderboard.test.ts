@@ -32,3 +32,16 @@ test('Doku API is anonymous, preview sends metrics only and submission alone sen
 test('ranking time rounds across minute boundaries consistently in localized hundredths',()=>{
  assert.equal(formatDokuTime(59999,'en'),'1:00.00');assert.equal(formatDokuTime(60001,'de'),'1:00,00');assert.equal(formatDokuTime(1000,'en'),'0:01.00');assert.equal(formatDokuTime(86400000,'fr'),'1440:00,00');
 });
+
+test('daily save metadata survives independently and daily API scopes every request to the canonical day',async()=>{
+ const {DAILY_RUN_KEY,validDailyTask,dailyDate}=await import('../src/lib/doku-daily.ts');
+ const run=createRun('hard',42);run.daily={day:'2026-12-31',ruleset:'sudoku-v1'};
+ assert.deepEqual(restore(serialize(run))!.daily,run.daily);assert.notEqual(DAILY_RUN_KEY,'jacktools.jackdoku.run.v1');
+ const invalid=JSON.parse(serialize(run));invalid.daily.day='2026-02-31';assert.equal(restore(JSON.stringify(invalid)),null);
+ const task={day:'2026-12-31',difficulty:'hard',seed:42,ruleset:'sudoku-v1',timezone:'Europe/Berlin'};
+ assert.equal(validDailyTask(task),true);assert.equal(validDailyTask({...task,timezone:'UTC'}),false);assert.equal(validDailyTask({...task,day:'2026-02-31'}),false);assert.match(dailyDate(task.day,'de'),/31/);
+ const calls:{url:string;body:any}[]=[];
+ const api=createDokuLeaderboardApi('',(async(url,init)=>{calls.push({url:String(url),body:init?.body?JSON.parse(String(init.body)):null});return new Response(JSON.stringify(String(url).includes('/daily/')?task:String(url).includes('/tickets/')?{ticket:'a'.repeat(64)}:{entries:[],ownRun:null}));}) as typeof fetch);
+ assert.deepEqual(await api.daily(),task);await api.start('hard',42,task.day);await api.list('hard','all',undefined,task.day);
+ assert.deepEqual(calls[1].body.board,dokuBoard('hard',task.day));assert.match(calls[2].url,/mode=daily/);assert.match(calls[2].url,/day=2026-12-31/);assert.match(calls[2].url,/period=all/);
+});

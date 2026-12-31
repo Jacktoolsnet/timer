@@ -1,10 +1,12 @@
+import {validDokuDay} from './doku-calendar.js';
 import {ApiError,object} from './http.js';
 import {dokuGivens,type Difficulty} from './doku-puzzle.js';
 export const DOKU_RULESET='sudoku-v1';
 export function dokuBoard(value:unknown){
- const b=object(value,['game','mode','track','ruleset']);
- if(b.game!=='jackdoku'||b.mode!=='random'||(typeof b.track!=='string'||!['easy','medium','hard'].includes(b.track))||b.ruleset!==DOKU_RULESET)throw new ApiError(400,'doku_board_invalid');
- return {game:'jackdoku',mode:'random',track:b.track as Difficulty,ruleset:DOKU_RULESET};
+ const b=object(value,['game','mode','track','ruleset','day']);
+ if(b.game!=='jackdoku'||(b.mode!=='random'&&b.mode!=='daily')||(typeof b.track!=='string'||!['easy','medium','hard'].includes(b.track))||b.ruleset!==DOKU_RULESET)throw new ApiError(400,'doku_board_invalid');
+ if(b.mode==='daily'?!validDokuDay(b.day):b.day!==undefined)throw new ApiError(400,'doku_board_invalid');
+ return {game:'jackdoku',mode:b.mode as 'random'|'daily',track:b.track as Difficulty,ruleset:DOKU_RULESET,...(b.mode==='daily'?{day:b.day as string}:{})};
 }
 export function dokuInteger(value:unknown,min:number,max:number){
  if(typeof value!=='number'||!Number.isSafeInteger(value)||value<min||value>max)throw new ApiError(400,'doku_result_invalid');return value;

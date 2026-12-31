@@ -1,3 +1,6 @@
+import {DAILY_RUN_KEY,dailyDate,dailyRunTask,type DokuDailyTask} from '../lib/doku-daily';
+import {dokuDailyCopy} from '../lib/doku-daily-copy';
+import {createDokuLeaderboardApi} from '../lib/doku-leaderboard';
 import {createDokuLeaderboardMenu} from './doku-leaderboard-menu';
 import {dokuBoardCopy} from '../lib/doku-board-copy';
 import {createGameInformation} from '../lib/game-information';
@@ -39,8 +42,12 @@ if(shell){
  let mode:DisplayMode=['numbers','symbols','colors'].includes(settings?.mode)?settings.mode:'colors',noteMode=false;
  let pieceStyle=pieceStylePreference(settings?.pieceStyle);
  let boardMaterial=boardMaterialPreference(settings?.boardMaterial);
- const restored=restore(read(RUN_KEY));
- let run:Run=restored??createRun('easy',Math.floor(Math.random()*0xffffffff));
+ const restoredValue=restore(read(RUN_KEY)),restored=restoredValue?.daily?null:restoredValue;
+ const restoredDaily=restore(read(DAILY_RUN_KEY));
+ let dailyRun:Run|null=restoredDaily?.daily?restoredDaily:null,freeRun:Run=restored??createRun('easy',Math.floor(Math.random()*0xffffffff)),freeStarted=!!restored;
+ let playMode:'random'|'daily'='random',dailyTask:DokuDailyTask|null=null,dailyBusy=false,dailyRequest=0,dailyAttempt=0,dailyStatus='';
+ const dailyCopy=dokuDailyCopy(lang),dailyApi=createDokuLeaderboardApi(shell.dataset.apiBase||'');
+ let run:Run=freeRun;
  let started=!!restored,playing=false,selected=run.givens.findIndex(v=>!v);
  let toastTimer:number|undefined,toastClearTimer:number|undefined,celebrationTimer:number|undefined,celebrating=false;
  shell.style.setProperty('--doku-win-cell-duration',CELEBRATION_CELL_MS+'ms');
@@ -55,7 +62,46 @@ if(shell){
  const format=(text:string,values:Record<string,string|number>)=>Object.entries(values).reduce((s,[key,value])=>s.replaceAll('{'+key+'}',String(value)),text);
  const position=(cell:number)=>`${c.row} ${Math.floor(cell/9)+1}, ${c.column} ${cell%9+1}`;
  function storageMessage(){const message=el('storage');message.textContent=storageOK?'':c.notSaved;message.hidden=storageOK;message.dataset.failed=String(!storageOK);}
- function save(){if(started)write(RUN_KEY,serialize(run));storageMessage();}
+ function save(target:Run=run){if(target!==run){if(target===freeRun||target===dailyRun)write(target.daily?DAILY_RUN_KEY:RUN_KEY,serialize(target));storageMessage();return;}if(playMode==='random'){freeRun=run;freeStarted=started;}else if(started&&run.daily)dailyRun=run;if(started)write(playMode==='daily'?DAILY_RUN_KEY:RUN_KEY,serialize(run));storageMessage();}
+ function syncPlayMode(){
+  const daily=playMode==='daily';shell!.dataset.playMode=playMode;
+  shell!.querySelectorAll<HTMLButtonElement>('[data-doku-play-mode]').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.dokuPlayMode===playMode)));
+  const levels=shell!.querySelector<HTMLFieldSetElement>('.doku-difficulties')!;levels.hidden=daily;levels.disabled=daily;
+  shell!.querySelector<HTMLElement>('.doku-personal')!.hidden=daily;el('daily-card').hidden=!daily;
+  el('daily-status').textContent=dailyStatus;el('daily-current').hidden=!dailyTask;
+  if(dailyTask){el('daily-date').textContent=dailyDate(dailyTask.day,lang);el('daily-date').setAttribute('datetime',dailyTask.day);el('daily-difficulty').textContent=c[dailyTask.difficulty];}
+  el('daily-saved').hidden=!dailyRun?.daily||dailyRun.daily.day===dailyTask?.day;
+  if(dailyRun?.daily)el('daily-saved').textContent=dailyCopy.saved+' · '+dailyDate(dailyRun.daily.day,lang)+' · '+c[dailyRun.difficulty];
+  el('start').querySelector('[data-doku-start-label]')!.textContent=started&&!finished(run)?c.resume:daily?dailyCopy.start:c.play;
+  el('new').querySelector('[data-doku-new-label]')!.textContent=daily?(dailyRun?.daily&&dailyTask&&dailyRun.daily.day!==dailyTask.day?dailyCopy.today:dailyCopy.retry):c.newGame;
+  el('board-open').lastChild!.textContent=daily?dailyCopy.board:dokuBoardCopy(lang).title;
+  for(const id of ['start','new'])el<HTMLButtonElement>(id).disabled=dailyBusy;
+ }
+ async function refreshDaily(){
+  const request=++dailyRequest;dailyStatus=dailyCopy.loading;syncPlayMode();
+  try{const task=await dailyApi.daily();if(request!==dailyRequest)return null;dailyTask=task;dailyStatus='';syncPlayMode();return task;}
+  catch{if(request===dailyRequest){dailyStatus=dailyCopy.unavailable;syncPlayMode();}return null;}
+ }
+ function choosePlayMode(next:'random'|'daily'){
+  if(next===playMode||entry.open||settingsDialog.open||replace.open||gameExitOpen()||leaderboard.open)return;
+  pause();dailyRequest++;dailyAttempt++;dailyBusy=false;playMode=next;
+  run=next==='daily'?(dailyRun??createRun('easy',0)):freeRun;started=next==='daily'?!!dailyRun:freeStarted;
+  selected=Math.max(0,run.values.findIndex((v,i)=>!v&&!run.givens[i]));noteMode=false;clearHint();pause();
+  if(next==='daily')void refreshDaily();
+ }
+ function installRun(next:Run){
+  cancelCelebration();el('result').hidden=true;overlay.dataset.screen='menu';run=next;
+  if(!run.daily)for(const input of shell!.querySelectorAll<HTMLInputElement>('input[name=doku-level]'))input.checked=input.value===run.difficulty;
+  leaderboard.close();leaderboard.start(run);started=true;selected=run.givens.findIndex(v=>!v);noteMode=false;clearHint();setStatus('');save();syncPlayMode();resume();
+ }
+ async function startDailyAttempt(previous?:Run){
+  if(dailyBusy)return;const attempt=++dailyAttempt;dailyBusy=true;syncPlayMode();
+  const task=previous?dailyRunTask(previous):await refreshDaily();
+  if(attempt!==dailyAttempt)return;dailyBusy=false;syncPlayMode();
+  if(document.hidden||!document.hasFocus())return;
+  if(!task||playMode!=='daily'||entry.open||settingsDialog.open||replace.open||gameExitOpen()||!information.accepted)return;
+  const next=createRun(task.difficulty,task.seed);next.daily={day:task.day,ruleset:'sudoku-v1'};installRun(next);
+ }
  function saveSettings(){write(settingsKey,JSON.stringify({mode,pieceStyle,boardMaterial,...audio.channels,...background}));storageMessage();}
  function syncAudio(){const channels=audio.channels;for(const input of shell!.querySelectorAll<HTMLInputElement>('[data-doku-audio]'))input.checked=channels[input.dataset.dokuAudio as 'sound'|'music'];shell!.dataset.sound=String(channels.sound);shell!.dataset.music=String(channels.music);}
  function syncBackground(){
@@ -238,7 +284,7 @@ if(shell){
   if(!finished(run))return;
   pause(true);el('main-menu').hidden=true;el('result').hidden=false;overlay.dataset.screen='result';
   el('result-body').textContent=el('menu-body').textContent;
-  el('again').title=c.playAgain+' · '+c[run.difficulty];el('again').focus({preventScroll:true});
+  el('again').setAttribute('aria-label',run.daily?dailyCopy.retry+' · '+dailyDate(run.daily.day,lang):c.playAgain);el('again').title=run.daily?dailyCopy.retry+' · '+dailyDate(run.daily.day,lang):c.playAgain+' · '+c[run.difficulty];el('again').focus({preventScroll:true});
   void leaderboard.offer(run);
  }
  function pause(won=finished(run)){
@@ -251,7 +297,7 @@ if(shell){
   el('menu-title').textContent=won?c.won:started?c.paused:c.ready;
   el('menu-body').textContent=won?`${c.wonBody} ${time(run.elapsed)} · ${assisted(run)?c.assisted:c.unassisted}`:c.pitch;
   el('start').querySelector('[data-doku-start-label]')!.textContent=started&&!won?c.resume:c.play;
-  save();render();renderStats();
+  save();render();renderStats();syncPlayMode();
  }
  function resume(){
   if(entry.open||settingsDialog.open||replace.open||gameExitOpen()||leaderboard.open)return;
@@ -260,22 +306,20 @@ if(shell){
   if(!started||finished(run)){newPuzzle();return;}
   overlay.hidden=true;playing=true;lastTime=performance.now();shell!.dataset.state='playing';play.inert=false;render();cells[selected].focus({preventScroll:true});audio.setActive(true);
  }
- function newPuzzle(sameDifficulty?:Difficulty){
+ function newPuzzle(sameDifficulty?:Difficulty,previousDaily?:Run){
   if(entry.open||settingsDialog.open||replace.open||gameExitOpen()||leaderboard.open)return;
-  if(!information.accepted){information.request(()=>newPuzzle(sameDifficulty));return;}
+  if(!information.accepted){information.request(()=>newPuzzle(sameDifficulty,previousDaily));return;}
+  if(playMode==='daily'){void startDailyAttempt(previousDaily);return;}
   const choice=shell!.querySelector<HTMLInputElement>('input[name=doku-level]:checked')?.value;
   const difficulty:Difficulty=sameDifficulty??(choice==='medium'||choice==='hard'?choice:'easy');
-  cancelCelebration();el('result').hidden=true;overlay.dataset.screen='menu';
   const seed=Math.floor(Math.random()*0xffffffff);
-  run=createRun(difficulty,seed===run.seed?(seed+1)>>>0:seed);
-  for(const input of shell!.querySelectorAll<HTMLInputElement>('input[name=doku-level]'))input.checked=input.value===difficulty;
-  leaderboard.close();leaderboard.start(run);
-  started=true;selected=run.givens.findIndex(v=>!v);noteMode=false;clearHint();setStatus('');save();resume();
+  installRun(createRun(difficulty,seed===run.seed?(seed+1)>>>0:seed));
  }
  function completed(){
   if(!finished(run)||celebrating||!el('result').hidden)return;
   dismissToast();cancelCheck();suspendPlay();
-  if(!run.counted){const s=stats[run.difficulty];s.solved++;if(assisted(run))s.helped++;else {const ms=Math.max(1,run.elapsed);s.best=s.best?Math.min(s.best,ms):ms;}run.counted=true;write(STATS_KEY,JSON.stringify(stats));}
+  if(!run.counted&&!run.daily){const s=stats[run.difficulty];s.solved++;if(assisted(run))s.helped++;else {const ms=Math.max(1,run.elapsed);s.best=s.best?Math.min(s.best,ms):ms;}run.counted=true;write(STATS_KEY,JSON.stringify(stats));}
+  if(run.daily)run.counted=true;
   save();render();play.inert=true;setStatus('');overlay.hidden=true;
   if(!document.hidden)void audio.cue('win');
   if(reducedMotion.matches){showResult();return;}
@@ -340,23 +384,25 @@ if(shell){
  fullscreenButton.addEventListener('click',fullscreen);
  document.addEventListener('fullscreenchange',()=>{const active=String(document.fullscreenElement===shell);fullscreenButton.setAttribute('aria-pressed',active);shell!.dataset.fullscreen=active;});
  el('pause').addEventListener('click',()=>{if(playing||celebrating||!el('result').hidden||!el('hint-panel').hidden)pause();else resume();});el('start').addEventListener('click',resume);
- el('again').addEventListener('click',()=>{if(!el('result').hidden&&finished(run))newPuzzle(run.difficulty);});
+ el('again').addEventListener('click',()=>{if(!el('result').hidden&&finished(run))newPuzzle(run.difficulty,run.daily?run:undefined);});
  el('result-menu').addEventListener('click',()=>{pause(true);el('menu-title').focus({preventScroll:true});});
  el('new').addEventListener('click',()=>{
   if(!started||finished(run)){newPuzzle();return;}
-  pause();operation='new';el('replace-title').textContent=c.replaceTitle;el('replace-body').textContent=c.replaceBody;el('replace-confirm').textContent=c.replace;replace.showModal();
+  pause();operation='new';el('replace-title').textContent=c.replaceTitle;el('replace-body').textContent=playMode==='daily'?dailyCopy.replace:c.replaceBody;el('replace-confirm').textContent=c.replace;replace.showModal();
  });
- el('clear').addEventListener('click',()=>{pause();operation='clear';el('replace-title').textContent=c.clearTitle;el('replace-body').textContent=c.clearBody;el('replace-confirm').textContent=c.clear;replace.showModal();});
+ el('clear').addEventListener('click',()=>{pause();operation='clear';el('replace-title').textContent=c.clearTitle;el('replace-body').textContent=dailyCopy.clear;el('replace-confirm').textContent=c.clear;replace.showModal();});
  el('replace-cancel').addEventListener('click',()=>replace.close());
  el('replace-confirm').addEventListener('click',()=>{
   replace.close();if(operation==='new'){newPuzzle();return;}
-  for(const key of [RUN_KEY,STATS_KEY,settingsKey])remove(key);
+  for(const key of [RUN_KEY,DAILY_RUN_KEY,STATS_KEY,settingsKey])remove(key);
   for(const s of Object.values(stats)){s.solved=0;s.helped=0;s.best=0;}
-  run=createRun('easy',Math.floor(Math.random()*0xffffffff));started=false;mode='colors';pieceStyle=pieceStylePreference(null);boardMaterial=boardMaterialPreference(null);background=backgroundPreferences(null);syncBackground();audio.setChannels({sound:true,music:true});syncAudio();noteMode=false;selected=run.givens.findIndex(v=>!v);clearHint();pause();el('menu-body').textContent=c.cleared;
+  dailyRequest++;dailyAttempt++;dailyBusy=false;dailyRun=null;playMode='random';freeStarted=false;
+  run=freeRun=createRun('easy',Math.floor(Math.random()*0xffffffff));started=false;mode='colors';pieceStyle=pieceStylePreference(null);boardMaterial=boardMaterialPreference(null);background=backgroundPreferences(null);syncBackground();audio.setChannels({sound:true,music:true});syncAudio();noteMode=false;selected=run.givens.findIndex(v=>!v);clearHint();pause();el('menu-body').textContent=c.cleared;
   for(const input of shell!.querySelectorAll<HTMLInputElement>('input[name=doku-level]'))input.checked=input.value==='easy';
  });
  const information=createGameInformation(entry,()=>pause());
- const leaderboard=createDokuLeaderboardMenu(shell,lang,{run:()=>run,allowed:()=>information.accepted&&!gameExitOpen(),save,published:()=>showToast(dokuBoardCopy(lang).saved)});
+ const leaderboard=createDokuLeaderboardMenu(shell,lang,{run:()=>run,mode:()=>playMode,allowed:()=>information.accepted&&!gameExitOpen(),save,published:()=>showToast(dokuBoardCopy(lang).saved)});
+ shell.querySelectorAll<HTMLButtonElement>('[data-doku-play-mode]').forEach(button=>button.addEventListener('click',()=>choosePlayMode(button.dataset.dokuPlayMode as 'random'|'daily')));
  el('board-open').addEventListener('click',()=>{pause();leaderboard.show();});
  el('privacy').addEventListener('click',()=>{pause();information.review(()=>el('privacy').focus({preventScroll:true}));});
  // Autosaved puzzles can leave directly. If storage is blocked, the common X
@@ -394,5 +440,6 @@ if(shell){
  window.addEventListener('pagehide',event=>{pause();if(!event.persisted){window.clearInterval(tick);audio.dispose();backdrop.dispose();}});
  const picked=shell.querySelector<HTMLInputElement>(`input[name=doku-level][value=${run.difficulty}]`);if(picked)picked.checked=true;
  syncAudio();syncBackground();if(finished(run))showResult();else pause();
+ if(new URLSearchParams(location.search).get('mode')==='daily')choosePlayMode('daily');
  information.request(()=>el('start').focus({preventScroll:true}));
 }

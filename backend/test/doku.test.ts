@@ -20,3 +20,13 @@ test('Sudoku submission must solve the exact issued seed and difficulty',()=>{
  }
  assert.throws(()=>dokuResult({...metrics,solution:dokuSolution('easy',42),name:'person'},'easy',42));
 });
+
+test('Berlin daily dates handle midnight, year changes and both DST transitions independently of client timezones',async()=>{
+ const {dokuDay,validDokuDay,dailyDifficulty}=await import('../src/doku-calendar.js');
+ for(const [stamp,day] of [['2026-12-31T22:59:59Z','2026-12-31'],['2026-12-31T23:00:00Z','2027-01-01'],['2026-06-30T21:59:59Z','2026-06-30'],['2026-06-30T22:00:00Z','2026-07-01'],['2026-03-29T00:59:59Z','2026-03-29'],['2026-03-29T01:00:00Z','2026-03-29'],['2026-10-25T00:59:59Z','2026-10-25'],['2026-10-25T01:00:00Z','2026-10-25']])assert.equal(dokuDay(new Date(stamp)),day);
+ for(const bad of ['2026-02-29','2026-02-31','2026-13-01','26-01-01',['2026-01-01'],null])assert.equal(validDokuDay(bad),false);
+ assert.equal(validDokuDay('2028-02-29'),true);
+ assert.equal(new Set(['2026-12-29','2026-12-30','2026-12-31'].map(dailyDifficulty)).size,3);
+ assert.equal(dokuBoard({...board,mode:'daily',day:'2026-12-31'}).day,'2026-12-31');
+ for(const change of [{day:'2026-12-31'},{mode:'daily'},{mode:'daily',day:'2026-02-31'},{mode:['daily'],day:'2026-12-31'}])assert.throws(()=>dokuBoard({...board,...change}));
+});

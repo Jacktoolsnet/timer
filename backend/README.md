@@ -894,3 +894,25 @@ und Rate Limits, ohne zusätzliche Umgebungsvariable.
   ersetzt keinen autoritativen Replay oder vollständigen Manipulationsschutz.
 - `src/doku-puzzle.ts` ist eine eingefrorene Kopie der Browser-Bank/Transformation;
   Frontend-Paritätstest verhindert unbemerkte Abweichungen. Bei Änderungen neues Ruleset.
+
+### JackDoku: kanonische Tagesaufgaben
+
+`008_doku_daily.sql` ergänzt `jt_doku_daily` und ein optionales `challenge_day`
+bei Tickets/Ergebnissen. Bestehende Zufalls-Boards und Ergebnisse bleiben unverändert.
+
+- `GET /api/v1/games/doku/daily/` (ohne Parameter) liefert
+  `{day:"YYYY-MM-DD",difficulty,seed,ruleset:"sudoku-v1",timezone:"Europe/Berlin"}`.
+  Beim ersten Abruf eines Tages wird die Definition eingefügt und danach niemals
+  über die API geändert. `ON CONFLICT(day) DO NOTHING` und anschließendes Lesen
+  sorgen bei mehreren Backend-Instanzen für dieselbe Aufgabe für alle.
+- Berliner Kalenderdatum über die Serverzeit, inklusive Sommer-/Winterzeit.
+  Schwierigkeit rotiert tageweise Leicht/Mittel/Schwer; Seed ist pro Datum gespeichert.
+- Tages-Board: `{game:"jackdoku",mode:"daily",track:<difficulty>,ruleset:"sudoku-v1",day:<date>}`.
+  Tickets müssen exakt zur gespeicherten Schwierigkeit und zum Seed passen.
+  Jeder neue Versuch erhält ein eigenes Ticket; es gibt bewusst keine Ein-Versuch-Sperre.
+- Tageslisten/-vorschauen verlangen `period=all`. Die Zuordnung richtet sich immer
+  nach dem Aufgabendatum im Ticket, nicht nach Abschluss- oder Veröffentlichungsdatum.
+  Auch später beendete oder wiederholte gespeicherte Aufgaben bleiben im ursprünglichen Board.
+- Tagesdefinitionen und veröffentlichte Ergebnisse bleiben gespeichert. Die bestehenden
+  sieben Tage gültigen Tickets, Grenzen, Rate Limits, Origins und freiwillige Veröffentlichung
+  gelten weiter. Keine Accounts und keine vollständige Manipulationssicherheit.

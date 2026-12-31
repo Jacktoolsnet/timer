@@ -1,9 +1,10 @@
+import {validDailyTask,type DokuDailyTask} from './doku-daily.ts';
 import {LeaderboardError,type LeaderboardPeriod} from './racer-leaderboard.ts';
 import {finished,type Difficulty,type Run} from './jackdoku-engine.ts';
 export {LEADERBOARD_PERIODS,LeaderboardError,type LeaderboardPeriod} from './racer-leaderboard.ts';
 export const DOKU_RULESET='sudoku-v1';
 export const DOKU_DIFFICULTIES=['easy','medium','hard'] as const;
-export const dokuBoard=(difficulty:Difficulty)=>({game:'jackdoku',mode:'random',track:difficulty,ruleset:DOKU_RULESET});
+export const dokuBoard=(difficulty:Difficulty,day?:string):Record<string,string>=>({game:'jackdoku',mode:day?'daily':'random',track:difficulty,ruleset:DOKU_RULESET,...(day?{day}:{})});
 export type DokuMetrics={elapsedMs:number;checks:number;hints:number};
 export type DokuResult=DokuMetrics&{solution:string};
 export type DokuEntry=DokuMetrics&{tier:number;rank:number;isOwn:boolean};
@@ -22,13 +23,14 @@ export function createDokuLeaderboardApi(base:string,request:typeof fetch=fetch)
   if(!response.ok){const data=await response.json().catch(()=>({}));throw new LeaderboardError(typeof data.error==='string'?data.error:'unavailable');}return response.json();
  }
  return {
-  async start(difficulty:Difficulty,seed:number):Promise<string|null>{try{const data=await call('/tickets/',{board:dokuBoard(difficulty),seed});return typeof data.ticket==='string'&&/^[a-f0-9]{64}$/.test(data.ticket)?data.ticket:null;}catch{return null;}},
-  async list(difficulty:Difficulty,period:LeaderboardPeriod,ownRun?:string):Promise<{entries:DokuEntry[];ownRun:DokuEntry|null}>{
-   const data=await call('/leaderboard/?'+new URLSearchParams({...dokuBoard(difficulty),period,...(ownRun?{ownRun}:{})}));
+  async daily():Promise<DokuDailyTask>{const data=await call('/daily/');if(!validDailyTask(data))throw new LeaderboardError('invalid_response');return data;},
+  async start(difficulty:Difficulty,seed:number,day?:string):Promise<string|null>{try{const data=await call('/tickets/',{board:dokuBoard(difficulty,day),seed});return typeof data.ticket==='string'&&/^[a-f0-9]{64}$/.test(data.ticket)?data.ticket:null;}catch{return null;}},
+  async list(difficulty:Difficulty,period:LeaderboardPeriod,ownRun?:string,day?:string):Promise<{entries:DokuEntry[];ownRun:DokuEntry|null}>{
+   const data=await call('/leaderboard/?'+new URLSearchParams({...dokuBoard(difficulty,day),period,...(ownRun?{ownRun}:{})}));
    if(!Array.isArray(data.entries)||data.entries.length>100||!data.entries.every((r:DokuEntry,i:number)=>valid(r)&&r.rank===i+1)||(data.ownRun!==null&&(!valid(data.ownRun)||!data.ownRun.isOwn)))throw new LeaderboardError('invalid_response');return data;
   },
-  async preview(difficulty:Difficulty,period:LeaderboardPeriod,result:DokuMetrics):Promise<{rank:number;entries:DokuEntry[]}>{
-   const data=await call('/preview/',{board:dokuBoard(difficulty),period,elapsedMs:result.elapsedMs,checks:result.checks,hints:result.hints});
+  async preview(difficulty:Difficulty,period:LeaderboardPeriod,result:DokuMetrics,day?:string):Promise<{rank:number;entries:DokuEntry[]}>{
+   const data=await call('/preview/',{board:dokuBoard(difficulty,day),period,elapsedMs:result.elapsedMs,checks:result.checks,hints:result.hints});
    if(!integer(data.rank,1,Number.MAX_SAFE_INTEGER)||!Array.isArray(data.entries)||data.entries.length>5||!data.entries.every(valid)||data.entries.filter((r:DokuEntry)=>r.isOwn).length!==1||!data.entries.some((r:DokuEntry)=>r.isOwn&&r.rank===data.rank))throw new LeaderboardError('invalid_response');return data;
   },
   async submit(ticket:string,result:DokuResult):Promise<string>{const data=await call('/runs/',{ticket,result});if(typeof data.runId!=='string'||! /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(data.runId))throw new LeaderboardError('invalid_response');return data.runId;},

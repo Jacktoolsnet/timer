@@ -375,3 +375,11 @@
 #doku-board-saved{overflow-wrap:anywhere;user-select:all}
 #jackdoku-shell #doku-board-open{width:100%;margin-bottom:14px;justify-content:flex-start;border-color:var(--doku-accent-light);color:var(--doku-glow-rim)}
 @media(max-width:600px){.doku-board-heading{padding:14px}.doku-board-body{padding:14px}.doku-board-tabs{gap:5px}.doku-board-tabs>button{padding:9px 5px!important}.doku-board-table :is(th,td){padding:10px 7px;font-size:12px}.doku-publish-actions{padding:14px;gap:8px;grid-template-columns:1fr 1fr}.doku-publish-actions button{font-size:12px!important}.doku-board-heading>div:last-child{gap:5px}}
+
+.doku-menu-modes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:18px}
+.doku-menu-modes>button{min-width:0}
+.doku-daily-card{padding:12px 14px;border:1px solid #416368;border-radius:12px;background:#102b32;margin-bottom:14px}
+.doku-daily-card p{margin:0 0 8px;color:#a7c7bf;font-size:12px;line-height:1.6}.doku-daily-card p:empty{display:none}.doku-daily-card p:last-child{margin-bottom:0}
+#doku-daily-current{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:10px}#doku-daily-date{font-weight:700;color:var(--doku-glow-rim)}#doku-daily-difficulty{font-size:11px;border:1px solid #416368;border-radius:6px;padding:3px 8px;color:#c5ddd3}
+#doku-board-context{color:var(--doku-glow-rim);font-weight:650}
+@media(min-width:850px) and (max-height:760px){.doku-menu-modes{margin-top:12px}.doku-daily-card{padding:10px}.doku-daily-card p{font-size:11px}}

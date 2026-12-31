@@ -558,3 +558,40 @@ test('JackDoku global ranking validates exact puzzles, is anonymous, idempotent 
  const columns=await db.query("SELECT column_name FROM information_schema.columns WHERE table_name='jt_doku_runs'");assert.equal(columns.rows.some(r=>/name|user|ip|device|solution/.test(r.column_name)),false);
  await db.query('UPDATE jt_rate_limits SET hits=600 WHERE key_hash=$1',[digest(config.secret,'doku:rate:requests:127.0.0.1')]);const limited=await call('leaderboard/?'+query);assert.equal(limited.status,429);assert.equal(limited.headers.get('retry-after'),'900');
 });
+
+test('JackDoku daily definitions persist across concurrent reads, bind exact puzzles and isolate repeat attempts and midnight results',async()=>{
+ await db.query('DELETE FROM jt_rate_limits');
+ const {dokuSolution}=await import('./doku-fixture.js');const {dokuDay}=await import('../src/doku-calendar.js');
+ const call=(path:string,method='GET',body?:unknown)=>request('games/doku/'+path,method,body,undefined,{Origin:'https://games.jacktools.net'});
+ const definitions=await Promise.all(Array.from({length:6},async()=>{const r=await call('daily/');assert.equal(r.status,200);return r.json();}));
+ const task=definitions[0];for(const other of definitions)assert.deepEqual(other,task);
+ assert.equal(task.day,dokuDay());assert.equal(task.timezone,'Europe/Berlin');assert.equal((await db.query('SELECT count(*)::int AS n FROM jt_doku_daily')).rows[0].n,1);
+ assert.equal((await call('daily/?day=2099-12-31')).status,400);
+ const board={game:'jackdoku',mode:'daily',track:task.difficulty,ruleset:task.ruleset,day:task.day};
+ assert.equal((await call('tickets/','POST',{board,seed:(task.seed+1)>>>0})).status,400);
+ assert.equal((await call('tickets/','POST',{board:{...board,track:task.difficulty==='easy'?'hard':'easy'},seed:task.seed})).status,400);
+ const runs=(await db.query('SELECT count(*)::int AS n FROM jt_doku_runs')).rows[0].n;
+ const result={elapsedMs:240000,checks:1,hints:0,solution:dokuSolution(task.difficulty,task.seed)};
+ const preview=await (await call('preview/','POST',{board,period:'all',elapsedMs:result.elapsedMs,checks:result.checks,hints:result.hints})).json();assert.equal(preview.rank,1);
+ assert.equal((await db.query('SELECT count(*)::int AS n FROM jt_doku_runs')).rows[0].n,runs);
+ const ids:string[]=[];
+ for(let attempt=0;attempt<2;attempt++){
+  const started=await call('tickets/','POST',{board,seed:task.seed});assert.equal(started.status,201);const {ticket}=await started.json();
+  await db.query("UPDATE jt_doku_tickets SET started_at=now()-interval '1 hour' WHERE mode='daily'");
+  const submitted=await call('runs/','POST',{ticket,result});assert.equal(submitted.status,201);const {runId}=await submitted.json();ids.push(runId);
+  assert.equal((await (await call('runs/','POST',{ticket,result})).json()).runId,runId);
+ }
+ assert.notEqual(ids[0],ids[1]);
+ const query=new URLSearchParams({...board,period:'all',ownRun:ids[1]});const daily=await (await call('leaderboard/?'+query)).json();assert.equal(daily.entries.length,2);assert.equal(daily.ownRun.rank,2);
+ const random=await (await call('leaderboard/?'+new URLSearchParams({game:'jackdoku',mode:'random',track:task.difficulty,ruleset:task.ruleset,period:'all'}))).json();assert.ok(random.entries.every((e:{isOwn:boolean;checks:number;elapsedMs:number})=>!(e.checks===1&&e.elapsedMs===240000)));
+ assert.equal((await call('leaderboard/?'+new URLSearchParams({...board,period:'today'}))).status,400);
+ // A saved older challenge can finish or be retried later, but never changes its own date or seed.
+ const oldDay=task.day==='2026-01-01'?'2025-12-30':'2026-01-01';
+ await db.query('INSERT INTO jt_doku_daily(day,difficulty,seed,ruleset) VALUES($1,$2,$3,$4)',[oldDay,'easy',42,'sudoku-v1']);
+ const oldBoard={...board,day:oldDay,track:'easy'},oldTicket=await (await call('tickets/','POST',{board:oldBoard,seed:42})).json();
+ await db.query("UPDATE jt_doku_tickets SET started_at=now()-interval '1 day' WHERE mode='daily'");
+ const old=await call('runs/','POST',{ticket:oldTicket.ticket,result:{...result,solution:dokuSolution('easy',42)}});assert.equal(old.status,201);
+ const oldList=await (await call('leaderboard/?'+new URLSearchParams({...oldBoard,period:'all'}))).json();assert.equal(oldList.entries.length,1);
+ assert.equal((await (await call('leaderboard/?'+query)).json()).entries.length,2);
+ assert.deepEqual(await (await call('daily/')).json(),task);
+});

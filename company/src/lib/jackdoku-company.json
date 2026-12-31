@@ -38,7 +38,7 @@
         "id": "spielstand",
         "title": "Dein Fortschritt bleibt bei dir",
         "paragraphs": [
-          "Rätsel, Notizen, Rückgängig-Verlauf, Einstellungen und persönliche Bestwerte werden im Browser gespeichert. Für Bestzeiten wird zwischen Partien mit und ohne Hilfe unterschieden. Ohne verfügbaren Speicher kannst du in der aktuellen Registerkarte spielen, der Fortschritt überlebt dann aber kein Neuladen. Die freiwillige globale Bestenliste trennt Leicht, Mittel und Schwer sowie Ergebnisse ohne Hilfe, mit Prüfungen und mit Hinweisen. Innerhalb jeder Gruppe zählt zuerst die aktive Spielzeit. Nach dem Lösen kannst du deine Platzierung ansehen und das Ergebnis ohne angezeigten Namen veröffentlichen. Ein Konto ist nicht nötig; Tagesrätsel sind noch nicht enthalten. Gespeicherte Spieldaten kannst du im Pausenmenü löschen."
+          "Rätsel, Notizen, Rückgängig-Verlauf, Einstellungen und persönliche Bestwerte werden im Browser gespeichert. Für Bestzeiten wird zwischen Partien mit und ohne Hilfe unterschieden. Ohne verfügbaren Speicher kannst du in der aktuellen Registerkarte spielen, der Fortschritt überlebt dann aber kein Neuladen. Die freiwillige globale Bestenliste trennt Leicht, Mittel und Schwer sowie Ergebnisse ohne Hilfe, mit Prüfungen und mit Hinweisen. Innerhalb jeder Gruppe zählt zuerst die aktive Spielzeit. Nach dem Lösen kannst du deine Platzierung ansehen und das Ergebnis ohne angezeigten Namen veröffentlichen. Ein Konto ist nicht nötig. Die Tagesaufgabe bietet allen dasselbe Rätsel mit festem Schwierigkeitsgrad und eigener Tagesbestenliste. Um Mitternacht nach Europe/Berlin erscheint die nächste Aufgabe. Mehrere Versuche sind erlaubt, die Darstellung bleibt frei wählbar und der Tages-Spielstand wird getrennt gespeichert. Gespeicherte Spieldaten kannst du im Pausenmenü löschen."
         ]
       }
     ]
@@ -82,7 +82,7 @@
         "id": "progress",
         "title": "Your progress stays with you",
         "paragraphs": [
-          "Your browser stores the puzzle, notes, undo history, settings and personal records. Best times distinguish assisted and unassisted games. If storage is unavailable, you can play in the current tab, but reloading loses that progress. The optional global leaderboard separates Easy, Medium and Hard, and results without help, with checks and with hints. Active time comes first within each group. After solving, preview your place and choose whether to publish without a displayed name. No account is needed; daily challenges are not included yet. Delete saved game data from the pause menu."
+          "Your browser stores the puzzle, notes, undo history, settings and personal records. Best times distinguish assisted and unassisted games. If storage is unavailable, you can play in the current tab, but reloading loses that progress. The optional global leaderboard separates Easy, Medium and Hard, and results without help, with checks and with hints. Active time comes first within each group. After solving, preview your place and choose whether to publish without a displayed name. No account is needed. The daily challenge gives everyone the same puzzle with a fixed difficulty and a separate daily leaderboard. A new task appears at midnight in Europe/Berlin. Repeat attempts are allowed, appearance stays customizable and daily progress is saved separately. Delete saved game data from the pause menu."
         ]
       }
     ]
@@ -126,7 +126,7 @@
         "id": "progreso",
         "title": "Tu progreso se queda contigo",
         "paragraphs": [
-          "El navegador guarda puzle, notas, historial de deshacer, ajustes y marcas personales. Los mejores tiempos distinguen partidas con y sin ayuda. Sin almacenamiento puedes jugar en la pestaña actual, pero recargar borra ese progreso. La clasificación global voluntaria separa Fácil, Medio y Difícil, y resultados sin ayuda, con comprobaciones y con pistas. Dentro de cada grupo cuenta primero el tiempo activo. Al terminar puedes consultar tu puesto y publicar sin nombre visible. No necesitas cuenta; aún no hay retos diarios. Borra los datos guardados desde el menú de pausa."
+          "El navegador guarda puzle, notas, historial de deshacer, ajustes y marcas personales. Los mejores tiempos distinguen partidas con y sin ayuda. Sin almacenamiento puedes jugar en la pestaña actual, pero recargar borra ese progreso. La clasificación global voluntaria separa Fácil, Medio y Difícil, y resultados sin ayuda, con comprobaciones y con pistas. Dentro de cada grupo cuenta primero el tiempo activo. Al terminar puedes consultar tu puesto y publicar sin nombre visible. No necesitas cuenta. El reto diario ofrece a todos el mismo puzle con dificultad fija y clasificación propia. Cada medianoche en Europe/Berlin aparece otro reto. Se permiten varios intentos, la apariencia es configurable y el progreso diario se guarda por separado. Borra los datos guardados desde el menú de pausa."
         ]
       }
     ]
@@ -170,7 +170,7 @@
         "id": "progression",
         "title": "Votre progression reste avec vous",
         "paragraphs": [
-          "Le navigateur conserve grille, notes, historique d’annulation, réglages et records personnels. Les meilleurs temps distinguent les parties avec et sans aide. Sans stockage, vous pouvez jouer dans l’onglet actuel, mais un rechargement efface cette progression. Le classement mondial facultatif sépare Facile, Moyen et Difficile, ainsi que les résultats sans aide, avec vérifications et avec indices. Le temps actif prime dans chaque groupe. À la fin, consultez votre place et choisissez de publier sans nom affiché. Aucun compte n’est nécessaire ; les défis quotidiens ne sont pas encore inclus. Effacez les données enregistrées depuis le menu pause."
+          "Le navigateur conserve grille, notes, historique d’annulation, réglages et records personnels. Les meilleurs temps distinguent les parties avec et sans aide. Sans stockage, vous pouvez jouer dans l’onglet actuel, mais un rechargement efface cette progression. Le classement mondial facultatif sépare Facile, Moyen et Difficile, ainsi que les résultats sans aide, avec vérifications et avec indices. Le temps actif prime dans chaque groupe. À la fin, consultez votre place et choisissez de publier sans nom affiché. Aucun compte n’est nécessaire. Le défi du jour offre à tous la même grille, une difficulté fixe et son propre classement. Une nouvelle grille apparaît chaque minuit, heure Europe/Berlin. Plusieurs essais sont autorisés, l’apparence reste réglable et la progression est sauvegardée séparément. Effacez les données enregistrées depuis le menu pause."
         ]
       }
     ]
