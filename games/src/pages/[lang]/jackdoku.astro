@@ -1,6 +1,7 @@
 ---
 import {dokuDailyCopy} from '../../lib/doku-daily-copy';
 import DokuLeaderboard from '../../components/DokuLeaderboard.astro';
+import DokuDailyPreview from '../../components/DokuDailyPreview.astro';
 import {dokuBoardCopy} from '../../lib/doku-board-copy';
 import GameInformation from '../../components/GameInformation.astro';
 import GameResultSupport from '../../components/GameResultSupport.astro';
@@ -69,13 +70,15 @@ const base=import.meta.env.DEV?'':import.meta.env.PUBLIC_BACKEND_URL||'https://b
     </section>
     <section id="doku-main-menu" class="doku-menu" aria-labelledby="doku-menu-title">
      <header class="doku-menu-heading"><img src="/images/jackdoku.svg" width="60" height="60" alt=""/><div><p>JACKTOOLS / JACKDOKU</p><h2 id="doku-menu-title" tabindex="-1">{c.ready}</h2><p id="doku-menu-body">{c.pitch}</p></div></header>
-     <div class="doku-menu-modes" role="group" aria-label="JackDoku"><button type="button" data-doku-play-mode="random" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M9 3v18m6-18v18M3 9h18M3 15h18"/></svg>{daily.free}</button><button type="button" data-doku-play-mode="daily" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 11h18m-12 5 2 2 4-4"/></svg>{daily.daily}</button></div>
      <div class="doku-menu-columns">
-      <section class="doku-menu-play"><h3>{c.newSection}</h3><div class="doku-puzzle-actions"><button class="doku-primary" id="doku-start" type="button"><span class="doku-action-icon" aria-hidden="true"><RaceIcon name="play"/></span><span data-doku-start-label>{c.play}</span></button><button id="doku-new" type="button"><span class="doku-action-icon" aria-hidden="true"><RaceIcon name="restart"/></span><span data-doku-new-label>{c.newGame}</span></button></div>
+      <section class="doku-menu-play">
+       <h3>{c.newSection}</h3>
+       <div class="doku-menu-modes" role="group" aria-label="JackDoku"><button type="button" data-doku-play-mode="random" aria-pressed="true"><span class="doku-action-icon" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M9 3v18m6-18v18M3 9h18M3 15h18"/></svg></span><span>{daily.free}</span></button><button type="button" data-doku-play-mode="daily" aria-pressed="false"><span class="doku-action-icon" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 11h18m-12 5 2 2 4-4"/></svg></span><span>{daily.daily}</span></button></div>
+       <div class="doku-puzzle-actions"><button class="doku-primary" id="doku-start" type="button"><span class="doku-action-icon" aria-hidden="true"><RaceIcon name="play"/></span><span data-doku-start-label>{c.play}</span></button><button id="doku-new" type="button"><span class="doku-action-icon" aria-hidden="true"><RaceIcon name="restart"/></span><span data-doku-new-label>{c.newGame}</span></button></div>
        <p id="doku-storage" class="doku-storage" role="status" hidden></p>
       </section>
       <section class="doku-menu-options" aria-label={c.difficulty}>
-       <section id="doku-daily-card" class="doku-daily-card" aria-label={daily.daily} hidden><p id="doku-daily-status" role="status" aria-live="polite"></p><div id="doku-daily-current" hidden><time id="doku-daily-date"></time><b id="doku-daily-difficulty"></b></div><p>{daily.description}</p><p id="doku-daily-saved" hidden></p></section>
+       <DokuDailyPreview lang={lang}/>
        <fieldset class="doku-difficulties"><legend>{c.difficulty}</legend>{(['easy','medium','hard'] as const).map(d=><label><input type="radio" name="doku-level" value={d} checked={d==='easy'}/><span><b>{c[d]}</b></span></label>)}</fieldset>
        <button id="doku-board-open" type="button" aria-haspopup="dialog" aria-controls="doku-leaderboard"><RaceIcon name="trophy"/>{board.title}</button>
        <details class="doku-personal"><summary>{c.stats}</summary><div id="doku-stats"></div></details>

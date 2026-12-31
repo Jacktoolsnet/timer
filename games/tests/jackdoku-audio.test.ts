@@ -139,13 +139,22 @@ test('without an image each new game chooses randomly, while continuing the same
  audio.setActive(false);random=.26;audio.beginGame('none');assert.equal(audio.musicTrack,'alpine-lake');assert.equal(f.requests.length,2);audio.setActive(true);await flush();assert.equal(f.requests.length,3);
 });
 
-test('switching backgrounds aborts the old request and a late old decode cannot overwrite the selected track',async t=>{
+test('switching backgrounds aborts the old request and a late old response cannot overwrite the selected track',async t=>{
  let finishOld!:(response:Response)=>void;const requests:{url:string;signal:AbortSignal}[]=[];
  const f=fixture(t,(async(url:any,init:any)=>{requests.push({url:String(url),signal:init.signal});if(String(url).includes('bamboo'))return new Promise<Response>(resolve=>finishOld=resolve);return new Response(new Uint8Array([9]));}) as typeof fetch),audio=f.create();
  audio.setBackground('bamboo');audio.setActive(true);await flush();audio.setBackground('clouds');await flush();
  assert.equal(requests[0].signal.aborted,true);assert.equal(audio.musicTrack,'clouds');assert.equal(f.contexts[0].sources.length,1);
  finishOld(new Response(new Uint8Array([1])));await flush();assert.equal(f.contexts[0].sources.length,1);assert.equal(audio.musicTrack,'clouds');
  audio.setActive(false);audio.setBackground('dunes');assert.equal(requests.length,2);audio.setActive(true);await flush();assert.equal(requests.length,3);
+});
+
+test('a decoder already processing the previous theme cannot install its stale buffer after a switch',async t=>{
+ let finishOld!:(buffer:{duration:number})=>void,decodes=0;
+ t.mock.method(Context.prototype,'decodeAudioData',()=>++decodes===1?new Promise<{duration:number}>(resolve=>finishOld=resolve):Promise.resolve({duration:57}));
+ const f=fixture(t),audio=f.create();audio.setBackground('bamboo');audio.setActive(true);await flush();assert.equal(decodes,1);
+ audio.setBackground('clouds');await flush();assert.equal(decodes,2);assert.equal(f.contexts[0].sources.length,1);assert.equal(f.contexts[0].sources[0].buffer.duration,57);
+ finishOld({duration:60});await flush();assert.equal(f.contexts[0].sources.length,1);
+ audio.setActive(false);f.contexts[0].advance(.2);audio.setActive(true);await flush();assert.equal(f.contexts[0].sources.at(-1)!.buffer.duration,57);
 });
 
 test('theme download failure falls back to the original once; muted games never download a theme',async t=>{

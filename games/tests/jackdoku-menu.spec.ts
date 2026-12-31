@@ -6,6 +6,18 @@ test.beforeEach(async({page})=>{
  await page.emulateMedia({reducedMotion:'reduce'});
  await page.route('**/*',r=>['127.0.0.1','localhost'].includes(new URL(r.request().url()).hostname)?r.continue():r.abort());
 });
+test('selected play mode has a strong theme glow that follows selection and remains on hover',async({page})=>{
+ await page.route('**/api/v1/games/**',route=>route.fulfill({status:503,json:{error:'unavailable'}}));
+ await page.goto('/de/jackdoku/');
+ const free=page.locator('[data-doku-play-mode=random]'),daily=page.locator('[data-doku-play-mode=daily]');
+ const appearance=(button:typeof free)=>button.evaluate(el=>({shadow:getComputedStyle(el).boxShadow,background:getComputedStyle(el).backgroundImage,icon:getComputedStyle(el.querySelector('.doku-action-icon')!).boxShadow}));
+ const initial=await appearance(free);expect(initial.shadow).toContain('32px');expect(initial.shadow).toContain('inset');expect(initial.icon).not.toBe('none');expect((await appearance(daily)).shadow).not.toContain('32px');
+ await free.hover();expect(await appearance(free)).toEqual(initial);
+ await daily.click();await expect(daily).toHaveAttribute('aria-pressed','true');await expect(free).toHaveAttribute('aria-pressed','false');
+ const selected=await appearance(daily);expect(selected.shadow).toContain('32px');expect(selected.icon).not.toBe('none');expect((await appearance(free)).shadow).not.toContain('32px');
+ await daily.hover();expect(await appearance(daily)).toEqual(selected);
+ await free.click();await expect(free).toHaveAttribute('aria-pressed','true');expect(await appearance(free)).toEqual(initial);
+});
 for(const lang of ['de','en','es','fr'] as const)test(`${lang}: compact pause menu separates play/options and keeps all preferences exclusively in settings`,async({page},info)=>{
  const errors:string[]=[];page.on('pageerror',e=>errors.push(e.message));
  await page.goto('/'+lang+'/jackdoku/');const shell=page.locator('#jackdoku-shell'),menu=page.locator('#doku-main-menu'),settings=page.locator('#doku-settings');
@@ -13,6 +25,12 @@ for(const lang of ['de','en','es','fr'] as const)test(`${lang}: compact pause me
  await expect(menu.locator('[data-doku-audio], [data-doku-mode], [data-doku-piece-style], [data-doku-board-material]')).toHaveCount(0);
  await expect(menu.getByRole('heading',{name:jackdokuCopy[lang].settings,exact:true})).toHaveCount(0);
  await expect(page.locator('#doku-background-open,#doku-sound,#doku-music')).toHaveCount(0);
+ const modeButtons=menu.locator('.doku-menu-play .doku-menu-modes [data-doku-play-mode]');await expect(modeButtons).toHaveCount(2);
+ const startBox=(await menu.locator('#doku-start').boundingBox())!;
+ for(const button of await modeButtons.all()){
+  const box=(await button.boundingBox())!;expect(box.y+box.height).toBeLessThanOrEqual(startBox.y);expect(box.width).toBeCloseTo(startBox.width,0);expect(box.height).toBeCloseTo(startBox.height,0);
+  expect(await button.evaluate(el=>{const icon=el.querySelector('.doku-action-icon')!.getBoundingClientRect(),label=el.lastElementChild!.getBoundingClientRect();return icon.bottom<=label.top&&Math.abs((icon.left+icon.right-label.left-label.right)/2)<2;})).toBe(true);
+ }
  await expect(menu.locator('.doku-menu-play #doku-start')).toBeVisible();await expect(menu.locator('.doku-menu-options .doku-difficulties input')).toHaveCount(3);
  await expect(menu.locator('.doku-menu-options .doku-personal')).toBeVisible();await expect(menu.locator('.doku-menu-options .doku-menu-footer button')).toHaveCount(2);
  const play=(await menu.locator('.doku-menu-play').boundingBox())!,options=(await menu.locator('.doku-menu-options').boundingBox())!;

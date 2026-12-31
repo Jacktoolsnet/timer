@@ -1,4 +1,4 @@
-import {dailyDate,dailyRunTask} from '../lib/doku-daily';
+import {dailyDate,dailyRunTask,type DokuDailyTask} from '../lib/doku-daily';
 import {dokuDailyCopy} from '../lib/doku-daily-copy';
 import {createDokuLeaderboardApi,formatDokuTime,dokuFinalResult,DOKU_RULESET,LEADERBOARD_PERIODS,LeaderboardError,type DokuEntry,type LeaderboardPeriod} from '../lib/doku-leaderboard';
 import {dokuBoardCopy} from '../lib/doku-board-copy';
@@ -14,6 +14,7 @@ export function createDokuLeaderboardMenu(shell:HTMLElement,lang:Language,option
  const number=new Intl.NumberFormat(lang),time=(ms:number)=>formatDokuTime(ms,lang);
  const metrics=(r:{elapsedMs:number;checks:number;hints:number})=>`${time(r.elapsedMs)} · ${r.checks} ${t.checks} · ${r.hints} ${t.hints}`;
  let boardMode:'random'|'daily'='random',day:string|undefined;
+ let dailySelection:DokuDailyTask|undefined;
  let difficulty:Difficulty='easy',period:LeaderboardPeriod='today',version=0,offerVersion=0,currentOffer:Run|null=null,busy=false;
  const starts=new WeakMap<Run,Promise<void>>();
  function rows(entries:DokuEntry[],grouped=true){
@@ -51,7 +52,7 @@ export function createDokuLeaderboardMenu(shell:HTMLElement,lang:Language,option
  async function configureBoard(next:'random'|'daily'){
   const request=++version;boardMode=next;day=undefined;syncFilters();stable.finish();el('board-publish').hidden=el('board-saved').hidden=el('board-own').hidden=true;el('board-table').hidden=el('board-empty').hidden=true;el('board-status').textContent=t.loading;
   if(next==='daily')try{
-   const task=dailyRunTask(options.run())??await api.daily();if(request!==version||!dialog.open)return;
+   const task=dailySelection??dailyRunTask(options.run())??await api.daily();if(request!==version||!dialog.open)return;
    day=task.day;difficulty=task.difficulty;
   }catch{if(request===version&&dialog.open)el('board-status').textContent=t.error;return;}
   syncFilters();void load();
@@ -105,7 +106,7 @@ export function createDokuLeaderboardMenu(shell:HTMLElement,lang:Language,option
    const pending=api.start(run.difficulty,run.seed,run.daily?.day).then(ticket=>{if(ticket){run.ranking={ruleset:DOKU_RULESET,ticket};options.save(run);}});
    starts.set(run,pending);
   },
-  show(){difficulty=options.run().difficulty;dialog.showModal();void configureBoard(options.mode());el('board-title').focus({preventScroll:true});},
+  show(task?:DokuDailyTask){dailySelection=task;difficulty=options.run().difficulty;dialog.showModal();void configureBoard(options.mode());el('board-title').focus({preventScroll:true});},
   offer:(run:Run)=>showOffer(run),
   close(){closeOffer();if(dialog.open)dialog.close();version++;},
  };

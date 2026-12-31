@@ -1,0 +1,150 @@
+{
+  "kind": "Original JackDoku ambient music and eleven Sound continuation variations",
+  "originalLoopSeconds": 87,
+  "variationSourceSeconds": 60,
+  "variationLoopSeconds": 57,
+  "sampleRate": 48000,
+  "encoding": "MP3 LAME VBR quality 3",
+  "crossfadeSeconds": 3,
+  "rmsTargetDb": -25.83,
+  "review": "Decode, level and loop seam checks; auditory review unavailable in this environment",
+  "tracks": [
+    {
+      "id": "zen-garden",
+      "file": "/audio/jackdoku-calm.mp3",
+      "direction": "Original: warm felt piano, soft glass accents and pads"
+    },
+    {
+      "id": "bamboo",
+      "file": "/audio/jackdoku/bamboo.mp3",
+      "direction": "Soft woody mallets, marimba colours and airy synth breath",
+      "export": {
+        "seconds": 57.0,
+        "rmsDb": -25.83043,
+        "peakDb": -7.85944,
+        "seamDelta": 0.00018,
+        "bytes": 825932
+      }
+    },
+    {
+      "id": "dunes",
+      "file": "/audio/jackdoku/dunes.mp3",
+      "direction": "Quiet sunlit dunes: slightly warmer low felt piano and soft rounded plucked-string synth notes, slow spacious harmony, sand-coloured warmth, almost no high notes.",
+      "export": {
+        "seconds": 57.0,
+        "rmsDb": -25.83034,
+        "peakDb": -4.76323,
+        "seamDelta": 0.00073,
+        "bytes": 801452
+      }
+    },
+    {
+      "id": "alpine-lake",
+      "file": "/audio/jackdoku/alpine-lake.mp3",
+      "direction": "A still alpine lake: transparent glass-mallet highlights above the familiar felt piano, cool wide sustained pads and slow gently rising harmony, clear and spacious.",
+      "export": {
+        "seconds": 57.0,
+        "rmsDb": -26.66891,
+        "peakDb": -3.99715,
+        "seamDelta": 0.00186,
+        "bytes": 806012
+      }
+    },
+    {
+      "id": "moonlit-coast",
+      "file": "/audio/jackdoku/moonlit-coast.mp3",
+      "direction": "A moonlit coast: soft ebbing pad swells, mellow electric-piano notes and deep sustained bass, gently flowing long phrases, intimate blue nocturnal atmosphere.",
+      "export": {
+        "seconds": 57.0,
+        "rmsDb": -25.8302,
+        "peakDb": -6.04183,
+        "seamDelta": 0.00128,
+        "bytes": 840524
+      }
+    },
+    {
+      "id": "starlight",
+      "file": "/audio/jackdoku/starlight.mp3",
+      "direction": "A peaceful star-filled sky: sparse distant bell-like glass tones, slow floating warm-to-cool pads, the felt piano very restrained, long glowing decays and a sense of still infinite space.",
+      "export": {
+        "seconds": 57.0,
+        "rmsDb": -25.83025,
+        "peakDb": -8.25004,
+        "seamDelta": 0.00015,
+        "bytes": 768188
+      }
+    },
+    {
+      "id": "clouds",
+      "file": "/audio/jackdoku/clouds.mp3",
+      "direction": "A sea of soft bright clouds: weightless layered sustained pads and gently descending felt-piano notes, rounded muted high mallets, luminous suspended harmony, slow breathing phrases.",
+      "export": {
+        "seconds": 57.0,
+        "rmsDb": -25.83024,
+        "peakDb": -9.23591,
+        "seamDelta": 0.00064,
+        "bytes": 790604
+      }
+    },
+    {
+      "id": "cherry-blossoms",
+      "file": "/audio/jackdoku/cherry-blossoms.mp3",
+      "direction": "Quiet cherry blossoms: tender felt-piano phrases with a few soft koto-like plucked synth notes and delicate mallets, spring warmth and light graceful phrasing, never bright or percussive.",
+      "export": {
+        "seconds": 57.0,
+        "rmsDb": -25.83009,
+        "peakDb": -6.83362,
+        "seamDelta": 0.00052,
+        "bytes": 766076
+      }
+    },
+    {
+      "id": "autumn-forest",
+      "file": "/audio/jackdoku/autumn-forest.mp3",
+      "direction": "A quiet golden autumn forest: warm low felt piano with soft mellow plucked strings, amber sustained chords, slightly more earthy and intimate than the source, slow reflective phrasing.",
+      "export": {
+        "seconds": 57.0,
+        "rmsDb": -25.83016,
+        "peakDb": -5.15399,
+        "seamDelta": 0.00125,
+        "bytes": 833132
+      }
+    },
+    {
+      "id": "rain-window",
+      "file": "/audio/jackdoku/rain-window.mp3",
+      "direction": "Rain seen through a cosy window: muted felt-piano droplets, subdued glass mallets and a soft hazy warm pad, gentle repeated tiny motifs with plenty of silence, sheltered and introspective. Do not add actual rain noise.",
+      "export": {
+        "seconds": 57.0,
+        "rmsDb": -25.83034,
+        "peakDb": -7.57712,
+        "seamDelta": 0.00256,
+        "bytes": 816860
+      }
+    },
+    {
+      "id": "floating-islands",
+      "file": "/audio/jackdoku/floating-islands.mp3",
+      "direction": "Dreamlike floating islands: airy warm choir-free synth pads, widely spaced felt piano and a few soft ascending glass accents, suspended luminous harmony, buoyant but very slow and quiet.",
+      "export": {
+        "seconds": 57.0,
+        "rmsDb": -25.83036,
+        "peakDb": -4.15737,
+        "seamDelta": 0.00122,
+        "bytes": 760988
+      }
+    },
+    {
+      "id": "firefly-meadow",
+      "file": "/audio/jackdoku/firefly-meadow.mp3",
+      "direction": "A twilight meadow of fireflies: tiny warm bell and mallet sparkles answering the familiar felt piano, softly glowing low pads, slow gently twinkling phrases, sparse intimate night-time warmth.",
+      "export": {
+        "seconds": 57.0,
+        "rmsDb": -25.83009,
+        "peakDb": -6.29801,
+        "seamDelta": 0.00275,
+        "bytes": 785708
+      }
+    }
+  ]
+}

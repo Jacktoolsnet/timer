@@ -2,6 +2,7 @@ import {DAILY_RUN_KEY,dailyDate,dailyRunTask,type DokuDailyTask} from '../lib/do
 import {dokuDailyCopy} from '../lib/doku-daily-copy';
 import {createDokuLeaderboardApi} from '../lib/doku-leaderboard';
 import {createDokuLeaderboardMenu} from './doku-leaderboard-menu';
+import {createDokuDailyPreview} from './doku-daily-preview';
 import {dokuBoardCopy} from '../lib/doku-board-copy';
 import {createGameInformation} from '../lib/game-information';
 import {RUN_KEY,STATS_KEY,PEERS,assisted,conflicts,createRun,digits,enter,finished,nextHint,restore,serialize,undo,type Difficulty,type DisplayMode,type Run} from '../lib/jackdoku-engine';
@@ -49,6 +50,8 @@ if(shell){
  const dailyCopy=dokuDailyCopy(lang),dailyApi=createDokuLeaderboardApi(shell.dataset.apiBase||'');
  let run:Run=freeRun;
  let musicRun:Run|null=null;
+ const dailyPreview=createDokuDailyPreview(shell,lang,dailyApi,()=>playMode==='daily'&&!document.hidden&&!overlay.hidden&&!el('main-menu').hidden);
+ const dailyOwnRun=(task:DokuDailyTask)=>run.daily?.day===task.day&&run.difficulty===task.difficulty?run.ranking?.runId:undefined;
  let started=!!restored,playing=false,selected=run.givens.findIndex(v=>!v);
  let toastTimer:number|undefined,toastClearTimer:number|undefined,celebrationTimer:number|undefined,celebrating=false;
  shell.style.setProperty('--doku-win-cell-duration',CELEBRATION_CELL_MS+'ms');
@@ -69,8 +72,11 @@ if(shell){
   shell!.querySelectorAll<HTMLButtonElement>('[data-doku-play-mode]').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.dokuPlayMode===playMode)));
   const levels=shell!.querySelector<HTMLFieldSetElement>('.doku-difficulties')!;levels.hidden=daily;levels.disabled=daily;
   shell!.querySelector<HTMLElement>('.doku-personal')!.hidden=daily;el('daily-card').hidden=!daily;
-  el('daily-status').textContent=dailyStatus;el('daily-current').hidden=!dailyTask;
-  if(dailyTask){el('daily-date').textContent=dailyDate(dailyTask.day,lang);el('daily-date').setAttribute('datetime',dailyTask.day);el('daily-difficulty').textContent=c[dailyTask.difficulty];}
+  el('daily-status').textContent=dailyStatus;
+  el('board-open').hidden=daily;
+  if(!daily)dailyPreview.hide();
+  else if(dailyStatus)dailyPreview.waiting(dailyStatus===dailyCopy.loading);
+  else if(dailyTask)void dailyPreview.show(dailyTask,dailyOwnRun(dailyTask));
   el('daily-saved').hidden=!dailyRun?.daily||dailyRun.daily.day===dailyTask?.day;
   if(dailyRun?.daily)el('daily-saved').textContent=dailyCopy.saved+' · '+dailyDate(dailyRun.daily.day,lang)+' · '+c[dailyRun.difficulty];
   el('start').querySelector('[data-doku-start-label]')!.textContent=started&&!finished(run)?c.resume:daily?dailyCopy.start:c.play;
@@ -405,9 +411,11 @@ if(shell){
   for(const input of shell!.querySelectorAll<HTMLInputElement>('input[name=doku-level]'))input.checked=input.value==='easy';
  });
  const information=createGameInformation(entry,()=>pause());
- const leaderboard=createDokuLeaderboardMenu(shell,lang,{run:()=>run,mode:()=>playMode,allowed:()=>information.accepted&&!gameExitOpen(),save,published:()=>showToast(dokuBoardCopy(lang).saved)});
+ const leaderboard=createDokuLeaderboardMenu(shell,lang,{run:()=>run,mode:()=>playMode,allowed:()=>information.accepted&&!gameExitOpen(),save,published:()=>{showToast(dokuBoardCopy(lang).saved);dailyPreview.invalidate();if(playMode==='daily'&&dailyTask&&!dailyStatus)void dailyPreview.show(dailyTask,dailyOwnRun(dailyTask));}});
  shell.querySelectorAll<HTMLButtonElement>('[data-doku-play-mode]').forEach(button=>button.addEventListener('click',()=>choosePlayMode(button.dataset.dokuPlayMode as 'random'|'daily')));
  el('board-open').addEventListener('click',()=>{pause();leaderboard.show();});
+ el('daily-board-open').addEventListener('click',()=>{pause();leaderboard.show(dailyTask??undefined);});
+ el('daily-reload').addEventListener('click',()=>{if(playMode==='daily')void refreshDaily();});
  el('privacy').addEventListener('click',()=>{pause();information.review(()=>el('privacy').focus({preventScroll:true}));});
  // Autosaved puzzles can leave directly. If storage is blocked, the common X
  // confirmation protects the only remaining in-memory copy instead.

@@ -144,7 +144,12 @@ unverändert; reduzierte Bewegung und Tastaturfokus werden weiter berücksichtig
   machen nicht zurückgesetzt. Persönliche Bestzeiten gelten nur ohne Hinweise,
   Prüfungen. Frühere Spielstände mit automatischen Kandidaten bleiben als
   unterstützt markiert. Fertige Spielstände zählen nicht doppelt.
-- Ruhiger, lokal ausgelieferter Ambient-Loop und dezente Web-Audio-Effekte.
+- Zwölf ruhige, lokal ausgelieferte Ambient-Musiken passend zu den zwölf Bildern
+  und dezente Web-Audio-Effekte. Der Zen-Garten behält die ursprüngliche Musik;
+  elf behutsame Variationen greifen Klangfarben und Stimmung der anderen Bilder auf.
+  Ohne Hintergrund wird bei einem neuen Spiel bzw. dem ersten Fortsetzen nach
+  einem Seitenaufruf zufällig aus allen zwölf Stücken gewählt. Normales Pausieren,
+  Darstellungsänderungen oder der Animationsschalter würfeln nicht neu.
   Jeder bewusste Tap zur Feldauswahl wird mit einem kurzen Ton bestätigt, auch
   beim erneuten Antippen desselben Feldes. Der Geräusche-Schalter schaltet ihn stumm.
   Musik und Geräusche sind im Einstellungsdialog unabhängig schaltbar und werden

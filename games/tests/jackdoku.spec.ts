@@ -623,21 +623,21 @@ test('background animation respects saved preferences, reduced motion and hidden
  await page.locator('#doku-background-motion').uncheck();await expect(page.locator('#doku-backdrop')).toHaveAttribute('data-motion','false');
  await page.reload();await expect(page.locator('#jackdoku-shell')).toHaveAttribute('data-background','firefly-meadow');await expect(page.locator('#doku-backdrop')).toHaveAttribute('data-motion','false');
  await openBackgrounds(page);await expect(page.locator('input[name=doku-background][value=firefly-meadow]')).toBeChecked();await expect(page.locator('#doku-background-motion')).not.toBeChecked();
- await page.locator('#doku-background-back').click();await page.locator('#doku-clear').click();await page.locator('#doku-replace-confirm').click();await expect(page.locator('#jackdoku-shell')).toHaveAttribute('data-background','none');await expect(page.locator('#doku-backdrop')).toBeHidden();
+ await page.locator('#doku-settings-background-back').click();await closeSettings(page);await page.locator('#doku-clear').click();await page.locator('#doku-replace-confirm').click();await expect(page.locator('#jackdoku-shell')).toHaveAttribute('data-background','none');await expect(page.locator('#doku-backdrop')).toBeHidden();
 });
 
-test('background gallery uses native radio navigation, Escape returns only to the menu and the header stays reachable',async({page},info)=>{
+test('background gallery uses native radio navigation, Escape returns to settings and the header stays reachable',async({page},info)=>{
  await page.goto(route);await acknowledge(page);await openBackgrounds(page);
  await page.locator('input[name=doku-background][value=none]').focus();await page.keyboard.press('ArrowRight');await expect(page.locator('input[name=doku-background][value=zen-garden]')).toBeChecked();
- await expect(page.locator('#doku-background-panel')).toBeHidden();await expect(page.locator('#jackdoku-shell')).toHaveAttribute('data-state','ready');await openBackgrounds(page);await page.keyboard.press('Escape');await expect(page.locator('#doku-background-panel')).toBeHidden();await expect(page.locator('#doku-main-menu')).toBeVisible();await expect(page.locator('#doku-settings-open')).toBeFocused();
+ await expect(page.locator('#doku-background-panel')).toBeHidden();await expect(page.locator('#jackdoku-shell')).toHaveAttribute('data-state','ready');await openBackgrounds(page);await page.keyboard.press('Escape');await expect(page.locator('#doku-background-panel')).toBeHidden();await expect(page.locator('#doku-settings-main')).toBeVisible();await expect(page.locator('#doku-settings-background-open')).toBeFocused();
  for(const viewport of [{width:1440,height:1000},{width:1024,height:600},{width:390,height:844},{width:320,height:568}]){
   await page.setViewportSize(viewport);await openBackgrounds(page);
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth&&document.documentElement.scrollHeight<=innerHeight+1)).toBe(true);
   const panel=(await page.locator('#doku-background-panel').boundingBox())!;expect(panel.x).toBeGreaterThanOrEqual(0);expect(panel.x+panel.width).toBeLessThanOrEqual(viewport.width+1);
-  if(viewport.width>=1024){const stage=(await page.locator('.doku-stage').boundingBox())!;expect(panel.height).toBeLessThanOrEqual(stage.height);}
-  await page.locator('#doku-overlay').evaluate(el=>el.scrollTop=el.scrollHeight);
-  const back=(await page.locator('#doku-background-back').boundingBox())!,stage=(await page.locator('.doku-stage').boundingBox())!;expect(back.y).toBeGreaterThanOrEqual(stage.y-1);
-  await page.locator('#doku-background-back').click();
+  const dialog=(await page.locator('#doku-settings').boundingBox())!;expect(dialog.y).toBeGreaterThanOrEqual(0);expect(dialog.y+dialog.height).toBeLessThanOrEqual(viewport.height+1);
+  await page.locator('#doku-settings').evaluate(el=>el.scrollTop=el.scrollHeight);
+  const back=(await page.locator('#doku-settings-background-back').boundingBox())!;expect(back.y).toBeGreaterThanOrEqual(dialog.y-1);expect(back.y+back.height).toBeLessThanOrEqual(dialog.y+dialog.height+1);
+  await page.locator('#doku-settings-background-back').click();
  }
  await page.setViewportSize(info.project.use.viewport!);
 });
