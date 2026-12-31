@@ -2,7 +2,7 @@ import {DAILY_RUN_KEY,dailyDate,dailyRunTask,type DokuDailyTask} from '../lib/do
 import {dokuDailyCopy} from '../lib/doku-daily-copy';
 import {createDokuLeaderboardApi} from '../lib/doku-leaderboard';
 import {createDokuLeaderboardMenu} from './doku-leaderboard-menu';
-import {createDokuDailyPreview} from './doku-daily-preview';
+import {createDokuLeaderboardPreview} from './doku-leaderboard-preview';
 import {dokuBoardCopy} from '../lib/doku-board-copy';
 import {createGameInformation} from '../lib/game-information';
 import {RUN_KEY,STATS_KEY,PEERS,assisted,conflicts,createRun,digits,enter,finished,nextHint,restore,serialize,undo,type Difficulty,type DisplayMode,type Run} from '../lib/jackdoku-engine';
@@ -50,8 +50,12 @@ if(shell){
  const dailyCopy=dokuDailyCopy(lang),dailyApi=createDokuLeaderboardApi(shell.dataset.apiBase||'');
  let run:Run=freeRun;
  let musicRun:Run|null=null;
- const dailyPreview=createDokuDailyPreview(shell,lang,dailyApi,()=>playMode==='daily'&&!document.hidden&&!overlay.hidden&&!el('main-menu').hidden);
+ const previewVisible=()=>!document.hidden&&!overlay.hidden&&!el('main-menu').hidden;
+ const dailyPreview=createDokuLeaderboardPreview(shell,lang,dailyApi,()=>playMode==='daily'&&previewVisible());
+ const freePreview=createDokuLeaderboardPreview(shell,lang,dailyApi,()=>playMode==='random'&&previewVisible(),'random');
  const dailyOwnRun=(task:DokuDailyTask)=>run.daily?.day===task.day&&run.difficulty===task.difficulty?run.ranking?.runId:undefined;
+ const chosenDifficulty=()=>shell!.querySelector<HTMLInputElement>('input[name=doku-level]:checked')!.value as Difficulty;
+ function showFreePreview(){const difficulty=chosenDifficulty();void freePreview.show({difficulty},!run.daily&&run.difficulty===difficulty?run.ranking?.runId:undefined);}
  let started=!!restored,playing=false,selected=run.givens.findIndex(v=>!v);
  let toastTimer:number|undefined,toastClearTimer:number|undefined,celebrationTimer:number|undefined,celebrating=false;
  shell.style.setProperty('--doku-win-cell-duration',CELEBRATION_CELL_MS+'ms');
@@ -71,17 +75,14 @@ if(shell){
   const daily=playMode==='daily';shell!.dataset.playMode=playMode;
   shell!.querySelectorAll<HTMLButtonElement>('[data-doku-play-mode]').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.dokuPlayMode===playMode)));
   const levels=shell!.querySelector<HTMLFieldSetElement>('.doku-difficulties')!;levels.hidden=daily;levels.disabled=daily;
-  shell!.querySelector<HTMLElement>('.doku-personal')!.hidden=daily;el('daily-card').hidden=!daily;
+  shell!.querySelector<HTMLElement>('.doku-personal')!.hidden=daily;el('daily-card').hidden=!daily;el('free-card').hidden=daily;
   el('daily-status').textContent=dailyStatus;
-  el('board-open').hidden=daily;
-  if(!daily)dailyPreview.hide();
-  else if(dailyStatus)dailyPreview.waiting(dailyStatus===dailyCopy.loading);
-  else if(dailyTask)void dailyPreview.show(dailyTask,dailyOwnRun(dailyTask));
+  if(!daily){dailyPreview.hide();showFreePreview();}
+  else{freePreview.hide();if(dailyStatus)dailyPreview.waiting(dailyStatus===dailyCopy.loading);else if(dailyTask)void dailyPreview.show(dailyTask,dailyOwnRun(dailyTask));}
   el('daily-saved').hidden=!dailyRun?.daily||dailyRun.daily.day===dailyTask?.day;
   if(dailyRun?.daily)el('daily-saved').textContent=dailyCopy.saved+' · '+dailyDate(dailyRun.daily.day,lang)+' · '+c[dailyRun.difficulty];
   el('start').querySelector('[data-doku-start-label]')!.textContent=started&&!finished(run)?c.resume:daily?dailyCopy.start:c.play;
   el('new').querySelector('[data-doku-new-label]')!.textContent=daily?(dailyRun?.daily&&dailyTask&&dailyRun.daily.day!==dailyTask.day?dailyCopy.today:dailyCopy.retry):c.newGame;
-  el('board-open').lastChild!.textContent=daily?dailyCopy.board:dokuBoardCopy(lang).title;
   for(const id of ['start','new'])el<HTMLButtonElement>(id).disabled=dailyBusy;
  }
  async function refreshDaily(quiet=false){
@@ -411,11 +412,14 @@ if(shell){
   dailyRequest++;dailyAttempt++;dailyBusy=false;dailyRun=null;playMode='random';freeStarted=false;
   run=freeRun=createRun('easy',Math.floor(Math.random()*0xffffffff));started=false;mode='colors';pieceStyle=pieceStylePreference(null);boardMaterial=boardMaterialPreference(null);background=backgroundPreferences(null);syncBackground();audio.setChannels({sound:true,music:true});syncAudio();noteMode=false;selected=run.givens.findIndex(v=>!v);clearHint();pause();el('menu-body').textContent=c.cleared;
   for(const input of shell!.querySelectorAll<HTMLInputElement>('input[name=doku-level]'))input.checked=input.value==='easy';
+  freePreview.invalidate();syncPlayMode();
  });
  const information=createGameInformation(entry,()=>pause());
- const leaderboard=createDokuLeaderboardMenu(shell,lang,{run:()=>run,mode:()=>playMode,allowed:()=>information.accepted&&!gameExitOpen(),save,published:()=>{showToast(dokuBoardCopy(lang).saved);dailyPreview.invalidate();if(playMode==='daily'&&dailyTask&&!dailyStatus)void dailyPreview.show(dailyTask,dailyOwnRun(dailyTask));}});
+ const leaderboard=createDokuLeaderboardMenu(shell,lang,{run:()=>run,mode:()=>playMode,allowed:()=>information.accepted&&!gameExitOpen(),save,published:()=>{showToast(dokuBoardCopy(lang).saved);dailyPreview.invalidate();freePreview.invalidate();syncPlayMode();}});
  shell.querySelectorAll<HTMLButtonElement>('[data-doku-play-mode]').forEach(button=>button.addEventListener('click',()=>choosePlayMode(button.dataset.dokuPlayMode as 'random'|'daily')));
- el('board-open').addEventListener('click',()=>{pause();leaderboard.show();});
+ shell.querySelectorAll<HTMLInputElement>('input[name=doku-level]').forEach(input=>input.addEventListener('change',()=>syncPlayMode()));
+ el('board-open').addEventListener('click',()=>{pause();leaderboard.show(undefined,{difficulty:chosenDifficulty(),period:'all'});});
+ el('free-reload').addEventListener('click',()=>{freePreview.invalidate();showFreePreview();});
  el('daily-board-open').addEventListener('click',()=>{pause();leaderboard.show(dailyTask??undefined);});
  el('daily-reload').addEventListener('click',()=>{if(playMode==='daily')void refreshDaily();});
  el('privacy').addEventListener('click',()=>{pause();information.review(()=>el('privacy').focus({preventScroll:true}));});

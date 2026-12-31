@@ -1,5 +1,6 @@
 ---
 import {dokuBoardCopy} from '../lib/doku-board-copy';
+import {dokuDailyCopy} from '../lib/doku-daily-copy';
 import {jackdokuCopy} from '../lib/jackdoku-copy';
 import {robbyCopy} from '../lib/robby-copy';
 import {robbyBoardCopy} from '../lib/robby-board-copy';
@@ -15,15 +16,15 @@ import {copy} from '../lib/copy';
 import {catalogCopy} from '../lib/catalog-copy';
 import type {Language} from '../lib/i18n';
 const {lang,game='racer'}=Astro.props as {lang:Language;game?:'racer'|'invaders'|'robby'|'doku'};const t=copy(lang),inv=invadersBoardCopy(lang),isInvaders=game==='invaders';
-const isDoku=game==='doku',doku=dokuBoardCopy(lang),dc=jackdokuCopy[lang];
+const isDoku=game==='doku',doku=dokuBoardCopy(lang),dc=jackdokuCopy[lang],daily=dokuDailyCopy(lang);
 const isRobby=game==='robby',robby=robbyBoardCopy(lang),campaign=isRobby?robbyCampaignCopy(lang):null,levelTitles=campaign?.titles.slice(0,ROBBY_LEVEL_COUNT)??[];
 const title=isDoku?'Top 10 · JackDoku':isRobby?'Top 10 · Robby Quest':isInvaders?'Top 10 · JackInvaders':catalogCopy[lang].top;
 const headingId='catalog-board-title-'+game;
 const base=import.meta.env.DEV?'':import.meta.env.PUBLIC_BACKEND_URL||'https://backend.jacktools.net';
 ---
-<section class="catalog-board" data-catalog-board data-game={game} data-api-base={base} data-copy={JSON.stringify({loading:t.leaderboardLoading,empty:t.leaderboardEmpty,error:t.leaderboardError,groups:doku.groups})} aria-labelledby={headingId}>
- <div class="catalog-board-heading"><div><p class="eyebrow">{isDoku?doku.title:isRobby?robby.title:isInvaders?classicCopy[lang].mode:t.leaderboardMode}{!isRobby&&!isDoku&&' · '+(isInvaders?inv.leaderboardSeason:t.leaderboardSeason)}</p><h4 id={headingId}>{title}</h4></div>
- <div class="catalog-periods" role="group" aria-label={t.leaderboardTitle}>
+<section class="catalog-board" data-catalog-board data-game={game} data-catalog-mode={isDoku?'daily':undefined} data-api-base={base} data-copy={JSON.stringify({loading:t.leaderboardLoading,empty:t.leaderboardEmpty,error:t.leaderboardError,groups:doku.groups,...(isDoku?{dailyTitle:daily.board,freeTitle:doku.title}:{})})} aria-labelledby={headingId}>
+ <div class="catalog-board-heading"><div><p class="eyebrow">{isDoku?daily.board:isRobby?robby.title:isInvaders?classicCopy[lang].mode:t.leaderboardMode}{!isRobby&&!isDoku&&' · '+(isInvaders?inv.leaderboardSeason:t.leaderboardSeason)}</p><h4 id={headingId}>{title}</h4></div>
+ <div class="catalog-periods" data-catalog-periods role="group" aria-label={t.leaderboardTitle} hidden={isDoku}>
   {(['today','week','all'] as const).map((period,i)=><button type="button" data-catalog-period={period} aria-pressed={i===0?'true':'false'}>{t.leaderboardPeriods[[0,1,3][i]]}</button>)}
  </div></div>
  {isRobby&&<div class="catalog-level">
@@ -36,10 +37,10 @@ const base=import.meta.env.DEV?'':import.meta.env.PUBLIC_BACKEND_URL||'https://b
   <p>{robby.ranking}</p>
  </div>}
 
- {isDoku&&<div class="catalog-level"><span id="catalog-doku-difficulty-label" class="catalog-level-label">{dc.difficulty}</span><div class="catalog-periods catalog-difficulties" role="group" aria-labelledby="catalog-doku-difficulty-label">{(['easy','medium','hard'] as const).map(d=><button type="button" data-catalog-difficulty={d} aria-pressed={d==='easy'?'true':'false'}>{dc[d]}</button>)}</div></div>}
+ {isDoku&&<><div class="catalog-periods catalog-doku-modes" role="group" aria-label="JackDoku"><button type="button" data-catalog-doku-mode="daily" aria-pressed="true">{daily.daily}</button><button type="button" data-catalog-doku-mode="random" aria-pressed="false">{daily.free}</button></div><div class="catalog-level" data-catalog-doku-difficulties hidden><span id="catalog-doku-difficulty-label" class="catalog-level-label">{dc.difficulty}</span><div class="catalog-periods catalog-difficulties" role="group" aria-labelledby="catalog-doku-difficulty-label">{(['easy','medium','hard'] as const).map(d=><button type="button" data-catalog-difficulty={d} aria-pressed={d==='easy'?'true':'false'}>{dc[d]}</button>)}</div></div></>}
  <div class="catalog-results" data-catalog-results>
  <p data-catalog-status role="status" aria-live="polite">{t.leaderboardLoading}</p>
- {isDoku?<div class="catalog-empty" data-leaderboard-empty hidden role="status"><div class="catalog-empty-art" aria-hidden="true"><JackDokuArtwork/></div><h5>{doku.empty}</h5><p>{doku.emptyBody}</p><a class="catalog-empty-play" href={'/'+lang+'/jackdoku/'}>{dc.play}</a></div>:isRobby?<div class="catalog-empty" data-leaderboard-empty hidden role="status" aria-live="polite"><div class="catalog-empty-art" aria-hidden="true"><RobbyArtwork/></div><h5 data-empty-title>{robby.empty}</h5><p>{robby.emptyBody}</p><a class="catalog-empty-play" href={'/'+lang+'/jacktools-robby-quest/'}>{robbyCopy[lang].start}<span aria-hidden="true"> →</span></a></div>:isInvaders?<div class="catalog-empty" data-leaderboard-empty hidden role="status" aria-live="polite"><div class="catalog-empty-art" aria-hidden="true"><InvadersTurretArtwork/></div><h5 data-empty-title>{inv.emptyTitle}</h5><p>{inv.emptyBody}</p><a class="catalog-empty-play" href={'/'+lang+'/jackinvaders/'}>{invadersBoardCopy(lang).play}<span aria-hidden="true"> →</span></a></div>:<LeaderboardEmpty lang={lang} playHref={'/'+lang+'/jacktools-racer-modes/'}/>}
+ {isDoku?<div class="catalog-empty" data-leaderboard-empty hidden role="status"><div class="catalog-empty-art" aria-hidden="true"><JackDokuArtwork/></div><h5>{doku.empty}</h5><p>{doku.emptyBody}</p><a class="catalog-empty-play" href={'/'+lang+'/jackdoku/?mode=daily'}>{dc.play}</a></div>:isRobby?<div class="catalog-empty" data-leaderboard-empty hidden role="status" aria-live="polite"><div class="catalog-empty-art" aria-hidden="true"><RobbyArtwork/></div><h5 data-empty-title>{robby.empty}</h5><p>{robby.emptyBody}</p><a class="catalog-empty-play" href={'/'+lang+'/jacktools-robby-quest/'}>{robbyCopy[lang].start}<span aria-hidden="true"> →</span></a></div>:isInvaders?<div class="catalog-empty" data-leaderboard-empty hidden role="status" aria-live="polite"><div class="catalog-empty-art" aria-hidden="true"><InvadersTurretArtwork/></div><h5 data-empty-title>{inv.emptyTitle}</h5><p>{inv.emptyBody}</p><a class="catalog-empty-play" href={'/'+lang+'/jackinvaders/'}>{invadersBoardCopy(lang).play}<span aria-hidden="true"> →</span></a></div>:<LeaderboardEmpty lang={lang} playHref={'/'+lang+'/jacktools-racer-modes/'}/>}
  <div class="catalog-table-wrap" data-catalog-table hidden tabindex="0" role="region" aria-label={title}>
  <table><thead><tr><th scope="col">{t.leaderboardRank}</th><th scope="col">{isDoku?doku.time:t.points}</th><th scope="col">{isDoku?doku.checks:isRobby?robby.steps:isInvaders?inv.wave:t.distance}</th><th scope="col">{isDoku?doku.hints:isRobby?robby.time:isInvaders?inv.kills:t.leaderboardCheckpoints}</th></tr></thead><tbody></tbody></table>
  </div>
@@ -77,6 +78,8 @@ const base=import.meta.env.DEV?'':import.meta.env.PUBLIC_BACKEND_URL||'https://b
  .catalog-periods button[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:var(--bg)}
  .catalog-difficulties{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
  .catalog-difficulties button{min-width:0;min-height:44px;overflow-wrap:anywhere}
+ .catalog-doku-modes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));margin-top:22px}
+ .catalog-doku-modes button{min-width:0;min-height:44px;overflow-wrap:anywhere}
  [hidden]{display:none!important}
  .catalog-results{display:flow-root;min-height:550px}
  [data-catalog-status]{min-height:1.6em;margin:16px 0 0}

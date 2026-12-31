@@ -43,8 +43,7 @@ export function createDokuLeaderboardMenu(shell:HTMLElement,lang:Language,option
   finally{if(request===version&&dialog.open)stable.finish();}
  }
  function syncFilters(){
-  const daily=boardMode==='daily';el('board-difficulties').hidden=el('board-periods').hidden=daily;el('board-context').hidden=!daily;el('board-title').textContent=daily?q.board:t.title;
-  el('board-context').textContent=day?dailyDate(day,lang)+' · '+c[difficulty]:'';
+  const daily=boardMode==='daily';el('board-difficulties').hidden=el('board-periods').hidden=daily;el('board-title').textContent=daily?q.board:t.title;
   shell.querySelectorAll<HTMLElement>('[data-doku-board-mode]').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.dokuBoardMode===boardMode)));
   shell.querySelectorAll<HTMLElement>('[data-doku-board-difficulty]').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.dokuBoardDifficulty===difficulty)));
   shell.querySelectorAll<HTMLElement>('[data-doku-board-period]').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.dokuBoardPeriod===period)));
@@ -106,7 +105,7 @@ export function createDokuLeaderboardMenu(shell:HTMLElement,lang:Language,option
    const pending=api.start(run.difficulty,run.seed,run.daily?.day).then(ticket=>{if(ticket){run.ranking={ruleset:DOKU_RULESET,ticket};options.save(run);}});
    starts.set(run,pending);
   },
-  show(task?:DokuDailyTask){dailySelection=task;difficulty=options.run().difficulty;dialog.showModal();void configureBoard(options.mode());el('board-title').focus({preventScroll:true});},
+  show(task?:DokuDailyTask,freeSelection?:{difficulty:Difficulty;period:LeaderboardPeriod}){dailySelection=task;difficulty=freeSelection?.difficulty??options.run().difficulty;if(freeSelection)period=freeSelection.period;dialog.showModal();void configureBoard(options.mode());el('board-title').focus({preventScroll:true});},
   offer:(run:Run)=>showOffer(run),
   close(){closeOffer();if(dialog.open)dialog.close();version++;},
  };

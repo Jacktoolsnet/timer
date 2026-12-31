@@ -2403,3 +2403,25 @@ nicht als leere Liste ausgegeben. Ein mindestens zwei Sekunden sichtbarer Spinne
 und lokale Überblendungen halten die Vorschau ruhig. Es werden nur die ersten zehn
 Ergebnisse dargestellt; der vollständige Dialog behält seine bestehenden 100 Plätze.
 Das reine Lesen der Vorschau startet kein Spiel und veröffentlicht kein Ergebnis.
+
+Auch **Freies Spiel** zeigt eine Top-10-Vorschau (Gesamt) für die links gewählte
+Schwierigkeit. Die Schwierigkeitswahl steht zwischen Modus- und Startkacheln; rechts
+folgen auf die Liste die ausklappbaren persönlichen Bestwerte und Datenaktionen.
+Pokal und Neu laden sind in beiden Modi gleich große Icon-Buttons. Der Pokal
+übernimmt Schwierigkeit und Zeitraum in den vollständigen Dialog. Die Vorschau
+ändert niemals die Schwierigkeit eines bereits gespeicherten Spiels: Fortsetzen
+lädt weiterhin dessen eigenes Rätsel. Beide Vorschauen teilen Komponente, Loader,
+Leerdarstellung und Controller mit Versionsschutz bei schnellen Auswahlwechseln.
+
+### JackDoku: Tagesaufgabe als Standard im Games-Katalog
+
+Die JackDoku-Statistik auf der Startseite hat eigene Buttons für Tagesaufgabe und
+freies Spiel. Beim Seitenaufruf ist immer die Tagesaufgabe aktiv: Datum und feste
+Schwierigkeit kommen aus `/doku/daily/`, anschließend werden die ersten zehn
+Ergebnisse genau dieses Tages abgerufen (`period=all`, ohne weitere Tagesfilter).
+Zeitraum- und Schwierigkeitsbuttons erscheinen nur im freien Spiel und behalten
+beim Moduswechsel ihre Auswahl. Leere Listen nutzen die gemeinsame Illustration;
+der Startlink öffnet den gewählten Modus. Fehler der Tagesdefinition sind keine
+leere Rangliste und werden nicht still durch freie Ergebnisse ersetzt. Die
+Versionsprüfung ignoriert auch verspätete Tagesdefinitionen nach einem Wechsel.
+Alle Katalogabfragen bleiben lesend, ohne Tickets oder Veröffentlichung.

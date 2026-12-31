@@ -9,7 +9,8 @@ async function mock(page:Page,offline=false){
   const request=route.request(),url=new URL(request.url()),body=request.postDataJSON();calls.push({path:url.pathname,body,query:Object.fromEntries(url.searchParams)});
   if(offline){await route.fulfill({status:503,json:{error:'unavailable'}});return;}
   const entries=[{rank:1,elapsedMs:240000,checks:0,hints:0,tier:0,isOwn:false},{rank:2,elapsedMs:60000,checks:3,hints:0,tier:1,isOwn:false},{rank:3,elapsedMs:12000,checks:1,hints:2,tier:2,isOwn:false}];
-  if(url.pathname.includes('tickets'))await route.fulfill({status:201,json:{ticket}});
+  if(url.pathname.endsWith('/daily/'))await route.fulfill({json:{day:'2026-12-31',difficulty:'medium',seed:42,ruleset:'sudoku-v1',timezone:'Europe/Berlin'}});
+  else if(url.pathname.includes('tickets'))await route.fulfill({status:201,json:{ticket}});
   else if(url.pathname.includes('preview'))await route.fulfill({json:{rank:2,entries:[entries[0],{...entries[1],...body,rank:2,isOwn:true,tier:body.hints?2:body.checks?1:0},entries[2]]}});
   else if(url.pathname.includes('runs'))await route.fulfill({status:201,json:{runId:id}});
   else await route.fulfill({json:{entries,ownRun:url.searchParams.has('ownRun')?{...entries[1],isOwn:true}:null}});
@@ -67,9 +68,9 @@ test('offline and legacy games finish normally without publication question; lis
 });
 test('all languages and catalogue difficulty ranking work without creating participation tickets',async({page})=>{
  const calls=await mock(page);
- for(const lang of ['de','en','es','fr']){await page.goto('/'+lang+'/jackdoku/');await page.locator('#doku-board-open').click();await expect(page.locator('#doku-board-table')).toBeVisible();await page.locator('#doku-board-close').click();}
+ for(const lang of ['de','en','es','fr']){await page.goto('/'+lang+'/jackdoku/');await page.locator('#doku-board-open').click();await expect(page.locator('#doku-board-table')).toBeVisible();await expect(page.locator('#doku-leaderboard details')).toHaveCount(0);await expect(page.locator('#doku-leaderboard')).not.toContainText('→');await page.locator('#doku-board-close').click();}
  await page.route('**/api/v1/games/racer/**',r=>r.fulfill({status:503,json:{error:'unavailable'}}));await page.route('**/api/v1/games/invaders/**',r=>r.fulfill({status:503,json:{error:'unavailable'}}));await page.route('**/api/v1/games/robby/**',r=>r.fulfill({status:503,json:{error:'unavailable'}}));
- await page.goto('/de/');const tile=page.locator('[data-catalog-board][data-game=doku]');await tile.scrollIntoViewIfNeeded();await expect(tile.locator('[data-catalog-table]')).toBeVisible();await tile.locator('[data-catalog-difficulty=hard]').click();await expect(tile.locator('[data-catalog-table]')).toBeVisible();await expect(tile).not.toHaveAttribute('aria-busy','true');
+ await page.goto('/de/');const tile=page.locator('[data-catalog-board][data-game=doku]');await tile.scrollIntoViewIfNeeded();await tile.locator('[data-catalog-doku-mode=random]').click();await expect(tile.locator('[data-catalog-table]')).toBeVisible();await tile.locator('[data-catalog-difficulty=hard]').click();await expect(tile.locator('[data-catalog-table]')).toBeVisible();await expect(tile).not.toHaveAttribute('aria-busy','true');
  expect(calls.at(-1)!.query.track).toBe('hard');expect(calls.some(c=>c.path.endsWith('/tickets/'))).toBe(false);
 });
 

@@ -1,0 +1,21 @@
+---
+import JackDokuArtwork from './JackDokuArtwork.astro';
+import RaceIcon from './RaceIcon.astro';
+import {dokuBoardCopy} from '../lib/doku-board-copy';
+import {dokuDailyCopy} from '../lib/doku-daily-copy';
+import type {Language} from '../lib/i18n';
+const {lang,mode='daily'}=Astro.props as {lang:Language;mode?:'daily'|'random'},t=dokuBoardCopy(lang),daily=dokuDailyCopy(lang);
+const dailyMode=mode==='daily',prefix='doku-'+(dailyMode?'daily':'free')+'-',title=dailyMode?daily.board:t.title;
+---
+<section id={prefix+'card'} class="doku-menu-board-card" aria-labelledby={prefix+'board-title'} hidden>
+ <header class="doku-menu-board-heading"><h3 id={prefix+'board-title'}>{title}<small>Top 10{!dailyMode&&' · '+t.periods[3]}</small></h3><div>
+  <button id={prefix+'reload'} type="button" title={t.reload} aria-label={t.reload}><RaceIcon name="restart"/></button>
+  <button id={dailyMode?prefix+'board-open':'doku-board-open'} type="button" title={t.read} aria-label={t.read} aria-haspopup="dialog" aria-controls="doku-leaderboard"><RaceIcon name="trophy"/></button>
+ </div></header>
+ <div id={prefix+'results'} class="doku-menu-board-results">
+  <p id={prefix+'status'} role="status" aria-live="polite"></p><p id={prefix+'board-status'} role="status" aria-live="polite"></p>
+  <div id={prefix+'empty'} class="doku-menu-board-empty" hidden><div class="doku-menu-board-art"><JackDokuArtwork/></div><h4>{t.empty}</h4><p>{t.emptyBody}</p></div>
+  <div id={prefix+'table'} class="doku-menu-board-table" hidden><table><caption class="doku-sr-only">{title} · Top 10</caption><thead><tr><th scope="col">{t.rank}</th><th scope="col">{t.time}</th><th scope="col">{t.checks}</th><th scope="col">{t.hints}</th></tr></thead><tbody id={prefix+'rows'}></tbody></table></div>
+ </div>
+ {dailyMode&&<p id={prefix+'saved'} hidden></p>}
+</section>

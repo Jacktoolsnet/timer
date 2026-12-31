@@ -8,6 +8,7 @@ import {createLeaderboardApi,type LeaderboardPeriod} from '../lib/racer-leaderbo
 export function setupCatalogLeaderboard(root:HTMLElement){
  const isDoku=root.dataset.game==='doku';
  const difficultyButtons=[...root.querySelectorAll<HTMLButtonElement>('[data-catalog-difficulty]')];
+ const modeButtons=[...root.querySelectorAll<HTMLButtonElement>('[data-catalog-doku-mode]')];
  const isInvaders=root.dataset.game==='invaders',isRobby=root.dataset.game==='robby';
  const levelSelect=root.querySelector<HTMLSelectElement>('[data-catalog-level]');
  const base=root.dataset.apiBase||'';
@@ -23,12 +24,25 @@ export function setupCatalogLeaderboard(root:HTMLElement){
  const buttons=[...root.querySelectorAll<HTMLButtonElement>('[data-catalog-period]')];
  const number=new Intl.NumberFormat(document.documentElement.lang);
  const km=new Intl.NumberFormat(document.documentElement.lang,{minimumFractionDigits:2,maximumFractionDigits:2});
- let period:LeaderboardPeriod='today',difficulty:Difficulty='easy',version=0;
+ let period:LeaderboardPeriod='today',difficulty:Difficulty='easy',dokuMode:'daily'|'random'='daily',version=0;
+ function syncDokuMode(){
+  if(!isDoku)return;
+  const daily=dokuMode==='daily';root.dataset.catalogMode=dokuMode;delete root.dataset.catalogDay;
+  root.querySelector<HTMLElement>('[data-catalog-periods]')!.hidden=daily;
+  root.querySelector<HTMLElement>('[data-catalog-doku-difficulties]')!.hidden=daily;
+  root.querySelector<HTMLElement>('.eyebrow')!.textContent=daily?labels.dailyTitle:labels.freeTitle;
+  for(const button of modeButtons)button.setAttribute('aria-pressed',String(button.dataset.catalogDokuMode===dokuMode));
+  empty.querySelector<HTMLAnchorElement>('a')!.href='/'+document.documentElement.lang+'/jackdoku/'+(daily?'?mode=daily':'');
+ }
  async function load(){
   const current=++version;root.setAttribute('aria-busy','true');
   const loading=transition.begin();status.textContent=labels.loading;
   try{
-   const result=dokuApi?await dokuApi.list(difficulty,period):robbyApi?await robbyApi.list(Number(levelSelect!.value),period):await api.list(period);await loading;if(current!==version)return;
+   const selectedMode=dokuMode,selectedDifficulty=difficulty,selectedPeriod=period;
+   const task=dokuApi&&selectedMode==='daily'?await dokuApi.daily():null;
+   if(current!==version)return;
+   if(task)root.dataset.catalogDay=task.day;
+   const result=dokuApi?await dokuApi.list(task?.difficulty??selectedDifficulty,task?'all':selectedPeriod,undefined,task?.day):robbyApi?await robbyApi.list(Number(levelSelect!.value),selectedPeriod):await api.list(selectedPeriod);await loading;if(current!==version)return;
    const nextRows:HTMLTableRowElement[]=[];
    let group=-1;
    for(const run of result.entries.slice(0,10)){
@@ -47,15 +61,22 @@ export function setupCatalogLeaderboard(root:HTMLElement){
   finally{if(current===version){root.removeAttribute('aria-busy');transition.finish();}}
  }
  for(const button of buttons)button.addEventListener('click',()=>{
+  if(isDoku&&dokuMode==='daily')return;
   if(button.dataset.catalogPeriod===period)return;
   period=button.dataset.catalogPeriod as LeaderboardPeriod;
   for(const other of buttons)other.setAttribute('aria-pressed',String(other===button));void load();
  });
  for(const button of difficultyButtons)button.addEventListener('click',()=>{
+  if(dokuMode==='daily')return;
   if(button.dataset.catalogDifficulty===difficulty)return;
   difficulty=button.dataset.catalogDifficulty as Difficulty;
   for(const other of difficultyButtons)other.setAttribute('aria-pressed',String(other===button));void load();
  });
+ for(const button of modeButtons)button.addEventListener('click',()=>{
+  const next=button.dataset.catalogDokuMode as 'daily'|'random';if(next===dokuMode)return;
+  dokuMode=next;syncDokuMode();void load();
+ });
  levelSelect?.addEventListener('change',()=>void load());
+ syncDokuMode();
  void load();
 }

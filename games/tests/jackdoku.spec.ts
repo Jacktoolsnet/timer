@@ -180,8 +180,8 @@ test('game start tiles share one row with centred icons above labels in every la
     expect(await label.evaluate(el=>el.scrollWidth<=el.clientWidth)).toBe(true);
    }
    await expect(page.locator('.doku-menu-columns > section:last-child .doku-menu-footer button')).toHaveCount(2);
-   const footer=(await page.locator('.doku-menu-footer').boundingBox())!,difficulty=(await page.locator('.doku-difficulties').boundingBox())!;
-   expect(footer.y).toBeGreaterThanOrEqual(difficulty.y+difficulty.height);
+   const footer=(await page.locator('.doku-menu-footer').boundingBox())!,preview=(await page.locator('#doku-free-card').boundingBox())!;
+   expect(footer.y).toBeGreaterThanOrEqual(preview.y+preview.height);
    expect(await page.locator('.doku-menu-footer').evaluate(el=>el.scrollWidth<=el.clientWidth)).toBe(true);
    const resume=(await page.locator('#doku-start').boundingBox())!,fresh=(await page.locator('#doku-new').boundingBox())!;
    expect(Math.abs(resume.y-fresh.y)).toBeLessThan(1);expect(Math.abs(resume.height-fresh.height)).toBeLessThan(1);expect(fresh.x).toBeGreaterThan(resume.x+resume.width);
