@@ -368,7 +368,6 @@
 .doku-board-table-wrap{overflow:auto;max-width:100%;border:1px solid #416368;border-radius:12px;background:#0d252c80}
 .doku-board-table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;text-align:right;font-size:14px}
 .doku-board-table :is(th,td){padding:12px 14px;white-space:nowrap;border-bottom:1px solid #41636860}.doku-board-table th{color:#a7c7bf;font-size:12px;font-weight:500}.doku-board-table :is(th,td):first-child{text-align:left}.doku-board-table tr[data-own=true]{background:color-mix(in srgb,var(--doku-accent) 22%,#153238);color:var(--doku-glow-rim);font-weight:700}.doku-board-table tr[data-own=true] td:first-child:after{content:' •';color:var(--doku-accent-light)}
-.doku-board-table .doku-board-group th{padding:10px 14px;background:#1a3e43;color:var(--doku-glow-rim);font-weight:700;letter-spacing:.04em;text-align:left}
 #jackdoku-shell .doku-publish-rank{color:var(--doku-glow-rim);font-size:25px;font-weight:750;margin:12px 0 20px}
 .doku-publish-actions{display:grid;grid-template-columns:1fr 1.5fr;gap:12px;padding:18px 24px;border-top:1px solid #416368;flex:none}
 .doku-board-body details{border-top:1px solid #416368;margin-top:20px;padding-top:16px}.doku-board-body summary{cursor:pointer}.doku-board-fine{font-size:11px!important}

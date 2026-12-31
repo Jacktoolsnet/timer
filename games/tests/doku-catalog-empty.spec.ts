@@ -75,14 +75,15 @@ test('catalogue defaults to the server daily Top 10 and remembers free-play filt
  await page.route('**/api/v1/games/doku/**',async route=>{
   expect(route.request().method()).toBe('GET');const url=new URL(route.request().url());calls.push({path:url.pathname,query:Object.fromEntries(url.searchParams)});
   if(url.pathname.endsWith('/daily/')){await route.fulfill({json:{day,difficulty:'medium',seed:42,ruleset:'sudoku-v1',timezone:'Europe/Berlin'}});return;}
-  await route.fulfill({json:{entries:Array.from({length:15},(_,i)=>({rank:i+1,elapsedMs:(url.searchParams.get('mode')==='daily'?60000:120000)+i*1000,checks:0,hints:0,tier:0,isOwn:false})),ownRun:null}});
+  await route.fulfill({json:{entries:Array.from({length:15},(_,i)=>({rank:i+1,elapsedMs:(url.searchParams.get('mode')==='daily'?60000:120000)+i*1000,checks:i>=4?1:0,hints:i>=8?1:0,tier:i<4?0:i<8?1:2,isOwn:false})),ownRun:null}});
  });
  await page.goto('/de/');const tile=page.locator('[data-catalog-board][data-game=doku]');await tile.scrollIntoViewIfNeeded();await expect(tile.locator('[data-catalog-table]')).toBeVisible();
  await expect(tile).toHaveAttribute('data-catalog-mode','daily');await expect(tile.locator('[data-catalog-doku-mode=daily]')).toHaveAttribute('aria-pressed','true');
- expect(calls.at(-1)!.query).toMatchObject({mode:'daily',day,track:'medium',period:'all'});await expect(tile.locator('tbody tr:not(.catalog-doku-group)')).toHaveCount(10);await expect(tile.locator('tbody')).toContainText('🥇 1');
+ expect(calls.at(-1)!.query).toMatchObject({mode:'daily',day,track:'medium',period:'all'});await expect(tile.locator('tbody tr')).toHaveCount(10);await expect(tile.locator('tbody th')).toHaveCount(0);for(const group of dokuBoardCopy('de').groups)await expect(tile.locator('tbody')).not.toContainText(group);await expect(tile.locator('tbody')).toContainText('🥇 1');
  await expect(tile.locator('[data-catalog-periods]')).toBeHidden();await expect(tile.locator('[data-catalog-doku-difficulties]')).toBeHidden();await expect(tile.locator('.eyebrow')).toHaveText('Tagesbestenliste');
  const navigationCount=await page.evaluate(()=>performance.getEntriesByType('navigation').length);
  await tile.locator('[data-catalog-doku-mode=random]').click();await expect(tile.locator('[data-catalog-table]')).toBeVisible();await expect(tile).not.toHaveAttribute('aria-busy','true');
+ await expect(tile.locator('tbody tr')).toHaveCount(10);await expect(tile.locator('tbody th')).toHaveCount(0);for(const group of dokuBoardCopy('de').groups)await expect(tile.locator('tbody')).not.toContainText(group);
  expect(calls.at(-1)!.query).toMatchObject({mode:'random',track:'easy',period:'today'});expect(calls.at(-1)!.query.day).toBeUndefined();
  await expect(tile.locator('[data-catalog-periods]')).toBeVisible();await expect(tile.locator('[data-catalog-doku-difficulties]')).toBeVisible();
  await tile.locator('[data-catalog-difficulty=hard]').click();await tile.locator('[data-catalog-period=week]').click();await expect(tile).not.toHaveAttribute('aria-busy','true');expect(calls.at(-1)!.query).toMatchObject({mode:'random',track:'hard',period:'week'});

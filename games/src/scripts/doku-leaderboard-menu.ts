@@ -17,10 +17,9 @@ export function createDokuLeaderboardMenu(shell:HTMLElement,lang:Language,option
  let dailySelection:DokuDailyTask|undefined;
  let difficulty:Difficulty='easy',period:LeaderboardPeriod='today',version=0,offerVersion=0,currentOffer:Run|null=null,busy=false;
  const starts=new WeakMap<Run,Promise<void>>();
- function rows(entries:DokuEntry[],grouped=true){
-  const rows:HTMLTableRowElement[]=[];let group=-1;
+ function rows(entries:DokuEntry[]){
+  const rows:HTMLTableRowElement[]=[];
   for(const entry of entries){
-   if(grouped&&group!==entry.tier){group=entry.tier;const row=document.createElement('tr');row.className='doku-board-group';const th=document.createElement('th');th.colSpan=4;th.scope='row';th.textContent=t.groups[group];row.append(th);rows.push(row);}
    const row=document.createElement('tr');row.dataset.own=String(entry.isOwn);row.title=t.groups[entry.tier];
    for(const text of [(entry.rank<=3?['🥇','🥈','🥉'][entry.rank-1]+' ':'')+number.format(entry.rank),time(entry.elapsedMs),number.format(entry.checks),number.format(entry.hints)]){const cell=document.createElement('td');cell.textContent=text;row.append(cell);}rows.push(row);
   }return rows;

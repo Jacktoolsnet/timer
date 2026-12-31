@@ -44,9 +44,7 @@ export function setupCatalogLeaderboard(root:HTMLElement){
    if(task)root.dataset.catalogDay=task.day;
    const result=dokuApi?await dokuApi.list(task?.difficulty??selectedDifficulty,task?'all':selectedPeriod,undefined,task?.day):robbyApi?await robbyApi.list(Number(levelSelect!.value),selectedPeriod):await api.list(selectedPeriod);await loading;if(current!==version)return;
    const nextRows:HTMLTableRowElement[]=[];
-   let group=-1;
    for(const run of result.entries.slice(0,10)){
-    if('tier' in run&&group!==run.tier){group=run.tier;const heading=document.createElement('tr');heading.className='catalog-doku-group';const th=document.createElement('th');th.scope='row';th.colSpan=4;th.textContent=labels.groups[group];heading.append(th);nextRows.push(heading);}
     const row=document.createElement('tr');
     const rank=(run.rank<=3?['🥇','🥈','🥉'][run.rank-1]+' ':'')+number.format(run.rank);
     const values='tier' in run?[rank,formatDokuTime(run.elapsedMs,document.documentElement.lang),number.format(run.checks),number.format(run.hints)]:'steps' in run?[rank,number.format(run.points),number.format(run.steps),km.format(run.elapsedMs/1000)+' s']:'wave' in run?[rank,number.format(run.points),number.format(run.wave),number.format(run.kills)]:[rank,number.format(run.points),km.format(run.distanceMm/1000000)+' km',number.format(run.checkpoints)];

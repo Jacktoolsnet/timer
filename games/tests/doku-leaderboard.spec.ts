@@ -31,8 +31,8 @@ async function nearlyDone(page:Page,difficulty:Difficulty='easy',ranked=true){
 }
 test('difficulty/period list is read-only, grouped, responsive and closes without starting',async({page},info)=>{
  const calls=await mock(page);await page.goto('/de/jackdoku/');await page.locator('#doku-board-open').click();
- await expect(page.locator('#doku-board-table')).toBeVisible();await expect(page.locator('.doku-board-group')).toHaveCount(3);
- await expect(page.locator('#doku-board-rows')).toContainText('🥇');await expect(page.locator('#doku-board-rows')).toContainText('Ohne Hilfe');
+ await expect(page.locator('#doku-board-table')).toBeVisible();await expect(page.locator('.doku-board-group')).toHaveCount(0);await expect(page.locator('#doku-board-rows tr')).toHaveCount(3);await expect(page.locator('#doku-board-rows th')).toHaveCount(0);
+ await expect(page.locator('#doku-board-rows')).toContainText('🥇');for(const group of ['Ohne Hilfe','Mit Prüfungen','Mit Hinweisen'])await expect(page.locator('#doku-board-rows')).not.toContainText(group);
  await page.locator('[data-doku-board-difficulty=hard]').click();await page.locator('[data-doku-board-period=month]').click();await expect(page.locator('#doku-board-table')).toBeVisible();
  expect(calls.at(-1)!.query.track).toBe('hard');expect(calls.at(-1)!.query.period).toBe('month');expect(calls.every(c=>c.path.endsWith('/leaderboard/'))).toBe(true);
  const bounds=await page.locator('#doku-leaderboard').boundingBox();expect(bounds!.width).toBeLessThanOrEqual(page.viewportSize()!.width);expect(bounds!.y).toBeGreaterThanOrEqual(0);
@@ -54,7 +54,7 @@ test('new game ticket survives reload; hints count on opening and reading time c
 test('completion previews neighbors and publishes only on approval; local ID survives reload and prevents another upload',async({page},info)=>{
  const {run,last}=await nearlyDone(page,'medium');const calls=await mock(page);await page.goto('/de/jackdoku/');await page.locator('#doku-start').click();
  await page.locator(`[data-cell="${last}"]`).click();await page.locator(`#doku-keypad [data-value="${run.solution[last]}"]`).click();await expect(page.locator('#doku-publish')).toBeVisible();
- await expect(page.locator('#doku-publish-rank')).toHaveText('Platz #2');await expect(page.locator('#doku-publish-rows tr[data-own=true]')).toHaveCount(1);expect(calls.some(c=>c.path.endsWith('/runs/'))).toBe(false);
+ await expect(page.locator('#doku-publish-rank')).toHaveText('Platz #2');await expect(page.locator('#doku-publish-rows tr[data-own=true]')).toHaveCount(1);await expect(page.locator('#doku-publish-rows th')).toHaveCount(0);expect(calls.some(c=>c.path.endsWith('/runs/'))).toBe(false);
  await page.screenshot({path:info.outputPath('doku-placement-preview.png')});
  await page.locator('#doku-publish-yes').click();await expect(page.locator('#doku-publish')).toBeHidden();await expect.poll(async()=>(await saved(page)).ranking?.runId).toBe(id);
  const submitted=calls.find(c=>c.path.endsWith('/runs/'))!.body;expect(submitted.ticket).toBe(ticket);expect(submitted.result.solution).toBe(run.solution.join(''));expect(submitted.result.hints).toBe(0);
