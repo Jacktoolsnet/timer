@@ -51,7 +51,7 @@ function announceWave(){
  for(const note of waveStartCue(run.wave))tone(note.frequency,note.duration,'sine',note.delay,note.volume);
 }
 function hideCountdown(){countdownUntil=0;countdownNumber=-1;el('countdown').hidden=true;}
-function menu(){el('wave-banner').hidden=true;el('title').textContent=failed?'WebGL':run.phase==='gameover'?t.finished:run.phase==='ready'?c.ready:t.paused;el('body').textContent=failed?t.error:run.phase==='gameover'?(run.reason==='invasion'?c.invasion:c.lost):c.pitch;el('start').querySelector('[data-label]')!.textContent=run.phase==='gameover'?t.restart:run.phase==='ready'?c.start:t.resume;el('restart').hidden=run.phase==='ready'||run.phase==='gameover';el('result').hidden=run.phase!=='gameover';el('result-support').hidden=run.phase!=='gameover';el('final-score').textContent=String(run.score);el('final-wave').textContent=String(run.wave);el('final-kills').textContent=String(run.kills);overlay.hidden=false;}
+function menu(){el('wave-banner').hidden=true;el('title').textContent=failed?'WebGL':run.phase==='gameover'?t.finished:run.phase==='ready'?c.ready:t.paused;el('body').textContent=failed?t.error:run.phase==='gameover'?(run.reason==='invasion'?c.invasion:c.lost):c.pitch;el('start').querySelector('[data-label]')!.textContent=run.phase==='gameover'||run.phase==='ready'?c.start:t.resume;el('restart').hidden=false;el('result').hidden=run.phase!=='gameover';el('result-support').hidden=run.phase!=='gameover';el('final-score').textContent=String(run.score);el('final-wave').textContent=String(run.wave);el('final-kills').textContent=String(run.kills);overlay.hidden=false;}
 function completeEnding(){if(!ending)return;ending=false;clearTimeout(endingTimer);endingTimer=undefined;damage.stopTransient();shell.dataset.state=failed?'error':'gameover';menu();el('start').focus({preventScroll:true});const result=invadersFinalResult(run);if(result&&!failed)leaderboard.finish(result);}
 function beginEnding(){running=false;ending=true;clear();hideCountdown();previous=accumulator=0;silence();overlay.hidden=true;shell.dataset.state='ending';damage.draw(run);endingTimer=setTimeout(completeEnding,damage.endDelay);}
 function pause(){if(ending){completeEnding();return;}damage.stopTransient();hideCountdown();if(!running){clear();return;}running=false;clear();previous=accumulator=0;silence();shell.dataset.state=run.phase==='gameover'?'gameover':'paused';menu();el('start').focus({preventScroll:true});}
@@ -93,10 +93,10 @@ function hud(){
  const recap=run.waveSummary;if(recap&&recap!==shownSummary){shownSummary=recap;el('recap-wave').textContent=String(recap.wave);el('wave-points').textContent=String(recap.points);el('wave-accuracy').textContent=recap.accuracy+' %';el('wave-intercepted').textContent=String(recap.intercepted);el('next-wave').textContent=String(recap.wave+1);}
  for(const [key,value] of Object.entries({time:run.time,x:run.x,wave:run.wave,lives:run.lives,shots:run.shots,kills:run.kills,beat:run.beat,enemies:run.aliens.length,interval:formationInterval(run)}))shell.dataset[key]=String(value);
 }
-function fatal(){failed=true;pause();shell.dataset.state='error';menu();el<HTMLButtonElement>('start').disabled=true;overlay.hidden=false;}
+function fatal(){failed=true;pause();shell.dataset.state='error';menu();el<HTMLButtonElement>('start').disabled=true;el<HTMLButtonElement>('restart').disabled=true;overlay.hidden=false;}
 canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();fatal();});
 try{
- scene=createClassicScene(canvas,stage);scene.draw(run);hud();shell.dataset.state='ready';el<HTMLButtonElement>('start').disabled=false;
+ scene=createClassicScene(canvas,stage);scene.draw(run);hud();shell.dataset.state='ready';el<HTMLButtonElement>('start').disabled=false;el<HTMLButtonElement>('restart').disabled=false;
  scene.renderer.setAnimationLoop((now:number)=>{
   if(!running||failed){previous=0;return;}
   if(countdownUntil){if(countdownUntil<0)countdownUntil=now+3000;const left=Math.max(0,Math.ceil((countdownUntil-now)/1000));if(left!==countdownNumber){countdownNumber=left;el('count').textContent=String(left);tone(left?340:760,left?.09:.18);}if(!left){hideCountdown();clear();shell.dataset.state=run.phase;syncMusic();if(run.phase==='playing')announceWave();}previous=now;accumulator=0;return;}

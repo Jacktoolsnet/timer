@@ -1,3 +1,4 @@
+import {setRobbyAudio} from './robby-settings';
 import {test,expect} from './fixtures';
 import {robbyCellBox} from '../src/lib/robby-tap';
 
@@ -11,7 +12,7 @@ test('level 28: early upper delivery stays on its ledge while the lower crate is
  await expect(shell).toHaveAttribute('data-state','ready',{timeout:45000});
 
  await expect(page.locator('#robby-entry')).toBeHidden();
- await page.locator('#robby-sound').uncheck();await page.locator('#robby-music').uncheck();
+ await setRobbyAudio(page,{sound:false,music:false});
  await page.locator('#robby-level-open').click();await page.locator('[data-robby-level="27"]').click();
  await expect(shell).toHaveAttribute('data-state','playing',{timeout:45000});
  const tap=async(x:number,y:number)=>{

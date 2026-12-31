@@ -1,3 +1,4 @@
+import {clickGameSetting,closeGameSettings} from './game-settings';
 import {test,expect} from './fixtures';
 test('sound and music default on, start on user gesture and remain independent',async({page})=>{
  test.setTimeout(90000);
@@ -11,35 +12,35 @@ test('sound and music default on, start on user gesture and remain independent',
  await page.goto('/en/jacktools-racer/');await expect(page.locator('#race-shell')).toHaveAttribute('data-state','ready',{timeout:30000});
  expect(await states()).toEqual([]);
  const music=page.locator('#race-music'),sound=page.locator('#race-sound');
- for(const button of [sound,music]){await expect(button).toBeEnabled();await expect(button).toHaveAttribute('aria-pressed','true');}
+ for(const button of [sound,music]){await expect(button).toBeEnabled();await expect(button).toBeChecked();}
  // Defaults are selected, but no audio context exists until Start.
- await page.locator('#race-start').click();await expect.poll(states).toEqual(['running']);
+ await closeGameSettings(page);await page.locator('#race-start').click();await expect.poll(states).toEqual(['running']);
  // All settings are in the pause menu; toggling them must not resume gameplay.
  await page.locator('#race-pause').click();await expect.poll(states).toEqual(['suspended']);
- await music.click();await expect(music).toHaveAttribute('aria-pressed','false');
- await sound.click();await expect(sound).toHaveAttribute('aria-pressed','false');
- await sound.click();await expect(sound).toHaveAttribute('aria-pressed','true');await expect(music).toHaveAttribute('aria-pressed','false');
- await music.click();await expect(music).toHaveAttribute('aria-pressed','true');
- await sound.click();await expect(sound).toHaveAttribute('aria-pressed','false');
+ await clickGameSetting(page,'#race-music');await expect(music).not.toBeChecked();
+ await clickGameSetting(page,'#race-sound');await expect(sound).not.toBeChecked();
+ await clickGameSetting(page,'#race-sound');await expect(sound).toBeChecked();await expect(music).not.toBeChecked();
+ await clickGameSetting(page,'#race-music');await expect(music).toBeChecked();
+ await clickGameSetting(page,'#race-sound');await expect(sound).not.toBeChecked();
  await expect(page.locator('#race-shell')).toHaveAttribute('data-state','paused');
- await expect.poll(states).toEqual(['suspended']);await expect(sound).toBeFocused();
- await page.locator('#race-start').click();await expect.poll(states).toEqual(['running']);
+ await expect.poll(states).toEqual(['suspended']);
+ await closeGameSettings(page);await page.locator('#race-start').click();await expect.poll(states).toEqual(['running']);
  await expect(page.locator('#race-stage')).toBeFocused();await expect(music).toBeHidden();
- await page.locator('#race-pause').click();await music.click();await sound.click();
- await expect(sound).toHaveAttribute('aria-pressed','true');await expect(music).toHaveAttribute('aria-pressed','false');
- await page.locator('#race-start').click();await expect.poll(states).toEqual(['running']);
+ await page.locator('#race-pause').click();await clickGameSetting(page,'#race-music');await clickGameSetting(page,'#race-sound');
+ await expect(sound).toBeChecked();await expect(music).not.toBeChecked();
+ await closeGameSettings(page);await page.locator('#race-start').click();await expect.poll(states).toEqual(['running']);
  await page.locator('.race-heading a[href="/en/"]').focus();await expect.poll(states).toEqual(['suspended']);expect(errors).toEqual([]);
 });
 test('unsupported audio fails gracefully without preventing driving',async({page})=>{
  await page.addInitScript(()=>Object.defineProperty(window,'AudioContext',{value:class{constructor(){throw new Error('No audio');}}}));
  const errors:string[]=[];page.on('pageerror',e=>errors.push(e.message));
  await page.goto('/de/jacktools-racer/');await expect(page.locator('#race-shell')).toHaveAttribute('data-state','ready',{timeout:30000});
- await page.locator('#race-start').click();await expect(page.locator('#race-status')).toContainText('Audio ist');
- await expect(page.locator('#race-sound')).toHaveAttribute('aria-pressed','false');
- await expect(page.locator('#race-music')).toHaveAttribute('aria-pressed','false');
+ await closeGameSettings(page);await page.locator('#race-start').click();await expect(page.locator('#race-status')).toContainText('Audio ist');
+ await expect(page.locator('#race-sound')).not.toBeChecked();
+ await expect(page.locator('#race-music')).not.toBeChecked();
  await expect(page.locator('#race-shell')).toHaveAttribute('data-state','running',{timeout:30000});
- await page.locator('#race-pause').click();await page.locator('#race-sound').click();
- await expect(page.locator('#race-sound')).toHaveAttribute('aria-pressed','false');expect(errors).toEqual([]);
+ await page.locator('#race-pause').click();await clickGameSetting(page,'#race-sound');
+ await expect(page.locator('#race-sound')).not.toBeChecked();expect(errors).toEqual([]);
 });
 
 test('music produces audio, can be muted separately, and the electric motor stays audible',async({page})=>{
@@ -59,12 +60,12 @@ test('music produces audio, can be muted separately, and the electric motor stay
   return Math.sqrt(samples.reduce((sum,x)=>sum+x*x,0)/samples.length);
  });
  await page.goto('/en/jacktools-racer/');await expect(page.locator('#race-shell')).toHaveAttribute('data-state','ready',{timeout:30000});
- await page.locator('#race-sound').click();await page.locator('#race-start').click();
+ await clickGameSetting(page,'#race-sound');await closeGameSettings(page);await page.locator('#race-start').click();
  await expect(page.locator('#race-shell')).toHaveAttribute('data-state','running',{timeout:30000});
- await expect(page.locator('#race-sound')).toHaveAttribute('aria-pressed','false');
+ await expect(page.locator('#race-sound')).not.toBeChecked();
  await expect.poll(level,{timeout:15000}).toBeGreaterThan(.002);
  await page.locator('#race-pause').click();
- await page.locator('#race-sound').click();await page.locator('#race-music').click();await page.locator('#race-start').click();
+ await clickGameSetting(page,'#race-sound');await clickGameSetting(page,'#race-music');await closeGameSettings(page);await page.locator('#race-start').click();
  await expect.poll(level,{timeout:15000}).toBeLessThan(.0001);
  await page.keyboard.down('ArrowUp');
  await expect.poll(level,{timeout:15000}).toBeGreaterThan(.0005);

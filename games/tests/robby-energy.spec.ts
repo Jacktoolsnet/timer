@@ -1,3 +1,4 @@
+import {setRobbyAudio} from './robby-settings';
 import {test,expect} from './fixtures';
 import {robbyCopy} from '../src/lib/robby-copy';
 
@@ -62,7 +63,7 @@ test('localized HUD and real first pickup work on desktop and smartphone',async(
   if(await page.locator('#robby-entry').isVisible()){await expect(page.locator('#robby-entry')).toBeHidden();}
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
   if(lang!=='de')continue;
-  await page.locator('#robby-sound').uncheck();await page.locator('#robby-music').uncheck();await page.locator('#robby-start').click();
+  await setRobbyAudio(page,{sound:false,music:false});await page.locator('#robby-start').click();
   await expect(shell).toHaveAttribute('data-state','playing',{timeout:30000});await expect(page.locator('#robby-view')).toHaveAttribute('data-energy-cells','8');
   await page.keyboard.press('ArrowRight');await expect(page.locator('#robby-hearts')).toHaveText('1 / 8');await expect(page.locator('#robby-view')).toHaveAttribute('data-energy-cells','7');await expect(shell).toHaveAttribute('data-points','100');
   await page.locator('#robby-canvas').scrollIntoViewIfNeeded();await page.screenshot({path:info.outputPath('first-workshop-energy-cells.png')});

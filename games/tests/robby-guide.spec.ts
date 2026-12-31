@@ -79,45 +79,31 @@ for(const lang of ['de','en','es','fr'] as const){
   await expect(page.locator('#robby-guide-bonuses')).toBeVisible();
  });
 
- test(`${lang}: pause menu omits inline instructions but keeps publication preferences`,async({page},info)=>{
+ test(`${lang}: pause menu omits inline instructions and moves preferences into settings`,async({page},info)=>{
   const c=robbyCopy[lang],b=robbyBoardCopy(lang);
   await page.goto(`/${lang}/jacktools-robby-quest/`);
-  const menu=page.locator('.robby-menu');
+  const menu=page.locator('.robby-menu'),settings=page.locator('#game-audio-settings');
   await expect(menu.locator('.robby-play-group legend')).toHaveCount(0);
   await expect(menu.getByText(c.menuAdventure,{exact:true})).toHaveCount(0);
   await expect(menu.getByRole('group',{name:c.menuAdventure,exact:true})).toBeVisible();
   await expect(menu.getByText(c.help,{exact:true})).toHaveCount(0);
   for(const text of [c.controls,c.rules,c.bonusRules])await expect(menu).not.toContainText(text);
-  await expect(menu.locator('summary')).toHaveText(b.preference);
-  const summary=menu.locator('.robby-publication-summary'),arrow=summary.locator('svg');
-  const checkStack=async()=>{
-   const geometry=await menu.locator('.robby-menu-extras').evaluate(extras=>{
-    const board=extras.querySelector('.robby-board-open')!.getBoundingClientRect(),summary=extras.querySelector('summary')!.getBoundingClientRect();
-    return {width:Math.abs(board.width-summary.width),left:Math.abs(board.left-summary.left),ordered:board.bottom<=summary.top,overflow:extras.scrollWidth>extras.clientWidth+1};
-   });
-   expect(geometry.width).toBeLessThanOrEqual(1);expect(geometry.left).toBeLessThanOrEqual(1);expect(geometry).toMatchObject({ordered:true,overflow:false});
-  };
-  await checkStack();
-  await expect(summary).toHaveCSS('list-style-type','none');await expect(arrow).toHaveAttribute('aria-hidden','true');
-  await expect(arrow).toHaveCSS('transform','none');
-  await summary.focus();await page.keyboard.press('Enter');
-  await expect(menu.getByText(b.preference,{exact:true})).toHaveCount(1);
-  await expect(menu.locator('.robby-publication-preference legend')).toHaveCount(0);
-  await expect(menu.getByRole('group',{name:b.preference,exact:true})).toBeVisible();
-  await expect(arrow).toHaveCSS('transform','matrix(0, 1, -1, 0, 0, 0)');
-  await checkStack();
-  await expect(menu.locator('[data-publication-value]')).toHaveCount(3);
-  expect(await page.locator('#robby-auto-publish-status').evaluate(el=>el.closest('details'))).toBeNull();
+  await expect(menu.locator('summary,input[role=switch],[data-robby-publication]')).toHaveCount(0);
+  await expect(menu.locator('[data-robby-board-open]')).toBeVisible();
+  await expect(settings.locator('[data-publication-value]')).toHaveCount(3);
+  await expect(settings.getByRole('group',{name:b.preference,exact:true})).toBeHidden();
   for(const kind of ['privacy','terms','usage'] as const){
    await expect(menu.locator(`a[href="/${lang}/jacktools-robby-quest-${kind}/"]`)).toHaveCount(0);
    await expect(page.locator(`#robby-entry a[href="/${lang}/jacktools-robby-quest-${kind}/"]`)).toHaveCount(1);
   }
-  if(lang==='de')await menu.screenshot({path:info.outputPath('publication-preferences-expanded.png')});
-  await summary.focus();await page.keyboard.press('Space');await expect(menu.locator('[data-robby-publication]')).toBeHidden();
-  await expect(arrow).toHaveCSS('transform','none');
-  const viewport=page.viewportSize()!;
-  for(const size of [{width:320,height:844},{width:1024,height:600}]){await page.setViewportSize(size);await checkStack();}
-  await page.setViewportSize(viewport);
-  if(lang==='de')await menu.screenshot({path:info.outputPath('menu-without-instructions.png')});
+  if(lang==='de')await page.screenshot({path:info.outputPath('menu-without-instructions.png')});
+  // Native dialog markup is inspectable even with application JS disabled.
+  await settings.evaluate(el=>(el as HTMLDialogElement).showModal());
+  await expect(settings.getByRole('heading',{name:b.preference,exact:true})).toBeVisible();
+  await expect(settings.getByRole('group',{name:b.preference,exact:true})).toBeVisible();
+  for(const size of [{width:320,height:844},{width:1024,height:600}]){
+   await page.setViewportSize(size);
+   expect(await settings.evaluate(el=>el.scrollWidth<=el.clientWidth+1)).toBe(true);
+  }
  });
 }

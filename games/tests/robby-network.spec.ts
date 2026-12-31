@@ -1,3 +1,4 @@
+import {setRobbyAudio} from './robby-settings';
 import {test,expect} from './fixtures';
 import {robbyCampaignCopy} from '../src/lib/robby-campaign-copy';
 import {newRobby,robbyLevelRows} from '../src/lib/robby-engine';
@@ -18,7 +19,7 @@ test('network chapter: localized journey, new layouts and hints on desktop and p
   const c=robbyCampaignCopy(lang);await page.goto(`/${lang}/jacktools-robby-quest/`,{waitUntil:'domcontentloaded'});
   const shell=page.locator('#robby-shell');await expect(shell).toHaveAttribute('data-state','ready',{timeout:45000});
   if(await page.locator('#robby-entry').isVisible()){await expect(page.locator('#robby-entry')).toBeHidden();}
-  await page.locator('#robby-sound').uncheck();await page.locator('#robby-music').uncheck();await page.locator('#robby-level-open').click();
+  await setRobbyAudio(page,{sound:false,music:false});await page.locator('#robby-level-open').click();
   await expect(page.locator('#robby-chapter-3')).toContainText(c.chapters[3]);
   for(let i=30;i<40;i++)await expect(page.locator(`[data-robby-level="${i}"] .robby-level-card-title`)).toHaveText(c.titles[i]);
   const levels=lang!=='de'?[30]:info.project.name==='desktop'?[30,33,34,35,37,39]:[30,35,39];
@@ -46,7 +47,7 @@ test('workshop 31: the first inspection portal really brings Robby into the sepa
  test.setTimeout(240000);const errors:string[]=[];page.on('pageerror',e=>errors.push(e.message));
  await page.goto('/de/jacktools-robby-quest/');const shell=page.locator('#robby-shell');await expect(shell).toHaveAttribute('data-state','ready',{timeout:45000});
  await expect(page.locator('#robby-entry')).toBeHidden();
- await page.locator('#robby-sound').uncheck();await page.locator('#robby-music').uncheck();await page.locator('#robby-level-open').click();
+ await setRobbyAudio(page,{sound:false,music:false});await page.locator('#robby-level-open').click();
  await page.locator('[data-robby-level="30"]').click();await expect(shell).toHaveAttribute('data-state','playing',{timeout:45000});
  const tap=async(x:number,y:number,arrival={x,y})=>{
   const canvas=page.locator('#robby-canvas');await canvas.scrollIntoViewIfNeeded();const rect=(await canvas.boundingBox())!,box=robbyCellBox(rect.width,rect.height,{width:16,height:11},{x,y});
@@ -67,7 +68,7 @@ test('workshop 32: an early delivery blocking A opens the dead-end menu without 
  await page.goto('/de/jacktools-robby-quest/');const shell=page.locator('#robby-shell');
  await expect(shell).toHaveAttribute('data-state','ready',{timeout:45000});
  await expect(page.locator('#robby-entry')).toBeHidden();
- await page.locator('#robby-sound').uncheck();await page.locator('#robby-music').uncheck();await page.locator('#robby-level-open').click();
+ await setRobbyAudio(page,{sound:false,music:false});await page.locator('#robby-level-open').click();
  await page.locator('[data-robby-level="31"]').click();await expect(shell).toHaveAttribute('data-state','playing',{timeout:45000});
  const tap=async(x:number,y:number)=>{
   const canvas=page.locator('#robby-canvas');await canvas.scrollIntoViewIfNeeded();
@@ -102,7 +103,7 @@ test('workshop 36: moss-covered A can be recovered through its independent servi
  test.setTimeout(300000);const errors:string[]=[];page.on('pageerror',e=>errors.push(e.message));
  await page.goto('/de/jacktools-robby-quest/');const shell=page.locator('#robby-shell');await expect(shell).toHaveAttribute('data-state','ready',{timeout:45000});
  await expect(page.locator('#robby-entry')).toBeHidden();
- await page.locator('#robby-sound').uncheck();await page.locator('#robby-music').uncheck();await page.locator('#robby-level-open').click();
+ await setRobbyAudio(page,{sound:false,music:false});await page.locator('#robby-level-open').click();
  await page.locator('[data-robby-level="35"]').click();await expect(shell).toHaveAttribute('data-state','playing',{timeout:45000});
  const tap=async(x:number,y:number,arrival={x,y})=>{
   const canvas=page.locator('#robby-canvas');await canvas.scrollIntoViewIfNeeded();

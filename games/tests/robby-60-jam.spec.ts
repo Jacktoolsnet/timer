@@ -1,3 +1,4 @@
+import {setRobbyAudio} from './robby-settings';
 import {test,expect} from './fixtures';
 import {robbyLevelRows,robbySnapshot} from '../src/lib/robby-engine';
 import {robby60Workshop} from './robby-60-jam-fixture';
@@ -21,7 +22,7 @@ test('60: the photographed stranded supply opens the two-icon decision and resta
  await expect(shell).toHaveAttribute('data-state','ready',{timeout:45000});
 
  await expect(page.locator('#robby-entry')).toBeHidden();
- await page.locator('#robby-sound').uncheck();await page.locator('#robby-music').uncheck();
+ await setRobbyAudio(page,{sound:false,music:false});
  await page.locator('#robby-level-open').click();await page.locator('[data-robby-level="59"]').click();
  await expect(shell).toHaveAttribute('data-state','blocked',{timeout:60000});
  await expect(shell).toHaveAttribute('data-level','60');await expect(shell).toHaveAttribute('data-phase','playing');

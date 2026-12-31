@@ -1,3 +1,4 @@
+import {setRobbyAudio} from './robby-settings';
 import {test,expect} from './fixtures';
 test('a required crate burned by a closing laser opens the blocked-level menu',async({page},info)=>{
  test.setTimeout(120000);if(info.project.name==='desktop')await page.setViewportSize({width:1024,height:700});
@@ -11,7 +12,7 @@ test('a required crate burned by a closing laser opens the blocked-level menu',a
  });
  await page.goto('/de/jacktools-robby-quest/');const shell=page.locator('#robby-shell');await expect(shell).toHaveAttribute('data-state','ready',{timeout:45000});
  await expect(page.locator('#robby-entry')).toBeHidden();
- await page.locator('#robby-sound').uncheck();await page.locator('#robby-music').uncheck();await page.locator('#robby-start').click();
+ await setRobbyAudio(page,{sound:false,music:false});await page.locator('#robby-start').click();
  await expect(shell).toHaveAttribute('data-state','blocked',{timeout:45000});await expect(shell).toHaveAttribute('data-crates','0');
  await expect(page.locator('#robby-title')).toContainText('versperrt');expect(errors).toEqual([]);
 });

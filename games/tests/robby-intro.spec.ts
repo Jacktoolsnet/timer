@@ -1,3 +1,4 @@
+import {setRobbyAudio} from './robby-settings';
 import {test,expect} from './fixtures';
 import {robbyCampaignCopy} from '../src/lib/robby-campaign-copy';
 import {robbyCellBox} from '../src/lib/robby-tap';
@@ -13,7 +14,7 @@ test('new first chapter: localized real workshops, safe start, touch movement, c
   const copy=robbyCampaignCopy(lang);await page.goto(`/${lang}/jacktools-robby-quest/`,{waitUntil:'domcontentloaded'});
   const shell=page.locator('#robby-shell');await expect(shell).toHaveAttribute('data-state','ready',{timeout:45000});
   if(await page.locator('#robby-entry').isVisible()){await expect(page.locator('#robby-entry')).toBeHidden();}
-  await expect(page.locator('#robby-body')).toHaveText(copy.bodies[0]);await page.locator('#robby-sound').uncheck();await page.locator('#robby-music').uncheck();
+  await expect(page.locator('#robby-body')).toHaveText(copy.bodies[0]);await setRobbyAudio(page,{sound:false,music:false});
   await page.locator('#robby-level-open').click();
   for(let i=0;i<10;i++)await expect(page.locator(`[data-robby-level="${i}"] .robby-level-card-title`)).toHaveText(copy.titles[i]);
   const levels=lang==='de'?[0,7,9]:[0];
@@ -50,7 +51,7 @@ test('real first workshop completes by ordinary board taps and advances to the n
  });
  await page.goto('/de/jacktools-robby-quest/');const shell=page.locator('#robby-shell');await expect(shell).toHaveAttribute('data-state','ready',{timeout:45000});
  await expect(page.locator('#robby-entry')).toBeHidden();
- await page.locator('#robby-sound').uncheck();await page.locator('#robby-music').uncheck();await page.locator('#robby-start').click();
+ await setRobbyAudio(page,{sound:false,music:false});await page.locator('#robby-start').click();
  await expect(shell).toHaveAttribute('data-state','playing',{timeout:30000});
  const tap=async(x:number,y:number)=>{
   const canvas=page.locator('#robby-canvas');await canvas.scrollIntoViewIfNeeded();const rect=(await canvas.boundingBox())!,box=robbyCellBox(rect.width,rect.height,{width:16,height:11},{x,y});

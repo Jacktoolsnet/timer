@@ -1,3 +1,4 @@
+import {setRobbyAudio} from './robby-settings';
 import {test,expect} from './fixtures';
 for(const reduced of [false,true])test(`Robby transport: ${reduced?'reduced motion':'dissolve, materialize and freeze puzzle time'}`,async({page},info)=>{
  test.setTimeout(150000);if(info.project.name==='desktop')await page.setViewportSize({width:1024,height:700});
@@ -11,7 +12,7 @@ for(const reduced of [false,true])test(`Robby transport: ${reduced?'reduced moti
  await page.goto('/de/jacktools-robby-quest/');const shell=page.locator('#robby-shell'),view=page.locator('#robby-view');
  await expect(shell).toHaveAttribute('data-state','ready',{timeout:45000});
  await expect(page.locator('#robby-entry')).toBeHidden();
- await page.locator('#robby-sound').uncheck();await page.locator('#robby-music').uncheck();await page.locator('#robby-start').click();
+ await setRobbyAudio(page,{sound:false,music:false});await page.locator('#robby-start').click();
  await expect(shell).toHaveAttribute('data-state','playing',{timeout:45000});await page.locator('#robby-stage').focus();await page.keyboard.press('ArrowRight');
  if(!reduced){
  await expect(shell).toHaveAttribute('data-state','transporting');await expect(view).toHaveAttribute('data-transport-phase','departing');

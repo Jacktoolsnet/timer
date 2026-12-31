@@ -1,3 +1,4 @@
+import {clickGameSetting,toggleGameSettings} from './game-settings';
 import {test,expect} from './fixtures';
 test('driving story and personal bests share the result tiles, remain responsive and respect record opt-out',async({page},info)=>{
  const errors:string[]=[];page.on('pageerror',e=>errors.push(e.message));
@@ -12,5 +13,5 @@ test('driving story and personal bests share the result tiles, remain responsive
  });
  expect(style.storyBg).toBe(style.resultBg);expect(style.bestBg).toBe(style.resultBg);expect(style.storyInk).toBe(style.resultInk);expect(style.bestInk).toBe(style.resultInk);expect(style.columns).toBe(info.project.name==='mobile'?2:3);expect(style.overflow).toBe(false);
  await page.locator('#race-driving-story').screenshot({path:info.outputPath('driving-story-tiles.png')});await page.locator('#race-personal-bests').screenshot({path:info.outputPath('personal-best-tiles.png')});
- await page.locator('#race-options summary').click();await page.locator('#race-records').click();await expect(page.locator('#race-personal-bests')).toBeHidden();expect(await page.evaluate(()=>localStorage.getItem('jacktools.neon-racer.records.v1'))).toBeNull();expect(errors).toEqual([]);
+ await toggleGameSettings(page);await clickGameSetting(page,'#race-records');await expect(page.locator('#race-personal-bests')).toBeHidden();expect(await page.evaluate(()=>localStorage.getItem('jacktools.neon-racer.records.v1'))).toBeNull();expect(errors).toEqual([]);
 });

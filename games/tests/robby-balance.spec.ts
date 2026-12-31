@@ -1,3 +1,4 @@
+import {setRobbyAudio} from './robby-settings';
 import {test,expect} from './fixtures';
 import {robbyCampaignCopy} from '../src/lib/robby-campaign-copy';
 import {newRobby,robbyLevelRows} from '../src/lib/robby-engine';
@@ -17,7 +18,7 @@ test('balance chapter: localized journey, new layouts and hints on desktop and p
   const c=robbyCampaignCopy(lang);await page.goto(`/${lang}/jacktools-robby-quest/`,{waitUntil:'domcontentloaded'});
   const shell=page.locator('#robby-shell');await expect(shell).toHaveAttribute('data-state','ready',{timeout:45000});
   if(await page.locator('#robby-entry').isVisible()){await expect(page.locator('#robby-entry')).toBeHidden();}
-  await page.locator('#robby-sound').uncheck();await page.locator('#robby-music').uncheck();await page.locator('#robby-level-open').click();
+  await setRobbyAudio(page,{sound:false,music:false});await page.locator('#robby-level-open').click();
   await expect(page.locator('#robby-chapter-4')).toContainText(c.chapters[4]);
   for(let i=40;i<50;i++)await expect(page.locator(`[data-robby-level="${i}"] .robby-level-card-title`)).toHaveText(c.titles[i]);
   const levels=lang!=='de'?[40]:info.project.name==='desktop'?[40,41,43,44,45,47,48,49]:[40,44,49];
@@ -46,7 +47,7 @@ test('workshop 41: mouse and touch reach the receiver through the actual freight
  test.setTimeout(300000);const errors:string[]=[];page.on('pageerror',e=>errors.push(e.message));
  await page.goto('/de/jacktools-robby-quest/');const shell=page.locator('#robby-shell');await expect(shell).toHaveAttribute('data-state','ready',{timeout:45000});
  await expect(page.locator('#robby-entry')).toBeHidden();
- await page.locator('#robby-sound').uncheck();await page.locator('#robby-music').uncheck();await page.locator('#robby-level-open').click();
+ await setRobbyAudio(page,{sound:false,music:false});await page.locator('#robby-level-open').click();
  await page.locator('[data-robby-level="40"]').click();await expect(shell).toHaveAttribute('data-state','playing',{timeout:45000});
  const tap=async(x:number,y:number,arrival={x,y})=>{
   const canvas=page.locator('#robby-canvas');await canvas.scrollIntoViewIfNeeded();const rect=(await canvas.boundingBox())!,box=robbyCellBox(rect.width,rect.height,{width:16,height:11},{x,y});
@@ -69,7 +70,7 @@ test('workshop 42: individual lamps explain the shared I gate and a crate plus R
  await page.goto('/de/jacktools-robby-quest/');const shell=page.locator('#robby-shell'),view=page.locator('#robby-view');
  await expect(shell).toHaveAttribute('data-state','ready',{timeout:45000});
  await expect(page.locator('#robby-entry')).toBeHidden();
- await page.locator('#robby-sound').uncheck();await page.locator('#robby-music').uncheck();await page.locator('#robby-level-open').click();
+ await setRobbyAudio(page,{sound:false,music:false});await page.locator('#robby-level-open').click();
  await page.locator('[data-robby-level="41"]').click();await expect(shell).toHaveAttribute('data-state','playing',{timeout:45000});
  const tap=async(x:number,y:number)=>{
   const canvas=page.locator('#robby-canvas');await canvas.scrollIntoViewIfNeeded();const rect=(await canvas.boundingBox())!,box=robbyCellBox(rect.width,rect.height,{width:16,height:11},{x,y});
@@ -99,7 +100,7 @@ test('workshop 44: mouse and touch release the left freight, then reverse only t
  await page.goto('/de/jacktools-robby-quest/');const shell=page.locator('#robby-shell'),view=page.locator('#robby-view');
  await expect(shell).toHaveAttribute('data-state','ready',{timeout:45000});
  await expect(page.locator('#robby-entry')).toBeHidden();
- await page.locator('#robby-sound').uncheck();await page.locator('#robby-music').uncheck();await page.locator('#robby-level-open').click();
+ await setRobbyAudio(page,{sound:false,music:false});await page.locator('#robby-level-open').click();
  await page.locator('[data-robby-level="43"]').click();await expect(shell).toHaveAttribute('data-state','playing',{timeout:45000});
  const tap=async(x:number,y:number,arrival={x,y})=>{
   const canvas=page.locator('#robby-canvas');await canvas.scrollIntoViewIfNeeded();const rect=(await canvas.boundingBox())!,box=robbyCellBox(rect.width,rect.height,{width:16,height:11},{x,y});
@@ -127,7 +128,7 @@ test('chapter five mowers: live garden visit through A, then the protected-works
  await page.goto('/de/jacktools-robby-quest/');const shell=page.locator('#robby-shell'),view=page.locator('#robby-view');
  await expect(shell).toHaveAttribute('data-state','ready',{timeout:45000});
  await expect(page.locator('#robby-entry')).toBeHidden();
- await page.locator('#robby-sound').uncheck();await page.locator('#robby-music').uncheck();await page.locator('#robby-level-open').click();
+ await setRobbyAudio(page,{sound:false,music:false});await page.locator('#robby-level-open').click();
  await page.locator('[data-robby-level="44"]').click();await expect(shell).toHaveAttribute('data-state','playing',{timeout:45000});
  await expect(shell).toHaveAttribute('data-mowers','1');await expect(view).toHaveAttribute('data-mowers','1');
  await expect(shell).toHaveAttribute('data-mower-x','9',{timeout:60000});

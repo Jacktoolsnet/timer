@@ -1,30 +1,31 @@
+import {clickGameSetting,closeGameSettings,openGameSettings,toggleGameSettings} from './game-settings';
 import {test,expect} from './fixtures';
 const KEY='jacktools.neon-racer.records.v1';
 test('racing line is optional and session-only; local bests require their own opt-in and can be erased globally',async({page},info)=>{
  test.setTimeout(120000);const errors:string[]=[];page.on('pageerror',e=>errors.push(e.message));
  await page.goto('/de/jacktools-racer/');const shell=page.locator('#race-shell');await expect(shell).toHaveAttribute('data-state','ready',{timeout:30000});
- await expect(page.locator('#race-assist')).toBeVisible();expect(await page.evaluate(()=>Object.keys(localStorage).filter(key=>key!=='jacktools.racer.entry-confirmation.v1').length)).toBe(0);
- await page.locator('#race-options summary').click();await expect(page.locator('#race-line')).toHaveAttribute('aria-pressed','true');
- await page.locator('#race-line').click();await expect(page.locator('#race-assist')).toBeHidden();
- await page.locator('#race-line').click();await expect(page.locator('#race-line')).toHaveAttribute('aria-pressed','true');await expect(page.locator('#race-assist')).toBeVisible();await expect(page.locator('#race-assist-speed')).toHaveText('350 km/h');await expect(page.locator('#race-assist')).toHaveAttribute('data-pace','accelerate');
- expect(await page.evaluate(()=>Object.keys(localStorage).filter(key=>key!=='jacktools.racer.entry-confirmation.v1').length)).toBe(0);await expect(page.locator('#race-records')).toHaveAttribute('aria-pressed','false');
- await page.locator('#race-records').click();await expect(page.locator('#race-records')).toHaveAttribute('aria-pressed','true');
+ await expect(page.locator('#race-assist')).toBeVisible();expect(await page.evaluate(()=>Object.keys(localStorage).filter(key=>!key.startsWith('jacktools.games.')&&key!=='jacktools.racer.entry-confirmation.v1').length)).toBe(0);
+ await toggleGameSettings(page);await expect(page.locator('#race-line')).toHaveAttribute('aria-pressed','true');
+ await clickGameSetting(page,'#race-line');await expect(page.locator('#race-assist')).toBeHidden();
+ await clickGameSetting(page,'#race-line');await expect(page.locator('#race-line')).toHaveAttribute('aria-pressed','true');await expect(page.locator('#race-assist')).toBeVisible();await expect(page.locator('#race-assist-speed')).toHaveText('350 km/h');await expect(page.locator('#race-assist')).toHaveAttribute('data-pace','accelerate');
+ expect(await page.evaluate(()=>Object.keys(localStorage).filter(key=>!key.startsWith('jacktools.games.')&&key!=='jacktools.racer.entry-confirmation.v1').length)).toBe(0);await expect(page.locator('#race-records')).toHaveAttribute('aria-pressed','false');
+ await clickGameSetting(page,'#race-records');await expect(page.locator('#race-records')).toHaveAttribute('aria-pressed','true');
  const data=await page.evaluate(key=>JSON.parse(localStorage.getItem(key)!),KEY);expect(data.enabled).toBe(true);expect(data.best.points).toBe(0);expect(Object.keys(data).sort()).toEqual(['best','enabled','runs','version']);
- await page.locator('#race-line').click();await expect(page.locator('#race-assist')).toBeHidden();
+ await clickGameSetting(page,'#race-line');await expect(page.locator('#race-assist')).toBeHidden();
  await page.reload();await expect(shell).toHaveAttribute('data-state','ready',{timeout:30000});await expect(page.locator('#race-assist')).toBeVisible();
- await page.locator('#race-options summary').click();await expect(page.locator('#race-records')).toHaveAttribute('aria-pressed','true');await expect(page.locator('#race-personal-bests')).toBeVisible();
- await page.locator('#race-clear-records').click();await expect(page.locator('#race-records')).toHaveAttribute('aria-pressed','true');
- await page.locator('#race-start').click();await expect(shell).toHaveAttribute('data-state','running',{timeout:30000});
+ await toggleGameSettings(page);await expect(page.locator('#race-records')).toHaveAttribute('aria-pressed','true');await expect(page.locator('#race-personal-bests')).toBeVisible();
+ await clickGameSetting(page,'#race-clear-records');await expect(page.locator('#race-records')).toHaveAttribute('aria-pressed','true');
+ await closeGameSettings(page);await page.locator('#race-start').click();await expect(shell).toHaveAttribute('data-state','running',{timeout:30000});
  await page.locator('#race-stage').screenshot({path:info.outputPath('racing-line-and-objective.png')});await page.locator('#race-pause').click();
- const time=await shell.getAttribute('data-time-left');if(!await page.locator('#race-options').evaluate(el=>(el as HTMLDetailsElement).open))await page.locator('#race-options summary').click();await page.locator('#race-line').click();await expect(shell).toHaveAttribute('data-time-left',time!);
+ const time=await shell.getAttribute('data-time-left');await openGameSettings(page);await clickGameSetting(page,'#race-line');await expect(shell).toHaveAttribute('data-time-left',time!);
  await page.locator('#privacy-open').click();await page.locator('#clear-storage').click();expect(await page.evaluate(key=>localStorage.getItem(key),KEY)).toBeNull();await expect(page.locator('#race-records')).toHaveAttribute('aria-pressed','false');
  expect(errors).toEqual([]);
 });
 test('blocked record storage fails gracefully without disabling the racing line or driving',async({page})=>{
  await page.addInitScript(()=>{Storage.prototype.setItem=()=>{throw new DOMException('Blocked','SecurityError');};});
  await page.goto('/en/jacktools-racer/');await expect(page.locator('#race-shell')).toHaveAttribute('data-state','ready',{timeout:30000});
- await page.locator('#race-options summary').click();await page.locator('#race-records').click();await expect(page.locator('#race-records')).toHaveAttribute('aria-pressed','false');await expect(page.locator('#race-record-status')).toContainText('unavailable');
- await expect(page.locator('#race-line')).toHaveAttribute('aria-pressed','true');await expect(page.locator('#race-assist')).toBeVisible();await page.locator('#race-start').click();await expect(page.locator('#race-shell')).toHaveAttribute('data-state',/countdown|running/);
+ await toggleGameSettings(page);await clickGameSetting(page,'#race-records');await expect(page.locator('#race-records')).toHaveAttribute('aria-pressed','false');await expect(page.locator('#race-record-status')).toContainText('unavailable');
+ await expect(page.locator('#race-line')).toHaveAttribute('aria-pressed','true');await expect(page.locator('#race-assist')).toBeVisible();await closeGameSettings(page);await page.locator('#race-start').click();await expect(page.locator('#race-shell')).toHaveAttribute('data-state',/countdown|running/);
 });
 test('coastal ambience, tunnel reverb and draft sounds respect the effects mute',async({page})=>{
  await page.goto('/en/');await page.mouse.click(1,1);

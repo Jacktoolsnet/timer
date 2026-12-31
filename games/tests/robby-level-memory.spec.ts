@@ -1,3 +1,4 @@
+import {setRobbyAudio} from './robby-settings';
 import {test,expect,type Page} from './fixtures';
 import {ROBBY_LAST_LEVEL_KEY} from '../src/lib/robby-storage';
 
@@ -37,7 +38,7 @@ async function ready(page:Page,level:string){
 
   await expect(page.locator('#robby-entry')).toBeHidden();
  }
- await page.locator('#robby-sound').uncheck();await page.locator('#robby-music').uncheck();
+ await setRobbyAudio(page,{sound:false,music:false});
  return shell;
 }
 async function choose(page:Page,index:number){

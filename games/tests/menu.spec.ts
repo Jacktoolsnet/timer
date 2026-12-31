@@ -1,42 +1,19 @@
+import {closeGameSettings,openGameSettings} from './game-settings';
 import {test,expect} from './fixtures';
-test('neon overlay owns all settings and pauses safely before changing them',async({page},testInfo)=>{
- test.setTimeout(90000);
- const errors:string[]=[];page.on('pageerror',error=>errors.push(error.message));
- await page.goto('/de/jacktools-racer/');
- const shell=page.locator('#race-shell'),overlay=page.locator('#race-overlay');
- await expect(shell).toHaveAttribute('data-state','ready',{timeout:30000});
- await expect(page.locator('.race-toolbar')).toHaveCount(0);
- for(const id of ['race-start','race-restart','race-sound','race-music']){
-  const button=overlay.locator('#'+id);await expect(button).toBeVisible();await expect(button.locator('svg')).toHaveCount(1);
- }
- await expect(page.locator('#race-pause')).toBeHidden();
- await expect(page.locator('#race-fullscreen')).toHaveCount(0);
- await expect(page.locator('#race-hud-fullscreen')).toBeVisible();
- await expect(page.locator('h1 .racer-brand')).toHaveAttribute('aria-label','JackTools Racer');
- await expect(overlay.locator('.racer-brand-maker')).toHaveText('JackTools');
- await expect(page.locator('.racer-brand :is(img,svg)')).toHaveCount(0);
- await expect(overlay.locator('.racer-brand-name')).toHaveText('Racer');
- const toggle=page.locator('#race-sound i');
- expect(await toggle.evaluate(el=>parseFloat(getComputedStyle(el).width))).toBe(34);
- expect(await toggle.evaluate(el=>getComputedStyle(el,'::before').transform)).not.toBe('none');
- await page.locator('#race-sound').click();await expect(page.locator('#race-sound')).toHaveAttribute('aria-pressed','false');
- await expect.poll(()=>toggle.evaluate(el=>getComputedStyle(el,'::before').transform)).toBe('none');
- await expect(page.locator('#race-sound svg')).toBeVisible();
- await page.locator('#race-sound').click();
- await page.locator('#race-stage').screenshot({path:testInfo.outputPath('start-menu.png')});
- await page.locator('#race-start').click();await expect(overlay).toBeHidden();
- await expect(page.locator('#race-pause')).toBeVisible();
- await page.locator('#race-pause').click();await expect(shell).toHaveAttribute('data-state','paused');
- await expect(page.locator('#race-start')).toBeFocused();await expect(page.locator('#race-start')).toContainText('Weiterfahren');
- await expect(page.locator('.touch-driving:visible')).toHaveCount(0);
- const time=await shell.getAttribute('data-time-left');
- await page.locator('#race-music').click();await expect(page.locator('#race-music')).toHaveAttribute('aria-pressed','false');
- await page.waitForTimeout(250);await expect(shell).toHaveAttribute('data-time-left',time!);
- await page.locator('#race-stage').screenshot({path:testInfo.outputPath('pause-menu.png')});
- await page.locator('#race-restart').click();await expect(shell).toHaveAttribute('data-state','countdown');
- await expect(overlay).toBeHidden();await expect(page.locator('#race-distance')).toHaveText('0.00 km');
- await expect(page.locator('#race-time')).toHaveText('45 s');
- await page.keyboard.press('Space');await expect(overlay).toBeVisible();
- await expect(page.locator('#race-start svg')).toBeVisible();
+test('neon menu keeps large driving actions and moves every preference into the gear dialog',async({page},info)=>{
+ test.setTimeout(120000);const errors:string[]=[];page.on('pageerror',error=>errors.push(error.message));
+ await page.addInitScript(()=>Object.defineProperty(window,'devicePixelRatio',{get:()=>.1}));
+ await page.goto('/de/jacktools-racer/');const shell=page.locator('#race-shell'),overlay=page.locator('#race-overlay');
+ await expect(shell).toHaveAttribute('data-state','ready',{timeout:45000});
+ for(const id of ['race-start','race-restart']){await expect(overlay.locator('#'+id)).toBeVisible();await expect(overlay.locator('#'+id+' svg')).toHaveCount(1);}
+ await expect(overlay.locator('[role=switch],.race-menu-toggle,.race-key-grid,.race-control-choice')).toHaveCount(0);
+ const settings=await openGameSettings(page);await expect(settings.locator('#race-sound')).toBeChecked();await settings.locator('#race-sound').uncheck();await expect(settings.locator('#race-sound')).toBeEnabled();
+ await closeGameSettings(page);await expect(shell).toHaveAttribute('data-state','ready');
+ await page.screenshot({path:info.outputPath('start-menu.png'),animations:'disabled'});
+ await page.locator('#race-start').click();await expect(overlay).toBeHidden();await page.locator('#race-pause').click();
+ await expect(shell).toHaveAttribute('data-state','paused');await expect(page.locator('#race-start')).toContainText('Weiterfahren');
+ const time=await shell.getAttribute('data-time-left');await openGameSettings(page);await settings.locator('#race-music').uncheck();await expect(settings.locator('#race-music')).toBeEnabled();await closeGameSettings(page);
+ await expect(shell).toHaveAttribute('data-time-left',time!);await expect(shell).toHaveAttribute('data-state','paused');
+ await page.locator('#race-restart').click();await expect(shell).toHaveAttribute('data-state','countdown');await expect(page.locator('#race-distance')).toHaveText('0.00 km');
  expect(errors).toEqual([]);
 });

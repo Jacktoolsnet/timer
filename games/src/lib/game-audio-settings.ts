@@ -1,7 +1,7 @@
 import {GAME_EXIT_REQUEST,gameExitOpen} from './game-viewport';
 
 type AudioControl=HTMLInputElement|HTMLButtonElement;
-/** A second view of the existing channel controls, never a second audio engine.
+/** Uses the game’s channel controls directly, or synchronizes a second view. Never a second audio engine.
  * Resuming is delegated to the game's normal three-second countdown path. */
 export function connectGameAudioSettings(shell:HTMLElement,session:{
  controls:{sound:AudioControl;music:AudioControl};
@@ -34,7 +34,7 @@ export function connectGameAudioSettings(shell:HTMLElement,session:{
  // including the initially focused, non-tabbable heading. Escape closes natively.
  dialog.addEventListener('keydown',event=>{
   event.stopPropagation();if(event.key!=='Tab')return;
-  const controls=Array.from(dialog.querySelectorAll<HTMLElement>('button:not(:disabled),input:not(:disabled)')).filter(el=>el.getClientRects().length);
+  const controls=Array.from(dialog.querySelectorAll<HTMLElement>('button:not(:disabled),input:not(:disabled),summary,a[href],select:not(:disabled),textarea:not(:disabled)')).filter(el=>el.getClientRects().length);
   const first=controls[0],last=controls.at(-1);if(!first||!last)return;
   if(event.shiftKey&&(document.activeElement===first||document.activeElement===title)){event.preventDefault();last.focus();}
   else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first.focus();}

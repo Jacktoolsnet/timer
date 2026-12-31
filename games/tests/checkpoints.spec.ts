@@ -1,3 +1,4 @@
+import {clickGameSetting,closeGameSettings,toggleGameSettings} from './game-settings';
 import {test,expect} from './fixtures';
 test('countdown and clock pause, timeout shows results, restart resets the run',async({page},testInfo)=>{
  test.skip(testInfo.project.name==='mobile','Desktop lifecycle test; touch driving is covered separately.');test.setTimeout(240000); // Software WebGL, including both mirrors, advances fewer frames per wall-clock second.
@@ -14,23 +15,23 @@ test('countdown and clock pause, timeout shows results, restart resets the run',
  });
  const shell=page.locator('#race-shell');
  await page.goto('/de/jacktools-racer/');await expect(shell).toHaveAttribute('data-state','ready',{timeout:30000});
- await page.locator('#race-start').click();await expect(shell).toHaveAttribute('data-state','countdown');
+ await closeGameSettings(page);await page.locator('#race-start').click();await expect(shell).toHaveAttribute('data-state','countdown');
  await page.keyboard.down('ArrowUp');await page.waitForTimeout(450);await page.locator('#race-pause').click();await page.keyboard.up('ArrowUp');
  await expect(shell).toHaveAttribute('data-state','paused');await expect(page.locator('#race-speed')).toHaveText('0');await expect(page.locator('#race-distance')).toHaveText('0.00 km');
  const countdownTime=await shell.getAttribute('data-time-left');await page.waitForTimeout(650);await expect(shell).toHaveAttribute('data-time-left',countdownTime!);
- await page.locator('#race-start').click();await expect(shell).toHaveAttribute('data-state','running',{timeout:30000});
+ await closeGameSettings(page);await page.locator('#race-start').click();await expect(shell).toHaveAttribute('data-state','running',{timeout:30000});
  await page.locator('#race-pause').click();const frozenTime=await shell.getAttribute('data-time-left');await page.waitForTimeout(650);await expect(shell).toHaveAttribute('data-time-left',frozenTime!);
- await page.locator('#race-start').click();
+ await closeGameSettings(page);await page.locator('#race-start').click();
  await page.evaluate(()=>(window as unknown as {fastCheckpointClock:boolean}).fastCheckpointClock=true);
  await expect(shell).toHaveAttribute('data-state','finished',{timeout:180000});
  await expect(page.locator('#race-rank-dialog')).toBeVisible();await page.locator('#race-rank-cancel').click();
  await expect(page.locator('#race-time')).toHaveText('0 s');await expect(page.locator('#race-results')).toBeVisible();await expect(page.locator('#race-result-points')).toHaveText('0');await expect(page.locator('#race-result-near')).toHaveText('0');await expect(page.locator('#race-result-combo')).toHaveText('×1');await expect(page.locator('#race-run-note')).toBeVisible();await expect(page.locator('#race-result-checkpoints')).toHaveText('0');await expect(page.locator('#race-pause')).toBeDisabled();
- await page.locator('#race-options summary').click();await page.locator('#race-records').click();
+ await toggleGameSettings(page);await clickGameSetting(page,'#race-records');
  expect(await page.evaluate(()=>JSON.parse(localStorage.getItem('jacktools.neon-racer.records.v1')!).runs)).toBe(1);
- await page.locator('#race-records').click();expect(await page.evaluate(()=>localStorage.getItem('jacktools.neon-racer.records.v1'))).toBeNull();
+ await clickGameSetting(page,'#race-records');expect(await page.evaluate(()=>localStorage.getItem('jacktools.neon-racer.records.v1'))).toBeNull();
  const finalDistance=await page.locator('#race-distance').textContent();await page.waitForTimeout(400);await expect(page.locator('#race-distance')).toHaveText(finalDistance!);
  await page.screenshot({path:testInfo.outputPath('checkpoint-results.png'),fullPage:true});
- await page.locator('#race-start').click();await page.evaluate(()=>(window as unknown as {fastCheckpointClock:boolean}).fastCheckpointClock=false);
+ await closeGameSettings(page);await page.locator('#race-start').click();await page.evaluate(()=>(window as unknown as {fastCheckpointClock:boolean}).fastCheckpointClock=false);
  await expect(shell).toHaveAttribute('data-state','countdown');await expect(page.locator('#race-time')).toHaveText('45 s');await expect(page.locator('#race-results')).toBeHidden();expect(errors).toEqual([]);
 });
 
@@ -57,7 +58,7 @@ test('HUD groups instruments on the left and shows a live track radar on the rig
  await expect(page.locator('#race-progress')).toHaveCount(0);
  await expect(page.locator('#race-feedback')).toHaveCount(0);
  const initialMap=await radar.evaluate(el=>(el as HTMLCanvasElement).toDataURL());
- await page.locator('#race-start').click();
+ await closeGameSettings(page);await page.locator('#race-start').click();
  await expect(shell).toHaveAttribute('data-state','running',{timeout:30000});
  await expect(page.locator('#race-countdown')).toBeHidden({timeout:15000});
  await expect(page.locator('#race-time')).not.toHaveText('45 s');

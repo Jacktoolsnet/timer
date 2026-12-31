@@ -1,3 +1,4 @@
+import {clickGameSetting,closeGameSettings,toggleGameSettings} from './game-settings';
 import {test,expect} from './fixtures';
 type MockPad={index:number;connected:boolean;mapping:string;axes:number[];buttons:{value:number;pressed:boolean;touched:boolean}[]};
 type PadWindow=Window&{mockRacePad:MockPad};
@@ -14,8 +15,8 @@ test('standard gamepad drives with analog triggers, pauses once per press and sa
  await expect(shell).toHaveAttribute('data-state','ready',{timeout:30000});
  await expect(page.locator('#race-pad-hint')).toContainText('Gamepad bereit');await expect(page.locator('#race-points')).toHaveText('0');await expect(page.locator('#race-combo')).toHaveText('×1');
  // Isolate analogue steering/trigger integration from lift-off deceleration.
- await page.locator('#race-options summary').click();await page.locator('#race-hold-speed').click();
- await page.locator('#race-start').click();await expect(shell).toHaveAttribute('data-state','running',{timeout:30000});
+ await toggleGameSettings(page);await clickGameSetting(page,'#race-hold-speed');
+ await closeGameSettings(page);await page.locator('#race-start').click();await expect(shell).toHaveAttribute('data-state','running',{timeout:30000});
  await press(7,.55);await expect.poll(async()=>Number(await page.locator('#race-speed').textContent()),{timeout:25000}).toBeGreaterThan(20);await press(7,0);
  await expect.poll(async()=>Number((await page.locator('#race-points').textContent())?.replace(/\D/g,'')||0),{timeout:20000}).toBeGreaterThan(0);
  const before=Number(await shell.getAttribute('data-offset'));
@@ -29,6 +30,6 @@ test('standard gamepad drives with analog triggers, pauses once per press and sa
  await page.evaluate(()=>(window as unknown as PadWindow).mockRacePad.connected=false);
  await expect(shell).toHaveAttribute('data-state','paused');await expect(page.locator('#race-overlay-body')).toContainText('Controller getrennt');
  await page.locator('#race-stage').screenshot({path:info.outputPath('arcade-controller-pause.png')});
- await page.locator('#race-restart').click();await expect(page.locator('#race-points')).toHaveText('0');await expect(page.locator('#race-combo')).toHaveText('×1');
- expect(await page.evaluate(()=>Object.keys(localStorage).filter(key=>key!=='jacktools.racer.entry-confirmation.v1').length)).toBe(0);expect(errors).toEqual([]);
+ await closeGameSettings(page);await page.locator('#race-restart').click();await expect(page.locator('#race-points')).toHaveText('0');await expect(page.locator('#race-combo')).toHaveText('×1');
+ expect(await page.evaluate(()=>Object.keys(localStorage).filter(key=>!key.startsWith('jacktools.games.')&&key!=='jacktools.racer.entry-confirmation.v1').length)).toBe(0);expect(errors).toEqual([]);
 });

@@ -28,7 +28,7 @@ for(const route of ['jacktools-racer-circuit','jacktools-racer-speedway'])test(r
  await expect.poll(()=>finished.count(),{timeout:15000}).toBeGreaterThan(1);
  expect(await finished.count()).toBeLessThan(8);
  await expect(finished).toHaveCount(8,{timeout:45000});
- const actions=page.locator('.circuit-primary-actions'),publish=page.locator('#circuit-publish'),restart=page.locator('#circuit-start');
+ const actions=page.locator('#circuit-overlay .game-play-actions'),publish=page.locator('#circuit-publish'),restart=page.locator('#circuit-start');
  await actions.scrollIntoViewIfNeeded();await expect(publish).toBeVisible();await expect(restart).toBeVisible();
  const a=(await publish.boundingBox())!,b=(await restart.boundingBox())!;
  expect(Math.abs(a.y-b.y)).toBeLessThan(1);expect(Math.abs(a.height-b.height)).toBeLessThan(1);

@@ -1,3 +1,4 @@
+import {setRobbyAudio} from './robby-settings';
 import {test,expect} from './fixtures';
 import {robbyCellBox} from '../src/lib/robby-tap';
 import {robbyBoardFrame} from '../src/lib/robby-board-view';
@@ -72,7 +73,7 @@ test('real tapping survives portrait/landscape rotation and optional fullscreen 
  const errors:string[]=[];page.on('pageerror',e=>errors.push(e.message));
  await page.setViewportSize({width:390,height:844});await page.goto('/en/jacktools-robby-quest/');
  const shell=page.locator('#robby-shell');await expect(shell).toHaveAttribute('data-state','ready',{timeout:60000});
- await page.locator('#robby-music').uncheck();await page.locator('#robby-sound').uncheck();await page.locator('#robby-start').click();
+ await setRobbyAudio(page,{music:false});await setRobbyAudio(page,{sound:false});await page.locator('#robby-start').click();
  await expect(shell).toHaveAttribute('data-state','playing',{timeout:45000});
  await expect(page.locator('.robby-orientation-hint')).toBeVisible();
  const tap=async(x:number,y:number)=>{

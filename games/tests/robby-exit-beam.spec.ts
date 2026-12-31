@@ -1,3 +1,4 @@
+import {setRobbyAudio} from './robby-settings';
 import {test,expect,type Page} from './fixtures';
 async function setup(page:Page,reduced:boolean,level=0){
  await page.emulateMedia({reducedMotion:reduced?'reduce':'no-preference'});
@@ -14,7 +15,7 @@ async function setup(page:Page,reduced:boolean,level=0){
  });
  await page.goto('/de/jacktools-robby-quest/');const shell=page.locator('#robby-shell');await expect(shell).toHaveAttribute('data-state','ready',{timeout:45000});
  await expect(page.locator('#robby-entry')).toBeHidden();
- await page.locator('#robby-sound').uncheck();await page.locator('#robby-music').uncheck();
+ await setRobbyAudio(page,{sound:false,music:false});
  if(level){await page.locator('#robby-level-open').click();await page.locator(`[data-robby-level="${level}"]`).click();}
  else await page.locator('#robby-start').click();
  await expect(shell).toHaveAttribute('data-state','playing',{timeout:45000});

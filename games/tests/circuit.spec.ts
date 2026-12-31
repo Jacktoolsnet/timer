@@ -1,3 +1,4 @@
+import {clickGameSetting,closeGameSettings} from './game-settings';
 import {test,expect} from './fixtures';
 import {circuitSelectionCopy} from '../src/lib/circuit-selection-copy';
 import type {Language} from '../src/lib/i18n';
@@ -28,7 +29,7 @@ test('circuit drives from sixth, supports pause countdown, settings, custom keys
  });
  await page.goto('/de/jacktools-racer-circuit/');const shell=page.locator('#circuit-shell');await expect(shell).toHaveAttribute('data-state','ready',{timeout:45000});
  await expect(page.locator('#circuit-position')).toHaveText('6 / 8');await expect(page.locator('#circuit-map')).toHaveAttribute('data-opponents','7');expect(tickets).toHaveLength(0);
- await page.locator('#circuit-start').click();await expect(shell).toHaveAttribute('data-state','countdown');await expect(shell).toHaveAttribute('data-state','running',{timeout:30000});
+ await closeGameSettings(page);await page.locator('#circuit-start').click();await expect(shell).toHaveAttribute('data-state','countdown');await expect(shell).toHaveAttribute('data-state','running',{timeout:30000});
  await expect.poll(()=>tickets.length).toBe(1);expect(tickets[0].board).toEqual({game:'jacktools-racer',mode:'circuit',track:'neon-ring',ruleset:'neon-ring-v1'});
  if(info.project.name==='mobile'){
   const gas=page.locator('[data-race-touchpad]');await gas.scrollIntoViewIfNeeded();const bounds=await gas.boundingBox();await page.mouse.move(bounds!.x+bounds!.width/2,bounds!.y+bounds!.height*.12);await page.mouse.down();
@@ -39,12 +40,12 @@ test('circuit drives from sixth, supports pause countdown, settings, custom keys
  }
  await page.locator('#circuit-stage').screenshot({path:info.outputPath('neon-ring-driving.png')});
  await page.keyboard.press('Space');await expect(shell).toHaveAttribute('data-state','paused');const distance=await shell.getAttribute('data-distance');await page.waitForTimeout(200);await expect(shell).toHaveAttribute('data-distance',distance!);
- await page.locator('#circuit-line').click();await expect(page.locator('#circuit-line')).toHaveAttribute('aria-pressed','false');
- await page.locator('#circuit-sound').click();await expect(page.locator('#circuit-sound')).toHaveAttribute('aria-pressed','false');await expect(page.locator('#circuit-music')).toHaveAttribute('aria-pressed','true');
+ await clickGameSetting(page,'#circuit-line');await expect(page.locator('#circuit-line')).toHaveAttribute('aria-pressed','false');
+ await clickGameSetting(page,'#circuit-sound');await expect(page.locator('#circuit-sound')).not.toBeChecked();await expect(page.locator('#circuit-music')).toBeChecked();
  await page.locator('.circuit-menu details').first().locator('summary').click();await page.locator('[data-circuit-bind=gas]').click();await page.keyboard.press('KeyW');await expect(page.locator('[data-circuit-bind=gas] kbd')).toHaveText('W');
  await page.locator('#circuit-reset-keys').click();await expect(page.locator('[data-circuit-bind=gas] kbd')).toHaveText('↑');
  await page.locator('#circuit-board summary').click();await expect(page.locator('#circuit-board-list')).toContainText('3:00.000');
- await page.locator('#circuit-start').click();await expect(shell).toHaveAttribute('data-state','countdown');await expect(shell).toHaveAttribute('data-distance',distance!);await expect(shell).toHaveAttribute('data-state','running',{timeout:30000});expect(tickets).toHaveLength(1);
+ await closeGameSettings(page);await page.locator('#circuit-start').click();await expect(shell).toHaveAttribute('data-state','countdown');await expect(shell).toHaveAttribute('data-distance',distance!);await expect(shell).toHaveAttribute('data-state','running',{timeout:30000});expect(tickets).toHaveLength(1);
  await page.keyboard.press('Space');await expect(shell).toHaveAttribute('data-state','paused');await expect(page.locator('#circuit-privacy')).toBeVisible();
  expect(errors).toEqual([]);await expect(page.locator('script[src*="googlesyndication"]')).toHaveCount(0);
 });

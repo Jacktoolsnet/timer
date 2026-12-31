@@ -1,3 +1,4 @@
+import {setRobbyAudio} from './robby-settings';
 import {test,expect} from './fixtures';
 test('a belt-driven crate triggers the sideways impact and loss menu',async({page},info)=>{
  test.setTimeout(120000);if(info.project.name==='desktop')await page.setViewportSize({width:1024,height:700});
@@ -9,7 +10,7 @@ test('a belt-driven crate triggers the sideways impact and loss menu',async({pag
  });
  await page.goto('/de/jacktools-robby-quest/');const shell=page.locator('#robby-shell');await expect(shell).toHaveAttribute('data-state','ready',{timeout:45000});
  await expect(page.locator('#robby-entry')).toBeHidden();
- await page.locator('#robby-sound').uncheck();await page.locator('#robby-music').uncheck();await page.locator('#robby-start').click();
+ await setRobbyAudio(page,{sound:false,music:false});await page.locator('#robby-start').click();
  await expect(shell).toHaveAttribute('data-state','impact',{timeout:45000});
  await expect(page.locator('#robby-view')).toHaveAttribute('data-impact-pose','crushed');
  await expect(shell).toHaveAttribute('data-state','lost',{timeout:30000});expect(errors).toEqual([]);

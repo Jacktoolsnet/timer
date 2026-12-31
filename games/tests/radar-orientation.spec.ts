@@ -1,3 +1,4 @@
+import {clickGameSetting,closeGameSettings,toggleGameSettings} from './game-settings';
 import {test,expect} from './fixtures';
 test('map defaults to heading up, switches immediately and retains choice across new runs without storage',async({page},info)=>{
  test.setTimeout(90000);const errors:string[]=[];page.on('pageerror',e=>errors.push(e.message));
@@ -6,16 +7,16 @@ test('map defaults to heading up, switches immediately and retains choice across
  await expect(shell).toHaveAttribute('data-state','ready',{timeout:30000});
  await expect(radar).toHaveAttribute('data-orientation','heading');await expect(page.locator('#race-radar-mode')).toHaveText('↑ Fahrtrichtung');
  const before=await radar.evaluate(el=>(el as HTMLCanvasElement).toDataURL());
- await page.locator('#race-options summary').click();const button=page.locator('#race-map-orientation');
+ await toggleGameSettings(page);const button=page.locator('#race-map-orientation');
  await expect(button).toHaveText('Karte: Fahrtrichtung oben');await expect(button).toHaveAttribute('aria-pressed','true');
- await button.click();await expect(radar).toHaveAttribute('data-orientation','north');await expect(button).toHaveText('Karte: Norden oben');await expect(button).toHaveAttribute('aria-pressed','false');await expect(page.locator('#race-radar-mode')).toHaveText('N ↑');
+ await clickGameSetting(page,'#race-map-orientation');await expect(radar).toHaveAttribute('data-orientation','north');await expect(button).toHaveText('Karte: Norden oben');await expect(button).toHaveAttribute('aria-pressed','false');await expect(page.locator('#race-radar-mode')).toHaveText('N ↑');
  expect(await radar.evaluate(el=>(el as HTMLCanvasElement).toDataURL())).not.toBe(before);
- await page.locator('#race-restart').click();await expect(shell).toHaveAttribute('data-state','countdown');await page.keyboard.press('Space');await expect(shell).toHaveAttribute('data-state','paused');
+ await closeGameSettings(page);await page.locator('#race-restart').click();await expect(shell).toHaveAttribute('data-state','countdown');await page.keyboard.press('Space');await expect(shell).toHaveAttribute('data-state','paused');
  await expect(radar).toHaveAttribute('data-orientation','north');await expect(button).toHaveText('Karte: Norden oben');
- await button.click();await expect(radar).toHaveAttribute('data-orientation','heading');
- await page.locator('#race-start').click();await expect(shell).toHaveAttribute('data-state','running',{timeout:30000});
+ await clickGameSetting(page,'#race-map-orientation');await expect(radar).toHaveAttribute('data-orientation','heading');
+ await closeGameSettings(page);await page.locator('#race-start').click();await expect(shell).toHaveAttribute('data-state','running',{timeout:30000});
  expect(await page.locator('.race-radar figcaption').evaluate(el=>el.scrollWidth<=el.clientWidth+1)).toBe(true);
  await page.locator('#race-stage').screenshot({path:info.outputPath('heading-up-map.png')});
  await page.keyboard.press('Space');await expect(shell).toHaveAttribute('data-state','paused');
- expect(await page.evaluate(()=>Object.keys(localStorage).filter(key=>key!=='jacktools.racer.entry-confirmation.v1').length)).toBe(0);expect(errors).toEqual([]);
+ expect(await page.evaluate(()=>Object.keys(localStorage).filter(key=>!key.startsWith('jacktools.games.')&&key!=='jacktools.racer.entry-confirmation.v1').length)).toBe(0);expect(errors).toEqual([]);
 });

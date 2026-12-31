@@ -1,3 +1,4 @@
+import {setRobbyAudio} from './robby-settings';
 import {test,expect} from './fixtures';
 import {robbyCampaignCopy} from '../src/lib/robby-campaign-copy';
 import {robbyCellBox} from '../src/lib/robby-tap';
@@ -13,7 +14,7 @@ test('chapter three: distinct spatial workshops and localized journey on desktop
   const copy=robbyCampaignCopy(lang);await page.goto(`/${lang}/jacktools-robby-quest/`,{waitUntil:'domcontentloaded'});
   const shell=page.locator('#robby-shell');await expect(shell).toHaveAttribute('data-state','ready',{timeout:45000});
   if(await page.locator('#robby-entry').isVisible()){await expect(page.locator('#robby-entry')).toBeHidden();}
-  await page.locator('#robby-sound').uncheck();await page.locator('#robby-music').uncheck();await page.locator('#robby-level-open').click();
+  await setRobbyAudio(page,{sound:false,music:false});await page.locator('#robby-level-open').click();
   await expect(page.locator('#robby-chapter-2')).toContainText(copy.chapters[2]);
   for(let i=20;i<30;i++)await expect(page.locator(`[data-robby-level="${i}"] .robby-level-card-title`)).toHaveText(copy.titles[i]);
   for(const level of lang==='de'?[20,22,25,29]:[20]){
@@ -44,7 +45,7 @@ test('level 21 opens two different workrooms with a ledge push and leftward deli
  test.setTimeout(300000);page.setDefaultTimeout(30000);const errors:string[]=[];page.on('pageerror',e=>errors.push(e.message));
  await page.goto('/de/jacktools-robby-quest/');const shell=page.locator('#robby-shell');await expect(shell).toHaveAttribute('data-state','ready',{timeout:45000});
  await expect(page.locator('#robby-entry')).toBeHidden();
- await page.locator('#robby-sound').uncheck();await page.locator('#robby-music').uncheck();
+ await setRobbyAudio(page,{sound:false,music:false});
  await page.locator('#robby-level-open').click();await page.locator('[data-robby-level="20"]').click();
  await expect(shell).toHaveAttribute('data-state','playing',{timeout:45000});
  const tap=async(x:number,y:number)=>{

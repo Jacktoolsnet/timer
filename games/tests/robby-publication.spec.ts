@@ -1,3 +1,4 @@
+import {setRobbyPublication} from './robby-settings';
 import {test,expect} from './fixtures';
 async function setup(page:import('@playwright/test').Page,onSubmit:(n:number)=>number=()=>201){
  let submissions=0;
@@ -26,7 +27,7 @@ async function drive(page:import('@playwright/test').Page){
  await expect(page.locator('#robby-shell')).toHaveAttribute('data-state','playing',{timeout:30000});await page.locator('#robby-stage').focus();await page.keyboard.down('ArrowRight');
 }
 async function mode(page:import('@playwright/test').Page,value:string){
- await page.locator('#robby-pause').click();await page.locator('.robby-menu [data-robby-board-open]').click();if(!await page.locator('.robby-board-settings').evaluate(el=>(el as HTMLDetailsElement).open))await page.locator('.robby-board-settings summary').click();await page.locator(`#robby-board [data-publication-value="${value}"]`).click();await page.locator('#robby-board-back').click();await page.locator('#robby-start').click();
+ await page.locator('#robby-pause').click();await setRobbyPublication(page,value as 'ask'|'always'|'never');await page.locator('#robby-start').click();
 }
 test('backend lost during a level: continue automatically without ever opening the publication question',async({page})=>{
  test.setTimeout(150000);const count=await setup(page);let previews=0;

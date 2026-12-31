@@ -231,10 +231,12 @@ Browserregressionen: `tests/game-result-support.spec.ts`.
 
 Racer (Endloslauf, Neon-Ring und Speedway), JackInvaders und Robby Quest haben
 wie JackDoku ein Zahnrad im HUD. Das kompakte, in DE/EN/ES/FR übersetzte Fenster
-enthält ausschließlich getrennte Slide-Toggles für Musik und Geräusche.
-`GameAudioSettings.astro` und `game-audio-settings.ts` spiegeln die vorhandenen
-Pausenmenü-Schalter; es entstehen weder eine zweite Audio-Engine noch abweichende
-Kanalzustände. Die bisherigen Menüschalter bleiben als synchronisierte Abkürzungen.
+enthält getrennte Slide-Toggles für Musik und Geräusche sowie gegebenenfalls
+spielspezifische Optionen. Robby Quest bündelt hier zusätzlich die
+Veröffentlichungspräferenz; seine Audio-Schalter liegen ausschließlich im Dialog.
+`GameAudioSettings.astro` und `game-audio-settings.ts` verwenden die vorhandene
+Audio-Engine und dieselben Kanalzustände. Die tatsächlichen Audio-Schalter aller
+Arcade-Spiele stehen ausschließlich im Einstellungsdialog, nicht doppelt im Pausenmenü.
 
 Öffnen während einer Partie pausiert den echten Controller und leert gehaltene
 Eingaben. Fertig, X und Escape führen über den bestehenden **3–2–1-Countdown**
@@ -647,6 +649,34 @@ wird erst durch Losfahren/Weiterfahren (oder eine bewusste Audio-Einstellung)
 erzeugt; vor dem ersten Klick bleibt die Seite stumm. Beide Kanäle sind weiter
 unabhängig abschaltbar. Ohne Audio-Unterstützung bleibt das Spiel fahrbar.
 
+### Racer und JackInvaders: Spielaktionen statt Einstellungen im Pausenmenü
+
+Start/Fortsetzen und Neustart sind große, nebeneinander angeordnete Kacheln mit
+zentriertem Icon über dem Text (`GamePlayActions.astro`), analog zu JackDoku.
+Dies gilt beim Racer für Endlosfahrt, Neon-Ring und Speedway sowie bei JackInvaders.
+Nach einem Rundstreckenrennen stehen Veröffentlichung und neue Fahrt nebeneinander.
+Bestenlisten, Rückblicke, Datenschutz sowie Fahrzeug-/Strecken-/Moduswahl bleiben
+im Spielmenü erreichbar; sie sind keine versteckten Einstellungen.
+
+`RacerSettings.astro` bündelt im Zahnrad-Overlay Geräusche, Musik, Ideallinie,
+Tempohalten, Steuerungsart und Tastaturbelegung. In der Endlosfahrt kommen
+Kartenausrichtung und die getrennte freiwillige Bestwertspeicherung samt Löschen
+hinzu. JackInvaders bündelt dort Geräusche, Musik und automatisches Feuern.
+Keine zusätzlichen Einstellungen oder versteckten Audio-Steuerungen im Pausenmenü.
+Auf breiten Displays wird das Racer-Fenster zweispaltig, auf schmalen einspaltig;
+Kopfzeile und Fertig bleiben erreichbar, nur der Inhalt scrollt bei Platzmangel.
+
+Tasten werden innerhalb des Modals erfasst, bevor die allgemeinen Spielkürzel
+unterdrückt werden: Duplikate/reservierte Tasten bleiben verboten, Escape bricht
+zuerst nur die Erfassung ab, Tab/Fokuswechsel oder Schließen beenden sie ebenfalls.
+Zurücksetzen stellt Pfeile/Leertaste wieder her. Dialogfokus schließt die aufklappbare
+Tastaturgruppe ein; dahinter fahren/schießen weder Tastatur noch Gamepad weiter.
+Schließen aus einer laufenden Partie setzt weiterhin über 3–2–1 fort; aus dem
+Pausenmenü bleibt das Spiel pausiert. Alle Optionen und Aktionen in DE/EN/ES/FR.
+
+Regressionen: `tests/arcade-menu-settings.spec.ts`, `tests/game-audio-settings.spec.ts`,
+`tests/keyboard.spec.ts` und `tests/invaders-settings.spec.ts`.
+
 ### Spurwahl und Überholen
 Gegner erkennen langsamere Fahrzeuge und den Spieler bis zu 190 m voraus und
 prüfen beide Nachbarspuren. Sie überholen bei freiem Fahrweg, bleiben bei belegten
@@ -820,7 +850,7 @@ wird aber nicht gespeichert. Bremsen, Bande und Kollisionen haben immer Vorrang;
 Boosts behalten ihre bisherigen Halte- und Abklingphasen.
 
 ## Freie Tastaturbelegung
-„Tastaturbelegung“ im Start-/Pausenmenü erlaubt eigene Tasten für Gas, Bremse,
+„Tastaturbelegung“ im Zahnrad-Overlay erlaubt eigene Tasten für Gas, Bremse,
 Links, Rechts und Pause. Die Standardbelegung ist ↑ / ↓ / ← / → / Leertaste;
 „Zurücksetzen“ stellt sie mit einem Klick wieder her. WASD/P sind keine versteckten
 Zweitbelegungen mehr, können aber frei zugewiesen werden. Alle Anzeigen verwenden
@@ -1872,16 +1902,26 @@ in allen Sprachen. Eine zusätzliche Prüfung deckt Auswahl im Vollbild und den
 Neustart bei Level 1 ab. Bestehende Leveltests wählen jetzt über die Zeilen und
 pausieren für ihre Spielbrett-Prüfungen den ersten Countdown-Frame über den echten HUD.
 
-### Robby Quest: gruppiertes Start-/Pausenmenü
+### Robby Quest: aufgeräumtes Start-/Pausenmenü
 
-Die Spielaktionen stehen als eigene Gruppe **Abenteuer** zusammen: Start bzw.
-Fortsetzen als Hauptaktion, darunter Levelwahl und Neustart nebeneinander.
-**Einstellungen** bündelt ausschließlich Sound und Musik. Vollbild wird nur über
-den Icon-Button im Spielheader ein- und ausgeschaltet. Auf kleinen Geräten stehen
-die Audio-Einstellungen untereinander. Hilfe, Datenschutz/Daten
-und Rückkehr zur Games-Seite bleiben davon getrennt. Native Fieldsets/Legenden
-machen die Gruppierung auch für assistive Technik nachvollziehbar. Überschriften
-sind in DE/EN/ES/FR übersetzt; IDs und bestehende Spiel-/Schalterfunktionen bleiben.
+„Abenteuer starten“ bzw. „Fortsetzen“ und „Level neu starten“ sind zwei große,
+nebeneinander angeordnete Kacheln mit zentriertem Icon über dem Text – analog
+zu JackDoku. Darunter liegt die Levelwahl; Bestenliste und Datenschutz bleiben
+separat zugänglich. Die Kacheln behalten auch auf schmalen Geräten zwei Spalten,
+während ihre Beschriftungen umbrechen dürfen. Ein Neustart aus dem Pausenmenü
+setzt das aktuelle Level direkt zurück und beginnt mit drei Sekunden Countdown.
+Die bestehende abbrechbare Rückfrage bei der R-Taste während des Spielens bleibt.
+
+Sound, Musik und „Ergebnisse veröffentlichen“ stehen ausschließlich im
+Zahnrad-Overlay, nicht zusätzlich im Pausenmenü oder in der Bestenliste. Die
+Audio-Schalter sind die tatsächlichen Spielsteuerungen, keine versteckten Kopien.
+Die Veröffentlichungspräferenz gilt weiterhin nur für die offene Spielsitzung,
+startet mit „Nach jedem Level fragen“ und ist jederzeit im Einstellungsmenü änderbar.
+Ein Fehler bei automatischer Veröffentlichung bleibt im Pausenmenü sichtbar.
+Schließen der Einstellungen während einer Partie setzt diese erst nach dem
+Drei-Sekunden-Countdown fort; aus einem pausierten Menü bleibt das Spiel pausiert.
+Vollbild wird unverändert über den Header-Button gesteuert. Alle vier Sprachen,
+Tastaturfokus und responsive Layouts werden berücksichtigt.
 
 ### Robby Quest: Kopfzeile der Levelreise
 
@@ -1961,8 +2001,8 @@ Ergebnis bleibt vorgemerkt und die Sitzungspräferenz unverändert.
 - Auswahl gilt ausschließlich in dieser geöffneten Spielsitzung, nicht im
   LocalStorage; Neuladen beginnt wieder mit Nachfragen. Sie ist unabhängig von
   den Bestätigungen zu Datenschutzhinweisen und Nutzungsbedingungen; diese erteilen keine Veröffentlichungserlaubnis.
-- Beide Auswahlfelder im Pausenmenü unter „So wird gespielt“ sowie oben in der
-  Bestenliste sind synchron: Nachfragen / automatisch / nicht veröffentlichen.
+- Im Zahnrad-Overlay lässt sich die Präferenz ändern: Nachfragen / automatisch /
+  nicht veröffentlichen. Die Auswahl im Ergebnisdialog bleibt damit synchron.
 - Automatische Veröffentlichung läuft im Hintergrund, ohne den nächsten Level
   auf ein Netzwerk warten zu lassen. Bei Fehler bleibt das Ergebnis vorgemerkt,
   die Auswahl fällt auf Nachfragen zurück (sofern inzwischen nicht geändert),

@@ -2,7 +2,6 @@
 import GamePublicationNotice from './GamePublicationNotice.astro';
 import {robbyBoardCopy} from '../lib/robby-board-copy';
 import {LEADERBOARD_PERIODS} from '../lib/robby-leaderboard';
-import RobbyPublishPreference from './RobbyPublishPreference.astro';
 import RaceIcon from './RaceIcon.astro';
 import RobbyLevelPreview from './RobbyLevelPreview.astro';
 import {robbyCampaignCopy} from '../lib/robby-campaign-copy';
@@ -15,7 +14,6 @@ const {lang,levelTitles}=Astro.props as {lang:Language;levelTitles:string[]},t=r
  <header class="robby-journey-heading"><button id="robby-board-back" type="button" aria-label={t.back} title={t.back}><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M19 12H5m6-6-6 6 6 6"/></svg></button><div><p class="robby-journey-eyebrow">JACKTOOLS / ROBBY QUEST</p><h2 id="robby-board-title" tabindex="-1">{t.title}</h2></div></header>
  <p class="robby-board-rule">{t.ranking}</p>
  <div class="robby-board-periods" role="group" aria-label={t.title}>{LEADERBOARD_PERIODS.map((period,i)=><button type="button" data-robby-period={period} aria-pressed={i===0?'true':'false'}>{t.leaderboardPeriods[i]}</button>)}</div>
- <details class="robby-board-settings"><summary>{t.preference}</summary><RobbyPublishPreference lang={lang}/></details>
  <div id="robby-board-overview">
   <div id="robby-board-overview-loader" class="robby-overview-loader"><span class="results-spinner" aria-hidden="true"></span><p id="robby-board-overview-status" role="status" aria-live="polite"></p></div>
   <div id="robby-board-trail" hidden>{chapters.map((chapter,chapterIndex)=><section class="robby-journey-chapter">

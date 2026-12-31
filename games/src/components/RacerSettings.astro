@@ -1,0 +1,81 @@
+---
+import GameAudioSettings from './GameAudioSettings.astro';
+import RaceControlChoice from './RaceControlChoice.astro';
+import RaceIcon from './RaceIcon.astro';
+import {bindingActions,DEFAULT_BINDINGS,keyLabel} from '../lib/race-keyboard';
+import {copy} from '../lib/copy';
+import {circuitCopy} from '../lib/circuit-copy';
+import type {Language} from '../lib/i18n';
+interface Props {lang:Language;prefix:'race'|'circuit'}
+const {lang,prefix}=Astro.props,t=copy(lang),c=circuitCopy[lang],endless=prefix==='race';
+const actions={gas:t.accelerate,brake:t.brake,left:t.left,right:t.right,pause:t.pause};
+---
+<GameAudioSettings lang={lang} controlPrefix={prefix} wide>
+ <section class="racer-settings-general" id={endless?'race-options':undefined} aria-labelledby={prefix+'-options-title'}>
+  <h3 id={prefix+'-options-title'}>{t.optionsTitle}</h3>
+  <div class="race-menu-grid">
+   <button type="button" id={prefix+'-line'} class="race-menu-button race-menu-toggle" aria-pressed="true"><RaceIcon name="line"/><span data-label>{endless?t.lineOn:c.line}</span><i aria-hidden="true"></i></button>
+   <button type="button" id={endless?'race-hold-speed':'circuit-hold'} class="race-menu-button race-menu-toggle" aria-pressed="false"><RaceIcon name="speed"/><span data-label>{endless?t.holdSpeedOff:c.hold}</span><i aria-hidden="true"></i></button>
+   {endless && <>
+    <button type="button" id="race-map-orientation" class="race-menu-button race-menu-toggle" aria-pressed="true"><RaceIcon name="map"/><span data-label>{t.radarHeading}</span><i aria-hidden="true"></i></button>
+    <button type="button" id="race-records" class="race-menu-button race-menu-toggle" aria-pressed="false"><RaceIcon name="trophy"/><span data-label>{t.recordsOff}</span><i aria-hidden="true"></i></button>
+    <button type="button" id="race-clear-records" class="race-menu-button" hidden><RaceIcon name="trash"/><span data-label>{t.clearRecords}</span></button>
+   </>}
+  </div>
+  {endless && <p id="race-record-status" role="status" aria-live="polite"></p>}
+ </section>
+ <section slot="options" class="racer-settings-controls" aria-label={t.keyBindings}>
+  <RaceControlChoice lang={lang}/>
+  <details class="racer-settings-keyboard" id={prefix+'-keyboard'}>
+   <summary><RaceIcon name="settings"/>{t.keyBindings}</summary>
+   <div class="race-key-grid">
+    {bindingActions.map(action=><button type="button" class="race-menu-button race-key-button" data-bind-action={endless?action:undefined} data-circuit-bind={endless?undefined:action} aria-pressed="false" aria-describedby={prefix+'-key-status'}><span>{actions[action]}</span><kbd class="race-keycap" data-keycap={endless?action:undefined}>{keyLabel(DEFAULT_BINDINGS[action],t.spaceKey)}</kbd></button>)}
+    <button type="button" id={endless?'race-default-keys':'circuit-reset-keys'} class="race-menu-button"><RaceIcon name="restart"/><span>{endless?t.defaultKeys:c.reset}</span></button>
+   </div>
+   <p id={prefix+'-key-status'} role="status" aria-live="polite"></p>
+  </details>
+ </section>
+</GameAudioSettings>
+<style is:global>
+ #game-audio-settings.game-settings-wide{width:min(920px,calc(100% - 24px))}
+ #game-audio-settings.game-settings-wide[open]{display:flex;flex-direction:column;overflow:hidden}
+ #game-audio-settings.game-settings-wide .game-audio-heading,#game-audio-settings.game-settings-wide .game-audio-done{flex-shrink:0}
+ #game-audio-settings.game-settings-wide .game-settings-layout{min-height:0;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;padding:3px;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:22px;align-items:start;margin-bottom:18px}
+ #game-audio-settings.game-settings-wide .game-audio-channels{grid-template-columns:repeat(2,minmax(0,1fr));margin:0}
+ #game-audio-settings.game-settings-wide label{gap:9px;padding:10px;min-height:64px;flex-wrap:wrap}
+ #game-audio-settings.game-settings-wide label>span{font-size:13px}
+ #game-audio-settings.game-settings-wide label>svg{width:21px;height:21px}
+ #game-audio-settings.game-settings-wide label>input{flex-basis:42px;width:42px;height:26px}
+ #game-audio-settings.game-settings-wide label>input:before{width:16px;height:16px}
+ #game-audio-settings.game-settings-wide label>input:checked:before{transform:translateX(16px)}
+ #game-audio-settings .racer-settings-general{grid-column:1/-1;min-width:0;border-top:1px solid #43616f;padding-top:14px}
+ #game-audio-settings .racer-settings-general h3{margin:0 0 12px;color:#b8e3e7;font:700 13px/1.4 system-ui,sans-serif}
+ #game-audio-settings .race-menu-button{min-width:0;padding:12px 10px;justify-content:flex-start;gap:8px;font-size:12px;overflow-wrap:anywhere;text-align:left}
+ #game-audio-settings .race-menu-button>span{min-width:0;flex:1}
+ #game-audio-settings .race-menu-button .race-icon{width:21px;height:21px;flex-basis:21px}
+ #game-audio-settings .race-menu-toggle i{flex-shrink:0}
+ #game-audio-settings .race-menu-toggle[aria-pressed=true]{border-color:#68cfd0;background:#16444b;color:#d9ffff}
+ #game-audio-settings .race-menu-button[hidden]{display:none}
+ #game-audio-settings .racer-settings-controls{min-width:0}
+ #game-audio-settings .race-control-choice{margin:0 0 18px}
+ #game-audio-settings .race-control-choice>div{grid-template-columns:minmax(0,1fr)}
+ #game-audio-settings .race-control-choice legend{color:#b8e3e7;font:700 13px/1.4 system-ui,sans-serif;letter-spacing:0;text-transform:none;padding-bottom:12px}
+ #game-audio-settings .race-control-choice button{min-height:48px;justify-content:flex-start}
+ #game-audio-settings .race-control-choice button[aria-pressed=true]{border-color:#78e7ee;background:#16444b;color:#dcffff}
+ #game-audio-settings .racer-settings-keyboard{border-top:1px solid #43616f;padding-top:12px;min-width:0}
+ #game-audio-settings .racer-settings-keyboard summary{display:flex;align-items:center;gap:10px;min-height:44px;color:#c5f2ee;cursor:pointer;font:600 14px/1.4 system-ui,sans-serif}
+ #game-audio-settings .racer-settings-keyboard summary::after{content:'+';margin-left:auto;font-size:22px}
+ #game-audio-settings .racer-settings-keyboard[open] summary::after{content:'−'}
+ #game-audio-settings .race-key-grid{grid-template-columns:repeat(2,minmax(0,1fr));margin:10px 0 0}
+ #game-audio-settings .race-key-button>span{font-size:11px}
+ #game-audio-settings .race-keycap{min-width:32px;min-height:32px;font-size:12px}
+ #game-audio-settings :is(#race-key-status,#circuit-key-status,#race-record-status){margin:12px 0 0;color:#b5d9de;font-size:12px;line-height:1.5}
+ #game-audio-settings :is(#race-key-status,#circuit-key-status,#race-record-status):empty{display:none}
+ #game-audio-settings summary:focus-visible{outline:3px solid var(--audio-glow);outline-offset:3px}
+ @media(max-width:700px){
+  #game-audio-settings.game-settings-wide .game-settings-layout{grid-template-columns:minmax(0,1fr);gap:18px}
+  #game-audio-settings .race-control-choice>div{grid-template-columns:repeat(2,minmax(0,1fr))}
+ }
+ @media(max-width:380px){#game-audio-settings.game-settings-wide .game-audio-channels{grid-template-columns:minmax(0,1fr)}#game-audio-settings .race-menu-grid{grid-template-columns:minmax(0,1fr)}}
+ @media(prefers-reduced-motion:reduce){#game-audio-settings .race-menu-toggle i,#game-audio-settings .race-menu-toggle i:before{transition:none}}
+</style>

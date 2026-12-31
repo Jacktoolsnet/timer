@@ -1,3 +1,4 @@
+import {withGameSettings} from './game-settings';
 import {test,expect} from './fixtures';
 const KEY='jacktools-racer-driving-mode-v1';
 test('screen controls support two fingers, release, mode changes, storage failure and neutral resets',async({page,context},info)=>{
@@ -38,7 +39,7 @@ for(const [route,prefix] of [['jacktools-racer','race'],['jacktools-racer-circui
  await page.goto('/de/'+route+'/');const shell=page.locator('#'+prefix+'-shell');await expect(shell).toHaveAttribute('data-state','ready',{timeout:60000});
  await expect(shell).toHaveAttribute('data-driving-mode',mobile?'touchpad':'keys');
  const keys=page.locator('[data-driving-mode-choice=keys]'),padChoice=page.locator('[data-driving-mode-choice=touchpad]');
- await expect(mobile?padChoice:keys).toHaveAttribute('aria-pressed','true');await (mobile?keys:padChoice).click();
+ await expect(mobile?padChoice:keys).toHaveAttribute('aria-pressed','true');await withGameSettings(page,async()=>{await (mobile?keys:padChoice).click();});
  await expect(shell).toHaveAttribute('data-driving-mode',mobile?'keys':'touchpad');
  expect(await page.evaluate(k=>localStorage.getItem(k),KEY)).toBe(mobile?'keys':'touchpad');
  await page.locator('#'+prefix+'-start').click();await expect(shell).toHaveAttribute('data-state','running',{timeout:30000});

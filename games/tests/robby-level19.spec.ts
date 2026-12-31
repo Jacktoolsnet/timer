@@ -1,3 +1,4 @@
+import {setRobbyAudio} from './robby-settings';
 import {test,expect} from './fixtures';
 import {robbyCellBox} from '../src/lib/robby-tap';
 test('workshop 19: prepare the receiver through the side access before releasing the load',async({page},info)=>{
@@ -6,7 +7,7 @@ test('workshop 19: prepare the receiver through the side access before releasing
  await page.route('**/*',r=>['127.0.0.1','localhost'].includes(new URL(r.request().url()).hostname)?r.continue():r.abort());
  await page.goto('/de/jacktools-robby-quest/');const shell=page.locator('#robby-shell');await expect(shell).toHaveAttribute('data-state','ready',{timeout:45000});
  await expect(page.locator('#robby-entry')).toBeHidden();
- await page.locator('#robby-sound').uncheck();await page.locator('#robby-music').uncheck();await page.locator('#robby-level-open').click();await page.locator('[data-robby-level="18"]').click();
+ await setRobbyAudio(page,{sound:false,music:false});await page.locator('#robby-level-open').click();await page.locator('[data-robby-level="18"]').click();
  await expect(shell).toHaveAttribute('data-state','playing',{timeout:45000});
  const go=async(x:number,y:number)=>{
   const canvas=page.locator('#robby-canvas');await canvas.scrollIntoViewIfNeeded();const rect=(await canvas.boundingBox())!,box=robbyCellBox(rect.width,rect.height,{width:16,height:11},{x,y});

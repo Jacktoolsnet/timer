@@ -1,3 +1,4 @@
+import {setRobbyAudio} from './robby-settings';
 import {test,expect} from './fixtures';
 import {robbyCellBox} from '../src/lib/robby-tap';
 
@@ -17,7 +18,7 @@ test('pause-menu restart immediately resets the selected level and starts its co
  await expect(shell).toHaveAttribute('data-state','ready',{timeout:45000});
 
  await expect(page.locator('#robby-entry')).toBeHidden();
- await page.locator('#robby-sound').uncheck();await page.locator('#robby-music').uncheck();
+ await setRobbyAudio(page,{sound:false,music:false});
  await page.locator('#robby-level-open').click();await page.locator('[data-robby-level="6"]').click();
  await expect(shell).toHaveAttribute('data-state','playing',{timeout:45000});
  const canvas=page.locator('#robby-canvas');await canvas.scrollIntoViewIfNeeded();

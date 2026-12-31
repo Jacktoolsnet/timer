@@ -1,3 +1,5 @@
+import {clickGameSetting,closeGameSettings,setGameAudio} from './game-settings';
+import {setRobbyAudio} from './robby-settings';
 import {test,expect,type Page,type Locator} from '@playwright/test';
 import {createRun,serialize,RUN_KEY} from '../src/lib/jackdoku-engine';
 import {gameResultSupportCopy} from '../src/lib/game-result-support-copy';
@@ -66,7 +68,7 @@ test('Robby failure includes support in the focus cycle and both quick choices s
   await request.fulfill({response,body:renamed+'\nexport function newRobby(){return supportOriginalNewRobby(["#######","#R#O..#","#.#.E.#","#...#.#","#######"]);}\n'});
  });
  await page.goto('/de/jacktools-robby-quest/');await acknowledge(page,'#robby-entry','#robby-entry-confirm');
- await page.locator('#robby-sound').uncheck();await page.locator('#robby-music').uncheck();await expect(page.locator('[data-game-result-support]:visible')).toHaveCount(0);
+ await setRobbyAudio(page,{sound:false,music:false});await expect(page.locator('[data-game-result-support]:visible')).toHaveCount(0);
  await page.locator('#robby-start').click();await expect(page.locator('#robby-shell')).toHaveAttribute('data-state','blocked',{timeout:30000});
  const block=page.locator('#robby-quick [data-game-result-support]');await support(block);
  await expect(page.locator('#robby-quick-restart')).toBeFocused();await page.keyboard.press('Tab');await expect(page.locator('#robby-quick-menu')).toBeFocused();
@@ -88,10 +90,10 @@ test('Invaders shows support only after game over, never during a normal pause o
  });
  await page.goto('/de/jackinvaders/');await acknowledge(page,'#invaders-entry','#invaders-confirm');
  const block=page.locator('#classic-result-support'),shell=page.locator('#classic-shell');await expect(block).toBeHidden();
- await page.locator('#classic-sound').uncheck();await page.locator('#classic-music').uncheck();await page.locator('#classic-start').click();await expect(shell).toHaveAttribute('data-state','playing');
- await page.locator('#classic-pause').click();await expect(block).toBeHidden();await page.locator('#classic-start').click();await expect(shell).toHaveAttribute('data-state','playing');
+ await setGameAudio(page,'classic',{sound:false,music:false});await closeGameSettings(page);await page.locator('#classic-start').click();await expect(shell).toHaveAttribute('data-state','playing');
+ await page.locator('#classic-pause').click();await expect(block).toBeHidden();await closeGameSettings(page);await page.locator('#classic-start').click();await expect(shell).toHaveAttribute('data-state','playing');
  await page.locator('#classic-stage').focus();await page.keyboard.down('Space');await expect(shell).toHaveAttribute('data-state','gameover');await page.keyboard.up('Space');await expect(page.locator('#invaders-rank-dialog')).toBeVisible();await page.locator('#invaders-rank-cancel').click();await support(block);
- await page.locator('#classic-start').click();await expect(block).toBeHidden();
+ await closeGameSettings(page);await page.locator('#classic-start').click();await expect(block).toBeHidden();
 });
 
 for(const route of ['jacktools-racer-circuit','jacktools-racer-speedway'])test(route+': finish shows support and restarting clears it',async({page})=>{
@@ -102,8 +104,8 @@ for(const route of ['jacktools-racer-circuit','jacktools-racer-speedway'])test(r
  });
  await page.goto('/de/'+route+'/');await acknowledge(page,'#race-entry-dialog','#race-entry-confirm');
  const shell=page.locator('#circuit-shell'),block=page.locator('#circuit-result-support');await expect(shell).toHaveAttribute('data-state','ready');await expect(block).toBeHidden();
- await page.locator('#circuit-sound').click();await page.locator('#circuit-music').click();await page.locator('#circuit-start').click();await expect(shell).toHaveAttribute('data-state','finished');await support(block);
- await page.locator('#circuit-start').click();await expect(shell).toHaveAttribute('data-state','countdown');await expect(block).toBeHidden();await page.keyboard.press('Space');await expect(shell).toHaveAttribute('data-state','paused');await expect(block).toBeHidden();
+ await clickGameSetting(page,'#circuit-sound');await clickGameSetting(page,'#circuit-music');await closeGameSettings(page);await page.locator('#circuit-start').click();await expect(shell).toHaveAttribute('data-state','finished');await support(block);
+ await closeGameSettings(page);await page.locator('#circuit-start').click();await expect(shell).toHaveAttribute('data-state','countdown');await expect(block).toBeHidden();await page.keyboard.press('Space');await expect(shell).toHaveAttribute('data-state','paused');await expect(block).toBeHidden();
 });
 
 test('endless Racer shows support after timeout and clears it for replay and ordinary pause',async({page})=>{
@@ -119,6 +121,6 @@ test('endless Racer shows support after timeout and clears it for replay and ord
  });
  await page.goto('/de/jacktools-racer/');await acknowledge(page,'#race-entry-dialog','#race-entry-confirm');
  const shell=page.locator('#race-shell'),block=page.locator('#race-result-support');await expect(shell).toHaveAttribute('data-state','ready',{timeout:45000});await expect(block).toBeHidden();
- await page.locator('#race-sound').click();await page.locator('#race-music').click();await page.locator('#race-start').click();await expect(shell).toHaveAttribute('data-state','finished');await expect(page.locator('#race-rank-dialog')).toBeVisible();await page.locator('#race-rank-cancel').click();await support(block);
- await page.locator('#race-start').click();await expect(shell).toHaveAttribute('data-state','countdown');await expect(block).toBeHidden();await page.locator('#race-pause').click();await expect(shell).toHaveAttribute('data-state','paused');await expect(block).toBeHidden();
+ await clickGameSetting(page,'#race-sound');await clickGameSetting(page,'#race-music');await closeGameSettings(page);await page.locator('#race-start').click();await expect(shell).toHaveAttribute('data-state','finished');await expect(page.locator('#race-rank-dialog')).toBeVisible();await page.locator('#race-rank-cancel').click();await support(block);
+ await closeGameSettings(page);await page.locator('#race-start').click();await expect(shell).toHaveAttribute('data-state','countdown');await expect(block).toBeHidden();await page.locator('#race-pause').click();await expect(shell).toHaveAttribute('data-state','paused');await expect(block).toBeHidden();
 });

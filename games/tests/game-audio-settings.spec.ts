@@ -56,7 +56,7 @@ for(const game of games)test(game.route+': shared audio settings pause safely an
  await page.locator('#'+game.prefix+'-pause').click();await expect(shell).toHaveAttribute('data-state','paused');
  await trigger.click();await dialog.locator('.game-audio-close').click();await expect(shell).toHaveAttribute('data-state','paused');
  // Changing a pause-menu shortcut is reflected the next time settings opens.
- await page.locator(game.sound).click();await trigger.click();await expect(sound).not.toBeChecked();await expect(music).toBeChecked();await dialog.locator('.game-audio-done').click();
+ await trigger.click();await sound.uncheck();await dialog.locator('.game-audio-done').click();await trigger.click();await expect(sound).not.toBeChecked();await expect(music).toBeChecked();await dialog.locator('.game-audio-done').click();
  // Losing focus while settings is open cancels automatic resumption.
  await page.locator(game.start).click();await expect(shell).toHaveAttribute('data-state',game.play,{timeout:30000});await trigger.click();await page.evaluate(()=>window.dispatchEvent(new Event('blur')));await dialog.locator('.game-audio-done').click();await expect(shell).toHaveAttribute('data-state','paused');
  // Obsolete confirmation events cannot interrupt settings or grant consent.

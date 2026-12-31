@@ -61,8 +61,8 @@ const region=document.querySelector<HTMLElement>('#race-region')!;
 const distance=document.querySelector<HTMLElement>('#race-distance')!;
 const overtakes=document.querySelector<HTMLElement>('#race-overtakes')!;
 const status=document.querySelector<HTMLElement>('#race-status')!;
-const sound=document.querySelector<HTMLButtonElement>('#race-sound')!;
-const music=document.querySelector<HTMLButtonElement>('#race-music')!;
+const sound=document.querySelector<HTMLInputElement>('#race-sound')!;
+const music=document.querySelector<HTMLInputElement>('#race-music')!;
 const timer=document.querySelector<HTMLElement>('#race-time')!;
 const remaining=document.querySelector<HTMLElement>('#race-remaining')!;
 const section=document.querySelector<HTMLElement>('#race-section')!;
@@ -103,13 +103,13 @@ syncRecords();
 function buttonLabel(button:HTMLButtonElement,label:string){button.querySelector<HTMLElement>('[data-label]')!.textContent=label;}
 function syncAudioButtons(){
  const selected=audio.channels;
- sound.setAttribute('aria-pressed',String(selected.sound));buttonLabel(sound,selected.sound?t.soundOn:t.soundOff);
- music.setAttribute('aria-pressed',String(selected.music));buttonLabel(music,selected.music?t.musicOn:t.musicOff);
+ sound.checked=selected.sound;
+ music.checked=selected.music;
 }
 audio.onUnavailable=()=>{syncAudioButtons();status.textContent=t.soundUnavailable;};
 for(const [button,channel] of [[sound,'sound'],[music,'music']] as const){
- button.addEventListener('click',async()=>{
-  const requested=!audio.channels[channel],restoreFocus=document.activeElement===button;
+ button.addEventListener('change',async()=>{
+  const requested=button.checked,restoreFocus=document.activeElement===button;
   sound.disabled=true;music.disabled=true;
   if(channel==='sound')await audio.setEnabled(requested);else await audio.setMusicEnabled(requested);
   const selected=audio.channels;
@@ -216,19 +216,24 @@ document.querySelector('#race-default-keys')!.addEventListener('click',()=>{
  cancelBindingCapture();clearInput();Object.assign(bindings,DEFAULT_BINDINGS);capturedKeyLabels.clear();syncKeyBindings();keyStatus.textContent=t.keysReset;
 });
 syncKeyBindings();
+function captureBindingKey(event:KeyboardEvent){
+ if(bindingAction===null)return false;
+  if(event.code==='Tab'||event.ctrlKey||event.altKey||event.metaKey){cancelBindingCapture();return false;}
+  event.preventDefault();
+  if(event.code==='Escape'){cancelBindingCapture();return true;}
+  if(event.repeat||event.isComposing)return true;
+  const result=assignKey(bindings,bindingAction,event.code);
+  if(result!=='ok'){keyStatus.textContent=result==='duplicate'?t.keyDuplicate:t.keyReserved;return true;}
+  if(event.key.length===1&&event.code!=='Space')capturedKeyLabels.set(event.code,event.key.toLocaleUpperCase(document.documentElement.lang));
+  bindingAction=null;clearInput();syncKeyBindings();keyStatus.textContent=t.keyChanged;return true;
+}
+const keyboardPanel=document.querySelector<HTMLElement>('#race-keyboard')!;
+keyboardPanel.addEventListener('keydown',event=>{if(captureBindingKey(event))event.stopPropagation();});
+document.querySelector('#game-audio-settings')!.addEventListener('close',cancelBindingCapture);
 document.addEventListener('keydown',event=>{
  if(audioSettings.open)return;
  if(document.querySelector('#vehicle-dialog[open]'))return;
- if(bindingAction!==null){
-  if(event.code==='Tab'||event.ctrlKey||event.altKey||event.metaKey){cancelBindingCapture();return;}
-  event.preventDefault();
-  if(event.code==='Escape'){cancelBindingCapture();return;}
-  if(event.repeat||event.isComposing)return;
-  const result=assignKey(bindings,bindingAction,event.code);
-  if(result!=='ok'){keyStatus.textContent=result==='duplicate'?t.keyDuplicate:t.keyReserved;return;}
-  if(event.key.length===1&&event.code!=='Space')capturedKeyLabels.set(event.code,event.key.toLocaleUpperCase(document.documentElement.lang));
-  bindingAction=null;clearInput();syncKeyBindings();keyStatus.textContent=t.keyChanged;return;
- }
+ if(captureBindingKey(event))return;
  const target=event.target as HTMLElement;
  if(event.isComposing||event.ctrlKey||event.altKey||event.metaKey||target.matches('input,textarea,select')||target.isContentEditable)return;
  if(!shell.contains(document.activeElement))return;

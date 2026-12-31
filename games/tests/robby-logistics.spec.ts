@@ -1,3 +1,4 @@
+import {setRobbyAudio} from './robby-settings';
 import {test,expect} from './fixtures';
 import {robbyCampaignCopy} from '../src/lib/robby-campaign-copy';
 import {robbyCellBox} from '../src/lib/robby-tap';
@@ -13,7 +14,7 @@ test('chapter two: localized journey, real workshops, safe countdown and pause o
   const copy=robbyCampaignCopy(lang);await page.goto(`/${lang}/jacktools-robby-quest/`,{waitUntil:'domcontentloaded'});
   const shell=page.locator('#robby-shell');await expect(shell).toHaveAttribute('data-state','ready',{timeout:45000});
   if(await page.locator('#robby-entry').isVisible()){await expect(page.locator('#robby-entry')).toBeHidden();}
-  await page.locator('#robby-sound').uncheck();await page.locator('#robby-music').uncheck();await page.locator('#robby-level-open').click();
+  await setRobbyAudio(page,{sound:false,music:false});await page.locator('#robby-level-open').click();
   await expect(page.locator('#robby-chapter-1')).toContainText(copy.chapters[1]);
   for(let i=10;i<20;i++)await expect(page.locator(`[data-robby-level="${i}"] .robby-level-card-title`)).toHaveText(copy.titles[i]);
   for(const level of lang==='de'?[10,12,19]:[10]){
@@ -42,7 +43,7 @@ test('the first conveyor workshop is completed with ordinary board taps and adva
  });
  await page.goto('/de/jacktools-robby-quest/');const shell=page.locator('#robby-shell');await expect(shell).toHaveAttribute('data-state','ready',{timeout:45000});
  await expect(page.locator('#robby-entry')).toBeHidden();
- await page.locator('#robby-sound').uncheck();await page.locator('#robby-music').uncheck();await page.locator('#robby-level-open').click();await page.locator('[data-robby-level="12"]').click();
+ await setRobbyAudio(page,{sound:false,music:false});await page.locator('#robby-level-open').click();await page.locator('[data-robby-level="12"]').click();
  await expect(shell).toHaveAttribute('data-state','playing',{timeout:45000});
  const tap=async(x:number,y:number)=>{
   const canvas=page.locator('#robby-canvas');await canvas.scrollIntoViewIfNeeded();const rect=(await canvas.boundingBox())!,box=robbyCellBox(rect.width,rect.height,{width:16,height:11},{x,y});

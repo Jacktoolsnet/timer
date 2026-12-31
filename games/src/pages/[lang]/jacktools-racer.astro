@@ -2,15 +2,14 @@
 import GameStartNotice from '../../components/GameStartNotice.astro';
 import GameResultSupport from '../../components/GameResultSupport.astro';
 import GameSettingsButton from '../../components/GameSettingsButton.astro';
-import GameAudioSettings from '../../components/GameAudioSettings.astro';
-import RaceControlChoice from '../../components/RaceControlChoice.astro';
+import RacerSettings from '../../components/RacerSettings.astro';
+import GamePlayActions from '../../components/GamePlayActions.astro';
 import RaceTouchpad from '../../components/RaceTouchpad.astro';
 import {circuitCopy} from '../../lib/circuit-copy';
 import RaceEntryDialog from '../../components/RaceEntryDialog.astro';
 import RaceRankPreview from '../../components/RaceRankPreview.astro';
 import RacerLeaderboard from '../../components/RacerLeaderboard.astro';
 import RacerBrand from '../../components/RacerBrand.astro';
-import {bindingActions,DEFAULT_BINDINGS,keyLabel} from '../../lib/race-keyboard';
 import RaceCondition from '../../components/RaceCondition.astro';
 import Layout from '../../layouts/Layout.astro';
 import RaceIcon from '../../components/RaceIcon.astro';
@@ -21,7 +20,6 @@ export function getStaticPaths(){return languages.map(lang=>({params:{lang},prop
 const {lang}=Astro.props as {lang:Language};
 const t=copy(lang);
 const schema={'@context':'https://schema.org','@type':'VideoGame',name:'JackTools Racer',description:t.gameDescription,inLanguage:lang,url:new URL('/'+lang+'/jacktools-racer/',Astro.site).href,genre:'Arcade racing',gamePlatform:'Web browser',playMode:'SinglePlayer',isAccessibleForFree:true,applicationCategory:'Game',operatingSystem:'Web browser',creativeWorkStatus:'Prototype',image:new URL('/images/jacktools-racer-concept.png',Astro.site).href};
-const keyActions={gas:t.accelerate,brake:t.brake,left:t.left,right:t.right,pause:t.pause};
 ---
 <Layout lang={lang} title={t.gameTitle} description={t.gameDescription} route="jacktools-racer">
  <script type="application/ld+json" set:html={JSON.stringify(schema).replaceAll('<','\\u003c')}/>
@@ -60,29 +58,11 @@ const keyActions={gas:t.accelerate,brake:t.brake,left:t.left,right:t.right,pause
      <dl id="race-results" class="race-results" hidden><div><dt>{t.distance}</dt><dd id="race-result-distance"></dd></div><div><dt>{t.completed}</dt><dd id="race-result-checkpoints"></dd></div><div><dt>{t.overtakes}</dt><dd id="race-result-overtakes"></dd></div><div><dt>{t.points}</dt><dd id="race-result-points"></dd></div><div><dt>{t.nearMisses}</dt><dd id="race-result-near"></dd></div><div><dt>{t.bestCombo}</dt><dd id="race-result-combo"></dd></div></dl>
      <p id="race-run-note" hidden><span>{t.topSpeed}: <b id="race-result-top"></b> km/h</span><br/><span id="race-record-note">{t.noRecords}</span></p>
      <div id="race-submit-section" hidden><button type="button" class="race-menu-button" id="race-submit-run"><RaceIcon name="trophy"/><span data-label>{t.rankPreviewOpen}</span></button><p id="race-submit-status" role="status" aria-live="polite"></p></div>
-     <button type="button" class="race-menu-button race-menu-play" id="race-start" disabled><RaceIcon name="play"/><span data-label>{t.start}</span><span aria-hidden="true">→</span></button>
-     <GameResultSupport lang={lang} id="race-result-support" hidden/>
-     <div class="race-menu-grid">
+     <GamePlayActions>
+      <button type="button" class="race-menu-button race-menu-play" id="race-start" disabled><RaceIcon name="play"/><span data-label>{t.start}</span></button>
       <button type="button" class="race-menu-button" id="race-restart" disabled><RaceIcon name="restart"/><span data-label>{t.restart}</span></button>
-      <button type="button" class="race-menu-button race-menu-toggle" id="race-sound" aria-pressed="true"><RaceIcon name="sound"/><span data-label>{t.soundOn}</span><i aria-hidden="true"></i></button>
-      <button type="button" class="race-menu-button race-menu-toggle" id="race-music" aria-pressed="true"><RaceIcon name="music"/><span data-label>{t.musicOn}</span><i aria-hidden="true"></i></button>
-     </div>
-     <RaceControlChoice lang={lang}/>
-     <details class="race-more" id="race-options"><summary>{t.optionsTitle}</summary>
-      <div class="race-menu-grid">
-       <button type="button" id="race-line" class="race-menu-button race-menu-toggle" aria-pressed="true"><RaceIcon name="line"/><span data-label>{t.lineOn}</span><i aria-hidden="true"></i></button>
-       <button type="button" id="race-hold-speed" class="race-menu-button race-menu-toggle" aria-pressed="false"><RaceIcon name="speed"/><span data-label>{t.holdSpeedOff}</span><i aria-hidden="true"></i></button>
-       <button type="button" id="race-map-orientation" class="race-menu-button race-menu-toggle" aria-pressed="true"><RaceIcon name="map"/><span data-label>{t.radarHeading}</span><i aria-hidden="true"></i></button>
-       <button type="button" id="race-records" class="race-menu-button race-menu-toggle" aria-pressed="false"><RaceIcon name="trophy"/><span data-label>{t.recordsOff}</span><i aria-hidden="true"></i></button>
-       <button type="button" id="race-clear-records" class="race-menu-button" hidden><RaceIcon name="trash"/><span data-label>{t.clearRecords}</span></button>
-      </div><p id="race-record-status" role="status" aria-live="polite"></p>
-     </details>
-     <details class="race-more" id="race-keyboard"><summary>{t.keyBindings}</summary>
-      <div class="race-key-grid">{bindingActions.map(action=><button type="button" class="race-menu-button race-key-button" data-bind-action={action} aria-pressed="false" aria-describedby="race-key-status"><span>{keyActions[action]}</span><kbd class="race-keycap" data-keycap={action}>{keyLabel(DEFAULT_BINDINGS[action],t.spaceKey)}</kbd></button>)}
-      <button type="button" id="race-default-keys" class="race-menu-button"><RaceIcon name="restart"/><span>{t.defaultKeys}</span></button>
-      </div>
-      <p id="race-key-status" role="status" aria-live="polite"></p>
-     </details>
+     </GamePlayActions>
+     <GameResultSupport lang={lang} id="race-result-support" hidden/>
      <p class="race-pad-hint" id="race-pad-hint" hidden></p>
      <RaceMenuFooter lang={lang} prefix="race"/>
      </div>
@@ -102,7 +82,7 @@ const keyActions={gas:t.accelerate,brake:t.brake,left:t.left,right:t.right,pause
      </div>
     </div>
    </div>
-  <GameAudioSettings lang={lang}/>
+  <RacerSettings lang={lang} prefix="race"/>
    <RaceEntryDialog lang={lang}/>
    <RaceRankPreview t={t} lang={lang}/>
    <RaceTouchpad lang={lang} prefix="race"/>

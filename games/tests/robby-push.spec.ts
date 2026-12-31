@@ -1,3 +1,4 @@
+import {setRobbyAudio} from './robby-settings';
 import {test,expect} from './fixtures';
 import {robbyCellBox} from '../src/lib/robby-tap';
 test('one tap or held key pushes only one cell; a fresh input allows the next push',async({page},info)=>{
@@ -12,7 +13,7 @@ test('one tap or held key pushes only one cell; a fresh input allows the next pu
  });
  await page.goto('/de/jacktools-robby-quest/');const shell=page.locator('#robby-shell');await expect(shell).toHaveAttribute('data-state','ready',{timeout:45000});
  await expect(page.locator('#robby-entry')).toBeHidden();
- await page.locator('#robby-sound').uncheck();await page.locator('#robby-music').uncheck();await page.locator('#robby-start').click();
+ await setRobbyAudio(page,{sound:false,music:false});await page.locator('#robby-start').click();
  await expect(shell).toHaveAttribute('data-state','playing',{timeout:30000});
  const tapBeyond=async()=>{
   const canvas=page.locator('#robby-canvas');await canvas.scrollIntoViewIfNeeded();const rect=(await canvas.boundingBox())!,box=robbyCellBox(rect.width,rect.height,{width:16,height:11},{x:7,y:5});
@@ -37,7 +38,7 @@ test('a crate cannot be pushed onto a conveyor by a distant tap or held keyboard
  });
  await page.goto('/de/jacktools-robby-quest/');const shell=page.locator('#robby-shell');await expect(shell).toHaveAttribute('data-state','ready',{timeout:45000});
  await expect(page.locator('#robby-entry')).toBeHidden();
- await page.locator('#robby-sound').uncheck();await page.locator('#robby-music').uncheck();await page.locator('#robby-start').click();
+ await setRobbyAudio(page,{sound:false,music:false});await page.locator('#robby-start').click();
  await expect(shell).toHaveAttribute('data-state','playing',{timeout:30000});
  const canvas=page.locator('#robby-canvas');await canvas.scrollIntoViewIfNeeded();const rect=(await canvas.boundingBox())!,box=robbyCellBox(rect.width,rect.height,{width:16,height:11},{x:7,y:5});
  if(info.project.name==='mobile')await page.touchscreen.tap(rect.x+box.left+box.width/2,rect.y+box.top+box.height/2);
