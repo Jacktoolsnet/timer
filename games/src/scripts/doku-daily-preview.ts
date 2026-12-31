@@ -16,8 +16,8 @@ export function createDokuDailyPreview(shell:HTMLElement,lang:Language,api:Retur
   invalidate(){key='';loadedAt=0;},
   waiting(loading:boolean){
    if(waiting&&loading)return;
-   version++;key='';loadedAt=0;pending=false;waiting=loading;status.textContent='';
-   if(loading)minimum=stable.begin();else{table.hidden=empty.hidden=true;stable.finish();}
+   const request=++version;key='';loadedAt=0;pending=false;waiting=loading;status.textContent='';
+   if(loading)minimum=stable.begin();else{table.hidden=empty.hidden=true;void minimum.then(()=>{if(request===version)stable.finish();});}
   },
   async show(task:DokuDailyTask,ownRun?:string){
    if(!visible())return;

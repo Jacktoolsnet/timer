@@ -14,7 +14,7 @@ const {lang}=Astro.props as {lang:Language},t=dokuBoardCopy(lang),daily=dokuDail
  <div id="doku-daily-results" class="doku-daily-results">
   <p id="doku-daily-status" role="status" aria-live="polite"></p><p id="doku-daily-board-status" role="status" aria-live="polite"></p>
   <div id="doku-daily-empty" class="doku-daily-empty" hidden><div class="doku-daily-art"><JackDokuArtwork/></div><h4>{t.empty}</h4><p>{t.emptyBody}</p></div>
-  <div id="doku-daily-table" class="doku-daily-table" hidden><table><thead><tr><th scope="col">{t.rank}</th><th scope="col">{t.time}</th><th scope="col">{t.checks}</th><th scope="col">{t.hints}</th></tr></thead><tbody id="doku-daily-rows"></tbody></table></div>
+  <div id="doku-daily-table" class="doku-daily-table" hidden><table><caption class="doku-sr-only">{daily.board} · Top 10</caption><thead><tr><th scope="col">{t.rank}</th><th scope="col">{t.time}</th><th scope="col">{t.checks}</th><th scope="col">{t.hints}</th></tr></thead><tbody id="doku-daily-rows"></tbody></table></div>
  </div>
  <p id="doku-daily-saved" hidden></p>
 </section>

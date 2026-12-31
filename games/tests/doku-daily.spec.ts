@@ -134,3 +134,9 @@ test('a delayed old preview cannot replace the next server day after a mode swit
  await expect.poll(()=>state.calls.filter(call=>call.path.endsWith('/leaderboard/')).length).toBe(1);await page.locator('[data-doku-play-mode=random]').click();await expect(page.locator('#doku-daily-card')).toBeHidden();
  state.task={...task,day:'2027-01-01',difficulty:'easy',seed:151};state.entries=[{...results(1)[0],elapsedMs:155000}];state.listDelay=0;await chooseDaily(page);await expect(page.locator('#doku-daily-table')).toBeVisible();await expect(page.locator('#doku-daily-card')).toHaveAttribute('data-day','2027-01-01');await expect(page.locator('#doku-daily-rows tr')).toHaveCount(1);await expect(page.locator('#doku-daily-rows')).toContainText(formatDokuTime(155000,'de'));
 });
+
+
+test('returning to the menu after midnight refreshes today’s preview without replacing the active saved attempt',async({page})=>{
+ const state=await mock(page);await page.goto('/de/jackdoku/');await chooseDaily(page);await page.locator('#doku-start').click();await expect(page.locator('#jackdoku-shell')).toHaveAttribute('data-state','playing');
+ state.task={...task,day:'2027-01-01',difficulty:'easy',seed:151};state.entries=results(1);await page.locator('#doku-pause').click();await expect(page.locator('#doku-daily-card')).toHaveAttribute('data-day','2027-01-01');await expect(page.locator('#doku-daily-table')).toBeVisible();expect((await saved(page)).daily.day).toBe('2026-12-31');await expect(page.locator('#doku-daily-saved')).toContainText('31. Dezember 2026');
+});

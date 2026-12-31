@@ -84,8 +84,8 @@ if(shell){
   el('board-open').lastChild!.textContent=daily?dailyCopy.board:dokuBoardCopy(lang).title;
   for(const id of ['start','new'])el<HTMLButtonElement>(id).disabled=dailyBusy;
  }
- async function refreshDaily(){
-  const request=++dailyRequest;dailyStatus=dailyCopy.loading;syncPlayMode();
+ async function refreshDaily(quiet=false){
+  const request=++dailyRequest;if(!quiet){dailyStatus=dailyCopy.loading;syncPlayMode();}
   try{const task=await dailyApi.daily();if(request!==dailyRequest)return null;dailyTask=task;dailyStatus='';syncPlayMode();return task;}
   catch{if(request===dailyRequest){dailyStatus=dailyCopy.unavailable;syncPlayMode();}return null;}
  }
@@ -296,6 +296,7 @@ if(shell){
   void leaderboard.offer(run);
  }
  function pause(won=finished(run)){
+  const fromGame=overlay.hidden||el('main-menu').hidden;
   leaderboard.close();dismissSettings();
   if(!el('hint-panel').hidden){accrueHintTime();clearHint();}
   cancelCelebration();dismissToast();cancelCheck();suspendPlay();el('main-menu').hidden=false;el('result').hidden=true;overlay.dataset.screen='menu';
@@ -306,6 +307,7 @@ if(shell){
   el('menu-body').textContent=won?`${c.wonBody} ${time(run.elapsed)} · ${assisted(run)?c.assisted:c.unassisted}`:c.pitch;
   el('start').querySelector('[data-doku-start-label]')!.textContent=started&&!won?c.resume:c.play;
   save();render();renderStats();syncPlayMode();
+  if(fromGame&&playMode==='daily'&&!document.hidden)void refreshDaily(true);
  }
  function resume(){
   if(entry.open||settingsDialog.open||replace.open||gameExitOpen()||leaderboard.open)return;

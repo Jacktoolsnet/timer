@@ -2385,3 +2385,21 @@ ohne Schrumpfen, Drehung oder Partikel. Der vorhandene Abschlussklang bleibt
   gespeicherte Tagesrätsel funktionieren weiter. Späte Antworten dürfen nach
   Moduswechsel, Verlassen, Fokusverlust oder bei offenem Dialog kein Spiel starten.
 - Datenbankmigration `008_doku_daily.sql`, keine neue `.env`-Option.
+
+
+### JackDoku: Tages-Top-10 direkt im Menü
+
+Im Tagesmodus ersetzt eine kompakte Top-10-Vorschau den bisherigen Datums-/
+Schwierigkeits-Infoblock. Sie verwendet ausschließlich die aktuelle Tagesdefinition
+vom Backend, ohne Zeitraum- oder Schwierigkeitsfilter. Der Pokal öffnet die volle
+Liste des angezeigten Tages; Neu laden aktualisiert auch die Server-Tagesdefinition.
+Beim Zurückkehren aus einer Partie wird diese still erneut geprüft, damit auch
+über Mitternacht gespeicherte Versuche nicht versehentlich das heutige Board auswählen.
+Der gespeicherte Versuch und seine Ergebnisveröffentlichung behalten ihr ursprüngliches Datum.
+
+Die ersten drei Plätze tragen Medaillen; bei leerer Liste erscheint dieselbe
+paletteabhängige Sudoku-SVG-Illustration wie im Games-Katalog. Backendfehler werden
+nicht als leere Liste ausgegeben. Ein mindestens zwei Sekunden sichtbarer Spinner
+und lokale Überblendungen halten die Vorschau ruhig. Es werden nur die ersten zehn
+Ergebnisse dargestellt; der vollständige Dialog behält seine bestehenden 100 Plätze.
+Das reine Lesen der Vorschau startet kein Spiel und veröffentlicht kein Ergebnis.
