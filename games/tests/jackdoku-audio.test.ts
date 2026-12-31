@@ -2,6 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {JackDokuAudio,DOKU_MUSIC_URL} from '../src/lib/jackdoku-audio.ts';
+import {DOKU_MUSIC_TRACKS,dokuMusicForBackground} from '../src/lib/jackdoku-music.ts';
+import {DOKU_BACKGROUNDS} from '../src/lib/jackdoku-backgrounds.ts';
 
 class Param {
  value=0;
@@ -106,4 +108,54 @@ test('the original music is a small same-origin MP3 asset, not a remote player o
  assert.equal(DOKU_MUSIC_URL,'/audio/jackdoku-calm.mp3');
  const bytes=readFileSync(new URL('../public/audio/jackdoku-calm.mp3',import.meta.url));
  assert.ok(bytes.length>10000&&bytes.length<2_000_000);assert.equal(bytes.subarray(0,3).toString(),'ID3');
+});
+
+test('all twelve backgrounds have a distinct local music asset and none draws from the complete catalogue',()=>{
+ assert.deepEqual(DOKU_MUSIC_TRACKS.map(t=>t.id),DOKU_BACKGROUNDS.map(b=>b.id));
+ assert.equal(new Set(DOKU_MUSIC_TRACKS.map(t=>t.url)).size,12);
+ for(const [index,track] of DOKU_MUSIC_TRACKS.entries()){
+  assert.equal(dokuMusicForBackground(track.id,()=>{throw new Error('Named backgrounds are not random');}),track);
+  assert.equal(dokuMusicForBackground('none',()=>(index+.5)/12),track);
+  const bytes=readFileSync(new URL('../public'+track.url,import.meta.url));assert.ok(bytes.length>10000&&bytes.length<2_000_000);assert.equal(bytes.subarray(0,3).toString(),'ID3');
+ }
+ assert.equal(dokuMusicForBackground('none',()=>NaN),DOKU_MUSIC_TRACKS[0]);
+ assert.equal(dokuMusicForBackground('none',()=>1),DOKU_MUSIC_TRACKS.at(-1));
+});
+
+test('a background selects only its matching track; pauses, motion and sound switches never reroll it',async t=>{
+ const f=fixture(t),audio=f.create();audio.setBackground('bamboo');assert.equal(f.contexts.length,0);assert.equal(f.requests.length,0);
+ audio.beginGame('bamboo');audio.setActive(true);await flush();assert.deepEqual(f.requests,['/audio/jackdoku/bamboo.mp3']);
+ const ctx=f.contexts[0];ctx.advance(6);audio.setActive(false);ctx.advance(.2);audio.setBackground('bamboo');audio.setActive(true);await flush();
+ assert.equal(audio.musicTrack,'bamboo');assert.equal(ctx.sources.at(-1)!.starts[0][1],6);assert.equal(f.requests.length,1);
+ audio.setChannels({sound:false,music:true});await flush();assert.equal(audio.musicTrack,'bamboo');assert.equal(f.requests.length,1);
+ audio.setBackground('rain-window');await flush();assert.equal(audio.musicTrack,'rain-window');assert.equal(f.requests.length,2);assert.equal(ctx.sources.at(-1)!.starts[0][1],0);
+});
+
+test('without an image each new game chooses randomly, while continuing the same game keeps the track and offset',async t=>{
+ const f=fixture(t),audio=f.create();let random=.01;t.mock.method(Math,'random',()=>random);
+ audio.beginGame('none');audio.setActive(true);await flush();assert.equal(audio.musicTrack,'zen-garden');
+ const ctx=f.contexts[0];ctx.advance(5);audio.setActive(false);ctx.advance(.2);random=.99;audio.setActive(true);await flush();assert.equal(audio.musicTrack,'zen-garden');assert.equal(ctx.sources.at(-1)!.starts[0][1],5);
+ audio.beginGame('none');await flush();assert.equal(audio.musicTrack,'firefly-meadow');assert.equal(ctx.sources.at(-1)!.starts[0][1],0);
+ audio.setActive(false);random=.26;audio.beginGame('none');assert.equal(audio.musicTrack,'alpine-lake');assert.equal(f.requests.length,2);audio.setActive(true);await flush();assert.equal(f.requests.length,3);
+});
+
+test('switching backgrounds aborts the old request and a late old decode cannot overwrite the selected track',async t=>{
+ let finishOld!:(response:Response)=>void;const requests:{url:string;signal:AbortSignal}[]=[];
+ const f=fixture(t,(async(url:any,init:any)=>{requests.push({url:String(url),signal:init.signal});if(String(url).includes('bamboo'))return new Promise<Response>(resolve=>finishOld=resolve);return new Response(new Uint8Array([9]));}) as typeof fetch),audio=f.create();
+ audio.setBackground('bamboo');audio.setActive(true);await flush();audio.setBackground('clouds');await flush();
+ assert.equal(requests[0].signal.aborted,true);assert.equal(audio.musicTrack,'clouds');assert.equal(f.contexts[0].sources.length,1);
+ finishOld(new Response(new Uint8Array([1])));await flush();assert.equal(f.contexts[0].sources.length,1);assert.equal(audio.musicTrack,'clouds');
+ audio.setActive(false);audio.setBackground('dunes');assert.equal(requests.length,2);audio.setActive(true);await flush();assert.equal(requests.length,3);
+});
+
+test('theme download failure falls back to the original once; muted games never download a theme',async t=>{
+ const requests:string[]=[];const f=fixture(t,(async(url:any)=>{requests.push(String(url));return new Response(new Uint8Array([1]),{status:String(url)===DOKU_MUSIC_URL?200:404});}) as typeof fetch),audio=f.create({sound:false,music:false});
+ audio.beginGame('starlight');audio.setActive(true);await flush();assert.equal(requests.length,0);audio.setChannels({sound:false,music:true});await flush();
+ assert.deepEqual(requests,['/audio/jackdoku/starlight.mp3',DOKU_MUSIC_URL]);assert.equal(f.contexts[0].sources.length,1);
+});
+
+test('rapid theme switches keep fading sources bounded, and muting/disposal disconnects every source gain',async t=>{
+ const f=fixture(t),audio=f.create();audio.setActive(true);await flush();
+ for(const track of DOKU_MUSIC_TRACKS){audio.setBackground(track.id);await flush();assert.ok(f.contexts[0].sources.filter(source=>!source.disconnected).length<=3);}
+ const ctx=f.contexts[0];audio.setChannels({sound:false,music:false});ctx.advance(1);assert.ok(ctx.sources.every(source=>source.disconnected));audio.dispose();assert.ok(ctx.gains.every(gain=>gain.disconnected));
 });

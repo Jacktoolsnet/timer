@@ -48,6 +48,7 @@ if(shell){
  let playMode:'random'|'daily'='random',dailyTask:DokuDailyTask|null=null,dailyBusy=false,dailyRequest=0,dailyAttempt=0,dailyStatus='';
  const dailyCopy=dokuDailyCopy(lang),dailyApi=createDokuLeaderboardApi(shell.dataset.apiBase||'');
  let run:Run=freeRun;
+ let musicRun:Run|null=null;
  let started=!!restored,playing=false,selected=run.givens.findIndex(v=>!v);
  let toastTimer:number|undefined,toastClearTimer:number|undefined,celebrationTimer:number|undefined,celebrating=false;
  shell.style.setProperty('--doku-win-cell-duration',CELEBRATION_CELL_MS+'ms');
@@ -106,6 +107,7 @@ if(shell){
  function syncAudio(){const channels=audio.channels;for(const input of shell!.querySelectorAll<HTMLInputElement>('[data-doku-audio]'))input.checked=channels[input.dataset.dokuAudio as 'sound'|'music'];shell!.dataset.sound=String(channels.sound);shell!.dataset.music=String(channels.music);}
  function syncBackground(){
   shell!.dataset.background=background.background;backdrop.apply(background);
+  audio.setBackground(background.background);shell!.dataset.musicTrack=audio.musicTrack;
   const name=backgroundName(background.background,lang,c.noBackground),record=dokuBackground(background.background);
   for(const prefix of ['settings-background']){
    const preview=el<HTMLImageElement>(prefix+'-preview');el(prefix+'-current').textContent=name;preview.hidden=!record;
@@ -304,6 +306,8 @@ if(shell){
   if(!information.accepted){information.request(()=>resume());return;}
   if(!el('hint-panel').hidden){accrueHintTime();clearHint();}
   if(!started||finished(run)){newPuzzle();return;}
+  if(musicRun!==run){audio.beginGame(background.background);musicRun=run;}
+  shell!.dataset.musicTrack=audio.musicTrack;
   overlay.hidden=true;playing=true;lastTime=performance.now();shell!.dataset.state='playing';play.inert=false;render();cells[selected].focus({preventScroll:true});audio.setActive(true);
  }
  function newPuzzle(sameDifficulty?:Difficulty,previousDaily?:Run){

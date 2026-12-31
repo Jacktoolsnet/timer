@@ -538,7 +538,7 @@ test('audio switches sit directly beside their labels and wrap as complete pairs
 
 test('music and effects have separate persistent settings switches and no audio starts before playing',async({page},info)=>{
  const errors:string[]=[];page.on('pageerror',e=>errors.push(e.message));
- let downloads=0;page.on('request',r=>{if(r.url().endsWith('/audio/jackdoku-calm.mp3'))downloads++;});
+ let downloads=0;page.on('request',r=>{if(/\/audio\/(?:jackdoku-calm\.mp3|jackdoku\/[^/]+\.mp3)$/.test(r.url()))downloads++;});
  await page.addInitScript(()=>{
   const trace={contexts:0,oscillators:0,started:0,stopped:0,durations:[] as number[],loops:[] as boolean[]};
   (window as any).__dokuAudioTrace=trace;
@@ -562,7 +562,7 @@ test('music and effects have separate persistent settings switches and no audio 
  await expect(page.locator('.doku-play input[role=switch]')).toHaveCount(0);
  await page.locator('#doku-pause').click();await setAudio(page,'music',true);expect(downloads).toBe(0);
  await page.locator('#doku-start').click();await expect.poll(async()=>(await trace()).started).toBe(1);
- expect(downloads).toBe(1);expect((await trace()).oscillators).toBe(0);expect((await trace()).loops).toEqual([true]);expect((await trace()).durations[0]).toBeCloseTo(87,0);
+ expect(downloads).toBe(1);expect((await trace()).oscillators).toBe(0);expect((await trace()).loops).toEqual([true]);expect([57,87]).toContain(Math.round((await trace()).durations[0]));
  await page.locator('#doku-pause').click();await expect.poll(async()=>(await trace()).stopped).toBeGreaterThanOrEqual(1);
  await setAudio(page,'music',false);await setAudio(page,'sound',true);await expect.poll(async()=>(await trace()).oscillators).toBeGreaterThan(0);
  await page.locator('#doku-start').click();await setDisplay(page,'colors');await page.locator('#doku-pause').click();
