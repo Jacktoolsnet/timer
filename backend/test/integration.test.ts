@@ -502,3 +502,59 @@ test('Robby expansion accepts level 100, keeps original boards and rejects inval
   assert.equal((await db.query("SELECT count(*)::int AS n FROM jt_robby_runs WHERE track='level-20'")).rows[0].n,original.rows[0].n);
  }finally{await db.query('DELETE FROM jt_robby_tickets WHERE submitted_run_id=$1',[runId]);await db.query('DELETE FROM jt_robby_runs WHERE id=$1',[runId]);}
 });
+
+test('JackDoku global ranking validates exact puzzles, is anonymous, idempotent and isolates assistance/difficulties/calendar periods',async()=>{
+ const {dokuSolution}=await import('./doku-fixture.js');
+ const origin='https://games.jacktools.net',board={game:'jackdoku',mode:'random',track:'easy',ruleset:'sudoku-v1'};
+ const call=(path:string,method='GET',body?:unknown)=>request('games/doku/'+path,method,body,undefined,{Origin:origin});
+ const query=new URLSearchParams({...board,period:'all'});
+ assert.equal((await call('leaderboard/?'+query)).status,200);
+ assert.deepEqual((await (await call('leaderboard/?'+query)).json()).entries,[]);
+ assert.equal((await request('games/doku/tickets/','POST',{board,seed:42},undefined,{Origin:'https://evil.test'})).status,403);
+ assert.equal((await call('tickets/','POST',{board,seed:-1})).status,400);
+ assert.equal((await call('tickets/','POST',{board:{...board,track:'daily'},seed:42})).status,400);
+ const ticketReply=await call('tickets/','POST',{board,seed:42});assert.equal(ticketReply.status,201);
+ const {ticket}=await ticketReply.json();assert.match(ticket,/^[a-f0-9]{64}$/);
+ const metrics={elapsedMs:240000,checks:0,hints:0},result={...metrics,solution:dokuSolution('easy',42)};
+ const before=(await db.query('SELECT count(*)::int AS n FROM jt_doku_runs')).rows[0].n;
+ const preview=await (await call('preview/','POST',{board,period:'all',...metrics})).json();assert.equal(preview.rank,1);assert.equal(preview.entries[0].isOwn,true);
+ assert.equal((await db.query('SELECT count(*)::int AS n FROM jt_doku_runs')).rows[0].n,before);
+ assert.equal((await call('runs/','POST',{ticket,result:{...result,solution:'1'.repeat(81)}})).status,400);
+ assert.equal((await call('runs/','POST',{ticket,result})).status,400); // Cannot claim more active time than the ticket's age.
+ await db.query("UPDATE jt_doku_tickets SET started_at=now()-interval '1 hour'");
+ const [submit,retry]=await Promise.all([call('runs/','POST',{ticket,result}),call('runs/','POST',{ticket,result})]);assert.equal(submit.status,201);assert.equal(retry.status,201);const {runId}=await submit.json();assert.equal((await retry.json()).runId,runId);
+ assert.equal((await (await call('runs/','POST',{ticket,result})).json()).runId,runId);
+ assert.equal((await db.query('SELECT count(*)::int AS n FROM jt_doku_runs')).rows[0].n,before+1);
+ // Tier is more important than speed; time is more important than assistance count within a tier.
+ await db.query(`INSERT INTO jt_doku_runs(id,game,mode,track,ruleset,elapsed_ms,checks,hints) VALUES
+ ('dddddddd-0000-0000-0000-000000000001','jackdoku','random','easy','sudoku-v1',300000,0,0),
+ ('dddddddd-0000-0000-0000-000000000002','jackdoku','random','easy','sudoku-v1',20000,8,0),
+ ('dddddddd-0000-0000-0000-000000000003','jackdoku','random','easy','sudoku-v1',20000,2,0),
+ ('dddddddd-0000-0000-0000-000000000004','jackdoku','random','easy','sudoku-v1',40000,1,0),
+ ('dddddddd-0000-0000-0000-000000000005','jackdoku','random','easy','sudoku-v1',10000,0,1),
+ ('dddddddd-0000-0000-0000-000000000006','jackdoku','random','easy','sudoku-v1',10000,2,2),
+ ('dddddddd-0000-0000-0000-000000000007','jackdoku','random','hard','sudoku-v1',1000,0,0),
+ ('dddddddd-0000-0000-0000-000000000008','jackdoku','random','easy','old',1000,0,0)`);
+ let data=await (await call('leaderboard/?'+query+'&ownRun='+runId)).json();
+ assert.deepEqual(data.entries.map((r:{tier:number})=>r.tier),[0,0,1,1,1,2,2]);
+ assert.deepEqual(data.entries.map((r:{checks:number})=>r.checks),[0,0,2,8,1,0,2]);assert.equal(data.ownRun.rank,1);
+ assert.deepEqual(Object.keys(data.entries[0]).sort(),['checks','elapsedMs','hints','isOwn','rank','tier']);
+ const neighbors=await (await call('preview/','POST',{board,period:'all',elapsedMs:30000,checks:1,hints:0})).json();
+ assert.equal(neighbors.rank,5);assert.equal(neighbors.entries.length,5);assert.equal(neighbors.entries.filter((r:{isOwn:boolean})=>r.isOwn).length,1);
+ for(const [period,unit] of [['today','day'],['week','week'],['month','month']]){
+  await db.query(`UPDATE jt_doku_runs SET completed_at=(date_trunc($1,now() AT TIME ZONE 'Europe/Berlin') AT TIME ZONE 'Europe/Berlin')-interval '1 millisecond' WHERE id=$2`,[unit,runId]);
+  const q=new URLSearchParams({...board,period,ownRun:runId});assert.equal((await (await call('leaderboard/?'+q)).json()).ownRun,null);
+  await db.query(`UPDATE jt_doku_runs SET completed_at=(date_trunc($1,now() AT TIME ZONE 'Europe/Berlin') AT TIME ZONE 'Europe/Berlin') WHERE id=$2`,[unit,runId]);
+  assert.ok((await (await call('leaderboard/?'+q)).json()).ownRun);
+ }
+ await db.query(`INSERT INTO jt_doku_runs(id,game,mode,track,ruleset,elapsed_ms,checks,hints)
+ SELECT md5('doku-fixture-'||n)::uuid,'jackdoku','random','easy','sudoku-v1',1000+n,0,0 FROM generate_series(1,105) n`);
+ data=await (await call('leaderboard/?'+query+'&ownRun='+runId)).json();assert.equal(data.entries.length,100);assert.equal(data.ownRun.rank,106);
+ assert.equal((await db.query('SELECT count(*)::int AS n FROM jt_doku_runs')).rows[0].n,114);
+ assert.equal((await call('leaderboard/?'+new URLSearchParams({...board,period:'yesterday'}))).status,400);
+ const expired=await (await call('tickets/','POST',{board,seed:42})).json();await db.query("UPDATE jt_doku_tickets SET expires_at=now()-interval '1 second'");
+ assert.equal((await call('runs/','POST',{ticket:expired.ticket,result})).status,409);
+ const enabled=config.games.enabled;config.games.enabled=false;try{assert.equal((await call('leaderboard/?'+query)).status,503);}finally{config.games.enabled=enabled;}
+ const columns=await db.query("SELECT column_name FROM information_schema.columns WHERE table_name='jt_doku_runs'");assert.equal(columns.rows.some(r=>/name|user|ip|device|solution/.test(r.column_name)),false);
+ await db.query('UPDATE jt_rate_limits SET hits=600 WHERE key_hash=$1',[digest(config.secret,'doku:rate:requests:127.0.0.1')]);const limited=await call('leaderboard/?'+query);assert.equal(limited.status,429);assert.equal(limited.headers.get('retry-after'),'900');
+});

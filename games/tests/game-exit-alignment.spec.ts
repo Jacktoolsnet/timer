@@ -31,6 +31,13 @@ for(const game of games)test(`${game.route}: X follows the visible HUD row acros
    expect(Math.abs(b.y+b.height/2-x.y-x.height/2)).toBeLessThan(1);
    expect(b.x+b.width).toBeLessThanOrEqual(x.x+1);
   }
+  if(game.actions==='.race-hud-actions'){
+   // Racer actions form one right-aligned row directly beside the shared X.
+   const last=(await buttons.at(-1)!.boundingBox())!;
+   expect(Math.abs(x.x-last.x-last.width-8)).toBeLessThan(1);
+   const instruments=(await shell.locator('.checkpoint-hud,.circuit-hud').boundingBox())!;
+   expect(instruments.y).toBeGreaterThanOrEqual(last.y+last.height+8);
+  }
  };
  for(const viewport of [{width:1440,height:1000},{width:1024,height:600},{width:601,height:800},{width:600,height:800},{width:390,height:844},{width:381,height:844},{width:380,height:844},{width:320,height:568},{width:844,height:390}]){
   await page.setViewportSize(viewport);
@@ -55,6 +62,16 @@ for(const game of games)test(`${game.route}: X follows the visible HUD row acros
  await expect(async()=>{await aligned();}).toPass({timeout:5000});
  await shell.evaluate(el=>(el as HTMLElement).dataset.state='paused');
  await expect(async()=>{await aligned();}).toPass({timeout:5000});
+ if(game.actions==='.race-hud-actions'){
+  for(const viewport of [{width:390,height:844},{width:844,height:390}]){
+   await page.setViewportSize(viewport);
+   await shell.evaluate(el=>el.requestFullscreen());
+   await expect.poll(()=>page.evaluate(()=>document.fullscreenElement?.id)).toBe(game.shell.slice(1));
+   await expect(async()=>{await aligned();}).toPass({timeout:5000});
+   await page.evaluate(()=>document.exitFullscreen());
+   await expect.poll(()=>page.evaluate(()=>document.fullscreenElement===null)).toBe(true);
+  }
+ }
 });
 
 test('HUD alignment does not shift the separate X inside the information dialog',async({page})=>{

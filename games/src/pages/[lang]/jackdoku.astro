@@ -1,5 +1,6 @@
 ---
-import GameStartNotice from '../../components/GameStartNotice.astro';
+import DokuLeaderboard from '../../components/DokuLeaderboard.astro';
+import {dokuBoardCopy} from '../../lib/doku-board-copy';
 import GameInformation from '../../components/GameInformation.astro';
 import GameResultSupport from '../../components/GameResultSupport.astro';
 import Layout from '../../layouts/Layout.astro';
@@ -10,11 +11,12 @@ import {DOKU_BACKGROUNDS,backgroundAsset} from '../../lib/jackdoku-backgrounds';
 import {PIECE_STYLES,BOARD_MATERIALS} from '../../lib/jackdoku-view';
 import '../../styles/jackdoku.css';
 export function getStaticPaths(){return languages.map(lang=>({params:{lang},props:{lang}}));}
-const {lang}=Astro.props as {lang:Language},c=jackdokuCopy[lang];
+const {lang}=Astro.props as {lang:Language},c=jackdokuCopy[lang],board=dokuBoardCopy(lang);
+const base=import.meta.env.DEV?'':import.meta.env.PUBLIC_BACKEND_URL||'https://backend.jacktools.net';
 ---
 <Layout lang={lang} title="JackDoku — Sudoku" description={c.description} route="jackdoku">
  <script type="application/ld+json" set:html={JSON.stringify({'@context':'https://schema.org','@type':'VideoGame',name:'JackDoku',description:c.description,inLanguage:lang,url:new URL('/'+lang+'/jackdoku/',Astro.site).href,image:new URL('/images/jackdoku-preview.png',Astro.site).href,gamePlatform:'Web browser',playMode:'SinglePlayer',isAccessibleForFree:true,genre:'Logic puzzle'}).replaceAll('<','\u003c')}/>
- <section id="jackdoku-shell" data-state="loading" aria-label="JackDoku">
+ <section id="jackdoku-shell" data-api-base={base} data-state="loading" aria-label="JackDoku">
   <div id="doku-backdrop" class="doku-backdrop" data-effect="none" data-motion="false" hidden aria-hidden="true">
    <div class="doku-background-images"></div><div class="doku-mist"></div>
    <div class="doku-particles">{Array.from({length:24},(_,i)=><i style={`--x:${(i*37+7)%100}%;--y:${(i*23+11)%100}%;--delay:${-i*2.7}s;--duration:${22+i%7*4}s;--sway:${(i%5-2)*18}px;--size:${2+i%3}px`}></i>)}</div>
@@ -66,13 +68,13 @@ const {lang}=Astro.props as {lang:Language},c=jackdokuCopy[lang];
     </section>
     <section id="doku-main-menu" class="doku-menu" aria-labelledby="doku-menu-title">
      <header class="doku-menu-heading"><img src="/images/jackdoku.svg" width="60" height="60" alt=""/><div><p>JACKTOOLS / JACKDOKU</p><h2 id="doku-menu-title" tabindex="-1">{c.ready}</h2><p id="doku-menu-body">{c.pitch}</p></div></header>
-     <GameStartNotice lang={lang} game="doku"/>
      <div class="doku-menu-columns">
       <section class="doku-menu-play"><h3>{c.newSection}</h3><div class="doku-puzzle-actions"><button class="doku-primary" id="doku-start" type="button"><span class="doku-action-icon" aria-hidden="true"><RaceIcon name="play"/></span><span data-doku-start-label>{c.play}</span></button><button id="doku-new" type="button"><span class="doku-action-icon" aria-hidden="true"><RaceIcon name="restart"/></span><span>{c.newGame}</span></button></div>
        <p id="doku-storage" class="doku-storage" role="status" hidden></p>
       </section>
       <section class="doku-menu-options" aria-label={c.difficulty}>
        <fieldset class="doku-difficulties"><legend>{c.difficulty}</legend>{(['easy','medium','hard'] as const).map(d=><label><input type="radio" name="doku-level" value={d} checked={d==='easy'}/><span><b>{c[d]}</b></span></label>)}</fieldset>
+       <button id="doku-board-open" type="button" aria-haspopup="dialog" aria-controls="doku-leaderboard"><RaceIcon name="trophy"/>{board.title}</button>
        <details class="doku-personal"><summary>{c.stats}</summary><div id="doku-stats"></div></details>
        <footer class="doku-menu-footer"><button id="doku-privacy" type="button"><RaceIcon name="privacy"/>{c.manage}</button><button id="doku-clear" type="button"><RaceIcon name="trash"/>{c.clear}</button></footer>
       </section>
@@ -111,6 +113,7 @@ const {lang}=Astro.props as {lang:Language},c=jackdokuCopy[lang];
    </div>
    <button id="doku-settings-done" class="doku-primary" type="button">{c.done}</button>
   </dialog>
+  <DokuLeaderboard lang={lang}/>
   <GameInformation lang={lang} game="doku"/>
   <dialog id="doku-replace" aria-labelledby="doku-replace-title"><h2 id="doku-replace-title">{c.replaceTitle}</h2><p id="doku-replace-body">{c.replaceBody}</p><div class="doku-entry-actions"><button id="doku-replace-cancel" type="button">{c.cancel}</button><button id="doku-replace-confirm" type="button" class="doku-primary">{c.replace}</button></div></dialog>
  </section>

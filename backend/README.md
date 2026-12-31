@@ -866,3 +866,31 @@ Die Route ist bewusst vor der Admin-CORS-/Cookie-Verarbeitung eingebunden:
 Sie setzt eigene no-store-/noindex-/Cross-Origin-Resource-Policy-Header und
 validiert sämtliche Eingaben. Keine Nutzdaten in Anwendungsfehlern/-protokollen;
 **Proxy-/VHost-Logs separat deaktivieren oder Querystrings redigieren**.
+
+### JackDoku: freiwillige globale Sudoku-Bestenliste
+
+Migration `007_doku_leaderboard.sql` wird beim Start automatisch installiert.
+Es gelten die bestehenden Games-Freigaben (`GAMES_ENABLED`, erlaubte Origins)
+und Rate Limits, ohne zusätzliche Umgebungsvariable.
+
+- Board: `{game:"jackdoku",mode:"random",track:"easy"|"medium"|"hard",ruleset:"sudoku-v1"}`.
+- `POST /api/v1/games/doku/tickets/`: `{board,seed}`. Anonymes opakes Ticket,
+  serverseitig nur HMAC, sieben Tage gültig. Keine Ergebnisveröffentlichung.
+- `POST /api/v1/games/doku/preview/`: `{board,period,elapsedMs,checks,hints}`.
+  Nur hypothetischer Platz und bis zu zwei Nachbarn auf jeder Seite, keine Speicherung.
+- `POST /api/v1/games/doku/runs/`: `{ticket,result:{elapsedMs,checks,hints,solution}}`.
+  `solution` ist das ausgefüllte 81-stellige Raster. Es wird gegen die festgeschriebene
+  Bank/Transformation für den ausgestellten Seed geprüft, nicht im Ergebnis gespeichert.
+  Zeit: 1 Sekunde bis 24 aktive Stunden, ganzzahlige Hilfenanzahl 0–100000.
+  Ein Ticket ergibt genau eine Ergebnis-ID; Wiederholungen erzeugen kein Duplikat.
+- `GET /api/v1/games/doku/leaderboard/`: Boardfelder, `period=today|week|month|all`,
+  optional `ownRun=<uuid>`. Top 100 und ggf. eigene Platzierung außerhalb davon.
+- Sortierung: Hilfengruppe (0=ohne Hilfe, 1=nur Prüfungen, 2=Hinweise), Zeit,
+  Hinweise, Prüfungen, Veröffentlichungszeit, UUID. Kalenderfenster Europe/Berlin.
+- Keine Namen, Profile, Gerätekennungen oder IP-Adressen in Ergebnistabellen.
+  Alle veröffentlichten Ergebnisse bleiben gespeichert; nur Anzeige ist begrenzt.
+  Löschanfragen können über Ergebnis-ID zugeordnet werden. Browserdatenlöschung
+  entfernt keine Backend-Ergebnisse. Eine serverseitige Plausibilitätsprüfung
+  ersetzt keinen autoritativen Replay oder vollständigen Manipulationsschutz.
+- `src/doku-puzzle.ts` ist eine eingefrorene Kopie der Browser-Bank/Transformation;
+  Frontend-Paritätstest verhindert unbemerkte Abweichungen. Bei Änderungen neues Ruleset.

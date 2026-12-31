@@ -1,3 +1,5 @@
+import {createDokuLeaderboardMenu} from './doku-leaderboard-menu';
+import {dokuBoardCopy} from '../lib/doku-board-copy';
 import {createGameInformation} from '../lib/game-information';
 import {RUN_KEY,STATS_KEY,PEERS,assisted,conflicts,createRun,digits,enter,finished,nextHint,restore,serialize,undo,type Difficulty,type DisplayMode,type Run} from '../lib/jackdoku-engine';
 import {jackdokuCopy} from '../lib/jackdoku-copy';
@@ -83,7 +85,7 @@ if(shell){
   toastTimer=window.setTimeout(()=>dismissToast(false),3000);
  }
 
- function active(){return playing&&!settingsDialog.open&&!entry.open&&!replace.open&&!gameExitOpen();}
+ function active(){return playing&&!leaderboard.open&&!settingsDialog.open&&!entry.open&&!replace.open&&!gameExitOpen();}
  function canConfigure(){return settingsDialog.open&&!entry.open&&!replace.open&&!gameExitOpen();}
  function renderSettingsPreview(){el('settings-preview').innerHTML=Array.from({length:9},(_,i)=>`<span class="doku-preview-cell">${token(i+1,mode)}</span>`).join('');}
  // The gallery belongs to settings; closing restores the prior game/menu state.
@@ -102,16 +104,16 @@ if(shell){
  }
  function dismissSettings(){settingsReturn=null;closeSettingsBackgrounds();if(settingsDialog.open)settingsDialog.close();el('settings-open').setAttribute('aria-expanded','false');}
  function openSettings(){
-  if(settingsDialog.open||entry.open||replace.open||gameExitOpen()||celebrating)return;
+  if(settingsDialog.open||entry.open||replace.open||gameExitOpen()||leaderboard.open||celebrating)return;
   settingsReturn={playing,state:shell!.dataset.state??'paused',focus:document.activeElement as HTMLElement|null,scroll:stage.scrollTop};
-  dismissToast();cancelCheck();suspendPlay();save();play.inert=true;shell!.dataset.state='settings';
+  dismissToast();cancelCheck();accrueHintTime();suspendPlay();save();play.inert=true;shell!.dataset.state='settings';
   renderSettingsPreview();settingsDialog.showModal();el('settings-open').setAttribute('aria-expanded','true');el('settings-title').focus({preventScroll:true});
  }
  settingsDialog.addEventListener('close',()=>{
   closeSettingsBackgrounds();
   const origin=settingsReturn;settingsReturn=null;el('settings-open').setAttribute('aria-expanded','false');if(!origin)return;
   if(entry.open||replace.open||gameExitOpen()||(origin.playing&&(document.hidden||!document.hasFocus()))){pause();return;}
-  shell!.dataset.state=origin.state;play.inert=!origin.playing;
+  shell!.dataset.state=origin.state;play.inert=!origin.playing;lastTime=performance.now();
   if(origin.playing){playing=true;lastTime=performance.now();audio.setActive(true);}
   render();stage.scrollTop=origin.scroll;
   (origin.focus?.isConnected?origin.focus:el('settings-open')).focus({preventScroll:true});
@@ -136,7 +138,8 @@ if(shell){
   if(hintOrigin!==null){selected=hintOrigin;hintOrigin=null;}
   if(hintScroll!==null){stage.scrollTop=hintScroll;hintScroll=null;}
  }
- function backFromHint(){if(el('hint-panel').hidden)return;clearHint();resume();el('hint').focus({preventScroll:true});}
+ function accrueHintTime(){if(el('hint-panel').hidden||settingsDialog.open)return;const now=performance.now();run.elapsed+=Math.max(0,Math.min(5000,now-lastTime));lastTime=now;el('time').textContent=time(run.elapsed);}
+ function backFromHint(){if(el('hint-panel').hidden)return;accrueHintTime();clearHint();resume();el('hint').focus({preventScroll:true});}
  function suspendPlay(){
   audio.setActive(false);
   if(playing){run.elapsed+=Math.max(0,Math.min(5000,performance.now()-lastTime));playing=false;}
@@ -144,7 +147,7 @@ if(shell){
  function showHint(){
   const hint=pending;if(!hint)return;
   hintOrigin=selected;hintScroll=stage.scrollTop;selected=hint.cell;renderHint();
-  suspendPlay();save();render();play.hidden=true;play.inert=true;el('hint-panel').hidden=false;overlay.hidden=true;shell!.dataset.state='hint';stage.scrollTop=0;
+  suspendPlay();lastTime=performance.now();save();render();play.hidden=true;play.inert=true;el('hint-panel').hidden=false;overlay.hidden=true;shell!.dataset.state='hint';stage.scrollTop=0;
   void audio.cue('hint');el('hint-title').focus({preventScroll:true});
  }
  function renderHint(){
@@ -236,10 +239,11 @@ if(shell){
   pause(true);el('main-menu').hidden=true;el('result').hidden=false;overlay.dataset.screen='result';
   el('result-body').textContent=el('menu-body').textContent;
   el('again').title=c.playAgain+' · '+c[run.difficulty];el('again').focus({preventScroll:true});
+  void leaderboard.offer(run);
  }
  function pause(won=finished(run)){
-  dismissSettings();
-  if(!el('hint-panel').hidden)clearHint();
+  leaderboard.close();dismissSettings();
+  if(!el('hint-panel').hidden){accrueHintTime();clearHint();}
   cancelCelebration();dismissToast();cancelCheck();suspendPlay();el('main-menu').hidden=false;el('result').hidden=true;overlay.dataset.screen='menu';
   overlay.hidden=false;shell!.dataset.state=won?'won':started?'paused':'ready';
   overlay.scrollTop=0;
@@ -250,14 +254,14 @@ if(shell){
   save();render();renderStats();
  }
  function resume(){
-  if(entry.open||settingsDialog.open||replace.open||gameExitOpen())return;
+  if(entry.open||settingsDialog.open||replace.open||gameExitOpen()||leaderboard.open)return;
   if(!information.accepted){information.request(()=>resume());return;}
-  if(!el('hint-panel').hidden)clearHint();
+  if(!el('hint-panel').hidden){accrueHintTime();clearHint();}
   if(!started||finished(run)){newPuzzle();return;}
   overlay.hidden=true;playing=true;lastTime=performance.now();shell!.dataset.state='playing';play.inert=false;render();cells[selected].focus({preventScroll:true});audio.setActive(true);
  }
  function newPuzzle(sameDifficulty?:Difficulty){
-  if(entry.open||settingsDialog.open||replace.open||gameExitOpen())return;
+  if(entry.open||settingsDialog.open||replace.open||gameExitOpen()||leaderboard.open)return;
   if(!information.accepted){information.request(()=>newPuzzle(sameDifficulty));return;}
   const choice=shell!.querySelector<HTMLInputElement>('input[name=doku-level]:checked')?.value;
   const difficulty:Difficulty=sameDifficulty??(choice==='medium'||choice==='hard'?choice:'easy');
@@ -265,6 +269,7 @@ if(shell){
   const seed=Math.floor(Math.random()*0xffffffff);
   run=createRun(difficulty,seed===run.seed?(seed+1)>>>0:seed);
   for(const input of shell!.querySelectorAll<HTMLInputElement>('input[name=doku-level]'))input.checked=input.value===difficulty;
+  leaderboard.close();leaderboard.start(run);
   started=true;selected=run.givens.findIndex(v=>!v);noteMode=false;clearHint();setStatus('');save();resume();
  }
  function completed(){
@@ -301,7 +306,7 @@ if(shell){
  el('hint-back').addEventListener('click',backFromHint);
  el('apply-hint').addEventListener('click',()=>{
   if(!pending||el('hint-panel').hidden||entry.open||replace.open||gameExitOpen())return;
-  const hint=pending;clearHint();resume();input(hint.value,hint.cell,true);
+  const hint=pending;accrueHintTime();clearHint();resume();input(hint.value,hint.cell,true);
   if(playing){cells[hint.cell].focus({preventScroll:true});cells[hint.cell].scrollIntoView({block:'nearest'});}
  });
  const appearanceChanged=()=>{saveSettings();render();renderSettingsPreview();if(!el('hint-panel').hidden)renderHint();};
@@ -351,13 +356,15 @@ if(shell){
   for(const input of shell!.querySelectorAll<HTMLInputElement>('input[name=doku-level]'))input.checked=input.value==='easy';
  });
  const information=createGameInformation(entry,()=>pause());
+ const leaderboard=createDokuLeaderboardMenu(shell,lang,{run:()=>run,allowed:()=>information.accepted&&!gameExitOpen(),save,published:()=>showToast(dokuBoardCopy(lang).saved)});
+ el('board-open').addEventListener('click',()=>{pause();leaderboard.show();});
  el('privacy').addEventListener('click',()=>{pause();information.review(()=>el('privacy').focus({preventScroll:true}));});
  // Autosaved puzzles can leave directly. If storage is blocked, the common X
  // confirmation protects the only remaining in-memory copy instead.
  connectGameExit(shell,{hasProgress:()=>started&&!finished(run)&&!storageOK,pause:()=>pause()});
  document.addEventListener('keydown',event=>{
   const target=event.target as HTMLElement;
-  if(entry.open||replace.open||settingsDialog.open||gameExitOpen())return;
+  if(entry.open||replace.open||settingsDialog.open||gameExitOpen()||leaderboard.open)return;
   // Let focused action buttons handle Space natively (including the header gear).
   // Space on the puzzle itself remains the established pause shortcut.
   if(event.code==='Space'&&target.closest('button:not(.doku-cell),a,summary,input,select,textarea'))return;
@@ -380,9 +387,9 @@ if(shell){
   else if(event.code==='KeyN'){event.preventDefault();el('notes').click();}
   else if(event.key.startsWith('Arrow')){event.preventDefault();const r=Math.floor(selected/9),col=selected%9;select(event.key==='ArrowLeft'?r*9+Math.max(0,col-1):event.key==='ArrowRight'?r*9+Math.min(8,col+1):event.key==='ArrowUp'?Math.max(0,r-1)*9+col:Math.min(8,r+1)*9+col,true);}
  });
- const tick=window.setInterval(()=>{if(active()){const now=performance.now(),dt=Math.max(0,Math.min(5000,now-lastTime));run.elapsed+=dt;lastTime=now;saveElapsed+=dt;el('time').textContent=time(run.elapsed);if(saveElapsed>10000){saveElapsed=0;save();}}},1000);
- document.addEventListener('visibilitychange',()=>{if(document.hidden&&(playing||celebrating))pause();});
- window.addEventListener('blur',()=>{if(playing||celebrating)pause();});
+ const tick=window.setInterval(()=>{if(!el('hint-panel').hidden&&!settingsDialog.open){accrueHintTime();save();}if(active()){const now=performance.now(),dt=Math.max(0,Math.min(5000,now-lastTime));run.elapsed+=dt;lastTime=now;saveElapsed+=dt;el('time').textContent=time(run.elapsed);if(saveElapsed>10000){saveElapsed=0;save();}}},1000);
+ document.addEventListener('visibilitychange',()=>{if(document.hidden&&(playing||celebrating||(!el('hint-panel').hidden&&!settingsDialog.open)))pause();});
+ window.addEventListener('blur',()=>{if(playing||celebrating||(!el('hint-panel').hidden&&!settingsDialog.open))pause();});
  reducedMotion.addEventListener('change',()=>{if(reducedMotion.matches&&celebrating)showResult();});
  window.addEventListener('pagehide',event=>{pause();if(!event.persisted){window.clearInterval(tick);audio.dispose();backdrop.dispose();}});
  const picked=shell.querySelector<HTMLInputElement>(`input[name=doku-level][value=${run.difficulty}]`);if(picked)picked.checked=true;

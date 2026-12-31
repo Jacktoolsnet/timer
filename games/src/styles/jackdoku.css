@@ -355,3 +355,23 @@
 .doku-menu-options .doku-difficulties{margin-top:0}
 .doku-menu-options .doku-difficulties legend{margin-bottom:14px;color:#b9dfd0;font:600 12px system-ui;letter-spacing:1px;text-transform:uppercase}
 .doku-menu-options .doku-personal{margin-top:18px}
+
+/* The global list uses the game's own surfaces, with fixed headers and one scroll area. */
+#jackdoku-shell .doku-board-dialog[open]{display:flex;flex-direction:column;overflow:hidden;padding:0;width:min(94vw,960px);max-width:960px}
+.doku-board-heading{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:20px 24px;border-bottom:1px solid #416368;flex:none}
+.doku-board-heading>div:last-child{display:flex;gap:8px}.doku-board-heading .doku-eyebrow{margin:0;padding:0}
+#jackdoku-shell .doku-board-heading h2{margin:6px 0 0;font-size:clamp(19px,3vw,26px)}
+.doku-board-heading>div>button{width:44px;padding:0!important;flex:none}.doku-board-heading>.race-icon{width:38px;height:38px;color:var(--doku-accent-light)}
+.doku-board-body{padding:20px 24px;min-height:0;overflow:auto;overscroll-behavior:contain}
+.doku-board-tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}.doku-board-tabs>button{flex:1;min-width:0}.doku-board-periods>button{font-size:12px!important}
+.doku-board-results{min-height:280px}.doku-board-empty{min-height:240px;display:grid;place-content:center;justify-items:center;text-align:center}.doku-board-empty h3{margin:12px 0 0}.doku-board-empty img{filter:drop-shadow(0 0 20px color-mix(in srgb,var(--doku-accent) 35%,transparent))}
+.doku-board-table-wrap{overflow:auto;max-width:100%;border:1px solid #416368;border-radius:12px;background:#0d252c80}
+.doku-board-table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;text-align:right;font-size:14px}
+.doku-board-table :is(th,td){padding:12px 14px;white-space:nowrap;border-bottom:1px solid #41636860}.doku-board-table th{color:#a7c7bf;font-size:12px;font-weight:500}.doku-board-table :is(th,td):first-child{text-align:left}.doku-board-table tr[data-own=true]{background:color-mix(in srgb,var(--doku-accent) 22%,#153238);color:var(--doku-glow-rim);font-weight:700}.doku-board-table tr[data-own=true] td:first-child:after{content:' •';color:var(--doku-accent-light)}
+.doku-board-table .doku-board-group th{padding:10px 14px;background:#1a3e43;color:var(--doku-glow-rim);font-weight:700;letter-spacing:.04em;text-align:left}
+#jackdoku-shell .doku-publish-rank{color:var(--doku-glow-rim);font-size:25px;font-weight:750;margin:12px 0 20px}
+.doku-publish-actions{display:grid;grid-template-columns:1fr 1.5fr;gap:12px;padding:18px 24px;border-top:1px solid #416368;flex:none}
+.doku-board-body details{border-top:1px solid #416368;margin-top:20px;padding-top:16px}.doku-board-body summary{cursor:pointer}.doku-board-fine{font-size:11px!important}
+#doku-board-saved{overflow-wrap:anywhere;user-select:all}
+#jackdoku-shell #doku-board-open{width:100%;margin-bottom:14px;justify-content:flex-start;border-color:var(--doku-accent-light);color:var(--doku-glow-rim)}
+@media(max-width:600px){.doku-board-heading{padding:14px}.doku-board-body{padding:14px}.doku-board-tabs{gap:5px}.doku-board-tabs>button{padding:9px 5px!important}.doku-board-table :is(th,td){padding:10px 7px;font-size:12px}.doku-publish-actions{padding:14px;gap:8px;grid-template-columns:1fr 1fr}.doku-publish-actions button{font-size:12px!important}.doku-board-heading>div:last-child{gap:5px}}

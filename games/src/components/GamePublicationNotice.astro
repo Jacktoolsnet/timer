@@ -1,12 +1,12 @@
 ---
 import type {Language} from '../lib/i18n';
-const {lang,game}=Astro.props as {lang:Language;game:'racer'|'invaders'|'robby'};
+const {lang,game}=Astro.props as {lang:Language;game:'racer'|'invaders'|'robby'|'doku'};
 const copy={
  de:{body:'Veröffentlichen ist freiwillig. Dein Ergebnis erscheint ohne angezeigten Namen. Prüfdaten und technisch notwendige Verbindungsdaten werden dabei an unser Backend übertragen. Ohne Veröffentlichung kannst du weiterspielen.',privacy:'Daten & Löschmöglichkeiten'},
  en:{body:'Publishing is optional. Your result appears without a displayed name. Verification data and technically necessary connection data are transmitted to our backend. You can keep playing without publishing.',privacy:'Data & deletion options'},
  es:{body:'Publicar es voluntario. Tu resultado aparece sin nombre visible. Se envían datos de verificación y conexión técnicamente necesarios a nuestro backend. Puedes seguir jugando sin publicar.',privacy:'Datos y opciones de borrado'},
  fr:{body:'La publication est facultative. Le résultat apparaît sans nom affiché. Des données de vérification et de connexion techniquement nécessaires sont transmises à notre backend. Vous pouvez continuer sans publier.',privacy:'Données et possibilités d’effacement'},
-}[lang],prefix={racer:'jacktools-racer',invaders:'jackinvaders',robby:'jacktools-robby-quest'}[game],docLang=game==='racer'?(lang==='de'?'de':'en'):lang;
+}[lang],prefix={racer:'jacktools-racer',invaders:'jackinvaders',robby:'jacktools-robby-quest',doku:'jackdoku'}[game],docLang=game==='racer'?(lang==='de'?'de':'en'):lang;
 ---
 <p class="game-publication-notice" data-game-publication-notice>{copy.body} <a href={'/'+docLang+'/'+prefix+'-privacy/'} target="_blank" rel="noopener">{copy.privacy}{game==='racer'&&!['de','en'].includes(lang)?' (EN)':''}</a></p>
 <style>.game-publication-notice{margin:14px 0;color:#b5cfd7;font-size:12px;line-height:1.75;overflow-wrap:anywhere}.game-publication-notice a{color:#8ce5dc;text-decoration:underline;text-underline-offset:3px}.game-publication-notice a:focus-visible{outline:2px solid currentColor;outline-offset:3px}</style>

@@ -9,7 +9,7 @@ const docLang=game==='racer'?(lang==='de'?'de':'en'):lang;
  <form id={config.form}>
   <header><p class="information-brand">{config.name}</p><h2 id={config.title} tabindex="-1" autofocus>{t.manage}</h2><p>{t.body}</p></header>
   <details class="information-extra"><summary>{a.more}</summary>
-   <div class="information-grid"><section><h3>{t.data}</h3><p>{t.dataBody}</p></section>{game!=='doku'&&<section><h3>{t.online}</h3><p>{t.onlineBody}</p></section>}</div>
+   <div class="information-grid"><section><h3>{t.data}</h3><p>{t.dataBody}</p></section><section><h3>{t.online}</h3><p>{t.onlineBody}</p></section></div>
   </details>
   <nav aria-label={t.manage}>{(['privacy','terms','usage'] as const).map(kind=><a href={'/'+(kind==='usage'?lang:docLang)+'/'+config.prefix+'-'+kind+'/'} target="_blank" rel="noopener">{t[kind]}{game==='racer'&&!['de','en'].includes(lang)&&kind!=='usage'?' (EN)':''}</a>)}</nav>
   <div class="information-confirmations">

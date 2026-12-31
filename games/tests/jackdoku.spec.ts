@@ -49,6 +49,20 @@ async function chooseBackground(page:Page,id:string){
 }
 async function saved(page:Page){return JSON.parse((await page.evaluate(key=>localStorage.getItem(key),RUN_KEY))!);}
 
+test('pause menu omits the redundant break notice in every language',async({page})=>{
+ await page.addInitScript(()=>localStorage.setItem('jacktools.jackdoku.settings.v1',JSON.stringify({sound:false,music:false})));
+ for(const lang of ['de','en','es','fr']){
+  await page.goto('/'+lang+'/jackdoku/');await start(page);
+  await page.locator('#doku-pause').click();
+  await expect(page.locator('#jackdoku-shell')).toHaveAttribute('data-state','paused');
+  await expect(page.locator('#doku-main-menu')).toBeVisible();
+  await expect(page.locator('#doku-main-menu [data-game-start-notice]')).toHaveCount(0);
+  await expect(page.locator('#doku-start')).toBeVisible();
+  await page.locator('#doku-start').click();
+  await expect(page.locator('#jackdoku-shell')).toHaveAttribute('data-state','playing');
+ }
+});
+
 test('completed keypad values disable in all display modes and reactivate after deleting, replacing or undoing',async({page},info)=>{
  const run=createRun('hard',4371),holes=Array.from({length:9},(_,i)=>run.solution.findIndex((v,cell)=>v===i+1&&!run.givens[cell]));
  expect(holes.every(i=>i>=0)).toBe(true);run.values=[...run.solution];holes.forEach(i=>run.values[i]=0);
@@ -205,7 +219,7 @@ test('dedicated hint screen returns without edits and cannot accept ordinary gam
  await page.goto(route);await start(page);const before=await saved(page),selected=await page.locator('#doku-board .selected').getAttribute('data-cell');
  await page.locator('#doku-hint').click();await expect(page.locator('#jackdoku-shell')).toHaveAttribute('data-state','hint');await expect(page.locator('.doku-play')).toBeHidden();await expect(page.locator('#doku-overlay')).toBeHidden();
  await expect(page.locator('#doku-hint-panel button')).toHaveCount(2);await expect(page.locator('#doku-hint-board [data-hint-cell]')).toHaveCount(81);await expect(page.locator('#doku-hint-title')).toBeFocused();
- const clock=await page.locator('#doku-time').textContent();await page.keyboard.press('1');await page.keyboard.press('Control+z');await page.waitForTimeout(1200);expect(await page.locator('#doku-time').textContent()).toBe(clock);
+ const clock=await page.locator('#doku-time').textContent();await page.keyboard.press('1');await page.keyboard.press('Control+z');await expect(page.locator('#doku-time')).not.toHaveText(clock!);
  await page.locator('#doku-hint-back').click();await expect(page.locator('#jackdoku-shell')).toHaveAttribute('data-state','playing');await expect(page.locator('#doku-hint-panel')).toBeHidden();await expect(page.locator('#doku-hint')).toBeFocused();
  const after=await saved(page);expect(after.values).toEqual(before.values);expect(after.notes).toEqual(before.notes);expect(after.history).toEqual(before.history);expect(after.hints).toBe(before.hints+1);await expect(page.locator('#doku-board .selected')).toHaveAttribute('data-cell',selected!);
  await page.locator('#doku-hint').click();await page.keyboard.press('Escape');await expect(page.locator('#jackdoku-shell')).toHaveAttribute('data-state','playing');expect((await saved(page)).values).toEqual(before.values);

@@ -1,6 +1,7 @@
 import {fileURLToPath} from 'node:url';
 import {barcodeRouter} from './barcode.js';
 import {join} from 'node:path';
+import {dokuRouter} from './doku.js';
 import {robbyRouter} from './robby.js';
 import {invadersRouter} from './invaders.js';
 import {racerRouter} from './racer.js';
@@ -48,6 +49,7 @@ export async function createApp(config:Config,db:Database,certificates:Certifica
  app.use('/api/v1/games/racer',racerRouter(config,db));
  app.use('/api/v1/games/invaders',invadersRouter(config,db));
  app.use('/api/v1/games/robby',robbyRouter(config,db));
+ app.use('/api/v1/games/doku',dokuRouter(config,db));
  app.get('/',async(_req,res)=>{
   let connected=false;
   try{await db.query('SELECT 1');connected=true;}catch{/* Public status never exposes raw database errors. */}

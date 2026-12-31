@@ -1,0 +1,35 @@
+---
+import {dokuBoardCopy} from '../lib/doku-board-copy';
+import {jackdokuCopy} from '../lib/jackdoku-copy';
+import {DOKU_DIFFICULTIES,LEADERBOARD_PERIODS} from '../lib/doku-leaderboard';
+import GamePublicationNotice from './GamePublicationNotice.astro';
+import RaceIcon from './RaceIcon.astro';
+import type {Language} from '../lib/i18n';
+const {lang}=Astro.props as {lang:Language},t=dokuBoardCopy(lang),c=jackdokuCopy[lang];
+---
+<dialog id="doku-leaderboard" class="doku-board-dialog" aria-labelledby="doku-board-title">
+ <header class="doku-board-heading"><div><p class="doku-eyebrow">JACKTOOLS / JACKDOKU</p><h2 id="doku-board-title" tabindex="-1">{t.title}</h2></div><div><button id="doku-board-reload" type="button" title={t.reload} aria-label={t.reload}><RaceIcon name="restart"/></button><button id="doku-board-close" type="button" title={t.close} aria-label={t.close}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div></header>
+ <div class="doku-board-body">
+ <div class="doku-board-tabs" role="group" aria-label={c.difficulty}>{DOKU_DIFFICULTIES.map((difficulty,i)=><button type="button" data-doku-board-difficulty={difficulty} aria-pressed={i===0?'true':'false'}>{c[difficulty]}</button>)}</div>
+ <div class="doku-board-tabs doku-board-periods" role="group" aria-label={t.title}>{LEADERBOARD_PERIODS.map((period,i)=><button type="button" data-doku-board-period={period} aria-pressed={i===0?'true':'false'}>{t.periods[i]}</button>)}</div>
+ <p>{t.rule}</p>
+ <div id="doku-board-results" class="doku-board-results">
+  <p id="doku-board-status" role="status" aria-live="polite"></p>
+  <div id="doku-board-empty" class="doku-board-empty" hidden><img src="/images/jackdoku.svg" width="88" height="88" alt=""/><h3>{t.empty}</h3><p>{t.emptyBody}</p></div>
+  <div id="doku-board-table" class="doku-board-table-wrap" tabindex="0" role="region" aria-label={t.title} hidden><table class="doku-board-table"><thead><tr><th scope="col">{t.rank}</th><th scope="col">{t.time}</th><th scope="col">{t.checks}</th><th scope="col">{t.hints}</th></tr></thead><tbody id="doku-board-rows"></tbody></table></div>
+ </div>
+ <p id="doku-board-own" hidden></p>
+ <button id="doku-board-publish" class="doku-primary" type="button" hidden><RaceIcon name="trophy"/>{t.publish}</button>
+ <p id="doku-board-saved" hidden></p>
+ <details><summary>{t.title} · ?</summary><p>{t.help}</p><p>{t.newOnly}</p></details>
+ </div>
+</dialog>
+<dialog id="doku-publish" class="doku-board-dialog" aria-labelledby="doku-publish-title">
+ <header class="doku-board-heading"><div><p class="doku-eyebrow">JACKDOKU / <span id="doku-publish-difficulty"></span> · <span id="doku-publish-period"></span></p><h2 id="doku-publish-title" tabindex="-1">{t.result}</h2></div><RaceIcon name="trophy"/></header>
+ <div class="doku-board-body"><p id="doku-publish-metrics"></p><p id="doku-publish-rank" class="doku-publish-rank"></p>
+ <div class="doku-board-table-wrap"><table class="doku-board-table"><caption class="doku-sr-only">{t.preview}</caption><thead><tr><th scope="col">{t.rank}</th><th scope="col">{t.time}</th><th scope="col">{t.checks}</th><th scope="col">{t.hints}</th></tr></thead><tbody id="doku-publish-rows"></tbody></table></div>
+ <p class="doku-board-fine">{t.previewNote}</p><GamePublicationNotice lang={lang} game="doku"/>
+ <p id="doku-publish-status" role="status" aria-live="polite"></p>
+ </div>
+ <footer class="doku-publish-actions"><button id="doku-publish-skip" type="button">{t.skip}</button><button id="doku-publish-yes" class="doku-primary" type="button"><RaceIcon name="trophy"/>{t.publish}</button></footer>
+</dialog>

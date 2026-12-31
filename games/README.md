@@ -2326,3 +2326,33 @@ ohne Schrumpfen, Drehung oder Partikel. Der vorhandene Abschlussklang bleibt
 - „Lokale Einstellungen“ löscht auch diese Levelauswahl. Design-Speicherung und
   Veröffentlichungswahl bleiben davon getrennt. Datenschutzhinweise und Anleitung
   beschreiben den Speicherwert; die Hinweisversion wurde aktualisiert.
+
+### JackDoku: globale Bestenliste (Company-Backend)
+
+- Eigene versionierte Boards `jackdoku/random/easy|medium|hard/sudoku-v1`.
+- Reihenfolge: ohne Hilfe, mit Prüfungen, mit Hinweisen; danach aktive Millisekunden,
+  Hinweise, Prüfungen, Veröffentlichungszeit und UUID für stabile Gleichstände.
+- Heute, Woche (Montag), Monat, Gesamt nach `Europe/Berlin`. Top 100 im Spiel,
+  Top 10 im Katalog; alle ausdrücklich veröffentlichten Ergebnisse bleiben gespeichert.
+- Neue Spiele fordern ein anonymes, sieben Tage gültiges Ticket an. Es wird mit
+  dem laufenden Rätsel in `jacktools.jackdoku.run.v1` gespeichert, überlebt also
+  Neuladen und Pausen. Alte Spielstände ohne Ticket und offline gestartete Spiele
+  bleiben lokal spielbar, werden aber nicht nachträglich als neue Ranglistenversuche ausgegeben.
+- Jede Prüfung zählt; logische Hinweise zählen schon beim Aufrufen, auch ohne
+  Übernahme. Ihre Lesezeit zählt mit. Notizen/Rückgängig/Darstellung sind keine
+  Hilfe; normale Pausen, Einstellungen und unsichtbare Tabs zählen nicht zur Zeit.
+- Nach dem Lösen zeigt eine nicht-speichernde Vorschau den eigenen Platz sowie
+  bis zu zwei Ergebnisse davor/danach. Veröffentlichen/Überspringen bleibt freiwillig.
+  Ohne Ticket oder bei fehlgeschlagener Vorschau erscheint keine Frage.
+  Übersprungene Ergebnisse können im Bestenlisten-Dialog nochmals angeboten werden.
+- Nur `POST /api/v1/games/doku/runs/` speichert ein Ergebnis. Das Backend prüft
+  das fertige Sudoku gegen die konkreten Vorgaben von Schwierigkeit/Seed, Grenzen
+  und Ticketalter. Ein Ticket kann nur einen Lauf veröffentlichen (idempotente Wiederholung).
+  Dies ist kein autoritativer Replay und kein vollständiger Manipulationsschutz.
+- Browser/Backend-Bank und Transformation sind für `sudoku-v1` festgeschrieben;
+  `tests/doku-leaderboard.test.ts` prüft ihre Gleichheit. Änderungen benötigen ein
+  neues Ruleset. Keine täglichen Rätsel in dieser Ausbaustufe.
+- Backendstart installiert `007_doku_leaderboard.sql` automatisch. Keine neue
+  `.env`-Option nötig: bestehende `GAMES_ENABLED`/Origins/Backend-URL gelten weiter.
+- Neue Tests: `tests/doku-leaderboard.test.ts`, `tests/doku-leaderboard.spec.ts`,
+  Backend `test/doku.test.ts` und JackDoku-Integrationstest mit echter Wegwerf-PostgreSQL-Datenbank.
