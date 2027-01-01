@@ -38,7 +38,7 @@ for(const lang of ['de','en','es','fr'])test('IndexNow dashboard is translated, 
  await page.locator('.indexnow-site > summary').first().click();await page.locator('.indexnow-site details summary').click();await expect(page.locator('.indexnow-urls')).toContainText('<img src=x>');await expect(page.locator('.indexnow-urls img')).toHaveCount(0);
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
  if(lang==='de'){await page.evaluate(()=>scrollTo(0,0));await page.waitForTimeout(100);await page.screenshot({path:'/tmp/indexnow-'+test.info().project.name+'.png',fullPage:true});}
- await page.locator('#admin-logout').click();await expect(page.locator('#admin-indexnow-panel')).toBeHidden();await expect(page).toHaveURL(new RegExp('/'+lang+'/$'));await expect(page.locator('.indexnow-site')).toHaveCount(0);
+ await page.locator('#admin-logout').click();await expect(page.locator('#admin-indexnow-panel')).toBeHidden();await expect(page).toHaveURL(new RegExp('/'+lang+'/admin/indexnow/$'));await expect(page.locator('#admin-login-panel')).toBeVisible();await expect(page.locator('#admin-login-form [name=username]')).toBeFocused();await expect(page.locator('.indexnow-site')).toHaveCount(0);
  expect(errors).toEqual([]);
 });
 test('ordinary admin can check, disabled backend cannot, forced password hides panel',async({page})=>{

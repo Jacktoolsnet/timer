@@ -76,7 +76,7 @@ test('root manages admins without storing credentials and logout clears protecte
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
  await expect(page.locator('.site-header #admin-identity')).toHaveText('Test root');await expect(page.locator('.site-header #admin-logout')).toBeVisible();
  await expect(page.locator('#admin-logout')).toHaveText('');await expect(page.locator('#admin-logout')).toHaveAccessibleName('Abmelden');await expect(page.locator('#admin-logout')).toHaveAttribute('title','Abmelden');await expect(page.locator('#admin-logout svg')).toHaveCount(1);
- await page.locator('#admin-logout').click();await expect(page).toHaveURL(/\/de\/$/);await expect(page.locator('.site-header .brand-wordmark')).toHaveText('jacktools.net');await expect(page.locator('#jt-admin')).toHaveCount(0);
+ await page.locator('#admin-logout').click();await expect(page).toHaveURL(/\/de\/admin\/users\/$/);await expect(page.locator('#admin-login-panel')).toBeVisible();await expect(page.locator('#admin-workspace')).toBeHidden();await expect(page.locator('#admin-users')).toBeEmpty();await expect(page.locator('#admin-login-form [name=username]')).toBeFocused();
 });
 test('ordinary admins cannot see account management and must change temporary password',async({page})=>{
  await mockBackend(page,'admin',true);await page.goto('/en/admin/');await signIn(page);
@@ -194,5 +194,17 @@ for(const role of ['root','admin'] as const)test('admin logout stays beside sett
  expect(await page.locator('body').evaluate(body=>body.getBoundingClientRect().width)).toBeGreaterThanOrEqual(300);
  await page.setViewportSize({width:390,height:1000});
  await page.locator('.site-header .admin-brand').click();await expect(page).toHaveURL(/\/de\/admin\/$/);await expect(page.locator('#admin-overview')).toBeVisible();
- await page.locator('#admin-logout').click();await expect(page).toHaveURL(/\/de\/$/);await expect(page.locator('.site-header .brand-wordmark')).toHaveText('jacktools.net');
+ await page.locator('#admin-logout').click();await expect(page).toHaveURL(/\/de\/admin\/$/);await expect(page.locator('#admin-login-panel')).toBeVisible();await expect(page.locator('#admin-header-actions')).toBeHidden();
+});
+
+for(const lang of ['de','en','es','fr'])test('logout shows the login form without leaving the current admin page: '+lang,async({page})=>{
+ await mockBackend(page,'admin');await page.goto('/'+lang+'/admin/profile/');await signIn(page);
+ await expect(page.locator('#admin-profile-page')).toBeVisible();
+ const current=page.url();let navigations=0;page.on('framenavigated',frame=>{if(frame===page.mainFrame())navigations++;});
+ await page.locator('#admin-logout').click();
+ await expect(page.locator('#admin-login-panel')).toBeVisible();await expect(page).toHaveURL(current);
+ await expect(page.locator('#admin-workspace')).toBeHidden();await expect(page.locator('#admin-header-session')).toBeHidden();await expect(page.locator('#admin-header-actions')).toBeHidden();
+ await expect(page.locator('#admin-login-form [name=username]')).toBeFocused();await expect(page.locator('#admin-login-form [name=password]')).toHaveValue('');
+ await expect(page.locator('#admin-toast')).toBeHidden();expect(navigations).toBe(0);
+ await signIn(page);await expect(page.locator('#admin-profile-page')).toBeVisible();await expect(page.locator('#admin-login-panel')).toBeHidden();await expect(page).toHaveURL(current);
 });

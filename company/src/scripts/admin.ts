@@ -105,7 +105,7 @@ form('admin-login-form').addEventListener('submit',event=>{event.preventDefault(
  const verified=await api<{user:User;csrfToken:string}>('auth/me','GET',undefined,true);
  csrf=verified.csrfToken;showUser(verified.user);await users();await certificates.load();await indexnow.load();status(verified.user.mustChangePassword?t.required:t.signedIn);
 });});
-$('admin-logout').addEventListener('click',()=>void perform(async()=>{await api('auth/logout','POST',{});signedOut();window.location.assign('/'+document.documentElement.lang+'/');}));
+$('admin-logout').addEventListener('click',()=>void perform(async()=>{await api('auth/logout','POST',{});signedOut();toast.hide();form('admin-login-form').reset();field('admin-login-form','username').focus();}));
 form('admin-profile-form').addEventListener('submit',event=>{event.preventDefault();void perform(async()=>{
  const value=await api<{user:User}>('auth/profile','PATCH',{displayName:field('admin-profile-form','displayName').value,email:field('admin-profile-form','email').value});showUser(value.user);status(t.saved);await users();await certificates.load();await indexnow.load();
 });});
