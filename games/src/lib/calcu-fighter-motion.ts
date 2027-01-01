@@ -79,7 +79,7 @@ export function fighterIK(start:Point,target:Point,upper:number,lower:number,ben
  const along=(upper*upper-lower*lower+reach*reach)/(2*reach),height=Math.sqrt(Math.max(0,upper*upper-along*along));
  return {start:{...start},joint:{x:start.x+ux*along-uy*height*bend,y:start.y+uy*along+ux*height*bend},end:{x:start.x+ux*reach,y:start.y+uy*reach},power:0};
 }
-export type FighterScene={mode:'idle'|'attack'|'finish'|'bow'|'disappointed';progress:number;playerAttacks:boolean;move:number;time:number;reduced:boolean;finishCounter?:boolean;training?:boolean;trainingAward?:boolean;belts?:readonly string[];activeBelt?:string};
+export type FighterScene={mode:'idle'|'attack'|'finish'|'bow'|'disappointed'|'ceremony';progress:number;playerAttacks:boolean;move:number;time:number;reduced:boolean;finishCounter?:boolean;training?:boolean;trainingAward?:boolean;exam?:boolean;ceremonyBelt?:string;belts?:readonly string[];activeBelt?:string};
 export type FighterPose={offset:Point;hip:Point;shoulder:Point;head:Point;limbs:Record<LimbName,RigLimb>;yaw:number;roll:number;recoil:number;blink:boolean;fallen:number;guard:number;disappointment?:number;headTilt?:number;feet?:{frontLeg:number;backLeg:number}};
 export type FighterBagMotion={swing:number;twist:number;depth:number;glow:number;hitY:number};
 /** Superposed impulses: each combo contact changes the still-moving bag. Low
@@ -283,4 +283,34 @@ export function fighterFinishEvents(counter:boolean){
  finishMove(counter).strikes.forEach((s,i)=>events.push({at:s.at-.055,kind:'swing',heavy:false,variant:i,limb:s.limb},{at:s.at,kind:'impact',heavy:i===2,variant:i,limb:s.limb}));
  events.push({at:(counter?.62:.56)+.20,kind:'land',heavy:true,variant:0});
  return events.sort((a,b)=>a.at-b.at);
+}
+
+
+export const FIGHTER_EXAM_INTRO_MS=2600;
+export const FIGHTER_CEREMONY_MS=5600;
+export function fighterRefereePoint(scene:FighterScene){return scene.exam&&scene.mode==='attack'?(scene.reduced?1:smooth((scene.progress-.70)/.12)*(1-smooth((scene.progress-.94)/.06))):0;}
+export function fighterRefereePose(scene:FighterScene):FighterPose{
+ const pose=rigPose({...scene,mode:'idle',training:false,reduced:true},false,0,FIGHTER_MOVES[0]),point=fighterRefereePoint(scene);
+ for(const name of ['frontArm','backArm'] as const){
+  const front=name==='frontArm',raise=point*Number(front?!scene.playerAttacks:scene.playerAttacks);
+  pose.limbs[name]=limbIK(pose.limbs[name].start,{x:pose.shoulder.x+mix(front?25:-12,front?90:-90,raise),y:pose.shoulder.y+mix(78,-48,raise)},true);
+ }
+ return pose;
+}
+/** An independent presentation: awarding a band never grants another score or
+ * changes the exam answers. Both articulated figures stay grounded. */
+export function fighterCeremonyPoses(scene:FighterScene){
+ const p=scene.reduced?1:clamp(scene.progress),enter=smooth((p-.03)/.29),reach=smooth((p-.30)/.18)*(1-smooth((p-.65)/.14));
+ const player=rigPose({...scene,mode:'idle',training:false,reduced:true},true,0,FIGHTER_MOVES[0]),master=rigPose({...scene,mode:'idle',training:false,reduced:true},false,0,FIGHTER_MOVES[0]);
+ const bow=Math.sin(Math.PI*clamp((p-.05)/.25))*.7+reach*.35;
+ player.shoulder.x+=bow*7;player.shoulder.y+=bow*10;player.head.x+=bow*13;player.head.y+=bow*17;player.headTilt=.025+bow*.18;
+ for(const pose of [player,master])for(const name of ['frontArm','backArm'] as const){
+  const front=name==='frontArm',grip=pose===master?reach:0;
+  pose.limbs[name]=limbIK({x:pose.shoulder.x+(front?9:-10),y:pose.shoulder.y+(front?-2:3)},{x:pose.shoulder.x+mix(front?14:-15,front?92:71,grip),y:pose.shoulder.y+mix(front?94:88,front?-65:-52,grip)},true);
+ }
+ if(!scene.reduced&&enter>0&&enter<1)for(const name of ['frontLeg','backLeg'] as const){
+  const front=name==='frontLeg',step=p*24+(front?0:Math.PI),weight=Math.sin(Math.PI*enter),old=master.limbs[name];master.limbs[name]=limbIK(old.start,{x:old.end.x+Math.sin(step)*22*weight,y:old.end.y-Math.max(0,Math.cos(step))*14*weight},false);
+ }
+ master.offset.x=mix(-530,0,enter); // Facing left: negative offset enters from the right.
+ return {player,master,attached:p>=.60,reach};
 }

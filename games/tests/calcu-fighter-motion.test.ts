@@ -169,3 +169,16 @@ test('all 18 Dojo sequences are reachable across seeds, and restoring a seed/bel
 test('a roundkick combination uses the same ankle orientation as a single roundhouse',()=>{
  const single=fighterPose({...scene,move:10,progress:.5,training:true},true),combo=fighterPose({...scene,move:26,progress:.66,training:true},true);assert.equal(single.feet!.frontLeg,-.6);assert.equal(combo.feet!.frontLeg,single.feet!.frontLeg);
 });
+
+test('referee and master remain articulated; awards attach the new band only after the presentation gesture',async()=>{
+ const {fighterRefereePose,fighterRefereePoint,fighterCeremonyPoses}=await import('../src/lib/calcu-fighter-motion.ts');
+ for(let n=0;n<=100;n++){
+  const s={...scene,exam:true,progress:n/100},ceremony=fighterCeremonyPoses({...s,mode:'ceremony'});
+  assert.equal(ceremony.attached,n>=60);
+  for(const p of [fighterRefereePose(s),ceremony.player,ceremony.master])for(const [name,l] of Object.entries(p.limbs)){
+   assert.ok(Number.isFinite(l.joint.x)&&Number.isFinite(l.joint.y));assert.ok(Math.abs(Math.hypot(l.joint.x-l.start.x,l.joint.y-l.start.y)-(name.endsWith('Arm')?48:79))<1e-6);assert.ok(Math.abs(Math.hypot(l.end.x-l.joint.x,l.end.y-l.joint.y)-(name.endsWith('Arm')?58:81))<1e-6);
+  }
+ }
+ assert.equal(fighterRefereePoint({...scene,exam:true,progress:.82}),1);assert.equal(fighterRefereePoint({...scene,exam:false,progress:.82}),0);
+ assert.deepEqual(fighterCeremonyPoses({...scene,reduced:true,progress:.1}),fighterCeremonyPoses({...scene,reduced:true,progress:.9,time:99999}));
+});

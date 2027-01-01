@@ -38,3 +38,12 @@ test('partial and completed sessions survive JSON roundtrips without replaying a
  const completed=dojoSessionData(seed,dojo,questions,questions.map(q=>({choice:q.value,ms:1})));assert.equal(dojoSession(completed,progress)!.answers.length,10);
  const partial=dojoTrainingQuestions(42,'plus',0,progress);for(const [i,q] of partial.entries())assert.deepEqual(q,dojoLearningQuestion(42,dojoCurriculum('plus',0).find(t=>t.taskId===q.taskId)!,i,0));
 });
+
+test('exam announcement and award snapshots survive reload, reject invalid phases, and never award a belt twice',()=>{
+ let progress=dojoProgress(null);for(const q of dojoCurriculum('plus',0))progress=dojoLearn(progress,'plus',0,q.taskId,true,1);
+ const dojo={id:'plus' as const,belt:0,exam:true},questions=dojoQuestions(42,'plus',0),answers=questions.map(q=>({choice:q.value,ms:1}));
+ const intro=dojoSessionData(42,dojo,questions,[],'exam-intro');assert.equal(dojoSession(JSON.parse(JSON.stringify(intro)),progress)!.stage,'exam-intro');assert.equal(dojoSession({...intro,answers:answers.slice(0,1)},progress),null);
+ const award=dojoSessionData(42,dojo,questions,answers,'ceremony');assert.equal(dojoSession(award,progress)!.stage,'ceremony');const earned=dojoComplete(progress,'plus',0,true,10).progress;
+ assert.equal(dojoSession(JSON.parse(JSON.stringify(award)),earned)!.stage,'ceremony');assert.equal(dojoComplete(earned,'plus',0,true,10).promoted,false);
+ assert.equal(dojoSession({...award,stage:'invented'},earned),null);assert.equal(dojoSession({...award,answers:answers.slice(0,8)},earned),null);assert.equal(dojoSession({...award,dojo:{...dojo,exam:false}},earned),null);
+});

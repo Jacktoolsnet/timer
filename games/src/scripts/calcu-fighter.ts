@@ -1,12 +1,12 @@
-import {dojoSession,dojoSessionData,DOJO_SESSION_KEY,type DojoTraining} from '../lib/calcu-fighter-dojo-session';
+import {dojoSession,dojoSessionData,DOJO_SESSION_KEY,type DojoTraining,type DojoStage} from '../lib/calcu-fighter-dojo-session';
 import type {LearningQuestion} from '../lib/calcu-fighter-curriculum';
-import {DOJO_IDS,BELT_COLORS,DOJO_PROGRESS_KEY,dojoProgress,mergeDojoProgress,dojoUnlocked,dojoCanSelect,dojoCanExamine,dojoLearning,dojoLearn,dojoTrainingQuestions,dojoComplete,dojoQuestions,dojoEquation,dojoImage,dojoMusic,dojoLimit,type DojoId} from '../lib/calcu-fighter-dojos';
+import {DOJO_IDS,DOJO_PASS,BELT_COLORS,DOJO_PROGRESS_KEY,dojoProgress,mergeDojoProgress,dojoUnlocked,dojoCanSelect,dojoCanExamine,dojoLearning,dojoLearn,dojoTrainingQuestions,dojoComplete,dojoQuestions,dojoEquation,dojoImage,dojoMusic,dojoLimit,type DojoId} from '../lib/calcu-fighter-dojos';
 import {dojoCopy} from '../lib/calcu-fighter-dojo-copy';
 import {fighterCopy} from '../lib/calcu-fighter-copy';
 import {fighterQuestions,fighterScore,fighterRandom,FIGHTER_LEVELS,FIGHTER_LIMITS,type FighterLevel,type FighterAnswer} from '../lib/calcu-fighter-engine';
 import {fighterApi,fighterRows,fighterTime,type FighterPeriod} from '../lib/calcu-fighter-api';
 import {FighterRenderer,type FighterScene} from '../lib/calcu-fighter-renderer';
-import {fighterMoveOrder,fighterDojoMoveOrder,fighterCombatEvents,fighterMove,fighterFinishEvents,fighterFinishStage,FIGHTER_FINISH_MS} from '../lib/calcu-fighter-motion';
+import {fighterMoveOrder,fighterDojoMoveOrder,fighterCombatEvents,fighterMove,fighterFinishEvents,fighterFinishStage,FIGHTER_FINISH_MS,FIGHTER_EXAM_INTRO_MS,FIGHTER_CEREMONY_MS} from '../lib/calcu-fighter-motion';
 import {FighterAudio} from '../lib/calcu-fighter-audio';
 import {createGameInformation} from '../lib/game-information';
 import {connectGameExit,gameExitOpen} from '../lib/game-viewport';
@@ -30,23 +30,23 @@ if(shell){
  const audio=new FighterAudio({sound:stored?.sound!==false,music:stored?.music!==false}),renderer=new FighterRenderer(el<HTMLCanvasElement>('canvas'));
  const reduced=matchMedia('(prefers-reduced-motion: reduce)'),answers=Array.from(shell.querySelectorAll<HTMLButtonElement>('[data-fighter-answer]'));
  const overlay=el('overlay'),roundIntro=el('round-intro'),countdown=el('countdown'),board=el<HTMLDialogElement>('leaderboard'),publish=el<HTMLDialogElement>('publish');
- type Phase='menu'|'paused'|'countdown'|'question'|'combat'|'finish'|'result';
+ type Phase='menu'|'paused'|'countdown'|'question'|'combat'|'finish'|'result'|'exam-intro'|'ceremony';
  type Run={seed:number;level:FighterLevel;practice:boolean;questions:ReturnType<typeof fighterQuestions>|LearningQuestion[];dojo?:Training;moves:number[];answers:FighterAnswer[];ticket?:string;published?:string};
  let pausedMs=0,resumeMs=0,roundIntroMs=0,motionMs=0,combatCue=0,finishCue=0;
- let finishCounter=false,finishDraw=false;
+ let finishCounter=false,finishDraw=false,ceremonyPromoted=false,ceremonyCue=0;let dojoStage:DojoStage|undefined;
  let phase:Phase='menu',pausedFrom:Phase='question',resumePhase:Phase='question',run:Run|null=null,round=0,questionMs=0,questionAt=0,phaseMs=0,lastFrame=performance.now(),frameId=0,countLabel='',playerAttack=true,move=0,disposed=false;
  let boardLevel=level,period:FighterPeriod='today',boardReturn=false,boardRequest=0,publishing=false,previewing=false;
  function saveSettings(){if(!write(settingsKey,{level,practice,mode,dojo:selectedDojo,belt:selectedBelt,...audio.channels}))toast.show(c.storage);}
  function saveDojo(){
   if(!run?.dojo)return;
   progress=mergeDojoProgress(progress,dojoProgress(read(DOJO_PROGRESS_KEY)));
-  const a=write(DOJO_PROGRESS_KEY,progress),b=write(DOJO_SESSION_KEY,dojoSessionData(run.seed,run.dojo,run.questions as LearningQuestion[],run.answers));dojoSaved=a&&b;
+  const a=write(DOJO_PROGRESS_KEY,progress),b=write(DOJO_SESSION_KEY,dojoSessionData(run.seed,run.dojo,run.questions as LearningQuestion[],run.answers,dojoStage));dojoSaved=a&&b;
   if(!dojoSaved&&!storageNotice){storageNotice=true;toast.show(d.noSave);}
  }
  function clearDojoSession(){try{localStorage.removeItem(DOJO_SESSION_KEY);}catch{}}
  function personal(){const best=bests[level];el('personal').textContent=best&&Number.isInteger(best.correct)&&Number.isFinite(best.responseMs)?`${best.correct} / 10 · ${fighterTime(best.responseMs,lang)}`:c.none;}
  function setPhase(next:Phase){phase=next;shell!.dataset.state=next;for(const button of answers)button.disabled=next!=='question';}
- function running(){return ['question','combat','countdown','finish'].includes(phase);}
+ function running(){return ['question','combat','countdown','finish','exam-intro','ceremony'].includes(phase);}
  function renderHud(){
   if(!run)return;const score=fighterScore(run.questions,run.answers);el('round').textContent=String(Math.min(run.questions.length,round+1));
   renderLearningHud();
@@ -61,7 +61,7 @@ if(shell){
  function showQuestion(){
   if(!run)return;const q=run.questions[round];el('equation').textContent='missing' in q?dojoEquation(q):`${q.a} ${q.op} ${q.b} = ?`;
   answers.forEach((button,i)=>{button.querySelector('span')!.textContent=String(q.choices[i]);button.removeAttribute('data-correct');button.removeAttribute('data-wrong');button.setAttribute('aria-label',`${c.answer}: ${q.choices[i]}`);});
-  el('feedback').textContent='';questionMs=0;questionAt=performance.now();roundIntroMs=0;roundIntro.hidden=false;renderHud();updateTimer();
+  el('feedback').textContent='';questionMs=0;questionAt=performance.now();roundIntroMs=0;roundIntro.hidden=!!run.dojo&&!run.dojo.exam;renderHud();updateTimer();
  }
  function updateTimer(){
   const limit=run?FIGHTER_LIMITS[run.level]:FIGHTER_LIMITS[level],remaining=run?.practice?1:Math.max(0,1-questionMs/limit);
@@ -72,14 +72,14 @@ if(shell){
   if(!run||document.querySelector('dialog[open]')||!information.accepted)return;
   resumePhase=target;resumeMs=target==='question'?0:pausedMs;phaseMs=0;lastFrame=performance.now();countLabel='3';countdown.querySelector('strong')!.textContent='3';roundIntro.hidden=false;roundIntroMs=0;countdown.hidden=false;overlay.hidden=true;setPhase('countdown');audio.unlock();audio.setActive(true);audio.cue('count');if(dojoSaved)toast.hide();
  }
- function start(training?:Training){
+ function start(training?:Training,withCountdown=true){
   if(document.querySelector('dialog[open]'))return;if(!information.accepted){information.request(()=>start(training));return;}
   if(training&&!dojoCanSelect(progress,training.id,training.belt)){toast.show(d.locked);return;}
   if(training?.exam&&!dojoCanExamine(progress,training.id,training.belt)){toast.show(dojoLearning(progress,training.id,training.belt).ready?d.locked:d.prepare);return;}
   mode=training?'dojo':'duel';if(training){selectedDojo=training.id;selectedBelt=training.belt;}applyScene();saveSettings();
-  const seed=crypto.getRandomValues(new Uint32Array(1))[0],next:Run={seed,level,practice:training?true:practice,...(training?{dojo:{...training}}:{}),questions:training?(training.exam?dojoQuestions(seed,training.id,training.belt):dojoTrainingQuestions(seed,training.id,training.belt,progress)):fighterQuestions(seed,level),moves:training?fighterDojoMoveOrder(fighterRandom(seed^0xca1c0),training.belt):fighterMoveOrder(fighterRandom(seed^0xca1c0)),answers:[]};
-  run=next;finishDraw=false;finishCounter=false;finishCue=0;pausedMs=0;round=0;questionMs=0;playerAttack=true;move=0;shell!.dataset.seed=String(seed);shell!.dataset.difficulty=level;shell!.dataset.practice=String(next.practice);delete shell!.dataset.move;delete shell!.dataset.finisher;delete shell!.dataset.winner;delete shell!.dataset.finishStage;
-  applyScene();el('result').hidden=true;el('menu-main').hidden=false;el('publish-open').hidden=true;showQuestion();saveDojo();beginCountdown();
+  const seed=crypto.getRandomValues(new Uint32Array(1))[0],next:Run={seed,level,practice:training?true:practice,...(training?{dojo:{...training}}:{}),questions:training?(training.exam?dojoQuestions(seed,training.id,training.belt):dojoTrainingQuestions(seed,training.id,training.belt,progress)):fighterQuestions(seed,level),moves:training&&!training.exam?fighterDojoMoveOrder(fighterRandom(seed^0xca1c0),training.belt):fighterMoveOrder(fighterRandom(seed^0xca1c0)),answers:[]};
+  run=next;dojoStage=undefined;ceremonyPromoted=false;ceremonyCue=0;finishDraw=false;finishCounter=false;finishCue=0;pausedMs=0;round=0;questionMs=0;playerAttack=true;move=0;shell!.dataset.seed=String(seed);shell!.dataset.difficulty=level;shell!.dataset.practice=String(next.practice);delete shell!.dataset.move;delete shell!.dataset.finisher;delete shell!.dataset.winner;delete shell!.dataset.finishStage;
+  applyScene();el('result').hidden=true;el('menu-main').hidden=false;el('publish-open').hidden=true;showQuestion();saveDojo();if(training?.exam)beginExamIntro();else if(training&&dojoCanExamine(progress,training.id,training.belt))start({...training,exam:true});else if(withCountdown)beginCountdown();else{overlay.hidden=true;setPhase('question');questionAt=performance.now();lastFrame=performance.now();audio.setActive(true);}
   if(!next.practice)void api.start(level,seed).then(ticket=>{if(run===next){next.ticket=ticket;if(phase==='result'&&!next.published)el('publish-open').hidden=false;}}).catch(()=>{});
  }
  function accrue(now:number){
@@ -91,7 +91,7 @@ if(shell){
   const q=run.questions[round],correct=choice===q.value;
   if(!run.practice)ms=Math.min(ms,FIGHTER_LIMITS[run.level]);
   if(run.dojo&&!run.dojo.exam){progress=mergeDojoProgress(progress,dojoProgress(read(DOJO_PROGRESS_KEY)));progress=dojoLearn(progress,run.dojo.id,run.dojo.belt,(q as LearningQuestion).taskId,correct,Date.now());}
-  roundIntro.hidden=true;run.answers.push({choice,ms});saveDojo();playerAttack=correct;const result=fighterScore(run.questions,run.answers);move=run.moves[run.dojo?Math.max(0,result.correct-Number(correct)):round];combatCue=0;shell!.dataset.move=run.dojo&&!correct?'disappointed':fighterMove(move).id;phaseMs=0;setPhase('combat');renderHud();
+  roundIntro.hidden=true;run.answers.push({choice,ms});saveDojo();playerAttack=correct;const result=fighterScore(run.questions,run.answers);move=run.moves[run.dojo&&!run.dojo.exam?Math.max(0,result.correct-Number(correct)):round];combatCue=0;shell!.dataset.move=run.dojo&&!run.dojo.exam&&!correct?'disappointed':fighterMove(move).id;phaseMs=0;setPhase('combat');renderHud();
   answers.forEach((button,i)=>{button.dataset.correct=String(q.choices[i]===q.value);button.dataset.wrong=String(q.choices[i]===choice&&!correct);});
   el('feedback').textContent=correct?c.correct:`${choice===null?c.timeout+' · ':''}${c.wrong} ${'missing' in q?dojoEquation(q,true):`${q.a} ${q.op} ${q.b} = ${q.value}`}`;
   audio.cue(correct?'correct':'miss');
@@ -112,15 +112,28 @@ if(shell){
   el('publish-open').hidden=run.practice||!run.ticket||!!run.published;
   if(!run.practice){const old=bests[run.level];if(!old||result.correct>old.correct||(result.correct===old.correct&&result.responseMs<old.responseMs)){bests[run.level]={correct:result.correct,responseMs:result.responseMs};write(bestKey,bests);}}
   if(run.dojo)finishDojo(result.correct);else{el('result-points-label').textContent=c.points;el('dojo-award').hidden=true;el('result').dataset.dojo='false';el('result-time').parentElement!.hidden=false;el('again').querySelector('span')!.textContent=c.again;}
-  audio.cue(run.dojo?(result.correct/run.questions.length>=.8?'win':'draw'):result.outcome==='win'?'win':'draw');el('again').focus({preventScroll:true});
+  if(dojoStage!=='ceremony')audio.cue(run.dojo?(result.correct/run.questions.length>=.8?'win':'draw'):result.outcome==='win'?'win':'draw');el('again').focus({preventScroll:true});
  }
  function beginFinish(outcome:ReturnType<typeof fighterScore>['outcome']){
   finishDraw=!!run?.dojo||outcome==='draw';finishCounter=!finishDraw&&playerAttack!==(outcome==='win');playerAttack=outcome==='win';phaseMs=0;finishCue=0;
   shell!.dataset.finisher=run?.dojo?'training':finishDraw?'draw':finishCounter?'counter':'combo';shell!.dataset.winner=finishDraw?'draw':playerAttack?'player':'cpu';shell!.dataset.finishStage=finishDraw?'bow':fighterFinishStage(0,finishCounter);
   if(!finishDraw)shell!.dataset.move=finishCounter?'parry-counter':'final-combination';setPhase('finish');
  }
+ function beginExamIntro(){
+  if(!run?.dojo?.exam)return;dojoStage='exam-intro';phaseMs=0;pausedMs=0;setPhase('exam-intro');overlay.hidden=true;roundIntro.hidden=true;countdown.hidden=true;audio.unlock();audio.setActive(true);audio.cue('go');saveDojo();applyScene();
+ }
+ function beginCeremony(){
+  if(!run?.dojo?.exam)return;progress=mergeDojoProgress(progress,dojoProgress(read(DOJO_PROGRESS_KEY)));const session=run.dojo,result=dojoComplete(progress,session.id,session.belt,true,fighterScore(run.questions,run.answers).correct);
+  progress=result.progress;ceremonyPromoted=result.promoted||dojoStage==='ceremony';dojoStage='ceremony';ceremonyCue=0;phaseMs=0;setPhase('ceremony');overlay.hidden=true;roundIntro.hidden=true;countdown.hidden=true;saveDojo();applyScene();
+ }
  function next(){
-  if(!run)return;if(run.answers.length===run.questions.length){beginFinish(fighterScore(run.questions,run.answers).outcome);return;}
+  if(!run)return;
+  if(run.dojo&&!run.dojo.exam){
+   if(dojoCanExamine(progress,run.dojo.id,run.dojo.belt)){start({...run.dojo,exam:true});return;}
+   if(run.answers.length===run.questions.length){start({...run.dojo},false);return;}
+  }
+  if(run.answers.length===run.questions.length){if(run.dojo?.exam&&fighterScore(run.questions,run.answers).correct>=DOJO_PASS)beginCeremony();else beginFinish(fighterScore(run.questions,run.answers).outcome);return;}
+
   round++;showQuestion();questionAt=performance.now();setPhase('question');
  }
  const information=createGameInformation(el<HTMLDialogElement>('entry'),()=>{pause();boardReturn=false;if(board.open)board.close();if(publish.open)publish.close();});
@@ -186,11 +199,18 @@ if(shell){
   if(phase==='question'){roundIntroMs+=dt;if(roundIntroMs>=1600)roundIntro.hidden=true;accrue(now);updateTimer();}
   else if(phase==='countdown'){
    phaseMs+=dt;const label=phaseMs>=3000?c.go:String(3-Math.floor(phaseMs/1000));if(label!==countLabel){countLabel=label;countdown.querySelector('strong')!.textContent=label;audio.cue(phaseMs>=3000?'go':'count');}
-   if(phaseMs>=3300){countdown.hidden=true;roundIntroMs=0;roundIntro.hidden=resumePhase!=='question';phaseMs=resumeMs;setPhase(resumePhase);questionAt=now;}
+   if(phaseMs>=3300){countdown.hidden=true;roundIntroMs=0;roundIntro.hidden=resumePhase!=='question'||!!run?.dojo&&!run.dojo.exam;phaseMs=resumeMs;setPhase(resumePhase);questionAt=now;}
+  }
+  else if(phase==='exam-intro'){
+   phaseMs+=dt;if(phaseMs>=FIGHTER_EXAM_INTRO_MS){dojoStage=undefined;saveDojo();beginCountdown();}
+  }
+  else if(phase==='ceremony'){
+   phaseMs+=dt;for(const [i,at] of [300,FIGHTER_CEREMONY_MS*.60].entries())if(ceremonyCue===i&&phaseMs>=at){ceremonyCue++;if(phaseMs-at<160)audio.cue(i?'win':'go');}
+   if(phaseMs>=FIGHTER_CEREMONY_MS)finish();
   }
   else if(phase==='combat'){
-   phaseMs+=dt;const events=run?.dojo&&!playerAttack?[]:fighterCombatEvents(move);
-   while(combatCue<events.length&&phaseMs>=events[combatCue].at*1500){const event=events[combatCue++];if(phaseMs-event.at*1500<160)audio.fight(run?.dojo&&playerAttack&&event.kind==='impact'?'bag':event.kind,event.heavy,event.variant);}
+   phaseMs+=dt;const events=run?.dojo&&!run.dojo.exam&&!playerAttack?[]:fighterCombatEvents(move);
+   while(combatCue<events.length&&phaseMs>=events[combatCue].at*1500){const event=events[combatCue++];if(phaseMs-event.at*1500<160)audio.fight(run?.dojo&&!run.dojo.exam&&playerAttack&&event.kind==='impact'?'bag':event.kind,event.heavy,event.variant);}
    if(phaseMs>=1500)next();
   }
   else if(phase==='finish'){
@@ -200,8 +220,11 @@ if(shell){
   }
   const visualPhase=phase==='paused'?pausedFrom:phase==='countdown'?resumePhase:phase,visualMs=phase==='paused'?pausedMs:phase==='countdown'?resumeMs:phaseMs;
   const finalPose=visualPhase==='finish'||phase==='result';
-  const visualMode:FighterScene['mode']=visualPhase==='combat'?(run?.dojo&&!playerAttack?'disappointed':'attack'):finalPose?(finishDraw?'bow':'finish'):'idle';
-  renderer.draw({mode:visualMode,progress:phase==='result'?1:Math.min(1,visualMs/(finalPose?(finishDraw?2300:FIGHTER_FINISH_MS):1500)),playerAttacks:playerAttack,move,time:motionMs,reduced:reduced.matches,finishCounter,training:mode==='dojo',trainingAward:!!run?.dojo&&run.answers.length===run.questions.length&&fighterScore(run.questions,run.answers).correct/run.questions.length>=.8,belts:DOJO_IDS.map(id=>BELT_COLORS[progress.belts[id]]),activeBelt:mode==='dojo'?BELT_COLORS[progress.belts[selectedDojo]]:undefined});
+  const visualMode:FighterScene['mode']=visualPhase==='combat'?(run?.dojo&&!run.dojo.exam&&!playerAttack?'disappointed':'attack'):(visualPhase==='ceremony'||phase==='result'&&dojoStage==='ceremony')?'ceremony':finalPose?(finishDraw?'bow':'finish'):'idle';
+  renderer.draw({mode:visualMode,progress:phase==='result'?1:Math.min(1,visualMs/(visualPhase==='ceremony'?FIGHTER_CEREMONY_MS:finalPose?(finishDraw?2300:FIGHTER_FINISH_MS):1500)),playerAttacks:playerAttack,move,time:motionMs,reduced:reduced.matches,finishCounter,training:mode==='dojo'&&!run?.dojo?.exam,exam:!!run?.dojo?.exam,ceremonyBelt:run?.dojo?BELT_COLORS[run.dojo.belt]:undefined,trainingAward:!!run?.dojo&&run.answers.length===run.questions.length&&fighterScore(run.questions,run.answers).correct/run.questions.length>=.8,belts:DOJO_IDS.map(id=>BELT_COLORS[progress.belts[id]]),activeBelt:mode==='dojo'?BELT_COLORS[visualMode==='ceremony'?Math.max(0,run!.dojo!.belt-1):progress.belts[selectedDojo]]:undefined});
+  const intro=el('exam-intro'),introHidden=phase!=='exam-intro';if(intro.hidden!==introHidden)intro.hidden=introHidden;
+  if(!introHidden){const color=BELT_COLORS[run!.dojo!.belt],label=el('exam-belt'),name=d.belts[run!.dojo!.belt];if(intro.style.getPropertyValue('--belt')!==color)intro.style.setProperty('--belt',color);if(label.textContent!==name)label.textContent=name;}
+  const caption=el('ceremony-caption'),captionHidden=visualPhase!=='ceremony';if(caption.hidden!==captionHidden)caption.hidden=captionHidden;
   frameId=requestAnimationFrame(frame);
  }
  window.addEventListener('pagehide',e=>{pause();if(e.persisted)return;disposed=true;cancelAnimationFrame(frameId);resize.disconnect();renderer.dispose();audio.dispose();toast.dispose();});
@@ -209,11 +232,11 @@ if(shell){
   shell!.dataset.mode=mode;const id=run?.dojo?.id??selectedDojo;
   const src=mode==='dojo'?dojoImage(id):'/images/calcu-fighter/dojo.webp',image=shell!.querySelector<HTMLImageElement>('.fighter-scenery')!;
   if(image.getAttribute('src')!==src)image.src=src;audio.setTrack(mode==='dojo'?dojoMusic(id):'/audio/calcu-fighter/dojo.mp3');
-  for(const meter of shell!.querySelectorAll<HTMLElement>('.fighter-vitality'))meter.hidden=mode==='dojo';el('learning').hidden=mode!=='dojo';renderLearningHud();
-  el('timer').hidden=mode==='dojo';el('dojo-run-label').hidden=mode!=='dojo';el('opponent-name').textContent=mode==='dojo'?d.mistakes:c.cpu;
-  el('cpu-score').setAttribute('aria-label',mode==='dojo'?d.mistakes:c.cpu+' · '+c.points);
+  const exam=!!run?.dojo?.exam;for(const meter of shell!.querySelectorAll<HTMLElement>('.fighter-vitality'))meter.hidden=mode==='dojo'&&!exam;el('learning').hidden=mode!=='dojo'||exam;shell!.dataset.dojoExam=String(exam);renderLearningHud();
+  el('timer').hidden=mode==='dojo';el('dojo-run-label').hidden=mode!=='dojo';el('opponent-name').textContent=mode==='dojo'?(exam?d.examOpponent:d.mistakes):c.cpu;
+  el('cpu-score').setAttribute('aria-label',mode==='dojo'?(exam?d.examOpponent:d.mistakes):c.cpu+' · '+c.points);
   el('practice').closest('label')!.hidden=mode==='dojo';el('rank-open').setAttribute('aria-label',mode==='dojo'?d.duelBoard:c.leaderboard);
-  const band=(mode==='dojo'?[id]:DOJO_IDS).map(key=>d.names[DOJO_IDS.indexOf(key)]+': '+d.belts[progress.belts[key]]).join(' · ');el<HTMLCanvasElement>('canvas').setAttribute('aria-label',(mode==='dojo'?d.training+' · '+d.bag:d.band)+' · '+band);shell!.dataset.headband=DOJO_IDS.map(key=>String(progress.belts[key])).join(',');
+  const band=(mode==='dojo'?[id]:DOJO_IDS).map(key=>d.names[DOJO_IDS.indexOf(key)]+': '+d.belts[progress.belts[key]]).join(' · ');el<HTMLCanvasElement>('canvas').setAttribute('aria-label',(mode==='dojo'?d.training+' · '+(exam?d.examOpponent:d.bag):d.band)+' · '+band);shell!.dataset.headband=DOJO_IDS.map(key=>String(progress.belts[key])).join(',');
   if(mode==='dojo'){const session=run?.dojo;el('dojo-run-label').textContent=`${d.names[DOJO_IDS.indexOf(id)]} · ${d.belt} ${d.belts[session?.belt??selectedBelt]} · ${session?.exam?d.exam:d.practice}`;shell!.dataset.dojo=id;shell!.dataset.dojoRank=String(session?.belt??selectedBelt);}else{delete shell!.dataset.dojo;delete shell!.dataset.dojoRank;}
   shell!.querySelectorAll<HTMLButtonElement>('[data-fighter-mode]').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.fighterMode===mode)));
  }
@@ -234,7 +257,7 @@ if(shell){
    button.setAttribute('aria-label',`${d.belt} ${d.belts[rank]} · ${d.range} ${dojoLimit(rank)}${[2,5,8].includes(rank)?' · '+d.unknown:''} · ${learning.done} / ${learning.total} · ${learning.percent} % · ${locked?d.locked:rank<=passed?d.earned:d.next}`);
   });
   el('dojo-play').querySelector('span')!.textContent=paused?d.resume:d.practice;el('dojo-exam').querySelector('span')!.textContent=paused?d.restart:earned===8?d.master:d.exam;
-  el<HTMLButtonElement>('dojo-exam').disabled=!paused&&!dojoCanExamine(progress,selectedDojo,selectedBelt);
+  el('dojo-exam').hidden=paused&&pausedFrom==='ceremony';el<HTMLButtonElement>('dojo-exam').disabled=!paused&&!dojoCanExamine(progress,selectedDojo,selectedBelt);
  }
  function nextTraining():Training{
   const previous=run!.dojo!,passed=progress.passed[previous.id]>=previous.belt;
@@ -242,7 +265,7 @@ if(shell){
  }
  function finishDojo(correct:number){
   if(!run?.dojo)return;const session=run.dojo;progress=mergeDojoProgress(progress,dojoProgress(read(DOJO_PROGRESS_KEY)));
-  const result=dojoComplete(progress,session.id,session.belt,session.exam,correct);progress=result.progress;
+  const completed=dojoComplete(progress,session.id,session.belt,session.exam,correct),result={...completed,promoted:completed.promoted||ceremonyPromoted};progress=result.progress;
   if(!write(DOJO_PROGRESS_KEY,progress)){storageNotice=true;toast.show(d.noSave);}clearDojoSession();
   el('result').dataset.dojo='true';el('result-time').parentElement!.hidden=true;el('dojo-award').hidden=false;el('dojo-award').dataset.promoted=String(result.promoted);
   el('dojo-award').style.setProperty('--belt',BELT_COLORS[progress.belts[session.id]]);el('award-belt').textContent=d.belt+' '+d.belts[progress.belts[session.id]];
@@ -264,8 +287,10 @@ if(shell){
  const restored=dojoSession(read(DOJO_SESSION_KEY),progress);
  if(restored&&mode==='dojo'){
   mode='dojo';selectedDojo=restored.dojo.id;selectedBelt=restored.dojo.belt;
-  run={...restored,level,practice:true,moves:fighterDojoMoveOrder(fighterRandom(restored.seed^0xca1c0),restored.dojo.belt)};shell.dataset.seed=String(run.seed);shell.dataset.practice='true';shell.dataset.difficulty=level;
-  if(run.answers.length===run.questions.length){beginFinish(fighterScore(run.questions,run.answers).outcome);pause();}
+  run={...restored,level,practice:true,moves:restored.dojo.exam?fighterMoveOrder(fighterRandom(restored.seed^0xca1c0)):fighterDojoMoveOrder(fighterRandom(restored.seed^0xca1c0),restored.dojo.belt)};shell.dataset.seed=String(run.seed);shell.dataset.practice='true';shell.dataset.difficulty=level;
+  dojoStage=restored.stage;ceremonyPromoted=restored.stage==='ceremony';
+  if(restored.stage==='exam-intro'||restored.stage==='ceremony'){pausedFrom=restored.stage;pausedMs=0;setPhase('paused');}
+  else if(run.answers.length===run.questions.length){round=run.answers.length-1;playerAttack=run.answers[round].choice===run.questions[round].value;move=run.moves[round];combatCue=fighterCombatEvents(move).length;pausedFrom='combat';pausedMs=1500;setPhase('paused');}
   else{round=run.answers.length;showQuestion();pausedFrom='question';pausedMs=0;setPhase('paused');}
  }
  showMenu();frameId=requestAnimationFrame(frame);information.request(()=>{});

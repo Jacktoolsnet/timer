@@ -54,3 +54,9 @@
 - Ausschließlich eigene prozedurale Schlüsselposen und Zwei-Knochen-Interpolation; keine fremden Animationsclips, Motion-Capture-Daten oder neuen Bild-/Audioassets. Sandsack bleibt unangreifender Trainingspartner; Würfe werden ausschließlich mit dem Duellgegner gezeigt.
 
 - Erweiterung des Sandsacktrainings: zusätzliche eigene Schlüsselposen für Tiefkick, Kniestoß und zwei Faust-/Fußkombinationen; keine neuen Bild-, Musik- oder Fremdassets. Getrennte Pendel-/Dreh-/Polsterimpulse und eine freundliche Enttäuschungsanimation sind rein prozedural. Bestehende eigene Sandsackgeräusche erhalten für Fuß-/Knietreffer einen tieferen Klang.
+
+
+### Schiedsrichter und Meister
+
+- Eigene prozedurale Canvas-Figuren auf dem vorhandenen Zwei-Knochen-Rig: Schiedsrichter mit gestreiftem Oberteil und farbigem +1-Fähnchen; Meister mit hellem Gi, schwarzem Stirnband, Bart, Geh-/Anlegebewegung und eigenem Abstand zum Spieler. Keine neuen fremden Bilder, Sprites oder Animationsdaten.
+- Prüfungsankündigung als eigene inline-SVG-Stirnbandgrafik. Verleihungsband, Glanz und Konfetti werden direkt gezeichnet. Vorhandene originale Musik bleibt erhalten; Ankündigung und Belohnung verwenden die bestehenden eigenen Web-Audio-Klänge, keine neuen Musikassets.
