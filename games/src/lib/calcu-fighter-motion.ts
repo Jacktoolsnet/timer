@@ -1,7 +1,7 @@
 /** Presentation only: articulated sparring, never part of scoring or replay. */
 export type Point={x:number;y:number};
 export type LimbName='frontArm'|'backArm'|'frontLeg'|'backLeg';
-export type Strike={at:number;limb:LimbName;target:Point;curve:number};
+export type Strike={at:number;limb:LimbName;target:Point;curve:number;contact?:'knee'};
 export type FighterMove={id:string;advance:number;jump:number;turns:number;duck:number;lean:number;strikes:readonly Strike[];throw?:'hip'|'foot'};
 const strike=(at:number,limb:LimbName,x:number,y:number,curve=0):Strike=>({at,limb,target:{x,y},curve});
 export const FIGHTER_MOVES:readonly FighterMove[]=[
@@ -29,14 +29,38 @@ export const FIGHTER_MOVES:readonly FighterMove[]=[
  {id:'lead-backfist',advance:300,jump:0,turns:0,duck:0,lean:8,strikes:[strike(.47,'frontArm',106,-33,-32)]},
  {id:'hip-throw',advance:330,jump:0,turns:0,duck:40,lean:20,throw:'hip',strikes:[strike(.70,'frontArm',90,-18)]},
  {id:'foot-sweep-throw',advance:270,jump:0,turns:0,duck:12,lean:12,throw:'foot',strikes:[strike(.70,'frontLeg',70,125)]},
+ // Additional bag techniques; the existing Duel deck remains unchanged.
+ {id:'low-kick',advance:320,jump:0,turns:0,duck:3,lean:-10,strikes:[strike(.49,'frontLeg',143,-15,-24)]},
+ {id:'knee-strike',advance:350,jump:0,turns:0,duck:0,lean:-16,strikes:[{...strike(.50,'frontLeg',44,55,18),contact:'knee'}]},
+ {id:'body-hook-roundkick',advance:325,jump:0,turns:0,duck:8,lean:-5,strikes:[strike(.34,'backArm',105,17,-42),strike(.66,'frontLeg',134,-78,-50)]},
+ {id:'cross-sidekick',advance:325,jump:0,turns:0,duck:0,lean:-12,strikes:[strike(.34,'backArm',121,-20),strike(.66,'frontLeg',151,-42,-12)]},
 ];
 export function fighterMove(index:number){return FIGHTER_MOVES[((Math.trunc(index)%FIGHTER_MOVES.length)+FIGHTER_MOVES.length)%FIGHTER_MOVES.length];}
 const shuffle=(deck:number[],random:()=>number)=>{for(let i=deck.length-1;i>0;i--){const j=Math.min(i,Math.max(0,Math.floor(random()*(i+1))));[deck[i],deck[j]]=[deck[j],deck[i]];}return deck;};
-export const DOJO_MOVE_IDS=[0,1,2,3,20,21] as const;
+export const DUEL_MOVE_IDS=Array.from({length:24},(_,i)=>i);
+export const DOJO_TECHNIQUES:readonly {move:number;minBelt:number;kind:'hand'|'kick'|'special'|'combo'}[]=[
+ {move:0,minBelt:0,kind:'hand'},{move:1,minBelt:0,kind:'hand'},{move:2,minBelt:0,kind:'hand'},{move:3,minBelt:1,kind:'hand'},{move:21,minBelt:1,kind:'hand'},
+ {move:8,minBelt:0,kind:'kick'},{move:9,minBelt:0,kind:'kick'},{move:10,minBelt:1,kind:'kick'},{move:24,minBelt:0,kind:'kick'},
+ {move:25,minBelt:2,kind:'special'},{move:12,minBelt:4,kind:'special'},{move:14,minBelt:5,kind:'special'},
+ {move:4,minBelt:1,kind:'combo'},{move:5,minBelt:0,kind:'combo'},{move:7,minBelt:2,kind:'combo'},
+ {move:18,minBelt:2,kind:'combo'},{move:26,minBelt:3,kind:'combo'},{move:27,minBelt:4,kind:'combo'},
+];
+export const DOJO_MOVE_IDS=DOJO_TECHNIQUES.map(t=>t.move);
 export const FIGHTER_BONES={armUpper:48,armLower:58,legUpper:79,legLower:81} as const;
-export function fighterDojoMoveOrder(random:()=>number){const first=shuffle([...DOJO_MOVE_IDS],random),second=shuffle([...DOJO_MOVE_IDS],random);if(first.at(-1)===second[0])[second[0],second[1]]=[second[1],second[0]];return [...first,...second].slice(0,10);}
+/** Even White alternates hands, feet and a short combination. Advanced spins and
+ * jumps are occasional additions, not replacements for the basic techniques. */
+export function fighterDojoMoveOrder(random:()=>number,belt=0){
+ const rank=Number.isInteger(belt)?Math.max(0,Math.min(8,belt)):0,available=DOJO_TECHNIQUES.filter(t=>t.minBelt<=rank),deck:number[]=[];
+ const pattern=['hand','kick','combo','hand','kick','special','hand','kick','combo','hand'];let remaining:number[]=[];
+ for(const kind of pattern){
+  if(!remaining.length)remaining=shuffle(available.map(t=>t.move),random);
+  const wanted=remaining.filter(i=>i!==deck.at(-1)&&available.find(t=>t.move===i)!.kind===kind),other=remaining.filter(i=>i!==deck.at(-1));
+  const next=(wanted.length?wanted:other)[0];deck.push(next);remaining.splice(remaining.indexOf(next),1);
+ }
+ return deck;
+}
 export function fighterMoveOrder(random:()=>number){
- const deck=shuffle(FIGHTER_MOVES.map((_,i)=>i),random);
+ const deck=shuffle([...DUEL_MOVE_IDS],random);
  if(fighterMove(deck[0]).throw){const index=deck.findIndex(i=>!fighterMove(i).throw);[deck[0],deck[index]]=[deck[index],deck[0]];}
  // Show a paired technique before the tenth-round finisher, not as the opener.
  if(!deck.slice(1,9).some(i=>fighterMove(i).throw)){const index=deck.findIndex(i=>!!fighterMove(i).throw);[deck[6],deck[index]]=[deck[index],deck[6]];}
@@ -55,16 +79,42 @@ export function fighterIK(start:Point,target:Point,upper:number,lower:number,ben
  const along=(upper*upper-lower*lower+reach*reach)/(2*reach),height=Math.sqrt(Math.max(0,upper*upper-along*along));
  return {start:{...start},joint:{x:start.x+ux*along-uy*height*bend,y:start.y+uy*along+ux*height*bend},end:{x:start.x+ux*reach,y:start.y+uy*reach},power:0};
 }
-export type FighterScene={mode:'idle'|'attack'|'finish'|'bow';progress:number;playerAttacks:boolean;move:number;time:number;reduced:boolean;finishCounter?:boolean;training?:boolean;trainingAward?:boolean;belts?:readonly string[];activeBelt?:string};
-export type FighterPose={offset:Point;hip:Point;shoulder:Point;head:Point;limbs:Record<LimbName,RigLimb>;yaw:number;roll:number;recoil:number;blink:boolean;fallen:number;guard:number;headTilt?:number;feet?:{frontLeg:number;backLeg:number}};
-/** A wrong Dojo answer never creates an attack or a recoil pose. */
-export function fighterBagReaction(scene:FighterScene){
- if(!scene.training||scene.mode!=='attack'||!scene.playerAttacks||scene.reduced)return 0;
- const contact=fighterMove(scene.move).strikes[0].at,age=clamp((scene.progress-contact)/(1-contact));
- return Math.sin(age*Math.PI*2.5)*Math.pow(1-age,2)*.14;
+export type FighterScene={mode:'idle'|'attack'|'finish'|'bow'|'disappointed';progress:number;playerAttacks:boolean;move:number;time:number;reduced:boolean;finishCounter?:boolean;training?:boolean;trainingAward?:boolean;belts?:readonly string[];activeBelt?:string};
+export type FighterPose={offset:Point;hip:Point;shoulder:Point;head:Point;limbs:Record<LimbName,RigLimb>;yaw:number;roll:number;recoil:number;blink:boolean;fallen:number;guard:number;disappointment?:number;headTilt?:number;feet?:{frontLeg:number;backLeg:number}};
+export type FighterBagMotion={swing:number;twist:number;depth:number;glow:number;hitY:number};
+/** Superposed impulses: each combo contact changes the still-moving bag. Low
+ * impacts have a longer lever; hooks/roundkicks also turn its seams and emblem. */
+export function fighterBagMotion(scene:FighterScene):FighterBagMotion{
+ const result:FighterBagMotion={swing:0,twist:0,depth:0,glow:0,hitY:-218};
+ if(!scene.training||scene.mode!=='attack'||!scene.playerAttacks||scene.reduced)return result;
+ const move=fighterMove(scene.move);if(move.throw)return result;
+ for(const hit of move.strikes){
+  if(scene.progress<hit.at)continue;const age=clamp((scene.progress-hit.at)/(1-hit.at)),decay=(1-age)**2,heavy=hit.limb.endsWith('Leg');
+  const lateral=hit.curve<-24||move.turns>0,low=hit.contact==='knee'||heavy&&hit.target.y>-45||!heavy&&hit.target.y>0;
+  result.swing+=Math.sin(age*Math.PI*2.7)*decay*(heavy?.20:.13)*(low?1.18:.85);
+  result.twist+=Math.sin(age*Math.PI*3)*decay*(lateral?(heavy?1.1:.8):.10)*(hit.limb.startsWith('back')?-1:1);
+  result.depth+=Math.sin(Math.PI*clamp(age/.28))*decay*(heavy?1:.6)*(lateral?.45:1);
+  const glow=Math.max(0,1-(scene.progress-hit.at)/.14);if(glow>result.glow){result.glow=glow;result.hitY=hit.contact==='knee'?-155:(heavy?-132:-220)+hit.target.y;}
+ }
+ return result;
+}
+export function fighterBagReaction(scene:FighterScene){return fighterBagMotion(scene).swing;}
+export function fighterStrikePoint(pose:FighterPose,strike:Strike){return strike.contact==='knee'?pose.limbs[strike.limb].joint:pose.limbs[strike.limb].end;}
+const dojoReach=new Map<FighterMove,{at:number;advance:number}[]>();
+function dojoAdvance(move:FighterMove,p:number){
+ let keys=dojoReach.get(move);
+ if(!keys){keys=move.strikes.map(hit=>{
+  const scene:FighterScene={mode:'attack',progress:hit.at,playerAttacks:true,move:FIGHTER_MOVES.indexOf(move),time:0,reduced:false};
+  const pose=rigPose(scene,true,0,move),point=fighterStrikePoint(pose,hit),motion=fighterBagMotion({...scene,training:true});
+  const width=1-motion.depth*.1-(1-Math.cos(motion.twist))*.1,angle=motion.swing;
+  const surface=300-57*width/Math.cos(angle)+(point.y+pose.offset.y+420)*Math.tan(angle),radius=hit.contact==='knee'?12:hit.limb.endsWith('Arm')?27:37;
+  return {at:hit.at,advance:surface+245-point.x-radius+7};
+ });dojoReach.set(move,keys);}
+ for(let i=1;i<keys.length;i++)if(p<keys[i].at)return mix(keys[i-1].advance,keys[i].advance,smooth((p-keys[i-1].at)/(keys[i].at-keys[i-1].at)));
+ return keys.at(-1)!.advance;
 }
 export function fighterPose(scene:FighterScene,attacker:boolean,phase=0):FighterPose{
- if(scene.training&&scene.mode==='attack'&&!scene.playerAttacks)scene={...scene,mode:'idle'};
+ if(scene.training&&(scene.mode==='disappointed'||scene.mode==='attack'&&!scene.playerAttacks))return fighterDisappointedPose(scene,phase);
  if(scene.mode==='finish')return fighterFinishPose(scene,attacker);
  if(scene.mode==='attack'&&fighterMove(scene.move).throw&&!scene.training)return fighterThrowPose(scene,attacker);
  return rigPose(scene,attacker,phase,fighterMove(scene.move));
@@ -83,7 +133,7 @@ function strikeTarget(guard:Point,anchor:Point,strike:Strike,move:FighterMove,p:
   via=upper?absolute(76,10):hook?absolute(108,-75):absolute(strike.target.x*.65,strike.target.y-3);
  }else{
   const side=move.id.includes('side')||move.id.includes('back-kick'),sweep=move.id==='low-sweep';
-  chamber=absolute(side?45:53,sweep?8:-36);via=absolute(side?115:95,move.id.includes('crescent')?-151:strike.target.y+strike.curve);
+  chamber=absolute(side?45:53,sweep?8:-36);via=absolute(strike.contact==='knee'?55:side?115:95,strike.contact==='knee'?5:move.id.includes('crescent')?-151:strike.target.y+strike.curve);
  }
  const target=absolute(strike.target.x,strike.target.y);
  if(p<launch)return {point:quadratic(guard,chamber,chamber,smooth((p-start)/(launch-start))),power:0};
@@ -105,7 +155,7 @@ function rigPose(scene:FighterScene,attacker:boolean,phase:number,move:FighterMo
  const lean=9+shift*2+(attacking?move.lean*pulse:0)-recoil*20;
  const shoulder={x:hip.x+lean,y:hip.y-88+(scene.mode==='bow'?30:0)};
  const head={x:shoulder.x+lean*.2,y:shoulder.y-53+(scene.mode==='bow'?14:0)+pulse*1.5};
- const offset={x:travel*move.advance-recoil*18,y:jump?-jump:0};
+ const advance=scene.training&&attacking?dojoAdvance(move,p):move.advance,offset={x:travel*advance-recoil*18,y:jump?-jump:0};
  const yaw=attacking&&!scene.reduced?move.turns*Math.PI*2*smooth((p-.05)/(move.strikes[0].at-.08)):0;
  const targets:Record<LimbName,Point>={
   backArm:{x:shoulder.x+15+shift,y:shoulder.y-20-breathing-recoil*8},
@@ -115,7 +165,7 @@ function rigPose(scene:FighterScene,attacker:boolean,phase:number,move:FighterMo
  // Alternating planted feet during the approach/retreat; both land before contact.
  if(attacking&&!scene.reduced&&travel>0&&travel<1){for(const [name,phaseOffset] of [['frontLeg',0],['backLeg',.5]] as const){
   const step=travel*2+phaseOffset,f=step-Math.floor(step),lift=smooth((f-.55)/.45),base=phaseOffset===0?0:-.5;
-  targets[name].x+=(lift-f-base)*move.advance/2;targets[name].y-=Math.sin(Math.PI*lift)*15;
+  targets[name].x+=(lift-f-base)*advance/2;targets[name].y-=Math.sin(Math.PI*lift)*15;
  }}
  const starts:Record<LimbName,Point>={backArm:{x:shoulder.x-10,y:shoulder.y+3},frontArm:{x:shoulder.x+9,y:shoulder.y-2},backLeg:{x:hip.x-5,y:hip.y},frontLeg:{x:hip.x+5,y:hip.y}};
  const weights:Record<LimbName,number>={backArm:0,frontArm:0,backLeg:0,frontLeg:0};
@@ -130,6 +180,17 @@ function rigPose(scene:FighterScene,attacker:boolean,phase:number,move:FighterMo
  const feet={frontLeg:0,backLeg:-pulse*.15};
  for(const name of ['frontLeg','backLeg'] as const)if(weights[name]>.1)feet[name]=move.id.includes('roundhouse')||move.id.includes('crescent')?-.6:move.id.includes('front')?-.23:-.05;
  return {offset,hip,shoulder,head,limbs,yaw,roll:0,recoil,blink:!scene.reduced&&Math.sin(t*.83+phase)>.994,fallen:0,guard:1,headTilt:.025+pulse*.035,feet};
+}
+/** Brief disappointment is feedback, never a hit, punishment or lost balance. */
+function fighterDisappointedPose(scene:FighterScene,phase:number):FighterPose{
+ const p=scene.reduced?.42:clamp(scene.progress),mood=smooth(p/.22)*(1-smooth((p-.64)/.36));
+ const pose=rigPose({...scene,mode:'idle'},true,phase,fighterMove(scene.move));
+ pose.shoulder.y+=10*mood;pose.head.x+=16*mood;pose.head.y+=23*mood;pose.headTilt=.025+.28*mood;pose.guard=1-mood;pose.disappointment=mood;
+ for(const name of ['frontArm','backArm'] as const){
+  const front=name==='frontArm',old=pose.limbs[name],target={x:pose.shoulder.x+(front?14:-15),y:pose.shoulder.y+(front?94:88)};
+  pose.limbs[name]=limbIK({x:pose.shoulder.x+(front?9:-10),y:pose.shoulder.y+(front?-2:3)},{x:mix(old.end.x,target.x,mood),y:mix(old.end.y,target.y,mood)},true);
+ }
+ return pose;
 }
 const rotatePoint=(point:Point,pivot:Point,angle:number)=>({x:pivot.x+(point.x-pivot.x)*Math.cos(angle)-(point.y-pivot.y)*Math.sin(angle),y:pivot.y+(point.x-pivot.x)*Math.sin(angle)+(point.y-pivot.y)*Math.cos(angle)});
 function groundOffset(pose:FighterPose){

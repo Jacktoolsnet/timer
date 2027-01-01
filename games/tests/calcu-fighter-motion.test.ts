@@ -1,18 +1,19 @@
 import test from 'node:test';
+import {fighterRandom} from '../src/lib/calcu-fighter-engine.ts';
 import assert from 'node:assert/strict';
-import {FIGHTER_MOVES,FIGHTER_BONES,DOJO_MOVE_IDS,fighterDojoMoveOrder,fighterMoveOrder,fighterMove,fighterPose,fighterBagReaction,fighterIK,fighterCombatEvents,fighterFinishEvents,fighterFinishStage,type FighterScene} from '../src/lib/calcu-fighter-motion.ts';
+import {FIGHTER_MOVES,FIGHTER_BONES,DUEL_MOVE_IDS,DOJO_TECHNIQUES,DOJO_MOVE_IDS,fighterDojoMoveOrder,fighterMoveOrder,fighterMove,fighterPose,fighterBagReaction,fighterBagMotion,fighterStrikePoint,fighterIK,fighterCombatEvents,fighterFinishEvents,fighterFinishStage,type FighterScene} from '../src/lib/calcu-fighter-motion.ts';
 const scene:FighterScene={mode:'attack',progress:0,playerAttacks:true,move:0,time:1200,reduced:false};
-test('twenty-four distinct moves are shuffled without repeats; combos have ordered, bounded visual/audio contacts',()=>{
- assert.equal(FIGHTER_MOVES.length,24);assert.equal(new Set(FIGHTER_MOVES.map(m=>m.id)).size,24);
- const signatures=new Set(FIGHTER_MOVES.map(m=>JSON.stringify([m.jump,m.turns,m.duck,m.strikes])));assert.equal(signatures.size,24);
- for(const random of [()=>0,()=>.9999,()=>.37])assert.deepEqual([...fighterMoveOrder(random)].sort((a,b)=>a-b),FIGHTER_MOVES.map((_,i)=>i));
+test('the shared move catalog keeps 24 Duel profiles and adds bag techniques without changing the Duel deck; combos have ordered, bounded visual/audio contacts',()=>{
+ assert.equal(FIGHTER_MOVES.length,28);assert.equal(new Set(FIGHTER_MOVES.map(m=>m.id)).size,28);
+ const signatures=new Set(FIGHTER_MOVES.map(m=>JSON.stringify([m.jump,m.turns,m.duck,m.strikes])));assert.equal(signatures.size,28);
+ for(const random of [()=>0,()=>.9999,()=>.37])assert.deepEqual([...fighterMoveOrder(random)].sort((a,b)=>a-b),DUEL_MOVE_IDS);
  assert.ok(FIGHTER_MOVES.some(m=>m.turns));assert.ok(FIGHTER_MOVES.some(m=>m.jump>70));assert.ok(FIGHTER_MOVES.filter(m=>m.strikes.length>1).length>=5);
  for(let i=0;i<FIGHTER_MOVES.length;i++){
   const events=fighterCombatEvents(i);assert.equal(events.filter(e=>e.kind==='impact').length,FIGHTER_MOVES[i].throw?0:FIGHTER_MOVES[i].strikes.length);
   assert.ok(events.every((e,n)=>e.at>0&&e.at<1&&(!n||e.at>=events[n-1].at)));
   assert.ok(events.filter(e=>e.kind==='swing').every((e,n)=>e.at<FIGHTER_MOVES[i].strikes[n].at));
  }
- assert.equal(fighterMove(24),FIGHTER_MOVES[0]);assert.equal(fighterMove(-1),FIGHTER_MOVES[23]);
+ assert.equal(fighterMove(28),FIGHTER_MOVES[0]);assert.equal(fighterMove(-1),FIGHTER_MOVES[27]);
 });
 test('elbows and knees keep both bone lengths even for unreachable or coincident targets',()=>{
  for(const target of [{x:0,y:0},{x:1,y:0},{x:10000,y:5},{x:-50,y:-40}])for(const bend of [-1,1]){
@@ -21,7 +22,7 @@ test('elbows and knees keep both bone lengths even for unreachable or coincident
   assert.ok(Math.abs(Math.hypot(limb.end.x-limb.joint.x,limb.end.y-limb.joint.y)-65)<1e-6);
  }
 });
-test('all twenty-four motion paths and their reactions are finite, articulated and land back in a guard stance',()=>{
+test('all motion paths and their reactions are finite, articulated and land back in a guard stance',()=>{
  for(let move=0;move<FIGHTER_MOVES.length;move++)for(const attacker of [true,false])for(let n=0;n<=100;n++){
   const p=fighterPose({...scene,move,progress:n/100},attacker);
   for(const point of [p.hip,p.head,p.shoulder,p.offset,...Object.values(p.limbs).flatMap(l=>[l.start,l.joint,l.end])])assert.ok(Number.isFinite(point.x)&&Number.isFinite(point.y)&&Math.abs(point.x)<1000&&Math.abs(point.y)<600);
@@ -61,19 +62,18 @@ test('both final outcomes remain articulated, the loser settles at floor height 
 });
 
 
-test('Dojo uses single hand strikes; the bag responds only to a correct contact and mistakes never cause recoil',()=>{
+test('all 18 Dojo techniques have contact-driven bag motion; mistakes never move the bag or cause recoil',()=>{
+ assert.equal(DOJO_MOVE_IDS.length,18);assert.equal(DOJO_MOVE_IDS.filter(i=>fighterMove(i).strikes.length===1).length,12);assert.equal(DOJO_MOVE_IDS.filter(i=>fighterMove(i).strikes.length>1).length,6);
  for(const move of DOJO_MOVE_IDS){
-  const profile=fighterMove(move);assert.equal(profile.strikes.length,1);assert.ok(profile.strikes[0].limb.endsWith('Arm'));assert.equal(profile.jump,0);assert.equal(profile.turns,0);
-  const base={...scene,training:true,move,playerAttacks:true};
+  const profile=fighterMove(move);assert.equal(profile.throw,undefined);const base={...scene,training:true,move,playerAttacks:true};
   assert.equal(fighterBagReaction({...base,progress:profile.strikes[0].at-.01}),0);assert.notEqual(fighterBagReaction({...base,progress:profile.strikes[0].at+.1}),0);assert.equal(fighterBagReaction({...base,progress:1}),0);
   for(const progress of [0,.3,.5,.75,1]){
    assert.equal(fighterBagReaction({...base,progress,playerAttacks:false}),0);assert.equal(fighterBagReaction({...base,progress,reduced:true}),0);assert.equal(fighterBagReaction({...base,progress,mode:'idle'}),0);
-   const wrong={...base,progress,playerAttacks:false};assert.deepEqual(fighterPose(wrong,false),fighterPose({...wrong,mode:'idle'},false));
+   const wrong=fighterPose({...base,progress,playerAttacks:false},false);assert.equal(wrong.recoil,0);assert.equal(wrong.fallen,0);assert.deepEqual(wrong.offset,{x:0,y:0});
   }
  }
  assert.equal(fighterBagReaction({...scene,progress:.6}),0);
 });
-
 
 test('guard keeps fists at chin height, elbows below shoulders and both feet planted',()=>{
  for(const time of [0,500,1300,5000]){
@@ -85,11 +85,15 @@ test('guard keeps fists at chin height, elbows below shoulders and both feet pla
   assert.ok(Math.abs(p.limbs.frontLeg.end.y+7)<1e-8);assert.ok(Math.abs(p.limbs.backLeg.end.y+7)<1e-8);
  }
 });
-test('Dojo rotates six single punches without adjacent repeats and never uses throws or kicks',()=>{
- for(const random of [()=>0,()=>.9999,()=>.37]){
-  const deck=fighterDojoMoveOrder(random);assert.equal(deck.length,10);assert.equal(new Set(deck.slice(0,6)).size,6);
-  deck.forEach((move,i)=>{assert.ok(DOJO_MOVE_IDS.includes(move as typeof DOJO_MOVE_IDS[number]));assert.ok(!i||move!==deck[i-1]);assert.equal(fighterMove(move).throw,undefined);});
+test('every belt alternates hands, feet and combinations; harder techniques unlock gradually without repeats',()=>{
+ for(let belt=0;belt<9;belt++)for(const random of [()=>0,()=>.9999,()=>.37]){
+  const deck=fighterDojoMoveOrder(random,belt),eligible=DOJO_TECHNIQUES.filter(t=>t.minBelt<=belt);assert.equal(deck.length,10);
+  assert.deepEqual(deck.slice(0,3).map(i=>DOJO_TECHNIQUES.find(t=>t.move===i)!.kind),['hand','kick','combo']);
+  assert.equal(new Set(deck.slice(0,Math.min(10,eligible.length))).size,Math.min(10,eligible.length));
+  deck.forEach((move,i)=>{assert.ok(eligible.some(t=>t.move===move));assert.ok(!i||move!==deck[i-1]);assert.equal(fighterMove(move).throw,undefined);});
  }
+ assert.ok(!fighterDojoMoveOrder(()=>.37,0).some(i=>fighterMove(i).jump||fighterMove(i).turns));
+ assert.ok(DOJO_TECHNIQUES.some(t=>t.minBelt>0&&fighterMove(t.move).jump>0));assert.ok(DOJO_TECHNIQUES.some(t=>t.minBelt>0&&fighterMove(t.move).turns>0));
 });
 test('the other hand stays in guard during every single punch or kick',()=>{
  for(const [move,profile] of FIGHTER_MOVES.entries()){
@@ -118,4 +122,45 @@ test('throw contacts are grounded by their landing cue, with no foot or knee sin
   assert.ok(bottom<1e-7,`move ${move}, progress ${n}, below floor by ${bottom}`);
   if(n===70&&!attacker)assert.ok(Math.abs(bottom)<1e-7);
  }
+});
+
+
+test('Dojo contacts reach the bag at different heights, including the actual bent knee rather than the foot',()=>{
+ for(const move of DOJO_MOVE_IDS){
+  const profile=fighterMove(move);
+  for(const hit of profile.strikes){
+   const base={...scene,move,training:true,progress:hit.at,time:0},p=fighterPose(base,true),point=fighterStrikePoint(p,hit),motion=fighterBagMotion(base),width=1-motion.depth*.1-(1-Math.cos(motion.twist))*.1;
+   const surface=300-57*width/Math.cos(motion.swing)+(point.y+p.offset.y+420)*Math.tan(motion.swing),radius=hit.contact==='knee'?12:hit.limb.endsWith('Arm')?27:37;
+   assert.ok(Math.abs(-245+p.offset.x+point.x+radius-surface-7)<1e-6,profile.id);
+   assert.ok(point.y+p.offset.y>-300&&point.y+p.offset.y<-60,`${profile.id}: contact must meet the bag, not the chains or air`);
+   if(hit.contact==='knee')assert.notEqual(point,p.limbs[hit.limb].end);
+  }
+  for(let n=0;n<=100;n++){
+   const p=fighterPose({...scene,move,training:true,progress:n/100},true);for(const l of Object.values(p.limbs))for(const point of [l.start,l.joint,l.end])assert.ok(Number.isFinite(point.x)&&Number.isFinite(point.y));
+   if(n===100){assert.ok(Math.abs(p.offset.x)<1e-8);assert.ok(Math.abs(p.offset.y)<1e-8);}
+  }
+ }
+});
+test('each combo contact creates a fresh bag glow and lateral hits twist more than straight punches',()=>{
+ const combo={...scene,training:true,move:5},hits=fighterMove(5).strikes;
+ for(const hit of hits)assert.equal(fighterBagMotion({...combo,progress:hit.at}).glow,1);
+ assert.notEqual(fighterBagMotion({...combo,progress:hits[1].at+.08}).swing,fighterBagMotion({...combo,move:0,progress:hits[1].at+.08}).swing);
+ assert.ok(fighterBagMotion({...combo,move:2,progress:.56}).twist>fighterBagMotion({...combo,move:0,progress:.54}).twist*3);
+ assert.ok(fighterBagMotion({...combo,move:24,progress:.57}).hitY>fighterBagMotion({...combo,move:0,progress:.54}).hitY);
+});
+test('wrong Dojo answers lower head and hands briefly, then return to guard; reduced motion uses one still expression',()=>{
+ const base={...scene,training:true,playerAttacks:false,mode:'disappointed' as const,time:0},idle=fighterPose({...base,mode:'idle'},false),sad=fighterPose({...base,progress:.4},false),end=fighterPose({...base,progress:1},false);
+ assert.equal(sad.disappointment,1);assert.ok(sad.head.y>idle.head.y+20);assert.ok(sad.headTilt!>.25);assert.equal(sad.guard,0);
+ for(const name of ['frontArm','backArm'] as const)assert.ok(sad.limbs[name].end.y>sad.shoulder.y+80);
+ assert.equal(end.disappointment,0);assert.deepEqual(end.head,idle.head);assert.equal(end.guard,1);assert.equal(sad.recoil,0);assert.equal(sad.fallen,0);
+ assert.deepEqual(fighterPose({...base,reduced:true,progress:.05,time:1000},false),fighterPose({...base,reduced:true,progress:.95,time:90000},false));
+});
+
+
+test('all 18 Dojo sequences are reachable across seeds, and restoring a seed/belt recreates exactly the same deck',()=>{
+ const seen=new Set<number>();for(let seed=0;seed<200;seed++){
+  const a=fighterDojoMoveOrder(fighterRandom(Math.imul(seed+1,0x9e3779b9)),8),b=fighterDojoMoveOrder(fighterRandom(Math.imul(seed+1,0x9e3779b9)),8);assert.deepEqual(a,b);a.forEach(i=>seen.add(i));
+ }
+ assert.deepEqual([...seen].sort((a,b)=>a-b),[...DOJO_MOVE_IDS].sort((a,b)=>a-b));
+ assert.ok(fighterBagMotion({...scene,training:true,move:26,progress:.4}).twist<0);
 });

@@ -1,4 +1,4 @@
-import {fighterPose,fighterBagReaction,fighterMove,fighterFinishEvents,type FighterScene,type FighterPose,type RigLimb,type LimbName,type Point} from './calcu-fighter-motion';
+import {fighterPose,fighterBagMotion,fighterStrikePoint,fighterMove,fighterFinishEvents,type FighterScene,type FighterPose,type RigLimb,type LimbName,type Point} from './calcu-fighter-motion';
 export type {FighterScene} from './calcu-fighter-motion';
 /** Warm illustrated stick figures with a fixed-length, two-bone limb rig. */
 export class FighterRenderer {
@@ -28,12 +28,12 @@ export class FighterRenderer {
   // Short arcs follow the actual animated hands/feet, not a screen-wide flash.
   for(const name of ['frontArm','backArm','frontLeg','backLeg'] as LimbName[]){
    const limb=pose.limbs[name];if(limb.power<.18)continue;
-   const x=-245+pose.offset.x+limb.end.x,y=pose.offset.y+limb.end.y;
+   const knee=move.strikes.some(hit=>hit.limb===name&&hit.contact==='knee'),point=knee?limb.joint:limb.end,x=-245+pose.offset.x+point.x,y=pose.offset.y+point.y;
    c.save();c.globalAlpha=limb.power*.6;c.strokeStyle=color;c.shadowColor=color;c.shadowBlur=10;c.lineCap='round';c.lineWidth=name.endsWith('Leg')?7:4;c.beginPath();c.moveTo(x-80*limb.power,y+22);c.quadraticCurveTo(x-35,y-30,x+8,y);c.stroke();c.restore();
   }
   for(const strike of move.strikes){
    const age=s.progress-strike.at;if(age<0||age>.19)continue;
-   const peak=fighterPose({...s,progress:strike.at},true),contact=peak.limbs[strike.limb].end;
+   const peak=fighterPose({...s,progress:strike.at},true),contact=fighterStrikePoint(peak,strike);
    const x=-245+peak.offset.x+contact.x+14,y=peak.offset.y+contact.y;
    const p=age/.19,alpha=(1-p)*.85;c.save();c.translate(x,y);c.globalAlpha=alpha;c.strokeStyle=color;c.lineWidth=3;c.shadowColor=color;c.shadowBlur=10;
    c.beginPath();c.ellipse(0,0,12+p*48,9+p*37,-.3,0,Math.PI*2);c.stroke();
@@ -50,8 +50,7 @@ export class FighterRenderer {
   for(let i=0;i<8;i++){c.beginPath();c.ellipse(x+(i-3.5)*22*p,-7-(i%3)*15*p,5+p*8,3+p*3,0,0,Math.PI*2);c.fill();}c.restore();
  }
  private punchingBag(c:CanvasRenderingContext2D,s:FighterScene){
-  const sway=fighterBagReaction(s),contact=fighterMove(s.move).strikes[0].at;
-  const glow=!s.reduced&&s.mode==='attack'&&s.playerAttacks?Math.max(0,1-(s.progress-contact)/.2)*Number(s.progress>=contact):0;
+  const motion=fighterBagMotion(s),sway=motion.swing,glow=motion.glow,turn=Math.sin(motion.twist),width=1-motion.depth*.1-(1-Math.cos(motion.twist))*.1;
   c.save();c.fillStyle='#061d2445';c.beginPath();c.ellipse(300+Math.sin(sway)*330,0,83,12,0,0,Math.PI*2);c.fill();
   // Ceiling bracket stays still; chains, straps and bag swing as one object.
   c.translate(300,0);c.fillStyle='#183942';c.strokeStyle='#c8d8ba';c.lineWidth=2;c.beginPath();c.roundRect(-62,-438,124,17,5);c.fill();c.stroke();
@@ -59,14 +58,16 @@ export class FighterRenderer {
   c.translate(0,-420);c.rotate(-sway);c.translate(0,420);
   c.strokeStyle='#bdd8cc';c.lineWidth=3;for(let i=0;i<8;i++){c.beginPath();c.ellipse(0,-413+i*10,i%2?3:6,7,0,0,Math.PI*2);c.stroke();}
   c.strokeStyle='#233b42';c.lineWidth=10;for(const x of [-34,34]){c.beginPath();c.moveTo(0,-335);c.lineTo(x,-298);c.stroke();c.strokeStyle='#a9c5b7';c.lineWidth=2;c.stroke();c.strokeStyle='#233b42';c.lineWidth=10;}
-  const leather=c.createLinearGradient(-57,0,57,0);leather.addColorStop(0,'#102d35');leather.addColorStop(.24,'#417f7c');leather.addColorStop(.48,'#57958b');leather.addColorStop(.78,'#285d63');leather.addColorStop(1,'#0c2933');
+  // Leather, seams and emblem suggest a turning cylinder, independent of its pendulum.
+  c.scale(width,1);const leather=c.createLinearGradient(-57,0,57,0);leather.addColorStop(0,'#102d35');leather.addColorStop(.24,'#417f7c');leather.addColorStop(.48+turn*.12,'#57958b');leather.addColorStop(.78,'#285d63');leather.addColorStop(1,'#0c2933');
   c.fillStyle=leather;c.strokeStyle='#c5d6b1';c.lineWidth=2.5;c.beginPath();c.roundRect(-57,-302,114,252,31);c.fill();c.stroke();
   const cuff=(y:number)=>{const g=c.createLinearGradient(-55,0,55,0);g.addColorStop(0,'#95603a');g.addColorStop(.4,'#efbb70');g.addColorStop(1,'#9b633e');c.fillStyle=g;c.strokeStyle='#ffe1a0';c.lineWidth=1.5;c.beginPath();c.roundRect(-53,y,106,20,8);c.fill();c.stroke();};
   cuff(-292);cuff(-91);
-  c.strokeStyle='#b9d1b58a';c.lineWidth=1;c.setLineDash([3,5]);for(const x of [-43,43]){c.beginPath();c.moveTo(x,-265);c.lineTo(x,-102);c.stroke();}c.setLineDash([]);
+  c.strokeStyle='#b9d1b58a';c.lineWidth=1;c.setLineDash([3,5]);for(const base of [-43,43]){const x=base+turn*18;c.beginPath();c.moveTo(x,-265);c.bezierCurveTo(x+turn*6,-220,x+turn*6,-150,x,-102);c.stroke();}c.setLineDash([]);
   for(const y of [-281,-81])for(const x of [-35,35]){c.fillStyle='#fff0c4';c.beginPath();c.arc(x,y,2.4,0,Math.PI*2);c.fill();}
-  c.save();c.strokeStyle=glow?'#b9fff0':'#decd99';c.shadowColor='#88ffe0';c.shadowBlur=glow*24;c.lineWidth=3;c.beginPath();c.ellipse(-4,-218,26,32,0,0,Math.PI*2);c.stroke();c.lineWidth=1.5;c.beginPath();c.ellipse(-4,-218,16,20,0,0,Math.PI*2);c.stroke();c.fillStyle='#f0da9c';c.beginPath();c.arc(-4,-218,4,0,Math.PI*2);c.fill();c.restore();
-  c.fillStyle='#ffffff13';c.beginPath();c.roundRect(-30,-260,10,148,5);c.fill();c.restore();
+  c.save();c.translate(turn*29,0);c.scale(1-Math.abs(turn)*.12,1);c.strokeStyle=glow?'#b9fff0':'#decd99';c.shadowColor='#88ffe0';c.shadowBlur=glow*24;c.lineWidth=3;c.beginPath();c.ellipse(-4,-218,26,32,0,0,Math.PI*2);c.stroke();c.lineWidth=1.5;c.beginPath();c.ellipse(-4,-218,16,20,0,0,Math.PI*2);c.stroke();c.fillStyle='#f0da9c';c.beginPath();c.arc(-4,-218,4,0,Math.PI*2);c.fill();c.restore();
+  if(glow>0){const y=Math.max(-276,Math.min(-76,motion.hitY));c.save();c.globalAlpha=glow*.7;c.strokeStyle='#c0fff0';c.shadowColor='#69ffe3';c.shadowBlur=22*glow;c.lineWidth=3;c.beginPath();c.ellipse(-49,y,8+(1-glow)*10,13+(1-glow)*15,0,0,Math.PI*2);c.stroke();c.restore();}
+  c.fillStyle='#ffffff13';c.beginPath();c.roundRect(-30+turn*12,-260,10,148,5);c.fill();c.restore();
  }
  private finishEffects(c:CanvasRenderingContext2D,s:FighterScene){
   const sign=s.playerAttacks?1:-1,color=s.playerAttacks?'#85fcff':'#ffe19a',events=fighterFinishEvents(!!s.finishCounter);
@@ -116,10 +117,11 @@ export class FighterRenderer {
   for(const [dy,sgn] of [[-2,-1],[9,1]]){c.beginPath();c.moveTo(-44,dy);c.bezierCurveTo(-74,dy+sgn*10,-90,dy+18+Math.sin(t*5+p.yaw)*7,-116,dy+sgn*31);c.lineTo(-101,dy+sgn*8);c.quadraticCurveTo(-75,dy-14,-44,dy-7);c.closePath();c.fill();c.stroke();}
   const head=c.createRadialGradient(-23,-24,8,2,4,60);head.addColorStop(0,'#3b333b');head.addColorStop(.65,'#191a21');head.addColorStop(1,'#10151b');c.fillStyle=head;c.strokeStyle='#ffe3a7';c.lineWidth=3;c.beginPath();c.arc(0,0,54,0,Math.PI*2);c.fill();c.stroke();
   c.save();c.beginPath();c.arc(0,0,53,0,Math.PI*2);c.clip();c.rotate(-.08);c.fillStyle=bandColor;c.fillRect(-60,-36,125,23);if(facing===1&&!s.training&&s.belts?.length===5){s.belts.forEach((belt,i)=>{c.fillStyle=belt;c.fillRect(-60+i*25,-36,25,23);c.strokeStyle='#162b3199';c.lineWidth=1;c.strokeRect(-60+i*25,-36,25,23);});}c.fillStyle='#ffffff66';c.fillRect(-60,-36,125,4);c.restore();
+  const mood=p.disappointment??0;
   if(Math.cos(p.yaw)>-.15){
-   c.fillStyle='#fff9e6';for(const ex of [9,35]){c.beginPath();c.ellipse(ex,2,8,p.recoil>.2||p.fallen>.45||p.blink?3:13,0,0,Math.PI*2);c.fill();if(p.recoil<=.2&&p.fallen<=.45&&!p.blink){c.fillStyle='#102029';c.beginPath();c.ellipse(ex+3,3,3.5,8,0,0,Math.PI*2);c.fill();c.fillStyle='#fff9e6';}}
-   c.strokeStyle='#fff8e4';c.lineCap='round';c.lineWidth=3.5;c.beginPath();c.moveTo(2,-19);c.lineTo(16,-15);c.moveTo(30,-15);c.lineTo(44,-20);c.stroke();
-   c.fillStyle='#efb39a';c.beginPath();c.ellipse(22,25,p.recoil>.2?5:9,5,.1,0,Math.PI);c.fill();
+   c.fillStyle='#fff9e6';for(const ex of [9,35]){c.beginPath();c.ellipse(ex,2,8,p.recoil>.2||p.fallen>.45||p.blink?3:13-mood*6,0,0,Math.PI*2);c.fill();if(p.recoil<=.2&&p.fallen<=.45&&!p.blink){c.fillStyle='#102029';c.beginPath();c.ellipse(ex+3,3+mood*5,3.5,8-mood*3,0,0,Math.PI*2);c.fill();c.fillStyle='#fff9e6';}}
+   c.strokeStyle='#fff8e4';c.lineCap='round';c.lineWidth=3.5;c.beginPath();c.moveTo(2,-19+mood*8);c.lineTo(16,-15-mood*5);c.moveTo(30,-15-mood*5);c.lineTo(44,-20+mood*8);c.stroke();
+   if(mood>.15){c.strokeStyle='#efb39a';c.lineWidth=3;c.beginPath();c.moveTo(14,32);c.quadraticCurveTo(22,24,30,32);c.stroke();}else{c.fillStyle='#efb39a';c.beginPath();c.ellipse(22,25,p.recoil>.2?5:9,5,.1,0,Math.PI);c.fill();}
   }else{c.fillStyle=bandColor;c.beginPath();c.roundRect(-12,-25,24,18,5);c.fill();}
   c.restore();
   // Near-side glove protects the cheek in front of the head, not hidden behind it.

@@ -19,7 +19,7 @@ export class FighterAudio {
   * a future pause. Soft glove/mat impacts, not bone-crunching or pain sounds. */
  fight(kind:'swing'|'impact'|'block'|'land'|'bag',heavy:boolean,variant:number){
   const c=this.context();if(!c)return;const flavor=(variant%5)/5;
-  if(kind==='bag'){this.tone(c,150+(variant%3)*15,0,.14,.075);this.noise(c,.13,750,150,.08,'lowpass');this.noise(c,.045,1600,600,.025);return;}
+  if(kind==='bag'){this.tone(c,(heavy?105:150)+(variant%3)*15,0,heavy?.19:.14,heavy?.085:.075);this.noise(c,heavy?.18:.13,heavy?560:750,130,heavy?.10:.08,'lowpass');this.noise(c,.045,1600,600,.025);return;}
   if(kind==='block'){this.noise(c,.095,2100,700,.095);this.tone(c,470,0,.085,.055);return;}
   if(kind==='land'){this.noise(c,.22,480,100,.12,'lowpass');this.tone(c,90,0,.2,.1);return;}
   if(kind==='swing'){this.noise(c,heavy?.19:.13,heavy?1500:2300+flavor*500,350,heavy?.12:.08);return;}

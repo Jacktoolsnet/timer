@@ -2,7 +2,7 @@ import {test,expect,type Page} from './fixtures';
 import {fighterQuestions,type FighterLevel} from '../src/lib/calcu-fighter-engine';
 import {fighterCopy} from '../src/lib/calcu-fighter-copy';
 import {GAME_CONFIRMATION_KEYS} from '../src/lib/game-confirmations';
-import {FIGHTER_MOVES,fighterCombatEvents,fighterFinishEvents} from '../src/lib/calcu-fighter-motion';
+import {FIGHTER_MOVES,DOJO_TECHNIQUES,fighterCombatEvents,fighterFinishEvents} from '../src/lib/calcu-fighter-motion';
 import {DOJO_IDS,BELT_COLORS,DOJO_PROGRESS_KEY,dojoProgress,dojoLearn,dojoEquation,dojoMusic,dojoImage,type DojoId} from '../src/lib/calcu-fighter-dojos';
 import {DOJO_SESSION_KEY} from '../src/lib/calcu-fighter-dojo-session';
 import {dojoCurriculum,dojoLearningQuestion,type LearningQuestion} from '../src/lib/calcu-fighter-curriculum';
@@ -258,7 +258,7 @@ test('all five dojo soundtracks are local, gesture-started, distinct and pause w
  }
  expect(mocks.get(page)!.starts).toBe(0);
 });
-test('the punching bag rewards correct answers with one punch; mistakes show a correction without a counterattack',async({page},info)=>{
+test('the punching bag rewards correct answers; mistakes show disappointment and a correction without a counterattack',async({page},info)=>{
  await page.addInitScript(({key,settings})=>{localStorage.setItem(key,JSON.stringify({version:1,belts:{plus:1,minus:2,multiply:4,divide:6,mixed:8}}));localStorage.setItem(settings,JSON.stringify({sound:true,music:false}));},{key:DOJO_PROGRESS_KEY,settings});
  await page.emulateMedia({reducedMotion:'no-preference'});await openDojos(page);await expect(page.locator('#fighter-shell')).toHaveAttribute('data-headband','1,2,4,6,8');
  for(const [i,id] of DOJO_IDS.entries()){const badge=page.locator(`[data-dojo-current=${id}]`),rank=[1,2,4,6,8][i];await expect(badge).toHaveText(dojoCopy.de.belts[rank]);expect(await badge.evaluate(e=>e.style.getPropertyValue('--belt'))).toBe(BELT_COLORS[rank]);}
@@ -269,7 +269,7 @@ test('the punching bag rewards correct answers with one punch; mistakes show a c
  await page.clock.runFor(810);expect(await cues()).toEqual(['swing','bag']);await page.screenshot({path:info.outputPath('single-punch-and-swinging-bag.png')});
  await page.locator('#fighter-pause').click();await page.clock.runFor(80);const paused=await pixels();await page.clock.runFor(2000);expect(await pixels()).toBe(paused);expect(await cues()).toEqual(['swing','bag']);await page.locator('#fighter-dojo-play').click();await page.clock.runFor(3320);expect(await cues()).toEqual(['swing','bag']);await page.clock.runFor(900);
  await page.emulateMedia({reducedMotion:'reduce'});await page.clock.runFor(80);const idle=await pixels(),wrong=q[1].choices.findIndex(v=>v!==q[1].value);
- await page.locator(`[data-fighter-answer="${wrong}"]`).click();await page.clock.runFor(750);await expect(page.locator('#fighter-shell')).toHaveAttribute('data-move','none');expect(await pixels()).toBe(idle);expect(await cues()).toEqual(['swing','bag']);
+ await page.locator(`[data-fighter-answer="${wrong}"]`).click();await page.clock.runFor(750);await expect(page.locator('#fighter-shell')).toHaveAttribute('data-move','disappointed');expect(await pixels()).not.toBe(idle);expect(await cues()).toEqual(['swing','bag']);
  await expect(page.locator('#fighter-feedback')).toContainText(dojoEquation(q[1],true));await expect(page.locator('#fighter-opponent-name')).toHaveText(dojoCopy.de.mistakes);await expect(page.locator('#fighter-cpu-score')).toHaveAttribute('aria-valuenow','1');await page.screenshot({path:info.outputPath('wrong-answer-without-counterattack.png')});
  await page.clock.runFor(800);await expect(page.locator('#fighter-round')).toHaveText('3');expect(await cues()).toEqual(['swing','bag']);await page.locator('#fighter-pause').click();await page.locator('#fighter-end-session').click();await page.locator('[data-fighter-mode=duel]').click();await expect(page.locator('#fighter-shell')).toHaveAttribute('data-headband','1,2,4,6,8');
 });
@@ -362,4 +362,24 @@ test('the near-side guard glove is visible in front of each face, while the far 
  });
  expect(order).toEqual(['glove','head','glove','glove','head','glove']);await page.screenshot({path:info.outputPath('compact-visible-guard.png')});
  await page.evaluate(()=>{(window as any).__guardRenderer.dispose();document.querySelector('#guard-layer-probe')!.remove();});
+});
+
+test('White-belt training already mixes hands, kicks and combinations; all contacts animate and sound but each answer counts once',async({page},info)=>{
+ await page.addInitScript(key=>localStorage.setItem(key,JSON.stringify({sound:true,music:false})),settings);await page.emulateMedia({reducedMotion:'no-preference'});await openDojos(page);await page.locator('#fighter-dojo-play').click();await page.clock.runFor(3400);const questions=await activeDojoQuestions(page);
+ await page.evaluate(async()=>{
+  const {FighterAudio}=await import(new URL('/src/lib/calcu-fighter-audio.ts',location.href).href),original=FighterAudio.prototype.fight;(window as any).__trainingCues=[];FighterAudio.prototype.fight=function(kind:any,heavy:any,variant:any){(window as any).__trainingCues.push({kind,heavy});return original.call(this,kind,heavy,variant);};
+  const {FighterRenderer}=await import(new URL('/src/lib/calcu-fighter-renderer.ts',location.href).href),draw=FighterRenderer.prototype.draw;FighterRenderer.prototype.draw=function(scene:any){(window as any).__trainingScene={...scene};return draw.call(this,scene);};
+ });
+ const cues=()=>page.evaluate(()=>(window as any).__trainingCues as {kind:string;heavy:boolean}[]),pixels=()=>page.locator('#fighter-canvas').evaluate((c:HTMLCanvasElement)=>c.toDataURL());
+ for(let i=0;i<3;i++){
+  await page.evaluate(()=>(window as any).__trainingCues=[]);const q=questions[i];await page.locator(`[data-fighter-answer="${q.choices.indexOf(q.value)}"]`).click();
+  const id=await page.locator('#fighter-shell').getAttribute('data-move'),move=FIGHTER_MOVES.findIndex(m=>m.id===id),profile=FIGHTER_MOVES[move];expect(DOJO_TECHNIQUES.find(t=>t.move===move)!.kind).toBe(['hand','kick','combo'][i]);
+  const elapsed=profile.strikes[0].at*1500+40;await page.clock.runFor(elapsed);expect((await cues()).filter(e=>e.kind==='bag')).toHaveLength(1);await page.screenshot({path:info.outputPath(`dojo-${['hand','kick','combo'][i]}-contact.png`)});
+  if(i===2){
+   await page.locator('#fighter-pause').click();await page.clock.runFor(80);const before=await pixels(),soundBefore=await cues();await page.clock.runFor(5000);expect(await pixels()).toBe(before);expect(await cues()).toEqual(soundBefore);await page.locator('#fighter-dojo-play').click();await page.clock.runFor(3320);expect(await cues()).toEqual(soundBefore);
+  }
+  await page.clock.runFor(1550-elapsed);expect(await cues()).toEqual(fighterCombatEvents(move).map(e=>({kind:e.kind==='impact'?'bag':e.kind,heavy:e.heavy})));await expect(page.locator('#fighter-player-score')).toHaveAttribute('aria-valuenow',String(i+1));await expect(page.locator('#fighter-round')).toHaveText(String(i+2));
+ }
+ await page.evaluate(()=>(window as any).__trainingCues=[]);const q=questions[3];await page.locator(`[data-fighter-answer="${q.choices.findIndex(v=>v!==q.value)}"]`).click();await page.clock.runFor(700);await expect(page.locator('#fighter-shell')).toHaveAttribute('data-move','disappointed');expect(await page.evaluate(()=>(window as any).__trainingScene.mode)).toBe('disappointed');expect(await cues()).toEqual([]);await page.screenshot({path:info.outputPath('dojo-head-down-arms-down.png')});
+ await page.locator('#fighter-pause').click();await page.clock.runFor(80);const sad=await pixels();await page.clock.runFor(3000);expect(await pixels()).toBe(sad);await page.locator('#fighter-dojo-play').click();await page.clock.runFor(3320);expect(await cues()).toEqual([]);await page.clock.runFor(850);await expect(page.locator('#fighter-round')).toHaveText('5');expect(await page.evaluate(()=>(window as any).__trainingScene.mode)).toBe('idle');await expect(page.locator('#fighter-player-score')).toHaveAttribute('aria-valuenow','3');expect(mocks.get(page)!.starts).toBe(0);
 });
