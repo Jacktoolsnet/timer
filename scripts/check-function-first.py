@@ -32,9 +32,11 @@ class Page(HTMLParser):
   if self.in_h1:self.h1[-1]+=data
 count=0
 for project in PROJECTS:
- dist=ROOT/project/'dist';sitemap=ET.fromstring((dist/'sitemap.xml').read_text());pages=0
- for entry in sitemap.findall('{*}url'):
-  url=entry.findtext('{*}loc');path=urlsplit(url).path;file=dist/path.lstrip('/')/'index.html';p=Page(file.read_text())
+ dist=ROOT/project/'dist';manifest=json.loads((dist/'indexnow-manifest.json').read_text());pages=0
+ urls=[entry['url'] for entry in manifest['entries']]
+ sitemap=ET.fromstring((dist/'sitemap.xml').read_text());assert {entry.findtext('{*}loc') for entry in sitemap.findall('{*}url')}<=set(urls),(project,'sitemap targets absent from manifest')
+ for url in urls:
+  path=urlsplit(url).path;file=dist/path.lstrip('/')/'index.html';p=Page(file.read_text())
   assert p.title.endswith(' · JackTools.Net'),(file,'brand')
   assert p.meta.get('og:title')==p.title,(file,'document/social title mismatch')
   assert p.meta.get('description') and p.meta.get('og:description')==p.meta['description'],(file,'description')

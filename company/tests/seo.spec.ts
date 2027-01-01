@@ -1,4 +1,5 @@
 import {test,expect} from '@playwright/test';
+import {gameIds} from '../src/lib/game-catalogue';
 const titles={
  de:'Browser-Tools und Spiele für deinen Alltag',
  en:'Browser tools and games for everyday life',
@@ -19,8 +20,9 @@ for(const [lang,title] of Object.entries(titles)){
    const t=template as HTMLTemplateElement;
    return {id:t.dataset.spotlight||t.dataset.gameSpotlight!,heading:t.content.querySelector('h2')!.textContent!,game:!!t.dataset.gameSpotlight};
   }));
-  expect(variants).toHaveLength(12);
-  expect(new Set(variants.map(v=>v.heading)).size).toBe(12);
+  expect(variants.filter(v=>!v.game)).toHaveLength(9);
+  expect(variants.filter(v=>v.game).map(v=>v.id).sort()).toEqual([...gameIds].sort());
+  expect(new Set(variants.map(v=>v.heading)).size).toBe(variants.length);
   for(const variant of variants){
    await page.evaluate(({id,game})=>{
     const template=document.querySelector<HTMLTemplateElement>(`template[${game?'data-game-spotlight':'data-spotlight'}="${id}"]`)!;
