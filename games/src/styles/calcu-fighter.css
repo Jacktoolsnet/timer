@@ -31,6 +31,7 @@
 .fighter-round-card::before,.fighter-round-card::after{content:'';position:absolute;top:50%;width:clamp(10px,2vw,28px);height:3px;background:var(--cf-cyan);box-shadow:0 0 12px currentColor;left:0;translate:-40% -50%;color:var(--cf-cyan)}
 .fighter-round-card::after{left:auto;right:0;translate:40% -50%;background:var(--cf-gold);color:var(--cf-gold)}
 .fighter-round-card span{font-size:clamp(22px,7cqh,40px);line-height:1;font-weight:900;text-transform:uppercase;letter-spacing:2px}.fighter-round-card b{font-size:clamp(28px,10cqh,56px);line-height:1;font-weight:900;color:#ffda8b;text-shadow:0 0 18px #ffbd4250;font-variant-numeric:tabular-nums}
+.fighter-round-intro:has(>.fighter-round-card[hidden]){grid-template-rows:var(--fighter-countdown-size);gap:0}
 .fighter-countdown{display:grid;place-items:center;pointer-events:none}.fighter-countdown strong{display:grid;place-items:center;width:var(--fighter-countdown-size);height:var(--fighter-countdown-size);border-radius:50%;border:2px solid #8ff5e7;background:#063337dd;font-size:clamp(30px,17cqh,90px);font-weight:900;box-shadow:0 0 60px #36e4eb40;text-shadow:0 5px #0003}
 #fighter-shell[data-state=question] .fighter-round-card{animation:cf-round-announce 1.6s ease both}
 @keyframes cf-round-in{from{opacity:0;translate:0 8px;scale:.94}to{opacity:1;translate:0 0;scale:1}}
@@ -165,3 +166,16 @@
 @keyframes cf-exam-round-in{from{opacity:0}to{opacity:1}}
 @container(max-height:140px){#fighter-shell[data-dojo-exam=true] .fighter-round-card{padding:1px 12px;border-width:1px;bottom:calc(100% - var(--referee-head-top,35%) + 2px)}#fighter-shell[data-dojo-exam=true] .fighter-round-card span{font-size:10px}#fighter-shell[data-dojo-exam=true] .fighter-round-card b{font-size:12px}}
 @media(prefers-reduced-motion:reduce){#fighter-shell[data-dojo-exam=true] .fighter-round-card{animation:none}}
+
+
+/* Three quiet choices over the frozen Dojo instead of the full dashboard. */
+#fighter-shell .fighter-overlay[data-screen=pause]{--pause-button-size:clamp(64px,min(20vw,calc(100dvh - var(--fighter-header-height) - 48px)),128px);padding:16px;background:#082c324d;backdrop-filter:blur(2px);overflow:hidden}
+.fighter-quick-pause{display:flex;align-items:center;justify-content:center;gap:clamp(12px,2.4vw,24px);width:min(100%,480px);min-width:0;margin:auto}
+#fighter-shell .fighter-quick-pause button{display:grid;place-items:center;flex:0 1 var(--pause-button-size);width:var(--pause-button-size);height:var(--pause-button-size);min-width:44px;min-height:44px;padding:0;border:1px solid #9de8d1b3;border-radius:clamp(16px,3vw,26px);background:linear-gradient(145deg,#23554ddb,#10333bd9);color:#caffdf;box-shadow:inset 0 1px #e0ffee45,0 12px 32px #0005,0 0 22px #8df1bc18;transition:background .18s,transform .18s,box-shadow .18s}
+#fighter-shell .fighter-quick-pause button:first-child{border-color:#b7f7d8;background:linear-gradient(135deg,#aff5d9ee,#78dfc5ee);color:#073a3c;box-shadow:inset 0 2px #ffffff90,0 10px 30px #0005,0 0 25px #82e9c52b}
+#fighter-shell .fighter-quick-pause button:last-child{border-color:#e4c889aa;color:#ffe8b1;background:linear-gradient(145deg,#4b4934dc,#293330dc)}
+#fighter-shell .fighter-quick-pause button svg{display:block;width:clamp(30px,6vw,54px);height:clamp(30px,6vw,54px);stroke-width:1.6}
+@media(hover:hover){#fighter-shell .fighter-quick-pause button:hover{filter:brightness(1.13);transform:translateY(-2px);box-shadow:inset 0 1px #efffed60,0 12px 36px #0007,0 0 28px #8df1bc35}}
+#fighter-shell .fighter-quick-pause button:active{transform:translateY(1px)}
+@media(prefers-reduced-motion:no-preference){.fighter-overlay[data-screen=pause] .fighter-quick-pause{animation:cf-round-in .2s ease-out both}}
+@media(prefers-reduced-motion:reduce){#fighter-shell .fighter-quick-pause button{transition:none}}

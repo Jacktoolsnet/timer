@@ -12,7 +12,8 @@ for(const id of DOJO_IDS)test(`${id}: all nine belts have bounded exact arithmet
   for(const q of questions){
    for(const n of [q.a,q.b,q.result,q.value,...q.choices])assert.ok(Number.isInteger(n)&&n>=0&&n<=max);
    assert.equal(new Set(q.choices).size,4);assert.ok(q.choices.includes(q.value));assert.equal(q.result,q.op==='+'?q.a+q.b:q.op==='−'?q.a-q.b:q.op==='×'?q.a*q.b:q.a/q.b);
-   if(q.op==='÷')assert.ok(q.b>0);if(q.missing!=='result'){assert.ok(dojoEquation(q).includes('x'));assert.ok(!dojoEquation(q).includes('?'));if(q.op==='×')assert.ok(q.a>0&&q.b>0);if(q.op==='÷')assert.ok(q.result>0);}
+   assert.equal((dojoEquation(q).match(/\?/g)??[]).length,1);assert.ok(!dojoEquation(q).includes('x'));
+   if(q.op==='÷')assert.ok(q.b>0);if(q.missing!=='result'){assert.ok(dojoEquation(q).indexOf('?')<dojoEquation(q).indexOf('='));if(q.op==='×')assert.ok(q.a>0&&q.b>0);if(q.op==='÷')assert.ok(q.result>0);}
    assert.ok(!dojoEquation(q,true).includes('x'));assert.ok(!dojoEquation(q,true).includes('?'));
   }
  }

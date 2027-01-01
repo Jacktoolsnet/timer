@@ -67,6 +67,6 @@ export function dojoComplete(progress:DojoProgress,id:DojoId,belt:number,exam:bo
 }
 export function dojoLimit(belt:number){return belt===0?10:belt<3?20:belt===3?50:belt<6?100:belt===6?500:1000;}
 export const dojoQuestions=dojoExamQuestions;
-export function dojoEquation(q:DojoQuestion,reveal=false){return `${q.missing==='a'&&!reveal?'x':q.a} ${q.op} ${q.missing==='b'&&!reveal?'x':q.b} = ${q.missing==='result'&&!reveal?'?':q.result}`;}
+export function dojoEquation(q:DojoQuestion,reveal=false){return `${q.missing==='a'&&!reveal?'?':q.a} ${q.op} ${q.missing==='b'&&!reveal?'?':q.b} = ${q.missing==='result'&&!reveal?'?':q.result}`;}
 export function dojoImage(id:DojoId){return id==='plus'?'/images/calcu-fighter/dojo.webp':`/images/calcu-fighter/dojos/${id}.webp`;}
 export function dojoMusic(id:DojoId){return id==='plus'?'/audio/calcu-fighter/dojo.mp3':`/audio/calcu-fighter/dojos/${id}.mp3`;}
