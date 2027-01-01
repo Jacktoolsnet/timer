@@ -1,9 +1,10 @@
 export class FighterAudio {
- channels={sound:true,music:true};private ctx:AudioContext|null=null;private song:HTMLAudioElement|null=null;private active=false;private voices=new Set<AudioScheduledSourceNode>();
+ channels={sound:true,music:true};private ctx:AudioContext|null=null;private song:HTMLAudioElement|null=null;private active=false;private trackUrl='/audio/calcu-fighter/dojo.mp3';private voices=new Set<AudioScheduledSourceNode>();
  constructor(channels:{sound:boolean;music:boolean}){this.channels={...channels};}
  unlock(){if(!this.ctx&&(this.channels.sound||this.channels.music))try{this.ctx=new AudioContext();}catch{}if(this.ctx?.state==='suspended')void this.ctx.resume().catch(()=>{});}
  stopEffects(){for(const source of this.voices)try{source.stop();}catch{/* Already ended. */}this.voices.clear();}
- setActive(active:boolean){this.active=active;if(active&&this.channels.music){if(!this.song){this.song=new Audio('/audio/calcu-fighter/dojo.mp3');this.song.loop=true;this.song.volume=.32;this.song.preload='none';}void this.song.play().catch(()=>{});}else this.song?.pause();if(!active)this.stopEffects();}
+ setActive(active:boolean){this.active=active;if(active&&this.channels.music){if(!this.song){this.song=new Audio(this.trackUrl);this.song.loop=true;this.song.volume=.32;this.song.preload='none';}void this.song.play().catch(()=>{});}else this.song?.pause();if(!active)this.stopEffects();}
+ setTrack(path:string){if(path===this.trackUrl)return;this.song?.pause();this.song?.removeAttribute('src');this.song=null;this.trackUrl=path;if(this.active)this.setActive(true);}
  set(channel:'sound'|'music',enabled:boolean){this.channels[channel]=enabled;if(channel==='sound'&&!enabled)this.stopEffects();this.setActive(this.active);}
  private context(){if(!this.channels.sound)return null;this.unlock();return this.ctx?.state==='running'&&this.voices.size<24?this.ctx:null;}
  private track(source:AudioScheduledSourceNode,nodes:AudioNode[]){this.voices.add(source);source.onended=()=>{this.voices.delete(source);source.disconnect();for(const node of nodes)node.disconnect();};}
@@ -16,8 +17,9 @@ export class FighterAudio {
  }
  /** Called when the visual animation crosses an event, never scheduled across
   * a future pause. Soft glove/mat impacts, not bone-crunching or pain sounds. */
- fight(kind:'swing'|'impact'|'block'|'land',heavy:boolean,variant:number){
+ fight(kind:'swing'|'impact'|'block'|'land'|'wood',heavy:boolean,variant:number){
   const c=this.context();if(!c)return;const flavor=(variant%5)/5;
+  if(kind==='wood'){this.tone(c,620+(variant%4)*80,0,.095,.075);this.noise(c,.065,1800,800,.08);return;}
   if(kind==='block'){this.noise(c,.095,2100,700,.095);this.tone(c,470,0,.085,.055);return;}
   if(kind==='land'){this.noise(c,.22,480,100,.12,'lowpass');this.tone(c,90,0,.2,.1);return;}
   if(kind==='swing'){this.noise(c,heavy?.19:.13,heavy?1500:2300+flavor*500,350,heavy?.12:.08);return;}

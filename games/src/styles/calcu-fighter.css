@@ -64,3 +64,66 @@
 #fighter-shell .fighter-play-actions svg{width:60px;height:60px}
 
 @media(prefers-reduced-motion:reduce){.fighter-round-card,#fighter-shell[data-state=question] .fighter-round-card{animation:none}}
+
+/* Dojos share the game's chrome, while keeping their own scenery and music. */
+.fighter-mode-select{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:0 0 22px}
+#fighter-shell .fighter-mode-select button{display:flex;align-items:center;justify-content:center;gap:12px;min-height:64px;border:1px solid #6f9e94;border-radius:14px;background:#10373d;color:#d9eed9;font-weight:800;font-size:18px}
+#fighter-shell .fighter-mode-select button[aria-pressed=true]{border:2px solid #9bf4d1;background:linear-gradient(120deg,#286758,#17434a);box-shadow:inset 0 0 16px #75ebbe15,0 0 20px #75ebbe18;color:#fff4d5}
+#fighter-shell .fighter-mode-select button:disabled{opacity:.55}
+#fighter-shell[data-mode=dojo] .fighter-menu{width:min(1120px,100%)}
+.dojo-legend{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;border:1px solid #5b867a;padding:12px;border-radius:14px;background:#082b31;margin-bottom:20px}
+.dojo-legend>span{display:flex;gap:8px;align-items:center;min-width:0}.dojo-legend i{font-style:normal;background:var(--belt);color:#08252b;border:1px solid #e6e9ce66;width:28px;height:28px;display:grid;place-items:center;border-radius:7px;flex:none;font-weight:900}.dojo-legend span>span{display:grid;font-size:10px;color:#b8d7c8}.dojo-legend b{font-size:12px;color:#fff0ca}.dojo-legend>span:last-child i{font-size:13px}
+.dojo-menu-grid{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.15fr);gap:24px}
+.dojo-choices{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-content:start;align-items:start;gap:12px}
+#fighter-shell .dojo-choices>button{display:flex;flex-direction:column;align-items:stretch;width:100%;min-width:0;min-height:0;gap:8px;padding:0;margin:0;background:transparent;border:0;border-radius:14px;box-shadow:none;text-align:center;color:#c9e5d7}
+.dojo-choices img{display:block;width:100%;height:auto;aspect-ratio:1;object-fit:cover;border:2px solid #577f79;border-radius:14px;box-sizing:border-box;transition:border-color .18s,box-shadow .18s}
+.dojo-choice-art{position:relative;display:block}
+.dojo-choice-name{display:block;font-size:14px;font-weight:750;line-height:1.3;overflow-wrap:anywhere;hyphens:auto}
+.dojo-choice-belt{position:absolute;bottom:9px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:8px;max-width:calc(100% - 12px);padding:7px 10px;border:1px solid #d5e8d875;border-radius:9px;background:#082b31ed;color:#fff4d5;box-shadow:0 2px 9px #0005;font-size:11px;line-height:1.2;white-space:nowrap;pointer-events:none}
+.dojo-choice-belt b{overflow:hidden;text-overflow:ellipsis;font-weight:700}
+.dojo-choice-belt i{position:relative;display:block;width:21px;height:9px;flex:none;border:1px solid #ffffff85;border-radius:2px;background:var(--belt);box-shadow:0 2px #0005}
+.dojo-choice-belt i::after{content:'';position:absolute;left:6px;top:-3px;width:9px;height:15px;border:1px solid #ffffff85;border-radius:2px;rotate:-15deg;background:inherit}
+#fighter-shell .dojo-choices>button[aria-pressed=true]{color:#fff4d5}
+#fighter-shell .dojo-choices>button[aria-pressed=true] img{border-color:#9af7d4;box-shadow:0 0 0 1px #9af7d4,0 0 18px #75ebbe30}
+#fighter-shell .dojo-choices>button:focus-visible{outline:2px solid #fff0c9;outline-offset:4px}
+#fighter-shell .dojo-choices>button:disabled{opacity:.55}
+@media(hover:hover){#fighter-shell .dojo-choices>button:not(:disabled):hover img{border-color:#9af7d4}}
+.dojo-detail-art{position:relative;height:130px;border:1px solid #8cb8a2;border-radius:14px;overflow:hidden;margin-bottom:14px}.dojo-detail-art>img{width:100%;height:100%;object-fit:cover}.dojo-detail-art>div{position:absolute;inset:auto 0 0;padding:14px;background:linear-gradient(transparent,#08272de8);display:grid;gap:4px}.dojo-detail-art strong{font-size:21px;text-shadow:0 2px 6px #000}.dojo-detail-art span{font-size:12px;color:#fff0cf}
+.dojo-belt-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;width:min(100%,300px);margin-inline:auto}
+#fighter-shell .dojo-belt-grid button{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;aspect-ratio:1;width:100%;min-width:0;min-height:0;gap:16px;border:1px solid #577b73;border-radius:14px;background:linear-gradient(145deg,#194147,#103139);font-size:14px;line-height:1.2;padding:12px 6px;box-sizing:border-box}
+.dojo-belt-grid i,.fighter-dojo-award>i{position:relative;display:block;width:25px;height:12px;background:var(--belt);border:1px solid #ffffff50;border-radius:2px;box-shadow:0 3px #0004;flex:none}.dojo-belt-grid i::after,.fighter-dojo-award>i::after{content:'';position:absolute;left:8px;top:-3px;width:10px;height:23px;background:inherit;border:1px solid #ffffff50;border-radius:2px;rotate:-15deg}
+.dojo-belt-grid i{width:40px;height:17px;box-shadow:0 3px #0004,0 0 16px color-mix(in srgb,var(--belt) 20%,transparent)}.dojo-belt-grid i::after{left:13px;top:-5px;width:15px;height:29px}
+.dojo-belt-grid b{position:absolute;top:7px;right:9px;color:#a6f4ce;font-size:12px}
+.dojo-belt-lock{position:absolute;top:7px;right:7px;width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#fighter-shell .dojo-belt-grid button:disabled{opacity:.4;cursor:not-allowed}
+#fighter-shell .dojo-belt-grid button[aria-pressed=true]{border-color:#a6f4ce;background:#276055;box-shadow:inset 0 0 0 1px #a6f4ce}.dojo-belt-grid button[data-earned=true]{border-color:#79ac81}
+.dojo-exam-rule,.dojo-local{font-size:11px;line-height:1.6;color:#b9daca;margin:5px 0}.dojo-local{text-align:center;margin:15px 0 0}.dojo-exam-rule{text-align:center}.dojo-detail .fighter-play-actions{margin-top:16px;margin-bottom:10px}#fighter-shell .dojo-detail .fighter-play-actions button{min-height:108px;padding:14px 10px;font-size:16px}#fighter-shell .dojo-detail .fighter-play-actions svg{width:40px;height:40px}
+#fighter-shell .fighter-end-session{display:flex;align-items:center;justify-content:center;gap:10px;border:1px solid #709c90;background:#10373d;border-radius:10px;padding:12px 20px;margin:14px auto 0;font-size:13px}
+#fighter-shell[data-mode=dojo] .fighter-equation{font-size:clamp(24px,5.8vw,76px)}#fighter-dojo-run-label{text-align:center;font-size:12px;color:#c0e8ce;margin:0;padding:4px;font-weight:700}
+.fighter-dojo-award{display:flex;align-items:center;justify-content:center;gap:35px;border:1px solid #7da886;background:linear-gradient(110deg,#153f3d,#204b38);border-radius:16px;padding:24px;margin:0 0 20px;box-shadow:inset 0 0 25px #aef1bd15}.fighter-dojo-award>i{width:80px;height:27px}.fighter-dojo-award>i::after{width:24px;height:48px;left:27px;top:-8px}.fighter-dojo-award>div{display:grid;gap:6px}.fighter-dojo-award span{color:#badfcd;font-size:12px}.fighter-dojo-award strong{font-size:27px}.fighter-dojo-award[data-promoted=true]{border-color:#f5dc8c;box-shadow:0 0 35px #e6ca6030,inset 0 0 24px #e6ca6018;animation:cf-round-in .4s ease-out}
+#fighter-result[data-dojo=true] .fighter-result-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media(max-height:900px) and (min-width:651px){#fighter-shell[data-mode=dojo] .fighter-menu{padding:18px 22px}#fighter-shell[data-mode=dojo] .fighter-menu-brand{margin-bottom:14px}.fighter-mode-select{margin-bottom:14px}.dojo-legend{margin-bottom:14px;padding:9px}.dojo-detail-art{height:94px}.dojo-local{margin-top:8px}}
+@media(max-width:650px){.dojo-menu-grid{grid-template-columns:1fr;gap:18px}.dojo-legend{gap:4px;padding:9px 5px}.dojo-legend>span{flex-direction:column;gap:4px}.dojo-legend span>span{font-size:9px;text-align:center}.dojo-legend b{font-size:9px}.dojo-legend i{width:25px;height:25px}.fighter-mode-select{gap:9px}#fighter-shell .fighter-mode-select button{font-size:14px;gap:7px;padding:10px 6px;min-height:58px}.dojo-belt-grid{width:min(100%,330px)}#fighter-shell .dojo-belt-grid button{font-size:12px;gap:12px;padding:10px 4px}.dojo-belt-grid i{width:30px;height:13px}.dojo-belt-grid i::after{left:9px;width:12px;height:23px}.dojo-detail-art{height:125px}.fighter-dojo-award{gap:25px;padding:23px 15px}.fighter-dojo-award strong{font-size:22px}}
+@media(prefers-reduced-motion:reduce){.fighter-dojo-award[data-promoted=true]{animation:none}}
+/* Keep the Dojo dashboard on one screen on laptops, not a nested scroll area. */
+#fighter-shell[data-mode=dojo] .fighter-menu{padding:20px 24px}#fighter-shell[data-mode=dojo] .fighter-menu-brand{margin-bottom:18px}#fighter-shell[data-mode=dojo] .fighter-menu-brand>img{width:54px;height:54px}
+#fighter-shell[data-mode=dojo] .fighter-mode-select{margin-bottom:14px}#fighter-shell[data-mode=dojo] .fighter-mode-select button{min-height:54px}
+#fighter-shell[data-mode=dojo] .dojo-legend{margin-bottom:14px;padding:9px 12px}.dojo-detail-art{height:100px;margin-bottom:12px}
+
+#fighter-shell .dojo-detail .fighter-play-actions button{min-height:90px;padding:10px;font-size:15px}#fighter-shell .dojo-detail .fighter-play-actions svg{width:33px;height:33px}.dojo-local{margin-top:10px}
+#fighter-shell[data-mode=dojo] .fighter-menu-footer{margin-top:16px;padding-top:12px}
+@media(max-height:900px) and (min-width:651px){
+ #fighter-shell[data-mode=dojo] .fighter-overlay{padding:12px}#fighter-shell[data-mode=dojo] .fighter-menu{padding:16px 20px}
+ #fighter-shell[data-mode=dojo] .fighter-menu-brand{margin-bottom:12px}#fighter-shell[data-mode=dojo] .fighter-menu-brand>img,#fighter-shell[data-mode=dojo] .fighter-menu-brand p{display:none}#fighter-shell[data-mode=dojo] .fighter-menu h2{font-size:25px}
+ #fighter-shell[data-mode=dojo] .fighter-mode-select{margin-bottom:10px}#fighter-shell[data-mode=dojo] .fighter-mode-select button{min-height:44px;font-size:16px}#fighter-shell[data-mode=dojo] .dojo-legend{padding:7px 10px;margin-bottom:10px}
+ .dojo-detail-art{display:none}.dojo-menu-grid{gap:20px}
+ .dojo-local{display:none}#fighter-shell[data-mode=dojo] .fighter-menu-footer{margin-top:10px;padding-top:10px}
+}
+@media(max-width:650px){#fighter-shell[data-mode=dojo] .fighter-menu{padding:18px 14px}.dojo-detail-art{height:120px}}
+
+@media(max-height:900px) and (min-width:651px){.dojo-choices{gap:10px}}
+@media(max-width:650px){.dojo-choices{gap:12px 9px}.dojo-choice-name{font-size:12px}.dojo-choice-belt{bottom:6px;gap:5px;padding:5px 6px;font-size:10px}.dojo-choice-belt i{width:16px;height:7px}.dojo-choice-belt i::after{left:4px;width:7px;height:12px}.dojo-choices img{border-radius:11px}}
+@media(prefers-reduced-motion:reduce){.dojo-choices img{transition:none}}
+
+@media(min-width:651px) and (max-height:1050px){.dojo-detail-art{display:none}}
+@media(min-width:651px) and (max-height:900px){.dojo-belt-grid{width:min(100%,228px);gap:6px}#fighter-shell .dojo-belt-grid button{font-size:12px;gap:11px;padding:8px 4px}.dojo-belt-grid i{width:28px;height:12px}.dojo-belt-grid i::after{left:8px;top:-4px;width:11px;height:21px}.dojo-belt-grid b{top:5px;right:6px;font-size:10px}.dojo-belt-lock{width:12px;height:12px;top:5px;right:5px}}

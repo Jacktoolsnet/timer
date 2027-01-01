@@ -28,3 +28,20 @@
 - Eigene prozedurale Abwehr-/Konterchoreografie, Dreierkombination und gegliederte Fall-/Mattenpose. Keine fremden Animationsclips, Fotos oder Motion-Capture-Daten verwendet.
 - Kurzer gedämpfter Abwehrklang und weicher Mattenaufprall ebenfalls mit Web Audio erzeugt. Bestehende Musik bleibt unverändert. Kein Blut und keine Knochenbruch- oder Schmerzgeräusche.
 - Klangkontakte folgen auch hier der aktiven Animationszeit. Eine Unterbrechung bzw. ein Fortsetzen wiederholt keine bereits abgespielten Kontakte und verändert die Wertung nicht.
+
+## Fünf Dojos
+
+- Plus verwendet weiterhin `games/public/images/calcu-fighter/dojo.webp` und `games/public/audio/calcu-fighter/dojo.mp3`.
+- Vier neue, eigenständige leere Kulissen mit dem integrierten Bildgenerator erstellt; die vorhandene Kulisse diente als Referenz für Stil, Bildausschnitt und Bühnenperspektive. Keine fremden Figuren oder Marken. Export als WebP (Qualität 86):
+  - `games/public/images/calcu-fighter/dojos/minus.webp` — mondhelle blaue Bühne.
+  - `games/public/images/calcu-fighter/dojos/multiply.webp` — Berg-/Stein-/Holzdojo.
+  - `games/public/images/calcu-fighter/dojos/divide.webp` — türkisfarbener Wassergarten.
+  - `games/public/images/calcu-fighter/dojos/mixed.webp` — violett-korallenfarbenes Laternendojo.
+- Vier neue originale Instrumentalstücke mit dem Sound-Plugin generiert, je 64 Sekunden. Keine bestimmte geschützte Komposition, Melodie oder Aufnahme angefordert. MP3-Exporte mit kurzen Ein-/Ausblendungen und angeglichener Lautstärke:
+  - `games/public/audio/calcu-fighter/dojos/minus.mp3` — ruhig, 76 BPM, sanfte Zupfklänge/Flöte.
+  - `games/public/audio/calcu-fighter/dojos/multiply.mp3` — zuversichtlich, 96 BPM, Holzperkussion/Marimba.
+  - `games/public/audio/calcu-fighter/dojos/divide.mp3` — fließend, 78 BPM, E-Piano/Glasklänge.
+  - `games/public/audio/calcu-fighter/dojos/mixed.mp3` — verspielt, 90 BPM, Marimba/Flöte/Handperkussion.
+- Vollständige Bild- und Musikprompts, lokale generierte Originalbildpfade und veröffentlichte Assetpfade stehen in [`dojo-assets.json`](./dojo-assets.json). Die Musik-Originale (WAV samt zugehöriger DAT-Fortsetzungsdatei) liegen privat außerhalb des Repositorys im lokalen Codex-Audioarchiv.
+- Alle vier MP3-Dateien vollständig dekodiert: 64,032 s; mittlerer Pegel jeweils −23,4 dB, Spitzen zwischen −9,4 und −8,0 dB. Im Spiel zusätzlich auf 32 % abgesenkt. Echte Hörabnahme auf Mobilgeräten bleibt offen; die technische Prüfung ist keine Behauptung einer vollständigen auditiven Abnahme.
+- Holzfigur, Holzmaserung, Metallringe, Drehbewegung, Fünffarb-Stirnband und Gürtelverleihung sind eigene prozedurale Canvas-Grafiken. Holztreffer sind eigene kurze Web-Audio-Effekte; keine fremden Samples.

@@ -2484,6 +2484,7 @@ Level, Strecken und Wertungsstände werden dabei strikt getrennt.
 
 - Route: `/de/jacktools-calcu-fighter/` (EN/ES/FR ebenfalls enthalten).
 - Design/Assets und noch erforderliche Veröffentlichungsabnahme: `design/calcu-fighter/README.md` und `ASSETS.md`.
-- 10 Aufgaben, drei Gürtelstufen, optionales Training ohne Zeitdruck, unabhängige Musik-/Geräuschschalter.
+- Fünf Dojos (Plus, Minus, Mal, Geteilt, Gemischt), je neun unabhängig erarbeitbare Gürtel. Freies Üben ohne Zeitdruck und aufeinander aufbauende Gürtelprüfungen (8/10); unbekannte Operanden bei Orange, Violett und Schwarz. Rotierende Holzfigur, einfarbiges Stirnband im Dojo bzw. fünfteiliger Fortschritts-Stirnbandstreifen im Duell, eigene Kulissen/Musik und lokale Speicherung ohne Konto.
+- Bisheriger Duellmodus: 10 Aufgaben, drei Schwierigkeitsstufen, optional ohne Zeitlimit. Unabhängige Musik-/Geräuschschalter. Ein eigener Turnierablauf folgt gesondert.
 - Anonyme Bestenlisten über das Company-Backend, getrennt nach Gürtel, mit Heute/Woche/Monat/Gesamt und letzten zehn veröffentlichten Duellen auf der Übersicht.
 - Backend-Neustart wendet Migration `011_calcu_fighter.sql` automatisch an. Bestehende `games`-Konfiguration und Proxy werden weiterverwendet.

@@ -41,7 +41,7 @@ export function fighterIK(start:Point,target:Point,upper:number,lower:number,ben
  const along=(upper*upper-lower*lower+reach*reach)/(2*reach),height=Math.sqrt(Math.max(0,upper*upper-along*along));
  return {start:{...start},joint:{x:start.x+ux*along-uy*height*bend,y:start.y+uy*along+ux*height*bend},end:{x:start.x+ux*reach,y:start.y+uy*reach},power:0};
 }
-export type FighterScene={mode:'idle'|'attack'|'finish'|'bow';progress:number;playerAttacks:boolean;move:number;time:number;reduced:boolean;finishCounter?:boolean};
+export type FighterScene={mode:'idle'|'attack'|'finish'|'bow';progress:number;playerAttacks:boolean;move:number;time:number;reduced:boolean;finishCounter?:boolean;training?:boolean;trainingAward?:boolean;belts?:readonly string[];activeBelt?:string};
 export type FighterPose={offset:Point;hip:Point;shoulder:Point;head:Point;limbs:Record<LimbName,RigLimb>;yaw:number;roll:number;recoil:number;blink:boolean;fallen:number;guard:number};
 export function fighterPose(scene:FighterScene,attacker:boolean,phase=0):FighterPose{
  if(scene.mode==='finish')return fighterFinishPose(scene,attacker);

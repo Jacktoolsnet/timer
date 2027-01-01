@@ -3,6 +3,8 @@ import {fighterQuestions,type FighterLevel} from '../src/lib/calcu-fighter-engin
 import {fighterCopy} from '../src/lib/calcu-fighter-copy';
 import {GAME_CONFIRMATION_KEYS} from '../src/lib/game-confirmations';
 import {FIGHTER_MOVES,fighterCombatEvents,fighterFinishEvents} from '../src/lib/calcu-fighter-motion';
+import {DOJO_IDS,BELT_COLORS,DOJO_PROGRESS_KEY,dojoQuestions,dojoMusic,dojoImage,type DojoId} from '../src/lib/calcu-fighter-dojos';
+import {dojoCopy} from '../src/lib/calcu-fighter-dojo-copy';
 const route='/de/jacktools-calcu-fighter/',settings='jacktools.calcu-fighter.settings.v1';
 type Mock={online:boolean;starts:number;previews:number;publishes:number;lists:string[];answers:any[]};
 const mocks=new WeakMap<Page,Mock>(),errors=new WeakMap<Page,string[]>();
@@ -21,7 +23,7 @@ test.beforeEach(async({page})=>{
 });
 test.afterEach(async({page})=>expect(errors.get(page)).toEqual([]));
 async function open(page:Page,level:FighterLevel='easy'){
- await page.goto(route);await expect(page.locator('#fighter-shell')).toHaveAttribute('data-state','menu');await page.locator(`input[name=fighter-level][value=${level}]`).check();
+ await page.goto(route);await expect(page.locator('#fighter-shell')).toHaveAttribute('data-state','menu');await page.locator('[data-fighter-mode=duel]').click();await page.locator(`input[name=fighter-level][value=${level}]`).check();
 }
 async function begin(page:Page,level:FighterLevel='easy'){
  await page.clock.install();await open(page,level);await page.locator('#fighter-start').click();await expect(page.locator('#fighter-shell')).toHaveAttribute('data-state','countdown');await page.clock.runFor(3400);await expect(page.locator('#fighter-shell')).toHaveAttribute('data-state','question');
@@ -82,7 +84,7 @@ test('round announcements sit above the countdown inside the arena, replace the 
 
 test('approved dojo artwork and large touch answers fit desktop, portrait, landscape and short viewports',async({page},info)=>{
  const q=await begin(page);expect(q).toHaveLength(10);
- for(const viewport of [{width:1440,height:940},{width:1280,height:720},{width:390,height:844},{width:320,height:568},{width:844,height:390}]){
+ for(const viewport of [{width:1440,height:940},{width:1280,height:720},{width:1280,height:801},{width:1440,height:820},{width:390,height:844},{width:320,height:568},{width:844,height:390}]){
   await page.setViewportSize(viewport);await page.clock.runFor(50);await expect(page.locator('.site-header')).toBeHidden();await expect(page.locator('.site-footer')).toBeHidden();
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth&&document.documentElement.scrollHeight<=innerHeight+1)).toBe(true);
   for(const answer of await page.locator('[data-fighter-answer]').all()){const r=(await answer.boundingBox())!;expect(r.width).toBeGreaterThanOrEqual(60);expect(r.height).toBeGreaterThanOrEqual(44);expect(r.y+r.height).toBeLessThanOrEqual(viewport.height+1);}
@@ -183,7 +185,92 @@ test('leaderboard periods and belt levels update locally; an offline backend nev
 test('all four language versions expose the new game in the catalog and have their own documents',async({page})=>{
  for(const lang of ['de','en','es','fr'] as const){
   await page.goto('/'+lang+'/');const tile=page.locator('article[aria-label="JackTools CalcuFighter"]');await expect(tile).toBeVisible();await expect(tile.locator('.game-launch')).toHaveAttribute('href','/'+lang+'/jacktools-calcu-fighter/');await expect(tile.locator('[data-cf-list]')).toBeVisible();await expect(tile.locator('[data-cf-list] li')).toHaveCount(2);
-  await page.goto('/'+lang+'/jacktools-calcu-fighter/');await expect(page.locator('#fighter-start')).toContainText(fighterCopy[lang].play);await expect(page.locator('body')).toHaveAttribute('data-game-page','play');
+  await page.goto('/'+lang+'/jacktools-calcu-fighter/');await expect(page.locator('#fighter-start')).toContainText(fighterCopy[lang].play);await expect(page.locator('body')).toHaveAttribute('data-game-page','play');await page.locator('[data-fighter-mode=dojo]').click();await expect(page.locator('#fighter-dojo-play')).toContainText(dojoCopy[lang].practice);for(const [i,id] of DOJO_IDS.entries())await expect(page.locator(`[data-dojo-choice=${id}]`)).toContainText(dojoCopy[lang].names[i]);
   for(const kind of ['info','usage','privacy','terms']){const response=await page.goto('/'+lang+'/jacktools-calcu-fighter-'+kind+'/');expect(response?.status()).toBe(200);await expect(page.locator('.fighter-document')).toBeVisible();expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);}
  }
+});
+
+async function openDojos(page:Page){await page.clock.install();await page.goto(route);await page.locator('[data-fighter-mode=dojo]').click();await page.clock.pauseAt(await page.evaluate(()=>Date.now()+1000));}
+async function dojoRound(page:Page,id:DojoId,belt:number,exam:boolean,correct=10){
+ await page.locator(`[data-dojo-choice=${id}]`).click();await page.locator(`[data-dojo-belt="${belt}"]`).click();await page.locator(exam?'#fighter-dojo-exam':'#fighter-dojo-play').click();await page.clock.runFor(3400);
+ const seed=Number(await page.locator('#fighter-shell').getAttribute('data-seed')),questions=dojoQuestions(seed,id,belt);
+ for(let i=0;i<10;i++){const q=questions[i],value=i<correct?q.value:q.choices.find(v=>v!==q.value)!;await page.locator(`[data-fighter-answer="${q.choices.indexOf(value)}"]`).click();await page.clock.runFor(1550);}
+ await page.clock.runFor(2400);await expect(page.locator('#fighter-shell')).toHaveAttribute('data-state','result');
+}
+test('five dojo cards, nine belts and the five-part headband legend fit large screens; narrow screens never overflow horizontally',async({page},info)=>{
+ await openDojos(page);await expect(page.locator('.dojo-choices h3')).toHaveCount(0);await expect(page.locator('#fighter-dojo-range,.dojo-practice-hint')).toHaveCount(0);await expect(page.locator('[data-dojo-choice]')).toHaveCount(5);await expect(page.locator('[data-dojo-belt]')).toHaveCount(9);await expect(page.locator('[data-dojo-progress]')).toHaveCount(5);await expect(page.locator('#fighter-shell')).toHaveAttribute('data-headband','0,0,0,0,0');
+ for(const viewport of [{width:1440,height:940},{width:1280,height:720},{width:1280,height:801},{width:1440,height:820},{width:390,height:844},{width:320,height:568}]){
+  await page.setViewportSize(viewport);await page.clock.runFor(80);expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth&&document.documentElement.scrollHeight<=innerHeight+1)).toBe(true);
+  if(viewport.width>650)expect(await page.locator('#fighter-overlay').evaluate(el=>el.scrollHeight-el.clientHeight)).toBeLessThanOrEqual(1);
+  for(const [i,id] of DOJO_IDS.entries()){
+   const card=page.locator(`[data-dojo-choice=${id}]`),image=await card.locator('img').boundingBox(),label=await card.locator('.dojo-choice-name').boundingBox();
+   expect(image).not.toBeNull();expect(label).not.toBeNull();expect(Math.abs(image!.width-image!.height)).toBeLessThanOrEqual(1);expect(label!.y).toBeGreaterThanOrEqual(image!.y+image!.height);
+   await expect(card.locator('.dojo-choice-name')).toHaveText(dojoCopy.de.names[i]);await expect(card.locator('[data-dojo-current]')).toHaveText(dojoCopy.de.belts[0]);await expect(card.locator('small,svg')).toHaveCount(0);
+   const badge=await card.locator('[data-dojo-current]').boundingBox();expect(badge!.x).toBeGreaterThanOrEqual(image!.x);expect(badge!.x+badge!.width).toBeLessThanOrEqual(image!.x+image!.width+1);expect(badge!.y+badge!.height).toBeLessThanOrEqual(image!.y+image!.height);
+  }
+  await page.screenshot({path:info.outputPath(`dojos-${viewport.width}.png`)});
+ }
+});
+test('dojo practice has no deadline, includes x before the equals sign at Orange/Violet/Black, and never starts a publish ticket',async({page})=>{
+ await openDojos(page);
+ for(const [id,belt] of [['plus',2],['mixed',5],['divide',8]] as const){
+  await page.locator(`[data-dojo-choice=${id}]`).click();await page.locator(`[data-dojo-belt="${belt}"]`).click();await page.locator('#fighter-dojo-play').click();await page.clock.runFor(3400);await expect(page.locator('#fighter-timer')).toBeHidden();await page.clock.runFor(60000);await expect(page.locator('#fighter-shell')).toHaveAttribute('data-state','question');
+  const seed=Number(await page.locator('#fighter-shell').getAttribute('data-seed')),q=dojoQuestions(seed,id,belt)[0];await page.locator(`[data-fighter-answer="${q.choices.indexOf(q.value)}"]`).click();await page.clock.runFor(1550);await expect(page.locator('#fighter-equation')).toContainText('x');await expect(page.locator('#fighter-equation')).not.toContainText('?');
+  await page.locator('#fighter-pause').click();await page.locator('#fighter-end-session').click();
+ }
+ expect(mocks.get(page)!.starts).toBe(0);expect(mocks.get(page)!.publishes).toBe(0);
+});
+test('practice cannot promote; 8/10 earns the next belt only in that dojo, survives reload and failures never remove a belt',async({page},info)=>{
+ await openDojos(page);await page.locator('[data-dojo-belt="4"]').click();await expect(page.locator('#fighter-dojo-exam')).toBeDisabled();await dojoRound(page,'plus',4,false);expect(await page.evaluate(key=>localStorage.getItem(key),DOJO_PROGRESS_KEY)).toBeNull();await expect(page.locator('#fighter-publish-open')).toBeHidden();await page.locator('#fighter-result-menu').click();
+ await dojoRound(page,'plus',1,true,8);await expect(page.locator('#fighter-dojo-award')).toHaveAttribute('data-promoted','true');await expect(page.locator('#fighter-award-belt')).toContainText(dojoCopy.de.belts[1]);await expect(page.locator('#fighter-shell')).toHaveAttribute('data-headband','1,0,0,0,0');await page.screenshot({path:info.outputPath('yellow-belt-earned.png')});
+ await page.reload();await expect(page.locator('#fighter-shell')).toHaveAttribute('data-headband','1,0,0,0,0');await expect(page.locator('[data-dojo-belt="2"]')).toHaveAttribute('aria-pressed','true');await expect(page.locator('[data-dojo-current=plus]')).toHaveText(dojoCopy.de.belts[1]);await expect(page.locator('[data-dojo-current=minus]')).toHaveText(dojoCopy.de.belts[0]);
+ await dojoRound(page,'minus',1,true,7);await expect(page.locator('#fighter-menu-title')).toHaveText(dojoCopy.de.tryAgain);const progress=await page.evaluate(key=>JSON.parse(localStorage.getItem(key)!),DOJO_PROGRESS_KEY);expect(progress.belts).toEqual({plus:1,minus:0,multiply:0,divide:0,mixed:0});expect(mocks.get(page)!.starts).toBe(0);
+});
+test('all five dojo soundtracks are local, gesture-started, distinct and pause with training',async({page})=>{
+ await page.addInitScript(key=>{localStorage.setItem(key,JSON.stringify({sound:false,music:true}));const Native=window.Audio;window.Audio=class extends Native{constructor(src?:string){super(src);(window as any).__dojoSong=this;}};},settings);
+ await page.goto(route);await page.locator('[data-fighter-mode=dojo]').click();
+ for(const id of DOJO_IDS){
+  await page.locator(`[data-dojo-choice=${id}]`).click();await expect(page.locator('.fighter-scenery')).toHaveAttribute('src',dojoImage(id));await page.locator('#fighter-dojo-play').click();
+  await expect.poll(()=>page.evaluate(expected=>{const a=(window as any).__dojoSong as HTMLAudioElement|undefined;return !!a&&!a.paused&&a.readyState>=2&&a.duration>60&&a.src.endsWith(expected);},dojoMusic(id))).toBe(true);
+  await page.locator('#fighter-pause').click();await expect.poll(()=>page.evaluate(()=>(window as any).__dojoSong.paused)).toBe(true);await page.locator('#fighter-end-session').click();
+ }
+ expect(mocks.get(page)!.starts).toBe(0);
+});
+test('the wooden dummy reacts to correct and wrong answers; five independently earned colours also appear in duel mode',async({page},info)=>{
+ await page.addInitScript(key=>localStorage.setItem(key,JSON.stringify({version:1,belts:{plus:1,minus:2,multiply:4,divide:6,mixed:8}})),DOJO_PROGRESS_KEY);await page.emulateMedia({reducedMotion:'no-preference'});await openDojos(page);await expect(page.locator('#fighter-shell')).toHaveAttribute('data-headband','1,2,4,6,8');for(const [i,id] of DOJO_IDS.entries()){const badge=page.locator(`[data-dojo-current=${id}]`),rank=[1,2,4,6,8][i];await expect(badge).toHaveText(dojoCopy.de.belts[rank]);expect(await badge.evaluate(e=>e.style.getPropertyValue('--belt'))).toBe(BELT_COLORS[rank]);}
+ await page.locator('#fighter-dojo-play').click();await page.clock.runFor(3400);const seed=Number(await page.locator('#fighter-shell').getAttribute('data-seed')),q=dojoQuestions(seed,'plus',2);
+ await page.locator(`[data-fighter-answer="${q[0].choices.indexOf(q[0].value)}"]`).click();await page.clock.runFor(750);await page.screenshot({path:info.outputPath('dojo-belt-headband-and-dummy.png')});await page.clock.runFor(800);
+ const wrong=q[1].choices.findIndex(v=>v!==q[1].value);await page.locator(`[data-fighter-answer="${wrong}"]`).click();await page.clock.runFor(750);await expect(page.locator('#fighter-cpu-score')).toHaveAttribute('aria-valuenow','1');await page.screenshot({path:info.outputPath('dummy-return-strike.png')});await page.locator('#fighter-pause').click();await page.locator('#fighter-end-session').click();await page.locator('[data-fighter-mode=duel]').click();await expect(page.locator('#fighter-shell')).toHaveAttribute('data-headband','1,2,4,6,8');
+});
+test('blocked belt storage keeps the award for the current visit and shows an honest toast',async({page})=>{
+ await page.addInitScript(key=>{const original=Storage.prototype.setItem;Storage.prototype.setItem=function(k,v){if(k===key)throw new DOMException('blocked');return original.call(this,k,v);};},DOJO_PROGRESS_KEY);await openDojos(page);await dojoRound(page,'plus',1,true,8);await expect(page.locator('#fighter-shell')).toHaveAttribute('data-headband','1,0,0,0,0');await expect(page.locator('[data-game-toast-message]')).toHaveText(dojoCopy.de.noSave);await page.reload();await expect(page.locator('#fighter-shell')).toHaveAttribute('data-headband','0,0,0,0,0');
+});
+
+
+test('dojo headbands use only the earned dojo belt, not the practice rank; duel headbands retain five independent segments',async({page},info)=>{
+ await page.addInitScript(key=>{
+  localStorage.setItem(key,JSON.stringify({version:1,belts:{plus:1,minus:2,multiply:4,divide:6,mixed:8}}));
+  const original=CanvasRenderingContext2D.prototype.fillRect;
+  CanvasRenderingContext2D.prototype.fillRect=function(x,y,w,h){
+   if(this.canvas.id==='fighter-canvas'){
+    const m=this.getTransform();
+    if(m.a*m.d-m.b*m.c>0&&y===-36&&h===23){
+     if(x===-60&&w===125)(window as any).__fighterHeadband={base:String(this.fillStyle),segments:[]};
+     else if(w===25)(window as any).__fighterHeadband?.segments.push(String(this.fillStyle));
+    }
+   }
+   return original.call(this,x,y,w,h);
+  };
+ },DOJO_PROGRESS_KEY);
+ await openDojos(page);
+ const band=()=>page.evaluate(()=>(window as any).__fighterHeadband);
+ for(const [i,id] of DOJO_IDS.entries()){
+  await page.locator(`[data-dojo-choice=${id}]`).click();await page.clock.runFor(80);
+  await expect.poll(band).toEqual({base:BELT_COLORS[[1,2,4,6,8][i]],segments:[]});
+ }
+ await page.locator('[data-dojo-choice=minus]').click();await page.locator('[data-dojo-belt="8"]').click();await page.clock.runFor(80);await expect.poll(band).toEqual({base:BELT_COLORS[2],segments:[]});
+ await page.locator('#fighter-dojo-play').click();await page.clock.runFor(3400);await expect.poll(band).toEqual({base:BELT_COLORS[2],segments:[]});await page.screenshot({path:info.outputPath('solid-orange-dojo-headband.png')});
+ await page.locator('#fighter-pause').click();await page.locator('#fighter-end-session').click();await page.locator('[data-fighter-mode=duel]').click();await page.clock.runFor(80);
+ await expect.poll(band).toEqual({base:'#16dce7',segments:[1,2,4,6,8].map(n=>BELT_COLORS[n])});
+ await page.locator('#fighter-start').click();await page.clock.runFor(3400);await expect.poll(band).toEqual({base:'#16dce7',segments:[1,2,4,6,8].map(n=>BELT_COLORS[n])});await page.screenshot({path:info.outputPath('five-segment-duel-headband.png')});
 });
