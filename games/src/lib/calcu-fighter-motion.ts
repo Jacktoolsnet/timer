@@ -178,7 +178,7 @@ function rigPose(scene:FighterScene,attacker:boolean,phase:number,move:FighterMo
  const limbs={} as Record<LimbName,RigLimb>;
  for(const name of Object.keys(targets) as LimbName[]){limbs[name]=limbIK(starts[name],targets[name],name.endsWith('Arm'));limbs[name].power=weights[name];}
  const feet={frontLeg:0,backLeg:-pulse*.15};
- for(const name of ['frontLeg','backLeg'] as const)if(weights[name]>.1)feet[name]=move.id.includes('roundhouse')||move.id.includes('crescent')?-.6:move.id.includes('front')?-.23:-.05;
+ for(const name of ['frontLeg','backLeg'] as const)if(weights[name]>.1)feet[name]=move.id.includes('roundhouse')||move.id.includes('roundkick')||move.id.includes('crescent')?-.6:move.id.includes('front')?-.23:-.05;
  return {offset,hip,shoulder,head,limbs,yaw,roll:0,recoil,blink:!scene.reduced&&Math.sin(t*.83+phase)>.994,fallen:0,guard:1,headTilt:.025+pulse*.035,feet};
 }
 /** Brief disappointment is feedback, never a hit, punishment or lost balance. */

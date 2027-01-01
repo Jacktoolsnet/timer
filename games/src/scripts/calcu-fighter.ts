@@ -91,11 +91,11 @@ if(shell){
   const q=run.questions[round],correct=choice===q.value;
   if(!run.practice)ms=Math.min(ms,FIGHTER_LIMITS[run.level]);
   if(run.dojo&&!run.dojo.exam){progress=mergeDojoProgress(progress,dojoProgress(read(DOJO_PROGRESS_KEY)));progress=dojoLearn(progress,run.dojo.id,run.dojo.belt,(q as LearningQuestion).taskId,correct,Date.now());}
-  roundIntro.hidden=true;run.answers.push({choice,ms});saveDojo();playerAttack=correct;move=run.moves[round];combatCue=0;shell!.dataset.move=run.dojo&&!correct?'disappointed':fighterMove(move).id;phaseMs=0;setPhase('combat');renderHud();
+  roundIntro.hidden=true;run.answers.push({choice,ms});saveDojo();playerAttack=correct;const result=fighterScore(run.questions,run.answers);move=run.moves[run.dojo?Math.max(0,result.correct-Number(correct)):round];combatCue=0;shell!.dataset.move=run.dojo&&!correct?'disappointed':fighterMove(move).id;phaseMs=0;setPhase('combat');renderHud();
   answers.forEach((button,i)=>{button.dataset.correct=String(q.choices[i]===q.value);button.dataset.wrong=String(q.choices[i]===choice&&!correct);});
   el('feedback').textContent=correct?c.correct:`${choice===null?c.timeout+' · ':''}${c.wrong} ${'missing' in q?dojoEquation(q,true):`${q.a} ${q.op} ${q.b} = ${q.value}`}`;
   audio.cue(correct?'correct':'miss');
-  const result=fighterScore(run.questions,run.answers);if(run.answers.length===10&&!run.dojo&&result.outcome!=='draw')beginFinish(result.outcome);
+  if(run.answers.length===10&&!run.dojo&&result.outcome!=='draw')beginFinish(result.outcome);
  }
  function choose(index:number){if(phase!=='question'||!run||document.querySelector('dialog[open]'))return;accrue(performance.now());if(phase==='question')record(run.questions[round].choices[index]);}
  function pause(){

@@ -164,3 +164,8 @@ test('all 18 Dojo sequences are reachable across seeds, and restoring a seed/bel
  assert.deepEqual([...seen].sort((a,b)=>a-b),[...DOJO_MOVE_IDS].sort((a,b)=>a-b));
  assert.ok(fighterBagMotion({...scene,training:true,move:26,progress:.4}).twist<0);
 });
+
+
+test('a roundkick combination uses the same ankle orientation as a single roundhouse',()=>{
+ const single=fighterPose({...scene,move:10,progress:.5,training:true},true),combo=fighterPose({...scene,move:26,progress:.66,training:true},true);assert.equal(single.feet!.frontLeg,-.6);assert.equal(combo.feet!.frontLeg,single.feet!.frontLeg);
+});
