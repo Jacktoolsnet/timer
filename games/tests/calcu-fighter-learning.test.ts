@@ -1,0 +1,40 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {DOJO_IDS,dojoProgress,dojoLearn,dojoLearning,dojoCanExamine,dojoComplete,dojoTrainingQuestions,mergeDojoProgress,dojoQuestions} from '../src/lib/calcu-fighter-dojos.ts';
+import {DOJO_COUNTS,dojoCurriculum,dojoLearningQuestion} from '../src/lib/calcu-fighter-curriculum.ts';
+import {dojoSessionData,dojoSession} from '../src/lib/calcu-fighter-dojo-session.ts';
+for(const id of DOJO_IDS)test(`${id}: fixed banks grow at every belt, contain unique exact arithmetic and no repeated base tasks`,()=>{
+ const seen=new Set<string>();let count=0;
+ for(let belt=0;belt<9;belt++){
+  const tasks=dojoCurriculum(id,belt);assert.equal(tasks.length,DOJO_COUNTS[id][belt]);assert.ok(tasks.length>count);count=tasks.length;
+  for(const task of tasks){assert.ok(!seen.has(task.taskId));seen.add(task.taskId);assert.ok(task.a>0&&task.b>0);assert.equal(task.result,task.op==='+'?task.a+task.b:task.op==='−'?task.a-task.b:task.op==='×'?task.a*task.b:task.a/task.b);assert.ok(Number.isInteger(task.result)&&task.result>=0);}
+  for(const seed of [0,5,0xffffffff]){const questions=dojoQuestions(seed,id,belt);assert.equal(questions.length,10);assert.equal(new Set(questions.map(q=>q.taskId)).size,10);}
+ }
+});
+test('all 100 positive addition tasks up to 20 appear exactly once, with swapped operands counted once',()=>{
+ const tasks=[0,1,2].flatMap(b=>[...dojoCurriculum('plus',b)]);assert.equal(tasks.length,100);
+ for(let a=1;a<=20;a++)for(let b=a;b<=20-a;b++)assert.equal(tasks.filter(t=>t.a===a&&t.b===b).length,1);
+ assert.equal([0,1,2].flatMap(b=>[...dojoCurriculum('multiply',b)]).length,35);
+ assert.equal([0,1,2].flatMap(b=>[...dojoCurriculum('minus',b)]).length,210);
+ assert.equal([0,1,2].flatMap(b=>[...dojoCurriculum('divide',b)]).length,66);
+});
+test('success counts once, wrong tasks return later, progress merges across tabs and 100% is required for the exam',()=>{
+ let progress=dojoProgress(null);const first=dojoTrainingQuestions(1,'plus',0,progress);assert.equal(new Set(dojoTrainingQuestions(1,'mixed',0,progress).map(q=>q.op)).size,4);assert.equal(first.length,10);assert.equal(dojoComplete(progress,'plus',0,true,10).promoted,false);
+ progress=dojoLearn(progress,'plus',0,first[0].taskId,false,1);assert.equal(dojoLearning(progress,'plus',0).done,0);assert.ok(!dojoTrainingQuestions(2,'plus',0,progress).slice(0,3).some(q=>q.taskId===first[0].taskId));
+ progress=dojoLearn(progress,'plus',0,first[1].taskId,true,2);progress=dojoLearn(progress,'plus',0,first[1].taskId,true,3);assert.equal(dojoLearning(progress,'plus',0).done,1);
+ const other=dojoLearn(dojoProgress(null),'plus',0,first[2].taskId,true,4);progress=mergeDojoProgress(progress,other);assert.equal(dojoLearning(progress,'plus',0).done,2);
+ const bank=dojoCurriculum('plus',0);for(const task of bank.slice(0,-1))progress=dojoLearn(progress,'plus',0,task.taskId,true,5);assert.equal(dojoLearning(progress,'plus',0).percent,95);assert.equal(dojoCanExamine(progress,'plus',0),false);
+ progress=dojoLearn(progress,'plus',0,bank.at(-1)!.taskId,true,6);assert.deepEqual(dojoLearning(progress,'plus',0),{done:20,total:20,percent:100,ready:true});assert.ok(dojoCanExamine(progress,'plus',0));
+ assert.equal(dojoComplete(progress,'plus',0,true,7).promoted,false);assert.equal(dojoLearning(progress,'plus',0).percent,100);const passed=dojoComplete(progress,'plus',0,true,8).progress;assert.equal(passed.passed.plus,0);assert.equal(dojoLearning(passed,'plus',1).percent,0);assert.equal(dojoLearning(passed,'minus',0).percent,0);
+ let retry=dojoProgress(null);for(const task of bank.slice(0,-1))retry=dojoLearn(retry,'plus',0,task.taskId,true,1);retry=dojoLearn(retry,'plus',0,bank.at(-1)!.taskId,false,2);const later=dojoTrainingQuestions(1,'plus',0,retry);assert.ok(later.findIndex(q=>q.taskId===bank.at(-1)!.taskId)>=3);
+ const migrated=dojoProgress({version:2,passed:{plus:2}});for(let belt=0;belt<=2;belt++)assert.equal(dojoLearning(migrated,'plus',belt).percent,100);
+ const corrupt=dojoProgress({version:3,passed:{},solved:{'plus:0':['unknown',bank[0].taskId,bank[0].taskId]}});assert.equal(dojoLearning(corrupt,'plus',0).done,1);
+});
+test('partial and completed sessions survive JSON roundtrips without replaying answered questions; malformed snapshots are rejected',()=>{
+ let progress=dojoProgress(null);const dojo={id:'plus' as const,belt:0,exam:false},seed=27,questions=dojoTrainingQuestions(seed,dojo.id,dojo.belt,progress),answers=questions.slice(0,3).map(q=>({choice:q.value,ms:123}));
+ for(const q of questions.slice(0,3))progress=dojoLearn(progress,'plus',0,q.taskId,true,1);
+ const raw=JSON.parse(JSON.stringify(dojoSessionData(seed,dojo,questions,answers))),restored=dojoSession(raw,dojoProgress(JSON.parse(JSON.stringify(progress))))!;assert.equal(restored.answers.length,3);assert.deepEqual(restored.questions,questions);assert.deepEqual(restored.questions[3],questions[3]);
+ assert.equal(dojoSession({...raw,taskIds:['not-a-task']},progress),null);assert.equal(dojoSession({...raw,answers:[{choice:-99,ms:1}]},progress),null);assert.equal(dojoSession({...raw,curriculum:'unknown'},progress),null);assert.equal(dojoSession({...raw,dojo:{...dojo,exam:true}},progress),null);
+ const completed=dojoSessionData(seed,dojo,questions,questions.map(q=>({choice:q.value,ms:1})));assert.equal(dojoSession(completed,progress)!.answers.length,10);
+ const partial=dojoTrainingQuestions(42,'plus',0,progress);for(const [i,q] of partial.entries())assert.deepEqual(q,dojoLearningQuestion(42,dojoCurriculum('plus',0).find(t=>t.taskId===q.taskId)!,i,0));
+});

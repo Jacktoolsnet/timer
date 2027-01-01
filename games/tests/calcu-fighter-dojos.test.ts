@@ -1,7 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {DOJO_IDS,BELT_COLORS,dojoQuestions,dojoEquation,dojoLimit,dojoProgress,mergeDojoProgress,dojoUnlocked,dojoCanSelect,dojoComplete,dojoImage,dojoMusic} from '../src/lib/calcu-fighter-dojos.ts';
+import {DOJO_IDS,BELT_COLORS,dojoQuestions,dojoEquation,dojoLimit,dojoProgress,mergeDojoProgress,dojoUnlocked,dojoCanSelect,dojoCanExamine,dojoLearn,dojoComplete,dojoImage,dojoMusic} from '../src/lib/calcu-fighter-dojos.ts';
 import {dojoCopy} from '../src/lib/calcu-fighter-dojo-copy.ts';
+import {dojoCurriculum} from '../src/lib/calcu-fighter-curriculum.ts';
 import {existsSync} from 'node:fs';
 for(const id of DOJO_IDS)test(`${id}: all nine belts have bounded exact arithmetic and unambiguous missing operands at Orange, Violet and Black`,()=>{
  for(let belt=0;belt<9;belt++)for(let seed=0;seed<60;seed++){
@@ -21,6 +22,7 @@ test('White is the entry level; only passing an exam unlocks the next colour, in
  assert.ok(dojoCanSelect(progress,'plus',0));assert.equal(dojoCanSelect(progress,'plus',1),false);
  assert.equal(dojoComplete(progress,'plus',0,true,7).promoted,false);assert.equal(dojoComplete(progress,'plus',1,true,10).promoted,false);assert.equal(dojoComplete(progress,'plus',0,false,10).promoted,false);
  for(let belt=0;belt<=8;belt++){
+  assert.equal(dojoCanExamine(progress,'plus',belt),false);for(const task of dojoCurriculum('plus',belt))progress=dojoLearn(progress,'plus',belt,task.taskId,true,100);assert.ok(dojoCanExamine(progress,'plus',belt));
   const done=dojoComplete(progress,'plus',belt,true,8);assert.ok(done.promoted);progress=done.progress;
   assert.equal(progress.belts.plus,belt);assert.equal(progress.passed.plus,belt);assert.equal(progress.passed.minus,-1);assert.equal(dojoUnlocked(progress,'plus'),Math.min(8,belt+1));
   for(let rank=0;rank<=8;rank++)assert.equal(dojoCanSelect(progress,'plus',rank),rank<=belt+1);
@@ -32,8 +34,8 @@ test('White is the entry level; only passing an exam unlocks the next colour, in
 });
 test('legacy earned belts migrate without relocking; White exam progress persists and invalid data cannot unlock colours',()=>{
  const old=dojoProgress({version:1,belts:{plus:0,minus:1,multiply:2,divide:8,mixed:4}});
- assert.equal(old.version,2);assert.deepEqual(old.belts,{plus:0,minus:1,multiply:2,divide:8,mixed:4});assert.deepEqual(old.passed,{plus:-1,minus:1,multiply:2,divide:8,mixed:4});
- const white=dojoComplete(old,'plus',0,true,8).progress;assert.equal(dojoUnlocked(dojoProgress(JSON.parse(JSON.stringify(white))),'plus'),1);assert.equal(mergeDojoProgress(white,old).passed.plus,0);
+ assert.equal(old.version,3);assert.deepEqual(old.belts,{plus:0,minus:1,multiply:2,divide:8,mixed:4});assert.deepEqual(old.passed,{plus:-1,minus:1,multiply:2,divide:8,mixed:4});
+ let prepared=old;for(const task of dojoCurriculum('plus',0))prepared=dojoLearn(prepared,'plus',0,task.taskId,true,100);const white=dojoComplete(prepared,'plus',0,true,8).progress;assert.equal(dojoUnlocked(dojoProgress(JSON.parse(JSON.stringify(white))),'plus'),1);assert.equal(mergeDojoProgress(white,old).passed.plus,0);
  const empty=dojoProgress(null);assert.deepEqual(dojoProgress({version:1,belts:{plus:-1,minus:99,mixed:3.5}}),empty);assert.deepEqual(dojoProgress({version:2,passed:{plus:99,minus:2.5},belts:{plus:8,minus:8}}),empty);
 });
 test('five scenery/music sets and complete translated menus are available; headband has nine belt colours',()=>{

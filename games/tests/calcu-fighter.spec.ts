@@ -3,7 +3,9 @@ import {fighterQuestions,type FighterLevel} from '../src/lib/calcu-fighter-engin
 import {fighterCopy} from '../src/lib/calcu-fighter-copy';
 import {GAME_CONFIRMATION_KEYS} from '../src/lib/game-confirmations';
 import {FIGHTER_MOVES,fighterCombatEvents,fighterFinishEvents} from '../src/lib/calcu-fighter-motion';
-import {DOJO_IDS,BELT_COLORS,DOJO_PROGRESS_KEY,dojoQuestions,dojoEquation,dojoMusic,dojoImage,type DojoId} from '../src/lib/calcu-fighter-dojos';
+import {DOJO_IDS,BELT_COLORS,DOJO_PROGRESS_KEY,dojoProgress,dojoLearn,dojoEquation,dojoMusic,dojoImage,type DojoId} from '../src/lib/calcu-fighter-dojos';
+import {DOJO_SESSION_KEY} from '../src/lib/calcu-fighter-dojo-session';
+import {dojoCurriculum,dojoLearningQuestion,type LearningQuestion} from '../src/lib/calcu-fighter-curriculum';
 import {dojoCopy} from '../src/lib/calcu-fighter-dojo-copy';
 const route='/de/jacktools-calcu-fighter/',settings='jacktools.calcu-fighter.settings.v1';
 type Mock={online:boolean;starts:number;previews:number;publishes:number;lists:string[];answers:any[]};
@@ -69,7 +71,7 @@ test('swing and impact sounds follow each move’s contacts, do not replay on re
 });
 
 test('round announcements sit above the countdown inside the arena, replace the header round info and return for each new question',async({page},info)=>{
- await page.clock.install();await open(page);await expect(page.locator('.fighter-scoreboard>div')).toHaveCount(2);await expect(page.locator('.fighter-scoreboard #fighter-round')).toHaveCount(0);await expect(page.locator('#fighter-round-intro')).toBeHidden();
+ await page.clock.install();await open(page);await expect(page.locator('.fighter-scoreboard>div:visible')).toHaveCount(2);await expect(page.locator('.fighter-scoreboard #fighter-round')).toHaveCount(0);await expect(page.locator('#fighter-round-intro')).toBeHidden();
  await page.locator('#fighter-start').click();await expect(page.locator('#fighter-round-intro')).toBeVisible();await expect(page.locator('.fighter-round-card')).toContainText(fighterCopy.de.round);await expect(page.locator('.fighter-round-card')).not.toContainText('/ 10');await expect(page.locator('.fighter-round-card small')).toHaveCount(0);await expect(page.locator('#fighter-round')).toHaveText('1');await expect(page.locator('#fighter-countdown strong')).toHaveText('3');
  for(const viewport of [{width:1440,height:940},{width:390,height:844},{width:320,height:568},{width:844,height:390}]){
   await page.setViewportSize(viewport);await page.clock.runFor(50);
@@ -191,10 +193,14 @@ test('all four language versions expose the new game in the catalog and have the
 });
 
 async function openDojos(page:Page){await page.clock.install();await page.goto(route);await page.locator('[data-fighter-mode=dojo]').click();await page.clock.pauseAt(await page.evaluate(()=>Date.now()+1000));}
+async function activeDojoQuestions(page:Page):Promise<LearningQuestion[]>{
+ const saved=await page.evaluate(key=>JSON.parse(localStorage.getItem(key)!),DOJO_SESSION_KEY),pool=dojoCurriculum(saved.dojo.id,saved.dojo.belt);
+ return saved.taskIds.map((id:string,i:number)=>dojoLearningQuestion(saved.seed,pool.find(t=>t.taskId===id)!,i,saved.dojo.belt));
+}
 async function dojoRound(page:Page,id:DojoId,belt:number,exam:boolean,correct=10){
  await page.locator(`[data-dojo-choice=${id}]`).click();await page.locator(`[data-dojo-belt="${belt}"]`).click();await page.locator(exam?'#fighter-dojo-exam':'#fighter-dojo-play').click();await page.clock.runFor(3400);
- const seed=Number(await page.locator('#fighter-shell').getAttribute('data-seed')),questions=dojoQuestions(seed,id,belt);
- for(let i=0;i<10;i++){const q=questions[i],value=i<correct?q.value:q.choices.find(v=>v!==q.value)!;await page.locator(`[data-fighter-answer="${q.choices.indexOf(value)}"]`).click();await page.clock.runFor(1550);}
+ const questions=await activeDojoQuestions(page);
+ for(let i=0;i<questions.length;i++){const q=questions[i],value=i<correct?q.value:q.choices.find(v=>v!==q.value)!;await page.locator(`[data-fighter-answer="${q.choices.indexOf(value)}"]`).click();await page.clock.runFor(1550);}
  await page.clock.runFor(2400);await expect(page.locator('#fighter-shell')).toHaveAttribute('data-state','result');
 }
 test('five dojo cards and nine square belt tiles fit large screens; narrow screens never overflow horizontally',async({page},info)=>{
@@ -225,21 +231,22 @@ test('dojo practice has no deadline, includes x before the equals sign at Orange
  await page.addInitScript(key=>localStorage.setItem(key,JSON.stringify({version:1,belts:{plus:1,mixed:4,divide:7}})),DOJO_PROGRESS_KEY);await openDojos(page);
  for(const [id,belt] of [['plus',2],['mixed',5],['divide',8]] as const){
   await page.locator(`[data-dojo-choice=${id}]`).click();await page.locator(`[data-dojo-belt="${belt}"]`).click();await page.locator('#fighter-dojo-play').click();await page.clock.runFor(3400);await expect(page.locator('#fighter-timer')).toBeHidden();await page.clock.runFor(60000);await expect(page.locator('#fighter-shell')).toHaveAttribute('data-state','question');
-  const seed=Number(await page.locator('#fighter-shell').getAttribute('data-seed')),q=dojoQuestions(seed,id,belt)[0];await page.locator(`[data-fighter-answer="${q.choices.indexOf(q.value)}"]`).click();await page.clock.runFor(1550);await expect(page.locator('#fighter-equation')).toContainText('x');await expect(page.locator('#fighter-equation')).not.toContainText('?');
+  const q=(await activeDojoQuestions(page))[0];await page.locator(`[data-fighter-answer="${q.choices.indexOf(q.value)}"]`).click();await page.clock.runFor(1550);await expect(page.locator('#fighter-equation')).toContainText('x');await expect(page.locator('#fighter-equation')).not.toContainText('?');
   await page.locator('#fighter-pause').click();await page.locator('#fighter-end-session').click();
  }
  expect(mocks.get(page)!.starts).toBe(0);expect(mocks.get(page)!.publishes).toBe(0);
 });
-test('only exams unlock colours: practice and 7/10 do not; White then Yellow unlock the next tiles only in their dojo and persist',async({page},info)=>{
- await openDojos(page);await expect(page.locator('[data-dojo-belt="4"]')).toBeDisabled();await expect(page.locator('#fighter-dojo-exam')).toBeEnabled();
- await page.locator('[data-dojo-belt="8"]').dispatchEvent('click');await expect(page.locator('[data-dojo-belt="0"]')).toHaveAttribute('aria-pressed','true');
- await dojoRound(page,'plus',0,false);expect(await page.evaluate(key=>localStorage.getItem(key),DOJO_PROGRESS_KEY)).toBeNull();await expect(page.locator('#fighter-publish-open')).toBeHidden();await page.locator('#fighter-result-menu').click();await expect(page.locator('[data-dojo-belt="1"]')).toBeDisabled();
- await dojoRound(page,'plus',0,true,7);await expect(page.locator('#fighter-menu-title')).toHaveText(dojoCopy.de.tryAgain);await page.locator('#fighter-result-menu').click();await expect(page.locator('[data-dojo-belt="1"]')).toBeDisabled();
- await dojoRound(page,'plus',0,true,8);await expect(page.locator('#fighter-dojo-award')).toHaveAttribute('data-promoted','true');await page.locator('#fighter-result-menu').click();await expect(page.locator('[data-dojo-belt="1"]')).toBeEnabled();await expect(page.locator('[data-dojo-belt="2"]')).toBeDisabled();
- await page.locator('[data-dojo-choice=minus]').click();await expect(page.locator('[data-dojo-belt="1"]')).toBeDisabled();
- await dojoRound(page,'plus',1,true,8);await expect(page.locator('#fighter-award-belt')).toContainText(dojoCopy.de.belts[1]);await expect(page.locator('#fighter-shell')).toHaveAttribute('data-headband','1,0,0,0,0');await page.screenshot({path:info.outputPath('yellow-belt-earned.png')});
- await page.reload();await expect(page.locator('#fighter-shell')).toHaveAttribute('data-headband','1,0,0,0,0');await expect(page.locator('[data-dojo-belt="2"]')).toHaveAttribute('aria-pressed','true');await expect(page.locator('[data-dojo-belt="2"]')).toBeEnabled();await expect(page.locator('[data-dojo-belt="3"]')).toBeDisabled();await expect(page.locator('[data-dojo-current=plus]')).toHaveText(dojoCopy.de.belts[1]);await expect(page.locator('[data-dojo-current=minus]')).toHaveText(dojoCopy.de.belts[0]);
- await dojoRound(page,'minus',0,true,7);await expect(page.locator('#fighter-menu-title')).toHaveText(dojoCopy.de.tryAgain);const progress=await page.evaluate(key=>JSON.parse(localStorage.getItem(key)!),DOJO_PROGRESS_KEY);expect(progress.version).toBe(2);expect(progress.passed).toEqual({plus:1,minus:-1,multiply:-1,divide:-1,mixed:-1});expect(progress.belts).toEqual({plus:1,minus:0,multiply:0,divide:0,mixed:0});expect(mocks.get(page)!.starts).toBe(0);
+test('learning fills belt percentages, only 100% unlocks an exam, failures keep progress and passed exams unlock the next colour',async({page},info)=>{
+ await openDojos(page);await expect(page.locator('#fighter-dojo-exam')).toBeDisabled();await expect(page.locator('[data-dojo-belt="4"]')).toBeDisabled();await page.locator('[data-dojo-belt="8"]').dispatchEvent('click');await expect(page.locator('[data-dojo-belt="0"]')).toHaveAttribute('aria-pressed','true');
+ await dojoRound(page,'plus',0,false,9);await page.locator('#fighter-result-menu').click();await expect(page.locator('[data-dojo-belt="0"] [data-dojo-percent]')).toHaveText('45 %');await expect(page.locator('#fighter-dojo-exam')).toBeDisabled();await page.screenshot({path:info.outputPath('learning-progress-in-belt-tiles.png')});
+ await dojoRound(page,'plus',0,false);await page.locator('#fighter-result-menu').click();await expect(page.locator('[data-dojo-belt="0"] [data-dojo-percent]')).toHaveText('95 %');await expect(page.locator('#fighter-dojo-exam')).toBeDisabled();
+ await dojoRound(page,'plus',0,false);await page.locator('#fighter-result-menu').click();await expect(page.locator('[data-dojo-belt="0"] [data-dojo-percent]')).toHaveText('100 %');await expect(page.locator('#fighter-dojo-exam')).toBeEnabled();await expect(page.locator('[data-dojo-belt="1"]')).toBeDisabled();
+ await dojoRound(page,'plus',0,true,7);await expect(page.locator('#fighter-menu-title')).toHaveText(dojoCopy.de.tryAgain);await page.locator('#fighter-result-menu').click();await expect(page.locator('[data-dojo-belt="0"] [data-dojo-percent]')).toHaveText('100 %');await expect(page.locator('[data-dojo-belt="1"]')).toBeDisabled();
+ await dojoRound(page,'plus',0,true,8);await expect(page.locator('#fighter-dojo-award')).toHaveAttribute('data-promoted','true');await page.locator('#fighter-result-menu').click();await expect(page.locator('[data-dojo-belt="1"]')).toBeEnabled();await expect(page.locator('[data-dojo-belt="1"] [data-dojo-percent]')).toHaveText('0 %');await expect(page.locator('#fighter-dojo-exam')).toBeDisabled();
+ for(let block=0;block<4;block++){await dojoRound(page,'plus',1,false);await page.locator('#fighter-result-menu').click();}
+ await expect(page.locator('#fighter-dojo-exam')).toBeEnabled();await dojoRound(page,'plus',1,true,8);await expect(page.locator('#fighter-award-belt')).toContainText(dojoCopy.de.belts[1]);await page.screenshot({path:info.outputPath('yellow-belt-earned-with-learning-progress.png')});
+ await page.reload();await expect(page.locator('[data-dojo-belt="2"]')).toBeEnabled();await expect(page.locator('[data-dojo-belt="2"] [data-dojo-percent]')).toHaveText('0 %');await expect(page.locator('[data-dojo-belt="3"]')).toBeDisabled();await expect(page.locator('[data-dojo-current=plus]')).toHaveText(dojoCopy.de.belts[1]);
+ await page.locator('[data-dojo-choice=minus]').click();await expect(page.locator('[data-dojo-belt="0"] [data-dojo-percent]')).toHaveText('0 %');await expect(page.locator('[data-dojo-belt="1"]')).toBeDisabled();expect(mocks.get(page)!.starts).toBe(0);expect(mocks.get(page)!.publishes).toBe(0);
 });
 test('all five dojo soundtracks are local, gesture-started, distinct and pause with training',async({page})=>{
  await page.addInitScript(key=>{localStorage.setItem(key,JSON.stringify({sound:false,music:true}));const Native=window.Audio;window.Audio=class extends Native{constructor(src?:string){super(src);(window as any).__dojoSong=this;}};},settings);
@@ -255,7 +262,7 @@ test('the punching bag rewards correct answers with one punch; mistakes show a c
  await page.addInitScript(({key,settings})=>{localStorage.setItem(key,JSON.stringify({version:1,belts:{plus:1,minus:2,multiply:4,divide:6,mixed:8}}));localStorage.setItem(settings,JSON.stringify({sound:true,music:false}));},{key:DOJO_PROGRESS_KEY,settings});
  await page.emulateMedia({reducedMotion:'no-preference'});await openDojos(page);await expect(page.locator('#fighter-shell')).toHaveAttribute('data-headband','1,2,4,6,8');
  for(const [i,id] of DOJO_IDS.entries()){const badge=page.locator(`[data-dojo-current=${id}]`),rank=[1,2,4,6,8][i];await expect(badge).toHaveText(dojoCopy.de.belts[rank]);expect(await badge.evaluate(e=>e.style.getPropertyValue('--belt'))).toBe(BELT_COLORS[rank]);}
- await page.locator('#fighter-dojo-play').click();await page.clock.runFor(3400);const seed=Number(await page.locator('#fighter-shell').getAttribute('data-seed')),q=dojoQuestions(seed,'plus',2);
+ await page.locator('#fighter-dojo-play').click();await page.clock.runFor(3400);const q=await activeDojoQuestions(page);
  await page.evaluate(async()=>{const {FighterAudio}=await import(new URL('/src/lib/calcu-fighter-audio.ts',location.href).href),original=FighterAudio.prototype.fight;(window as any).__fightCues=[];FighterAudio.prototype.fight=function(kind:any,heavy:any,variant:any){(window as any).__fightCues.push(kind);return original.call(this,kind,heavy,variant);};});
  const cues=()=>page.evaluate(()=>(window as any).__fightCues as string[]),pixels=()=>page.locator('#fighter-canvas').evaluate((c:HTMLCanvasElement)=>c.toDataURL());
  await page.locator(`[data-fighter-answer="${q[0].choices.indexOf(q[0].value)}"]`).click();const id=await page.locator('#fighter-shell').getAttribute('data-move'),punch=FIGHTER_MOVES.find(m=>m.id===id)!;expect(punch.strikes).toHaveLength(1);expect(punch.strikes[0].limb.endsWith('Arm')).toBe(true);
@@ -266,10 +273,9 @@ test('the punching bag rewards correct answers with one punch; mistakes show a c
  await expect(page.locator('#fighter-feedback')).toContainText(dojoEquation(q[1],true));await expect(page.locator('#fighter-opponent-name')).toHaveText(dojoCopy.de.mistakes);await expect(page.locator('#fighter-cpu-score')).toHaveAttribute('aria-valuenow','1');await page.screenshot({path:info.outputPath('wrong-answer-without-counterattack.png')});
  await page.clock.runFor(800);await expect(page.locator('#fighter-round')).toHaveText('3');expect(await cues()).toEqual(['swing','bag']);await page.locator('#fighter-pause').click();await page.locator('#fighter-end-session').click();await page.locator('[data-fighter-mode=duel]').click();await expect(page.locator('#fighter-shell')).toHaveAttribute('data-headband','1,2,4,6,8');
 });
-test('blocked belt storage keeps the award for the current visit and shows an honest toast',async({page})=>{
- await page.addInitScript(key=>{const original=Storage.prototype.setItem;Storage.prototype.setItem=function(k,v){if(k===key)throw new DOMException('blocked');return original.call(this,k,v);};},DOJO_PROGRESS_KEY);await openDojos(page);await dojoRound(page,'plus',0,true,8);await expect(page.locator('[data-game-toast-message]')).toHaveText(dojoCopy.de.noSave);await page.locator('#fighter-result-menu').click();await expect(page.locator('[data-dojo-belt="1"]')).toBeEnabled();await page.reload();await expect(page.locator('[data-dojo-belt="1"]')).toBeDisabled();await expect(page.locator('#fighter-shell')).toHaveAttribute('data-headband','0,0,0,0,0');
+test('blocked learning storage keeps progress for the visit and shows an honest toast',async({page})=>{
+ await page.addInitScript(key=>{const original=Storage.prototype.setItem;Storage.prototype.setItem=function(k,v){if(k===key)throw new DOMException('blocked');return original.call(this,k,v);};},DOJO_PROGRESS_KEY);await openDojos(page);await dojoRound(page,'plus',0,false);await expect(page.locator('[data-game-toast-message]')).toHaveText(dojoCopy.de.noSave);await page.locator('#fighter-result-menu').click();await expect(page.locator('[data-dojo-belt="0"] [data-dojo-percent]')).toHaveText('50 %');await expect(page.locator('#fighter-dojo-exam')).toBeDisabled();await page.reload();await expect(page.locator('[data-dojo-belt="0"] [data-dojo-percent]')).toHaveText('0 %');
 });
-
 
 test('dojo headbands use only the earned dojo belt, not the practice rank; duel headbands retain five independent segments',async({page},info)=>{
  await page.addInitScript(key=>{
@@ -297,4 +303,22 @@ test('dojo headbands use only the earned dojo belt, not the practice rank; duel 
  await page.locator('#fighter-pause').click();await page.locator('#fighter-end-session').click();await page.locator('[data-fighter-mode=duel]').click();await page.clock.runFor(80);
  await expect.poll(band).toEqual({base:'#16dce7',segments:[1,2,4,6,8].map(n=>BELT_COLORS[n])});
  await page.locator('#fighter-start').click();await page.clock.runFor(3400);await expect.poll(band).toEqual({base:'#16dce7',segments:[1,2,4,6,8].map(n=>BELT_COLORS[n])});await page.screenshot({path:info.outputPath('five-segment-duel-headband.png')});
+});
+
+
+test('leaving Games during a feedback animation resumes the next unanswered question and keeps solved tasks',async({page})=>{
+ await openDojos(page);await page.locator('#fighter-dojo-play').click();await page.clock.runFor(3400);const q=await activeDojoQuestions(page);
+ for(let i=0;i<3;i++){const value=i===1?q[i].choices.find(v=>v!==q[i].value)!:q[i].value;await page.locator(`[data-fighter-answer="${q[i].choices.indexOf(value)}"]`).click();if(i<2)await page.clock.runFor(1550);}
+ await expect(page.locator('#fighter-learning-count')).toHaveText('2 / 20');await page.locator('[data-game-exit] > [data-game-exit-link]').click();await expect(page).toHaveURL('/de/');
+ await page.goto(route);await expect(page.locator('#fighter-shell')).toHaveAttribute('data-state','paused');await expect(page.locator('#fighter-dojo-play')).toContainText(dojoCopy.de.resume);await expect(page.locator('[data-dojo-belt="0"] [data-dojo-percent]')).toHaveText('10 %');
+ await page.locator('#fighter-dojo-play').click();await expect(page.locator('#fighter-shell')).toHaveAttribute('data-state','countdown');await page.clock.runFor(3400);await expect(page.locator('#fighter-equation')).toHaveText(dojoEquation(q[3]));await expect(page.locator('#fighter-round')).toHaveText('4');
+ await page.locator(`[data-fighter-answer="${q[3].choices.indexOf(q[3].value)}"]`).click();await page.reload();await expect(page.locator('#fighter-learning-count')).toHaveText('3 / 20');await page.locator('#fighter-dojo-play').click();await page.clock.runFor(3400);await expect(page.locator('#fighter-equation')).toHaveText(dojoEquation(q[4]));expect(mocks.get(page)!.starts).toBe(0);
+});
+test('an exam closed after its last answer resumes the ceremony and grants the belt once, without losing preparation',async({page})=>{
+ let prepared=dojoProgress(null);for(const task of dojoCurriculum('plus',0))prepared=dojoLearn(prepared,'plus',0,task.taskId,true,1);
+ await page.addInitScript(({key,progress})=>{if(!localStorage.getItem(key))localStorage.setItem(key,JSON.stringify(progress));},{key:DOJO_PROGRESS_KEY,progress:prepared});
+ await openDojos(page);await expect(page.locator('#fighter-dojo-exam')).toBeEnabled();await page.locator('#fighter-dojo-exam').click();await page.clock.runFor(3400);const q=await activeDojoQuestions(page);
+ for(let i=0;i<10;i++){await page.locator(`[data-fighter-answer="${q[i].choices.indexOf(q[i].value)}"]`).click();if(i<9)await page.clock.runFor(1550);}
+ await page.reload();await expect(page.locator('#fighter-shell')).toHaveAttribute('data-state','paused');await page.locator('#fighter-dojo-play').click();await page.clock.runFor(5900);await expect(page.locator('#fighter-shell')).toHaveAttribute('data-state','result');await expect(page.locator('#fighter-dojo-award')).toHaveAttribute('data-promoted','true');
+ await page.reload();await expect(page.locator('#fighter-shell')).toHaveAttribute('data-state','menu');await expect(page.locator('[data-dojo-belt="1"]')).toBeEnabled();await expect(page.locator('[data-dojo-belt="2"]')).toBeDisabled();await expect(page.locator('[data-dojo-belt="0"] [data-dojo-percent]')).toHaveText('100 %');expect(await page.evaluate(key=>localStorage.getItem(key),DOJO_SESSION_KEY)).toBeNull();
 });
