@@ -3,7 +3,6 @@ import {dokuDailyCopy} from '../lib/doku-daily-copy';
 import {dokuBoardCopy} from '../lib/doku-board-copy';
 import {jackdokuCopy} from '../lib/jackdoku-copy';
 import {DOKU_DIFFICULTIES,LEADERBOARD_PERIODS} from '../lib/doku-leaderboard';
-import GamePublicationNotice from './GamePublicationNotice.astro';
 import JackDokuArtwork from './JackDokuArtwork.astro';
 import RaceIcon from './RaceIcon.astro';
 import type {Language} from '../lib/i18n';
@@ -29,7 +28,7 @@ const {lang}=Astro.props as {lang:Language},t=dokuBoardCopy(lang),c=jackdokuCopy
  <header class="doku-board-heading"><div><p class="doku-eyebrow">JACKDOKU / <span id="doku-publish-difficulty"></span> · <span id="doku-publish-period"></span></p><h2 id="doku-publish-title" tabindex="-1">{t.result}</h2></div><RaceIcon name="trophy"/></header>
  <div class="doku-board-body"><p id="doku-publish-metrics"></p><p id="doku-publish-rank" class="doku-publish-rank"></p>
  <div class="doku-board-table-wrap"><table class="doku-board-table"><caption class="doku-sr-only">{t.preview}</caption><thead><tr><th scope="col">{t.rank}</th><th scope="col">{t.time}</th><th scope="col">{t.checks}</th><th scope="col">{t.hints}</th></tr></thead><tbody id="doku-publish-rows"></tbody></table></div>
- <p class="doku-board-fine">{t.previewNote}</p><GamePublicationNotice lang={lang} game="doku"/>
+ <p class="doku-board-fine">{t.previewNote}</p>
  <p id="doku-publish-status" role="status" aria-live="polite"></p>
  </div>
  <footer class="doku-publish-actions"><button id="doku-publish-skip" type="button">{t.skip}</button><button id="doku-publish-yes" class="doku-primary" type="button"><RaceIcon name="trophy"/>{t.publish}</button></footer>

@@ -1,5 +1,4 @@
 ---
-import GamePublicationNotice from './GamePublicationNotice.astro';
 import {robbyBoardCopy} from '../lib/robby-board-copy';
 import RaceIcon from './RaceIcon.astro';
 import type {Language} from '../lib/i18n';
@@ -9,7 +8,6 @@ const {lang}=Astro.props as {lang:Language},t=robbyBoardCopy(lang);
  <p class="robby-publish-brand">JACKTOOLS / ROBBY QUEST</p><h2 id="robby-publish-title" tabindex="-1">{t.offerTitle}</h2><p id="robby-publish-level"></p>
  <p id="robby-publish-metrics"></p><p id="robby-publish-rank" role="status" aria-live="polite"></p>
  <p id="robby-publish-question">{t.offerBody}</p>
- <GamePublicationNotice lang={lang} game="robby"/>
  <label class="robby-publish-remember"><input id="robby-publish-remember" type="checkbox" role="switch"/><span>{t.remember}</span></label><p class="robby-publish-note">{t.session}</p>
  <p id="robby-publish-status" role="status" aria-live="polite"></p>
  <div class="robby-publish-actions"><button id="robby-publish-skip" type="button">{t.skip}</button><button id="robby-publish-yes" type="button"><RaceIcon name="trophy"/><span>{t.publish}</span></button></div>

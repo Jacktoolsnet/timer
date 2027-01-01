@@ -1,5 +1,4 @@
 ---
-import GamePublicationNotice from './GamePublicationNotice.astro';
 import GameResultSupport from './GameResultSupport.astro';
 import GameSettingsButton from './GameSettingsButton.astro';
 import RacerSettings from './RacerSettings.astro';
@@ -37,7 +36,7 @@ const schema={'@context':'https://schema.org','@type':'VideoGame',name:'JackTool
    <div class="race-hud-actions"><GameSettingsButton lang={lang}/><button class="race-menu-trigger" id="circuit-pause" type="button" disabled aria-label={t.pause} title={t.pause} aria-controls="circuit-overlay"><RaceIcon name="pause"/></button><button class="race-menu-trigger race-fullscreen-toggle" id="circuit-hud-fullscreen" type="button" aria-label={t.fullscreen} title={t.fullscreen} aria-pressed="false"><RaceIcon name="fullscreen"/></button></div>
    <div class="race-overlay" id="circuit-overlay"><div class="race-overlay-card circuit-menu" role="dialog" aria-labelledby="circuit-title">
     <p class="race-menu-brand"><RacerBrand game/></p><h2 id="circuit-title" hidden>{t.ready}</h2><p id="circuit-body">{t.loading}</p>
-    <section id="circuit-result" hidden><dl class="race-results"><div><dt>{t.position}</dt><dd id="circuit-final-position"></dd></div><div><dt>{t.total}</dt><dd id="circuit-total"></dd></div><div><dt>{t.bestLap}</dt><dd id="circuit-final-best"></dd></div></dl><CircuitClassification lang={lang}/><GamePublicationNotice lang={lang} game="racer"/><p>{t.local}</p></section>
+    <section id="circuit-result" hidden><dl class="race-results"><div><dt>{t.position}</dt><dd id="circuit-final-position"></dd></div><div><dt>{t.total}</dt><dd id="circuit-total"></dd></div><div><dt>{t.bestLap}</dt><dd id="circuit-final-best"></dd></div></dl><CircuitClassification lang={lang}/><p>{t.local}</p></section>
     <GamePlayActions>
      <button type="button" id="circuit-publish" class="race-menu-button" hidden><RaceIcon name="trophy"/><span>{t.save}</span></button>
      <button type="button" class="race-menu-button race-menu-play" id="circuit-start" disabled><RaceIcon name="play"/><span>{t.start}</span></button>

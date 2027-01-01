@@ -10,6 +10,20 @@ test.beforeEach(async({page})=>{
  await page.route('**/*',r=>['127.0.0.1','localhost'].includes(new URL(r.request().url()).hostname)?r.continue():r.abort());
 });
 
+test('all publication views omit the redundant notice in every language while retaining publish actions and privacy access',async({page})=>{
+ for(const script of ['racer','circuit','classic-invaders','robby','jackdoku'])await page.route('**/src/scripts/'+script+'.ts*',r=>r.abort());
+ const routes=[
+  ['jacktools-racer','#race-rank-publish'],['jacktools-racer-circuit','#circuit-publish'],['jacktools-racer-speedway','#circuit-publish'],
+  ['jackinvaders','#invaders-rank-publish'],['jacktools-robby-quest','#robby-publish-yes'],['jackdoku','#doku-publish-yes'],
+ ];
+ for(const lang of ['de','en','es','fr'])for(const [route,action] of routes){
+  await page.goto('/'+lang+'/'+route+'/',{waitUntil:'domcontentloaded'});
+  await expect(page.locator('[data-game-publication-notice],.game-publication-notice')).toHaveCount(0);
+  await expect(page.locator(action)).toHaveCount(1);
+  await expect(page.locator('[data-confirmation-game] a[href$="-privacy/"]')).toHaveCount(1);
+ }
+});
+
 for(const game of ['racer','invaders'] as const)test(game+': success is a dismissing toast, retries stay inline and the same result cannot be published twice',async({page},info)=>{
  let writes=0,fail=true;
  await page.route(`**/api/v1/games/${game}/**`,r=>{

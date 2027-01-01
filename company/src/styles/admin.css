@@ -168,3 +168,6 @@
 .indexnow-site-heading .indexnow-result{font-size:.9em}
 .indexnow-site[open]>.indexnow-site-heading{margin-bottom:1rem}
 .indexnow-site-heading::marker{color:var(--accent)}
+
+.jt-admin .cert-test-mail{display:inline-flex;align-items:center;justify-content:center;gap:8px;max-width:100%;white-space:normal;text-align:center}
+.cert-test-mail svg{width:20px;height:20px;flex-shrink:0;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
