@@ -79,7 +79,7 @@ export function fighterIK(start:Point,target:Point,upper:number,lower:number,ben
  const along=(upper*upper-lower*lower+reach*reach)/(2*reach),height=Math.sqrt(Math.max(0,upper*upper-along*along));
  return {start:{...start},joint:{x:start.x+ux*along-uy*height*bend,y:start.y+uy*along+ux*height*bend},end:{x:start.x+ux*reach,y:start.y+uy*reach},power:0};
 }
-export type FighterScene={mode:'idle'|'attack'|'finish'|'bow'|'disappointed'|'ceremony'|'judging';progress:number;playerAttacks:boolean;move:number;time:number;reduced:boolean;finishCounter?:boolean;training?:boolean;trainingAward?:boolean;exam?:boolean;ceremonyBelt?:string;belts?:readonly string[];activeBelt?:string};
+export type FighterScene={mode:'idle'|'attack'|'finish'|'bow'|'disappointed'|'ceremony'|'judging';progress:number;playerAttacks:boolean;move:number;time:number;reduced:boolean;finishCounter?:boolean;training?:boolean;trainingAward?:boolean;exam?:boolean;ceremonyBelt?:string;belts?:readonly string[];activeBelt?:string|null};
 export type FighterPose={offset:Point;hip:Point;shoulder:Point;head:Point;limbs:Record<LimbName,RigLimb>;yaw:number;roll:number;recoil:number;blink:boolean;fallen:number;guard:number;disappointment?:number;headTilt?:number;feet?:{frontLeg:number;backLeg:number}};
 export type FighterBagMotion={swing:number;twist:number;depth:number;glow:number;hitY:number};
 /** Superposed impulses: each combo contact changes the still-moving bag. Low
@@ -318,15 +318,26 @@ export function fighterRefereePose(scene:FighterScene):FighterPose{
 export function fighterCeremonyPoses(scene:FighterScene){
  const p=scene.reduced?1:clamp(scene.progress),enter=smooth((p-.03)/.29),reach=smooth((p-.30)/.18)*(1-smooth((p-.65)/.14));
  const player=rigPose({...scene,mode:'idle',training:false,reduced:true},true,0,FIGHTER_MOVES[0]),master=rigPose({...scene,mode:'idle',training:false,reduced:true},false,0,FIGHTER_MOVES[0]);
- const bow=Math.sin(Math.PI*clamp((p-.05)/.25))*.7+reach*.35;
+ // Lower the hips while folding the rear shin onto the mat; the front foot
+ // stays planted. Re-solving both legs preserves their fixed bone lengths.
+ const kneel=smooth((p-.08)/.22)*(1-smooth((p-.76)/.19));
+ player.hip.y+=52*kneel;player.shoulder.y+=52*kneel;player.head.y+=52*kneel;
+ const bow=kneel*.28;
  player.shoulder.x+=bow*7;player.shoulder.y+=bow*10;player.head.x+=bow*13;player.head.y+=bow*17;player.headTilt=.025+bow*.18;
+ for(const name of ['frontLeg','backLeg'] as const){
+  const front=name==='frontLeg';
+  player.limbs[name]=limbIK({x:player.hip.x+(front?5:-5),y:player.hip.y},{x:mix(front?62:-65,front?80:-40,kneel),y:mix(-7,front?-7:-18,kneel)},false);
+ }
  for(const pose of [player,master])for(const name of ['frontArm','backArm'] as const){
   const front=name==='frontArm',grip=pose===master?reach:0;
-  pose.limbs[name]=limbIK({x:pose.shoulder.x+(front?9:-10),y:pose.shoulder.y+(front?-2:3)},{x:pose.shoulder.x+mix(front?14:-15,front?92:71,grip),y:pose.shoulder.y+mix(front?94:88,front?-65:-52,grip)},true);
+  const rest={x:pose.shoulder.x+(front?14+25*(pose===player?kneel:0):-15),y:pose.shoulder.y+(front?94-15*(pose===player?kneel:0):88)};
+  // The master's hands follow the lowered head rather than tying a band in mid-air.
+  const target={x:front?135-player.head.x:115-player.head.x,y:player.head.y-(front?24:16)};
+  pose.limbs[name]=limbIK({x:pose.shoulder.x+(front?9:-10),y:pose.shoulder.y+(front?-2:3)},{x:mix(rest.x,target.x,grip),y:mix(rest.y,target.y,grip)},true);
  }
  if(!scene.reduced&&enter>0&&enter<1)for(const name of ['frontLeg','backLeg'] as const){
   const front=name==='frontLeg',step=p*24+(front?0:Math.PI),weight=Math.sin(Math.PI*enter),old=master.limbs[name];master.limbs[name]=limbIK(old.start,{x:old.end.x+Math.sin(step)*22*weight,y:old.end.y-Math.max(0,Math.cos(step))*14*weight},false);
  }
  master.offset.x=mix(-530,0,enter); // Facing left: negative offset enters from the right.
- return {player,master,attached:p>=.60,reach};
+ return {player,master,attached:p>=.60,reach,kneel};
 }

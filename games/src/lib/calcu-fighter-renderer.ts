@@ -47,13 +47,13 @@ export class FighterRenderer {
   c.restore();
  }
  private ceremony(c:CanvasRenderingContext2D,s:FighterScene){
-  const poses=fighterCeremonyPoses(s),p=s.reduced?1:s.progress,target=s.ceremonyBelt??'#ffe052',old=s.activeBelt??'#fff5dc';
+  const poses=fighterCeremonyPoses(s),p=s.reduced?1:s.progress,target=s.ceremonyBelt??'#ffe052',old=s.activeBelt===undefined?'#fff5dc':s.activeBelt;
   this.figure(c,-180,1,'#16dce7',poses.player,{...s,training:true,belts:undefined,activeBelt:poses.attached?target:old});
   this.figure(c,15,-1,'#eee8d2',poses.master,{...s,training:true,belts:undefined,activeBelt:'#18222b'},'master');
   const head={x:-180+poses.player.head.x,y:poses.player.head.y};
   if(p>.34&&p<.60&&!s.reduced){
    const hand=poses.master.limbs.frontArm.end,x=15-poses.master.offset.x-hand.x,y=hand.y,t=Math.min(1,(p-.34)/.26);
-   c.save();c.strokeStyle=target;c.shadowColor=target;c.shadowBlur=10;c.lineWidth=13;c.lineCap='round';c.beginPath();c.moveTo(x,y);c.quadraticCurveTo(head.x+70,-330,head.x+50-100*t,head.y-24);c.stroke();c.restore();
+   c.save();c.strokeStyle=target;c.shadowColor=target;c.shadowBlur=10;c.lineWidth=13;c.lineCap='round';c.beginPath();c.moveTo(x,y);c.quadraticCurveTo(head.x+70,head.y-65,head.x+50-100*t,head.y-24);c.stroke();c.restore();
   }
   if(p>=.60&&!s.reduced){const t=(p-.60)/.4;c.save();c.globalAlpha=(1-t)*.4;c.strokeStyle=target;c.lineWidth=4;c.shadowColor=target;c.shadowBlur=12;c.beginPath();c.ellipse(head.x,head.y,60+t*70,58+t*55,0,0,Math.PI*2);c.stroke();
    for(let i=0;i<24;i++){c.fillStyle=i%2?target:'#ffe9ad';c.save();c.translate(head.x+Math.sin(i*2.399)*t*410,-300-Math.cos(i*1.7)*t*180+t*t*280);c.rotate(i+t*7);c.fillRect(-3,-5,6,10);c.restore();}c.restore();}
@@ -135,6 +135,7 @@ export class FighterRenderer {
   c.restore();
  }
  private figure(c:CanvasRenderingContext2D,base:number,facing:number,color:string,p:FighterPose,s:FighterScene,role:'fighter'|'referee'|'master'='fighter'){
+  const noBand=role==='fighter'&&facing===1&&(s.training||s.exam)&&s.activeBelt===null;
   c.save();c.translate(base,0);c.scale(facing,1);
   c.save();const shadow=c.createRadialGradient(p.offset.x,0,5,p.offset.x,0,112);shadow.addColorStop(0,'#1b080a80');shadow.addColorStop(1,'#1b080a00');c.fillStyle=shadow;c.translate(p.offset.x,0);c.scale(1,.17);c.beginPath();c.ellipse(0,0,112,65,0,0,Math.PI*2);c.fill();c.restore();
   c.translate(p.offset.x,p.offset.y);c.translate(p.hip.x,p.hip.y);c.rotate(p.roll);c.scale(.74+.26*Math.abs(Math.cos(p.yaw)),1);c.translate(-p.hip.x,-p.hip.y);
@@ -151,21 +152,21 @@ export class FighterRenderer {
    else{c.strokeStyle='#bba782';c.lineWidth=3;c.beginPath();c.moveTo(p.shoulder.x-13,p.shoulder.y+3);c.lineTo(p.hip.x+10,p.hip.y-16);c.moveTo(p.shoulder.x+12,p.shoulder.y+3);c.lineTo(p.hip.x-14,p.hip.y-18);c.stroke();}
    c.restore();
   }
-  c.fillStyle=role==='master'?'#18222b':facing===1&&s.activeBelt?s.activeBelt:color;c.globalAlpha=.9;c.beginPath();c.ellipse(p.hip.x,p.hip.y-9,15,4,0,0,Math.PI*2);c.fill();c.globalAlpha=1;
+  if(!noBand){c.fillStyle=role==='master'?'#18222b':facing===1&&s.activeBelt?s.activeBelt:color;c.globalAlpha=.9;c.beginPath();c.ellipse(p.hip.x,p.hip.y-9,15,4,0,0,Math.PI*2);c.fill();c.globalAlpha=1;}
   limb(p.limbs.frontLeg,false);shoe(p.limbs.frontLeg,p.feet?.frontLeg??0);if(Math.cos(p.yaw)<=-.15){limb(p.limbs.frontArm,true);glove(p.limbs.frontArm);}
   // Ribbons, head and expression preserve the approved friendly silhouette.
   c.save();c.translate(p.head.x,p.head.y);c.rotate(p.headTilt??0);const t=s.reduced?0:s.time/1000;
   const bandColor=role==='master'?'#18222b':facing===1&&(s.training||s.exam)&&s.activeBelt?s.activeBelt:color;
   c.fillStyle=bandColor;c.strokeStyle='#08242a';c.lineWidth=2;
-  for(const [dy,sgn] of [[-2,-1],[9,1]]){c.beginPath();c.moveTo(-44,dy);c.bezierCurveTo(-74,dy+sgn*10,-90,dy+18+Math.sin(t*5+p.yaw)*7,-116,dy+sgn*31);c.lineTo(-101,dy+sgn*8);c.quadraticCurveTo(-75,dy-14,-44,dy-7);c.closePath();c.fill();c.stroke();}
+  if(!noBand)for(const [dy,sgn] of [[-2,-1],[9,1]]){c.beginPath();c.moveTo(-44,dy);c.bezierCurveTo(-74,dy+sgn*10,-90,dy+18+Math.sin(t*5+p.yaw)*7,-116,dy+sgn*31);c.lineTo(-101,dy+sgn*8);c.quadraticCurveTo(-75,dy-14,-44,dy-7);c.closePath();c.fill();c.stroke();}
   const head=c.createRadialGradient(-23,-24,8,2,4,60);head.addColorStop(0,'#3b333b');head.addColorStop(.65,'#191a21');head.addColorStop(1,'#10151b');c.fillStyle=head;c.strokeStyle='#ffe3a7';c.lineWidth=3;c.beginPath();c.arc(0,0,54,0,Math.PI*2);c.fill();c.stroke();
-  c.save();c.beginPath();c.arc(0,0,53,0,Math.PI*2);c.clip();c.rotate(-.08);c.fillStyle=bandColor;c.fillRect(-60,-36,125,23);if(role==='fighter'&&facing===1&&!s.training&&!s.exam&&s.belts?.length===5){s.belts.forEach((belt,i)=>{c.fillStyle=belt;c.fillRect(-60+i*25,-36,25,23);c.strokeStyle='#162b3199';c.lineWidth=1;c.strokeRect(-60+i*25,-36,25,23);});}c.fillStyle='#ffffff66';c.fillRect(-60,-36,125,4);c.restore();
+  if(!noBand){c.save();c.beginPath();c.arc(0,0,53,0,Math.PI*2);c.clip();c.rotate(-.08);c.fillStyle=bandColor;c.fillRect(-60,-36,125,23);if(role==='fighter'&&facing===1&&!s.training&&!s.exam&&s.belts?.length===5){s.belts.forEach((belt,i)=>{c.fillStyle=belt;c.fillRect(-60+i*25,-36,25,23);c.strokeStyle='#162b3199';c.lineWidth=1;c.strokeRect(-60+i*25,-36,25,23);});}c.fillStyle='#ffffff66';c.fillRect(-60,-36,125,4);c.restore();}
   const mood=p.disappointment??0;
   if(Math.cos(p.yaw)>-.15){
    c.fillStyle='#fff9e6';for(const ex of [9,35]){c.beginPath();c.ellipse(ex,2,8,p.recoil>.2||p.fallen>.45||p.blink?3:13-mood*6,0,0,Math.PI*2);c.fill();if(p.recoil<=.2&&p.fallen<=.45&&!p.blink){c.fillStyle='#102029';c.beginPath();c.ellipse(ex+3,3+mood*5,3.5,8-mood*3,0,0,Math.PI*2);c.fill();c.fillStyle='#fff9e6';}}
    c.strokeStyle='#fff8e4';c.lineCap='round';c.lineWidth=3.5;c.beginPath();c.moveTo(2,role==='fighter'?-19+mood*8:-17);c.lineTo(16,role==='fighter'?-15-mood*5:-17);c.moveTo(30,role==='fighter'?-15-mood*5:-17);c.lineTo(44,role==='fighter'?-20+mood*8:-17);c.stroke();
    if(mood>.15){c.strokeStyle='#efb39a';c.lineWidth=3;c.beginPath();c.moveTo(14,32);c.quadraticCurveTo(22,24,30,32);c.stroke();}else{c.fillStyle='#efb39a';c.beginPath();c.ellipse(22,25,p.recoil>.2?5:9,5,.1,0,Math.PI);c.fill();}
-  }else{c.fillStyle=bandColor;c.beginPath();c.roundRect(-12,-25,24,18,5);c.fill();}
+  }else if(!noBand){c.fillStyle=bandColor;c.beginPath();c.roundRect(-12,-25,24,18,5);c.fill();}
   if(role==='master'){c.fillStyle='#eee6d0';c.strokeStyle='#b7ad94';c.lineWidth=1.5;c.beginPath();c.moveTo(-2,25);c.quadraticCurveTo(22,39,45,24);c.quadraticCurveTo(40,57,20,66);c.quadraticCurveTo(2,56,-2,25);c.fill();c.stroke();c.strokeStyle='#fff5df';c.lineWidth=5;c.beginPath();c.moveTo(2,-17);c.lineTo(17,-18);c.moveTo(29,-18);c.lineTo(44,-17);c.stroke();}
   c.restore();
   // Near-side glove protects the cheek in front of the head, not hidden behind it.

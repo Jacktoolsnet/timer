@@ -202,3 +202,19 @@ test('referee is centred in every arena and only awards the point after the figh
  for(const [w,h] of [[1440,400],[390,400],[844,120],[320,160]]){const anchor=fighterRefereeAnchor(w,h);assert.equal(anchor.x,w/2);assert.ok(anchor.headTop>15&&anchor.headTop<h*.6);}
  assert.equal(fighterRefereePoint({...scene,exam:true,progress:.6}),0);assert.equal(fighterRefereePoint({...scene,mode:'judging',exam:true,progress:.6}),1);assert.equal(fighterRefereePoint({...scene,mode:'judging',exam:true,progress:1}),0);
 });
+
+
+test('the player kneels on the mat while receiving a headband, then stands up before training resumes',async()=>{
+ const {fighterCeremonyPoses}=await import('../src/lib/calcu-fighter-motion.ts');
+ const poses=(p:number)=>fighterCeremonyPoses({...scene,mode:'ceremony',progress:p}),idle=poses(0).player;
+ for(let n=0;n<=100;n++){
+  const {player,kneel}=poses(n/100);assert.ok(kneel>=0&&kneel<=1);
+  for(const name of ['frontLeg','backLeg'] as const){const leg=player.limbs[name];assert.ok(leg.end.y<=-7+1e-8);assert.ok(leg.joint.y<=-11);}
+  assert.ok(Math.abs(player.limbs.frontLeg.end.y+7)<1e-8);
+ }
+ for(const p of [.32,.45,.60,.70]){
+  const {player,kneel}=poses(p);assert.equal(kneel,1);assert.ok(player.head.y>idle.head.y+50);assert.ok(player.hip.y>idle.hip.y+50);assert.ok(player.limbs.backLeg.joint.y>-20);assert.ok(Math.abs(player.limbs.backLeg.end.y-player.limbs.backLeg.joint.y)<5);
+ }
+ const kneeling=poses(.6),standing=poses(1);assert.equal(kneeling.attached,true);assert.equal(standing.kneel,0);assert.deepEqual(standing.player,idle);
+ assert.ok(kneeling.master.limbs.frontArm.end.y>idle.head.y+15);assert.ok(Math.abs(kneeling.master.limbs.frontArm.end.y-(kneeling.player.head.y-24))<5);
+});

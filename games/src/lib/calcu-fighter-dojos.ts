@@ -6,29 +6,44 @@ export const DOJO_SIGNS=['+','−','×','÷','✦'] as const;
 export const BELT_COLORS=['#fff5dc','#ffe052','#ff963c','#54c576','#3c9cf5','#b279ee','#a77449','#ed5765','#262c38'] as const;
 export const DOJO_PROGRESS_KEY='jacktools.calcu-fighter.dojos.v1';
 export const DOJO_PASS=8;
-export type DojoProgress={version:3;belts:Record<DojoId,number>;passed:Record<DojoId,number>;solved:Record<string,string[]>;activity:Record<string,{cursor:number;recent:string[];at:number}>};
+export type DojoProgress={version:3;belts:Record<DojoId,number>;passed:Record<DojoId,number>;solved:Record<string,string[]>;restarts:Record<string,number>;activity:Record<string,{cursor:number;recent:string[];at:number}>};
 export type DojoQuestion=FighterQuestion&{result:number;missing:'result'|'a'|'b'};
 const object=(value:unknown):Record<string,unknown>=>value&&typeof value==='object'&&!Array.isArray(value)?value as Record<string,unknown>:{};
 export const dojoBankKey=(id:DojoId,belt:number)=>`${id}:${belt}`;
 export function dojoProgress(raw:unknown):DojoProgress{
  const value=object(raw),source=object(value.version===3||value.version===2?value.passed:value.version===1?value.belts:null);
  const passed=Object.fromEntries(DOJO_IDS.map(id=>{const n=source[id],rank=Number.isInteger(n)&&Number(n)>=-1&&Number(n)<=8?Number(n):-1;return [id,value.version===1&&rank===0?-1:rank];})) as Record<DojoId,number>;
- const solved:DojoProgress['solved']={},activity:DojoProgress['activity']={},rawSolved=object(value.version===3?value.solved:null),rawActivity=object(value.version===3?value.activity:null);
+ const solved:DojoProgress['solved']={},restarts:DojoProgress['restarts']={},activity:DojoProgress['activity']={},rawSolved=object(value.version===3?value.solved:null),rawRestarts=object(value.version===3?value.restarts:null),rawActivity=object(value.version===3?value.activity:null);
  for(const id of DOJO_IDS)for(let rank=0;rank<9;rank++){
-  const key=dojoBankKey(id,rank),saved=rawSolved[key];
-  if(passed[id]>=rank||Array.isArray(saved)&&saved.length){const ids=dojoCurriculum(id,rank).map(t=>t.taskId),valid=new Set(ids);solved[key]=passed[id]>=rank?ids:[...new Set((saved as unknown[]).filter((x):x is string=>typeof x==='string'&&valid.has(x)))];}
-  const a=object(rawActivity[key]);if(Number.isInteger(a.cursor)&&Number(a.cursor)>=0&&Number(a.cursor)<dojoCurriculum(id,rank).length&&Number.isSafeInteger(a.at)&&Number(a.at)>=0){const valid=new Set(dojoCurriculum(id,rank).map(t=>t.taskId));activity[key]={cursor:Number(a.cursor),at:Number(a.at),recent:Array.isArray(a.recent)?a.recent.filter((x):x is string=>typeof x==='string'&&valid.has(x)).slice(-3):[]};}
+  const key=dojoBankKey(id,rank),saved=rawSolved[key],restart=rawRestarts[key];
+  if(Number.isSafeInteger(restart)&&Number(restart)>0)restarts[key]=Number(restart);
+  const completed=passed[id]>=rank&&!restarts[key];
+  if(completed||restarts[key]||Array.isArray(saved)&&saved.length){const ids=dojoCurriculum(id,rank).map(t=>t.taskId),valid=new Set(ids);solved[key]=completed?ids:[...new Set((Array.isArray(saved)?saved:[]).filter((x):x is string=>typeof x==='string'&&valid.has(x)))];}
+  const a=object(rawActivity[key]);if(Number.isInteger(a.cursor)&&Number(a.cursor)>=0&&Number(a.cursor)<dojoCurriculum(id,rank).length&&Number.isSafeInteger(a.at)&&Number(a.at)>=(restarts[key]??0)){const valid=new Set(dojoCurriculum(id,rank).map(t=>t.taskId));activity[key]={cursor:Number(a.cursor),at:Number(a.at),recent:Array.isArray(a.recent)?a.recent.filter((x):x is string=>typeof x==='string'&&valid.has(x)).slice(-3):[]};}
  }
- return {version:3,passed,solved,activity,belts:Object.fromEntries(DOJO_IDS.map(id=>[id,Math.max(0,passed[id])])) as Record<DojoId,number>};
+ return {version:3,passed,solved,restarts,activity,belts:Object.fromEntries(DOJO_IDS.map(id=>[id,Math.max(0,passed[id])])) as Record<DojoId,number>};
 }
+/** Solved tasks merge within one attempt only. A newer explicit restart wins
+ * over old tabs/storage without removing any earned belt or another bank. */
 export function mergeDojoProgress(a:DojoProgress,b:DojoProgress):DojoProgress{
- const solved:DojoProgress['solved']={},activity={...a.activity};for(const key of new Set([...Object.keys(a.solved),...Object.keys(b.solved)]))solved[key]=[...new Set([...(a.solved[key]??[]),...(b.solved[key]??[])])];
- for(const [key,value] of Object.entries(b.activity))if(!activity[key]||value.at>=activity[key].at)activity[key]=value;
- return dojoProgress({version:3,passed:Object.fromEntries(DOJO_IDS.map(id=>[id,Math.max(a.passed[id],b.passed[id])])),solved,activity});
+ const solved:DojoProgress['solved']={},restarts:DojoProgress['restarts']={},activity:DojoProgress['activity']={};
+ for(const key of new Set([...Object.keys(a.solved),...Object.keys(b.solved),...Object.keys(a.restarts),...Object.keys(b.restarts),...Object.keys(a.activity),...Object.keys(b.activity)])){
+  const ar=a.restarts[key]??0,br=b.restarts[key]??0;if(ar||br)restarts[key]=Math.max(ar,br);
+  solved[key]=ar>br?[...(a.solved[key]??[])]:br>ar?[...(b.solved[key]??[])]:[...new Set([...(a.solved[key]??[]),...(b.solved[key]??[])])];
+  const aa=ar>=br?a.activity[key]:undefined,ba=br>=ar?b.activity[key]:undefined;
+  if(aa||ba)activity[key]=aa&&(!ba||aa.at>ba.at)?aa:ba!;
+ }
+ return dojoProgress({version:3,passed:Object.fromEntries(DOJO_IDS.map(id=>[id,Math.max(a.passed[id],b.passed[id])])),solved,restarts,activity});
+}
+/** Restart the selected learning bank, not the earned-belt/unlock history. */
+export function dojoRestart(progress:DojoProgress,id:DojoId,belt:number,now:number):DojoProgress{
+ if(!dojoCanSelect(progress,id,belt))return progress;const key=dojoBankKey(id,belt);
+ const at=Math.min(Number.MAX_SAFE_INTEGER,Math.max(1,Number.isSafeInteger(now)&&now>=0?now:0,(progress.restarts[key]??0)+1,(progress.activity[key]?.at??0)+1));
+ return {...progress,solved:{...progress.solved,[key]:[]},restarts:{...progress.restarts,[key]:at},activity:{...progress.activity,[key]:{cursor:0,recent:[],at}}};
 }
 export function dojoUnlocked(progress:DojoProgress,id:DojoId){return Math.min(8,progress.passed[id]+1);}
 export function dojoCanSelect(progress:DojoProgress,id:DojoId,belt:number){return DOJO_IDS.includes(id)&&Number.isInteger(belt)&&belt>=0&&belt<=dojoUnlocked(progress,id);}
-export function dojoLearning(progress:DojoProgress,id:DojoId,belt:number){const total=dojoCurriculum(id,belt).length,done=progress.passed[id]>=belt?total:progress.solved[dojoBankKey(id,belt)]?.length??0;return {done,total,percent:Math.floor(done/total*100),ready:done===total};}
+export function dojoLearning(progress:DojoProgress,id:DojoId,belt:number){const key=dojoBankKey(id,belt),total=dojoCurriculum(id,belt).length,done=progress.passed[id]>=belt&&!progress.restarts[key]?total:progress.solved[key]?.length??0;return {done,total,percent:Math.floor(done/total*100),ready:done===total};}
 export function dojoCanExamine(progress:DojoProgress,id:DojoId,belt:number){return dojoCanSelect(progress,id,belt)&&belt===progress.passed[id]+1&&dojoLearning(progress,id,belt).ready;}
 export function dojoLearn(progress:DojoProgress,id:DojoId,belt:number,taskId:string,correct:boolean,now:number){
  if(!dojoCanSelect(progress,id,belt))return progress;const pool=dojoCurriculum(id,belt),index=pool.findIndex(t=>t.taskId===taskId);if(index<0)return progress;
