@@ -1,11 +1,13 @@
 import {robbyRememberPublication,type RobbyPublication} from '../lib/robby-publication';
 import {createStableResults} from '../lib/stable-results';
+import {createGameToast} from '../lib/game-toast';
 import {createRobbyLeaderboardApi,LeaderboardError,type RobbyResult,type RobbyEntry,type LeaderboardPeriod,type RobbyOverview} from '../lib/robby-leaderboard';
 import type {robbyBoardCopy} from '../lib/robby-board-copy';
 type Labels=ReturnType<typeof robbyBoardCopy>;
 type Attempt={level:number;ticket:Promise<string|null>;result:RobbyResult|null;runId?:string;rejected?:boolean;busy:boolean};
 /** Completed snapshots survive automatic level transitions, publish only on explicit approval or a session preference. */
 export function createRobbyLeaderboardMenu(shell:HTMLElement,t:Labels,allowed:()=>boolean){
+ const toast=createGameToast(shell);
  const api=createRobbyLeaderboardApi(shell.dataset.apiBase||'');
  const el=<T extends HTMLElement=HTMLElement>(id:string)=>shell.querySelector<T>('#robby-board-'+id)!;
  const panel=shell.querySelector<HTMLElement>('#robby-board')!,publish=el<HTMLButtonElement>('publish');
@@ -35,7 +37,7 @@ export function createRobbyLeaderboardMenu(shell:HTMLElement,t:Labels,allowed:()
   const loading=stable.begin();status.textContent=t.leaderboardLoading;el('own').hidden=true;
   resultPanel.hidden=!current?.result;publish.disabled=true;el('publish-status').textContent='';el('neighbors').hidden=true;el('preview-rows').replaceChildren();
   if(current?.result){
-   el('metrics').textContent=metrics(current.result);el('preview').textContent=current.runId?'':t.leaderboardLoading;publish.querySelector('span')!.textContent=current.runId?t.saved:t.publish;
+   el('metrics').textContent=metrics(current.result);el('preview').textContent=current.runId?'':t.leaderboardLoading;publish.hidden=!!current.runId;publish.querySelector('span')!.textContent=t.publish;
    // Both requests start immediately, but the result list crossfades independently.
    void (async()=>{
     try{
@@ -106,14 +108,14 @@ export function createRobbyLeaderboardMenu(shell:HTMLElement,t:Labels,allowed:()
  const prompt=<T extends HTMLElement=HTMLElement>(id:string)=>shell.querySelector<T>('#robby-publish-'+id)!;
  const yes=prompt<HTMLButtonElement>('yes'),skip=prompt<HTMLButtonElement>('skip'),remember=prompt<HTMLInputElement>('remember');
  const preferences=[...shell.querySelectorAll<HTMLElement>('[data-robby-publication]')];
- let preference:RobbyPublication='ask',offerAttempt:Attempt|null=null,offerDone:(()=>void)|null=null,offerVersion=0;
+ let preference:RobbyPublication='ask',offerAttempt:Attempt|null=null,offerDone:(()=>void)|null=null,offerVersion=0,internalCloseEvents=0;
  function setPreference(value:RobbyPublication){preference=value;preferences.forEach(group=>{group.dataset.value=value;group.querySelectorAll<HTMLButtonElement>('[data-publication-value]').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.publicationValue===value)));});}
  preferences.forEach(group=>group.querySelectorAll<HTMLButtonElement>('[data-publication-value]').forEach(button=>button.addEventListener('click',()=>{
   const value=button.dataset.publicationValue;if(value==='ask'||value==='always'||value==='never')setPreference(value);
  })));
  function closeOffer(){
   offerVersion++;offerAttempt=null;const done=offerDone;offerDone=null;
-  if(dialog.open)dialog.close();done?.();
+  if(dialog.open){internalCloseEvents++;dialog.close();}done?.();
  }
  function decide(publish:boolean,store=true){
   const current=offerAttempt;if(!current||current.busy)return;
@@ -121,7 +123,7 @@ export function createRobbyLeaderboardMenu(shell:HTMLElement,t:Labels,allowed:()
   yes.disabled=true;skip.disabled=true;remember.disabled=true;prompt('status').textContent=t.leaderboardSubmitting;
   void save(current).then(()=>{
    if(offerAttempt!==current)return;
-   setPreference(robbyRememberPublication(preference,true,remember.checked));closeOffer();
+   setPreference(robbyRememberPublication(preference,true,remember.checked));closeOffer();toast.show(t.saved);
   }).catch(()=>{
    if(offerAttempt!==current)return;
    prompt('status').textContent=current.rejected?t.leaderboardRejected:t.leaderboardSubmitError;
@@ -130,12 +132,14 @@ export function createRobbyLeaderboardMenu(shell:HTMLElement,t:Labels,allowed:()
  }
  yes.addEventListener('click',()=>decide(true));skip.addEventListener('click',()=>decide(false));
  dialog.addEventListener('cancel',event=>{event.preventDefault();decide(false,false);});
- dialog.addEventListener('close',()=>{if(offerDone)closeOffer();});
+ // Native close events arrive later. A previous dismissal must not cancel a
+ // fresh pending offer that was already requested in the meantime.
+ dialog.addEventListener('close',()=>{if(internalCloseEvents){internalCloseEvents--;return;}if(offerDone)closeOffer();});
  function offer(selectedLevel:number,title:string):Promise<void>{
   const current=completed.get(selectedLevel);if(!current?.result||current.runId||current.rejected||disposed||!allowed())return Promise.resolve();
   if(preference==='never')return Promise.resolve();
   if(preference==='always'){
-   void save(current).catch(()=>{
+   void save(current).then(()=>toast.show(t.saved)).catch(()=>{
     if(disposed)return;if(preference==='always')setPreference('ask');
     const status=shell.querySelector<HTMLElement>('#robby-auto-publish-status')!;status.hidden=false;status.textContent=t.autoFailed;
    });return Promise.resolve();
@@ -166,7 +170,7 @@ export function createRobbyLeaderboardMenu(shell:HTMLElement,t:Labels,allowed:()
   publish.disabled=true;el('publish-status').textContent=t.leaderboardSubmitting;
   const request=version;let saved=false;
   try{
-   await save(current);saved=true;
+   await save(current);saved=true;toast.show(t.saved);
   }catch(error){
    current.rejected=error instanceof LeaderboardError&&/^robby_(ticket|result|board)/.test(error.code);
    if(visible&&completed.get(level)===current&&request===version){el('publish-status').textContent=current.rejected?t.leaderboardRejected:t.leaderboardSubmitError;publish.disabled=!!current.rejected;}
@@ -187,6 +191,6 @@ export function createRobbyLeaderboardMenu(shell:HTMLElement,t:Labels,allowed:()
   },
   show(_selectedLevel:number){visible=true;panel.hidden=false;setDetail(false);void loadOverview();el('title').focus({preventScroll:true});},
   hide(){visible=false;version++;panel.hidden=true;},
-  dispose(){disposed=true;closeOffer();visible=false;version++;completed.clear();attempt=null;},
+  dispose(){disposed=true;toast.dispose();closeOffer();visible=false;version++;completed.clear();attempt=null;},
  };
 }

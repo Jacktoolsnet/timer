@@ -1,5 +1,4 @@
 ---
-import GameStartNotice from '../../components/GameStartNotice.astro';
 import GameResultSupport from '../../components/GameResultSupport.astro';
 import GameSettingsButton from '../../components/GameSettingsButton.astro';
 import RacerSettings from '../../components/RacerSettings.astro';
@@ -52,8 +51,7 @@ const schema={'@context':'https://schema.org','@type':'VideoGame',name:'JackTool
     <div class="race-overlay-card" role="dialog" aria-labelledby="race-overlay-title" aria-describedby="race-overlay-body">
      <div class="race-menu-primary">
      <p class="race-menu-brand"><RacerBrand game/><span class="race-menu-stripes" aria-hidden="true">///</span></p>
-     <h2 id="race-overlay-title">{t.ready}</h2>
-     <GameStartNotice lang={lang} game="racer"/>
+     <h2 id="race-overlay-title" hidden>{t.ready}</h2>
      <p id="race-overlay-body">{t.loading}</p>
      <dl id="race-results" class="race-results" hidden><div><dt>{t.distance}</dt><dd id="race-result-distance"></dd></div><div><dt>{t.completed}</dt><dd id="race-result-checkpoints"></dd></div><div><dt>{t.overtakes}</dt><dd id="race-result-overtakes"></dd></div><div><dt>{t.points}</dt><dd id="race-result-points"></dd></div><div><dt>{t.nearMisses}</dt><dd id="race-result-near"></dd></div><div><dt>{t.bestCombo}</dt><dd id="race-result-combo"></dd></div></dl>
      <p id="race-run-note" hidden><span>{t.topSpeed}: <b id="race-result-top"></b> km/h</span><br/><span id="race-record-note">{t.noRecords}</span></p>

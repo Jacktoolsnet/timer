@@ -1,6 +1,5 @@
 ---
 import GamePublicationNotice from './GamePublicationNotice.astro';
-import GameStartNotice from './GameStartNotice.astro';
 import GameResultSupport from './GameResultSupport.astro';
 import GameSettingsButton from './GameSettingsButton.astro';
 import RacerSettings from './RacerSettings.astro';
@@ -37,8 +36,7 @@ const schema={'@context':'https://schema.org','@type':'VideoGame',name:'JackTool
    <span class="sr-only"><b id="circuit-speed">0</b> km/h</span>
    <div class="race-hud-actions"><GameSettingsButton lang={lang}/><button class="race-menu-trigger" id="circuit-pause" type="button" disabled aria-label={t.pause} title={t.pause} aria-controls="circuit-overlay"><RaceIcon name="pause"/></button><button class="race-menu-trigger race-fullscreen-toggle" id="circuit-hud-fullscreen" type="button" aria-label={t.fullscreen} title={t.fullscreen} aria-pressed="false"><RaceIcon name="fullscreen"/></button></div>
    <div class="race-overlay" id="circuit-overlay"><div class="race-overlay-card circuit-menu" role="dialog" aria-labelledby="circuit-title">
-    <p class="race-menu-brand"><RacerBrand game/></p><h2 id="circuit-title">{t.ready}</h2><p id="circuit-body">{t.loading}</p>
-     <GameStartNotice lang={lang} game="racer"/>
+    <p class="race-menu-brand"><RacerBrand game/></p><h2 id="circuit-title" hidden>{t.ready}</h2><p id="circuit-body">{t.loading}</p>
     <section id="circuit-result" hidden><dl class="race-results"><div><dt>{t.position}</dt><dd id="circuit-final-position"></dd></div><div><dt>{t.total}</dt><dd id="circuit-total"></dd></div><div><dt>{t.bestLap}</dt><dd id="circuit-final-best"></dd></div></dl><CircuitClassification lang={lang}/><GamePublicationNotice lang={lang} game="racer"/><p>{t.local}</p></section>
     <GamePlayActions>
      <button type="button" id="circuit-publish" class="race-menu-button" hidden><RaceIcon name="trophy"/><span>{t.save}</span></button>
@@ -59,5 +57,6 @@ const schema={'@context':'https://schema.org','@type':'VideoGame',name:'JackTool
 </Layout>
 <style>
  #circuit-publish[hidden],#circuit-publish-status:empty{display:none}
+ .game-play-actions:has(> #circuit-publish[hidden]):has(> #circuit-restart[hidden]) > #circuit-start{grid-column:1/-1}
  .circuit-hud{position:absolute;top:52px;left:20px;right:20px;display:flex;justify-content:space-between;pointer-events:none;font:12px ui-monospace,monospace;gap:12px}.circuit-instruments,.circuit-map{background:#071321dc;border:1px solid #43e4f077;border-top:2px solid #64efff;border-radius:4px;padding:14px;min-width:175px}.circuit-instruments p{margin:0 0 8px;color:#87edfa;text-transform:uppercase;letter-spacing:2px;font-size:10px}.circuit-instruments>div{display:flex;justify-content:space-between;gap:14px;align-items:center;margin-top:8px}.circuit-instruments span{color:#b7cddd;font-size:10px}.circuit-instruments b{color:#6ef3ff;font-size:23px}.circuit-instruments strong{color:#dcfcff;font-variant-numeric:tabular-nums}.circuit-map{width:180px;height:195px;min-width:0;margin:0;position:relative}.circuit-map figcaption{font-size:10px;color:#b5dae3}.circuit-map canvas{position:static;width:150px;height:150px;margin:auto}.circuit-menu{max-width:520px!important;display:block!important}#circuit-board-list{padding-left:24px;color:#bdeaf3;font:13px/2 ui-monospace,monospace}.circuit-menu h3{font-size:13px;color:#aeecfa}.circuit-menu .race-results dd{font-size:14px}.circuit-shell:fullscreen .circuit-hud{top:52px}@media(max-width:650px){.circuit-hud{left:8px;right:8px;top:48px}.circuit-instruments{padding:9px;min-width:142px}.circuit-instruments b{font-size:19px}.circuit-instruments>div{gap:8px}.circuit-instruments span{font-size:8px}.circuit-map{width:110px;height:130px;padding:8px}.circuit-map canvas{width:94px;height:94px}.circuit-map figcaption{font-size:8px}.race-results{grid-template-columns:1fr 1fr}.race-heading>span{max-width:55%;text-align:right}}
 </style>

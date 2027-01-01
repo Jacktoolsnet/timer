@@ -56,7 +56,7 @@ test('only explicit finish submission publishes, retries retain ticket, own rank
  await page.locator('#race-rank-cancel').click();expect(submissions).toBe(0);
  await expect(page.locator('#race-submit-run')).toBeEnabled();await page.locator('#race-submit-run').click();await page.locator('#race-rank-publish').click();
  await expect(page.locator('#race-rank-submit-status')).toContainText('erneut versuchen');await expect(page.locator('#race-rank-publish')).toBeEnabled();
- fail=false;await page.locator('#race-rank-publish').click();await expect(page.locator('#race-submit-run')).toHaveText('Lauf eingetragen');await expect(page.locator('#race-submit-run')).toBeDisabled();
+ fail=false;await page.locator('#race-rank-publish').click();await expect(page.locator('#race-submit-section')).toBeHidden();await expect(page.locator('[data-game-toast]')).toHaveText('Lauf eingetragen');await expect(page.locator('[data-game-toast]')).toBeVisible();
  await expect(page.locator('#race-board-own')).toContainText('#124');expect(bodies[0]).toEqual(bodies[1]);
  const sent=bodies[0] as {ticket:string;result:{points:number;elapsedMs:number}};expect(sent.ticket).toBe('a'.repeat(64));expect(sent.result.points).toBe(0);expect(sent.result.elapsedMs).toBe(45000);
  await page.locator('#race-leaderboard').screenshot({path:info.outputPath('leaderboard-own-run.png')});

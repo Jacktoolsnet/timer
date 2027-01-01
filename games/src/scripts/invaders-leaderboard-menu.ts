@@ -1,9 +1,11 @@
 import {createStableResults} from '../lib/stable-results';
+import {createGameToast} from '../lib/game-toast';
 import {createInvadersLeaderboardApi,LeaderboardError,type LeaderboardPeriod,type InvadersResult,type InvadersEntry,type InvadersRank} from '../lib/invaders-leaderboard';
 import type {invadersBoardCopy} from '../lib/invaders-board-copy';
 type Labels=ReturnType<typeof invadersBoardCopy>;
 /** UI and submission lifecycle stay separate from rendering and the local records store. */
 export function createInvadersLeaderboardMenu(shell:HTMLElement,t:Labels){
+ const toast=createGameToast(shell);
  const api=createInvadersLeaderboardApi(shell.dataset.apiBase||'');
  const el=<T extends HTMLElement>(selector:string)=>shell.querySelector<T>(selector)!;
  const details=el<HTMLDetailsElement>('#invaders-leaderboard'),rows=el('#invaders-board-rows'),listStatus=el('#invaders-board-status');
@@ -89,7 +91,7 @@ export function createInvadersLeaderboardMenu(shell:HTMLElement,t:Labels){
    const ticket=await current.ticket;if(!ticket)throw new LeaderboardError('invaders_ticket_expired');
    const id=await api.submit(ticket,current.result);current.submitted=true;
    if(session!==current)return;
-   ownRunId=id;label(t.leaderboardSubmitted);submitStatus.textContent='';dialog.close();
+   ownRunId=id;section.hidden=true;submitStatus.textContent='';dialog.close();toast.show(t.leaderboardSubmitted);
    syncPeriods();if(details.open)await load();else details.open=true;
   }catch(error){
    if(session!==current)return;
@@ -103,9 +105,10 @@ export function createInvadersLeaderboardMenu(shell:HTMLElement,t:Labels){
  });
  return {
   isPreviewOpen(){return dialog.open;},
-  cancel(){session=null;previewVersion++;if(dialog.open)dialog.close();section.hidden=true;},
-  dispose(){session=null;requestVersion++;previewVersion++;if(dialog.open)dialog.close();},
+  cancel(){toast.hide();session=null;previewVersion++;if(dialog.open)dialog.close();section.hidden=true;},
+  dispose(){toast.dispose();session=null;requestVersion++;previewVersion++;if(dialog.open)dialog.close();},
   start(seed:number){
+   toast.hide();
    if(dialog.open)dialog.close();previewVersion++;
    session={ticket:api.start(seed),result:null,submitted:false,busy:false};
    section.hidden=true;submitStatus.textContent='';submit.disabled=true;label(t.rankPreviewOpen);

@@ -2425,3 +2425,32 @@ der Startlink öffnet den gewählten Modus. Fehler der Tagesdefinition sind kein
 leere Rangliste und werden nicht still durch freie Ergebnisse ersetzt. Die
 Versionsprüfung ignoriert auch verspätete Tagesdefinitionen nach einem Wechsel.
 Alle Katalogabfragen bleiben lesend, ohne Tickets oder Veröffentlichung.
+
+### Veröffentlichung: kurze Bestätigung statt dauerhaftem Status
+
+Racer (Endlos, Neon-Ring und Speedway), JackInvaders, Robby Quest und JackDoku
+zeigen erfolgreiche Veröffentlichungen über `createGameToast` für drei Sekunden.
+Die Meldung ist lokalisiert, passiv (`role=status`, kein Fokuswechsel), an den
+Spielstil angepasst und verschwindet ohne Layoutverschiebung. Erledigte
+Veröffentlichen-Buttons werden ausgeblendet; erneutes Senden bleibt gesperrt.
+Ladezustände und wiederholbare Fehler bleiben an der jeweiligen Aktion sichtbar.
+JackDoku behält die veröffentlichte Ergebnis-ID als sachliche Information für
+Löschanfragen, nicht als wiederkehrende Erfolgsmeldung. Seine vorhandenen
+Prüfungs-/Hinweis-Toasts bleiben davon unabhängig.
+
+Ein manueller Popover hält die Bestätigung über nativen Dialogen und im echten
+Vollbild sichtbar. Ohne Popover API wird sie innerhalb des aktuellen Dialogs
+fixiert; sie blockiert keine Eingaben. Timer werden bei erneuter Meldung,
+Schließen des zugehörigen Dialogs, Seitenwechsel und Entsorgung bereinigt.
+Robby bestätigt auch automatisch veröffentlichte Ergebnisse nach der nächsten
+Levelübergabe. Verspätete native Close-Events einer vorherigen Frage dürfen eine
+inzwischen gestartete neue Veröffentlichungsfrage nicht abbrechen.
+
+Robby Quests Start-/Pausenmenü verzichtet auf Begrüßungsüberschrift,
+Level-Erklärtext und separaten Sicherheitshinweis. Marke und aktueller Leveltitel
+bleiben zur Orientierung sichtbar. Auf großen Bildschirmen stehen Spielstart,
+Neustart, Levelauswahl und Datenschutz links, der Zugang zur Level-Bestenliste
+rechts; auf schmalen Geräten folgen sie untereinander. Bestätigungen für einen
+Neustart per Tastenkürzel, Fehler-/Verlustgründe und Levelergebnisse bleiben
+sichtbar. Beim normalen Pausieren erhält der Fortsetzen-Button den Fokus, nicht
+die ausgeblendete Überschrift.

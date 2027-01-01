@@ -131,7 +131,7 @@ function clearInput(){Object.assign(keyboard,emptyControls());drivingInput?.rese
 const controls=():Controls=>({...mergeDriving(keyboard,drivingInput?.read()??padInput),holdSpeed:holdSpeedEnabled});
 function showOverlay(){
  const finished=run.phase==='finished';overlay.hidden=false;results.hidden=!finished;runNote.hidden=!finished;document.getElementById('race-result-support')!.hidden=!finished;
- buttonLabel(start,finished?t.restart:started?t.resume:t.start);title.textContent=finished?t.timeUp:started?t.paused:t.ready;
+ buttonLabel(start,finished?t.restart:started?t.resume:t.start);title.textContent=finished?t.timeUp:started?t.paused:t.ready;title.hidden=!finished;
  body.textContent='';body.hidden=true;
  updateStory();
  if(finished){document.querySelector('#race-result-distance')!.textContent=(run.score.lastDistance/1000).toFixed(2)+' km';document.querySelector('#race-result-checkpoints')!.textContent=String(run.completed);document.querySelector('#race-result-overtakes')!.textContent=String(race.overtakes);document.querySelector('#race-result-points')!.textContent=numberFormat.format(run.score.points);document.querySelector('#race-result-near')!.textContent=String(run.score.nearMisses);document.querySelector('#race-result-combo')!.textContent='×'+run.score.bestCombo;document.querySelector('#race-result-top')!.textContent=String(Math.round(run.score.maxSpeed));}
@@ -182,7 +182,7 @@ function updateGameplayHud(){
  if(running)shell.dataset.state=run.phase==='countdown'?'countdown':'running';
  shell.dataset.phase=run.phase;shell.dataset.timeLeft=String(run.timeLeft);shell.dataset.checkpoints=String(run.completed);shell.dataset.boost=run.race.boostPhase;
 }
-function fatal(message:string){failed=true;running=false;audio.setPlaying(false);clearInput();shell.dataset.state='error';countdown.hidden=true;results.hidden=true;overlay.hidden=false;title.textContent='JackTools Racer';body.hidden=false;body.textContent=message;start.disabled=true;pause.disabled=true;restart.disabled=true;status.textContent=message;}
+function fatal(message:string){failed=true;running=false;audio.setPlaying(false);clearInput();shell.dataset.state='error';countdown.hidden=true;results.hidden=true;overlay.hidden=false;title.textContent='JackTools Racer';title.hidden=false;body.hidden=false;body.textContent=message;start.disabled=true;pause.disabled=true;restart.disabled=true;status.textContent=message;}
 start.addEventListener('click',()=>{if(run.phase==='finished')resetRun();else setRunning(true);});
 pause.addEventListener('click',()=>setRunning(!running,true));
 restart.addEventListener('click',resetRun);

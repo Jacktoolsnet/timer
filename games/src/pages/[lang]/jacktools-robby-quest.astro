@@ -1,5 +1,4 @@
 ---
-import GameStartNotice from '../../components/GameStartNotice.astro';
 import GameResultSupport from '../../components/GameResultSupport.astro';
 import GameSettingsButton from '../../components/GameSettingsButton.astro';
 import GameAudioSettings from '../../components/GameAudioSettings.astro';
@@ -45,11 +44,10 @@ const schema={'@context':'https://schema.org','@type':'VideoGame',name:'JackTool
      <button id="robby-quick-menu" type="button" aria-label={c.resultMenu} title={c.resultMenu}><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 6h14M5 12h14M5 18h14"/></svg></button></div>
      <GameResultSupport lang={lang}/>
     </section>
-    <div class="robby-menu" role="dialog" aria-labelledby="robby-title" aria-describedby="robby-body">
+    <div class="robby-menu" role="dialog" aria-labelledby="robby-title">
      <div class="robby-menu-intro">
      <div class="robby-menu-brand"><img src="/images/robby-quest.svg" width="54" height="54" alt=""/><span>JACKTOOLS<em>ROBBY QUEST</em></span><i aria-hidden="true">///</i></div>
-     <p id="robby-level-title" class="robby-level-tag">01 / {levelTitles[0]}</p><h2 id="robby-title" tabindex="-1">{c.ready}</h2><p id="robby-body">{levelBodies[0]}</p>
-     <GameStartNotice lang={lang} game="robby"/>
+     <p id="robby-level-title" class="robby-level-tag">01 / {levelTitles[0]}</p><h2 id="robby-title" tabindex="-1" hidden>{c.ready}</h2><p id="robby-body" hidden>{levelBodies[0]}</p>
      <div id="robby-result" hidden><span><RobbyEnergyIcon/><span class="robby-sr">{c.hearts}</span><b id="robby-final-hearts">0 / 8</b></span><span>{c.moves} <b id="robby-final-moves">0</b></span><span>{c.points}<b id="robby-final-points">0</b></span><span>{c.flowers}<b id="robby-final-flowers">0</b></span></div>
      </div>
      <div class="robby-menu-controls">
@@ -59,9 +57,9 @@ const schema={'@context':'https://schema.org','@type':'VideoGame',name:'JackTool
        <div class="robby-level-actions"><button id="robby-level-open" type="button" class="robby-level-picker" aria-controls="robby-journey" aria-expanded="false"><RaceIcon name="map"/><span>{c.chooseLevel}</span></button></div>
       </fieldset>
       <GameResultSupport lang={lang} id="robby-result-support" hidden/>
+      <div class="robby-menu-footer"><button id="robby-review" type="button" aria-controls="robby-entry" aria-haspopup="dialog"><RaceIcon name="privacy"/><span>{c.manage}</span></button></div>
      </div>
      <div class="robby-menu-extras"><button type="button" class="robby-board-open" data-robby-board-open><RaceIcon name="trophy"/><span>{b.title}</span><b data-robby-pending hidden></b></button><p id="robby-auto-publish-status" role="status" aria-live="polite" hidden></p></div>
-     <div class="robby-menu-footer"><button id="robby-review" type="button" aria-controls="robby-entry" aria-haspopup="dialog"><RaceIcon name="privacy"/><span>{c.manage}</span></button></div>
     </div>
     <section id="robby-journey" class="robby-journey" role="dialog" aria-labelledby="robby-journey-title" aria-describedby="robby-journey-body" hidden>
      <header class="robby-journey-heading"><button id="robby-level-back" type="button" aria-label={c.journeyBack} title={c.journeyBack}><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M19 12H5m6-6-6 6 6 6"/></svg></button><div><p class="robby-journey-eyebrow">JACKTOOLS / ROBBY QUEST</p><h2 id="robby-journey-title" tabindex="-1">{c.journeyTitle}</h2></div><button type="button" class="robby-journey-board" data-robby-board-open aria-label={b.title} title={b.title}><RaceIcon name="trophy"/></button></header>

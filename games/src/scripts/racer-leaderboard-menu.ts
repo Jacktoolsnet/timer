@@ -1,9 +1,11 @@
 import {createStableResults} from '../lib/stable-results';
+import {createGameToast} from '../lib/game-toast';
 import {createLeaderboardApi,LeaderboardError,type LeaderboardPeriod,type RunResult,type RankedRun,type PreviewEntry} from '../lib/racer-leaderboard';
 import type {copy} from '../lib/copy';
 type Labels=ReturnType<typeof copy>;
 /** UI and submission lifecycle stay separate from rendering and the local records store. */
 export function createLeaderboardMenu(shell:HTMLElement,t:Labels){
+ const toast=createGameToast(shell);
  const api=createLeaderboardApi(shell.dataset.apiBase||'');
  const el=<T extends HTMLElement>(selector:string)=>shell.querySelector<T>(selector)!;
  const details=el<HTMLDetailsElement>('#race-leaderboard'),rows=el('#race-board-rows'),listStatus=el('#race-board-status');
@@ -90,7 +92,7 @@ export function createLeaderboardMenu(shell:HTMLElement,t:Labels){
    const ticket=await current.ticket;if(!ticket)throw new LeaderboardError('racer_ticket_expired');
    const id=await api.submit(ticket,current.result);current.submitted=true;
    if(session!==current)return;
-   ownRunId=id;label(t.leaderboardSubmitted);submitStatus.textContent='';dialog.close();
+   ownRunId=id;section.hidden=true;submitStatus.textContent='';dialog.close();toast.show(t.leaderboardSubmitted);
    syncPeriods();if(details.open)await load();else details.open=true;
   }catch(error){
    if(session!==current)return;
@@ -104,6 +106,7 @@ export function createLeaderboardMenu(shell:HTMLElement,t:Labels){
  });
  return {
   start(seed:number){
+   toast.hide();
    if(dialog.open)dialog.close();previewVersion++;
    session={ticket:api.start(seed),result:null,submitted:false,busy:false};
    section.hidden=true;submitStatus.textContent='';submit.disabled=true;label(t.rankPreviewOpen);

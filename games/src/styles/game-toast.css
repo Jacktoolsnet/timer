@@ -1,0 +1,21 @@
+.game-toast{
+ --game-toast-accent:#8ce9ef;--game-toast-surface:#102a34;
+ box-sizing:border-box;position:fixed;inset:auto auto calc(20px + var(--game-safe-bottom,env(safe-area-inset-bottom,0px))) 50%;margin:0;
+ display:flex;align-items:center;gap:12px;width:max-content;max-width:min(480px,calc(100vw - 32px));padding:14px 20px 14px 14px;
+ border:1px solid var(--game-toast-accent);border-radius:14px;background:var(--game-toast-surface);color:#f0fff8;
+ box-shadow:0 12px 36px #0007,0 0 24px color-mix(in srgb,var(--game-toast-accent) 15%,transparent);
+ font:600 14px/1.5 system-ui,sans-serif;text-align:left;overflow-wrap:anywhere;pointer-events:none;z-index:1000;
+ visibility:hidden;opacity:0;transform:translate(-50%,8px)
+}
+.game-toast[hidden]{display:none!important}
+.game-toast[data-visible=true]{visibility:visible;opacity:1;transform:translate(-50%,0)}
+.game-toast::backdrop{background:transparent;pointer-events:none}
+.game-toast-icon{display:grid;place-items:center;flex:none;width:32px;height:32px;border:1px solid var(--game-toast-accent);border-radius:50%;background:color-mix(in srgb,var(--game-toast-accent) 16%,var(--game-toast-surface));color:var(--game-toast-accent)}
+.game-toast-icon svg{display:block;width:21px;height:21px;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#race-shell .game-toast,#circuit-shell .game-toast{--game-toast-accent:#76ecff;border-radius:8px}
+#classic-shell .game-toast{--game-toast-accent:#a5ecff;--game-toast-surface:#111f37}
+#robby-shell .game-toast{--game-toast-accent:#bcf5a6;--game-toast-surface:#182e24}
+#jackdoku-shell .game-toast{--game-toast-accent:var(--doku-accent-light);--game-toast-surface:#102b32}
+@media(prefers-reduced-motion:no-preference){.game-toast{transition:opacity .18s ease,transform .18s ease,visibility .18s}}
+@media(max-width:650px){.game-toast{bottom:calc(14px + var(--game-safe-bottom,env(safe-area-inset-bottom,0px)));padding:12px;font-size:13px;gap:10px}}
+@media(forced-colors:active){.game-toast{background:Canvas;color:CanvasText;border-color:CanvasText}.game-toast-icon{background:Canvas;color:CanvasText;border-color:CanvasText}}

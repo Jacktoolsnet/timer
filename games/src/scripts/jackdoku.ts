@@ -3,7 +3,6 @@ import {dokuDailyCopy} from '../lib/doku-daily-copy';
 import {createDokuLeaderboardApi} from '../lib/doku-leaderboard';
 import {createDokuLeaderboardMenu} from './doku-leaderboard-menu';
 import {createDokuLeaderboardPreview} from './doku-leaderboard-preview';
-import {dokuBoardCopy} from '../lib/doku-board-copy';
 import {createGameInformation} from '../lib/game-information';
 import {RUN_KEY,STATS_KEY,PEERS,assisted,conflicts,createRun,digits,enter,finished,nextHint,restore,serialize,undo,type Difficulty,type DisplayMode,type Run} from '../lib/jackdoku-engine';
 import {jackdokuCopy} from '../lib/jackdoku-copy';
@@ -415,7 +414,7 @@ if(shell){
   freePreview.invalidate();syncPlayMode();
  });
  const information=createGameInformation(entry,()=>pause());
- const leaderboard=createDokuLeaderboardMenu(shell,lang,{run:()=>run,mode:()=>playMode,allowed:()=>information.accepted&&!gameExitOpen(),save,published:()=>{showToast(dokuBoardCopy(lang).saved);dailyPreview.invalidate();freePreview.invalidate();syncPlayMode();}});
+ const leaderboard=createDokuLeaderboardMenu(shell,lang,{run:()=>run,mode:()=>playMode,allowed:()=>information.accepted&&!gameExitOpen(),save,published:()=>{dailyPreview.invalidate();freePreview.invalidate();syncPlayMode();}});
  shell.querySelectorAll<HTMLButtonElement>('[data-doku-play-mode]').forEach(button=>button.addEventListener('click',()=>choosePlayMode(button.dataset.dokuPlayMode as 'random'|'daily')));
  shell.querySelectorAll<HTMLInputElement>('input[name=doku-level]').forEach(input=>input.addEventListener('change',()=>syncPlayMode()));
  el('board-open').addEventListener('click',()=>{pause();leaderboard.show(undefined,{difficulty:chosenDifficulty(),period:'all'});});

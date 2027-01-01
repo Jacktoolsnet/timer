@@ -1,5 +1,4 @@
 ---
-import GameStartNotice from '../../components/GameStartNotice.astro';
 import GameResultSupport from '../../components/GameResultSupport.astro';
 import GameSettingsButton from '../../components/GameSettingsButton.astro';
 import GameAudioSettings from '../../components/GameAudioSettings.astro';
@@ -61,8 +60,8 @@ const schema={'@context':'https://schema.org','@type':'VideoGame',name:'JackInva
     <div class="classic-menu race-overlay-card" role="dialog" aria-labelledby="classic-title" aria-describedby="classic-body">
      <div class="race-menu-primary">
      <p class="race-menu-brand classic-wordmark"><img src="/images/jackinvaders.svg" width="36" height="36" alt=""/>JACK<em>INVADERS</em><span aria-hidden="true">///</span></p>
-     <h2 id="classic-title">{c.ready}</h2>
-     <GameStartNotice lang={lang} game="invaders"/><p id="classic-body">{c.pitch}</p>
+     <h2 id="classic-title" hidden>{c.ready}</h2>
+     <p id="classic-body" hidden></p>
      <div id="classic-result" hidden><span>{t.score}<b id="classic-final-score">0</b></span><span>{t.wave}<b id="classic-final-wave">1</b></span><span>{t.kills}<b id="classic-final-kills">0</b></span></div>
      <div id="invaders-submit-section" hidden><button type="button" class="race-menu-button" id="invaders-submit-run"><RaceIcon name="trophy"/><span data-label></span></button><p id="invaders-submit-status" role="status" aria-live="polite"></p></div>
      <GamePlayActions>

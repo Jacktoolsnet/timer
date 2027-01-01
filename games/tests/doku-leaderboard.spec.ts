@@ -56,7 +56,7 @@ test('completion previews neighbors and publishes only on approval; local ID sur
  await page.locator(`[data-cell="${last}"]`).click();await page.locator(`#doku-keypad [data-value="${run.solution[last]}"]`).click();await expect(page.locator('#doku-publish')).toBeVisible();
  await expect(page.locator('#doku-publish-rank')).toHaveText('Platz #2');await expect(page.locator('#doku-publish-rows tr[data-own=true]')).toHaveCount(1);await expect(page.locator('#doku-publish-rows th')).toHaveCount(0);expect(calls.some(c=>c.path.endsWith('/runs/'))).toBe(false);
  await page.screenshot({path:info.outputPath('doku-placement-preview.png')});
- await page.locator('#doku-publish-yes').click();await expect(page.locator('#doku-publish')).toBeHidden();await expect.poll(async()=>(await saved(page)).ranking?.runId).toBe(id);
+ await page.locator('#doku-publish-yes').click();await expect(page.locator('#doku-publish')).toBeHidden();await expect.poll(async()=>(await saved(page)).ranking?.runId).toBe(id);await expect(page.locator('[data-game-toast]')).toHaveText('Ergebnis veröffentlicht');await expect(page.locator('[data-game-toast]')).toBeVisible();
  const submitted=calls.find(c=>c.path.endsWith('/runs/'))!.body;expect(submitted.ticket).toBe(ticket);expect(submitted.result.solution).toBe(run.solution.join(''));expect(submitted.result.hints).toBe(0);
  await page.reload();await expect(page.locator('#doku-result')).toBeVisible();await expect(page.locator('#doku-publish')).toBeHidden();await page.locator('#doku-result-menu').click();await page.locator('#doku-board-open').click();
  await expect(page.locator('#doku-board-saved')).toContainText(id);await expect(page.locator('#doku-board-publish')).toBeHidden();expect(calls.filter(c=>c.path.endsWith('/runs/'))).toHaveLength(1);

@@ -79,6 +79,9 @@ function menu(kind:typeof menuKind,focus=true,reveal=false,decision=kind==='lost
  running=false;transportElapsed=null;impactElapsed=null;countdown=0;accumulator=0;previous=0;clear();menuKind=kind;shell.dataset.state=kind;overlay.hidden=false;el('countdown').hidden=true;
  const title=kind==='ready'?c.ready:kind==='won'?c.won:kind==='lost'?c.lost:kind==='restart'?c.restartTitle:kind==='error'?c.error:kind==='blocked'?c.blockedTitle:c.paused;
  el('title').textContent=title;el('body').textContent=kind==='won'?(levelIndex<ROBBY_LEVEL_COUNT-1?c.wonBody:c.completeBody):kind==='lost'?(game.death==='blast'?c.blastLost:c.lostBody):kind==='restart'?c.restartBody:kind==='blocked'?c.blockedBody:kind==='error'?c.error:levelBodies[levelIndex];
+ const quiet=kind==='ready'||kind==='paused';el('title').hidden=el('body').hidden=quiet;
+ const menuPanel=shell.querySelector<HTMLElement>('.robby-menu')!;
+ if(quiet)menuPanel.removeAttribute('aria-describedby');else menuPanel.setAttribute('aria-describedby','robby-body');
  el('quick-title').textContent=title;el('quick-body').textContent=el('body').textContent;
  el<HTMLButtonElement>('start').disabled=failed;el('start').querySelector('span')!.textContent=kind==='won'&&levelIndex<ROBBY_LEVEL_COUNT-1?c.nextLevel:kind==='paused'?c.resume:kind==='lost'||kind==='won'||kind==='restart'||kind==='blocked'?c.restart:c.start;
  el('cancel').hidden=kind!=='restart';
@@ -88,7 +91,7 @@ function menu(kind:typeof menuKind,focus=true,reveal=false,decision=kind==='lost
  // A failed gate opening can show this menu on the explosion tick. Let its
  // discharge finish instead of suspending the AudioContext before it is heard.
  if(kind!=='blocked'&&kind!=='lost'){explosionAudio?.stop();resultAudio?.stop();}
- suspendIfIdle();if(focus)el(decision?'quick-restart':'title').focus({preventScroll:true});
+ suspendIfIdle();if(focus)el(decision?'quick-restart':quiet?'start':'title').focus({preventScroll:true});
 }
 function result(kind:'lost'|'blocked'){
  clear();accumulator=0;previous=0;transportElapsed=null;impactElapsed=null;countdown=0;

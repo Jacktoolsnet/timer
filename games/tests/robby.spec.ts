@@ -631,7 +631,7 @@ test('laptop pause menus use two columns and fit short viewports in all four lan
   for(const viewport of [{width:1366,height:768},{width:1280,height:720},{width:1024,height:600}]){
    await page.setViewportSize(viewport);await page.locator('#robby-shell').scrollIntoViewIfNeeded();
    const layout=await page.locator('#robby-shell').evaluate(shell=>{
-    const menu=shell.querySelector('.robby-menu')!,intro=shell.querySelector('.robby-menu-intro')!,controls=shell.querySelector('.robby-menu-controls')!;
+    const menu=shell.querySelector('.robby-menu')!,intro=shell.querySelector('.robby-menu-controls')!,controls=shell.querySelector('.robby-menu-extras')!;
     const a=intro.getBoundingClientRect(),b=controls.getBoundingClientRect();
     const header=document.querySelector('.site-header')!.getBoundingClientRect().height;
     return {height:shell.getBoundingClientRect().height,header,display:getComputedStyle(menu).display,sideBySide:a.right<=b.left+1,sameTop:Math.abs(a.top-b.top)<2,
@@ -921,7 +921,7 @@ test('wide fullscreen pause menus use two columns even above 900px height withou
   await page.locator('.robby-hud .robby-fullscreen').click();await expect.poll(()=>page.evaluate(()=>document.fullscreenElement?.id)).toBe('robby-shell');
   await start(page);await page.locator('#robby-pause').click();
   const layout=await page.locator('#robby-shell').evaluate(shell=>{
-   const menu=shell.querySelector('.robby-menu')!,intro=shell.querySelector('.robby-menu-intro')!.getBoundingClientRect(),controls=shell.querySelector('.robby-menu-controls')!.getBoundingClientRect();
+   const menu=shell.querySelector('.robby-menu')!,intro=shell.querySelector('.robby-menu-controls')!.getBoundingClientRect(),controls=shell.querySelector('.robby-menu-extras')!.getBoundingClientRect();
    return {display:getComputedStyle(menu).display,sideBySide:intro.right<=controls.left+1,sameTop:Math.abs(intro.top-controls.top)<2,
     overflow:[shell,menu,shell.querySelector('#robby-overlay')!].some(el=>el.scrollHeight>el.clientHeight+2||el.scrollWidth>el.clientWidth+2)};
   });

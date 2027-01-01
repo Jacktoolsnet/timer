@@ -4,6 +4,7 @@ import {createRaceDrivingInput} from '../lib/race-driving-input';
 import {selectedVehicle} from '../lib/vehicle-selection';
 import {trafficVehicle} from '../lib/race-vehicle';
 import {createStableResults} from '../lib/stable-results';
+import {createGameToast} from '../lib/game-toast';
 import {updateDraftIndicator} from '../lib/draft-indicator';
 import {circuitTrack} from '../lib/circuit-tracks';
 import {damageFraction,speedLimit} from '../lib/race-damage';
@@ -23,6 +24,7 @@ const shell=document.querySelector<HTMLElement>('#circuit-shell')!,stage=documen
 const track=circuitTrack(shell.dataset.track||'neon-ring');
 const t=JSON.parse(shell.dataset.copy!) as typeof circuitCopy.en,common=JSON.parse(shell.dataset.common!);
 const el=(id:string)=>document.querySelector<HTMLElement>('#circuit-'+id)!,button=(id:string)=>el(id) as HTMLButtonElement;
+const toast=createGameToast(shell);
 function freshRun(){const next=createCircuitRun(track.course,track.laps);next.player.vehicleId=selectedVehicle();next.cars.filter(c=>c.id!==0).forEach((c,i)=>c.vehicleId=trafficVehicle(i));return next;}
 let run=freshRun(),running=false,started=false,failed=false,lineEnabled=true,hold=false,previous=0,accumulator=0,binding:BindingAction|null=null,lastCue='',laps=0,bestVisit=Infinity;
 const keyboard=emptyControls(),bindings:KeyBindings={...DEFAULT_BINDINGS},gamepad=createGamepadReader();let analog=emptyControls();
@@ -42,7 +44,7 @@ function updateClassification(){
 }
 function clear(){Object.assign(keyboard,emptyControls());analog=emptyControls();drivingInput?.reset();}
 function controls(){return {...mergeDriving(keyboard,drivingInput?.read()??analog),holdSpeed:hold};}
-function menu(){button('publish').hidden=run.phase!=='finished';button('restart').hidden=run.phase==='finished';el('overlay').hidden=false;button('pause').disabled=true;el('title').textContent=run.phase==='finished'?t.finished:started?t.pause:t.ready;el('body').textContent=t.rules;button('start').querySelector('span')!.textContent=run.phase==='finished'?t.restart:started?t.resume:t.start;el('result').hidden=run.phase!=='finished';el('result-support').hidden=run.phase!=='finished';}
+function menu(){button('publish').hidden=run.phase!=='finished'||!!published;button('restart').hidden=run.phase==='finished';el('overlay').hidden=false;button('pause').disabled=true;el('title').textContent=run.phase==='finished'?t.finished:started?t.pause:t.ready;el('title').hidden=run.phase!=='finished';el('body').textContent=t.rules;button('start').querySelector('span')!.textContent=run.phase==='finished'?t.restart:started?t.resume:t.start;el('result').hidden=run.phase!=='finished';el('result-support').hidden=run.phase!=='finished';}
 function pause(){if(!running)return;running=false;clear();audio.setPlaying(false);previous=0;accumulator=0;shell.dataset.state=run.phase==='finished'?'finished':'paused';binding=null;syncBindings();menu();scene?.draw(run,lineEnabled);button('start').focus({preventScroll:true});}
 function start(){
  if(failed||gameExitOpen())return;entry.request(()=>{
@@ -51,7 +53,7 @@ function start(){
   running=true;started=true;clear();previous=0;accumulator=0;el('overlay').hidden=true;button('pause').disabled=false;shell.dataset.state='countdown';stage.focus({preventScroll:true});audio.setPlaying(true);
  });
 }
-function reset(){button('publish').hidden=true;classificationVersion='';generation++;published=null;maxSpeed=0;button('publish').disabled=false;el('publish-status').textContent='';run=freshRun();laps=0;started=false;lastCue='';el('result').hidden=true;el('result-support').hidden=true;clear();audioRace.boostCount=0;scene?.draw(run,lineEnabled);hud();}
+function reset(){toast.hide();button('publish').hidden=true;classificationVersion='';generation++;published=null;maxSpeed=0;button('publish').disabled=false;el('publish-status').textContent='';run=freshRun();laps=0;started=false;lastCue='';el('result').hidden=true;el('result-support').hidden=true;clear();audioRace.boostCount=0;scene?.draw(run,lineEnabled);hud();}
 connectGameExit(shell,{hasProgress:()=>started&&run.phase!=='finished'&&!failed,pause});
 const audioSettings=connectGameAudioSettings(shell,{
  controls:audioControls,
@@ -70,7 +72,7 @@ button('publish').addEventListener('click',async()=>{
   const verification=await ticket;if(!verification)throw new Error('offline');
   const elapsedMs=Math.round(finishedRun.player.finishTime!*1000);
   const id=await api.submit(verification,{points:21600000-elapsedMs,distanceMm:Math.round(finishedRun.course.length*finishedRun.laps*1000),checkpoints:finishedRun.laps,elapsedMs,overtakes:0,nearMisses:0,missions:0,collisions:finishedRun.collisions,maxSpeedKmh:Math.min(385,Math.ceil(maxSpeed*3.6))});
-  if(generation!==ownGeneration)return;published=id;el('publish-status').textContent=t.saved;void loadBoard();
+  if(generation!==ownGeneration)return;published=id;el('publish-status').textContent='';button('publish').hidden=true;toast.show(t.saved);void loadBoard();
  }catch{if(generation===ownGeneration){el('publish-status').textContent=t.unavailable;button('publish').disabled=false;}}
 });
 async function loadBoard(){
@@ -136,7 +138,7 @@ function hud(){
  document.querySelector('#circuit-damage')!.textContent=(damageFraction(p)*100).toFixed(1)+' %';document.querySelector('#circuit-speed-limit')!.textContent=Math.round(speedLimit(p)*3.6)+' km/h';document.querySelector<HTMLElement>('#circuit-condition')!.dataset.damaged=String(damageFraction(p)>0);shell.dataset.damage=String(damageFraction(p));updateDraftIndicator(shell,'circuit',p.draft);
  shell.dataset.vehicle=p.vehicleId;shell.dataset.distance=String(p.distance);shell.dataset.speed=String(p.speed);shell.dataset.lap=String(p.completed);shell.dataset.position=String(circuitPosition(run));
 }
-function fatal(){failed=true;pause();el('title').textContent=t.error;el('body').textContent='';button('start').disabled=true;button('restart').disabled=true;shell.dataset.state='error';el('overlay').hidden=false;audio.setPlaying(false);}
+function fatal(){failed=true;pause();el('title').textContent=t.error;el('title').hidden=false;el('body').textContent='';button('start').disabled=true;button('restart').disabled=true;shell.dataset.state='error';el('overlay').hidden=false;audio.setPlaying(false);}
 canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();fatal();});
 try{
  scene=createCircuitScene(canvas,stage,track.course);button('start').disabled=false;button('restart').disabled=false;shell.dataset.state='ready';menu();hud();scene.draw(run,lineEnabled);
@@ -161,5 +163,5 @@ try{
   hud();if(running||scene!.dirty)scene!.draw(run,lineEnabled);
  });
 }catch(error){console.error('JackTools Racer circuit:',error);fatal();}
-window.addEventListener('pagehide',()=>{drivingInput?.dispose();scene?.renderer.setAnimationLoop(null);scene?.dispose();audio.dispose();clear();},{once:true});
+window.addEventListener('pagehide',()=>{toast.dispose();drivingInput?.dispose();scene?.renderer.setAnimationLoop(null);scene?.dispose();audio.dispose();clear();},{once:true});
 window.addEventListener('pageshow',e=>{if(e.persisted)location.reload();});

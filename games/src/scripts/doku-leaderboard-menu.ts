@@ -4,9 +4,11 @@ import {createDokuLeaderboardApi,formatDokuTime,dokuFinalResult,DOKU_RULESET,LEA
 import {dokuBoardCopy} from '../lib/doku-board-copy';
 import {jackdokuCopy} from '../lib/jackdoku-copy';
 import {createStableResults} from '../lib/stable-results';
+import {createGameToast} from '../lib/game-toast';
 import type {Run,Difficulty} from '../lib/jackdoku-engine';
 import type {Language} from '../lib/i18n';
 export function createDokuLeaderboardMenu(shell:HTMLElement,lang:Language,options:{run:()=>Run;mode:()=>'random'|'daily';allowed:()=>boolean;save:(run?:Run)=>void;published:()=>void}){
+ const toast=createGameToast(shell);
  const q=dokuDailyCopy(lang),t=dokuBoardCopy(lang),c=jackdokuCopy[lang],api=createDokuLeaderboardApi(shell.dataset.apiBase||'');
  const el=<T extends HTMLElement=HTMLElement>(id:string)=>shell.querySelector<T>('#doku-'+id)!;
  const dialog=el<HTMLDialogElement>('leaderboard'),offer=el<HTMLDialogElement>('publish');
@@ -28,7 +30,7 @@ export function createDokuLeaderboardMenu(shell:HTMLElement,lang:Language,option
   const run=options.run(),ranking=run.ranking,matched=(boardMode==='daily'?!!day&&run.daily?.day===day:!run.daily)&&run.difficulty===difficulty;
   el('board-publish').hidden=!matched||!dokuFinalResult(run)||!ranking||!!ranking.runId;
   el('board-saved').hidden=!matched||!ranking?.runId;
-  if(ranking?.runId)el('board-saved').textContent=t.saved+' · ID: '+ranking.runId;
+  if(ranking?.runId)el('board-saved').textContent='ID: '+ranking.runId;
  }
  async function load(){
   if(!dialog.open||(boardMode==='daily'&&!day))return;const request=++version,selected=difficulty,selectedDay=day,selectedPeriod=day?'all':period;
@@ -88,7 +90,7 @@ export function createDokuLeaderboardMenu(shell:HTMLElement,lang:Language,option
   busy=true;el<HTMLButtonElement>('publish-yes').disabled=true;el<HTMLButtonElement>('publish-skip').disabled=true;el('publish-status').textContent=t.saving;
   try{
    const id=await api.submit(run.ranking.ticket,result);run.ranking.runId=id;
-   if(options.run()===run){options.save();options.published();}closeOffer();sync();if(dialog.open)void load();
+   const current=options.run()===run;if(current)options.save();closeOffer();sync();if(current){options.published();toast.show(t.saved);}if(dialog.open)void load();
   }catch(error){
    if(currentOffer!==run)return;
    const rejected=error instanceof LeaderboardError&&/^doku_(ticket|result|board)/.test(error.code);
@@ -106,6 +108,6 @@ export function createDokuLeaderboardMenu(shell:HTMLElement,lang:Language,option
   },
   show(task?:DokuDailyTask,freeSelection?:{difficulty:Difficulty;period:LeaderboardPeriod}){dailySelection=task;difficulty=freeSelection?.difficulty??options.run().difficulty;if(freeSelection)period=freeSelection.period;dialog.showModal();void configureBoard(options.mode());el('board-title').focus({preventScroll:true});},
   offer:(run:Run)=>showOffer(run),
-  close(){closeOffer();if(dialog.open)dialog.close();version++;},
+  close(){toast.hide();closeOffer();if(dialog.open)dialog.close();version++;},
  };
 }
