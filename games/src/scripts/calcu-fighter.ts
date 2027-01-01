@@ -199,8 +199,7 @@ if(shell){
  function renderDojoMenu(){
   const paused=!!run&&phase==='paused',earned=progress.belts[selectedDojo],passed=progress.passed[selectedDojo],unlocked=dojoUnlocked(progress,selectedDojo),index=DOJO_IDS.indexOf(selectedDojo);
   for(const [i,id] of DOJO_IDS.entries()){
-   const rank=progress.belts[id],color=BELT_COLORS[rank],legend=shell!.querySelector<HTMLElement>(`[data-dojo-progress=${id}]`)!;
-   legend.querySelector('i')!.style.setProperty('--belt',color);legend.querySelector('i')!.style.color=rank>=6?'#fff2d6':'#08252b';legend.querySelector('b')!.textContent=d.belts[rank];legend.title=d.names[i]+' · '+d.belts[rank];
+   const rank=progress.belts[id],color=BELT_COLORS[rank];
    const badge=shell!.querySelector<HTMLElement>(`[data-dojo-current=${id}]`)!;badge.style.setProperty('--belt',color);badge.querySelector('b')!.textContent=d.belts[rank];badge.title=d.belt+' '+d.belts[rank];
    shell!.querySelector(`[data-dojo-choice=${id}]`)!.setAttribute('aria-label',`${d.names[i]} · ${d.earned}: ${d.belt} ${d.belts[rank]}`);
   }
@@ -209,7 +208,7 @@ if(shell){
   shell!.querySelectorAll<HTMLButtonElement>('[data-dojo-belt]').forEach(button=>{
    const rank=Number(button.dataset.dojoBelt),locked=rank>unlocked;
    button.setAttribute('aria-pressed',String(rank===selectedBelt));button.dataset.earned=String(rank<=passed);button.dataset.locked=String(locked);
-   button.querySelector('b')!.textContent=rank<=passed?'✓':locked?'':'→';button.querySelector<SVGElement>('[data-dojo-lock]')!.toggleAttribute('hidden',!locked);button.disabled=paused||locked;
+   button.querySelector('b')!.textContent=rank<=passed?'✓':locked?'':'→';button.querySelector<HTMLElement>('[data-dojo-lock]')!.toggleAttribute('hidden',!locked);button.disabled=paused||locked;
    button.setAttribute('aria-label',`${d.belt} ${d.belts[rank]} · ${d.range} ${dojoLimit(rank)}${[2,5,8].includes(rank)?' · '+d.unknown:''} · ${locked?d.locked:rank<=passed?d.earned:d.next}`);
   });
   el('dojo-play').querySelector('span')!.textContent=paused?d.resume:d.practice;el('dojo-exam').querySelector('span')!.textContent=paused?d.restart:earned===8?d.master:d.exam;

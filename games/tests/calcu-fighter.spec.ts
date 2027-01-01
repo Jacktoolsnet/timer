@@ -197,14 +197,20 @@ async function dojoRound(page:Page,id:DojoId,belt:number,exam:boolean,correct=10
  for(let i=0;i<10;i++){const q=questions[i],value=i<correct?q.value:q.choices.find(v=>v!==q.value)!;await page.locator(`[data-fighter-answer="${q.choices.indexOf(value)}"]`).click();await page.clock.runFor(1550);}
  await page.clock.runFor(2400);await expect(page.locator('#fighter-shell')).toHaveAttribute('data-state','result');
 }
-test('five dojo cards, nine belts and the five-part headband legend fit large screens; narrow screens never overflow horizontally',async({page},info)=>{
- await openDojos(page);await expect(page.locator('.dojo-choices h3')).toHaveCount(0);await expect(page.locator('#fighter-dojo-range,.dojo-practice-hint')).toHaveCount(0);await expect(page.locator('[data-dojo-choice]')).toHaveCount(5);await expect(page.locator('[data-dojo-belt]')).toHaveCount(9);await expect(page.locator('[data-dojo-progress]')).toHaveCount(5);await expect(page.locator('#fighter-shell')).toHaveAttribute('data-headband','0,0,0,0,0');
- for(const viewport of [{width:1440,height:940},{width:1280,height:720},{width:1280,height:801},{width:1440,height:820},{width:390,height:844},{width:320,height:568}]){
+test('five dojo cards and nine square belt tiles fit large screens; narrow screens never overflow horizontally',async({page},info)=>{
+ await openDojos(page);await expect(page.locator('.dojo-choices h3')).toHaveCount(0);await expect(page.locator('#fighter-dojo-range,.dojo-practice-hint,.dojo-exam-rule')).toHaveCount(0);await expect(page.locator('[data-dojo-choice]')).toHaveCount(5);await expect(page.locator('[data-dojo-belt]')).toHaveCount(9);await expect(page.locator('.dojo-legend,[data-dojo-progress]')).toHaveCount(0);await expect(page.locator('#fighter-shell')).toHaveAttribute('data-headband','0,0,0,0,0');
+ for(const viewport of [{width:1920,height:1080},{width:1440,height:940},{width:1280,height:720},{width:1280,height:801},{width:1440,height:820},{width:1024,height:768},{width:390,height:844},{width:320,height:568}]){
   await page.setViewportSize(viewport);await page.clock.runFor(80);expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth&&document.documentElement.scrollHeight<=innerHeight+1)).toBe(true);
   if(viewport.width>650)expect(await page.locator('#fighter-overlay').evaluate(el=>el.scrollHeight-el.clientHeight)).toBeLessThanOrEqual(1);
+  const beltRows=new Map<number,number>();
   for(let rank=0;rank<9;rank++){
-   const tile=page.locator(`[data-dojo-belt="${rank}"]`),rect=await tile.boundingBox();expect(rect).not.toBeNull();expect(Math.abs(rect!.width-rect!.height)).toBeLessThanOrEqual(1);
-   if(rank===0)await expect(tile).toBeEnabled();else await expect(tile).toBeDisabled();await expect(tile.locator('[data-dojo-lock]')).toBeVisible({visible:rank>0});
+   const tile=page.locator(`[data-dojo-belt="${rank}"]`),rect=await tile.boundingBox();expect(rect).not.toBeNull();expect(Math.abs(rect!.width-rect!.height)).toBeLessThanOrEqual(1);beltRows.set(Math.round(rect!.y),(beltRows.get(Math.round(rect!.y))??0)+1);if(viewport.width>=1100)expect(rect!.width).toBeGreaterThan(100);
+   if(rank===0)await expect(tile).toBeEnabled();else await expect(tile).toBeDisabled();if(rank===0)await expect(tile.locator('[data-dojo-lock]')).toBeHidden();else{await expect(tile.locator('[data-dojo-lock]')).toBeVisible();const lock=await tile.locator('[data-dojo-lock] svg').boundingBox();expect(lock!.x+lock!.width).toBeLessThanOrEqual(rect!.x+rect!.width);expect(lock!.y+lock!.height).toBeLessThanOrEqual(rect!.y+rect!.height);}
+  }
+  expect([...beltRows.values()]).toEqual(viewport.width>=1100?[5,4]:[3,3,3]);
+  if(viewport.width>=1100){
+   const rects=await Promise.all([0,4,5,8].map(rank=>page.locator(`[data-dojo-belt="${rank}"]`).boundingBox()));
+   expect(Math.abs((rects[0]!.x+rects[1]!.x+rects[1]!.width)-(rects[2]!.x+rects[3]!.x+rects[3]!.width))).toBeLessThanOrEqual(1);
   }
   for(const [i,id] of DOJO_IDS.entries()){
    const card=page.locator(`[data-dojo-choice=${id}]`),image=await card.locator('img').boundingBox(),label=await card.locator('.dojo-choice-name').boundingBox();
