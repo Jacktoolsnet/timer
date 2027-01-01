@@ -202,6 +202,10 @@ test('five dojo cards, nine belts and the five-part headband legend fit large sc
  for(const viewport of [{width:1440,height:940},{width:1280,height:720},{width:1280,height:801},{width:1440,height:820},{width:390,height:844},{width:320,height:568}]){
   await page.setViewportSize(viewport);await page.clock.runFor(80);expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth&&document.documentElement.scrollHeight<=innerHeight+1)).toBe(true);
   if(viewport.width>650)expect(await page.locator('#fighter-overlay').evaluate(el=>el.scrollHeight-el.clientHeight)).toBeLessThanOrEqual(1);
+  for(let rank=0;rank<9;rank++){
+   const tile=page.locator(`[data-dojo-belt="${rank}"]`),rect=await tile.boundingBox();expect(rect).not.toBeNull();expect(Math.abs(rect!.width-rect!.height)).toBeLessThanOrEqual(1);
+   if(rank===0)await expect(tile).toBeEnabled();else await expect(tile).toBeDisabled();await expect(tile.locator('[data-dojo-lock]')).toBeVisible({visible:rank>0});
+  }
   for(const [i,id] of DOJO_IDS.entries()){
    const card=page.locator(`[data-dojo-choice=${id}]`),image=await card.locator('img').boundingBox(),label=await card.locator('.dojo-choice-name').boundingBox();
    expect(image).not.toBeNull();expect(label).not.toBeNull();expect(Math.abs(image!.width-image!.height)).toBeLessThanOrEqual(1);expect(label!.y).toBeGreaterThanOrEqual(image!.y+image!.height);
@@ -212,7 +216,7 @@ test('five dojo cards, nine belts and the five-part headband legend fit large sc
  }
 });
 test('dojo practice has no deadline, includes x before the equals sign at Orange/Violet/Black, and never starts a publish ticket',async({page})=>{
- await openDojos(page);
+ await page.addInitScript(key=>localStorage.setItem(key,JSON.stringify({version:1,belts:{plus:1,mixed:4,divide:7}})),DOJO_PROGRESS_KEY);await openDojos(page);
  for(const [id,belt] of [['plus',2],['mixed',5],['divide',8]] as const){
   await page.locator(`[data-dojo-choice=${id}]`).click();await page.locator(`[data-dojo-belt="${belt}"]`).click();await page.locator('#fighter-dojo-play').click();await page.clock.runFor(3400);await expect(page.locator('#fighter-timer')).toBeHidden();await page.clock.runFor(60000);await expect(page.locator('#fighter-shell')).toHaveAttribute('data-state','question');
   const seed=Number(await page.locator('#fighter-shell').getAttribute('data-seed')),q=dojoQuestions(seed,id,belt)[0];await page.locator(`[data-fighter-answer="${q.choices.indexOf(q.value)}"]`).click();await page.clock.runFor(1550);await expect(page.locator('#fighter-equation')).toContainText('x');await expect(page.locator('#fighter-equation')).not.toContainText('?');
@@ -220,11 +224,16 @@ test('dojo practice has no deadline, includes x before the equals sign at Orange
  }
  expect(mocks.get(page)!.starts).toBe(0);expect(mocks.get(page)!.publishes).toBe(0);
 });
-test('practice cannot promote; 8/10 earns the next belt only in that dojo, survives reload and failures never remove a belt',async({page},info)=>{
- await openDojos(page);await page.locator('[data-dojo-belt="4"]').click();await expect(page.locator('#fighter-dojo-exam')).toBeDisabled();await dojoRound(page,'plus',4,false);expect(await page.evaluate(key=>localStorage.getItem(key),DOJO_PROGRESS_KEY)).toBeNull();await expect(page.locator('#fighter-publish-open')).toBeHidden();await page.locator('#fighter-result-menu').click();
- await dojoRound(page,'plus',1,true,8);await expect(page.locator('#fighter-dojo-award')).toHaveAttribute('data-promoted','true');await expect(page.locator('#fighter-award-belt')).toContainText(dojoCopy.de.belts[1]);await expect(page.locator('#fighter-shell')).toHaveAttribute('data-headband','1,0,0,0,0');await page.screenshot({path:info.outputPath('yellow-belt-earned.png')});
- await page.reload();await expect(page.locator('#fighter-shell')).toHaveAttribute('data-headband','1,0,0,0,0');await expect(page.locator('[data-dojo-belt="2"]')).toHaveAttribute('aria-pressed','true');await expect(page.locator('[data-dojo-current=plus]')).toHaveText(dojoCopy.de.belts[1]);await expect(page.locator('[data-dojo-current=minus]')).toHaveText(dojoCopy.de.belts[0]);
- await dojoRound(page,'minus',1,true,7);await expect(page.locator('#fighter-menu-title')).toHaveText(dojoCopy.de.tryAgain);const progress=await page.evaluate(key=>JSON.parse(localStorage.getItem(key)!),DOJO_PROGRESS_KEY);expect(progress.belts).toEqual({plus:1,minus:0,multiply:0,divide:0,mixed:0});expect(mocks.get(page)!.starts).toBe(0);
+test('only exams unlock colours: practice and 7/10 do not; White then Yellow unlock the next tiles only in their dojo and persist',async({page},info)=>{
+ await openDojos(page);await expect(page.locator('[data-dojo-belt="4"]')).toBeDisabled();await expect(page.locator('#fighter-dojo-exam')).toBeEnabled();
+ await page.locator('[data-dojo-belt="8"]').dispatchEvent('click');await expect(page.locator('[data-dojo-belt="0"]')).toHaveAttribute('aria-pressed','true');
+ await dojoRound(page,'plus',0,false);expect(await page.evaluate(key=>localStorage.getItem(key),DOJO_PROGRESS_KEY)).toBeNull();await expect(page.locator('#fighter-publish-open')).toBeHidden();await page.locator('#fighter-result-menu').click();await expect(page.locator('[data-dojo-belt="1"]')).toBeDisabled();
+ await dojoRound(page,'plus',0,true,7);await expect(page.locator('#fighter-menu-title')).toHaveText(dojoCopy.de.tryAgain);await page.locator('#fighter-result-menu').click();await expect(page.locator('[data-dojo-belt="1"]')).toBeDisabled();
+ await dojoRound(page,'plus',0,true,8);await expect(page.locator('#fighter-dojo-award')).toHaveAttribute('data-promoted','true');await page.locator('#fighter-result-menu').click();await expect(page.locator('[data-dojo-belt="1"]')).toBeEnabled();await expect(page.locator('[data-dojo-belt="2"]')).toBeDisabled();
+ await page.locator('[data-dojo-choice=minus]').click();await expect(page.locator('[data-dojo-belt="1"]')).toBeDisabled();
+ await dojoRound(page,'plus',1,true,8);await expect(page.locator('#fighter-award-belt')).toContainText(dojoCopy.de.belts[1]);await expect(page.locator('#fighter-shell')).toHaveAttribute('data-headband','1,0,0,0,0');await page.screenshot({path:info.outputPath('yellow-belt-earned.png')});
+ await page.reload();await expect(page.locator('#fighter-shell')).toHaveAttribute('data-headband','1,0,0,0,0');await expect(page.locator('[data-dojo-belt="2"]')).toHaveAttribute('aria-pressed','true');await expect(page.locator('[data-dojo-belt="2"]')).toBeEnabled();await expect(page.locator('[data-dojo-belt="3"]')).toBeDisabled();await expect(page.locator('[data-dojo-current=plus]')).toHaveText(dojoCopy.de.belts[1]);await expect(page.locator('[data-dojo-current=minus]')).toHaveText(dojoCopy.de.belts[0]);
+ await dojoRound(page,'minus',0,true,7);await expect(page.locator('#fighter-menu-title')).toHaveText(dojoCopy.de.tryAgain);const progress=await page.evaluate(key=>JSON.parse(localStorage.getItem(key)!),DOJO_PROGRESS_KEY);expect(progress.version).toBe(2);expect(progress.passed).toEqual({plus:1,minus:-1,multiply:-1,divide:-1,mixed:-1});expect(progress.belts).toEqual({plus:1,minus:0,multiply:0,divide:0,mixed:0});expect(mocks.get(page)!.starts).toBe(0);
 });
 test('all five dojo soundtracks are local, gesture-started, distinct and pause with training',async({page})=>{
  await page.addInitScript(key=>{localStorage.setItem(key,JSON.stringify({sound:false,music:true}));const Native=window.Audio;window.Audio=class extends Native{constructor(src?:string){super(src);(window as any).__dojoSong=this;}};},settings);
@@ -243,7 +252,7 @@ test('the wooden dummy reacts to correct and wrong answers; five independently e
  const wrong=q[1].choices.findIndex(v=>v!==q[1].value);await page.locator(`[data-fighter-answer="${wrong}"]`).click();await page.clock.runFor(750);await expect(page.locator('#fighter-cpu-score')).toHaveAttribute('aria-valuenow','1');await page.screenshot({path:info.outputPath('dummy-return-strike.png')});await page.locator('#fighter-pause').click();await page.locator('#fighter-end-session').click();await page.locator('[data-fighter-mode=duel]').click();await expect(page.locator('#fighter-shell')).toHaveAttribute('data-headband','1,2,4,6,8');
 });
 test('blocked belt storage keeps the award for the current visit and shows an honest toast',async({page})=>{
- await page.addInitScript(key=>{const original=Storage.prototype.setItem;Storage.prototype.setItem=function(k,v){if(k===key)throw new DOMException('blocked');return original.call(this,k,v);};},DOJO_PROGRESS_KEY);await openDojos(page);await dojoRound(page,'plus',1,true,8);await expect(page.locator('#fighter-shell')).toHaveAttribute('data-headband','1,0,0,0,0');await expect(page.locator('[data-game-toast-message]')).toHaveText(dojoCopy.de.noSave);await page.reload();await expect(page.locator('#fighter-shell')).toHaveAttribute('data-headband','0,0,0,0,0');
+ await page.addInitScript(key=>{const original=Storage.prototype.setItem;Storage.prototype.setItem=function(k,v){if(k===key)throw new DOMException('blocked');return original.call(this,k,v);};},DOJO_PROGRESS_KEY);await openDojos(page);await dojoRound(page,'plus',0,true,8);await expect(page.locator('[data-game-toast-message]')).toHaveText(dojoCopy.de.noSave);await page.locator('#fighter-result-menu').click();await expect(page.locator('[data-dojo-belt="1"]')).toBeEnabled();await page.reload();await expect(page.locator('[data-dojo-belt="1"]')).toBeDisabled();await expect(page.locator('#fighter-shell')).toHaveAttribute('data-headband','0,0,0,0,0');
 });
 
 
@@ -268,7 +277,7 @@ test('dojo headbands use only the earned dojo belt, not the practice rank; duel 
   await page.locator(`[data-dojo-choice=${id}]`).click();await page.clock.runFor(80);
   await expect.poll(band).toEqual({base:BELT_COLORS[[1,2,4,6,8][i]],segments:[]});
  }
- await page.locator('[data-dojo-choice=minus]').click();await page.locator('[data-dojo-belt="8"]').click();await page.clock.runFor(80);await expect.poll(band).toEqual({base:BELT_COLORS[2],segments:[]});
+ await page.locator('[data-dojo-choice=minus]').click();await page.locator('[data-dojo-belt="3"]').click();await page.clock.runFor(80);await expect.poll(band).toEqual({base:BELT_COLORS[2],segments:[]});
  await page.locator('#fighter-dojo-play').click();await page.clock.runFor(3400);await expect.poll(band).toEqual({base:BELT_COLORS[2],segments:[]});await page.screenshot({path:info.outputPath('solid-orange-dojo-headband.png')});
  await page.locator('#fighter-pause').click();await page.locator('#fighter-end-session').click();await page.locator('[data-fighter-mode=duel]').click();await page.clock.runFor(80);
  await expect.poll(band).toEqual({base:'#16dce7',segments:[1,2,4,6,8].map(n=>BELT_COLORS[n])});
