@@ -138,11 +138,11 @@ export class FighterRenderer {
   limb(p.limbs.frontLeg,false);shoe(p.limbs.frontLeg,p.feet?.frontLeg??0);if(Math.cos(p.yaw)<=-.15){limb(p.limbs.frontArm,true);glove(p.limbs.frontArm);}
   // Ribbons, head and expression preserve the approved friendly silhouette.
   c.save();c.translate(p.head.x,p.head.y);c.rotate(p.headTilt??0);const t=s.reduced?0:s.time/1000;
-  const bandColor=role==='master'?'#18222b':facing===1&&s.training&&s.activeBelt?s.activeBelt:color;
+  const bandColor=role==='master'?'#18222b':facing===1&&(s.training||s.exam)&&s.activeBelt?s.activeBelt:color;
   c.fillStyle=bandColor;c.strokeStyle='#08242a';c.lineWidth=2;
   for(const [dy,sgn] of [[-2,-1],[9,1]]){c.beginPath();c.moveTo(-44,dy);c.bezierCurveTo(-74,dy+sgn*10,-90,dy+18+Math.sin(t*5+p.yaw)*7,-116,dy+sgn*31);c.lineTo(-101,dy+sgn*8);c.quadraticCurveTo(-75,dy-14,-44,dy-7);c.closePath();c.fill();c.stroke();}
   const head=c.createRadialGradient(-23,-24,8,2,4,60);head.addColorStop(0,'#3b333b');head.addColorStop(.65,'#191a21');head.addColorStop(1,'#10151b');c.fillStyle=head;c.strokeStyle='#ffe3a7';c.lineWidth=3;c.beginPath();c.arc(0,0,54,0,Math.PI*2);c.fill();c.stroke();
-  c.save();c.beginPath();c.arc(0,0,53,0,Math.PI*2);c.clip();c.rotate(-.08);c.fillStyle=bandColor;c.fillRect(-60,-36,125,23);if(role==='fighter'&&facing===1&&!s.training&&s.belts?.length===5){s.belts.forEach((belt,i)=>{c.fillStyle=belt;c.fillRect(-60+i*25,-36,25,23);c.strokeStyle='#162b3199';c.lineWidth=1;c.strokeRect(-60+i*25,-36,25,23);});}c.fillStyle='#ffffff66';c.fillRect(-60,-36,125,4);c.restore();
+  c.save();c.beginPath();c.arc(0,0,53,0,Math.PI*2);c.clip();c.rotate(-.08);c.fillStyle=bandColor;c.fillRect(-60,-36,125,23);if(role==='fighter'&&facing===1&&!s.training&&!s.exam&&s.belts?.length===5){s.belts.forEach((belt,i)=>{c.fillStyle=belt;c.fillRect(-60+i*25,-36,25,23);c.strokeStyle='#162b3199';c.lineWidth=1;c.strokeRect(-60+i*25,-36,25,23);});}c.fillStyle='#ffffff66';c.fillRect(-60,-36,125,4);c.restore();
   const mood=p.disappointment??0;
   if(Math.cos(p.yaw)>-.15){
    c.fillStyle='#fff9e6';for(const ex of [9,35]){c.beginPath();c.ellipse(ex,2,8,p.recoil>.2||p.fallen>.45||p.blink?3:13-mood*6,0,0,Math.PI*2);c.fill();if(p.recoil<=.2&&p.fallen<=.45&&!p.blink){c.fillStyle='#102029';c.beginPath();c.ellipse(ex+3,3+mood*5,3.5,8-mood*3,0,0,Math.PI*2);c.fill();c.fillStyle='#fff9e6';}}

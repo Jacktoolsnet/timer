@@ -3,7 +3,7 @@ import {fighterQuestions,type FighterLevel} from '../src/lib/calcu-fighter-engin
 import {fighterCopy} from '../src/lib/calcu-fighter-copy';
 import {GAME_CONFIRMATION_KEYS} from '../src/lib/game-confirmations';
 import {FIGHTER_MOVES,DOJO_TECHNIQUES,FIGHTER_CEREMONY_MS,FIGHTER_EXAM_INTRO_MS,fighterCombatEvents,fighterFinishEvents} from '../src/lib/calcu-fighter-motion';
-import {DOJO_IDS,BELT_COLORS,DOJO_PROGRESS_KEY,dojoProgress,dojoLearn,dojoEquation,dojoMusic,dojoImage,type DojoId} from '../src/lib/calcu-fighter-dojos';
+import {DOJO_IDS,BELT_COLORS,DOJO_PROGRESS_KEY,dojoProgress,dojoLearn,dojoEquation,dojoMusic,dojoImage} from '../src/lib/calcu-fighter-dojos';
 import {DOJO_SESSION_KEY} from '../src/lib/calcu-fighter-dojo-session';
 import {dojoCurriculum,dojoLearningQuestion,type LearningQuestion} from '../src/lib/calcu-fighter-curriculum';
 import {dojoCopy} from '../src/lib/calcu-fighter-dojo-copy';
@@ -395,11 +395,12 @@ test('exam announcement fits short screens and resumes after reload; opponent st
  }
  await page.reload();await expect(page.locator('#fighter-shell')).toHaveAttribute('data-state','paused');await page.locator('#fighter-dojo-play').click();await page.clock.runFor(3400);await enterExam(page);
  await page.evaluate(async()=>{
+  const fill=CanvasRenderingContext2D.prototype.fillRect;(window as any).__examStripes=0;(window as any).__examBands=[];CanvasRenderingContext2D.prototype.fillRect=function(x,y,w,h){if(this.canvas.id==='fighter-canvas'&&h===23){if(w===25)(window as any).__examStripes++;if(w===125)(window as any).__examBands.push(String(this.fillStyle));}return fill.call(this,x,y,w,h);};
   const {FighterAudio}=await import(new URL('/src/lib/calcu-fighter-audio.ts',location.href).href),fight=FighterAudio.prototype.fight;(window as any).__examCues=[];FighterAudio.prototype.fight=function(kind:any,h:any,v:any){(window as any).__examCues.push(kind);return fight.call(this,kind,h,v);};
   const {FighterRenderer}=await import(new URL('/src/lib/calcu-fighter-renderer.ts',location.href).href),proto=FighterRenderer.prototype as any,bag=proto.punchingBag,ref=proto.referee;(window as any).__bagDraws=0;(window as any).__refDraws=0;proto.punchingBag=function(this:any,...args:any[]){(window as any).__bagDraws++;return bag.apply(this,args);};proto.referee=function(this:any,...args:any[]){(window as any).__refDraws++;return ref.apply(this,args);};
  });
  const q=await activeDojoQuestions(page);await page.locator(`[data-fighter-answer="${q[0].choices.findIndex(v=>v!==q[0].value)}"]`).click();await page.clock.runFor(1230);await page.screenshot({path:info.outputPath('exam-opponent-and-referee-point.png')});
- await expect(page.locator('#fighter-cpu-score')).toHaveAttribute('aria-valuenow','1');expect(await page.evaluate(()=>(window as any).__bagDraws)).toBe(0);expect(await page.evaluate(()=>(window as any).__refDraws)).toBeGreaterThan(0);const cues=await page.evaluate(()=>(window as any).__examCues as string[]);expect(cues).not.toContain('bag');expect(cues).toContain('impact');
+ await expect(page.locator('#fighter-cpu-score')).toHaveAttribute('aria-valuenow','1');expect(await page.evaluate(()=>(window as any).__bagDraws)).toBe(0);expect(await page.evaluate(()=>(window as any).__refDraws)).toBeGreaterThan(0);const cues=await page.evaluate(()=>(window as any).__examCues as string[]);expect(cues).not.toContain('bag');expect(cues).toContain('impact');expect(await page.evaluate(()=>(window as any).__examStripes)).toBe(0);expect(await page.evaluate(()=>(window as any).__examBands as string[])).toContain(BELT_COLORS[0]);
 });
 
 test('pausing or reloading a headband ceremony preserves the earned belt and never unlocks the following belt twice',async({page},info)=>{
