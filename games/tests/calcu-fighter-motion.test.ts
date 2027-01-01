@@ -182,3 +182,16 @@ test('referee and master remain articulated; awards attach the new band only aft
  assert.equal(fighterRefereePoint({...scene,exam:true,progress:.82}),1);assert.equal(fighterRefereePoint({...scene,exam:false,progress:.82}),0);
  assert.deepEqual(fighterCeremonyPoses({...scene,reduced:true,progress:.1}),fighterCeremonyPoses({...scene,reduced:true,progress:.9,time:99999}));
 });
+
+test('referee faces the camera symmetrically and mirrors low, horizontal and raised hand signals to the correct fighter',async()=>{
+ const {fighterRefereePose,fighterRefereeGesture}=await import('../src/lib/calcu-fighter-motion.ts');
+ const idle=fighterRefereePose({...scene,mode:'idle',exam:true});assert.equal(idle.hip.x,0);assert.equal(idle.shoulder.x,0);assert.equal(idle.head.x,0);assert.equal(idle.headTilt,0);assert.equal(idle.guard,0);
+ for(const [a,b] of [['frontArm','backArm'],['frontLeg','backLeg']] as const)for(const part of ['start','joint','end'] as const){assert.ok(Math.abs(idle.limbs[a][part].x+idle.limbs[b][part].x)<1e-8);assert.ok(Math.abs(idle.limbs[a][part].y-idle.limbs[b][part].y)<1e-8);}
+ for(const [move,gesture] of [[0,'low'],[8,'level'],[14,'raised']] as const){
+  const left=fighterRefereePose({...scene,exam:true,move,progress:.82,playerAttacks:true}),right=fighterRefereePose({...scene,exam:true,move,progress:.82,playerAttacks:false});assert.equal(fighterRefereeGesture({...scene,move}),gesture);
+  assert.ok(left.limbs.backArm.end.x<-90);assert.ok(right.limbs.frontArm.end.x>90);assert.ok(Math.abs(left.limbs.backArm.end.x+right.limbs.frontArm.end.x)<1e-8);assert.ok(Math.abs(left.limbs.backArm.end.y-right.limbs.frontArm.end.y)<1e-8);
+  const y=left.limbs.backArm.end.y-left.shoulder.y;assert.ok(gesture==='low'?y>40:gesture==='level'?Math.abs(y)<1e-8:y<-60);
+  assert.deepEqual(right.limbs.backArm,idle.limbs.backArm);
+ }
+ const chamber=fighterRefereePose({...scene,exam:true,progress:.67,playerAttacks:true});assert.ok(chamber.limbs.backArm.end.x>0);assert.ok(chamber.limbs.backArm.end.y<idle.limbs.backArm.end.y-40);
+});

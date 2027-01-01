@@ -289,13 +289,24 @@ export function fighterFinishEvents(counter:boolean){
 export const FIGHTER_EXAM_INTRO_MS=2600;
 export const FIGHTER_CEREMONY_MS=5600;
 export function fighterRefereePoint(scene:FighterScene){return scene.exam&&scene.mode==='attack'?(scene.reduced?1:smooth((scene.progress-.70)/.12)*(1-smooth((scene.progress-.94)/.06))):0;}
+/** These are visual variants, not different score values: every answer still
+ * awards exactly one point. backArm is screen-left, frontArm screen-right. */
+export function fighterRefereeGesture(scene:FighterScene):'low'|'level'|'raised'{
+ const move=fighterMove(scene.move);return move.throw||move.jump>=50?'raised':move.strikes.at(-1)!.limb.endsWith('Leg')?'level':'low';
+}
 export function fighterRefereePose(scene:FighterScene):FighterPose{
- const pose=rigPose({...scene,mode:'idle',training:false,reduced:true},false,0,FIGHTER_MOVES[0]),point=fighterRefereePoint(scene);
+ const hip={x:0,y:-164},shoulder={x:0,y:-252},head={x:0,y:-305},point=fighterRefereePoint(scene),gesture=fighterRefereeGesture(scene);
+ const prepare=scene.exam&&scene.mode==='attack'&&!scene.reduced?smooth((scene.progress-.52)/.13)*(1-smooth((scene.progress-.70)/.12)):0;
+ const limbs={} as Record<LimbName,RigLimb>;
  for(const name of ['frontArm','backArm'] as const){
-  const front=name==='frontArm',raise=point*Number(front?!scene.playerAttacks:scene.playerAttacks);
-  pose.limbs[name]=limbIK(pose.limbs[name].start,{x:pose.shoulder.x+mix(front?25:-12,front?90:-90,raise),y:pose.shoulder.y+mix(78,-48,raise)},true);
+  const right=name==='frontArm',sign=right?1:-1,active=right?!scene.playerAttacks:scene.playerAttacks;
+  const rest={x:sign*35,y:shoulder.y+98},chamber={x:-sign*8,y:shoulder.y+35};
+  const target={x:sign*(gesture==='low'?119:gesture==='level'?127:100),y:shoulder.y+(gesture==='low'?46:gesture==='level'?0:-65)};
+  const ready={x:mix(rest.x,chamber.x,active?prepare:0),y:mix(rest.y,chamber.y,active?prepare:0)};
+  limbs[name]=fighterIK({x:sign*27,y:shoulder.y+3},{x:mix(ready.x,target.x,active?point:0),y:mix(ready.y,target.y,active?point:0)},FIGHTER_BONES.armUpper,FIGHTER_BONES.armLower,-sign);
  }
- return pose;
+ for(const name of ['frontLeg','backLeg'] as const){const sign=name==='frontLeg'?1:-1;limbs[name]=fighterIK({x:sign*13,y:hip.y},{x:sign*24,y:-7},FIGHTER_BONES.legUpper,FIGHTER_BONES.legLower,-sign);}
+ return {offset:{x:0,y:0},hip,shoulder,head,limbs,yaw:0,roll:0,recoil:0,blink:false,fallen:0,guard:0,headTilt:0,feet:{frontLeg:0,backLeg:0}};
 }
 /** An independent presentation: awarding a band never grants another score or
  * changes the exam answers. Both articulated figures stay grounded. */

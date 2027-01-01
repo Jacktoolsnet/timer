@@ -148,7 +148,7 @@ if(shell){
   status.textContent='';fighterRows(table.querySelector('tbody')!,result.entries,lang);table.hidden=!result.entries.length;empty.hidden=!!result.entries.length;
   if(!reduced.matches)container.animate([{opacity:0},{opacity:1}],{duration:240,easing:'ease-out'});
  }
- function openBoard(){if(document.querySelector('dialog[open]'))return;boardReturn=running();pause();boardLevel=run?.level??level;board.showModal();void refreshBoard();}
+ function openBoard(){if(mode!=='duel'||document.querySelector('dialog[open]'))return;boardReturn=running();pause();boardLevel=run?.level??level;board.showModal();void refreshBoard();}
  board.addEventListener('close',()=>{boardRequest++;const resume=boardReturn;boardReturn=false;if(resume&&!document.hidden&&document.hasFocus()&&!gameExitOpen())beginCountdown(pausedFrom);});
  shell.querySelectorAll<HTMLButtonElement>('[data-fighter-board-close]').forEach(b=>b.addEventListener('click',()=>board.close()));
  shell.querySelectorAll<HTMLButtonElement>('[data-fighter-period]').forEach(b=>b.addEventListener('click',()=>{period=b.dataset.fighterPeriod as FighterPeriod;void refreshBoard();}));
@@ -235,7 +235,7 @@ if(shell){
   const exam=!!run?.dojo?.exam;for(const meter of shell!.querySelectorAll<HTMLElement>('.fighter-vitality'))meter.hidden=mode==='dojo'&&!exam;el('learning').hidden=mode!=='dojo'||exam;shell!.dataset.dojoExam=String(exam);renderLearningHud();
   el('timer').hidden=mode==='dojo';el('dojo-run-label').hidden=mode!=='dojo';el('opponent-name').textContent=mode==='dojo'?(exam?d.examOpponent:d.mistakes):c.cpu;
   el('cpu-score').setAttribute('aria-label',mode==='dojo'?(exam?d.examOpponent:d.mistakes):c.cpu+' · '+c.points);
-  el('practice').closest('label')!.hidden=mode==='dojo';el('rank-open').setAttribute('aria-label',mode==='dojo'?d.duelBoard:c.leaderboard);
+  el('practice').closest('label')!.hidden=mode==='dojo';for(const id of ['rank-open','menu-rank'])el(id).hidden=mode==='dojo';el('rank-open').setAttribute('aria-label',c.leaderboard);
   const band=(mode==='dojo'?[id]:DOJO_IDS).map(key=>d.names[DOJO_IDS.indexOf(key)]+': '+d.belts[progress.belts[key]]).join(' · ');el<HTMLCanvasElement>('canvas').setAttribute('aria-label',(mode==='dojo'?d.training+' · '+(exam?d.examOpponent:d.bag):d.band)+' · '+band);shell!.dataset.headband=DOJO_IDS.map(key=>String(progress.belts[key])).join(',');
   if(mode==='dojo'){const session=run?.dojo;el('dojo-run-label').textContent=`${d.names[DOJO_IDS.indexOf(id)]} · ${d.belt} ${d.belts[session?.belt??selectedBelt]} · ${session?.exam?d.exam:d.practice}`;shell!.dataset.dojo=id;shell!.dataset.dojoRank=String(session?.belt??selectedBelt);}else{delete shell!.dataset.dojo;delete shell!.dataset.dojoRank;}
   shell!.querySelectorAll<HTMLButtonElement>('[data-fighter-mode]').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.fighterMode===mode)));

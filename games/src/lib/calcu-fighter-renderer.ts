@@ -23,10 +23,27 @@ export class FighterRenderer {
   }
   c.restore();
  }
+ /** A dedicated front-facing official, rather than a side-on fighter skin. */
  private referee(c:CanvasRenderingContext2D,s:FighterScene){
-  const pose=fighterRefereePose(s),power=fighterRefereePoint(s);c.save();c.translate(0,-70);c.scale(.62,.62);
-  this.figure(c,0,1,'#c7e9da',pose,{...s,belts:undefined,activeBelt:undefined},'referee');
-  if(power>0){const hand=pose.limbs[s.playerAttacks?'backArm':'frontArm'].end,dir=s.playerAttacks?-1:1;c.save();c.globalAlpha=power;c.translate(hand.x,hand.y);c.strokeStyle='#eddfb5';c.lineWidth=3;c.beginPath();c.moveTo(0,8);c.lineTo(0,-48);c.stroke();c.fillStyle=s.playerAttacks?'#39e6ed':'#ffc452';c.strokeStyle='#17323a';c.beginPath();c.roundRect(dir<0?-57:0,-48,57,35,5);c.fill();c.stroke();c.fillStyle='#092a30';c.textAlign='center';c.font='bold 27px Trebuchet MS';c.fillText('+1',dir*28,-22);c.restore();}
+  const p=fighterRefereePose(s),power=fighterRefereePoint(s),direction=s.playerAttacks?-1:1;c.save();c.translate(150,-70);c.scale(.62,.62);
+  c.fillStyle='#061d2445';c.beginPath();c.ellipse(0,0,66,9,0,0,Math.PI*2);c.fill();
+  const line=(rig:RigLimb,arm=false)=>{c.lineJoin='round';c.lineCap='round';c.strokeStyle='#ead6a9';c.lineWidth=arm?19:21;c.beginPath();c.moveTo(rig.start.x,rig.start.y);c.lineTo(rig.joint.x,rig.joint.y);c.lineTo(rig.end.x,rig.end.y);c.stroke();c.strokeStyle='#1b2731';c.lineWidth=arm?15:17;c.stroke();c.fillStyle='#26363f';c.strokeStyle='#e2d3ab';c.lineWidth=1.2;c.beginPath();c.arc(rig.joint.x,rig.joint.y,arm?6:7,0,Math.PI*2);c.fill();c.stroke();};
+  for(const name of ['backLeg','frontLeg'] as const){const leg=p.limbs[name];line(leg);c.save();c.translate(leg.end.x,leg.end.y);c.scale(name==='backLeg'?-1:1,1);c.fillStyle='#d5e8df';c.strokeStyle='#182a32';c.lineWidth=3;c.beginPath();c.roundRect(-13,-7,34,14,6);c.fill();c.stroke();c.strokeStyle='#fff4d8';c.lineWidth=2;c.beginPath();c.moveTo(-7,-3);c.lineTo(13,-3);c.stroke();c.restore();}
+  // Broad, symmetric shoulders, a centred placket/collar and vertical stripes.
+  c.strokeStyle='#ead6a9';c.lineWidth=22;c.beginPath();c.moveTo(0,p.head.y+42);c.lineTo(0,p.shoulder.y+8);c.stroke();c.strokeStyle='#1b2731';c.lineWidth=17;c.stroke();
+  c.save();c.beginPath();c.moveTo(-27,p.shoulder.y);c.quadraticCurveTo(-36,p.shoulder.y+12,-30,p.shoulder.y+27);c.lineTo(-24,p.hip.y+7);c.lineTo(24,p.hip.y+7);c.lineTo(30,p.shoulder.y+27);c.quadraticCurveTo(36,p.shoulder.y+12,27,p.shoulder.y);c.closePath();c.fillStyle='#e2eae1';c.fill();c.strokeStyle='#19333c';c.lineWidth=3;c.stroke();c.clip();c.strokeStyle='#26363f';c.lineWidth=7;
+  for(let x=-28;x<=28;x+=14){c.beginPath();c.moveTo(x,p.shoulder.y);c.lineTo(x,p.hip.y+12);c.stroke();}c.restore();
+  c.strokeStyle='#fff0ce';c.lineWidth=3;c.beginPath();c.moveTo(-12,p.shoulder.y+3);c.lineTo(0,p.shoulder.y+15);c.lineTo(12,p.shoulder.y+3);c.stroke();c.strokeStyle='#233f45';c.lineWidth=2;c.beginPath();c.moveTo(0,p.shoulder.y+15);c.lineTo(0,p.hip.y);c.stroke();
+  c.strokeStyle='#b9cec2';c.lineWidth=1.5;c.beginPath();c.moveTo(-10,p.shoulder.y+12);c.lineTo(0,p.shoulder.y+38);c.lineTo(10,p.shoulder.y+12);c.stroke();c.fillStyle='#efd49a';c.beginPath();c.roundRect(-7,p.shoulder.y+34,14,9,3);c.fill();
+  for(const name of ['backArm','frontArm'] as const){const arm=p.limbs[name];line(arm,true);c.strokeStyle='#e2eae1';c.lineWidth=18;c.beginPath();c.moveTo(arm.start.x,arm.start.y);c.lineTo(arm.start.x+(arm.joint.x-arm.start.x)*.42,arm.start.y+(arm.joint.y-arm.start.y)*.42);c.stroke();
+   // Open, flat palms make the direction clear without boxing gloves or poles.
+   c.save();c.translate(arm.end.x,arm.end.y);c.rotate(Math.atan2(arm.end.y-arm.joint.y,arm.end.x-arm.joint.x));c.fillStyle='#26363f';c.strokeStyle='#f0dbad';c.lineWidth=1.5;c.beginPath();c.moveTo(-9,-7);c.lineTo(7,-7);c.quadraticCurveTo(19,-6,18,0);c.lineTo(15,6);c.lineTo(3,6);c.quadraticCurveTo(-1,13,-5,9);c.lineTo(-9,4);c.closePath();c.fill();c.stroke();c.strokeStyle='#b6c8bd';c.lineWidth=1;for(const x of [6,10,14]){c.beginPath();c.moveTo(x,-4);c.lineTo(x,3);c.stroke();}c.restore();
+  }
+  c.save();c.translate(p.head.x,p.head.y);c.fillStyle='#22323a';c.strokeStyle='#efdbac';c.lineWidth=2;for(const x of [-47,47]){c.beginPath();c.ellipse(x,0,6,9,0,0,Math.PI*2);c.fill();c.stroke();}
+  const head=c.createRadialGradient(-15,-18,5,0,0,52);head.addColorStop(0,'#3b3a42');head.addColorStop(1,'#101d27');c.fillStyle=head;c.lineWidth=3;c.beginPath();c.arc(0,0,48,0,Math.PI*2);c.fill();c.stroke();c.save();c.beginPath();c.arc(0,0,47,0,Math.PI*2);c.clip();c.fillStyle='#c7e9da';c.fillRect(-48,-34,96,12);c.fillStyle='#ffffff55';c.fillRect(-48,-34,96,3);c.restore();
+  for(const x of [-17,17]){c.fillStyle='#fff5db';c.beginPath();c.ellipse(x,-1,8,11,0,0,Math.PI*2);c.fill();c.fillStyle='#152a34';c.beginPath();c.ellipse(x+direction*power*2,0,3.5,7,0,0,Math.PI*2);c.fill();}
+  c.strokeStyle='#fff0ce';c.lineWidth=3;c.lineCap='round';c.beginPath();c.moveTo(-27,-18);c.lineTo(-8,-19);c.moveTo(8,-19);c.lineTo(27,-18);c.stroke();c.strokeStyle='#b8c5bd';c.lineWidth=1.5;c.beginPath();c.moveTo(0,6);c.lineTo(-2,12);c.lineTo(3,12);c.stroke();c.strokeStyle='#e6c6a9';c.lineWidth=2.5;c.beginPath();c.moveTo(-11,24);c.quadraticCurveTo(0,31,11,24);c.stroke();c.restore();
+  if(power>0){const hand=p.limbs[s.playerAttacks?'backArm':'frontArm'].end;c.save();c.globalAlpha=power;c.translate(hand.x+direction*35,hand.y-35);c.fillStyle=s.playerAttacks?'#39e6ed':'#ffc452';c.strokeStyle='#17323a';c.lineWidth=2;c.beginPath();c.roundRect(-26,-18,52,32,9);c.fill();c.stroke();c.fillStyle='#092a30';c.textAlign='center';c.font='bold 25px Trebuchet MS';c.fillText('+1',0,6);c.restore();}
   c.restore();
  }
  private ceremony(c:CanvasRenderingContext2D,s:FighterScene){

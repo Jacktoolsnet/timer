@@ -58,5 +58,7 @@
 
 ### Schiedsrichter und Meister
 
-- Eigene prozedurale Canvas-Figuren auf dem vorhandenen Zwei-Knochen-Rig: Schiedsrichter mit gestreiftem Oberteil und farbigem +1-Fähnchen; Meister mit hellem Gi, schwarzem Stirnband, Bart, Geh-/Anlegebewegung und eigenem Abstand zum Spieler. Keine neuen fremden Bilder, Sprites oder Animationsdaten.
+- Eigene prozedurale Canvas-Figuren auf dem vorhandenen Zwei-Knochen-Rig: frontaler Schiedsrichter mit gestreiftem Oberteil, offenen Handgesten und farbiger +1-Plakette; Meister mit hellem Gi, schwarzem Stirnband, Bart, Geh-/Anlegebewegung und eigenem Abstand zum Spieler. Keine neuen fremden Bilder, Sprites oder Animationsdaten.
 - Prüfungsankündigung als eigene inline-SVG-Stirnbandgrafik. Verleihungsband, Glanz und Konfetti werden direkt gezeichnet. Vorhandene originale Musik bleibt erhalten; Ankündigung und Belohnung verwenden die bestehenden eigenen Web-Audio-Klänge, keine neuen Musikassets.
+
+- Vom Nutzer bereitgestellte Bewegungsreferenz `schiedsrichter.jpeg`: nur Orientierung für frontale Armgesten; das Bild selbst, seine Zeichnungen und Beschriftungen werden nicht als Spielasset übernommen. Die Figur und alle Posen sind eigene prozedurale Zeichnungen.
