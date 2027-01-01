@@ -32,6 +32,7 @@ test('default activity mixes all modes, levels and difficulties in ten chronolog
  for(const text of ['Tagesaufgabe','Freies Spiel','Leicht','Mittel','Schwer','2026'])await expect(doku.locator('[data-catalog-recent-list]')).toContainText(text);
  await expect(robby.locator('[data-catalog-recent-list]')).toContainText('Level 01');await expect(robby.locator('[data-catalog-recent-list]')).toContainText('Level 60');
  for(const width of [320,390,1440]){await page.setViewportSize({width,height:1000});expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);}
+ await page.setViewportSize({width:info.project.name==='mobile'?390:1440,height:1000});
  await doku.scrollIntoViewIfNeeded();await doku.screenshot({path:info.outputPath('latest-doku-mixed.png')});await racer.scrollIntoViewIfNeeded();await racer.screenshot({path:info.outputPath('latest-racer-mixed.png')});
 });
 test('four languages keep the familiar empty illustrations, and rankings remain a separate optional view',async({page})=>{

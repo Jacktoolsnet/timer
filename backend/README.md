@@ -919,8 +919,14 @@ bei Tickets/Ergebnissen. Bestehende Zufalls-Boards und Ergebnisse bleiben unver�
 
 ## IndexNow – veröffentlichte Änderungen melden
 
-Der tägliche IndexNow-Check ist in Produktion standardmäßig aktiv (03:20 Uhr,
-Europe/Berlin), in Entwicklung deaktiviert. Er vergleicht veröffentlichte
+Der tägliche IndexNow-Check (03:20 Uhr, Europe/Berlin) ist überall zunächst
+deaktiviert. Er läuft nur bei `NODE_ENV=production`, der produktiven
+`PUBLIC_BASE_URL=https://backend.jacktools.net`, ausdrücklichem
+`INDEXNOW_ENABLED=true` und einem exakt passenden `INDEXNOW_SERVER_HOSTNAME`.
+Den tatsächlichen Maschinen-Hostnamen auf dem Server mit
+`node -p "require('node:os').hostname()"` ermitteln und nur dort konfigurieren.
+So reicht auch eine auf den Laptop kopierte Produktionskonfiguration nicht aus.
+Lokale Starthelfer überschreiben die Freigabe zusätzlich mit `false`. Er vergleicht veröffentlichte
 Frontend-Manifeste mit dem dauerhaft gespeicherten Stand und meldet nur neue,
 geänderte oder bestätigte entfernte URLs. Der erste erfolgreiche Check je Host
 speichert lediglich den Ausgangsstand. Keine Besucher-Cookies oder -Skripte.

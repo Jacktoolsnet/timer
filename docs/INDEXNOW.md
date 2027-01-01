@@ -87,11 +87,16 @@ Deploy the backend ZIP as well as the frontend ZIPs and restart the Node app.
 Startup automatically applies additive migration `009_indexnow.sql`. Existing
 records/migrations are untouched. No real `.env` or credentials are packaged.
 
-Defaults:
+Server-only authorization (disabled by default everywhere):
+
+Run `node -p "require('node:os').hostname()"` **on the actual production server**
+and configure the following in that server's environment, not the laptop:
 
 ```dotenv
-# Enabled automatically only with NODE_ENV=production.
+NODE_ENV=production
+PUBLIC_BASE_URL=https://backend.jacktools.net
 INDEXNOW_ENABLED=true
+INDEXNOW_SERVER_HOSTNAME=the-actual-production-machine-hostname
 INDEXNOW_SCHEDULER_ENABLED=true
 INDEXNOW_CRON=20 3 * * *
 INDEXNOW_TIMEZONE=Europe/Berlin
@@ -101,8 +106,21 @@ INDEXNOW_CHECK_ON_START=true
 Optional `INDEXNOW_PROJECTS=company,timer,...` restricts the registry to actually
 hosted sites; omitted means all 13. Invalid names, cron/timezone and boolean
 values fail startup explicitly. Existing `.env` values need not be overwritten.
-Do not enable local/dev instances against production unless intentionally testing
-real submissions; test suites inject the network and never submit externally.
+All four conditions are required: production mode, production backend origin,
+explicit enable flag and a matching **actual OS hostname**. Neither production
+mode nor the enable flag alone is sufficient. Copying the production `.env` to a
+differently named laptop stays blocked; missing/mismatched authorization fails
+closed without disrupting other backend features. Local launch helpers additionally
+force `INDEXNOW_ENABLED=false` and clear the hostname authorization. These guards
+apply equally to startup, cron, the manual button and CLI. The disabled CLI rejects
+before schema/database queries. Tests inject HTTP and never submit externally.
+
+This is an operational safety guard, not a cryptographic identity/attestation:
+anyone who deliberately changes the configured hostname to the laptop's actual
+hostname (and supplies all other production settings) can authorize that machine.
+Keep the authorization in the production hosting environment rather than copying
+it around. Use a stable server hostname; a hosting/container hostname change
+intentionally disables notifications until the operator updates the setting.
 
 Protected UI: `/{de,en,es,fr}/admin/indexnow/`, linked on the existing admin overview.
 Ordinary active admins and root can read/run it after any required password change.
@@ -118,7 +136,7 @@ process is asleep or stopped. Keep the application running or configure the
 hoster's scheduled task (not installed automatically):
 
 ```sh
-# In the application's environment: NODE_ENV=production, INDEXNOW_ENABLED=true,
+# Same authorized production environment, including INDEXNOW_SERVER_HOSTNAME,
 # INDEXNOW_SCHEDULER_ENABLED=false. Use the same DB/env as the web process.
 /path/to/node /path/to/backend/dist/cli.js indexnow:check
 ```

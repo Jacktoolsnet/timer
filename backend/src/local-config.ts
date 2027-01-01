@@ -14,6 +14,8 @@ export function localDatabaseEnvironment(source:Env):Record<string,string>{
  const port=source.LOCAL_DB_PORT||'55433';
  if(!/^\d+$/.test(port)||Number(port)<1024||Number(port)>65535)throw new Error('Invalid LOCAL_DB_PORT (1024–65535)');
  return {
+  // Local launch helpers must override inherited production notification flags.
+  INDEXNOW_ENABLED:'false',INDEXNOW_SERVER_HOSTNAME:'',
   JT_LOCAL_DB_USER:user,JT_LOCAL_DB_PASSWORD:password,JT_LOCAL_DB_NAME:name,JT_LOCAL_DB_PORT:port,
   // Explicit overrides in the child process win over dotenv and URL precedence.
   DATABASE_URL:'',DB_HOST:'127.0.0.1',DB_PORT:port,

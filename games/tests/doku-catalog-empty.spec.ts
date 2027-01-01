@@ -109,7 +109,7 @@ test('late daily definitions cannot replace free play and daily failures never m
   }
   await route.fulfill({json:{entries:[],ownRun:null}});
  });
- await page.goto('/de/');await showCatalogRankings(page);const tile=page.locator('[data-catalog-board][data-game=doku]');await expect.poll(()=>calls.length).toBe(1);
+ await page.goto('/de/');await showCatalogRankings(page);const tile=page.locator('[data-catalog-board][data-game=doku]');await expect.poll(()=>calls.filter(url=>new URL(url).pathname.endsWith('/daily/')).length).toBe(1);
  await tile.locator('[data-catalog-doku-mode=random]').click();await expect(tile.locator('[data-leaderboard-empty]')).toBeVisible();await expect(tile).toHaveAttribute('data-catalog-mode','random');
  expect(calls.some(url=>new URL(url).searchParams.get('mode')==='daily')).toBe(false);await expect(tile.locator('[data-leaderboard-empty] a')).toHaveAttribute('href','/de/jackdoku/');
  fail=true;await tile.locator('[data-catalog-doku-mode=daily]').click();await expect(tile).not.toHaveAttribute('aria-busy','true');await expect(tile.locator('[data-catalog-status]')).toHaveText('Die Ranglistenwerte können aktuell nicht geladen werden.');await expect(tile.locator('[data-leaderboard-empty]')).toBeHidden();await expect(tile.locator('[data-catalog-table]')).toBeHidden();

@@ -1,3 +1,4 @@
+import {hostname} from 'node:os';
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
@@ -6,7 +7,7 @@ import {indexNowConfig} from '../src/indexnow-config.js';
 import {parseIndexNowManifest,contentHash,indexNowChanges,type IndexNowEntry} from '../src/indexnow-manifest.js';
 import {indexNowRequest,type IndexNowResponse} from '../src/indexnow-http.js';
 import {createIndexNowMonitor,retryAfterDate} from '../src/indexnow-monitor.js';
-const config=indexNowConfig({INDEXNOW_ENABLED:'true',INDEXNOW_PROJECTS:'company',INDEXNOW_CHECK_ON_START:'false'}),site=config.sites[0];
+const config=indexNowConfig({NODE_ENV:'production',INDEXNOW_SERVER_HOSTNAME:hostname(),INDEXNOW_ENABLED:'true',INDEXNOW_PROJECTS:'company',INDEXNOW_CHECK_ON_START:'false'}),site=config.sites[0];
 const url='https://'+site.host+'/de/';
 const entry=(url:string,body:string):IndexNowEntry=>({url,hash:contentHash('content:'+body),htmlHash:contentHash(body)});
 function fixture(){
@@ -44,7 +45,7 @@ function fixture(){
 }
 
 test('configuration validates fixed host selections, schedule and timezone; local development is inert',()=>{
- assert.equal(indexNowConfig({}).enabled,false);assert.equal(indexNowConfig({NODE_ENV:'production'}).enabled,true);
+ assert.equal(indexNowConfig({}).enabled,false);assert.equal(indexNowConfig({NODE_ENV:'production'}).enabled,false);
  assert.equal(indexNowConfig({}).sites.length,13);
  for(const env of [{INDEXNOW_PROJECTS:'unknown'},{INDEXNOW_PROJECTS:'company,company'},{INDEXNOW_PROJECTS:''},{INDEXNOW_CRON:'bad'},{INDEXNOW_TIMEZONE:'bad'},{INDEXNOW_ENABLED:'yes'}])assert.throws(()=>indexNowConfig(env));
  const keys=indexNowConfig({}).sites.map(s=>s.key);assert.equal(new Set(keys).size,keys.length);
@@ -156,4 +157,29 @@ test('database lease prevents overlapping workers across independent backend ins
  const running=worker.run();await Promise.resolve();
  try{await assert.rejects(f.monitor().run(),/indexnow_busy/);}finally{release();await running;await worker.close();}
  assert.equal(f.rows.get(site.host).latest.status,'baseline');
+});
+
+test('server-only authorization is fail-closed even when production flags/configuration are copied to a laptop',async()=>{
+ const authorized={NODE_ENV:'production',INDEXNOW_ENABLED:'true',INDEXNOW_SERVER_HOSTNAME:'real-production-host',PUBLIC_BASE_URL:'https://backend.jacktools.net'};
+ assert.equal(indexNowConfig(authorized,'real-production-host').enabled,true);
+ const denied=[
+  indexNowConfig(authorized,'my-laptop'),
+  indexNowConfig({...authorized,NODE_ENV:'development'},'real-production-host'),
+  indexNowConfig({...authorized,NODE_ENV:'test'},'real-production-host'),
+  indexNowConfig({...authorized,INDEXNOW_ENABLED:'false'},'real-production-host'),
+  indexNowConfig({...authorized,INDEXNOW_ENABLED:undefined},'real-production-host'),
+  indexNowConfig({...authorized,INDEXNOW_SERVER_HOSTNAME:undefined},'real-production-host'),
+  indexNowConfig({...authorized,PUBLIC_BASE_URL:'http://localhost:4340'},'real-production-host'),
+  indexNowConfig({...authorized,PUBLIC_BASE_URL:'https://backend-staging.jacktools.net'},'real-production-host'),
+ ];
+ for(const c of denied){
+  assert.equal(c.enabled,false);let calls=0;
+  const db={query:async()=>{calls++;throw Error('must not touch database');}} as unknown as Database;
+  const monitor=createIndexNowMonitor(c,db,{request:async()=>{calls++;throw Error('must not send requests');}});
+  monitor.startScheduler();await assert.rejects(monitor.run(),/indexnow_disabled/);await assert.rejects(monitor.launch(),/indexnow_disabled/);await monitor.close();assert.equal(calls,0);
+ }
+ assert.throws(()=>indexNowConfig({...authorized,INDEXNOW_SERVER_HOSTNAME:'bad/host'},'real-production-host'));
+ const {localDatabaseEnvironment}=await import('../src/local-config.js');
+ const local=localDatabaseEnvironment({DB_USER:'test',DB_NAME:'local_test',DB_PASSWORD:'local-test-password',INDEXNOW_ENABLED:'true',INDEXNOW_SERVER_HOSTNAME:'real-production-host'});
+ assert.equal(local.INDEXNOW_ENABLED,'false');assert.equal(local.INDEXNOW_SERVER_HOSTNAME,'');
 });
