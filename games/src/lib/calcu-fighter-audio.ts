@@ -28,8 +28,8 @@ export class FighterAudio {
  }
  cue(kind:'tap'|'count'|'go'|'correct'|'miss'|'win'|'draw'){
   const c=this.context();if(!c)return;
-  if(kind==='correct'){this.tone(c,880,0,.12,.038);return;}
-  if(kind==='miss'){this.tone(c,260,0,.1,.035);return;}
+  if(kind==='correct'){this.tone(c,660,0,.1,.036);this.tone(c,990,.07,.17,.036);return;}
+  if(kind==='miss'){this.tone(c,330,0,.12,.028);this.tone(c,220,.065,.16,.028);return;}
   if(kind==='win'){this.tone(c,523,0,.3);this.tone(c,659,.14,.3);this.tone(c,784,.28,.5);return;}
   if(kind==='draw'){this.tone(c,440,0,.3);this.tone(c,660,.15,.4);return;}
   this.tone(c,kind==='go'?880:kind==='count'?440:640,0,kind==='go'?.3:.1,kind==='tap'?.035:.065);

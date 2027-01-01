@@ -60,7 +60,7 @@ if(shell){
  }
  function showQuestion(){
   if(!run)return;const q=run.questions[round];el('equation').textContent='missing' in q?dojoEquation(q):`${q.a} ${q.op} ${q.b} = ?`;
-  answers.forEach((button,i)=>{button.querySelector('span')!.textContent=String(q.choices[i]);button.querySelector('i')!.textContent='';button.removeAttribute('data-correct');button.removeAttribute('data-wrong');button.setAttribute('aria-label',`${c.answer}: ${q.choices[i]} · ${c.key} ${i+1}`);});
+  answers.forEach((button,i)=>{button.querySelector('span')!.textContent=String(q.choices[i]);button.removeAttribute('data-correct');button.removeAttribute('data-wrong');button.setAttribute('aria-label',`${c.answer}: ${q.choices[i]}`);});
   el('feedback').textContent='';questionMs=0;questionAt=performance.now();roundIntroMs=0;roundIntro.hidden=false;renderHud();updateTimer();
  }
  function updateTimer(){
@@ -92,7 +92,7 @@ if(shell){
   if(!run.practice)ms=Math.min(ms,FIGHTER_LIMITS[run.level]);
   if(run.dojo&&!run.dojo.exam){progress=mergeDojoProgress(progress,dojoProgress(read(DOJO_PROGRESS_KEY)));progress=dojoLearn(progress,run.dojo.id,run.dojo.belt,(q as LearningQuestion).taskId,correct,Date.now());}
   roundIntro.hidden=true;run.answers.push({choice,ms});saveDojo();playerAttack=correct;move=run.dojo?run.moves[round]%2:run.moves[round];combatCue=0;shell!.dataset.move=run.dojo&&!correct?'none':fighterMove(move).id;phaseMs=0;setPhase('combat');renderHud();
-  answers.forEach((button,i)=>{button.dataset.correct=String(q.choices[i]===q.value);button.dataset.wrong=String(q.choices[i]===choice&&!correct);button.querySelector('i')!.textContent=q.choices[i]===q.value?'✓':q.choices[i]===choice?'×':'';});
+  answers.forEach((button,i)=>{button.dataset.correct=String(q.choices[i]===q.value);button.dataset.wrong=String(q.choices[i]===choice&&!correct);});
   el('feedback').textContent=correct?c.correct:`${choice===null?c.timeout+' · ':''}${c.wrong} ${'missing' in q?dojoEquation(q,true):`${q.a} ${q.op} ${q.b} = ${q.value}`}`;
   audio.cue(correct?'correct':'miss');
   const result=fighterScore(run.questions,run.answers);if(run.answers.length===10&&!run.dojo&&result.outcome!=='draw')beginFinish(result.outcome);

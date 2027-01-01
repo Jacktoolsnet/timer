@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {FighterAudio} from '../src/lib/calcu-fighter-audio.ts';
 test('combat voices respect the sound switch, and pause/dispose cancel even future scheduled tones',t=>{
  const native=globalThis.AudioContext,nodes:Voice[]=[];
- const parameter=()=>({value:0,setValueAtTime(){},linearRampToValueAtTime(){},exponentialRampToValueAtTime(){}});
+ const parameter=()=>({value:0,setValueAtTime(value:number){this.value=value;},linearRampToValueAtTime(){},exponentialRampToValueAtTime(){}});
  class Voice{
   frequency=parameter();gain=parameter();Q=parameter();onended:(()=>void)|null=null;stopped=false;
   connect(){}disconnect(){}start(){}stop(at?:number){if(at===undefined){this.stopped=true;this.onended?.();}}
@@ -21,5 +21,6 @@ test('combat voices respect the sound switch, and pause/dispose cancel even futu
  audio.set('sound',true);audio.fight('swing',false,2);audio.fight('impact',true,2);assert.equal(nodes.length,4);assert.ok(nodes.every(n=>!n.stopped));
  audio.set('sound',false);assert.ok(nodes.every(n=>n.stopped));audio.fight('impact',true,1);assert.equal(nodes.length,4);
  audio.set('sound',true);audio.cue('win');assert.equal(nodes.length,7);audio.setActive(false);assert.ok(nodes.every(n=>n.stopped));
+ const feedback=nodes.length;audio.cue('correct');assert.deepEqual(nodes.slice(feedback).map(n=>n.frequency.value),[660,990]);audio.cue('miss');assert.deepEqual(nodes.slice(feedback+2).map(n=>n.frequency.value),[330,220]);
  audio.fight('block',false,0);audio.fight('land',true,0);audio.fight('bag',false,0);audio.fight('impact',false,5);audio.dispose();assert.ok(nodes.every(n=>n.stopped));
 });

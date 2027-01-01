@@ -108,3 +108,9 @@
 - 58 Desktop-/Touch-Browserfälle geprüft: Lernfortschritt und exakte 100-%-Prüfungssperre, Wiederholungen, voneinander unabhängige Dojos, bestehende Gürtel, Verlassen während Feedback, Neuladen und Fortsetzen, abgeschlossene Prüfungsantworten vor der Verleihung, blockierter Speicher und bisherige Duell-/Veröffentlichungsabläufe. Die alte Duell-Layoutprüfung zählt jetzt sichtbare statt aller HUD-Container.
 - 45 Logik-/Regressionsprüfungen bestanden, einschließlich aller 45 Banken, vollständiger 100er-Plusabdeckung, streng wachsender Paketgrößen, exakter Arithmetik, eindeutiger Aufgaben, Fortschrittszusammenführung und Snapshotvalidierung.
 - Produktionsbuild mit 0 Fehlern/0 Warnungen und Upload-ZIP erfolgreich. Gebauten Stand separat als statische Website geprüft: Prüfung anfangs gesperrt, Antwort sofort gespeichert, nach Reload pausiert fortsetzbar, Countdown und nächste unbeantwortete Aufgabe korrekt, keine JavaScript-Laufzeitfehler. Nichts veröffentlicht und keine Backend-/Datenbankänderung nötig.
+
+### Antwortflächen
+
+- Antworten zeigen nur den Zahlenwert, ohne kleine Tastennummern und ohne Häkchen-/Kreuzsymbole. Optional vorhandene Tastaturkürzel bleiben bedienbar und als `aria-keyshortcuts` hinterlegt, ohne sichtbare Zusatzbeschriftung.
+- Richtig: grünes Leuchten und ein kurzer, leiser aufsteigender Bestätigungston. Falsch: rotes Leuchten und ein leiser absteigender Rückmeldungston. Auch die rote Antwort bleibt während der Rückmeldung voll sichtbar, statt durch den deaktivierten Zustand abzudunkeln. Die Lösungserklärung bei Fehlern und getrennte Ton-/Musikschalter bleiben erhalten.
+- Für Dojo und Duell auf Desktop und Touch-Smartphone geprüft; keine Änderung an Wertung oder Lernfortschritt.
