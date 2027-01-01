@@ -54,3 +54,16 @@ test('specialized GS1, HIBC and composite variants do not inherit generic QR gui
  assert.equal(formatProfile(find('ean13composite')),'composite');assert.equal(formatProfile('epc'),'epc');
  assert.notEqual(formatUse(find('qrcode'),'de'),formatUse(find('gs1qrcode'),'de'));
 });
+
+test('function-first metadata promises image generation, preserves format explanations and does not issue identifiers',()=>{
+ for(const lang of ['de','en','es','fr'] as const){
+  for(const format of [...barcodeFormats,{id:'epc',name:barcodeText[lang].epc}]){
+   const meta=barcodeSeo(format.id,format.name,lang);
+   assert.ok(meta.lead.includes('PNG')&&meta.lead.includes('SVG'));
+   assert.ok(meta.description.startsWith(meta.lead));
+   assert.deepEqual(meta.content,formatDescription(format.id,lang));
+  }
+  assert.match(barcodeSeo('ean13','EAN-13',lang).description,/GTIN/);
+  assert.ok(!barcodeSeo('ean13','EAN-13',lang).description.includes('13-stellige Produktkennung als Strichcode dar'));
+ }
+});

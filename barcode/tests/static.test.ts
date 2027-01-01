@@ -64,6 +64,8 @@ test('all buttons retain a label and contain decorative SVG icons in every langu
   const html=read(`${lang}/${route?route+'/':''}index.html`);
   for(const match of html.matchAll(/<button\b([^>]*)>([\s\S]*?)<\/button>/g)){
    const [,attributes,body]=match;
+   // The shared support dialog deliberately uses a plain-text Continue button.
+   if(attributes.includes('data-support-close')&&!body.includes('<svg')){assert.ok(body.replace(/<[^>]*>/g,'').trim());continue;}
    assert.match(body,/<svg\b/,`${lang}/${route}: ${attributes}`);
    assert.match(body,/aria-hidden="true"/,`${lang}/${route}: decorative icon`);
    const label=body.replace(/<svg\b[\s\S]*?<\/svg>/g,'').replace(/<[^>]*>/g,'').trim();
@@ -87,10 +89,11 @@ test('all page types include a decorative background and a localized, safe motio
  }
 });
 
-test('all checkbox inputs are presented as labelled slide switches',()=>{
+test('settings and generator checkboxes remain labelled slide switches',()=>{
  for(const lang of ['en','de','es','fr'])for(const route of ['',...formats,'usage','licenses',...(['en','de'].includes(lang)?['privacy','legal']:[])]){
   const html=read(`${lang}/${route?route+'/':''}index.html`);
-  const checkboxes=[...html.matchAll(/<input\b[^>]*type="checkbox"[^>]*>/g)];
+  // The optional support dialog has a separate native opt-out checkbox.
+  const checkboxes=[...html.matchAll(/<input\b[^>]*type="checkbox"[^>]*>/g)].filter(([input])=>!input.includes('data-support-optout'));
   assert.equal(checkboxes.length,formats.includes(route)?3:2,`${lang}/${route}: switch count`);
   for(const [input] of checkboxes){
    assert.match(input,/role="switch"/,`${lang}/${route}: switch semantics`);
