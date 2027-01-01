@@ -183,15 +183,23 @@ if(shell){
   if(event.shiftKey&&(document.activeElement===first||document.activeElement===el('settings-title'))){event.preventDefault();last.focus();}
   else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first.focus();}
  });
- function dismissClearWrong(){checkedMistakes=[];el('clear-wrong').hidden=true;}
- function cancelCheck(){
-  dismissClearWrong();
+ function dismissCheckFeedback(){
+  checkedMistakes=[];el('clear-wrong').hidden=true;
+  if(!bad.size)return;
+  // Discard solution-based check/hint marks, but retain ordinary duplicate
+  // warnings that already existed independently of an explicit check.
+  const duplicates=new Set(conflicts(run.values));
+  for(const i of bad){cells[i].classList.toggle('error',duplicates.has(i));cells[i].setAttribute('aria-invalid',String(duplicates.has(i)));}
+  bad.clear();
+ }
+ function cancelCheck(preserveResult=false){
+  if(!preserveResult)dismissCheckFeedback();
   window.clearTimeout(checkTimer);checkTimer=undefined;checking=false;shell!.dataset.checking='false';
   el('board').setAttribute('aria-busy','false');el<HTMLButtonElement>('check').disabled=false;
   for(const cell of cells)cell.classList.remove('check-scan');
  }
  function clearHint(){
-  dismissToast();cancelCheck();pending=null;bad.clear();el('hint-panel').hidden=true;play.hidden=false;
+  dismissToast();cancelCheck();pending=null;el('hint-panel').hidden=true;play.hidden=false;
   if(hintOrigin!==null){selected=hintOrigin;hintOrigin=null;}
   if(hintScroll!==null){stage.scrollTop=hintScroll;hintScroll=null;}
  }
@@ -244,7 +252,7 @@ if(shell){
   const inspect=(i:number)=>{
    if(run.values[i]!==run.solution[i]){bad.add(i);cells[i].classList.add('error');cells[i].setAttribute('aria-invalid','true');}
   };
-  const finish=()=>{cancelCheck();checkedMistakes=[...bad].filter(i=>!run.givens[i]);el('clear-wrong').hidden=!checkedMistakes.length;setStatus(bad.size?c.checkBad:'');if(!bad.size)showToast(c.checkGood);void audio.cue(bad.size?'conflict':'good');render();};
+  const finish=()=>{cancelCheck(true);checkedMistakes=[...bad].filter(i=>!run.givens[i]);el('clear-wrong').hidden=!checkedMistakes.length;setStatus(bad.size?c.checkBad:'');if(!bad.size)showToast(c.checkGood);void audio.cue(bad.size?'conflict':'good');render();};
   // Respect reduced motion and never let a delayed result outlive an edit,
   // a pause or the current puzzle. One timer drives the overlapping light sweep.
   checking=true;shell!.dataset.checking='true';el('board').setAttribute('aria-busy','true');el<HTMLButtonElement>('check').disabled=true;
@@ -358,16 +366,16 @@ if(shell){
  }
  function input(value:number,forceCell=selected,forceNormal=false){
   if(!active())return;
-  dismissClearWrong();
+  cancelCheck();
   if(run.givens[forceCell]){setStatus(c.fixed);return;}
   clearHint();if(enter(run,forceCell,value,forceNormal?false:noteMode)){selected=forceCell;const conflict=conflicts(run.values).length>0;setStatus(conflict?c.conflict:'');void audio.cue(value===0?'erase':noteMode&&!forceNormal?'note':conflict?'conflict':'place',value);save();render();completed();}
  }
- function select(cell:number,focus=false,confirm=false){dismissClearWrong();if(cell!==selected||confirm)void audio.cue('select');selected=Math.max(0,Math.min(80,cell));render();if(focus)cells[selected].focus({preventScroll:true});setStatus(run.givens[selected]?c.fixed:'');}
+ function select(cell:number,focus=false,confirm=false){cancelCheck();if(cell!==selected||confirm)void audio.cue('select');selected=Math.max(0,Math.min(80,cell));render();if(focus)cells[selected].focus({preventScroll:true});setStatus(run.givens[selected]?c.fixed:'');}
  bindDokuTap(el('board'),'[data-cell]',cell=>{if(active())select(Number(cell.dataset.cell),false,true);});
  bindDokuTap(el('keypad'),'[data-value]',key=>input(Number(key.dataset.value)));
  el('erase').addEventListener('click',()=>input(0,selected,true));
  el('undo').addEventListener('click',()=>{if(active()&&undo(run)){clearHint();render();save();setStatus(c.undo);void audio.cue('undo');completed();}});
- el('notes').addEventListener('click',()=>{if(active()){dismissClearWrong();noteMode=!noteMode;render();void audio.cue('note');setStatus(noteMode?c.noteOn:c.noteOff);}});
+ el('notes').addEventListener('click',()=>{if(active()){cancelCheck();noteMode=!noteMode;render();void audio.cue('note');setStatus(noteMode?c.noteOn:c.noteOff);}});
  el('check').addEventListener('click',checkEntries);
  el('clear-wrong').addEventListener('click',()=>{
   if(!active()||!checkedMistakes.length)return;
@@ -413,7 +421,7 @@ if(shell){
  el('background-motion').addEventListener('change',()=>{background.backgroundMotion=el<HTMLInputElement>('background-motion').checked;syncBackground();saveSettings();});
  for(const input of shell.querySelectorAll<HTMLInputElement>('[data-doku-audio]'))input.addEventListener('change',()=>{const channel=input.dataset.dokuAudio;if(channel!=='sound'&&channel!=='music')return;audio.setChannels({...audio.channels,[channel]:input.checked});syncAudio();saveSettings();if(channel==='sound'&&audio.channels.sound)void audio.cue('note');});
  async function fullscreen(){
-  dismissClearWrong();
+  cancelCheck();
   try{if(document.fullscreenElement)await document.exitFullscreen();else await shell!.requestFullscreen();}
   catch{setStatus(c.fullscreenError);if(!overlay.hidden)el('menu-body').textContent=c.fullscreenError;}
  }

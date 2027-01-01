@@ -4,9 +4,9 @@ import {readFileSync} from 'node:fs';
 import {gameViewportMode,gameExitCopy,connectGameExit,GAME_EXIT_REQUEST} from '../src/lib/game-viewport.ts';
 
 test('all games and Racer selection screens use an explicit application viewport',()=>{
- for(const route of ['jacktools-racer','jacktools-racer-circuit','jacktools-racer-speedway','jackinvaders','jacktools-robby-quest','jackdoku'])assert.equal(gameViewportMode(route),'play');
+ for(const route of ['jacktools-racer','jacktools-racer-circuit','jacktools-racer-speedway','jackinvaders','jacktools-robby-quest','jackdoku','jacktools-calcu-fighter'])assert.equal(gameViewportMode(route),'play');
  for(const route of ['jacktools-racer-modes','jacktools-racer-circuits'])assert.equal(gameViewportMode(route),'selection');
- for(const prefix of ['jacktools-racer','jackinvaders','jacktools-robby-quest','jackdoku'])for(const suffix of ['info','usage','privacy','terms'])assert.equal(gameViewportMode(prefix+'-'+suffix),undefined);
+ for(const prefix of ['jacktools-racer','jackinvaders','jacktools-robby-quest','jackdoku','jacktools-calcu-fighter'])for(const suffix of ['info','usage','privacy','terms'])assert.equal(gameViewportMode(prefix+'-'+suffix),undefined);
  for(const route of ['','legal','licenses','privacy','terms','usage','not-a-game','constructor','toString','__proto__'])assert.equal(gameViewportMode(route),undefined);
 });
 test('exit samples actual progress before pausing and leaves confirmation to the shared UI',()=>{

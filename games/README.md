@@ -2479,3 +2479,11 @@ Datenbankinitialisierung spielt sie beim Start ein. Zuerst werden zehn aktuelle
 Veröffentlichungen gewählt; nur deren Platzierungen werden mit exakt den bisherigen
 Sortier-/Gleichstandsregeln berechnet, ohne Begrenzung auf Top 100. Tagesrätsel,
 Level, Strecken und Wertungsstände werden dabei strikt getrennt.
+
+## JackTools CalcuFighter
+
+- Route: `/de/jacktools-calcu-fighter/` (EN/ES/FR ebenfalls enthalten).
+- Design/Assets und noch erforderliche Veröffentlichungsabnahme: `design/calcu-fighter/README.md` und `ASSETS.md`.
+- 10 Aufgaben, drei Gürtelstufen, optionales Training ohne Zeitdruck, unabhängige Musik-/Geräuschschalter.
+- Anonyme Bestenlisten über das Company-Backend, getrennt nach Gürtel, mit Heute/Woche/Monat/Gesamt und letzten zehn veröffentlichten Duellen auf der Übersicht.
+- Backend-Neustart wendet Migration `011_calcu_fighter.sql` automatisch an. Bestehende `games`-Konfiguration und Proxy werden weiterverwendet.

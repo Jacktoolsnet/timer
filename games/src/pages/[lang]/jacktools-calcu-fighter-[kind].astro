@@ -1,0 +1,16 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import RaceIcon from '../../components/RaceIcon.astro';
+import GameConfirmationDetails from '../../components/GameConfirmationDetails.astro';
+import {fighterCopy} from '../../lib/calcu-fighter-copy';
+import {languages,type Language} from '../../lib/i18n';
+export function getStaticPaths(){return languages.flatMap(lang=>['info','privacy','terms','usage'].map(kind=>({params:{lang,kind},props:{lang,kind}})));}
+const {lang,kind}=Astro.props as {lang:Language;kind:'info'|'privacy'|'terms'|'usage'},c=fighterCopy[lang],legal=kind==='privacy'||kind==='terms',title=kind==='info'?'JackTools CalcuFighter':c[kind],portal=lang==='de'?'de':'en';
+---
+<Layout lang={lang} title={title+' · JackTools'} description={c.description} route={'jacktools-calcu-fighter-'+kind} legal={legal} noindex={legal}>
+ <article class="legal-page fighter-document"><header><p class="eyebrow">JACKTOOLS / CALCUFIGHTER</p><h1>{title}</h1><a class="primary" href={'/'+lang+'/jacktools-calcu-fighter/'}><RaceIcon name="play"/>{c.play}</a></header>
+ {kind==='info'?<><img class="fighter-document-preview" src="/images/calcu-fighter/preview.webp" width="1200" height="675" alt={c.description}/><h2>{c.pitch}</h2><p>{c.description}</p><h2>{c.duel}</h2><p>{c.help}</p><h2>{c.difficulty}</h2><ul><li>{c.easy}: {c.easyBody}</li><li>{c.medium}: {c.mediumBody}</li><li>{c.hard}: {c.hardBody}</li></ul><p>{c.practiceBody}</p><h2>{c.leaderboard}</h2><p>{c.termsBody}</p></>:kind==='privacy'?<><p>{c.privacyBody}</p><GameConfirmationDetails lang={lang} game="fighter"/><p><a href={'/'+portal+'/privacy/'}>{c.privacy} · JackTools Games</a></p></>:kind==='terms'?<><p>{c.termsBody}</p><GameConfirmationDetails lang={lang} game="fighter" kind="terms"/><p><a href={'/'+portal+'/terms/'}>{c.terms} · JackTools Games</a></p></>:<><h2>{c.duel}</h2><p>{c.description}</p><p>{c.help}</p><h2>{c.practice}</h2><p>{c.practiceBody}</p><h2>{c.leaderboard}</h2><p>{c.termsBody}</p></>}
+ <nav class="legal-nav">{(['info','privacy','terms','usage'] as const).map(doc=><a href={'/'+lang+'/jacktools-calcu-fighter-'+doc+'/'}>{doc==='info'?c.more:c[doc]}</a>)}</nav>
+ </article>
+</Layout>
+<style>.fighter-document header{display:grid;gap:15px;margin-bottom:24px}.fighter-document header a{display:flex;gap:12px;align-items:center;justify-content:center;justify-self:start;min-height:52px}.fighter-document header svg{width:24px;height:24px}.fighter-document-preview{width:100%;height:auto;border-radius:20px;margin-block:20px}.fighter-document li{margin-block:12px}@media print{.fighter-document header>a,.fighter-document-preview{display:none}}</style>

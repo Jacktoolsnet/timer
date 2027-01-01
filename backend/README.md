@@ -967,3 +967,26 @@ Konfiguration, Grenzen, ZIP-Ablauf und Offline-Tests: [IndexNow](../docs/INDEXNO
 Schlüssel sind öffentliche Dateien; echte `.env`-Dateien bleiben privat.
 
 Die Backend-ZIP enthält diese Anleitung zusätzlich als `INDEXNOW.md`.
+
+
+## CalcuFighter – Mathematikduelle
+
+Router: `/api/v1/games/calcu-fighter/{tickets,runs,preview,leaderboard,recent}/`.
+Er nutzt die vorhandene Games-Freigabe, Origin-Liste, PostgreSQL-Anbindung und
+Rate-Limits. Keine neue Umgebungsvariable nötig. Der normale Backend-Start
+installiert Migration `011_calcu_fighter.sql` automatisch; vor einem produktiven
+Upgrade wie üblich die Datenbank sichern.
+
+Drei getrennte Gürtelstufen (`easy`, `medium`, `hard`), jeweils Heute/Woche/Monat/
+Gesamt. Zuerst zählt die Zahl richtiger Antworten, danach die aktive Antwortzeit.
+Der Server berechnet das Ergebnis anhand der zehn Antworten und des ursprünglichen
+Aufgaben-Startwerts erneut. Gehashte Tickets und transaktionale Veröffentlichung
+verhindern versehentliche doppelte Einträge, sind aber kein Nachweis menschlichen
+Spielens: Ein veränderter Browserclient kann lokale Lösungen lesen.
+
+Die optionale Rangvorschau schreibt keine Ergebnisse. Veröffentlicht werden nur
+Stufe, Regelversion, richtige Antworten, Antwortzeit und Veröffentlichungszeit;
+keine Namen, Geburtstage oder Lernprofile. Training ohne Zeitdruck bleibt lokal.
+Die Bestenliste zeigt maximal 100 Ergebnisse, der letzte-Duelle-Feed zehn.
+Engine-/HTTP-Tests laufen mit `npm test`; der echte Datenbanktest ist Teil von
+`npm run test:local` und verwendet ausschließlich dessen Wegwerf-Datenbank.

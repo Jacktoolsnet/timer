@@ -6,6 +6,7 @@ export const GAME_CONFIRMATION_KEYS={
  invaders:'jacktools.games.invaders.confirmations.v1',
  robby:'jacktools.games.robby.confirmations.v1',
  doku:'jacktools.games.doku.confirmations.v1',
+ fighter:'jacktools.games.calcu-fighter.confirmations.v1',
 } as const;
 export type ConfirmationGame=keyof typeof GAME_CONFIRMATION_KEYS;
 export const GAME_CONFIRMATIONS_CLEARED='jacktools:game-confirmations-cleared';

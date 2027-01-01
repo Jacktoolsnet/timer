@@ -1,0 +1,189 @@
+import {test,expect,type Page} from './fixtures';
+import {fighterQuestions,type FighterLevel} from '../src/lib/calcu-fighter-engine';
+import {fighterCopy} from '../src/lib/calcu-fighter-copy';
+import {GAME_CONFIRMATION_KEYS} from '../src/lib/game-confirmations';
+import {FIGHTER_MOVES,fighterCombatEvents,fighterFinishEvents} from '../src/lib/calcu-fighter-motion';
+const route='/de/jacktools-calcu-fighter/',settings='jacktools.calcu-fighter.settings.v1';
+type Mock={online:boolean;starts:number;previews:number;publishes:number;lists:string[];answers:any[]};
+const mocks=new WeakMap<Page,Mock>(),errors=new WeakMap<Page,string[]>();
+test.beforeEach(async({page})=>{
+ const state:Mock={online:true,starts:0,previews:0,publishes:0,lists:[],answers:[]};mocks.set(page,state);const failures:string[]=[];errors.set(page,failures);page.on('pageerror',e=>failures.push(e.message));
+ await page.emulateMedia({reducedMotion:'reduce'});
+ await page.addInitScript(key=>{if(!localStorage.getItem(key))localStorage.setItem(key,JSON.stringify({sound:false,music:false}));},settings);
+ await page.route('**/api/v1/games/**',async r=>{
+  const url=new URL(r.request().url()),body=r.request().postDataJSON();if(!url.pathname.includes('/calcu-fighter/')||!state.online){await r.fulfill({status:503,json:{error:'unavailable'}});return;}
+  if(url.pathname.includes('/tickets/')){state.starts++;await r.fulfill({status:201,json:{ticket:'a'.repeat(64)}});}
+  else if(url.pathname.includes('/preview/')){state.previews++;await r.fulfill({json:{rank:2,entries:[{rank:1,correct:10,responseMs:1000},{rank:2,correct:body.correct,responseMs:body.responseMs,isOwn:true},{rank:3,correct:4,responseMs:80000}]}});}
+  else if(url.pathname.includes('/runs/')){state.publishes++;state.answers=body.answers;await r.fulfill({status:201,json:{runId:'aaaaaaaa-0000-0000-0000-000000000001'}});}
+  else if(url.pathname.includes('/recent/'))await r.fulfill({json:{entries:[{rank:3,difficulty:'hard',correct:8,responseMs:40000,publishedAt:'2027-01-01T10:00:00Z'},{rank:1,difficulty:'easy',correct:10,responseMs:25000,publishedAt:'2027-01-01T09:00:00Z'}]}});
+  else {const period=url.searchParams.get('period')!;state.lists.push(period);await r.fulfill({json:{entries:[{rank:1,correct:period==='week'?7:9,responseMs:30000}]}});}
+ });
+});
+test.afterEach(async({page})=>expect(errors.get(page)).toEqual([]));
+async function open(page:Page,level:FighterLevel='easy'){
+ await page.goto(route);await expect(page.locator('#fighter-shell')).toHaveAttribute('data-state','menu');await page.locator(`input[name=fighter-level][value=${level}]`).check();
+}
+async function begin(page:Page,level:FighterLevel='easy'){
+ await page.clock.install();await open(page,level);await page.locator('#fighter-start').click();await expect(page.locator('#fighter-shell')).toHaveAttribute('data-state','countdown');await page.clock.runFor(3400);await expect(page.locator('#fighter-shell')).toHaveAttribute('data-state','question');
+ const seed=Number(await page.locator('#fighter-shell').getAttribute('data-seed'));return fighterQuestions(seed,level);
+}
+async function complete(page:Page,correct=10){
+ const questions=await begin(page),moves=new Set<string>();
+ for(let i=0;i<10;i++){
+  const q=questions[i],value=i<correct?q.value:q.choices.find(v=>v!==q.value)!,index=q.choices.indexOf(value);
+  if(i===0)await page.keyboard.press(String(index+1));else await page.locator(`[data-fighter-answer="${index}"]`).click();
+  await expect(page.locator('#fighter-shell')).toHaveAttribute('data-state',i===9&&correct!==5?'finish':'combat');moves.add((await page.locator('#fighter-shell').getAttribute('data-move'))!);await page.clock.runFor(1550);
+  if(i<9)await expect(page.locator('#fighter-round')).toHaveText(String(i+2));
+ }
+ expect(moves.size).toBe(10);
+ await expect(page.locator('#fighter-shell')).toHaveAttribute('data-state','finish');await page.clock.runFor(2400);await expect(page.locator('#fighter-shell')).toHaveAttribute('data-state','result');
+}
+
+test('new visitors explicitly acknowledge both documents, cannot escape the dialog, and confirmations persist without an age gate',async({page})=>{
+ await page.addInitScript(key=>{if(!sessionStorage.getItem('cf-new-visitor')){localStorage.removeItem(key);sessionStorage.setItem('cf-new-visitor','yes');}},GAME_CONFIRMATION_KEYS.fighter);
+ await page.goto(route);const dialog=page.locator('#fighter-entry');await expect(dialog).toBeVisible();await expect(dialog.locator('input[type=checkbox]')).toHaveCount(2);await expect(dialog).not.toContainText('18');
+ await page.keyboard.press('Escape');await expect(dialog).toBeVisible();await dialog.locator('[name=privacy]').check();await expect(page.locator('#fighter-confirm')).toBeDisabled();await dialog.locator('[name=terms]').check();await page.locator('#fighter-confirm').click();await expect(dialog).toBeHidden();await expect(page.locator('#fighter-shell')).toHaveAttribute('data-state','menu');
+ await page.reload();await expect(dialog).toBeHidden();await page.locator('#fighter-privacy').click();await expect(dialog).toBeVisible();await dialog.locator('[name=privacy]').uncheck();await page.keyboard.press('Escape');await expect(dialog).toBeVisible();await expect(dialog.locator('.game-exit-entry')).toHaveAttribute('href','/de/');
+});
+
+test('thinking has animated footwork and guard movement, while pause and reduced-motion freeze the rig',async({page})=>{
+ await page.emulateMedia({reducedMotion:'no-preference'});await begin(page);const canvas=page.locator('#fighter-canvas'),pixels=()=>canvas.evaluate((c:HTMLCanvasElement)=>c.toDataURL());
+ const first=await pixels();await page.clock.runFor(800);expect(await pixels()).not.toBe(first);
+ await page.emulateMedia({reducedMotion:'reduce'});await page.clock.runFor(100);const still=await pixels();await page.clock.runFor(800);expect(await pixels()).toBe(still);
+ await page.emulateMedia({reducedMotion:'no-preference'});await page.clock.runFor(100);await page.locator('#fighter-pause').click();await page.clock.runFor(100);const paused=await pixels();await page.clock.runFor(3000);expect(await pixels()).toBe(paused);
+});
+
+test('swing and impact sounds follow each move’s contacts, do not replay on resume and never award extra combo points',async({page},info)=>{
+ await page.addInitScript(key=>localStorage.setItem(key,JSON.stringify({sound:true,music:false})),settings);
+ await page.emulateMedia({reducedMotion:'no-preference'});const q=await begin(page);
+ await page.evaluate(async()=>{
+  const moduleUrl=new URL('/src/lib/calcu-fighter-audio.ts',location.href).href,{FighterAudio}=await import(moduleUrl),original=FighterAudio.prototype.fight;
+  (window as any).__fightCues=[];FighterAudio.prototype.fight=function(kind:any,heavy:any,variant:any){(window as any).__fightCues.push(kind);return original.call(this,kind,heavy,variant);};
+ });
+ await page.locator(`[data-fighter-answer="${q[0].choices.indexOf(q[0].value)}"]`).click();const id=await page.locator('#fighter-shell').getAttribute('data-move'),move=FIGHTER_MOVES.findIndex(m=>m.id===id);expect(move).toBeGreaterThanOrEqual(0);
+ const events=fighterCombatEvents(move),firstHit=events.find(e=>e.kind==='impact')!.at*1500,cues=()=>page.evaluate(()=>(window as any).__fightCues as string[]);
+ await page.clock.runFor(firstHit-75);expect((await cues()).filter(c=>c==='impact')).toHaveLength(0);await page.clock.runFor(120);expect((await cues()).filter(c=>c==='impact')).toHaveLength(1);await page.screenshot({path:info.outputPath('articulated-contact.png')});
+ await page.locator('#fighter-pause').click();const before=await cues();await page.clock.runFor(30000);expect(await cues()).toEqual(before);await page.locator('#fighter-start').click();await page.clock.runFor(3320);expect(await cues()).toEqual(before);await page.clock.runFor(1600);expect(await cues()).toEqual(events.map(e=>e.kind));await expect(page.locator('#fighter-player-score')).toHaveAttribute('aria-valuenow','1');await expect(page.locator('#fighter-cpu-score')).toHaveAttribute('aria-valuenow','0');
+});
+
+test('round announcements sit above the countdown inside the arena, replace the header round info and return for each new question',async({page},info)=>{
+ await page.clock.install();await open(page);await expect(page.locator('.fighter-scoreboard>div')).toHaveCount(2);await expect(page.locator('.fighter-scoreboard #fighter-round')).toHaveCount(0);await expect(page.locator('#fighter-round-intro')).toBeHidden();
+ await page.locator('#fighter-start').click();await expect(page.locator('#fighter-round-intro')).toBeVisible();await expect(page.locator('.fighter-round-card')).toContainText(fighterCopy.de.round);await expect(page.locator('.fighter-round-card')).not.toContainText('/ 10');await expect(page.locator('.fighter-round-card small')).toHaveCount(0);await expect(page.locator('#fighter-round')).toHaveText('1');await expect(page.locator('#fighter-countdown strong')).toHaveText('3');
+ for(const viewport of [{width:1440,height:940},{width:390,height:844},{width:320,height:568},{width:844,height:390}]){
+  await page.setViewportSize(viewport);await page.clock.runFor(50);
+  expect(await page.locator('.fighter-round-card>span').evaluate(el=>parseFloat(getComputedStyle(el).fontSize))).toBeGreaterThanOrEqual(22);
+  const stage=(await page.locator('.fighter-stage').boundingBox())!,card=(await page.locator('.fighter-round-card').boundingBox())!,digit=(await page.locator('#fighter-countdown strong').boundingBox())!;
+  expect(card.y).toBeGreaterThanOrEqual(stage.y);expect(card.y+card.height).toBeLessThanOrEqual(digit.y);expect(digit.y+digit.height).toBeLessThanOrEqual(stage.y+stage.height);expect(card.x).toBeGreaterThanOrEqual(stage.x);expect(card.x+card.width).toBeLessThanOrEqual(stage.x+stage.width);
+  await page.screenshot({path:info.outputPath(`round-intro-${viewport.width}x${viewport.height}.png`)});
+ }
+ await page.clock.runFor(3300);await expect(page.locator('#fighter-countdown')).toBeHidden();await expect(page.locator('#fighter-shell')).toHaveAttribute('data-state','question');await page.clock.runFor(1700);await expect(page.locator('#fighter-round-intro')).toBeHidden();
+ const seed=Number(await page.locator('#fighter-shell').getAttribute('data-seed')),q=fighterQuestions(seed,'easy')[0];await page.locator(`[data-fighter-answer="${q.choices.indexOf(q.value)}"]`).click();await expect(page.locator('#fighter-round-intro')).toBeHidden();await page.clock.runFor(1550);await expect(page.locator('#fighter-round-intro')).toBeVisible();await expect(page.locator('#fighter-round')).toHaveText('2');await expect(page.locator('#fighter-countdown')).toBeHidden();await page.clock.runFor(1700);await expect(page.locator('#fighter-round-intro')).toBeHidden();
+});
+
+test('approved dojo artwork and large touch answers fit desktop, portrait, landscape and short viewports',async({page},info)=>{
+ const q=await begin(page);expect(q).toHaveLength(10);
+ for(const viewport of [{width:1440,height:940},{width:1280,height:720},{width:390,height:844},{width:320,height:568},{width:844,height:390}]){
+  await page.setViewportSize(viewport);await page.clock.runFor(50);await expect(page.locator('.site-header')).toBeHidden();await expect(page.locator('.site-footer')).toBeHidden();
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth&&document.documentElement.scrollHeight<=innerHeight+1)).toBe(true);
+  for(const answer of await page.locator('[data-fighter-answer]').all()){const r=(await answer.boundingBox())!;expect(r.width).toBeGreaterThanOrEqual(60);expect(r.height).toBeGreaterThanOrEqual(44);expect(r.y+r.height).toBeLessThanOrEqual(viewport.height+1);}
+  expect(await page.locator('.fighter-scenery').evaluate(el=>(el as HTMLImageElement).complete&&(el as HTMLImageElement).naturalWidth>1000)).toBe(true);
+  const x=(await page.locator('#fighter-shell>[data-game-exit]>.game-exit-link').boundingBox())!,pause=(await page.locator('#fighter-pause').boundingBox())!;expect(x.y).toBeCloseTo(pause.y,0);expect(x.height).toBeCloseTo(pause.height,0);
+  await page.screenshot({path:info.outputPath(`dojo-${viewport.width}x${viewport.height}.png`)});
+ }
+});
+
+test('round points start at zero, accumulate for the attacker and persist across questions without duplicate attacks',async({page},info)=>{
+ const q=await begin(page);for(const who of ['player','cpu']){await expect(page.locator(`#fighter-${who}-score`)).toHaveAttribute('aria-valuenow','0');await expect(page.locator(`#fighter-${who}-score i[data-empty=true]`)).toHaveCount(10);}
+ const index=q[0].choices.indexOf(q[0].value),choice=page.locator(`[data-fighter-answer="${index}"]`);
+ if(info.project.name==='mobile')await choice.tap();else await choice.click();await expect(page.locator('#fighter-shell')).toHaveAttribute('data-state','combat');await expect(page.locator('#fighter-player-score')).toHaveAttribute('aria-valuenow','1');await expect(page.locator('#fighter-cpu-score')).toHaveAttribute('aria-valuenow','0');
+ await page.keyboard.press('1');await choice.evaluate((b:HTMLButtonElement)=>b.click());await page.clock.runFor(1550);await expect(page.locator('#fighter-round')).toHaveText('2');await expect(page.locator('#fighter-time')).toHaveText('20');await expect(page.locator('#fighter-player-score i[data-empty=false]')).toHaveCount(1);await expect(page.locator('#fighter-cpu-score i[data-empty=false]')).toHaveCount(0);
+ const wrong=q[1].choices.findIndex(v=>v!==q[1].value);await page.locator(`[data-fighter-answer="${wrong}"]`).click();await expect(page.locator('#fighter-player-score')).toHaveAttribute('aria-valuenow','1');await expect(page.locator('#fighter-cpu-score')).toHaveAttribute('aria-valuenow','1');await expect(page.locator('#fighter-feedback')).toContainText(String(q[1].value));
+ await page.screenshot({path:info.outputPath('attack-feedback.png')});
+});
+
+test('a timeout is exactly one computer attack and a new question gets a fresh timer',async({page})=>{
+ await begin(page,'hard');await page.clock.runFor(12100);await expect(page.locator('#fighter-shell')).toHaveAttribute('data-state','combat');await expect(page.locator('#fighter-player-score')).toHaveAttribute('aria-valuenow','0');await expect(page.locator('#fighter-cpu-score')).toHaveAttribute('aria-valuenow','1');await expect(page.locator('#fighter-feedback')).toContainText(fighterCopy.de.timeout);await page.clock.runFor(1550);await expect(page.locator('#fighter-round')).toHaveText('2');await expect(page.locator('#fighter-time')).toHaveText('12');
+});
+
+test('pause freezes answer time and resumes with three seconds; pausing an attack also preserves its remaining animation',async({page})=>{
+ const q=await begin(page);await page.clock.runFor(2100);const time=await page.locator('#fighter-time').textContent();await page.keyboard.press('KeyP');await expect(page.locator('#fighter-shell')).toHaveAttribute('data-state','paused');await page.clock.runFor(60000);await expect(page.locator('#fighter-time')).toHaveText(time!);
+ await page.locator('#fighter-start').click();await expect(page.locator('#fighter-countdown')).toBeVisible();await page.clock.runFor(3320);await expect(page.locator('#fighter-shell')).toHaveAttribute('data-state','question');await expect(page.locator('#fighter-time')).toHaveText(time!);
+ await page.locator(`[data-fighter-answer="${q[0].choices.indexOf(q[0].value)}"]`).click();await page.clock.runFor(400);await page.locator('#fighter-pause').click();await page.clock.runFor(30000);await page.locator('#fighter-start').click();await page.clock.runFor(3320);await expect(page.locator('#fighter-shell')).toHaveAttribute('data-state','combat');await page.clock.runFor(1200);await expect(page.locator('#fighter-round')).toHaveText('2');
+});
+
+test('a finished duel has an explicit publish preview, anonymous neighbours, a success toast and no duplicate publication',async({page},info)=>{
+ await complete(page);await expect(page.locator('#fighter-menu-title')).toHaveText(fighterCopy.de.win);await expect(page.locator('#fighter-result-correct')).toHaveText('10 / 10');await expect(page.locator('#fighter-player-score')).toHaveAttribute('aria-valuenow','10');await expect(page.locator('#fighter-cpu-score')).toHaveAttribute('aria-valuenow','0');await expect.poll(()=>mocks.get(page)!.starts).toBe(1);await expect(page.locator('#fighter-publish-open')).toBeVisible();expect(mocks.get(page)!.publishes).toBe(0);
+ await page.locator('#fighter-publish-open').click();await expect(page.locator('#fighter-publish')).toBeVisible();await expect(page.locator('#fighter-preview-rank')).toHaveText('2');await expect(page.locator('#fighter-preview-rows tr')).toHaveCount(3);expect(mocks.get(page)!.publishes).toBe(0);await page.screenshot({path:info.outputPath('publish-preview.png')});
+ await page.locator('#fighter-publish-yes').click();await expect(page.locator('#fighter-publish')).toBeHidden();await expect(page.locator('[data-game-toast-message]')).toHaveText(fighterCopy.de.published);await expect(page.locator('#fighter-publish-open')).toBeHidden();expect(mocks.get(page)!.answers).toHaveLength(10);expect(mocks.get(page)!.publishes).toBe(1);await page.screenshot({path:info.outputPath('duel-result.png')});
+});
+
+test('a five-to-five duel ends in a draw and is not labelled as a win or loss',async({page})=>{
+ await complete(page,5);await expect(page.locator('#fighter-shell')).toHaveAttribute('data-finisher','draw');await expect(page.locator('#fighter-menu-title')).toHaveText(fighterCopy.de.draw);await expect(page.locator('#fighter-result-correct')).toHaveText('5 / 10');await expect(page.locator('#fighter-player-score')).toHaveAttribute('aria-valuenow','5');await expect(page.locator('#fighter-cpu-score')).toHaveAttribute('aria-valuenow','5');await page.locator('#fighter-again').click();await expect(page.locator('#fighter-shell')).toHaveAttribute('data-state','countdown');for(const who of ['player','cpu']){await expect(page.locator(`#fighter-${who}-score`)).toHaveAttribute('aria-valuenow','0');await expect(page.locator(`#fighter-${who}-score i[data-empty=true]`)).toHaveCount(10);}
+});
+
+for(const ending of [
+ {name:'player winner attacks last',winner:'player',counter:false,correct:[true,true,true,true,true,true,false,false,false,true]},
+ {name:'player winner blocks the last computer attack',winner:'player',counter:true,correct:[true,true,true,true,true,true,true,false,false,false]},
+ {name:'computer winner attacks last',winner:'cpu',counter:false,correct:[true,true,true,false,false,false,false,false,false,false]},
+ {name:'computer winner blocks the last player attack',winner:'cpu',counter:true,correct:[true,true,false,false,false,false,false,false,false,true]},
+] as const)test(`finale: ${ending.name}, lands a combination and leaves the loser on the mat`,async({page},info)=>{
+ if(ending.winner==='player'&&ending.counter)await page.addInitScript(key=>localStorage.setItem(key,JSON.stringify({sound:true,music:false})),settings);
+ await page.emulateMedia({reducedMotion:'no-preference'});const questions=await begin(page),shell=page.locator('#fighter-shell');
+ // Screenshots and locator actions must not consume the short mat-hold window.
+ // Advance the animation explicitly, independently of machine/screenshot speed.
+ await page.clock.pauseAt(await page.evaluate(()=>Date.now()+1000));
+ for(let i=0;i<9;i++){const q=questions[i],value=ending.correct[i]?q.value:q.choices.find(v=>v!==q.value)!;await page.locator(`[data-fighter-answer="${q.choices.indexOf(value)}"]`).click();await page.clock.runFor(1550);}
+ await page.evaluate(async()=>{const {FighterAudio}=await import(new URL('/src/lib/calcu-fighter-audio.ts',location.href).href),original=FighterAudio.prototype.fight;(window as any).__finishCues=[];FighterAudio.prototype.fight=function(kind:any,heavy:any,variant:any){(window as any).__finishCues.push(kind);return original.call(this,kind,heavy,variant);};});
+ const q=questions[9],value=ending.correct[9]?q.value:q.choices.find(v=>v!==q.value)!;await page.locator(`[data-fighter-answer="${q.choices.indexOf(value)}"]`).click();await expect(shell).toHaveAttribute('data-state','finish');await expect(shell).toHaveAttribute('data-winner',ending.winner);await expect(shell).toHaveAttribute('data-finisher',ending.counter?'counter':'combo');
+ const cues=()=>page.evaluate(()=>(window as any).__finishCues as string[]);await page.clock.runFor(650);
+ if(ending.counter){
+  await expect(shell).toHaveAttribute('data-finish-stage','block');expect(await cues()).toEqual(['swing','block']);await page.screenshot({path:info.outputPath('final-block.png')});
+  await page.locator('#fighter-pause').click();const before=await cues();await page.clock.runFor(30000);expect(await cues()).toEqual(before);await page.locator('#fighter-start').click();await page.clock.runFor(3320);await expect(shell).toHaveAttribute('data-state','finish');expect(await cues()).toEqual(before);
+ }
+ await page.clock.runFor(2500);await expect(shell).toHaveAttribute('data-state','finish');await expect(shell).toHaveAttribute('data-finish-stage','settled');expect(await cues()).toEqual(fighterFinishEvents(ending.counter).map(e=>e.kind));await page.screenshot({path:info.outputPath('final-knockdown.png')});
+ const correct=ending.correct.filter(Boolean).length;await expect(page.locator('#fighter-player-score')).toHaveAttribute('aria-valuenow',String(correct));await expect(page.locator('#fighter-cpu-score')).toHaveAttribute('aria-valuenow',String(10-correct));await page.clock.runFor(600);await expect(shell).toHaveAttribute('data-state','result');await expect(page.locator('#fighter-result-correct')).toHaveText(correct+' / 10');
+ const canvas=page.locator('#fighter-canvas'),rest=await canvas.evaluate((el:HTMLCanvasElement)=>el.toDataURL());await page.clock.runFor(5000);expect(await canvas.evaluate((el:HTMLCanvasElement)=>el.toDataURL())).toBe(rest);
+});
+
+test('training removes the time limit and does not request a result ticket',async({page})=>{
+ await page.clock.install();await open(page);await page.locator('[data-game-settings-open]').click();await page.locator('#fighter-practice').check();await page.locator('[data-game-settings-close]').last().click();await page.locator('#fighter-start').click();await page.clock.runFor(3400);await page.clock.runFor(90000);await expect(page.locator('#fighter-shell')).toHaveAttribute('data-state','question');await expect(page.locator('#fighter-time')).toHaveText('∞');expect(mocks.get(page)!.starts).toBe(0);
+});
+
+test('audio settings are independent and persistent; closing settings during a duel uses the resume countdown',async({page})=>{
+ await begin(page);await page.locator('[data-game-settings-open]').click();await expect(page.locator('#fighter-shell')).toHaveAttribute('data-state','paused');await page.locator('#fighter-sound').check();await expect(page.locator('#fighter-music')).not.toBeChecked();await page.locator('[data-game-settings-close]').last().click();await expect(page.locator('#fighter-shell')).toHaveAttribute('data-state','countdown');await page.clock.runFor(3400);await expect(page.locator('#fighter-shell')).toHaveAttribute('data-state','question');
+ const stored=await page.evaluate(key=>JSON.parse(localStorage.getItem(key)!),settings);expect(stored.sound).toBe(true);expect(stored.music).toBe(false);await page.reload();await page.locator('[data-game-settings-open]').click();await expect(page.locator('#fighter-sound')).toBeChecked();await expect(page.locator('#fighter-music')).not.toBeChecked();
+});
+
+test('default music starts only after a gesture, decodes locally, and pauses with the duel',async({page})=>{
+ await page.addInitScript(key=>{
+  localStorage.removeItem(key);
+  const NativeAudio=window.Audio;
+  window.Audio=class extends NativeAudio{constructor(src?:string){super(src);(window as any).__fighterMusic=this;}};
+ },settings);
+ let downloads=0;page.on('request',r=>{if(r.url().includes('/audio/calcu-fighter/dojo.mp3'))downloads++;});
+ await open(page);expect(downloads).toBe(0);
+ await page.locator('#fighter-start').click();
+ await expect.poll(()=>page.evaluate(()=>{const a=(window as any).__fighterMusic as HTMLAudioElement|undefined;return !!a&&!a.paused&&a.readyState>=2&&a.duration>60&&a.loop;})).toBe(true);
+ expect(downloads).toBeGreaterThan(0);
+ await page.locator('#fighter-pause').click();
+ await expect.poll(()=>page.evaluate(()=>(window as any).__fighterMusic.paused)).toBe(true);
+ await page.locator('[data-game-settings-open]').click();await expect(page.locator('#fighter-sound')).toBeChecked();await expect(page.locator('#fighter-music')).toBeChecked();
+});
+
+test('the header fullscreen button enters and leaves native fullscreen without losing the menu',async({page})=>{
+ await open(page);await page.locator('#fighter-fullscreen').click();await expect(page.locator('#fighter-fullscreen')).toHaveAttribute('aria-pressed','true');await expect(page.locator('#fighter-start')).toBeVisible();
+ await page.locator('#fighter-fullscreen').click();await expect(page.locator('#fighter-fullscreen')).toHaveAttribute('aria-pressed','false');await expect(page.locator('#fighter-shell')).toHaveAttribute('data-state','menu');
+});
+
+test('leaderboard periods and belt levels update locally; an offline backend never prevents playing',async({page})=>{
+ await open(page);await page.locator('#fighter-rank-open').click();await expect(page.locator('#fighter-table')).toBeVisible();await expect(page.locator('#fighter-table tbody')).toContainText('9 / 10');await page.locator('[data-fighter-period=week]').click();await expect(page.locator('#fighter-table')).toBeHidden();await expect(page.locator('#fighter-table')).toBeVisible();await expect(page.locator('#fighter-table tbody')).toContainText('7 / 10');
+ await page.locator('[data-fighter-board-level=hard]').click();await expect(page.locator('[data-fighter-board-level=hard]')).toHaveAttribute('aria-pressed','true');await expect(page.locator('#fighter-table')).toBeVisible();await page.locator('[data-fighter-board-close]').click();mocks.get(page)!.online=false;await page.locator('#fighter-rank-open').click();await expect(page.locator('#fighter-board-status')).toHaveText(fighterCopy.de.unavailable);await page.locator('[data-fighter-board-close]').click();await page.locator('#fighter-start').click();await expect(page.locator('#fighter-shell')).toHaveAttribute('data-state','countdown');
+});
+
+test('all four language versions expose the new game in the catalog and have their own documents',async({page})=>{
+ for(const lang of ['de','en','es','fr'] as const){
+  await page.goto('/'+lang+'/');const tile=page.locator('article[aria-label="JackTools CalcuFighter"]');await expect(tile).toBeVisible();await expect(tile.locator('.game-launch')).toHaveAttribute('href','/'+lang+'/jacktools-calcu-fighter/');await expect(tile.locator('[data-cf-list]')).toBeVisible();await expect(tile.locator('[data-cf-list] li')).toHaveCount(2);
+  await page.goto('/'+lang+'/jacktools-calcu-fighter/');await expect(page.locator('#fighter-start')).toContainText(fighterCopy[lang].play);await expect(page.locator('body')).toHaveAttribute('data-game-page','play');
+  for(const kind of ['info','usage','privacy','terms']){const response=await page.goto('/'+lang+'/jacktools-calcu-fighter-'+kind+'/');expect(response?.status()).toBe(200);await expect(page.locator('.fighter-document')).toBeVisible();expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);}
+ }
+});

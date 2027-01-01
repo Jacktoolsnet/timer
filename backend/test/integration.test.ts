@@ -1,4 +1,5 @@
 import {digest} from '../src/security.js';
+import {fighterQuestions,FIGHTER_RULESET} from '../src/calcu-fighter-engine.js';
 import {randomUUID} from 'node:crypto';
 import {createCertificateMonitor} from '../src/certificate-monitor.js';
 import {parseCertificateTarget} from '../src/certificate-config.js';
@@ -629,6 +630,40 @@ test('JackDoku daily definitions persist across concurrent reads, bind exact puz
  const oldList=await (await call('leaderboard/?'+new URLSearchParams({...oldBoard,period:'all'}))).json();assert.equal(oldList.entries.length,1);
  assert.equal((await (await call('leaderboard/?'+query)).json()).entries.length,2);
  assert.deepEqual(await (await call('daily/')).json(),task);
+});
+
+test('CalcuFighter PostgreSQL migration, replay, concurrent publication, calendar boards and anonymous recent feed',async()=>{
+ const send=(path:string,method='GET',body?:unknown)=>request('games/calcu-fighter/'+path,method,body,undefined,{Origin:config.games.origins[0]});
+ assert.ok((await db.query("SELECT name FROM jt_schema_migrations WHERE name='011_calcu_fighter.sql'")).rowCount);
+ const seed=42,answers=fighterQuestions(seed,'easy').map(q=>({choice:q.value,ms:1234}));
+ const started=await send('tickets','POST',{difficulty:'easy',seed});assert.equal(started.status,201);
+ const ticket=(await started.json()).ticket;
+ const stored=(await db.query('SELECT * FROM jt_calcu_tickets')).rows;assert.equal(stored.length,1);assert.notEqual(stored[0].token_hash,ticket);
+ assert.equal((await send('runs','POST',{ticket,answers})).status,400,'an instant invented elapsed time is rejected');
+ await db.query("UPDATE jt_calcu_tickets SET started_at=now()-interval '5 minutes'");
+ const submissions=await Promise.all([send('runs','POST',{ticket,answers}),send('runs','POST',{ticket,answers})]);
+ assert.ok(submissions.every(r=>r.status===201));const ids=await Promise.all(submissions.map(r=>r.json()));assert.equal(ids[0].runId,ids[1].runId);
+ assert.equal((await db.query('SELECT * FROM jt_calcu_runs')).rowCount,1);
+ assert.deepEqual((await db.query('SELECT correct,response_ms FROM jt_calcu_runs')).rows,[{correct:10,response_ms:12340}]);
+ const before=(await db.query('SELECT count(*) FROM jt_calcu_runs')).rows[0].count;
+ const preview=await send('preview','POST',{difficulty:'easy',correct:9,responseMs:10000});assert.equal(preview.status,200);
+ const proposed=await preview.json();assert.equal(proposed.rank,2);assert.equal(proposed.entries.find((r:any)=>r.isOwn).rank,2);
+ assert.equal((await db.query('SELECT count(*) FROM jt_calcu_runs')).rows[0].count,before,'preview never persists');
+ for(const difficulty of ['easy','medium','hard'])for(const period of ['today','week','month','all']){
+  const response=await send('leaderboard?'+new URLSearchParams({difficulty,period}));assert.equal(response.status,200);
+  const body=await response.json();assert.equal(body.entries.length,difficulty==='easy'?1:0);
+ }
+ // Enough results to exercise the display cap, stable ties, period boundaries,
+ // recent mixed belts and exclusion of obsolete/future results on real SQL.
+ for(let i=0;i<105;i++)await db.query("INSERT INTO jt_calcu_runs(id,difficulty,ruleset,correct,response_ms,completed_at) VALUES($1,'easy',$2,9,$3,now()-interval '1 minute')",[randomUUID(),FIGHTER_RULESET,10000+i]);
+ await db.query("INSERT INTO jt_calcu_runs(id,difficulty,ruleset,correct,response_ms,completed_at) VALUES($1,'easy',$2,10,10,date_trunc('month',now() AT TIME ZONE 'Europe/Berlin') AT TIME ZONE 'Europe/Berlin'-interval '1 second')",[randomUUID(),FIGHTER_RULESET]);
+ for(const [ruleset,age] of [[FIGHTER_RULESET,'1 day'],['old-v0','-1 second']])await db.query("INSERT INTO jt_calcu_runs(id,difficulty,ruleset,correct,response_ms,completed_at) VALUES($1,'easy',$2,10,10,now()+$3::interval)",[randomUUID(),ruleset,age]);
+ await db.query("INSERT INTO jt_calcu_runs(id,difficulty,ruleset,correct,response_ms) VALUES($1,'hard',$2,8,40000)",[randomUUID(),FIGHTER_RULESET]);
+ const all=await (await send('leaderboard?difficulty=easy&period=all')).json();assert.equal(all.entries.length,100);assert.equal(all.entries[0].responseMs,10);assert.equal(all.entries[1].responseMs,12340);
+ const today=await (await send('leaderboard?difficulty=easy&period=today')).json();assert.equal(today.entries[0].responseMs,12340);
+ const recent=await (await send('recent')).json();assert.equal(recent.entries.length,10);assert.equal(recent.entries[0].difficulty,'hard');assert.equal(recent.entries[0].rank,1);
+ for(const entry of recent.entries){for(const forbidden of ['id','ticket','seed','ip','username'])assert.equal(entry[forbidden],undefined);assert.ok(Date.parse(entry.publishedAt)<=Date.now());}
+ const invalid=await send('runs','POST',{ticket,answers:answers.map(a=>({...a,choice:9999}))});assert.equal(invalid.status,400);
 });
 
 test('public recent feeds mix boards chronologically, use exact all-time ranks and expose only ten voluntary publications',async()=>{

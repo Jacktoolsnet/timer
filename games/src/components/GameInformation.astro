@@ -1,8 +1,8 @@
 ---
 import {gameInformationCopy,gameConfirmationCopy} from '../lib/game-information-copy';
 import type {Language} from '../lib/i18n';
-const {lang,game}=Astro.props as {lang:Language;game:'racer'|'invaders'|'robby'|'doku'};
-const t=gameInformationCopy[lang],a=gameConfirmationCopy[lang],config={racer:{id:'race-entry-dialog',title:'race-entry-title',form:'race-entry-form',close:'race-entry-confirm',prefix:'jacktools-racer',name:'JackTools Racer'},invaders:{id:'invaders-entry',title:'invaders-entry-title',form:'invaders-entry-form',close:'invaders-confirm',prefix:'jackinvaders',name:'JackInvaders'},robby:{id:'robby-entry',title:'robby-entry-title',form:'robby-entry-form',close:'robby-entry-confirm',prefix:'jacktools-robby-quest',name:'JackTools Robby Quest'},doku:{id:'doku-entry',title:'doku-entry-title',form:'doku-entry-form',close:'doku-confirm',prefix:'jackdoku',name:'JackDoku'}}[game];
+const {lang,game}=Astro.props as {lang:Language;game:'racer'|'invaders'|'robby'|'doku'|'fighter'};
+const t=gameInformationCopy[lang],a=gameConfirmationCopy[lang],config={fighter:{id:'fighter-entry',title:'fighter-entry-title',form:'fighter-entry-form',close:'fighter-confirm',prefix:'jacktools-calcu-fighter',name:'JackTools CalcuFighter'},racer:{id:'race-entry-dialog',title:'race-entry-title',form:'race-entry-form',close:'race-entry-confirm',prefix:'jacktools-racer',name:'JackTools Racer'},invaders:{id:'invaders-entry',title:'invaders-entry-title',form:'invaders-entry-form',close:'invaders-confirm',prefix:'jackinvaders',name:'JackInvaders'},robby:{id:'robby-entry',title:'robby-entry-title',form:'robby-entry-form',close:'robby-entry-confirm',prefix:'jacktools-robby-quest',name:'JackTools Robby Quest'},doku:{id:'doku-entry',title:'doku-entry-title',form:'doku-entry-form',close:'doku-confirm',prefix:'jackdoku',name:'JackDoku'}}[game];
 const docLang=game==='racer'?(lang==='de'?'de':'en'):lang;
 ---
 <dialog id={config.id} class="game-information" closedby="none" data-confirmation-game={game} aria-labelledby={config.title}>

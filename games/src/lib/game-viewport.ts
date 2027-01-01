@@ -3,7 +3,7 @@ import type {Language} from './i18n.ts';
  * Descriptions, instructions and legal pages retain the normal website layout. */
 export const GAME_VIEWPORT_ROUTES={
  'jacktools-racer':'play','jacktools-racer-circuit':'play','jacktools-racer-speedway':'play',
- 'jackinvaders':'play','jacktools-robby-quest':'play','jackdoku':'play',
+ 'jackinvaders':'play','jacktools-robby-quest':'play','jackdoku':'play','jacktools-calcu-fighter':'play',
  'jacktools-racer-modes':'selection','jacktools-racer-circuits':'selection',
 } as const;
 export const gameViewportMode=(route:string):'play'|'selection'|undefined=>Object.hasOwn(GAME_VIEWPORT_ROUTES,route)?GAME_VIEWPORT_ROUTES[route as keyof typeof GAME_VIEWPORT_ROUTES]:undefined;

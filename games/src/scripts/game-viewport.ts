@@ -1,14 +1,14 @@
 import {GAME_EXIT_REQUEST,type GameExitRequest} from '../lib/game-viewport';
 const widget=document.querySelector<HTMLElement>('[data-game-exit]');
 if(widget){
- const shell=document.querySelector<HTMLElement>('#race-shell,#circuit-shell,#classic-shell,#robby-shell,#jackdoku-shell');
+ const shell=document.querySelector<HTMLElement>('#race-shell,#circuit-shell,#classic-shell,#robby-shell,#jackdoku-shell,#fighter-shell');
  // A fullscreen element only contains its own descendants. Keep the same exit
  // control and confirmation available in optional native browser fullscreen too.
  shell?.append(widget);
  // The HUD may wrap, change height or use a different inset at a breakpoint.
  // Follow its visible action row instead of duplicating per-game pixel offsets.
  // Keep the value on the widget: cloned dialog exits retain their own inset.
- const actions=shell?.querySelector<HTMLElement>('.race-hud-actions,.classic-hud-actions,.robby-hud-actions,.doku-hud-actions');
+ const actions=shell?.querySelector<HTMLElement>('.race-hud-actions,.classic-hud-actions,.robby-hud-actions,.doku-hud-actions,.fighter-hud-actions');
  if(actions){
   const link=widget.querySelector<HTMLElement>('[data-game-exit-link]')!;
   const align=()=>{
@@ -52,7 +52,7 @@ if(widget){
  widget.querySelector<HTMLAnchorElement>('[data-game-exit-link]')!.addEventListener('click',exit);
  // Native information dialogs make the background inert. Their own X keeps
  // navigation to Games reachable without granting consent or starting a game.
- for(const entry of document.querySelectorAll<HTMLDialogElement>('#race-entry-dialog,#invaders-entry,#robby-entry,#doku-entry')){
+ for(const entry of document.querySelectorAll<HTMLDialogElement>('#race-entry-dialog,#invaders-entry,#robby-entry,#doku-entry,#fighter-entry')){
   const link=widget.querySelector<HTMLAnchorElement>('[data-game-exit-link]')!.cloneNode(true) as HTMLAnchorElement;
   link.classList.add('game-exit-entry');link.addEventListener('click',exit);entry.append(link);
   entry.addEventListener('keydown',event=>{if(event.target===link)event.stopPropagation();});

@@ -1,0 +1,8 @@
+---
+import {fighterCopy} from '../lib/calcu-fighter-copy';
+import type {Language} from '../lib/i18n';
+const {lang}=Astro.props as {lang:Language};
+---
+<div class="fighter-empty" data-fighter-empty><svg viewBox="0 0 240 140" fill="none" aria-hidden="true"><ellipse cx="120" cy="125" rx="80" ry="8" fill="currentColor" opacity=".08"/><g stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="110" cy="38" r="22" fill="currentColor" opacity=".12"/><circle cx="110" cy="38" r="22" stroke-width="2"/><path d="m94 26 35 3m-37 1-24 12 20-3M110 60v28m0 0-27 30m27-30 27 30M110 67l-29 12-15-17m44 5 31-4 12-17" stroke-width="7"/><path d="M174 35v18m-9-9h18M42 87h14m-7-7v14m110 13 10-10m-10 0 10 10" stroke-width="3" opacity=".6"/></g></svg><p>{fighterCopy[lang].empty}</p></div>
+<style>.fighter-empty{text-align:center;display:grid;place-items:center;min-height:230px;color:var(--accent,#66e8df);padding:20px}.fighter-empty svg{width:min(220px,80%);height:auto}.fighter-empty p{max-width:28ch;color:inherit;font-weight:650;line-height:1.6}</style>
+<style>.fighter-empty[hidden]{display:none!important}</style>

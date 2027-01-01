@@ -1,5 +1,5 @@
 import {test,expect,type Page} from './fixtures';
-import {createPuzzle,createRun,nextHint,enter,serialize,PEERS,RUN_KEY,STATS_KEY,type Difficulty,type DisplayMode} from '../src/lib/jackdoku-engine';
+import {createPuzzle,createRun,nextHint,enter,serialize,conflicts,PEERS,RUN_KEY,STATS_KEY,type Difficulty,type DisplayMode} from '../src/lib/jackdoku-engine';
 import {GAME_CONFIRMATION_KEYS} from '../src/lib/game-confirmations';
 import {jackdokuCopy} from '../src/lib/jackdoku-copy';
 import {TOKEN_COLORS,CELEBRATION_ORDER,CELEBRATION_DURATION_MS} from '../src/lib/jackdoku-view';
@@ -337,22 +337,45 @@ for(const mode of ['numbers','symbols','colors'] as const)test(`checked mistakes
  await clear.click();await page.locator('#doku-check').click();await expect(page.locator('#doku-toast-message')).toHaveText(jackdokuCopy.de.checkGood);await expect(clear).toBeHidden();
 });
 
-test('clear-mistakes action disappears after another action and is not restored by undo, resume or reload',async({page})=>{
- const {wrong}=await prepareCheck(page),clear=page.locator('#doku-clear-wrong');
- for(const action of ['select','notes','input','settings','pause','hint','undo','erase']){
-  await page.locator('#doku-check').click();await expect(clear).toBeVisible();
-  if(action==='select')await page.locator(`[data-cell="${wrong.cell}"]`).click();
-  else if(action==='input')await page.keyboard.press(String(wrong.value));
+test('clear-mistakes action and check marks disappear together after another action, including touch and no-op edits',async({page},info)=>{
+ const {wrong,puzzle}=await prepareCheck(page),clear=page.locator('#doku-clear-wrong'),cell=page.locator(`[data-cell="${wrong.cell}"]`);
+ for(const action of ['select','arrow','notes','input','keypad','fixed-input','settings','pause','fullscreen','hint','undo','erase']){
+  await cell.click();
+  if(action==='fixed-input')await page.locator(`[data-cell="${puzzle.givens.findIndex(Boolean)}"]`).click();
+  await page.locator('#doku-check').click();await expect(clear).toBeVisible();await expect(cell).toHaveAttribute('aria-invalid','true');
+  if(action==='select'){if(info.project.name==='mobile')await cell.tap();else await cell.click();}
+  else if(action==='arrow')await page.keyboard.press('ArrowLeft');
+  else if(action==='input'||action==='fixed-input')await page.keyboard.press(String(wrong.value));
+  else if(action==='keypad'){
+   const key=page.locator(`#doku-keypad [data-value="${wrong.value}"]`);if(info.project.name==='mobile')await key.tap();else await key.click();
+  }
   else if(action==='settings'){await openSettings(page);await closeSettings(page);}
   else if(action==='pause'){await page.locator('#doku-pause').click();await page.locator('#doku-start').click();}
+  else if(action==='fullscreen'){
+   await page.locator('[data-doku-fullscreen]').click();await expect(cell).toHaveAttribute('aria-invalid','false');
+   if(await page.evaluate(()=>!!document.fullscreenElement))await page.locator('[data-doku-fullscreen]').click();
+  }
   else await page.locator('#doku-'+action).click();
   await expect(clear).toBeHidden();
+  // A requested hint can independently discover and mark the same errors.
+  if(action!=='hint'){await expect(cell).toHaveAttribute('aria-invalid','false');await expect(page.locator('#doku-board .error')).toHaveCount(0);}
   if(action==='notes')await page.locator('#doku-notes').click();
   if(action==='undo'||action==='erase'){
-   await page.locator(`[data-cell="${wrong.cell}"]`).click();await page.keyboard.press(String(wrong.value));
+   await cell.click();await page.keyboard.press(String(wrong.value));
   }
  }
- await page.locator('#doku-check').click();await expect(clear).toBeVisible();await page.reload();await start(page);await expect(clear).toBeHidden();
+ await page.locator('#doku-check').click();await expect(clear).toBeVisible();await page.reload();await start(page);await expect(clear).toBeHidden();await expect(cell).toHaveAttribute('aria-invalid','false');
+});
+
+test('dismissing check feedback clears only check marks and retains independent duplicate warnings',async({page})=>{
+ const {wrong,puzzle}=await prepareCheck(page),before=(await saved(page)).values as number[];
+ const candidates=before.flatMap((v,i)=>v?[]:PEERS[i].filter(j=>puzzle.givens[j]).map(j=>({cell:i,value:puzzle.givens[j]})));
+ const duplicate=candidates.find(({cell,value})=>{const trial=[...before];trial[cell]=value;return value!==puzzle.solution[cell]&&!conflicts(trial).includes(wrong.cell);});
+ expect(duplicate).toBeDefined();await page.locator(`[data-cell="${duplicate!.cell}"]`).click();await page.keyboard.press(String(duplicate!.value));
+ const values=(await saved(page)).values as number[],expected=conflicts(values);expect(expected.length).toBeGreaterThan(0);
+ await page.locator('#doku-check').click();await expect(page.locator('#doku-clear-wrong')).toBeVisible();await expect(page.locator(`[data-cell="${wrong.cell}"]`)).toHaveAttribute('aria-invalid','true');
+ await page.locator(`[data-cell="${wrong.cell}"]`).click();await expect(page.locator('#doku-clear-wrong')).toBeHidden();await expect(page.locator(`[data-cell="${wrong.cell}"]`)).toHaveAttribute('aria-invalid','false');
+ expect(await page.locator('#doku-board .error').evaluateAll(cells=>cells.map(cell=>Number((cell as HTMLElement).dataset.cell)))).toEqual(expected);
 });
 
 test('clear-mistakes button is translated for all languages',async({page})=>{
@@ -468,7 +491,7 @@ test('successful entry toast uses the existing translated message in all four la
 test('editing or pausing cancels the checking sweep without stale results or extra assistance counts',async({page})=>{
  await page.emulateMedia({reducedMotion:'no-preference'});const {wrong,puzzle}=await prepareCheck(page);
  await page.locator('#doku-check').click();await expect(page.locator('#doku-board')).toHaveAttribute('aria-busy','true');
- await page.locator(`[data-cell="${wrong.cell}"]`).click();await page.keyboard.press(String(puzzle.solution[wrong.cell]));
+ await page.locator(`[data-cell="${wrong.cell}"]`).click();await expect(page.locator('#doku-board')).toHaveAttribute('aria-busy','false');await page.keyboard.press(String(puzzle.solution[wrong.cell]));
  await expect(page.locator('#doku-board')).toHaveAttribute('aria-busy','false');await expect(page.locator('.check-scan')).toHaveCount(0);
  await page.locator('#doku-check').click();await expect(page.locator('#doku-board')).toHaveAttribute('aria-busy','true');
  await page.locator('#doku-pause').click();await expect(page.locator('#doku-board')).toHaveAttribute('aria-busy','false');await expect(page.locator('.check-scan')).toHaveCount(0);
