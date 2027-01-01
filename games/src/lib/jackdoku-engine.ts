@@ -120,6 +120,13 @@ export function enter(run:Run,cell:number,value:number,note=false){
  else {run.values[cell]=value;run.notes[cell]=0;if(value)for(const peer of PEERS[cell])run.notes[peer]&=~(1<<(value-1));}
  return true;
 }
+/** Clear only the mistakes identified by the completed check, as one undoable edit. */
+export function clearIncorrectEntries(run:Run,checked:readonly number[]){
+ const cells=[...new Set(checked)].filter(i=>Number.isInteger(i)&&i>=0&&i<81&&!run.givens[i]&&run.values[i]!==0&&run.values[i]!==run.solution[i]);
+ if(!cells.length||finished(run))return false;
+ remember(run);for(const i of cells){run.values[i]=0;run.notes[i]=0;}
+ return true;
+}
 export function undo(run:Run){const prev=run.history.pop();if(!prev||finished(run))return false;run.values=prev.values;run.notes=prev.notes;return true;}
 export function fillNotes(run:Run){if(finished(run))return;remember(run);run.notes=run.values.map((_,i)=>candidates(run.values,i));run.autoNotes++;}
 export const RUN_KEY='jacktools.jackdoku.run.v1',STATS_KEY='jacktools.jackdoku.stats.v1',ACK_KEY='jacktools.jackdoku.entry.v1',ACK_VERSION='2026-12-29';

@@ -313,6 +313,57 @@ async function prepareCheck(page:Page){
  return {wrong,puzzle};
 }
 
+for(const mode of ['numbers','symbols','colors'] as const)test(`checked mistakes can be cleared together in ${mode}, and restored with one undo`,async({page},info)=>{
+ const run=createRun('hard',19),empty=run.givens.flatMap((v,i)=>v?[]:[i]),[a,b,correct,note]=empty;
+ for(const cell of [a,b])enter(run,cell,run.solution[cell]%9+1);
+ enter(run,correct,run.solution[correct]);enter(run,note,3,true);
+ await page.addInitScript(({key,raw,mode})=>{
+  if(!localStorage.getItem(key))localStorage.setItem(key,raw);
+  localStorage.setItem('jacktools.jackdoku.settings.v1',JSON.stringify({mode,sound:false,music:false}));
+ },{key:RUN_KEY,raw:serialize(run),mode});
+ await page.goto(route);await start(page);const clear=page.locator('#doku-clear-wrong');
+ await expect(clear).toBeHidden();await page.locator('#doku-check').click();await expect(clear).toBeVisible();
+ await expect(clear).toHaveAccessibleName('Alle falschen löschen');
+ await page.mouse.move(2,2);await page.locator('#doku-check').focus();await page.keyboard.press('Tab');
+ await expect(clear).toBeFocused();await expect(clear).toBeVisible();
+ const before=await saved(page);
+ if(info.project.name==='mobile')await clear.tap();else await page.keyboard.press('Enter');
+ await expect(clear).toBeHidden();const after=await saved(page);
+ expect(after.values[a]).toBe(0);expect(after.values[b]).toBe(0);expect(after.values[correct]).toBe(run.solution[correct]);
+ expect(after.notes).toEqual(before.notes);expect(after.history.length).toBe(before.history.length+1);
+ expect(after.checks).toBe(1);expect(after.hints).toBe(0);await expect(page.locator('#doku-board .error')).toHaveCount(0);
+ await page.locator('#doku-undo').click();expect((await saved(page)).values).toEqual(before.values);expect((await saved(page)).notes).toEqual(before.notes);
+ await expect(clear).toBeHidden();await page.locator('#doku-check').click();await expect(clear).toBeVisible();
+ await clear.click();await page.locator('#doku-check').click();await expect(page.locator('#doku-toast-message')).toHaveText(jackdokuCopy.de.checkGood);await expect(clear).toBeHidden();
+});
+
+test('clear-mistakes action disappears after another action and is not restored by undo, resume or reload',async({page})=>{
+ const {wrong}=await prepareCheck(page),clear=page.locator('#doku-clear-wrong');
+ for(const action of ['select','notes','input','settings','pause','hint','undo','erase']){
+  await page.locator('#doku-check').click();await expect(clear).toBeVisible();
+  if(action==='select')await page.locator(`[data-cell="${wrong.cell}"]`).click();
+  else if(action==='input')await page.keyboard.press(String(wrong.value));
+  else if(action==='settings'){await openSettings(page);await closeSettings(page);}
+  else if(action==='pause'){await page.locator('#doku-pause').click();await page.locator('#doku-start').click();}
+  else await page.locator('#doku-'+action).click();
+  await expect(clear).toBeHidden();
+  if(action==='notes')await page.locator('#doku-notes').click();
+  if(action==='undo'||action==='erase'){
+   await page.locator(`[data-cell="${wrong.cell}"]`).click();await page.keyboard.press(String(wrong.value));
+  }
+ }
+ await page.locator('#doku-check').click();await expect(clear).toBeVisible();await page.reload();await start(page);await expect(clear).toBeHidden();
+});
+
+test('clear-mistakes button is translated for all languages',async({page})=>{
+ const run=createRun('hard',19),cell=run.givens.findIndex(v=>!v);enter(run,cell,run.solution[cell]%9+1);
+ await page.addInitScript(({key,raw})=>{if(!localStorage.getItem(key))localStorage.setItem(key,raw);localStorage.setItem('jacktools.jackdoku.settings.v1',JSON.stringify({sound:false,music:false}));},{key:RUN_KEY,raw:serialize(run)});
+ for(const lang of ['de','en','es','fr'] as const){
+  await page.goto('/'+lang+'/jackdoku/');await start(page);await page.locator('#doku-check').click();
+  await expect(page.locator('#doku-clear-wrong')).toHaveAccessibleName(jackdokuCopy[lang].clearWrong);await expect(page.locator('#doku-clear-wrong')).toBeVisible();
+ }
+});
+
 test('entry checking lights occupied cells in order and leaves a red glow without an exclamation mark',async({page},info)=>{
  await page.emulateMedia({reducedMotion:'no-preference'});const {wrong}=await prepareCheck(page);
  const values=(await saved(page)).values as number[],order=values.flatMap((v,i)=>v?[i]:[]);
@@ -320,7 +371,7 @@ test('entry checking lights occupied cells in order and leaves a red glow withou
   const seen=new Set<number>(),order:number[]=[];
   new MutationObserver(records=>{for(const record of records){const cell=record.target as HTMLElement;if(cell.classList.contains('check-scan')){const i=Number(cell.dataset.cell);if(!seen.has(i)){seen.add(i);order.push(i);board.setAttribute('data-scan-order',JSON.stringify(order));}}}}).observe(board,{subtree:true,attributes:true,attributeFilter:['class']});
  });
- await page.locator('#doku-check').click();await expect(page.locator('#doku-board')).toHaveAttribute('aria-busy','true');await expect(page.locator('#doku-check')).toBeDisabled();
+ await page.locator('#doku-check').click();await expect(page.locator('#doku-board')).toHaveAttribute('aria-busy','true');await expect(page.locator('#doku-check')).toBeDisabled();await expect(page.locator('#doku-clear-wrong')).toBeHidden();
  await expect.poll(()=>page.locator('.check-scan').count()).toBeGreaterThan(0);
  await page.locator('#doku-check').evaluate(button=>(button as HTMLButtonElement).click());
  await page.screenshot({path:info.outputPath('jackdoku-check-sweep.png')});
@@ -423,7 +474,7 @@ test('editing or pausing cancels the checking sweep without stale results or ext
  await page.locator('#doku-pause').click();await expect(page.locator('#doku-board')).toHaveAttribute('aria-busy','false');await expect(page.locator('.check-scan')).toHaveCount(0);
  await page.locator('#doku-start').click();await page.waitForTimeout(3600);
  await expect(page.locator('#doku-board .error')).toHaveCount(0);await expect(page.locator('#doku-status')).not.toHaveText(jackdokuCopy.de.checkBad);await expect(page.locator('#doku-check')).toBeEnabled();
- expect((await saved(page)).checks).toBe(2);
+ expect((await saved(page)).checks).toBe(2);await expect(page.locator('#doku-clear-wrong')).toBeHidden();
 });
 
 test('completion records one local best and completed saves cannot double-count',async({page})=>{
@@ -676,7 +727,7 @@ test('undo and erase form a primary action row in all languages and screen sizes
   const cell=page.locator(`[data-cell="${i}"]`),undo=page.locator('#doku-undo'),erase=page.locator('#doku-erase');
   await expect(undo).toBeDisabled();await cell.click();await page.keyboard.press(String(puzzle.solution[i]));await expect(undo).toBeEnabled();
   await expect(undo).toHaveAccessibleName(c.undo);await expect(erase).toHaveAccessibleName(c.erase);
-  expect(await page.locator('.doku-actions>button').evaluateAll(buttons=>buttons.map(b=>b.id))).toEqual(['doku-undo','doku-erase','doku-notes','doku-hint','doku-check']);
+  expect(await page.locator('.doku-actions>button:not([hidden])').evaluateAll(buttons=>buttons.map(b=>b.id))).toEqual(['doku-undo','doku-erase','doku-notes','doku-hint','doku-check']);
   for(const viewport of [{width:1440,height:1000},{width:1280,height:720},{width:768,height:900},{width:390,height:844},{width:320,height:568}]){
    await page.setViewportSize(viewport);
    const a=(await undo.boundingBox())!,b=(await erase.boundingBox())!,notes=(await page.locator('#doku-notes').boundingBox())!;

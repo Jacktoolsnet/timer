@@ -40,6 +40,7 @@ const base=import.meta.env.DEV?'':import.meta.env.PUBLIC_BACKEND_URL||'https://b
       <button id="doku-notes" type="button" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 16 12-12 4 4L8 20H4ZM13 7l4 4"/></svg>{c.notes}</button>
       <button id="doku-hint" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6m-5 3h4M8 14a6 6 0 1 1 8 0l-1 2H9Z"/></svg>{c.hint}</button>
       <button id="doku-check" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 12 5 5L20 6"/></svg>{c.check}</button>
+      <button id="doku-clear-wrong" class="doku-primary" type="button" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14 4 6 6-10 10H6l-4-4L14 4ZM8 10l6 6m-4 4h11"/></svg><span>{c.clearWrong}</span></button>
      </div>
      <p id="doku-status" class="doku-status" role="status" aria-live="polite"></p>
     </aside>

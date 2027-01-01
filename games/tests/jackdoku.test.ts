@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {PUZZLE_BANK,ALL,PEERS,UNITS,solutions,logicalSolve,grade,createPuzzle,createRun,enter,undo,fillNotes,candidates,conflicts,nextHint,finished,assisted,serialize,restore} from '../src/lib/jackdoku-engine.ts';
+import {PUZZLE_BANK,ALL,PEERS,UNITS,solutions,logicalSolve,grade,createPuzzle,createRun,enter,clearIncorrectEntries,undo,fillNotes,candidates,conflicts,nextHint,finished,assisted,serialize,restore} from '../src/lib/jackdoku-engine.ts';
 import {jackdokuCopy} from '../src/lib/jackdoku-copy.ts';
 import {token,selectionRing,placedValueCounts,PIECE_STYLES,pieceStylePreference,BOARD_MATERIALS,boardMaterialPreference,TOKEN_COLORS,CELEBRATION_ORDER,CELEBRATION_STEP_MS,CELEBRATION_CELL_MS,CELEBRATION_DURATION_MS} from '../src/lib/jackdoku-view.ts';
 
@@ -100,4 +100,19 @@ test('keypad counts placed values including givens, but not blanks or notes, and
  undo(run);assert.equal(placedValueCounts(run.values)[1],9);
  enter(run,last,0);assert.equal(placedValueCounts(run.values)[1],8);
  undo(run);assert.equal(placedValueCounts(run.values)[1],9);
+});
+
+
+test('bulk clearing checked mistakes preserves correct values, givens and unrelated notes, with one undo step',()=>{
+ const run=createRun('hard',19),empty=run.givens.flatMap((v,i)=>v?[]:[i]);
+ const [a,b,correct,note,unchecked]=empty;
+ for(const cell of [a,b,unchecked])enter(run,cell,run.solution[cell]%9+1);
+ enter(run,correct,run.solution[correct]);enter(run,note,3,true);run.checks=1;
+ const before=serialize(run),history=run.history.length,notes=[...run.notes],values=[...run.values];
+ assert.equal(clearIncorrectEntries(run,[a,b,a,correct,note,run.givens.findIndex(Boolean),-1,81,1.5]),true);
+ assert.equal(run.values[a],0);assert.equal(run.values[b],0);assert.equal(run.values[unchecked],values[unchecked]);
+ assert.equal(run.values[correct],values[correct]);assert.deepEqual(run.notes,notes);assert.equal(run.history.length,history+1);
+ assert.equal(run.checks,1);assert.equal(run.hints,0);assert.equal(run.autoNotes,0);
+ assert.ok(restore(serialize(run)));assert.equal(undo(run),true);assert.equal(serialize(run),before);
+ const count=run.history.length;assert.equal(clearIncorrectEntries(run,[correct,note,-1,81]),false);assert.equal(run.history.length,count);
 });

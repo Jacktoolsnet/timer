@@ -4,7 +4,7 @@ import {createDokuLeaderboardApi} from '../lib/doku-leaderboard';
 import {createDokuLeaderboardMenu} from './doku-leaderboard-menu';
 import {createDokuLeaderboardPreview} from './doku-leaderboard-preview';
 import {createGameInformation} from '../lib/game-information';
-import {RUN_KEY,STATS_KEY,PEERS,assisted,conflicts,createRun,digits,enter,finished,nextHint,restore,serialize,undo,type Difficulty,type DisplayMode,type Run} from '../lib/jackdoku-engine';
+import {RUN_KEY,STATS_KEY,PEERS,assisted,conflicts,createRun,digits,enter,clearIncorrectEntries,finished,nextHint,restore,serialize,undo,type Difficulty,type DisplayMode,type Run} from '../lib/jackdoku-engine';
 import {jackdokuCopy} from '../lib/jackdoku-copy';
 import {token,selectionRing,placedValueCounts,pieceStylePreference,boardMaterialPreference,CELEBRATION_ORDER,CELEBRATION_STEP_MS,CELEBRATION_CELL_MS,CELEBRATION_DURATION_MS} from '../lib/jackdoku-view';
 import {JackDokuAudio} from '../lib/jackdoku-audio';
@@ -56,10 +56,11 @@ if(shell){
  const chosenDifficulty=()=>shell!.querySelector<HTMLInputElement>('input[name=doku-level]:checked')!.value as Difficulty;
  function showFreePreview(){const difficulty=chosenDifficulty();void freePreview.show({difficulty},!run.daily&&run.difficulty===difficulty?run.ranking?.runId:undefined);}
  let started=!!restored,playing=false,selected=run.givens.findIndex(v=>!v);
- let toastTimer:number|undefined,toastClearTimer:number|undefined,celebrationTimer:number|undefined,celebrating=false;
+ let toastTimer:number|undefined,toastClearTimer:number|undefined,celebrationTimer:number|undefined,celebrating=false,celebrationWrongCount=0;
  shell.style.setProperty('--doku-win-cell-duration',CELEBRATION_CELL_MS+'ms');
  CELEBRATION_ORDER.forEach((cell,order)=>cells[cell].style.setProperty('--doku-win-delay',order*CELEBRATION_STEP_MS+'ms'));
  let checking=false,checkTimer:number|undefined,hintOrigin:number|null=null,hintScroll:number|null=null;
+ let checkedMistakes:number[]=[];
  let bad=new Set<number>(),pending:ReturnType<typeof nextHint>=null,operation:'new'|'clear'='new',lastTime=performance.now(),saveElapsed=0;
  type Stat={solved:number;helped:number;best:number};
  const stats:Record<Difficulty,Stat>={easy:{solved:0,helped:0,best:0},medium:{solved:0,helped:0,best:0},hard:{solved:0,helped:0,best:0}},storedStats=parsed(STATS_KEY);
@@ -182,7 +183,9 @@ if(shell){
   if(event.shiftKey&&(document.activeElement===first||document.activeElement===el('settings-title'))){event.preventDefault();last.focus();}
   else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first.focus();}
  });
+ function dismissClearWrong(){checkedMistakes=[];el('clear-wrong').hidden=true;}
  function cancelCheck(){
+  dismissClearWrong();
   window.clearTimeout(checkTimer);checkTimer=undefined;checking=false;shell!.dataset.checking='false';
   el('board').setAttribute('aria-busy','false');el<HTMLButtonElement>('check').disabled=false;
   for(const cell of cells)cell.classList.remove('check-scan');
@@ -241,7 +244,7 @@ if(shell){
   const inspect=(i:number)=>{
    if(run.values[i]!==run.solution[i]){bad.add(i);cells[i].classList.add('error');cells[i].setAttribute('aria-invalid','true');}
   };
-  const finish=()=>{cancelCheck();setStatus(bad.size?c.checkBad:'');if(!bad.size)showToast(c.checkGood);void audio.cue(bad.size?'conflict':'good');render();};
+  const finish=()=>{cancelCheck();checkedMistakes=[...bad].filter(i=>!run.givens[i]);el('clear-wrong').hidden=!checkedMistakes.length;setStatus(bad.size?c.checkBad:'');if(!bad.size)showToast(c.checkGood);void audio.cue(bad.size?'conflict':'good');render();};
   // Respect reduced motion and never let a delayed result outlive an edit,
   // a pause or the current puzzle. One timer drives the overlapping light sweep.
   checking=true;shell!.dataset.checking='true';el('board').setAttribute('aria-busy','true');el<HTMLButtonElement>('check').disabled=true;
@@ -286,7 +289,18 @@ if(shell){
   shell!.dataset.mode=mode;shell!.dataset.pieceStyle=pieceStyle;shell!.dataset.boardMaterial=boardMaterial;shell!.dataset.difficulty=run.difficulty;shell!.dataset.hints=String(run.hints);shell!.dataset.assisted=String(assisted(run));
  }
  function cancelCelebration(){
-  window.clearTimeout(celebrationTimer);celebrationTimer=undefined;celebrating=false;shell!.dataset.celebrating='false';
+  window.clearTimeout(celebrationTimer);celebrationTimer=undefined;celebrating=false;shell!.dataset.celebrating='false';celebrationWrongCount=0;
+ }
+ function finishCelebration(){
+  const wrong=celebrationWrongCount;
+  if(!wrong){showResult();return;}
+  // A full board is not necessarily a win. Reveal only the count, never the
+  // solution positions or the bulk-delete action from an explicit check.
+  cancelCelebration();resume();
+  if(active()){
+   showToast(format(wrong===1?c.fullWrongOne:c.fullWrongMany,{count:wrong}),'warning');
+   void audio.cue('conflict');
+  }
  }
  function showResult(){
   if(!finished(run))return;
@@ -328,29 +342,39 @@ if(shell){
   installRun(createRun(difficulty,seed===run.seed?(seed+1)>>>0:seed));
  }
  function completed(){
-  if(!finished(run)||celebrating||!el('result').hidden)return;
-  dismissToast();cancelCheck();suspendPlay();
-  if(!run.counted&&!run.daily){const s=stats[run.difficulty];s.solved++;if(assisted(run))s.helped++;else {const ms=Math.max(1,run.elapsed);s.best=s.best?Math.min(s.best,ms):ms;}run.counted=true;write(STATS_KEY,JSON.stringify(stats));}
-  if(run.daily)run.counted=true;
+  if(run.values.some(v=>!v)||celebrating||!el('result').hidden)return;
+  const wrong=run.values.reduce((count,v,i)=>count+Number(v!==run.solution[i]),0);
+  dismissToast();cancelCheck();suspendPlay();celebrationWrongCount=wrong;
+  if(!wrong){
+   if(!run.counted&&!run.daily){const s=stats[run.difficulty];s.solved++;if(assisted(run))s.helped++;else {const ms=Math.max(1,run.elapsed);s.best=s.best?Math.min(s.best,ms):ms;}run.counted=true;write(STATS_KEY,JSON.stringify(stats));}
+   if(run.daily)run.counted=true;
+  }
   save();render();play.inert=true;setStatus('');overlay.hidden=true;
-  if(!document.hidden)void audio.cue('win');
-  if(reducedMotion.matches){showResult();return;}
+  if(!wrong&&!document.hidden)void audio.cue('win');
+  if(reducedMotion.matches){finishCelebration();return;}
   celebrating=true;shell!.dataset.state='celebrating';shell!.dataset.celebrating='true';
   el('pause').focus({preventScroll:true});
-  celebrationTimer=window.setTimeout(showResult,CELEBRATION_DURATION_MS);
+  celebrationTimer=window.setTimeout(finishCelebration,CELEBRATION_DURATION_MS);
  }
  function input(value:number,forceCell=selected,forceNormal=false){
   if(!active())return;
+  dismissClearWrong();
   if(run.givens[forceCell]){setStatus(c.fixed);return;}
   clearHint();if(enter(run,forceCell,value,forceNormal?false:noteMode)){selected=forceCell;const conflict=conflicts(run.values).length>0;setStatus(conflict?c.conflict:'');void audio.cue(value===0?'erase':noteMode&&!forceNormal?'note':conflict?'conflict':'place',value);save();render();completed();}
  }
- function select(cell:number,focus=false,confirm=false){if(cell!==selected||confirm)void audio.cue('select');selected=Math.max(0,Math.min(80,cell));render();if(focus)cells[selected].focus({preventScroll:true});setStatus(run.givens[selected]?c.fixed:'');}
+ function select(cell:number,focus=false,confirm=false){dismissClearWrong();if(cell!==selected||confirm)void audio.cue('select');selected=Math.max(0,Math.min(80,cell));render();if(focus)cells[selected].focus({preventScroll:true});setStatus(run.givens[selected]?c.fixed:'');}
  bindDokuTap(el('board'),'[data-cell]',cell=>{if(active())select(Number(cell.dataset.cell),false,true);});
  bindDokuTap(el('keypad'),'[data-value]',key=>input(Number(key.dataset.value)));
  el('erase').addEventListener('click',()=>input(0,selected,true));
  el('undo').addEventListener('click',()=>{if(active()&&undo(run)){clearHint();render();save();setStatus(c.undo);void audio.cue('undo');completed();}});
- el('notes').addEventListener('click',()=>{if(active()){noteMode=!noteMode;render();void audio.cue('note');setStatus(noteMode?c.noteOn:c.noteOff);}});
+ el('notes').addEventListener('click',()=>{if(active()){dismissClearWrong();noteMode=!noteMode;render();void audio.cue('note');setStatus(noteMode?c.noteOn:c.noteOff);}});
  el('check').addEventListener('click',checkEntries);
+ el('clear-wrong').addEventListener('click',()=>{
+  if(!active()||!checkedMistakes.length)return;
+  const checked=[...checkedMistakes];clearHint();
+  if(clearIncorrectEntries(run,checked)){setStatus('');save();render();void audio.cue('erase');}
+  el('check').focus({preventScroll:true});
+ });
  el('hint').addEventListener('click',()=>{
   if(!active()||pending)return;
   dismissToast();cancelCheck();bad=new Set(run.values.flatMap((v,i)=>v&&v!==run.solution[i]?[i]:[]));
@@ -389,6 +413,7 @@ if(shell){
  el('background-motion').addEventListener('change',()=>{background.backgroundMotion=el<HTMLInputElement>('background-motion').checked;syncBackground();saveSettings();});
  for(const input of shell.querySelectorAll<HTMLInputElement>('[data-doku-audio]'))input.addEventListener('change',()=>{const channel=input.dataset.dokuAudio;if(channel!=='sound'&&channel!=='music')return;audio.setChannels({...audio.channels,[channel]:input.checked});syncAudio();saveSettings();if(channel==='sound'&&audio.channels.sound)void audio.cue('note');});
  async function fullscreen(){
+  dismissClearWrong();
   try{if(document.fullscreenElement)await document.exitFullscreen();else await shell!.requestFullscreen();}
   catch{setStatus(c.fullscreenError);if(!overlay.hidden)el('menu-body').textContent=c.fullscreenError;}
  }
@@ -432,7 +457,7 @@ if(shell){
   // Space on the puzzle itself remains the established pause shortcut.
   if(event.code==='Space'&&target.closest('button:not(.doku-cell),a,summary,input,select,textarea'))return;
   if(celebrating||!el('result').hidden){
-   if(['Escape','KeyP'].includes(event.code)||(event.code==='Space'&&(celebrating||!target.closest('button')))){event.preventDefault();pause(true);el('menu-title').focus({preventScroll:true});}
+   if(['Escape','KeyP'].includes(event.code)||(event.code==='Space'&&(celebrating||!target.closest('button')))){event.preventDefault();pause();el('menu-title').focus({preventScroll:true});}
    return;
   }
   if(!el('hint-panel').hidden){
@@ -453,7 +478,7 @@ if(shell){
  const tick=window.setInterval(()=>{if(!el('hint-panel').hidden&&!settingsDialog.open){accrueHintTime();save();}if(active()){const now=performance.now(),dt=Math.max(0,Math.min(5000,now-lastTime));run.elapsed+=dt;lastTime=now;saveElapsed+=dt;el('time').textContent=time(run.elapsed);if(saveElapsed>10000){saveElapsed=0;save();}}},1000);
  document.addEventListener('visibilitychange',()=>{if(document.hidden&&(playing||celebrating||(!el('hint-panel').hidden&&!settingsDialog.open)))pause();});
  window.addEventListener('blur',()=>{if(playing||celebrating||(!el('hint-panel').hidden&&!settingsDialog.open))pause();});
- reducedMotion.addEventListener('change',()=>{if(reducedMotion.matches&&celebrating)showResult();});
+ reducedMotion.addEventListener('change',()=>{if(reducedMotion.matches&&celebrating)finishCelebration();});
  window.addEventListener('pagehide',event=>{pause();if(!event.persisted){window.clearInterval(tick);audio.dispose();backdrop.dispose();}});
  const picked=shell.querySelector<HTMLInputElement>(`input[name=doku-level][value=${run.difficulty}]`);if(picked)picked.checked=true;
  syncAudio();syncBackground();if(finished(run))showResult();else pause();

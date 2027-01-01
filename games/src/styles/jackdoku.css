@@ -83,7 +83,7 @@
 .doku-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 #jackdoku-shell .doku-actions button{font-size:12px;justify-content:flex-start;padding:11px 9px}
 #jackdoku-shell .doku-actions .doku-primary{min-width:0;min-height:54px;justify-content:center;padding:12px 10px;text-align:center;font-size:14px;font-weight:750;line-height:1.35;box-shadow:inset 0 1px 0 #ffffff60,0 3px 12px #0002}
-#doku-check{grid-column:span 2}
+#doku-check,#doku-clear-wrong{grid-column:span 2}
 .doku-status{min-height:2.8em;margin:0;color:#c5e3d8;font-size:12px;line-height:1.6}
 #doku-overlay{position:absolute;inset:0;display:grid;align-items:safe center;justify-items:center;overflow:auto;overscroll-behavior:contain;padding:22px;background:#04171dbe;backdrop-filter:blur(6px);z-index:4}
 #jackdoku-shell:has(#doku-overlay:not([hidden])) .doku-stage{overflow:hidden}
@@ -276,7 +276,7 @@
 @media(prefers-reduced-motion:no-preference){.doku-toast{transition:opacity .18s ease,transform .18s ease,visibility .18s}.doku-toast[data-visible=true]{transition-delay:0s}}
 @media(max-width:650px){.doku-toast{bottom:calc(14px + var(--game-safe-bottom,0px));padding:12px;gap:10px;font-size:13px;border-radius:13px}}
 
-/* A short centre-out victory wave; canonical values and colours stay untouched. */
+/* A short centre-out wave on a filled board; values and colours stay untouched. */
 #jackdoku-shell[data-celebrating=true] .doku-cell:after{content:'';position:absolute;inset:0;z-index:3;pointer-events:none;animation:doku-win-light var(--doku-win-cell-duration,720ms) ease-out var(--doku-win-delay,0ms) both}
 #jackdoku-shell[data-celebrating=true] .doku-cell :is(.doku-digit,.doku-symbol){animation:doku-win-pop var(--doku-win-cell-duration,720ms) ease-out var(--doku-win-delay,0ms) both}
 @keyframes doku-win-light{0%{opacity:0}22%{opacity:1}55%{opacity:.7}100%{opacity:0}0%,100%{background:transparent;box-shadow:none}22%,55%{background:radial-gradient(circle,var(--doku-glow-rim),color-mix(in srgb,var(--doku-glow) 45%,transparent));box-shadow:inset 0 0 0 2px var(--doku-glow-rim),inset 0 0 26px 8px var(--doku-glow)}}
