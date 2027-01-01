@@ -266,7 +266,7 @@ test('the punching bag rewards correct answers with one punch; mistakes show a c
  await page.evaluate(async()=>{const {FighterAudio}=await import(new URL('/src/lib/calcu-fighter-audio.ts',location.href).href),original=FighterAudio.prototype.fight;(window as any).__fightCues=[];FighterAudio.prototype.fight=function(kind:any,heavy:any,variant:any){(window as any).__fightCues.push(kind);return original.call(this,kind,heavy,variant);};});
  const cues=()=>page.evaluate(()=>(window as any).__fightCues as string[]),pixels=()=>page.locator('#fighter-canvas').evaluate((c:HTMLCanvasElement)=>c.toDataURL());
  await page.locator(`[data-fighter-answer="${q[0].choices.indexOf(q[0].value)}"]`).click();const id=await page.locator('#fighter-shell').getAttribute('data-move'),punch=FIGHTER_MOVES.find(m=>m.id===id)!;expect(punch.strikes).toHaveLength(1);expect(punch.strikes[0].limb.endsWith('Arm')).toBe(true);
- await page.clock.runFor(750);expect(await cues()).toEqual(['swing','bag']);await page.screenshot({path:info.outputPath('single-punch-and-swinging-bag.png')});
+ await page.clock.runFor(810);expect(await cues()).toEqual(['swing','bag']);await page.screenshot({path:info.outputPath('single-punch-and-swinging-bag.png')});
  await page.locator('#fighter-pause').click();await page.clock.runFor(80);const paused=await pixels();await page.clock.runFor(2000);expect(await pixels()).toBe(paused);expect(await cues()).toEqual(['swing','bag']);await page.locator('#fighter-dojo-play').click();await page.clock.runFor(3320);expect(await cues()).toEqual(['swing','bag']);await page.clock.runFor(900);
  await page.emulateMedia({reducedMotion:'reduce'});await page.clock.runFor(80);const idle=await pixels(),wrong=q[1].choices.findIndex(v=>v!==q[1].value);
  await page.locator(`[data-fighter-answer="${wrong}"]`).click();await page.clock.runFor(750);await expect(page.locator('#fighter-shell')).toHaveAttribute('data-move','none');expect(await pixels()).toBe(idle);expect(await cues()).toEqual(['swing','bag']);
@@ -331,4 +331,35 @@ test('answer buttons show only values: green/red glow and distinct answer sounds
  const correct=page.locator(`[data-fighter-answer="${q[0].choices.indexOf(q[0].value)}"]`);await expect(correct).toHaveText(String(q[0].value));await correct.click();await page.clock.runFor(80);await expect(correct).toHaveAttribute('data-correct','true');expect(await correct.evaluate(e=>getComputedStyle(e).borderColor)).toBe('rgb(87, 255, 187)');expect(await correct.evaluate(e=>getComputedStyle(e).opacity)).toBe('1');await page.clock.runFor(1500);
  const wrong=page.locator(`[data-fighter-answer="${q[1].choices.findIndex(v=>v!==q[1].value)}"]`);await wrong.click();await page.clock.runFor(80);await expect(wrong).toHaveAttribute('data-wrong','true');expect(await wrong.evaluate(e=>getComputedStyle(e).borderColor)).toBe('rgb(255, 87, 117)');expect(await wrong.evaluate(e=>getComputedStyle(e).opacity)).toBe('1');expect(await wrong.evaluate(e=>getComputedStyle(e).boxShadow)).not.toBe('none');await expect(buttons.locator('kbd,i,svg')).toHaveCount(0);expect(await page.evaluate(()=>(window as any).__answerCues.filter((v:string)=>['correct','miss'].includes(v)))).toEqual(['correct','miss']);await page.screenshot({path:info.outputPath('answer-values-without-icons-red-and-green.png')});
  await page.locator('#fighter-pause').click();await page.locator('#fighter-end-session').click();await page.locator('[data-fighter-mode=duel]').click();await page.locator('#fighter-start').click();await page.clock.runFor(3400);await expect(buttons.locator('kbd,i,svg')).toHaveCount(0);const seed=Number(await page.locator('#fighter-shell').getAttribute('data-seed')),duel=fighterQuestions(seed,'easy')[0];await page.keyboard.press(String(duel.choices.indexOf(duel.value)+1));await expect(page.locator('[data-fighter-answer][data-correct=true]')).toHaveText(String(duel.value));await expect(buttons.locator('kbd,i,svg')).toHaveCount(0);
+});
+
+for(const playerAttacks of [true,false])test(`paired throws ${playerAttacks?'by the player':'by the opponent'} remain paired through pause, land once and score only one point`,async({page},info)=>{
+ await page.addInitScript(key=>localStorage.setItem(key,JSON.stringify({sound:true,music:false})),settings);await page.emulateMedia({reducedMotion:'no-preference'});const questions=await begin(page);await page.clock.pauseAt(new Date(await page.evaluate(()=>Date.now())+100));
+ await page.evaluate(async()=>{const {FighterAudio}=await import(new URL('/src/lib/calcu-fighter-audio.ts',location.href).href),original=FighterAudio.prototype.fight;(window as any).__throwCues=[];FighterAudio.prototype.fight=function(kind:any,heavy:any,variant:any){(window as any).__throwCues.push(kind);return original.call(this,kind,heavy,variant);};});
+ const cues=()=>page.evaluate(()=>(window as any).__throwCues as string[]),pixels=()=>page.locator('#fighter-canvas').evaluate((c:HTMLCanvasElement)=>c.toDataURL());let found=false;
+ for(let i=0;i<9;i++){
+  await page.evaluate(()=>(window as any).__throwCues=[]);const q=questions[i],choice=q.choices.findIndex(v=>playerAttacks?v===q.value:v!==q.value);await page.locator(`[data-fighter-answer="${choice}"]`).click();
+  const id=await page.locator('#fighter-shell').getAttribute('data-move'),profile=FIGHTER_MOVES.find(m=>m.id===id)!;
+  if(!profile.throw){await page.clock.runFor(1550);continue;}
+  found=true;await page.clock.runFor(800);expect(await cues()).toEqual(['block','swing']);await page.screenshot({path:info.outputPath(`paired-${profile.id}-${playerAttacks?'player':'cpu'}.png`)});
+  await page.locator('#fighter-pause').click();await page.clock.runFor(80);const before=await pixels();await page.clock.runFor(5000);expect(await pixels()).toBe(before);expect(await cues()).toEqual(['block','swing']);
+  await page.locator('#fighter-start').click();await page.clock.runFor(3320);expect(await cues()).toEqual(['block','swing']);await page.clock.runFor(850);expect(await cues()).toEqual(['block','swing','land']);
+  await expect(page.locator('#fighter-round')).toHaveText(String(i+2));await expect(page.locator(playerAttacks?'#fighter-player-score':'#fighter-cpu-score')).toHaveAttribute('aria-valuenow',String(i+1));break;
+ }
+ expect(found).toBe(true);
+});
+
+test('the near-side guard glove is visible in front of each face, while the far hand stays behind it',async({page},info)=>{
+ await open(page);await page.evaluate(async()=>{
+  const canvas=document.createElement('canvas');canvas.id='guard-layer-probe';canvas.style.cssText='position:fixed;inset:100px auto auto 0;width:800px;height:340px;z-index:10000;background:#4f4140';document.body.append(canvas);
+  const {FighterRenderer}=await import(new URL('/src/lib/calcu-fighter-renderer.ts',location.href).href);(window as any).__guardRenderer=new FighterRenderer(canvas);
+ });
+ await page.waitForTimeout(100);
+ const order=await page.evaluate(()=>{
+  const canvas=document.querySelector<HTMLCanvasElement>('#guard-layer-probe')!,c=canvas.getContext('2d')!,arc=c.arc.bind(c),ellipse=c.ellipse.bind(c),order:string[]=[];
+  c.arc=(...args:Parameters<typeof c.arc>)=>{if(args[2]===54)order.push('head');arc(...args);};c.ellipse=(...args:Parameters<typeof c.ellipse>)=>{if(args[2]===23&&args[3]===21)order.push('glove');ellipse(...args);};
+  (window as any).__guardRenderer.draw({mode:'idle',move:0,progress:0,time:0,playerAttacks:true,reduced:true});return order;
+ });
+ expect(order).toEqual(['glove','head','glove','glove','head','glove']);await page.screenshot({path:info.outputPath('compact-visible-guard.png')});
+ await page.evaluate(()=>{(window as any).__guardRenderer.dispose();document.querySelector('#guard-layer-probe')!.remove();});
 });

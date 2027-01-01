@@ -2489,3 +2489,5 @@ Level, Strecken und Wertungsstände werden dabei strikt getrennt.
 - Bisheriger Duellmodus: 10 Aufgaben, drei Schwierigkeitsstufen, optional ohne Zeitlimit. Unabhängige Musik-/Geräuschschalter. Ein eigener Turnierablauf folgt gesondert.
 - Anonyme Bestenlisten über das Company-Backend, getrennt nach Gürtel, mit Heute/Woche/Monat/Gesamt und letzten zehn veröffentlichten Duellen auf der Übersicht.
 - Backend-Neustart wendet Migration `011_calcu_fighter.sql` automatisch an. Bestehende `games`-Konfiguration und Proxy werden weiterverwendet.
+
+- Bewegungen: kompakte hohe Deckung, geerdete Fußarbeit, vorbereitete Schläge und Kniekammer bei Tritten. Sechs abwechselnde Einzelschläge am Sandsack; 24 Duellprofile inklusive zweier gemeinsam animierter, stilisierter Würfe. Pause und reduzierte Bewegung werden berücksichtigt; Wertung, Fortschritt und Spielstand bleiben unabhängig von der Choreografie.

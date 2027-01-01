@@ -12,7 +12,8 @@ export class FighterRenderer {
   const c=this.ctx,w=this.canvas.width,h=this.canvas.height;c.clearRect(0,0,w,h);
   const scale=Math.min(w/(w/h<1.6?820:1450),h/510);c.save();c.translate(w/2,h*.87);c.scale(scale,scale);
   const left=fighterPose(scene,scene.playerAttacks),right=fighterPose(scene,!scene.playerAttacks,1.7);
-  this.figure(c,-245,1,'#16dce7',left,scene);if(scene.training)this.punchingBag(c,scene);else this.figure(c,245,-1,'#ffb32e',right,scene);
+  if(!scene.training&&scene.mode==='attack'&&fighterMove(scene.move).throw&&!scene.playerAttacks){this.figure(c,245,-1,'#ffb32e',right,scene);this.figure(c,-245,1,'#16dce7',left,scene);}
+  else{this.figure(c,-245,1,'#16dce7',left,scene);if(scene.training)this.punchingBag(c,scene);else this.figure(c,245,-1,'#ffb32e',right,scene);}
   if(!scene.reduced&&scene.mode==='attack'){if(!scene.training||scene.playerAttacks)this.combatEffects(c,scene);}
   if(!scene.reduced&&scene.mode==='finish')this.finishEffects(c,scene);
   if(!scene.reduced&&((scene.mode==='finish'&&scene.progress>.79)||(scene.training&&scene.trainingAward&&scene.mode==='bow'))){
@@ -21,6 +22,7 @@ export class FighterRenderer {
   c.restore();
  }
  private combatEffects(c:CanvasRenderingContext2D,s:FighterScene){
+  if(fighterMove(s.move).throw){this.throwEffects(c,s);return;}
   const move=fighterMove(s.move),sign=s.playerAttacks?1:-1,color=s.playerAttacks?'#85fcff':'#ffe19a',pose=fighterPose(s,true);
   c.save();c.scale(sign,1);
   // Short arcs follow the actual animated hands/feet, not a screen-wide flash.
@@ -40,6 +42,12 @@ export class FighterRenderer {
   }
   if(move.jump>0&&s.progress>.79&&s.progress<.99){const p=(s.progress-.79)/.2;c.save();c.globalAlpha=(1-p)*.22;c.fillStyle='#ffe1a3';for(let i=0;i<7;i++){c.beginPath();c.ellipse(-225+pose.offset.x+(i-3)*20*p,-4-i%2*10*p,10+p*13,3+p*6,0,0,Math.PI*2);c.fill();}c.restore();}
   c.restore();
+ }
+ private throwEffects(c:CanvasRenderingContext2D,s:FighterScene){
+  const age=s.progress-.70;if(age<0||age>.18)return;
+  const defender=fighterPose({...s,progress:.70},false),side=s.playerAttacks?-1:1,x=-side*245+side*(defender.offset.x+defender.hip.x),p=age/.18;
+  c.save();c.globalAlpha=(1-p)*.45;c.strokeStyle='#c8f9e3';c.lineWidth=3;c.beginPath();c.ellipse(x,-3,25+p*95,5+p*12,0,0,Math.PI*2);c.stroke();c.fillStyle='#ffe2ad';
+  for(let i=0;i<8;i++){c.beginPath();c.ellipse(x+(i-3.5)*22*p,-7-(i%3)*15*p,5+p*8,3+p*3,0,0,Math.PI*2);c.fill();}c.restore();
  }
  private punchingBag(c:CanvasRenderingContext2D,s:FighterScene){
   const sway=fighterBagReaction(s),contact=fighterMove(s.move).strikes[0].at;
@@ -96,13 +104,13 @@ export class FighterRenderer {
   const line=(points:Point[],width:number)=>{c.lineJoin='round';c.lineCap='round';c.strokeStyle='#ffdc9d';c.lineWidth=width+3;c.beginPath();points.forEach((v,i)=>i?c.lineTo(v.x,v.y):c.moveTo(v.x,v.y));c.stroke();c.strokeStyle=body;c.lineWidth=width;c.stroke();};
   const limb=(rig:RigLimb,arm:boolean)=>{line([rig.start,rig.joint,rig.end],arm?17:21);c.fillStyle='#1b222a';c.strokeStyle='#e7c48c';c.lineWidth=1.5;c.beginPath();c.arc(rig.joint.x,rig.joint.y,arm?8:10,0,Math.PI*2);c.fill();c.stroke();c.fillStyle='#ffffff2b';c.beginPath();c.arc(rig.joint.x-2,rig.joint.y-3,arm?3:4,0,Math.PI*2);c.fill();};
   const glove=(rig:RigLimb)=>{c.save();c.translate(rig.end.x,rig.end.y);c.rotate(Math.atan2(rig.end.y-rig.joint.y,rig.end.x-rig.joint.x));c.fillStyle=color;c.strokeStyle='#08242a';c.lineWidth=2;c.beginPath();c.roundRect(-20,-12,24,24,6);c.fill();c.stroke();const g=c.createRadialGradient(1,-9,2,6,0,25);g.addColorStop(0,'#504751');g.addColorStop(1,'#11161e');c.fillStyle=g;c.strokeStyle='#ffe2ad';c.beginPath();c.ellipse(6,0,23,21,0,0,Math.PI*2);c.fill();c.stroke();c.restore();};
-  const shoe=(rig:RigLimb)=>{c.save();c.translate(rig.end.x,rig.end.y);if(p.fallen)c.rotate(-p.roll*p.fallen);if(rig.power>.12)c.rotate(Math.atan2(rig.end.y-rig.joint.y,rig.end.x-rig.joint.x)*rig.power);c.fillStyle=color;c.strokeStyle='#111b21';c.lineWidth=4;c.beginPath();c.ellipse(8,0,31,13,-.06,Math.PI,Math.PI*2);c.lineTo(39,7);c.lineTo(-23,7);c.closePath();c.fill();c.stroke();c.fillStyle='#ffffff45';c.beginPath();c.ellipse(9,-5,20,4,0,0,Math.PI*2);c.fill();c.restore();};
-  limb(p.limbs.backLeg,false);shoe(p.limbs.backLeg);limb(p.limbs.backArm,true);glove(p.limbs.backArm);
+  const shoe=(rig:RigLimb,angle=0)=>{c.save();c.translate(rig.end.x,rig.end.y);if(p.fallen)c.rotate(-p.roll*p.fallen);else c.rotate(angle);c.fillStyle=color;c.strokeStyle='#111b21';c.lineWidth=4;c.beginPath();c.ellipse(8,0,31,13,-.06,Math.PI,Math.PI*2);c.lineTo(39,7);c.lineTo(-23,7);c.closePath();c.fill();c.stroke();c.fillStyle='#ffffff45';c.beginPath();c.ellipse(9,-5,20,4,0,0,Math.PI*2);c.fill();c.restore();};
+  limb(p.limbs.backLeg,false);shoe(p.limbs.backLeg,p.feet?.backLeg??0);limb(p.limbs.backArm,true);glove(p.limbs.backArm);
   line([p.hip,{x:(p.shoulder.x+p.hip.x)*.5,y:p.hip.y-44},p.shoulder],25);
   c.fillStyle=facing===1&&s.activeBelt?s.activeBelt:color;c.globalAlpha=.9;c.beginPath();c.ellipse(p.hip.x,p.hip.y-9,15,4,0,0,Math.PI*2);c.fill();c.globalAlpha=1;
-  limb(p.limbs.frontLeg,false);shoe(p.limbs.frontLeg);limb(p.limbs.frontArm,true);glove(p.limbs.frontArm);
+  limb(p.limbs.frontLeg,false);shoe(p.limbs.frontLeg,p.feet?.frontLeg??0);if(Math.cos(p.yaw)<=-.15){limb(p.limbs.frontArm,true);glove(p.limbs.frontArm);}
   // Ribbons, head and expression preserve the approved friendly silhouette.
-  c.save();c.translate(p.head.x,p.head.y);const t=s.reduced?0:s.time/1000;
+  c.save();c.translate(p.head.x,p.head.y);c.rotate(p.headTilt??0);const t=s.reduced?0:s.time/1000;
   const bandColor=facing===1&&s.training&&s.activeBelt?s.activeBelt:color;
   c.fillStyle=bandColor;c.strokeStyle='#08242a';c.lineWidth=2;
   for(const [dy,sgn] of [[-2,-1],[9,1]]){c.beginPath();c.moveTo(-44,dy);c.bezierCurveTo(-74,dy+sgn*10,-90,dy+18+Math.sin(t*5+p.yaw)*7,-116,dy+sgn*31);c.lineTo(-101,dy+sgn*8);c.quadraticCurveTo(-75,dy-14,-44,dy-7);c.closePath();c.fill();c.stroke();}
@@ -114,6 +122,8 @@ export class FighterRenderer {
    c.fillStyle='#efb39a';c.beginPath();c.ellipse(22,25,p.recoil>.2?5:9,5,.1,0,Math.PI);c.fill();
   }else{c.fillStyle=bandColor;c.beginPath();c.roundRect(-12,-25,24,18,5);c.fill();}
   c.restore();
+  // Near-side glove protects the cheek in front of the head, not hidden behind it.
+  if(Math.cos(p.yaw)>-.15){limb(p.limbs.frontArm,true);glove(p.limbs.frontArm);}
   if((p.recoil>.25||p.fallen>.45)&&!s.reduced){c.save();c.globalAlpha=Math.max(p.recoil,p.fallen*.65)*.55;c.strokeStyle='#ffe8a6';c.lineWidth=2;for(let i=0;i<3;i++){const a=s.time/180+i*2.1,x=p.head.x+Math.cos(a)*68,y=p.head.y-50+Math.sin(a)*13;c.beginPath();c.moveTo(x-4,y);c.lineTo(x+4,y);c.moveTo(x,y-4);c.lineTo(x,y+4);c.stroke();}c.restore();}
   c.restore();
  }
