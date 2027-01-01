@@ -49,7 +49,7 @@ function showUser(next:User){
  $('admin-indexnow-panel').hidden=view!=='indexnow';
  $('admin-indexnow-tile').hidden=next.mustChangePassword;
  $('admin-certificates-tile').hidden=next.mustChangePassword;
- $('cert-test-mail').hidden=next.role!=='root';
+ $('cert-test-mail').hidden=next.mustChangePassword;
  $('admin-users-panel').hidden=view!=='users'||!canManage;
  field('admin-profile-form','displayName').value=next.displayName;field('admin-profile-form','email').value=next.email;
 }

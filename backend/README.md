@@ -578,8 +578,12 @@ ausgelesen, aber **nicht** als vertrauenswürdig eingestuft.
    SPF/DKIM und möglichst DMARC beim Mailanbieter für jacktools.net einrichten;
    bei der Testmail auch den Spamordner prüfen.
 
-5. Als Root im Company-Admin **Testmail senden** (Briefsymbol) auslösen.
+5. Als Root oder normaler Admin im Company-Admin unter **Prüfung & Versand**
+   den Button **Test-E-Mail versenden** auslösen.
    Das testet den tatsächlichen SMTP-Versand an den konfigurierten Empfänger.
+   Anmeldung, abgeschlossener Pflicht-Passwortwechsel und CSRF-Schutz sind
+   erforderlich. Das Limit von einem Test pro Minute gilt gemeinsam für alle
+   Admins und Root; Empfänger und SMTP-Zugang können nicht per Request geändert werden.
    **Jetzt prüfen** startet einen Hintergrundlauf; die Oberfläche zeigt den
    Fortschritt und aktualisiert die Ergebnisse. Ein Klick auf einen Eintrag
    öffnet die Zertifikatsdetails im Overlay.

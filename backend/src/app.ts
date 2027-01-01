@@ -109,7 +109,7 @@ export async function createApp(config:Config,db:Database,certificates:Certifica
   await db.query("INSERT INTO jt_audit_events(actor_id,action) VALUES($1,'certificate_check_requested')",[auth(res).user.id]);
   res.status(202).json({started:true});
  });
- app.post('/api/v1/admin/certificates/test-email',requireAuth,csrf,root,async(req,res)=>{
+ app.post('/api/v1/admin/certificates/test-email',requireAuth,csrf,certificateAccess,async(req,res)=>{
   object(req.body,[]);await certificates.testEmail();
   await db.query("INSERT INTO jt_audit_events(actor_id,action) VALUES($1,'certificate_test_email_sent')",[auth(res).user.id]);res.status(204).end();
  });

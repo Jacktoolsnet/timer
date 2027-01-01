@@ -383,7 +383,7 @@ Nach Anmeldung zeigt die Admin-Startseite eine Kachelübersicht. `/{lang}/admin/
 enthält Profil und Passwortänderung, `/{lang}/admin/users/` die Benutzerverwaltung
 (nur Root). Die Kachel Zertifikatsprüfung führt zu /{lang}/admin/certificates/:
 Statusübersicht, Zertifikatsdetails im Overlay, manuelle Hintergrundprüfung und
-Root-Testmail. Domains, Zeitplan und SMTP bleiben in der Backend-Umgebung
+Testmail für Root und normale Admins. Domains, Zeitplan und SMTP bleiben in der Backend-Umgebung
 (siehe ../backend/README.md, Abschnitt Zertifikatsüberwachung).
 Jede Unterseite prüft die Sitzung erneut; Backend-Rollenprüfungen bleiben
 maßgeblich. Ein erforderlicher Passwortwechsel hat Vorrang vor der Übersicht.

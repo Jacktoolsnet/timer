@@ -266,6 +266,7 @@ test('real TV browsers pair, confirm, synchronize and keep ticking without the p
 
 test('certificate admin is authenticated, CSRF protected and independent; leases, mail retries and recoveries persist',async()=>{
  assert.equal((await request('admin/certificates')).status,401);
+ assert.equal((await request('admin/certificates/test-email','POST',{})).status,401);
  const root=await login();
  let response=await request('admin/certificates','GET',undefined,root);
  assert.equal(response.status,200);assert.equal((await response.json()).configuration.enabled,false);
@@ -278,9 +279,11 @@ test('certificate admin is authenticated, CSRF protected and independent; leases
  const created=await request('admin/users','POST',{username:'certadmin',password:'test-cert-temp-password!'},root);assert.equal(created.status,201);
  let admin=await login('certadmin','test-cert-temp-password!');
  assert.equal((await request('admin/certificates','GET',undefined,admin)).status,403);
+ assert.equal((await request('admin/certificates/test-email','POST',{},admin)).status,403);
  await request('auth/password','PUT',{currentPassword:'test-cert-temp-password!',newPassword:'test-cert-new-password!'},admin);
  admin=await login('certadmin','test-cert-new-password!');
- assert.equal((await request('admin/certificates/test-email','POST',{},admin)).status,403);
+ assert.equal((await request('admin/certificates/test-email','POST',{},admin,{'X-CSRF-Token':''})).status,403);
+ assert.equal((await request('admin/certificates/test-email','POST',{to:'evil@example.test'},admin)).status,400);
  let release!:()=>void;probeGate=new Promise(resolve=>{release=resolve;});
  assert.equal((await request('admin/certificates/check','POST',{},admin)).status,202);
  assert.equal((await request('admin/certificates/check','POST',{},root)).status,409);
@@ -300,9 +303,10 @@ test('certificate admin is authenticated, CSRF protected and independent; leases
  response=await request('admin/certificates','GET',undefined,root);const text=await response.text();
  assert.ok(!text.includes('test-SMTP-secret'));assert.ok(!text.includes('password'));assert.ok(!text.includes('smtp.example.test'));
  assert.equal((await request('admin/certificates/test-email','POST',{to:'evil@example.test'},root)).status,400);
- assert.equal((await request('admin/certificates/test-email','POST',{},root)).status,204);assert.equal(mailMessages.length,4);
+ assert.equal((await request('admin/certificates/test-email','POST',{},admin)).status,204);assert.equal(mailMessages.length,4);
  assert.equal((await request('admin/certificates/test-email','POST',{},root)).status,429);
  assert.equal((await db.query("SELECT count(*) AS n FROM jt_audit_events WHERE action='certificate_test_email_sent'")).rows[0].n,'1');
+ assert.equal((await db.query("SELECT actor_id FROM jt_audit_events WHERE action='certificate_test_email_sent'")).rows[0].actor_id,admin.data.user.id);
  await db.query("UPDATE jt_certificate_monitor SET last_test_at=now()-interval '2 minutes' WHERE id=true");
  mailFails=true;assert.equal((await request('admin/certificates/test-email','POST',{},root)).status,502);assert.equal((await certificates.overview()).monitor.lastMailError,'mail_failed');mailFails=false;
  await db.query("UPDATE jt_certificate_monitor SET last_started_at=now()-interval '2 minutes' WHERE id=true");

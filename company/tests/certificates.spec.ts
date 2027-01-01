@@ -46,9 +46,9 @@ for(const lang of ['de','en','es','fr'])test('certificate dashboard matches Comp
  if(lang==='de')await page.screenshot({path:'/tmp/jt-certificates-'+test.info().project.name+'.png',fullPage:true});
  expect(errors).toEqual([]);
 });
-test('ordinary administrators can view certificates but not send test emails',async({page})=>{
- await backend(page,{role:'admin'});await page.goto('/de/admin/certificates/');
- await expect(page.locator('.cert-row')).toHaveCount(1);await page.locator('.cert-configuration summary').click();await expect(page.locator('#cert-test-mail')).toBeHidden();
+test('ordinary administrators can view certificates and send a test email',async({page})=>{
+ const state=await backend(page,{role:'admin'});await page.goto('/de/admin/certificates/');
+ await expect(page.locator('.cert-row')).toHaveCount(1);await page.locator('.cert-configuration summary').click();await expect(page.locator('#cert-test-mail')).toBeVisible();await page.locator('#cert-test-mail').click();await expect.poll(()=>state.mails()).toBe(1);await expect(page.locator('#admin-status')).toContainText('Testmail versendet.');
  await expect(page.locator('#cert-check')).toBeEnabled();
 });
 test('disabled configuration cannot be checked and missing mail cannot be tested',async({page})=>{
