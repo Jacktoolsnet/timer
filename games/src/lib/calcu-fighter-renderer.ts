@@ -1,4 +1,4 @@
-import {fighterPose,fighterMove,fighterFinishEvents,type FighterScene,type FighterPose,type RigLimb,type LimbName,type Point} from './calcu-fighter-motion';
+import {fighterPose,fighterBagReaction,fighterMove,fighterFinishEvents,type FighterScene,type FighterPose,type RigLimb,type LimbName,type Point} from './calcu-fighter-motion';
 export type {FighterScene} from './calcu-fighter-motion';
 /** Warm illustrated stick figures with a fixed-length, two-bone limb rig. */
 export class FighterRenderer {
@@ -12,8 +12,7 @@ export class FighterRenderer {
   const c=this.ctx,w=this.canvas.width,h=this.canvas.height;c.clearRect(0,0,w,h);
   const scale=Math.min(w/(w/h<1.6?820:1450),h/510);c.save();c.translate(w/2,h*.87);c.scale(scale,scale);
   const left=fighterPose(scene,scene.playerAttacks),right=fighterPose(scene,!scene.playerAttacks,1.7);
-  if(scene.training&&scene.mode==='attack'&&!scene.playerAttacks){const p=scene.progress,smooth=(n:number)=>{const t=Math.max(0,Math.min(1,n));return t*t*(3-2*t);};left.offset.x+=285*smooth(p/.24)*(1-smooth((p-.77)/.23));}
-  this.figure(c,-245,1,'#16dce7',left,scene);if(scene.training)this.dummy(c,scene);else this.figure(c,245,-1,'#ffb32e',right,scene);
+  this.figure(c,-245,1,'#16dce7',left,scene);if(scene.training)this.punchingBag(c,scene);else this.figure(c,245,-1,'#ffb32e',right,scene);
   if(!scene.reduced&&scene.mode==='attack'){if(!scene.training||scene.playerAttacks)this.combatEffects(c,scene);}
   if(!scene.reduced&&scene.mode==='finish')this.finishEffects(c,scene);
   if(!scene.reduced&&((scene.mode==='finish'&&scene.progress>.79)||(scene.training&&scene.trainingAward&&scene.mode==='bow'))){
@@ -42,26 +41,24 @@ export class FighterRenderer {
   if(move.jump>0&&s.progress>.79&&s.progress<.99){const p=(s.progress-.79)/.2;c.save();c.globalAlpha=(1-p)*.22;c.fillStyle='#ffe1a3';for(let i=0;i<7;i++){c.beginPath();c.ellipse(-225+pose.offset.x+(i-3)*20*p,-4-i%2*10*p,10+p*13,3+p*6,0,0,Math.PI*2);c.fill();}c.restore();}
   c.restore();
  }
- private dummy(c:CanvasRenderingContext2D,s:FighterScene){
-  const c0=Math.max(0,Math.min(1,s.progress)),smooth=(n:number)=>{const t=Math.max(0,Math.min(1,n));return t*t*(3-2*t);},strikes=fighterMove(s.move).strikes;
-  let angle=s.reduced?0:Math.sin(s.time/1400)*.05;
-  if(s.mode==='attack'&&!s.reduced){
-   if(s.playerAttacks)angle=strikes.reduce((n,hit)=>n+smooth((c0-hit.at)/.24)*Math.PI*2,0);
-   else{let previous=0,index=0;for(const hit of strikes){if(c0<=hit.at){angle=(index+(c0-previous)/(hit.at-previous))*Math.PI*2;break;}previous=hit.at;index++;angle=index*Math.PI*2+(c0-previous)*9;}
-   }
-  }
-  c.save();c.translate(210,0);c.fillStyle='#080d1a55';c.beginPath();c.ellipse(0,0,100,14,0,0,Math.PI*2);c.fill();
-  const wood=c.createLinearGradient(-40,0,40,0);wood.addColorStop(0,'#613c25');wood.addColorStop(.24,'#c89a59');wood.addColorStop(.55,'#966332');wood.addColorStop(1,'#543322');
-  c.fillStyle=wood;c.strokeStyle='#f0c687';c.lineWidth=2;c.beginPath();c.roundRect(-58,-20,116,22,6);c.fill();c.stroke();
-  c.fillStyle='#756d4c';c.beginPath();c.roundRect(-32,-42,64,28,5);c.fill();c.stroke();
-  c.fillStyle=wood;c.beginPath();c.roundRect(-30,-291,60,258,20);c.fill();c.stroke();
-  c.strokeStyle='#422b2366';c.lineWidth=1.5;for(let i=0;i<6;i++){c.beginPath();c.moveTo(-20+i*8,-278);c.bezierCurveTo(-31+i*8,-225,-9+i*8,-135,-20+i*8,-45);c.stroke();}
-  c.fillStyle='#d5ac68';c.strokeStyle='#6b472b';c.beginPath();c.ellipse(0,-290,28,10,0,0,Math.PI*2);c.fill();c.stroke();c.beginPath();c.ellipse(0,-290,17,5,0,0,Math.PI*2);c.stroke();
-  c.strokeStyle='#292d29';c.lineWidth=8;for(const y of [-268,-142,-55]){c.beginPath();c.moveTo(-28,y);c.lineTo(28,y);c.stroke();}
-  const arm=(y:number,a:number,length:number)=>{const x=Math.cos(a)*length,depth=Math.sin(a)*11;c.strokeStyle='#f0cf9a';c.lineWidth=22;c.lineCap='round';c.beginPath();c.moveTo(0,y);c.lineTo(x,y+depth);c.stroke();c.strokeStyle='#9e6d3d';c.lineWidth=18;c.stroke();c.fillStyle='#285658';c.strokeStyle='#9fddd0';c.lineWidth=2;c.beginPath();c.ellipse(x,y+depth,19,23,0,0,Math.PI*2);c.fill();c.stroke();c.fillStyle='#67bcb030';c.beginPath();c.ellipse(x-4,y+depth-6,9,10,0,0,Math.PI*2);c.fill();};
-  arm(-178,angle+2.1,100);arm(-225,angle+Math.PI,166);arm(-225,angle,92);
-  c.fillStyle='#e7c68b';c.strokeStyle='#50432e';c.lineWidth=2;c.beginPath();c.arc(0,-225,15,0,Math.PI*2);c.fill();c.stroke();c.beginPath();c.arc(0,-225,5,0,Math.PI*2);c.stroke();
-  c.restore();
+ private punchingBag(c:CanvasRenderingContext2D,s:FighterScene){
+  const sway=fighterBagReaction(s),contact=fighterMove(s.move).strikes[0].at;
+  const glow=!s.reduced&&s.mode==='attack'&&s.playerAttacks?Math.max(0,1-(s.progress-contact)/.2)*Number(s.progress>=contact):0;
+  c.save();c.fillStyle='#061d2445';c.beginPath();c.ellipse(300+Math.sin(sway)*330,0,83,12,0,0,Math.PI*2);c.fill();
+  // Ceiling bracket stays still; chains, straps and bag swing as one object.
+  c.translate(300,0);c.fillStyle='#183942';c.strokeStyle='#c8d8ba';c.lineWidth=2;c.beginPath();c.roundRect(-62,-438,124,17,5);c.fill();c.stroke();
+  for(const x of [-43,43]){c.fillStyle='#e7c68b';c.beginPath();c.arc(x,-430,4,0,Math.PI*2);c.fill();}
+  c.translate(0,-420);c.rotate(-sway);c.translate(0,420);
+  c.strokeStyle='#bdd8cc';c.lineWidth=3;for(let i=0;i<8;i++){c.beginPath();c.ellipse(0,-413+i*10,i%2?3:6,7,0,0,Math.PI*2);c.stroke();}
+  c.strokeStyle='#233b42';c.lineWidth=10;for(const x of [-34,34]){c.beginPath();c.moveTo(0,-335);c.lineTo(x,-298);c.stroke();c.strokeStyle='#a9c5b7';c.lineWidth=2;c.stroke();c.strokeStyle='#233b42';c.lineWidth=10;}
+  const leather=c.createLinearGradient(-57,0,57,0);leather.addColorStop(0,'#102d35');leather.addColorStop(.24,'#417f7c');leather.addColorStop(.48,'#57958b');leather.addColorStop(.78,'#285d63');leather.addColorStop(1,'#0c2933');
+  c.fillStyle=leather;c.strokeStyle='#c5d6b1';c.lineWidth=2.5;c.beginPath();c.roundRect(-57,-302,114,252,31);c.fill();c.stroke();
+  const cuff=(y:number)=>{const g=c.createLinearGradient(-55,0,55,0);g.addColorStop(0,'#95603a');g.addColorStop(.4,'#efbb70');g.addColorStop(1,'#9b633e');c.fillStyle=g;c.strokeStyle='#ffe1a0';c.lineWidth=1.5;c.beginPath();c.roundRect(-53,y,106,20,8);c.fill();c.stroke();};
+  cuff(-292);cuff(-91);
+  c.strokeStyle='#b9d1b58a';c.lineWidth=1;c.setLineDash([3,5]);for(const x of [-43,43]){c.beginPath();c.moveTo(x,-265);c.lineTo(x,-102);c.stroke();}c.setLineDash([]);
+  for(const y of [-281,-81])for(const x of [-35,35]){c.fillStyle='#fff0c4';c.beginPath();c.arc(x,y,2.4,0,Math.PI*2);c.fill();}
+  c.save();c.strokeStyle=glow?'#b9fff0':'#decd99';c.shadowColor='#88ffe0';c.shadowBlur=glow*24;c.lineWidth=3;c.beginPath();c.ellipse(-4,-218,26,32,0,0,Math.PI*2);c.stroke();c.lineWidth=1.5;c.beginPath();c.ellipse(-4,-218,16,20,0,0,Math.PI*2);c.stroke();c.fillStyle='#f0da9c';c.beginPath();c.arc(-4,-218,4,0,Math.PI*2);c.fill();c.restore();
+  c.fillStyle='#ffffff13';c.beginPath();c.roundRect(-30,-260,10,148,5);c.fill();c.restore();
  }
  private finishEffects(c:CanvasRenderingContext2D,s:FighterScene){
   const sign=s.playerAttacks?1:-1,color=s.playerAttacks?'#85fcff':'#ffe19a',events=fighterFinishEvents(!!s.finishCounter);

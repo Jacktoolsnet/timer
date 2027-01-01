@@ -72,7 +72,7 @@ if(shell){
   if(!run||phase!=='question')return;
   const q=run.questions[round],correct=choice===q.value;
   if(!run.practice)ms=Math.min(ms,FIGHTER_LIMITS[run.level]);
-  roundIntro.hidden=true;run.answers.push({choice,ms});playerAttack=correct;move=run.moves[round];combatCue=0;shell!.dataset.move=fighterMove(move).id;phaseMs=0;setPhase('combat');renderHud();
+  roundIntro.hidden=true;run.answers.push({choice,ms});playerAttack=correct;move=run.dojo?run.moves[round]%2:run.moves[round];combatCue=0;shell!.dataset.move=run.dojo&&!correct?'none':fighterMove(move).id;phaseMs=0;setPhase('combat');renderHud();
   answers.forEach((button,i)=>{button.dataset.correct=String(q.choices[i]===q.value);button.dataset.wrong=String(q.choices[i]===choice&&!correct);button.querySelector('i')!.textContent=q.choices[i]===q.value?'✓':q.choices[i]===choice?'×':'';});
   el('feedback').textContent=correct?c.correct:`${choice===null?c.timeout+' · ':''}${c.wrong} ${'missing' in q?dojoEquation(q,true):`${q.a} ${q.op} ${q.b} = ${q.value}`}`;
   audio.cue(correct?'correct':'miss');
@@ -170,8 +170,8 @@ if(shell){
    if(phaseMs>=3300){countdown.hidden=true;roundIntroMs=0;roundIntro.hidden=resumePhase!=='question';phaseMs=resumeMs;setPhase(resumePhase);questionAt=now;}
   }
   else if(phase==='combat'){
-   phaseMs+=dt;const events=fighterCombatEvents(move);
-   while(combatCue<events.length&&phaseMs>=events[combatCue].at*1500){const event=events[combatCue++];if(phaseMs-event.at*1500<160)audio.fight(run?.dojo&&playerAttack&&event.kind==='impact'?'wood':event.kind,event.heavy,event.variant);}
+   phaseMs+=dt;const events=run?.dojo&&!playerAttack?[]:fighterCombatEvents(move);
+   while(combatCue<events.length&&phaseMs>=events[combatCue].at*1500){const event=events[combatCue++];if(phaseMs-event.at*1500<160)audio.fight(run?.dojo&&playerAttack&&event.kind==='impact'?'bag':event.kind,event.heavy,event.variant);}
    if(phaseMs>=1500)next();
   }
   else if(phase==='finish'){
@@ -181,7 +181,7 @@ if(shell){
   }
   const visualPhase=phase==='paused'?pausedFrom:phase==='countdown'?resumePhase:phase,visualMs=phase==='paused'?pausedMs:phase==='countdown'?resumeMs:phaseMs;
   const finalPose=visualPhase==='finish'||phase==='result';
-  const visualMode:FighterScene['mode']=visualPhase==='combat'?'attack':finalPose?(finishDraw?'bow':'finish'):'idle';
+  const visualMode:FighterScene['mode']=visualPhase==='combat'&&(!run?.dojo||playerAttack)?'attack':finalPose?(finishDraw?'bow':'finish'):'idle';
   renderer.draw({mode:visualMode,progress:phase==='result'?1:Math.min(1,visualMs/(finalPose?(finishDraw?2300:FIGHTER_FINISH_MS):1500)),playerAttacks:playerAttack,move,time:motionMs,reduced:reduced.matches,finishCounter,training:mode==='dojo',trainingAward:!!run?.dojo&&run.answers.length===10&&fighterScore(run.questions,run.answers).correct>=8,belts:DOJO_IDS.map(id=>BELT_COLORS[progress.belts[id]]),activeBelt:mode==='dojo'?BELT_COLORS[progress.belts[selectedDojo]]:undefined});
   frameId=requestAnimationFrame(frame);
  }
@@ -190,9 +190,10 @@ if(shell){
   shell!.dataset.mode=mode;const id=run?.dojo?.id??selectedDojo;
   const src=mode==='dojo'?dojoImage(id):'/images/calcu-fighter/dojo.webp',image=shell!.querySelector<HTMLImageElement>('.fighter-scenery')!;
   if(image.getAttribute('src')!==src)image.src=src;audio.setTrack(mode==='dojo'?dojoMusic(id):'/audio/calcu-fighter/dojo.mp3');
-  el('timer').hidden=mode==='dojo';el('dojo-run-label').hidden=mode!=='dojo';el('opponent-name').textContent=mode==='dojo'?d.dummy:c.cpu;
+  el('timer').hidden=mode==='dojo';el('dojo-run-label').hidden=mode!=='dojo';el('opponent-name').textContent=mode==='dojo'?d.mistakes:c.cpu;
+  el('cpu-score').setAttribute('aria-label',mode==='dojo'?d.mistakes:c.cpu+' · '+c.points);
   el('practice').closest('label')!.hidden=mode==='dojo';el('rank-open').setAttribute('aria-label',mode==='dojo'?d.duelBoard:c.leaderboard);
-  const band=(mode==='dojo'?[id]:DOJO_IDS).map(key=>d.names[DOJO_IDS.indexOf(key)]+': '+d.belts[progress.belts[key]]).join(' · ');el<HTMLCanvasElement>('canvas').setAttribute('aria-label',(mode==='dojo'?d.training:d.band)+' · '+band);shell!.dataset.headband=DOJO_IDS.map(key=>String(progress.belts[key])).join(',');
+  const band=(mode==='dojo'?[id]:DOJO_IDS).map(key=>d.names[DOJO_IDS.indexOf(key)]+': '+d.belts[progress.belts[key]]).join(' · ');el<HTMLCanvasElement>('canvas').setAttribute('aria-label',(mode==='dojo'?d.training+' · '+d.bag:d.band)+' · '+band);shell!.dataset.headband=DOJO_IDS.map(key=>String(progress.belts[key])).join(',');
   if(mode==='dojo'){const session=run?.dojo;el('dojo-run-label').textContent=`${d.names[DOJO_IDS.indexOf(id)]} · ${d.belt} ${d.belts[session?.belt??selectedBelt]} · ${session?.exam?d.exam:d.practice}`;shell!.dataset.dojo=id;shell!.dataset.dojoRank=String(session?.belt??selectedBelt);}else{delete shell!.dataset.dojo;delete shell!.dataset.dojoRank;}
   shell!.querySelectorAll<HTMLButtonElement>('[data-fighter-mode]').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.fighterMode===mode)));
  }

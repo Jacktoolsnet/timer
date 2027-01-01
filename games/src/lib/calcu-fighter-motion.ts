@@ -43,7 +43,14 @@ export function fighterIK(start:Point,target:Point,upper:number,lower:number,ben
 }
 export type FighterScene={mode:'idle'|'attack'|'finish'|'bow';progress:number;playerAttacks:boolean;move:number;time:number;reduced:boolean;finishCounter?:boolean;training?:boolean;trainingAward?:boolean;belts?:readonly string[];activeBelt?:string};
 export type FighterPose={offset:Point;hip:Point;shoulder:Point;head:Point;limbs:Record<LimbName,RigLimb>;yaw:number;roll:number;recoil:number;blink:boolean;fallen:number;guard:number};
+/** A wrong Dojo answer never creates an attack or a recoil pose. */
+export function fighterBagReaction(scene:FighterScene){
+ if(!scene.training||scene.mode!=='attack'||!scene.playerAttacks||scene.reduced)return 0;
+ const contact=fighterMove(scene.move).strikes[0].at,age=clamp((scene.progress-contact)/(1-contact));
+ return Math.sin(age*Math.PI*2.5)*Math.pow(1-age,2)*.14;
+}
 export function fighterPose(scene:FighterScene,attacker:boolean,phase=0):FighterPose{
+ if(scene.training&&scene.mode==='attack'&&!scene.playerAttacks)scene={...scene,mode:'idle'};
  if(scene.mode==='finish')return fighterFinishPose(scene,attacker);
  return rigPose(scene,attacker,phase,fighterMove(scene.move));
 }

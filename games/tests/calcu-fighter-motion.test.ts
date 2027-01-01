@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {FIGHTER_MOVES,fighterMoveOrder,fighterMove,fighterPose,fighterIK,fighterCombatEvents,fighterFinishEvents,fighterFinishStage,type FighterScene} from '../src/lib/calcu-fighter-motion.ts';
+import {FIGHTER_MOVES,fighterMoveOrder,fighterMove,fighterPose,fighterBagReaction,fighterIK,fighterCombatEvents,fighterFinishEvents,fighterFinishStage,type FighterScene} from '../src/lib/calcu-fighter-motion.ts';
 const scene:FighterScene={mode:'attack',progress:0,playerAttacks:true,move:0,time:1200,reduced:false};
 test('twenty distinct moves are shuffled without repeats; combos have ordered, bounded visual/audio contacts',()=>{
  assert.equal(FIGHTER_MOVES.length,20);assert.equal(new Set(FIGHTER_MOVES.map(m=>m.id)).size,20);
@@ -58,4 +58,18 @@ test('both final outcomes remain articulated, the loser settles at floor height 
   if(!winner){const headBottom=rest.offset.y+rest.hip.y-(rest.head.x-rest.hip.x)+54;assert.ok(Math.abs(headBottom)<.001);}
   assert.deepEqual(fighterPose({...finish,reduced:true,progress:.05,time:1000},winner),fighterPose({...finish,reduced:true,progress:.95,time:90000},winner));
  }
+});
+
+
+test('Dojo uses single hand strikes; the bag responds only to a correct contact and mistakes never cause recoil',()=>{
+ for(const move of [0,1]){
+  const profile=fighterMove(move);assert.equal(profile.strikes.length,1);assert.ok(profile.strikes[0].limb.endsWith('Arm'));assert.equal(profile.jump,0);assert.equal(profile.turns,0);
+  const base={...scene,training:true,move,playerAttacks:true};
+  assert.equal(fighterBagReaction({...base,progress:profile.strikes[0].at-.01}),0);assert.notEqual(fighterBagReaction({...base,progress:profile.strikes[0].at+.1}),0);assert.equal(fighterBagReaction({...base,progress:1}),0);
+  for(const progress of [0,.3,.5,.75,1]){
+   assert.equal(fighterBagReaction({...base,progress,playerAttacks:false}),0);assert.equal(fighterBagReaction({...base,progress,reduced:true}),0);assert.equal(fighterBagReaction({...base,progress,mode:'idle'}),0);
+   const wrong={...base,progress,playerAttacks:false};assert.deepEqual(fighterPose(wrong,false),fighterPose({...wrong,mode:'idle'},false));
+  }
+ }
+ assert.equal(fighterBagReaction({...scene,progress:.6}),0);
 });

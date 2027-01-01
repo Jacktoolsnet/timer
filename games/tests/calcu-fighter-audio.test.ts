@@ -21,5 +21,5 @@ test('combat voices respect the sound switch, and pause/dispose cancel even futu
  audio.set('sound',true);audio.fight('swing',false,2);audio.fight('impact',true,2);assert.equal(nodes.length,4);assert.ok(nodes.every(n=>!n.stopped));
  audio.set('sound',false);assert.ok(nodes.every(n=>n.stopped));audio.fight('impact',true,1);assert.equal(nodes.length,4);
  audio.set('sound',true);audio.cue('win');assert.equal(nodes.length,7);audio.setActive(false);assert.ok(nodes.every(n=>n.stopped));
- audio.fight('block',false,0);audio.fight('land',true,0);audio.fight('impact',false,5);audio.dispose();assert.ok(nodes.every(n=>n.stopped));
+ audio.fight('block',false,0);audio.fight('land',true,0);audio.fight('bag',false,0);audio.fight('impact',false,5);audio.dispose();assert.ok(nodes.every(n=>n.stopped));
 });
