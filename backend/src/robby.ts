@@ -1,3 +1,4 @@
+import {recentGameRuns} from './game-recent.js';
 import {Router} from 'express';
 import {randomUUID} from 'node:crypto';
 import type {Config} from './config.js';
@@ -81,6 +82,7 @@ export function robbyRouter(config:Config,db:Database){
   ) SELECT * FROM ranked WHERE rank<=3 ORDER BY track,rank`,[selected.game,selected.mode,selected.ruleset,...(period==='all'?[]:[unit])]);
   res.json({period,timezone:RACER_TIMEZONE,levels:Array.from({length:ROBBY_LEVEL_COUNT},(_,level)=>({level,entries:rows.rows.filter(r=>r.track==='level-'+String(level+1).padStart(2,'0')).map(r=>({rank:Number(r.rank),points:r.points,steps:r.steps,elapsedMs:r.elapsed_ms,isOwn:false}))}))});
  });
+ router.get('/recent',async(req,res)=>{object(req.query,[]);res.json(await recentGameRuns(db,'robby'));});
  router.get('/leaderboard',async(req,res)=>{
   const b=object(req.query,['game','mode','track','ruleset','period','ownRun']);
   const selected=board(Object.fromEntries(['game','mode','track','ruleset'].map(k=>[k,b[k]])));

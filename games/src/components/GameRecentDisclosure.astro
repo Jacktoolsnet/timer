@@ -1,0 +1,6 @@
+---
+import {gameRecentCopy} from '../lib/game-recent-copy';
+import type {Language} from '../lib/i18n';
+const c=gameRecentCopy(Astro.props.lang as Language);
+---
+<h2>{c.recent}</h2><p>{c.disclosure}</p>

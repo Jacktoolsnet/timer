@@ -1,4 +1,6 @@
 import {test,expect,type Page} from '@playwright/test';
+
+test.beforeEach(async({page})=>{await page.route('**/*',route=>['127.0.0.1','localhost'].includes(new URL(route.request().url()).hostname)?route.continue():route.abort());});
 async function backend(page:Page,{role='root',forced=false,enabled=true,mail=true}:{role?:'root'|'admin';forced?:boolean;enabled?:boolean;mail?:boolean}={}){
  let checks=0,mails=0,reads=0,checking=false;
  const user={id:'10000000-0000-4000-8000-000000000001',username:role,displayName:'Test '+role,email:'',role,active:true,mustChangePassword:forced};

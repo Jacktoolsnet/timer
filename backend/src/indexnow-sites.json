@@ -1,0 +1,80 @@
+[
+  {
+    "project": "company",
+    "directory": "company",
+    "host": "jacktools.net",
+    "key": "458a5423d6cd5767daaf3e4df562a52c"
+  },
+  {
+    "project": "timer",
+    "directory": "timer",
+    "host": "timer.jacktools.net",
+    "key": "8aec8be917882c72b31eba7d2b555676"
+  },
+  {
+    "project": "clock",
+    "directory": "clock",
+    "host": "clock.jacktools.net",
+    "key": "2220449d86e9b6620db16e95d2850c6a"
+  },
+  {
+    "project": "metronome",
+    "directory": "metronome",
+    "host": "metronome.jacktools.net",
+    "key": "5c0f77f9720539002ffb0c796056981e"
+  },
+  {
+    "project": "stopwatch",
+    "directory": "stopwatch",
+    "host": "stopwatch.jacktools.net",
+    "key": "a53528a81c4f2c7c40b4926a0ce7c99c"
+  },
+  {
+    "project": "breathe",
+    "directory": "breathe",
+    "host": "breathe.jacktools.net",
+    "key": "a54ac0a2c091b82277ad115ffb37a081"
+  },
+  {
+    "project": "relax",
+    "directory": "relax",
+    "host": "relax.jacktools.net",
+    "key": "5fc4477799024556c1784b869714aaba"
+  },
+  {
+    "project": "calculator",
+    "directory": "calculator",
+    "host": "calculator.jacktools.net",
+    "key": "102c1725d64cb31456bc9da07b5118ac"
+  },
+  {
+    "project": "lava",
+    "directory": "lava",
+    "host": "lava.jacktools.net",
+    "key": "71727b4868844d02ea0a3e9a3d80a8a4"
+  },
+  {
+    "project": "games",
+    "directory": "games",
+    "host": "games.jacktools.net",
+    "key": "7219c745e932f183f6b66b6761c0ad0c"
+  },
+  {
+    "project": "barcode",
+    "directory": "barcode",
+    "host": "barcode.jacktools.net",
+    "key": "4f4ef7ebecf01d44d542b2c720d78b4d"
+  },
+  {
+    "project": "sound",
+    "directory": "sound",
+    "host": "sound.jacktools.net",
+    "key": "1f0498c9c88a03b003fc3065fc3fd3ea"
+  },
+  {
+    "project": "nulltopic",
+    "directory": "nulltopic/frontend",
+    "host": "nulltopic.com",
+    "key": "637c16b4d5b0f790daeaabee5f81d110"
+  }
+]

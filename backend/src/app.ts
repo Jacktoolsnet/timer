@@ -1,3 +1,4 @@
+import {createIndexNowMonitor,type IndexNowMonitor} from './indexnow-monitor.js';
 import {fileURLToPath} from 'node:url';
 import {barcodeRouter} from './barcode.js';
 import {join} from 'node:path';
@@ -17,7 +18,7 @@ import {Database,BusyError} from './database.js';
 import {hashPassword,verifyPassword,token,digest,equal} from './security.js';
 import {ApiError,object,text,username,password,email,id,publicUser,auth,type UserRow} from './http.js';
 
-export async function createApp(config:Config,db:Database,certificates:CertificateMonitor=createCertificateMonitor(config.certificates,db)){
+export async function createApp(config:Config,db:Database,certificates:CertificateMonitor=createCertificateMonitor(config.certificates,db),indexnow:IndexNowMonitor=createIndexNowMonitor(config.indexnow,db)){
  const app=express();app.disable('x-powered-by');app.set('trust proxy',config.trustProxy);
  app.use(helmet());
  // Public images may be embedded from Word/other websites; no cookies, auth or database.
@@ -98,6 +99,10 @@ export async function createApp(config:Config,db:Database,certificates:Certifica
  const certificateAccess:RequestHandler=(_req,res,next)=>{
   if(auth(res).user.must_change_password)throw new ApiError(403,'password_change_required');next();
  };
+ app.get('/api/v1/admin/indexnow',requireAuth,certificateAccess,async(_req,res)=>res.json(await indexnow.overview()));
+ app.post('/api/v1/admin/indexnow/check',requireAuth,csrf,certificateAccess,async(req,res)=>{
+  object(req.body,[]);await indexnow.launch('manual');res.status(202).json({started:true});
+ });
  app.get('/api/v1/admin/certificates',requireAuth,certificateAccess,async(_req,res)=>res.json(await certificates.overview()));
  app.post('/api/v1/admin/certificates/check',requireAuth,csrf,certificateAccess,async(req,res)=>{
   object(req.body,[]);await certificates.launch('manual');

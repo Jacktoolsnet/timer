@@ -1,3 +1,4 @@
+import {showCatalogRankings} from './catalog-view';
 import {test,expect} from '@playwright/test';
 test('catalogue shows read-only top ten, periods, errors, empty state and localized game info',async({page},info)=>{
  await page.emulateMedia({reducedMotion:'reduce'});
@@ -9,7 +10,7 @@ test('catalogue shows read-only top ten, periods, errors, empty state and locali
   const entries=url.searchParams.get('period')==='all'?[]:Array.from({length:15},(_,i)=>({rank:i+1,points:15000-i*100,distanceMm:10000000-i*1000,checkpoints:4,elapsedMs:100000,isOwn:false}));
   await route.fulfill({json:{entries,ownRun:null}});
  });
- await page.goto('/de/');
+ await page.goto('/de/');await showCatalogRankings(page);
  const board=page.locator('[data-catalog-board][data-game=racer]');
  await expect(page.getByRole('article',{name:'JackTools Racer'}).locator('[data-catalog-board]')).toHaveCount(1);
  await expect(page.locator('.games-collection > [data-catalog-board]')).toHaveCount(0);
@@ -75,7 +76,7 @@ test('period spinner lasts at least two seconds and awaits slow data without lay
   const entries=period==='all'?[]:Array.from({length:period==='week'?3:10},(_,i)=>({rank:i+1,points:(period==='week'?20000:10000)-i,distanceMm:10000000,checkpoints:3,elapsedMs:100000,isOwn:false}));
   await route.fulfill({json:{entries,ownRun:null}});
  });
- await page.goto('/de/');const board=page.locator('[data-catalog-board][data-game=racer]'),table=board.locator('[data-catalog-table]');
+ await page.goto('/de/');await showCatalogRankings(page);const board=page.locator('[data-catalog-board][data-game=racer]'),table=board.locator('[data-catalog-table]');
  await expect(board.locator('tbody tr')).toHaveCount(10);await board.scrollIntoViewIfNeeded();
  const before=await board.boundingBox();const footer=await page.locator('.site-footer').boundingBox();
  const navigationCount=await page.evaluate(()=>performance.getEntriesByType('navigation').length);
@@ -120,7 +121,7 @@ test('Invaders tile has its own localized read-only top ten and independent peri
  const emptyTitles={de:'Sei der erste Verteidiger!',en:'Be the first defender!',es:'¡Sé el primer defensor!',fr:'Soyez le premier défenseur !'};
  const waveTitles={de:'Welle',en:'Wave',es:'Oleada',fr:'Vague'};
  for(const lang of ['de','en','es','fr'] as const){
-  await page.goto('/'+lang+'/');
+  await page.goto('/'+lang+'/');await showCatalogRankings(page);
   const tile=page.getByRole('article',{name:'JackInvaders',exact:true});
   const board=tile.locator('[data-catalog-board][data-game=invaders]');
   const racer=page.locator('[data-catalog-board][data-game=racer]');
@@ -162,7 +163,7 @@ test('Invaders More info opens localized full-width information tiles with a hea
  const moreLabels={de:'Mehr Infos',en:'More info',es:'Más información',fr:'En savoir plus'};
  const controls={de:'Steuerung & Spielablauf',en:'Controls & gameplay',es:'Controles y dinámica de juego',fr:'Commandes et déroulement'};
  for(const lang of ['de','en','es','fr'] as const){
-  await page.goto('/'+lang+'/');
+  await page.goto('/'+lang+'/');await showCatalogRankings(page);
   const link=page.getByRole('article',{name:'JackInvaders',exact:true}).getByRole('link',{name:moreLabels[lang],exact:false});
   await expect(link).toHaveAttribute('href','/'+lang+'/jackinvaders-info/');await link.click();
   await expect(page.getByRole('heading',{level:1})).toHaveText('JackInvaders');

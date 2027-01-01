@@ -916,3 +916,28 @@ bei Tickets/Ergebnissen. Bestehende Zufalls-Boards und Ergebnisse bleiben unver�
 - Tagesdefinitionen und veröffentlichte Ergebnisse bleiben gespeichert. Die bestehenden
   sieben Tage gültigen Tickets, Grenzen, Rate Limits, Origins und freiwillige Veröffentlichung
   gelten weiter. Keine Accounts und keine vollständige Manipulationssicherheit.
+
+## IndexNow – veröffentlichte Änderungen melden
+
+Der tägliche IndexNow-Check ist in Produktion standardmäßig aktiv (03:20 Uhr,
+Europe/Berlin), in Entwicklung deaktiviert. Er vergleicht veröffentlichte
+Frontend-Manifeste mit dem dauerhaft gespeicherten Stand und meldet nur neue,
+geänderte oder bestätigte entfernte URLs. Der erste erfolgreiche Check je Host
+speichert lediglich den Ausgangsstand. Keine Besucher-Cookies oder -Skripte.
+
+Im vorhandenen Adminbereich: **Suchmaschinen benachrichtigen**, unter
+`/{de,en,es,fr}/admin/indexnow/`: letztes Ergebnis je Website, gemeldete URLs,
+ausstehende Änderungen, Fehler sowie „Jetzt prüfen“. Keine Verlaufshistorie.
+Normale Admins und Root haben Zugriff; bestehende Session-/CSRF-Schutzregeln gelten.
+
+Backend **und** Frontends deployen; neue Migration wird beim Backend-Start
+angewendet. Wenn Passenger den Prozess schlafen legt, laufen interne Zeitpläne
+nicht: dauerhaft laufende App oder externer Hoster-Cronjob via
+`node /absoluter/pfad/backend/dist/cli.js indexnow:check` und
+`INDEXNOW_SCHEDULER_ENABLED=false`. Die CLI nutzt dieselbe Datenbank und lädt
+wie bestehende Kommandos die Backend-`.env`. Keine Zugangsdaten in Cron-Argumente.
+
+Konfiguration, Grenzen, ZIP-Ablauf und Offline-Tests: [IndexNow](../docs/INDEXNOW.md).
+Schlüssel sind öffentliche Dateien; echte `.env`-Dateien bleiben privat.
+
+Die Backend-ZIP enthält diese Anleitung zusätzlich als `INDEXNOW.md`.

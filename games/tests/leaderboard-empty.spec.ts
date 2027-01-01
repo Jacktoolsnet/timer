@@ -1,10 +1,11 @@
+import {showCatalogRankings} from './catalog-view';
 import {test,expect} from './fixtures';
 const titles={de:'Die Pole Position wartet auf dich',en:'Pole position is waiting for you',es:'La pole position te espera',fr:'La pole position vous attend'};
 test('empty catalogue has a localized SVG invitation, correct action and no error/loader overlap',async({page},info)=>{
  test.setTimeout(90000);
  await page.route('**/api/v1/games/racer/**',r=>r.fulfill({json:{entries:[],ownRun:null}}));
  for(const lang of ['de','en','es','fr'] as const){
-  await page.goto('/'+lang+'/');const board=page.locator('[data-catalog-board][data-game=racer]'),empty=board.locator('[data-leaderboard-empty]');
+  await page.goto('/'+lang+'/');await showCatalogRankings(page);const board=page.locator('[data-catalog-board][data-game=racer]'),empty=board.locator('[data-leaderboard-empty]');
   await expect(empty).toBeVisible();await expect(empty.locator('h3')).toHaveText(titles[lang]);
   await expect(empty.locator('svg.empty-grid-art')).toHaveAttribute('aria-hidden','true');
   await expect(empty.getByRole('link')).toHaveAttribute('href','/'+lang+'/jacktools-racer-modes/');
@@ -24,7 +25,7 @@ test('empty catalogue has a localized SVG invitation, correct action and no erro
 });
 test('empty invitation fades out during reload; failure is not presented as an empty leaderboard',async({page})=>{
  let fail=false;await page.route('**/api/v1/games/racer/**',r=>r.fulfill(fail?{status:503,json:{error:'unavailable'}}:{json:{entries:[],ownRun:null}}));
- await page.goto('/de/');const board=page.locator('[data-catalog-board][data-game=racer]'),empty=board.locator('[data-leaderboard-empty]');
+ await page.goto('/de/');await showCatalogRankings(page);const board=page.locator('[data-catalog-board][data-game=racer]'),empty=board.locator('[data-leaderboard-empty]');
  await expect(empty).toBeVisible();const before=(await board.boundingBox())!.height;fail=true;
  await board.locator('[data-catalog-period=week]').click();await expect(empty).toHaveAttribute('inert','');
  await expect(empty).toHaveCSS('opacity','0');await expect(board.locator('.results-loader')).toHaveCSS('opacity','1');

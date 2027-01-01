@@ -1,4 +1,5 @@
 ---
+import GameRecentDisclosure from './GameRecentDisclosure.astro';
 import Layout from '../layouts/Layout.astro';
 import PrivacyContent from './PrivacyContent.astro';
 import RacerTermsContent from './RacerTermsContent.astro';
@@ -22,6 +23,7 @@ const links={
  {kind==='privacy'?<PrivacyContent de={de} racer/>:kind==='terms'?<RacerTermsContent de={de}/>:<>
  <p>{n.intro}</p><h2>{n.play}</h2><p>{n.playText}</p><h2>{n.settings}</h2><p>{n.settingsText}</p><h2>{n.safety}</h2><p>{n.safetyText}</p><h2>{n.ranking}</h2><p>{n.rankingText}</p><h2>{n.legal}</h2><p>{n.legalText}</p>
  </>}
+ {kind==='privacy'&&<GameRecentDisclosure lang={lang}/>}
  <GameDocumentLinks lang={lang} showHeading={kind!=='usage'}/>
  <p><a href={'/'+legalLang+'/legal/'}>{links[0]}</a> · <a href={'/'+legalLang+'/privacy/'}>{links[1]}</a> · <a href={'/'+legalLang+'/terms/'}>{links[2]}</a> · <a href={'/'+lang+'/usage/'}>{links[3]}</a></p>
  <p class="legal-back"><a href={'/'+lang+'/jacktools-racer-info/'}>← {n.details}</a></p>

@@ -1,12 +1,14 @@
 ---
+import IndexNowPanel from './IndexNowPanel.astro';
+import {indexNowText} from '../lib/indexnow-text';
 import CertificatePanel from './CertificatePanel.astro';
 import {certificateText} from '../lib/certificate-text';
 import Layout from '../layouts/Layout.astro';
 import {adminText} from '../lib/admin-text';
 import type {Language} from '../lib/i18n';
 import '../styles/admin.css';
-const {lang,view='overview'}=Astro.props as {lang:Language;view?:'overview'|'profile'|'users'|'certificates'};const t=adminText[lang];
-const cert=certificateText[lang];
+const {lang,view='overview'}=Astro.props as {lang:Language;view?:'overview'|'profile'|'users'|'certificates'|'indexnow'};const t=adminText[lang];
+const cert=certificateText[lang],indexnow=indexNowText[lang];
 const adminHome=`/${lang}/admin/`;
 const api=import.meta.env.DEV?'':(import.meta.env.PUBLIC_BACKEND_URL||'https://backend.jacktools.net');
 ---
@@ -66,6 +68,10 @@ const api=import.meta.env.DEV?'':(import.meta.env.PUBLIC_BACKEND_URL||'https://b
      <span class="admin-tile-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 8 3v6c0 4-3 7-8 9-5-2-8-5-8-9V6l8-3Z"/><path d="m8.5 12 2.5 2.5 4.5-5"/></svg></span>
      <strong>{cert.title}</strong><span class="admin-tile-description">{cert.description}</span><span class="admin-tile-arrow" aria-hidden="true">↗</span>
     </a>
+    <a class="admin-tile" id="admin-indexnow-tile" href={adminHome+'indexnow/'}>
+     <span class="admin-tile-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6"/><path d="m15 15 6 6M7 10h6m-3-3v6"/></svg></span>
+     <strong>{indexnow.title}</strong><span class="admin-tile-description">{indexnow.description}</span><span class="admin-tile-arrow" aria-hidden="true">↗</span>
+    </a>
    </nav>
    <div class="admin-grid" id="admin-profile-page" hidden>
     <section class="admin-card" id="admin-profile-panel"><h2>{t.profile}</h2><form id="admin-profile-form"><label>{t.displayName}<input name="displayName" maxlength="100" autocomplete="nickname" /></label><label>{t.email}<input name="email" type="email" maxlength="254" autocomplete="email" /></label><button class="primary" type="submit">{t.save}</button></form></section>
@@ -76,6 +82,7 @@ const api=import.meta.env.DEV?'':(import.meta.env.PUBLIC_BACKEND_URL||'https://b
 
    </section>
    <CertificatePanel lang={lang}/>
+   <IndexNowPanel lang={lang}/>
   </div>
   <dialog id="admin-create-dialog" aria-labelledby="admin-create-title"><div class="dialog-inner"><span class="admin-dialog-symbol" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="9" cy="7" r="4"/><path d="M2 21v-2a7 7 0 0 1 12-5m4-1v8m-4-4h8"/></svg></span><h2 id="admin-create-title">{t.create}</h2><form id="admin-create-form" class="admin-create-grid"><label>{t.username}<input name="username" required minlength="3" maxlength="64" pattern="[a-zA-Z0-9][a-zA-Z0-9_.\-]{2,63}" autocomplete="off" /></label><label>{t.displayName}<input name="displayName" maxlength="100" autocomplete="off" /></label><label>{t.email}<input name="email" type="email" maxlength="254" autocomplete="off" /></label><label>{t.temporaryPassword}<input name="password" type="password" required minlength="12" maxlength="128" autocomplete="new-password" /></label><p class="admin-hint">{t.passwordHint}</p><div class="dialog-actions"><button class="primary" type="submit">{t.create}</button><button type="button" class="secondary" id="admin-create-cancel">{t.close}</button></div></form></div></dialog>
   <dialog id="admin-block-dialog" aria-labelledby="admin-block-title"><div class="dialog-inner"><span class="admin-dialog-symbol admin-delete-symbol" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m6 6 12 12"/></svg></span><h2 id="admin-block-title">{t.disable}</h2><p id="admin-block-username" class="admin-dialog-username"></p><p>{t.confirmDisable}</p><div class="dialog-actions"><button type="button" class="secondary" id="admin-block-cancel" autofocus>{t.close}</button><button type="button" class="admin-danger-button" id="admin-block-confirm">{t.disable}</button></div></div></dialog>

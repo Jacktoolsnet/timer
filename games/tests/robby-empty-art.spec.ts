@@ -1,3 +1,4 @@
+import {showCatalogRankings} from './catalog-view';
 import {test,expect} from './fixtures';
 test('empty Robby leaderboard has visible contrasting artwork in both themes',async({page},info)=>{
  await page.emulateMedia({reducedMotion:'reduce'});
@@ -6,7 +7,7 @@ test('empty Robby leaderboard has visible contrasting artwork in both themes',as
   if(url.pathname.startsWith('/api/v1/games/'))return route.fulfill({json:{entries:[],ownRun:null}});
   return ['localhost','127.0.0.1'].includes(url.hostname)?route.continue():route.abort();
  });
- await page.goto('/de/');
+ await page.goto('/de/');await showCatalogRankings(page);
  const board=page.locator('[data-catalog-board][data-game=robby]');
  const empty=board.locator('[data-leaderboard-empty]'),art=empty.locator('.catalog-empty-art svg');
  await expect(empty).toBeVisible();await expect(art).toBeVisible();

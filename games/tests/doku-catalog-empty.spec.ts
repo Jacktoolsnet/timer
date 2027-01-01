@@ -1,3 +1,4 @@
+import {showCatalogRankings} from './catalog-view';
 import {test,expect} from './fixtures';
 import {jackdokuCopy} from '../src/lib/jackdoku-copy';
 import {dokuDailyCopy} from '../src/lib/doku-daily-copy';
@@ -11,7 +12,7 @@ test.beforeEach(async({page})=>{
 
 test('JackDoku catalogue omits the ranking explanation in all languages and uses decorative inline artwork',async({page})=>{
  for(const lang of ['de','en','es','fr'] as const){
-  await page.goto('/'+lang+'/');const tile=page.locator('[data-catalog-board][data-game=doku]');
+  await page.goto('/'+lang+'/');await showCatalogRankings(page);const tile=page.locator('[data-catalog-board][data-game=doku]');
   await tile.scrollIntoViewIfNeeded();
   await expect(tile).not.toContainText(dokuBoardCopy(lang).rule);
   await expect(tile.locator('button[data-catalog-difficulty]')).toHaveCount(3);
@@ -31,7 +32,7 @@ test('JackDoku catalogue omits the ranking explanation in all languages and uses
 });
 
 test('empty Sudoku illustration follows all eight palettes and both brightness modes without overflowing',async({page},info)=>{
- await page.goto('/de/');const tile=page.locator('[data-catalog-board][data-game=doku]');
+ await page.goto('/de/');await showCatalogRankings(page);const tile=page.locator('[data-catalog-board][data-game=doku]');
  await tile.scrollIntoViewIfNeeded();const art=tile.locator('[data-doku-artwork]');await expect(art).toBeVisible();
  const accents=new Set<string>();
  for(const theme of ['light','dark'])for(const palette of colorSchemes){
@@ -54,7 +55,7 @@ test('difficulty buttons load the matching board, preserve the period and ignore
   if(track==='hard')await new Promise(resolve=>setTimeout(resolve,700));
   await route.fulfill({json:{entries:[{rank:1,elapsedMs:track==='medium'?120000:60000,checks:0,hints:0,tier:0,isOwn:false}],ownRun:null}});
  });
- await page.goto('/de/');const tile=page.locator('[data-catalog-board][data-game=doku]');await tile.scrollIntoViewIfNeeded();
+ await page.goto('/de/');await showCatalogRankings(page);const tile=page.locator('[data-catalog-board][data-game=doku]');await tile.scrollIntoViewIfNeeded();
  await tile.locator('[data-catalog-doku-mode=random]').click();await expect(tile.locator('[data-catalog-table]')).toBeVisible();const hard=tile.locator('[data-catalog-difficulty=hard]'),medium=tile.locator('[data-catalog-difficulty=medium]');
  await hard.click();await medium.focus();await page.keyboard.press('Space');
  await expect(medium).toHaveAttribute('aria-pressed','true');await expect(hard).toHaveAttribute('aria-pressed','false');
@@ -77,7 +78,7 @@ test('catalogue defaults to the server daily Top 10 and remembers free-play filt
   if(url.pathname.endsWith('/daily/')){await route.fulfill({json:{day,difficulty:'medium',seed:42,ruleset:'sudoku-v1',timezone:'Europe/Berlin'}});return;}
   await route.fulfill({json:{entries:Array.from({length:15},(_,i)=>({rank:i+1,elapsedMs:(url.searchParams.get('mode')==='daily'?60000:120000)+i*1000,checks:i>=4?1:0,hints:i>=8?1:0,tier:i<4?0:i<8?1:2,isOwn:false})),ownRun:null}});
  });
- await page.goto('/de/');const tile=page.locator('[data-catalog-board][data-game=doku]');await tile.scrollIntoViewIfNeeded();await expect(tile.locator('[data-catalog-table]')).toBeVisible();
+ await page.goto('/de/');await showCatalogRankings(page);const tile=page.locator('[data-catalog-board][data-game=doku]');await tile.scrollIntoViewIfNeeded();await expect(tile.locator('[data-catalog-table]')).toBeVisible();
  await expect(tile).toHaveAttribute('data-catalog-mode','daily');await expect(tile.locator('[data-catalog-doku-mode=daily]')).toHaveAttribute('aria-pressed','true');
  expect(calls.at(-1)!.query).toMatchObject({mode:'daily',day,track:'medium',period:'all'});await expect(tile.locator('tbody tr')).toHaveCount(10);await expect(tile.locator('tbody th')).toHaveCount(0);for(const group of dokuBoardCopy('de').groups)await expect(tile.locator('tbody')).not.toContainText(group);await expect(tile.locator('tbody')).toContainText('🥇 1');
  await expect(tile.locator('[data-catalog-periods]')).toBeHidden();await expect(tile.locator('[data-catalog-doku-difficulties]')).toBeHidden();await expect(tile.locator('.eyebrow')).toHaveText('Tagesbestenliste');
@@ -108,7 +109,7 @@ test('late daily definitions cannot replace free play and daily failures never m
   }
   await route.fulfill({json:{entries:[],ownRun:null}});
  });
- await page.goto('/de/');const tile=page.locator('[data-catalog-board][data-game=doku]');await expect.poll(()=>calls.length).toBe(1);
+ await page.goto('/de/');await showCatalogRankings(page);const tile=page.locator('[data-catalog-board][data-game=doku]');await expect.poll(()=>calls.length).toBe(1);
  await tile.locator('[data-catalog-doku-mode=random]').click();await expect(tile.locator('[data-leaderboard-empty]')).toBeVisible();await expect(tile).toHaveAttribute('data-catalog-mode','random');
  expect(calls.some(url=>new URL(url).searchParams.get('mode')==='daily')).toBe(false);await expect(tile.locator('[data-leaderboard-empty] a')).toHaveAttribute('href','/de/jackdoku/');
  fail=true;await tile.locator('[data-catalog-doku-mode=daily]').click();await expect(tile).not.toHaveAttribute('aria-busy','true');await expect(tile.locator('[data-catalog-status]')).toHaveText('Die Ranglistenwerte können aktuell nicht geladen werden.');await expect(tile.locator('[data-leaderboard-empty]')).toBeHidden();await expect(tile.locator('[data-catalog-table]')).toBeHidden();

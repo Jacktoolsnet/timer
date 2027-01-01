@@ -150,3 +150,21 @@
  .jt-admin .cert-row{align-items:stretch;flex-direction:column}
  .cert-row>.cert-row-meta{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px}
 }
+
+/* IndexNow uses the same protected admin cards; no public tracking/widget. */
+.indexnow-site{margin-top:1rem;min-width:0}
+.indexnow-site h3,.indexnow-urls{overflow-wrap:anywhere}
+.indexnow-definitions{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:.45rem 1rem;margin:1rem 0}
+.indexnow-definitions dt{font-weight:600}
+.indexnow-definitions dd{margin:0;overflow-wrap:anywhere}
+.indexnow-result{font-weight:600}
+.indexnow-result[data-status=error],.indexnow-result[data-status=partial]{color:var(--text)}
+.indexnow-urls{padding-left:1.3rem;line-height:1.6}
+@media(max-width:600px){.indexnow-definitions{grid-template-columns:minmax(0,1fr)}.indexnow-definitions dd{margin-bottom:.55rem}}
+#admin-indexnow-panel .admin-list-heading{flex-wrap:wrap}
+#admin-indexnow-panel .admin-list-heading h2{overflow-wrap:anywhere;min-width:0}
+.indexnow-site-heading{cursor:pointer;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:.5rem 1rem}
+.indexnow-site-heading h3,.indexnow-site-heading .indexnow-result{margin:0}
+.indexnow-site-heading .indexnow-result{font-size:.9em}
+.indexnow-site[open]>.indexnow-site-heading{margin-bottom:1rem}
+.indexnow-site-heading::marker{color:var(--accent)}

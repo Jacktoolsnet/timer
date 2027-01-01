@@ -1,4 +1,5 @@
 import {digest} from '../src/security.js';
+import {randomUUID} from 'node:crypto';
 import {createCertificateMonitor} from '../src/certificate-monitor.js';
 import {parseCertificateTarget} from '../src/certificate-config.js';
 import {emptyCertificate,type CertificateStatus} from '../src/certificate-probe.js';
@@ -594,4 +595,43 @@ test('JackDoku daily definitions persist across concurrent reads, bind exact puz
  const oldList=await (await call('leaderboard/?'+new URLSearchParams({...oldBoard,period:'all'}))).json();assert.equal(oldList.entries.length,1);
  assert.equal((await (await call('leaderboard/?'+query)).json()).entries.length,2);
  assert.deepEqual(await (await call('daily/')).json(),task);
+});
+
+test('public recent feeds mix boards chronologically, use exact all-time ranks and expose only ten voluntary publications',async()=>{
+ const getGame=(path:string)=>request(path,'GET',undefined,undefined,{Origin:config.games.origins[0]});
+ const configs=[
+  {key:'racer',table:'jt_racer_runs',boards:[['jacktools-racer','endless','procedural','endless-v1'],['jacktools-racer','circuit','neon-ring','neon-ring-v1'],['jacktools-racer','circuit','jacktools-speedway','speedway-v1']],columns:['seed','points','distance_mm','checkpoints'],values:(i:number)=>[42,10000+i,1000000+i,1]},
+  {key:'invaders',table:'jt_invaders_runs',boards:[['jackinvaders','classic','formation','classic3d-v3']],columns:['seed','points','wave','kills'],values:(i:number)=>[42,10000+i,2,40]},
+  {key:'robby',table:'jt_robby_runs',boards:[['robby-quest','level','level-01','workshop-v1'],['robby-quest','level','level-60','workshop-v1']],columns:['points','steps'],values:(i:number)=>[800,100-i%12]},
+  {key:'doku',table:'jt_doku_runs',boards:[['jackdoku','random','easy','sudoku-v1'],['jackdoku','random','hard','sudoku-v1'],['jackdoku','daily','medium','sudoku-v1']],columns:['checks','hints','challenge_day'],values:(i:number)=>[i%2,0,i%3===2?'2024-12-30':null]},
+ ];
+ await db.query("INSERT INTO jt_doku_daily(day,difficulty,seed,ruleset) VALUES('2024-12-30','medium',42,'sudoku-v1') ON CONFLICT DO NOTHING");
+ for(const c of configs){
+  // The integration runner refuses existing databases and owns this temporary cluster.
+  await db.query(`DELETE FROM ${c.table.replace('_runs','_tickets')}`);await db.query(`DELETE FROM ${c.table}`);
+  async function insert(i:number,age:number,selected=c.boards[i%c.boards.length],ruleset=selected[3]){
+   const id=randomUUID();const columns=['id','game','mode','track','ruleset','elapsed_ms','completed_at',...c.columns];
+   const params=[id,...selected.slice(0,3),ruleset,10000+i,...c.values(i)];
+   const slots=['$1','$2','$3','$4','$5','$6',`now()-interval '${age} seconds'`,...c.columns.map((_,n)=>'$'+(7+n))];
+   await db.query(`INSERT INTO ${c.table}(${columns.join(',')}) VALUES(${slots.join(',')})`,params);return id;
+  }
+  // Older stronger performances may place a recent run far below Top 100.
+  if(c.key==='racer')for(let i=100;i<210;i++)await insert(i,7200+i,c.boards[0]);
+  for(let i=11;i>=0;i--)await insert(i,10+i);
+  await insert(300,-86400,c.boards[0]);await insert(301,1,c.boards[0],'obsolete-v0');
+  const response=await getGame('games/'+c.key+'/recent/');assert.equal(response.status,200);assert.equal(response.headers.get('set-cookie'),null);
+  const feed=await response.json();assert.equal(feed.entries.length,10);assert.ok(feed.entries.every((e:any,i:number)=>e.elapsedMs===10000+i));
+  for(const entry of feed.entries){
+   assert.equal(typeof entry.publishedAt,'string');assert.ok(Number.isFinite(Date.parse(entry.publishedAt)));assert.ok(entry.rank>=1);
+   for(const forbidden of ['id','seed','ticket','token_hash','ip','username'])assert.equal(entry[forbidden],undefined);
+   const stored=(await db.query(`SELECT id FROM ${c.table} WHERE elapsed_ms=$1 AND ruleset=$2`,[entry.elapsedMs,entry.board.ruleset])).rows[0];
+   const query=new URLSearchParams({...entry.board,period:'all',ownRun:stored.id});
+   const board=await (await getGame('games/'+c.key+'/leaderboard/?'+query)).json();assert.equal(entry.rank,board.ownRun.rank);
+  }
+  if(c.key==='racer'){assert.ok(feed.entries[0].rank>100);assert.equal(new Set(feed.entries.map((e:any)=>e.board.track)).size,3);}
+  if(c.key==='robby')assert.equal(new Set(feed.entries.map((e:any)=>e.board.track)).size,2);
+  if(c.key==='doku'){assert.equal(new Set(feed.entries.map((e:any)=>e.board.mode)).size,2);assert.equal(feed.entries[2].board.day,'2024-12-30');}
+  assert.equal((await getGame('games/'+c.key+'/recent/?track=anything')).status,400);
+ }
+ const original=config.games.enabled;config.games.enabled=false;try{for(const c of configs)assert.equal((await getGame('games/'+c.key+'/recent/')).status,503);}finally{config.games.enabled=original;}
 });

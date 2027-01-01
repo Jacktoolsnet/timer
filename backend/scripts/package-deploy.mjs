@@ -26,7 +26,7 @@ async function collect(path){
   const publicAsset=name.startsWith('public/')&&
    !name.split('/').some(part=>part.startsWith('.'))&&
    !/\.(?:env|pem|key|p12|pfx|sql|log|zip)$/i.test(name);
-  const allowed=publicAsset||/^dist\/[a-zA-Z0-9_/-]+\.js(?:\.map)?$/.test(name)||
+  const allowed=name==='dist/indexnow-sites.json'||publicAsset||/^dist\/[a-zA-Z0-9_/-]+\.js(?:\.map)?$/.test(name)||
    /^migrations\/\d+_[a-z0-9_]+\.sql$/.test(name)||
    ['server.cjs','package.json','package-lock.json','README.md','.env.example'].includes(name);
   if(!allowed)throw new Error('Unexpected deployment file: '+name);
@@ -35,6 +35,7 @@ async function collect(path){
 }
 for(const name of ['dist','public','migrations','server.cjs','package.json','package-lock.json','README.md','.env.example'])await collect(join(root,name));
 if(!files.some(f=>f.name==='dist/server.js')||!files.some(f=>f.name==='dist/cli.js'))throw new Error('Missing production entry points.');
+files.push({name:'INDEXNOW.md',data:await readFile(new URL('../../docs/INDEXNOW.md',import.meta.url))});
 files.push({name:'DEPLOY.txt',data:Buffer.from(
  'JackTools Backend - Node.js >=24.17.0\n\n'+
  'Extract into the Node.js application directory, not a public static web root.\n'+

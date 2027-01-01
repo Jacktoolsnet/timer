@@ -1,3 +1,4 @@
+import {showCatalogRankings} from './catalog-view';
 import {test,expect,type Page} from './fixtures';
 import {leaderboardCopy} from '../src/lib/leaderboard-copy';
 import {ROBBY_LEVEL_COUNT} from '../src/lib/robby-expansion-levels';
@@ -38,7 +39,7 @@ for(const lang of ['de','en','es','fr'] as const)test(lang+': every catalogue le
   const entry=r.request().url().includes('/robby/')?robbyEntry:r.request().url().includes('/invaders/')?invadersEntry:racerEntry;
   return r.fulfill({json:{entries:state==='values'?[entry]:[],ownRun:null}});
  });
- await page.goto('/'+lang+'/');const boards=page.locator('[data-catalog-board]');await expect(boards).toHaveCount(3);
+ await page.goto('/'+lang+'/');await showCatalogRankings(page);const boards=page.locator('[data-catalog-board]');await expect(boards).toHaveCount(3);
  for(const board of await boards.all()){
   await expect(board.locator('[data-catalog-status]')).toHaveText(leaderboardCopy[lang].leaderboardError);
   await expect(board.locator('[data-catalog-status]')).toHaveAttribute('role','status');

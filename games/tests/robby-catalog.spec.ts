@@ -1,3 +1,4 @@
+import {showCatalogRankings} from './catalog-view';
 import {test,expect} from './fixtures';
 import {leaderboardCopy} from '../src/lib/leaderboard-copy';
 import {ROBBY_LEVEL_COUNT} from '../src/lib/robby-expansion-levels';
@@ -20,7 +21,7 @@ for(const lang of ['de','en','es','fr'] as const){
    }
    return ['127.0.0.1','localhost'].includes(url.hostname)?route.continue():route.abort();
   });
-  await page.goto('/'+lang+'/');
+  await page.goto('/'+lang+'/');await showCatalogRankings(page);
   const tile=page.getByRole('article',{name:'JackTools Robby Quest'}),board=tile.locator('[data-catalog-board][data-game=robby]');
   const select=board.locator('select');
   await expect(select.locator('option')).toHaveCount(ROBBY_LEVEL_COUNT);

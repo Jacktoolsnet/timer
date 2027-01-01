@@ -1,4 +1,5 @@
 ---
+import {gameRecentCopy} from '../lib/game-recent-copy';
 import {dokuBoardCopy} from '../lib/doku-board-copy';
 import {dokuDailyCopy} from '../lib/doku-daily-copy';
 import {jackdokuCopy} from '../lib/jackdoku-copy';
@@ -19,14 +20,17 @@ const {lang,game='racer'}=Astro.props as {lang:Language;game?:'racer'|'invaders'
 const isDoku=game==='doku',doku=dokuBoardCopy(lang),dc=jackdokuCopy[lang],daily=dokuDailyCopy(lang);
 const isRobby=game==='robby',robby=robbyBoardCopy(lang),campaign=isRobby?robbyCampaignCopy(lang):null,levelTitles=campaign?.titles.slice(0,ROBBY_LEVEL_COUNT)??[];
 const title=isDoku?'Top 10 · JackDoku':isRobby?'Top 10 · Robby Quest':isInvaders?'Top 10 · JackInvaders':catalogCopy[lang].top;
+const recent=gameRecentCopy(lang),name={racer:'JackTools Racer',invaders:'JackInvaders',robby:'Robby Quest',doku:'JackDoku'}[game],recentTitle=recent.recent+' · '+name;
 const headingId='catalog-board-title-'+game;
 const base=import.meta.env.DEV?'':import.meta.env.PUBLIC_BACKEND_URL||'https://backend.jacktools.net';
 ---
-<section class="catalog-board" data-catalog-board data-game={game} data-catalog-mode={isDoku?'daily':undefined} data-api-base={base} data-copy={JSON.stringify({loading:t.leaderboardLoading,empty:t.leaderboardEmpty,error:t.leaderboardError,...(isDoku?{dailyTitle:daily.board,freeTitle:doku.title}:{})})} aria-labelledby={headingId}>
- <div class="catalog-board-heading"><div><p class="eyebrow">{isDoku?daily.board:isRobby?robby.title:isInvaders?classicCopy[lang].mode:t.leaderboardMode}{!isRobby&&!isDoku&&' · '+(isInvaders?inv.leaderboardSeason:t.leaderboardSeason)}</p><h4 id={headingId}>{title}</h4></div>
+<section class="catalog-board" data-catalog-board data-catalog-view="recent" data-game={game} data-catalog-mode={isDoku?'daily':undefined} data-api-base={base} data-copy={JSON.stringify({loading:t.leaderboardLoading,empty:t.leaderboardEmpty,error:t.leaderboardError,recentTitle,rankingTitle:title,recentEyebrow:recent.published,rankingEyebrow:isDoku?daily.board:isRobby?robby.title:isInvaders?classicCopy[lang].mode:t.leaderboardMode,...(isDoku?{dailyTitle:daily.board,freeTitle:doku.title}:{})})} aria-labelledby={headingId}>
+ <div class="catalog-board-heading"><div><p class="eyebrow">{recent.published}</p><h4 id={headingId}>{recentTitle}</h4></div>
+ <div class="catalog-periods catalog-views" role="group" aria-label={name}><button type="button" data-catalog-view="recent" aria-pressed="true">{recent.recent}</button><button type="button" data-catalog-view="leaderboard" aria-pressed="false">{recent.ranking}</button></div></div>
+ <div data-catalog-ranking-controls hidden>
  <div class="catalog-periods" data-catalog-periods role="group" aria-label={t.leaderboardTitle} hidden={isDoku}>
   {(['today','week','all'] as const).map((period,i)=><button type="button" data-catalog-period={period} aria-pressed={i===0?'true':'false'}>{t.leaderboardPeriods[[0,1,3][i]]}</button>)}
- </div></div>
+ </div>
  {isRobby&&<div class="catalog-level">
   <label for={'catalog-level-'+game}>{robbyCopy[lang].levelLabel}</label>
   <div class="catalog-level-field">
@@ -38,9 +42,11 @@ const base=import.meta.env.DEV?'':import.meta.env.PUBLIC_BACKEND_URL||'https://b
  </div>}
 
  {isDoku&&<><div class="catalog-periods catalog-doku-modes" role="group" aria-label="JackDoku"><button type="button" data-catalog-doku-mode="daily" aria-pressed="true">{daily.daily}</button><button type="button" data-catalog-doku-mode="random" aria-pressed="false">{daily.free}</button></div><div class="catalog-level" data-catalog-doku-difficulties hidden><span id="catalog-doku-difficulty-label" class="catalog-level-label">{dc.difficulty}</span><div class="catalog-periods catalog-difficulties" role="group" aria-labelledby="catalog-doku-difficulty-label">{(['easy','medium','hard'] as const).map(d=><button type="button" data-catalog-difficulty={d} aria-pressed={d==='easy'?'true':'false'}>{dc[d]}</button>)}</div></div></>}
+ </div>
  <div class="catalog-results" data-catalog-results>
+ <ol class="catalog-recent-list" data-catalog-recent-list aria-label={recentTitle} hidden></ol>
  <p data-catalog-status role="status" aria-live="polite">{t.leaderboardLoading}</p>
- {isDoku?<div class="catalog-empty" data-leaderboard-empty hidden role="status"><div class="catalog-empty-art" aria-hidden="true"><JackDokuArtwork/></div><h5>{doku.empty}</h5><p>{doku.emptyBody}</p><a class="catalog-empty-play" href={'/'+lang+'/jackdoku/?mode=daily'}>{dc.play}</a></div>:isRobby?<div class="catalog-empty" data-leaderboard-empty hidden role="status" aria-live="polite"><div class="catalog-empty-art" aria-hidden="true"><RobbyArtwork/></div><h5 data-empty-title>{robby.empty}</h5><p>{robby.emptyBody}</p><a class="catalog-empty-play" href={'/'+lang+'/jacktools-robby-quest/'}>{robbyCopy[lang].start}<span aria-hidden="true"> →</span></a></div>:isInvaders?<div class="catalog-empty" data-leaderboard-empty hidden role="status" aria-live="polite"><div class="catalog-empty-art" aria-hidden="true"><InvadersTurretArtwork/></div><h5 data-empty-title>{inv.emptyTitle}</h5><p>{inv.emptyBody}</p><a class="catalog-empty-play" href={'/'+lang+'/jackinvaders/'}>{invadersBoardCopy(lang).play}<span aria-hidden="true"> →</span></a></div>:<LeaderboardEmpty lang={lang} playHref={'/'+lang+'/jacktools-racer-modes/'}/>}
+ {isDoku?<div class="catalog-empty" data-leaderboard-empty hidden role="status"><div class="catalog-empty-art" aria-hidden="true"><JackDokuArtwork/></div><h5>{doku.empty}</h5><p>{doku.emptyBody}</p><a class="catalog-empty-play" href={'/'+lang+'/jackdoku/'}>{dc.play}</a></div>:isRobby?<div class="catalog-empty" data-leaderboard-empty hidden role="status" aria-live="polite"><div class="catalog-empty-art" aria-hidden="true"><RobbyArtwork/></div><h5 data-empty-title>{robby.empty}</h5><p>{robby.emptyBody}</p><a class="catalog-empty-play" href={'/'+lang+'/jacktools-robby-quest/'}>{robbyCopy[lang].start}<span aria-hidden="true"> →</span></a></div>:isInvaders?<div class="catalog-empty" data-leaderboard-empty hidden role="status" aria-live="polite"><div class="catalog-empty-art" aria-hidden="true"><InvadersTurretArtwork/></div><h5 data-empty-title>{inv.emptyTitle}</h5><p>{inv.emptyBody}</p><a class="catalog-empty-play" href={'/'+lang+'/jackinvaders/'}>{invadersBoardCopy(lang).play}<span aria-hidden="true"> →</span></a></div>:<LeaderboardEmpty lang={lang} playHref={'/'+lang+'/jacktools-racer-modes/'}/>}
  <div class="catalog-table-wrap" data-catalog-table hidden tabindex="0" role="region" aria-label={title}>
  <table><thead><tr><th scope="col">{t.leaderboardRank}</th><th scope="col">{isDoku?doku.time:t.points}</th><th scope="col">{isDoku?doku.checks:isRobby?robby.steps:isInvaders?inv.wave:t.distance}</th><th scope="col">{isDoku?doku.hints:isRobby?robby.time:isInvaders?inv.kills:t.leaderboardCheckpoints}</th></tr></thead><tbody></tbody></table>
  </div>
@@ -52,6 +58,17 @@ const base=import.meta.env.DEV?'':import.meta.env.PUBLIC_BACKEND_URL||'https://b
  document.querySelectorAll<HTMLElement>('[data-catalog-board]').forEach(setupCatalogLeaderboard);
 </script>
 <style>
+ .catalog-views{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));width:100%;margin-top:4px}
+ .catalog-views button{min-width:0;min-height:44px;overflow-wrap:anywhere}
+ [data-catalog-ranking-controls]{margin-top:20px}
+ .catalog-recent-list{list-style:none;margin:8px 0 0;padding:0}
+ .catalog-recent-list :global(.catalog-recent-row){display:grid;grid-template-columns:52px minmax(0,1fr);gap:12px;padding:10px 0;border-bottom:1px solid var(--line);align-items:center}
+ .catalog-recent-list :global(.catalog-recent-rank){color:var(--accent);font-size:16px;font-weight:750;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+ .catalog-recent-list :global(.catalog-recent-info){display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;min-width:0;text-align:left}
+ .catalog-recent-list :global(b){grid-column:1/-1;font-size:12px;line-height:1.5;overflow-wrap:anywhere}
+ .catalog-recent-list :global(.catalog-recent-info>span){font-size:12px;line-height:1.5;color:var(--muted);font-variant-numeric:tabular-nums}
+ .catalog-recent-list :global(time){font-size:10px;line-height:1.6;color:var(--muted);align-self:end;white-space:nowrap}
+ @media(max-width:600px){.catalog-recent-list :global(.catalog-recent-row){grid-template-columns:44px minmax(0,1fr);gap:8px}.catalog-recent-list :global(.catalog-recent-info){gap:4px 6px}}
  .catalog-level{display:grid;gap:9px;margin-top:22px;min-width:0}
  .catalog-level label,.catalog-level-label{font-size:11px;font-weight:650;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
  .catalog-level-field{position:relative;min-width:0;border-radius:12px;background:var(--surface)}

@@ -1,0 +1,18 @@
+---
+import {indexNowText} from '../lib/indexnow-text';
+import type {Language} from '../lib/i18n';
+const {lang}=Astro.props as {lang:Language};const t=indexNowText[lang];
+---
+<section id="admin-indexnow-panel" data-text={JSON.stringify(t)} hidden>
+ <section class="admin-card">
+  <div class="admin-list-heading"><h2>{t.title}</h2><div class="admin-user-actions">
+   <button id="indexnow-check" class="primary" type="button">{t.check}</button>
+   <button id="indexnow-refresh" class="secondary" type="button">{t.refresh}</button>
+  </div></div>
+  <p class="admin-hint">{t.intro}</p>
+  <p id="indexnow-disabled" class="admin-warning" hidden>{t.disabled}</p>
+  <p id="indexnow-running" role="status" hidden>{t.running}</p>
+  <dl id="indexnow-summary" class="indexnow-definitions"></dl>
+ </section>
+ <div id="indexnow-sites"></div>
+</section>

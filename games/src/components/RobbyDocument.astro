@@ -1,4 +1,5 @@
 ---
+import GameRecentDisclosure from './GameRecentDisclosure.astro';
 import RobbyGuide from './RobbyGuide.astro';
 import RobbyLegalContent from './RobbyLegalContent.astro';
 import GameDocumentLinks from './GameDocumentLinks.astro';
@@ -12,6 +13,7 @@ const {lang,kind}=Astro.props as {lang:Language;kind:'privacy'|'terms'|'usage'},
  <article class="legal-page"><p class="eyebrow">JACKTOOLS / ROBBY QUEST</p><h1>{c[kind]}</h1><h2>JackTools Robby Quest · {c.facts}</h2>
  <p><time datetime={ROBBY_LEGAL_DATE}>{g.updated}</time></p>
  {kind==='usage'?<RobbyGuide lang={lang}/>:<RobbyLegalContent lang={lang} kind={kind}/>}
+ {kind==='privacy'&&<GameRecentDisclosure lang={lang}/>}
  <footer class="robby-document-footer">
   <GameDocumentLinks lang={lang} game="robby" showHeading={kind!=='usage'}/>
   <p class="robby-portal-links"><a href={'/'+portalLang+'/legal/'} hreflang={portalLang}>{c.operator}{fallback&&' (EN)'}</a> · <a href={'/'+portalLang+'/privacy/'} hreflang={portalLang}>{c.portalPrivacy}{fallback&&' (EN)'}</a> · <a href={'/'+portalLang+'/terms/'} hreflang={portalLang}>{c.portalTerms}{fallback&&' (EN)'}</a> · <a href={'/'+lang+'/usage/'}>{g.portalUsage}</a></p>

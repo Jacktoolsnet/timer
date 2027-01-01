@@ -573,3 +573,11 @@ social preview and sitemap use the registered localized slugs. Article actions
 lead to the corresponding game language, Company detail page and Games catalogue.
 Checks: `tests/jackdoku-blog.spec.ts`, `tests/blog-features.spec.ts` and
 `tests/blog-locales.spec.ts`, plus the existing article regression tests.
+
+### IndexNow
+
+Der Build erzeugt offline ein Änderungsmanifest und liefert den öffentlichen
+Verifizierungsschlüssel mit aus. Die Meldung selbst übernimmt das Backend erst
+nach dem Deployment. Status und manueller Start sind im geschützten Adminbereich
+unter `/{de,en,es,fr}/admin/indexnow/` verfügbar. Keine zusätzliche Besucherlogik.
+Siehe [IndexNow – Ablauf und Konfiguration](../docs/INDEXNOW.md).

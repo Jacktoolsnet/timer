@@ -1,3 +1,4 @@
+import {showCatalogRankings} from './catalog-view';
 import {test,expect,type Page} from './fixtures';
 import {createPuzzle,createRun,serialize,RUN_KEY,type Difficulty} from '../src/lib/jackdoku-engine';
 const id='aaaaaaaa-0000-0000-0000-000000000001',ticket='a'.repeat(64);
@@ -70,7 +71,7 @@ test('all languages and catalogue difficulty ranking work without creating parti
  const calls=await mock(page);
  for(const lang of ['de','en','es','fr']){await page.goto('/'+lang+'/jackdoku/');await page.locator('#doku-board-open').click();await expect(page.locator('#doku-board-table')).toBeVisible();await expect(page.locator('#doku-leaderboard details')).toHaveCount(0);await expect(page.locator('#doku-leaderboard')).not.toContainText('→');await page.locator('#doku-board-close').click();}
  await page.route('**/api/v1/games/racer/**',r=>r.fulfill({status:503,json:{error:'unavailable'}}));await page.route('**/api/v1/games/invaders/**',r=>r.fulfill({status:503,json:{error:'unavailable'}}));await page.route('**/api/v1/games/robby/**',r=>r.fulfill({status:503,json:{error:'unavailable'}}));
- await page.goto('/de/');const tile=page.locator('[data-catalog-board][data-game=doku]');await tile.scrollIntoViewIfNeeded();await tile.locator('[data-catalog-doku-mode=random]').click();await expect(tile.locator('[data-catalog-table]')).toBeVisible();await tile.locator('[data-catalog-difficulty=hard]').click();await expect(tile.locator('[data-catalog-table]')).toBeVisible();await expect(tile).not.toHaveAttribute('aria-busy','true');
+ await page.goto('/de/');await showCatalogRankings(page);const tile=page.locator('[data-catalog-board][data-game=doku]');await tile.scrollIntoViewIfNeeded();await tile.locator('[data-catalog-doku-mode=random]').click();await expect(tile.locator('[data-catalog-table]')).toBeVisible();await tile.locator('[data-catalog-difficulty=hard]').click();await expect(tile.locator('[data-catalog-table]')).toBeVisible();await expect(tile).not.toHaveAttribute('aria-busy','true');
  expect(calls.at(-1)!.query.track).toBe('hard');expect(calls.some(c=>c.path.endsWith('/tickets/'))).toBe(false);
 });
 

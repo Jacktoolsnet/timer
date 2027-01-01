@@ -6,6 +6,8 @@ Without arguments, package every project used by VS Code's Build: Alle Projekte.
 """
 from pathlib import Path
 import argparse
+import json
+from importlib.util import module_from_spec, spec_from_file_location
 import os
 import tempfile
 import zipfile
@@ -28,6 +30,12 @@ def package_dist(dist: Path, project: str) -> Path:
     for name in ('ads.txt', 'adsense-diagnostic.html'):
         if (dist / name).exists():
             raise ValueError(f'{project}: retired advertising asset {name}; rebuild before packaging')
+    registry = json.loads((ROOT / 'backend/src/indexnow-sites.json').read_text())
+    site = next((site for site in registry if site['project'] == project), None)
+    if site:
+        spec = spec_from_file_location('indexnow_build', ROOT / 'scripts/generate-indexnow.py')
+        module = module_from_spec(spec); spec.loader.exec_module(module)
+        module.validate_build(site, dist)
     destination = dist / f'{project}-deploy.zip'
     # Snapshot before creating the temporary archive. Never include the previous ZIP.
     entries = sorted(path for path in dist.rglob('*') if path != destination)

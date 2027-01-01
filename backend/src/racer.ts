@@ -1,3 +1,4 @@
+import {recentGameRuns} from './game-recent.js';
 import {Router} from 'express';
 import {randomUUID} from 'node:crypto';
 import type {Config} from './config.js';
@@ -68,6 +69,7 @@ export function racerRouter(config:Config,db:Database){
   res.json({period,timezone:RACER_TIMEZONE,rank:Number(rows.rows.find(r=>r.is_own)!.rank),
    entries:rows.rows.map(r=>({rank:Number(r.rank),points:r.points,distanceMm:Number(r.distance_mm),isOwn:r.is_own}))});
  });
+ router.get('/recent',async(req,res)=>{object(req.query,[]);res.json(await recentGameRuns(db,'racer'));});
  router.get('/leaderboard',async(req,res)=>{
   const b=object(req.query,['game','mode','track','ruleset','period','ownRun']);
   const selected=board(Object.fromEntries(['game','mode','track','ruleset'].map(k=>[k,b[k]])));

@@ -1,3 +1,4 @@
+import {recentGameRuns} from './game-recent.js';
 import {currentDokuDaily,readDokuDaily} from './doku-daily.js';
 import {Router} from 'express';
 import {randomUUID} from 'node:crypto';
@@ -78,6 +79,7 @@ export function dokuRouter(config:Config,db:Database){
   res.json({period,timezone:RACER_TIMEZONE,rank:Number(rows.rows.find(r=>r.is_own)!.rank),
    entries:rows.rows.map(r=>({rank:Number(r.rank),elapsedMs:r.elapsed_ms,checks:r.checks,hints:r.hints,tier:r.tier,isOwn:r.is_own}))});
  });
+ router.get('/recent',async(req,res)=>{object(req.query,[]);res.json(await recentGameRuns(db,'doku'));});
  router.get('/leaderboard',async(req,res)=>{
   const b=object(req.query,['game','mode','track','ruleset','day','period','ownRun']);
   const selected=board(Object.fromEntries(['game','mode','track','ruleset','day'].filter(k=>b[k]!==undefined).map(k=>[k,b[k]])));

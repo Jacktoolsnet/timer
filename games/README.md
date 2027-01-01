@@ -2413,10 +2413,10 @@ Pokal und Neu laden sind in beiden Modi gleich große Icon-Buttons. Der Pokal
 lädt weiterhin dessen eigenes Rätsel. Beide Vorschauen teilen Komponente, Loader,
 Leerdarstellung und Controller mit Versionsschutz bei schnellen Auswahlwechseln.
 
-### JackDoku: Tagesaufgabe als Standard im Games-Katalog
+### JackDoku: Tagesaufgabe in der optionalen Katalog-Bestenliste
 
 Die JackDoku-Statistik auf der Startseite hat eigene Buttons für Tagesaufgabe und
-freies Spiel. Beim Seitenaufruf ist immer die Tagesaufgabe aktiv: Datum und feste
+freies Spiel. In der Bestenlistenansicht ist zunächst die Tagesaufgabe aktiv: Datum und feste
 Schwierigkeit kommen aus `/doku/daily/`, anschließend werden die ersten zehn
 Ergebnisse genau dieses Tages abgerufen (`period=all`, ohne weitere Tagesfilter).
 Zeitraum- und Schwierigkeitsbuttons erscheinen nur im freien Spiel und behalten
@@ -2454,3 +2454,28 @@ rechts; auf schmalen Geräten folgen sie untereinander. Bestätigungen für eine
 Neustart per Tastenkürzel, Fehler-/Verlustgründe und Levelergebnisse bleiben
 sichtbar. Beim normalen Pausieren erhält der Fortsetzen-Button den Fokus, nicht
 die ausgeblendete Überschrift.
+
+### Startseite: letzte veröffentlichte Partien
+
+Jedes Spiel-Tile startet in „Letzte Partien“. Ein einziges anonymes `GET` auf
+`/api/v1/games/{racer|invaders|robby|doku}/recent/` liefert maximal zehn
+Veröffentlichungen über alle aktuellen Modi/Strecken/Level/Schwierigkeiten,
+neueste zuerst. Es ist keine Vorauswahl nötig. Zeilen enthalten Kontext, Ergebnis,
+Veröffentlichungszeit und die **aktuelle** Platzierung in der passenden Gesamtwertung
+(bzw. dem jeweiligen Tagesrätsel). Die Reihenfolge ist nicht die Rangfolge; Medaillen
+beziehen sich auf den Rang, auch wenn dieser erst in einer späteren Zeile erscheint.
+
+„Bestenliste“ öffnet die bisherigen Filter und Tabellen; deren Auswahl bleibt beim
+Wechsel erhalten. Nur die angefragte Ansicht darf nachladen; verspätete Antworten
+werden ignoriert. Mindestens zwei Sekunden Spinner und lokale Überblendungen bleiben
+erhalten. Bei leerer Liste erscheinen die vorhandenen Illustrationen; ein fehlendes
+Backend wird nie als leere Aktivität dargestellt. Keine neuen Tickets, Konten,
+Spielerkennungen oder automatischen Ergebnisübertragungen. Datenschutztexte nennen
+die zusätzlichen öffentlichen Kontext-/Zeitangaben.
+
+**Backend mit ausliefern/neustarten:** Die vier neuen Endpunkte verwenden bestehende
+Run-Tabellen; Migration `010_recent_game_runs.sql` ergänzt nur Leseindizes. Die
+Datenbankinitialisierung spielt sie beim Start ein. Zuerst werden zehn aktuelle
+Veröffentlichungen gewählt; nur deren Platzierungen werden mit exakt den bisherigen
+Sortier-/Gleichstandsregeln berechnet, ohne Begrenzung auf Top 100. Tagesrätsel,
+Level, Strecken und Wertungsstände werden dabei strikt getrennt.

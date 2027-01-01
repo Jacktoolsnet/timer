@@ -9,7 +9,7 @@
   },
   "scripts": {
     "dev": "astro dev --host 127.0.0.1",
-    "build": "astro check && astro build",
+    "build": "astro check && astro build && python3 ../scripts/generate-indexnow.py metronome",
     "preview": "astro preview --host 127.0.0.1",
     "test": "node --experimental-strip-types --test tests/engine.test.ts",
     "test:e2e": "playwright test"

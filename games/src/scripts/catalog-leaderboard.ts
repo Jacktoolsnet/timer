@@ -1,4 +1,7 @@
 import {createDokuLeaderboardApi,formatDokuTime} from '../lib/doku-leaderboard';
+import {readRecentRuns,type RecentGame} from '../lib/game-recent';
+import {recentRows} from './catalog-recent';
+import type {Language} from '../lib/i18n';
 import type {Difficulty} from '../lib/jackdoku-engine';
 import {createRobbyLeaderboardApi} from '../lib/robby-leaderboard';
 import {createStableResults} from '../lib/stable-results';
@@ -20,7 +23,9 @@ export function setupCatalogLeaderboard(root:HTMLElement){
  const table=root.querySelector<HTMLElement>('[data-catalog-table]')!;
  const rows=root.querySelector('tbody')!;
  const empty=root.querySelector<HTMLElement>('[data-leaderboard-empty]')!;
- const transition=createStableResults(root.querySelector<HTMLElement>('[data-catalog-results]')!,table,[empty]);
+ const recent=root.querySelector<HTMLElement>('[data-catalog-recent-list]')!;
+ const transition=createStableResults(root.querySelector<HTMLElement>('[data-catalog-results]')!,table,[empty,recent]);
+ let view:'recent'|'leaderboard'='recent';
  const buttons=[...root.querySelectorAll<HTMLButtonElement>('[data-catalog-period]')];
  const number=new Intl.NumberFormat(document.documentElement.lang);
  const km=new Intl.NumberFormat(document.documentElement.lang,{minimumFractionDigits:2,maximumFractionDigits:2});
@@ -30,7 +35,7 @@ export function setupCatalogLeaderboard(root:HTMLElement){
   const daily=dokuMode==='daily';root.dataset.catalogMode=dokuMode;delete root.dataset.catalogDay;
   root.querySelector<HTMLElement>('[data-catalog-periods]')!.hidden=daily;
   root.querySelector<HTMLElement>('[data-catalog-doku-difficulties]')!.hidden=daily;
-  root.querySelector<HTMLElement>('.eyebrow')!.textContent=daily?labels.dailyTitle:labels.freeTitle;
+  if(view==='leaderboard')root.querySelector<HTMLElement>('.eyebrow')!.textContent=daily?labels.dailyTitle:labels.freeTitle;
   for(const button of modeButtons)button.setAttribute('aria-pressed',String(button.dataset.catalogDokuMode===dokuMode));
   empty.querySelector<HTMLAnchorElement>('a')!.href='/'+document.documentElement.lang+'/jackdoku/'+(daily?'?mode=daily':'');
  }
@@ -38,6 +43,11 @@ export function setupCatalogLeaderboard(root:HTMLElement){
   const current=++version;root.setAttribute('aria-busy','true');
   const loading=transition.begin();status.textContent=labels.loading;
   try{
+   if(view==='recent'){
+    const data=await readRecentRuns(base,root.dataset.game as RecentGame);await loading;if(current!==version)return;
+    recent.replaceChildren(...recentRows(data,root.dataset.game as RecentGame,document.documentElement.lang as Language,n=>levelSelect?.options[n]?.textContent?.trim()??String(n+1)));
+    table.hidden=true;recent.hidden=!data.length;empty.hidden=!!data.length;status.textContent='';return;
+   }
    const selectedMode=dokuMode,selectedDifficulty=difficulty,selectedPeriod=period;
    const task=dokuApi&&selectedMode==='daily'?await dokuApi.daily():null;
    if(current!==version)return;
@@ -54,27 +64,40 @@ export function setupCatalogLeaderboard(root:HTMLElement){
     nextRows.push(row);
    }
    rows.replaceChildren(...nextRows);
-   table.hidden=!rows.children.length;status.textContent='';empty.hidden=!!rows.children.length;
-  }catch{await loading;if(current===version){rows.replaceChildren();table.hidden=true;empty.hidden=true;status.textContent=labels.error;}}
+   recent.hidden=true;table.hidden=!rows.children.length;status.textContent='';empty.hidden=!!rows.children.length;
+  }catch{await loading;if(current===version){rows.replaceChildren();recent.hidden=table.hidden=empty.hidden=true;status.textContent=labels.error;}}
   finally{if(current===version){root.removeAttribute('aria-busy');transition.finish();}}
  }
  for(const button of buttons)button.addEventListener('click',()=>{
+  if(view!=='leaderboard')return;
   if(isDoku&&dokuMode==='daily')return;
   if(button.dataset.catalogPeriod===period)return;
   period=button.dataset.catalogPeriod as LeaderboardPeriod;
   for(const other of buttons)other.setAttribute('aria-pressed',String(other===button));void load();
  });
  for(const button of difficultyButtons)button.addEventListener('click',()=>{
+  if(view!=='leaderboard')return;
   if(dokuMode==='daily')return;
   if(button.dataset.catalogDifficulty===difficulty)return;
   difficulty=button.dataset.catalogDifficulty as Difficulty;
   for(const other of difficultyButtons)other.setAttribute('aria-pressed',String(other===button));void load();
  });
  for(const button of modeButtons)button.addEventListener('click',()=>{
+  if(view!=='leaderboard')return;
   const next=button.dataset.catalogDokuMode as 'daily'|'random';if(next===dokuMode)return;
   dokuMode=next;syncDokuMode();void load();
  });
- levelSelect?.addEventListener('change',()=>void load());
+ levelSelect?.addEventListener('change',()=>{if(view==='leaderboard')void load();});
+ root.querySelectorAll<HTMLButtonElement>('[data-catalog-view]').forEach(button=>button.addEventListener('click',()=>{
+  const next=button.dataset.catalogView as typeof view;if(next===view)return;view=next;root.dataset.catalogView=view;
+  root.querySelectorAll<HTMLButtonElement>('[data-catalog-view]').forEach(other=>other.setAttribute('aria-pressed',String(other===button)));
+  root.querySelector<HTMLElement>('[data-catalog-ranking-controls]')!.hidden=view==='recent';
+  root.querySelector<HTMLElement>('h4')!.textContent=view==='recent'?labels.recentTitle:labels.rankingTitle;
+  root.querySelector<HTMLElement>('.eyebrow')!.textContent=view==='recent'?labels.recentEyebrow:labels.rankingEyebrow;
+  if(isDoku){if(view==='leaderboard')syncDokuMode();else empty.querySelector<HTMLAnchorElement>('a')!.href='/'+document.documentElement.lang+'/jackdoku/';}
+  void load();
+ }));
  syncDokuMode();
+ if(isDoku)empty.querySelector<HTMLAnchorElement>('a')!.href='/'+document.documentElement.lang+'/jackdoku/';
  void load();
 }
