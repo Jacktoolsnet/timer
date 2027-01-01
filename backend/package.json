@@ -31,7 +31,8 @@
     "licenses:generate": "node --experimental-strip-types scripts/generate-licenses.mjs",
     "predev": "npm run licenses:generate",
     "indexnow:check": "tsx src/cli.ts indexnow:check",
-    "indexnow:check:production": "node --enable-source-maps dist/cli.js indexnow:check"
+    "indexnow:check:production": "node --enable-source-maps dist/cli.js indexnow:check",
+    "indexnow:hostname": "node -p \"require('node:os').hostname()\""
   },
   "dependencies": {
     "bwip-js": "^4.11.4",

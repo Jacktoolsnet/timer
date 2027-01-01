@@ -1,4 +1,6 @@
 import {test,expect,type Page} from '@playwright/test';
+
+test.beforeEach(async({page})=>{await page.route('**/*',route=>['127.0.0.1','localhost'].includes(new URL(route.request().url()).hostname)?route.continue():route.abort());});
 // Existing editing/layout scenarios explicitly exercise the detailed view.
 test.beforeEach(async({page},info)=>{await page.goto('/de/');if(!info.title.startsWith('default tape'))await optionAction(page,()=>page.locator('#simple-tape').uncheck());await page.evaluate(()=>window.scrollTo({top:0,behavior:'instant'}));});
 async function optionAction(page:Page,action:()=>Promise<unknown>){await page.locator('#calculator-settings').click();await action();await page.locator('#calculator-options').press('Escape');}

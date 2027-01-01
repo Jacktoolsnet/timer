@@ -49,3 +49,29 @@ test('late activity cannot replace a selected ranking and an outage never appear
  state.delay=0;state.failed=true;await tile.locator('[data-catalog-view=recent]').click();await expect(tile).not.toHaveAttribute('aria-busy','true');await expect(tile.locator('[data-catalog-status]')).toHaveText('Die Ranglistenwerte können aktuell nicht geladen werden.');await expect(tile.locator('[data-leaderboard-empty]')).toBeHidden();await expect(tile.locator('[data-catalog-recent-list]')).toBeHidden();
  await tile.locator('[data-catalog-view=leaderboard]').click();await expect(tile.locator('[data-catalog-table]')).toBeVisible();state.failed=false;await tile.locator('[data-catalog-view=recent]').click();await expect(tile.locator('.catalog-recent-row')).toHaveCount(10);expect(state.calls.every(c=>c.method==='GET')).toBe(true);
 });
+
+test('switching directly from recent games to a weekly ranking never paints the recent list in the ranking view',async({page})=>{
+ await mock(page);await page.emulateMedia({reducedMotion:'no-preference'});await page.goto('/de/');
+ const tile=page.locator('[data-catalog-board][data-game=racer]'),recent=tile.locator('[data-catalog-recent-list]');
+ await expect(recent).toBeVisible();await expect(tile).not.toHaveAttribute('aria-busy','true');await expect(recent).toHaveCSS('opacity','1');
+ await page.evaluate(()=>{
+  const root=document.querySelector<HTMLElement>('[data-catalog-board][data-game=racer]')!,list=root.querySelector<HTMLElement>('[data-catalog-recent-list]')!;
+  const state={running:true,wrongFrames:0};(window as any).catalogFrames=state;
+  const frame=()=>{if(!state.running)return;const css=getComputedStyle(list);if(root.dataset.catalogView==='leaderboard'&&!list.hidden&&css.display!=='none'&&Number(css.opacity)>.01)state.wrongFrames++;requestAnimationFrame(frame);};requestAnimationFrame(frame);
+ });
+ await tile.locator('[data-catalog-view=leaderboard]').click();await tile.locator('[data-catalog-period=week]').click();
+ await expect(tile).not.toHaveAttribute('aria-busy','true');await expect(tile.locator('[data-catalog-table]')).toBeVisible();await expect(recent).toBeHidden();
+ const wrongFrames=await page.evaluate(()=>{const state=(window as any).catalogFrames;state.running=false;return state.wrongFrames;});expect(wrongFrames).toBe(0);
+});
+
+test('starting another results transition does not replay an already invisible outgoing list',async({page})=>{
+ await mock(page);await page.emulateMedia({reducedMotion:'no-preference'});await page.goto('/de/');
+ await page.evaluate(async()=>{
+  const path='/src/lib/stable-results.ts',{createStableResults}=await import(path),container=document.createElement('div'),content=document.createElement('div');content.textContent='Previous results';container.append(content);document.body.append(container);
+  const frames:unknown[]=[],animate=content.animate.bind(content);content.animate=((...args:Parameters<typeof animate>)=>{frames.push(args[0]);return animate(...args);}) as typeof content.animate;
+  const transition=createStableResults(container,content);(window as any).resultsTransitionTest={transition,content,container,frames};void transition.begin();
+ });
+ await expect.poll(()=>page.evaluate(()=>getComputedStyle((window as any).resultsTransitionTest.content).opacity)).toBe('0');
+ const starts=await page.evaluate(()=>{const state=(window as any).resultsTransitionTest;void state.transition.begin();return state.frames;});expect(starts).toHaveLength(1);
+ await page.evaluate(()=>{const state=(window as any).resultsTransitionTest;state.transition.finish();state.container.remove();});
+});

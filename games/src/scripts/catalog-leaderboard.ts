@@ -42,6 +42,9 @@ export function setupCatalogLeaderboard(root:HTMLElement){
  async function load(){
   const current=++version;root.setAttribute('aria-busy','true');
   const loading=transition.begin();status.textContent=labels.loading;
+  // Keep the reserved height, but remove the other view before the next paint.
+  // A fast period change must never animate the previous activity list again.
+  if(view==='recent')table.hidden=true;else recent.hidden=true;
   try{
    if(view==='recent'){
     const data=await readRecentRuns(base,root.dataset.game as RecentGame);await loading;if(current!==version)return;

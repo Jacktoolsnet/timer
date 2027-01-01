@@ -924,7 +924,7 @@ deaktiviert. Er läuft nur bei `NODE_ENV=production`, der produktiven
 `PUBLIC_BASE_URL=https://backend.jacktools.net`, ausdrücklichem
 `INDEXNOW_ENABLED=true` und einem exakt passenden `INDEXNOW_SERVER_HOSTNAME`.
 Den tatsächlichen Maschinen-Hostnamen auf dem Server mit
-`node -p "require('node:os').hostname()"` ermitteln und nur dort konfigurieren.
+`npm run --silent indexnow:hostname` ermitteln und nur dort konfigurieren.
 So reicht auch eine auf den Laptop kopierte Produktionskonfiguration nicht aus.
 Lokale Starthelfer überschreiben die Freigabe zusätzlich mit `false`. Er vergleicht veröffentlichte
 Frontend-Manifeste mit dem dauerhaft gespeicherten Stand und meldet nur neue,

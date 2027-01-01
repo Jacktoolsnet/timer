@@ -89,7 +89,7 @@ records/migrations are untouched. No real `.env` or credentials are packaged.
 
 Server-only authorization (disabled by default everywhere):
 
-Run `node -p "require('node:os').hostname()"` **on the actual production server**
+Run `npm run --silent indexnow:hostname` **on the actual production server**
 and configure the following in that server's environment, not the laptop:
 
 ```dotenv

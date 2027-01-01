@@ -1,4 +1,6 @@
 import {test,expect} from '@playwright/test';
+
+test.beforeEach(async({page})=>{await page.route('**/*',route=>['127.0.0.1','localhost'].includes(new URL(route.request().url()).hostname)?route.continue():route.abort());});
 const titles={de:'Nutzungshinweise',en:'Usage notes',es:'Indicaciones de uso',fr:'Conseils d’utilisation'};
 
 test('usage notes are localized and linked in every supported language',async({page})=>{

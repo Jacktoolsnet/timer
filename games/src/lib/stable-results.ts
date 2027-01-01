@@ -10,9 +10,12 @@ export function createStableResults(container:HTMLElement,content:HTMLElement,ex
  const motion=()=>!window.matchMedia('(prefers-reduced-motion: reduce), (forced-colors: active)').matches;
  return {
   begin(){
+   // Read before cancelling: a repeated request may interrupt an existing fade
+   // or find already invisible content. Never resurrect it at full opacity.
+   const animate=motion(),opacity=animate?contents.map(item=>item.hidden?0:Number.parseFloat(getComputedStyle(item).opacity)):[];
    reserve();cancel();container.dataset.resultsLoading='true';container.setAttribute('aria-busy','true');
-   for(const item of contents){item.style.opacity='0';item.inert=true;
-    if(!item.hidden&&motion())animations.push(item.animate([{opacity:1},{opacity:0}],{duration:220,easing:'ease-out'}));
+   for(const [index,item] of contents.entries()){item.style.opacity='0';item.inert=true;
+    if(!item.hidden&&animate&&opacity[index]>0)animations.push(item.animate([{opacity:opacity[index]},{opacity:0}],{duration:220,easing:'ease-out'}));
    }
    return new Promise<void>(resolve=>window.setTimeout(resolve,2000));
   },
