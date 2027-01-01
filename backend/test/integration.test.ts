@@ -66,8 +66,38 @@ test('root authentication, origins, CSRF, sessions and reset',async()=>{
  const root=await login();assert.equal(root.data.user.role,'root');assert.ok(root.cookie.startsWith('jt_admin_dev='));
  assert.equal((await request('auth/me','GET',undefined,root)).status,200);
  assert.equal((await request('admin/users','POST',{},root,{'X-CSRF-Token':''})).status,403);
- assert.equal(await bootstrapRoot(db,{...config,rootPassword:'different-test-password!'}),false);await login();
+ assert.equal(await initializeDatabase(db,{...config,rootPassword:'different-test-password!'}),true);
+ assert.equal((await request('auth/me','GET',undefined,root)).status,401);
+ assert.equal((await request('auth/login','POST',{username:config.rootUsername,password:config.rootPassword})).status,401);
+ const changed=await login(config.rootUsername,'different-test-password!');
+ assert.equal(await initializeDatabase(db,config),true);
+ assert.equal((await request('auth/me','GET',undefined,changed)).status,401);
+ await login();
  await bootstrapRoot(db,config,true);assert.equal((await request('auth/me','GET',undefined,root)).status,401);
+});
+test('startup sync renames the existing root without touching ordinary admins, and refuses account collisions',async()=>{
+ const root=await login();
+ const created=await request('admin/users','POST',{username:'sync_fixture',password:'test-sync-admin-password!'},root);
+ assert.equal(created.status,201);const admin=await created.json();
+ const ordinaryBefore=(await db.query('SELECT * FROM jt_users WHERE id=$1',[admin.user.id])).rows[0];
+ const rootBefore=(await db.query("SELECT id,password_hash FROM jt_users WHERE role='root'")).rows[0];
+ try{
+  await assert.rejects(bootstrapRoot(db,{...config,rootUsername:'sync_fixture'}),/Invalid ROOT_USERNAME/);
+  assert.equal((await request('auth/me','GET',undefined,root)).status,200);
+  assert.deepEqual((await db.query("SELECT id,password_hash FROM jt_users WHERE role='root'")).rows[0],rootBefore);
+  assert.equal(await initializeDatabase(db,{...config,rootUsername:'renamed_root'}),true);
+  assert.equal((await request('auth/me','GET',undefined,root)).status,401);
+  assert.equal((await request('auth/login','POST',{username:config.rootUsername,password:config.rootPassword})).status,401);
+  const renamed=await login('renamed_root');
+  const sameHash=(await db.query("SELECT id,password_hash FROM jt_users WHERE role='root'")).rows[0];
+  assert.deepEqual(sameHash,rootBefore);
+  assert.equal(await bootstrapRoot(db,{...config,rootUsername:'renamed_root'}),false);
+  assert.equal((await request('auth/me','GET',undefined,renamed)).status,200);
+  assert.deepEqual((await db.query('SELECT * FROM jt_users WHERE id=$1',[admin.user.id])).rows[0],ordinaryBefore);
+ }finally{
+  await bootstrapRoot(db,config);
+  await db.query('DELETE FROM jt_users WHERE id=$1',[admin.user.id]);
+ }
 });
 test('admin lifecycle, forced password change, suspension and password reset',async()=>{
  const root=await login();

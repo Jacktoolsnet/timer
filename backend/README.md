@@ -80,16 +80,32 @@ Ein zufälliges Sessiongeheimnis lässt sich mit
 `node -e "console.log(require('node:crypto').randomBytes(32).toString('hex'))"`
 erzeugen. Keine Beispielwerte produktiv verwenden.
 
-Der Start legt den Root aus `ROOT_USERNAME`, `ROOT_PASSWORD` und optional
-`ROOT_EMAIL` an, falls es noch keinen gibt. Passwörter werden mit gesalzenem scrypt
-gehasht. Kein öffentliches Registrierungsformular. Bei einem Neustart wird der
-bestehende Root **nicht überschrieben**. Eine Änderung des Root-Passworts in `.env`
-allein setzt daher kein bestehendes Datenbankpasswort zurück.
+Bei **jedem Backend-Start** sind `ROOT_USERNAME` und `ROOT_PASSWORD` die
+maßgeblichen Root-Zugangsdaten. Falls der Root noch fehlt, wird er angelegt;
+`ROOT_EMAIL` dient dabei als anfängliche Profiladresse. Bestehende Root-Zugangsdaten
+werden vor Freigabe der HTTP-Schnittstelle mit der geladenen Konfiguration
+synchronisiert. Passwortänderung in ENV + Neustart genügt; kein manueller Reset nötig.
+Passwörter bleiben ausschließlich gesalzen mit scrypt gehasht gespeichert.
 
-Ein bewusster Wiederherstellungsbefehl verwendet die aktuellen ENV-Zugangsdaten
-und widerruft alle Root-Sitzungen:
+Bei unverändertem Benutzernamen/Passwort bleiben Hash und Root-Sitzungen erhalten.
+Ändern sich die Zugangsdaten (oder muss ein inaktiver/gesperrter Root-Zugangsstatus
+korrigiert werden), werden alle bisherigen Root-Sitzungen widerrufen. Root-ID,
+Profil, normale Admins, deren Passwörter/Sitzungen und Anwendungsdaten bleiben
+unverändert. Ein bereits von einem anderen Konto belegter `ROOT_USERNAME` führt
+zu einem sicheren Startfehler, niemals zur Übernahme oder Hochstufung dieses Kontos.
+
+Die ENV ist die Quelle für Root-Zugangsdaten: Eine Root-Passwortänderung über die
+Oberfläche wird beim nächsten Neustart wieder durch `ROOT_PASSWORD` ersetzt.
+Für dauerhafte Änderungen daher die Server-Umgebung anpassen und neu starten.
+Alle Instanzen derselben Datenbank müssen dieselben Root-Zugangsdaten verwenden.
+
+Der optionale Wiederherstellungsbefehl erzwingt weiterhin die aktuellen
+ENV-Zugangsdaten und widerruft auch bei unveränderten Werten alle Root-Sitzungen:
 
 ```bash
+# Deployment (ohne TypeScript-Quelldateien):
+node dist/cli.js root:reset --confirm
+# Entwicklung mit installiertem tsx:
 npm run root:reset -- --confirm
 # Für die lokale Docker-Datenbank, unabhängig vom .env-Zielport:
 npm run root:reset:local -- --confirm
@@ -279,7 +295,7 @@ Jeder Backendstart wendet vor HTTP-Listener, Root-Bootstrap und Hintergrundjobs
 alle noch nicht installierten SQL-Migrationen in migrations/ an. Tabellen, Indizes
 und spätere Schemaerweiterungen entstehen damit ohne separaten CLI-Schritt.
 Bereits angewendete Migrationen werden anhand von Name und Prüfsumme übersprungen;
-bestehende Daten und Root-Zugangsdaten werden beim Neustart nicht zurückgesetzt.
+Anwendungsdaten bleiben erhalten; Root-Zugangsdaten werden beim Neustart mit ENV synchronisiert.
 
 Die Migrationen laufen in einer Transaktion und verwenden eine PostgreSQL-
 Advisory-Sperre gegen gleichzeitige Schemaänderungen durch mehrere App-Starts.

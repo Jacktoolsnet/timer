@@ -123,7 +123,7 @@ export async function createApp(config:Config,db:Database,certificates:Certifica
   await db.transaction(async client=>{
    // Serialize with suspension/reset/password changes; don't create sessions from stale credentials.
    const current=await client.query<UserRow>('SELECT * FROM jt_users WHERE id=$1 FOR UPDATE',[user.id]);
-   if(!current.rows[0]?.active||current.rows[0].password_hash!==user.password_hash)throw new ApiError(401,'invalid_credentials');
+   if(!current.rows[0]?.active||current.rows[0].username!==user.username||current.rows[0].password_hash!==user.password_hash)throw new ApiError(401,'invalid_credentials');
    await client.query('DELETE FROM jt_admin_sessions WHERE expires_at<=now()');
    await client.query("INSERT INTO jt_admin_sessions(token_hash,user_id,expires_at) VALUES($1,$2,now()+($3*interval '1 second'))",[digest(config.secret,'session:'+raw),user.id,config.sessionMax]);
    await audit(client,user.id,user.id,'login_succeeded');
