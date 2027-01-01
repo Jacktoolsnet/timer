@@ -1,5 +1,6 @@
 ---
 import ToolInformation from '../../../shared/ToolInformation.astro';
+import {calculatorSeo} from '../lib/seo';
 import Layout from '../layouts/Layout.astro';
 import { getDictionary, type Language } from '../lib/i18n';
 import { calculatorText } from '../lib/calculator-text';
@@ -8,10 +9,10 @@ import { operations, currencies, currencySymbols } from '../lib/calculation';
 import {exampleDefinitions,exampleIds,exampleUi} from '../lib/examples';
 import '../styles/calculator.css';
 interface Props {lang:Language}
-const {lang}=Astro.props; const c=calculatorText[lang]; const t=getDictionary(lang); const help=operationHelp[lang]; const examples=exampleDefinitions[lang]; const e=exampleUi[lang];
+const {lang}=Astro.props; const seo=calculatorSeo[lang]; const c=calculatorText[lang]; const t=getDictionary(lang); const help=operationHelp[lang]; const examples=exampleDefinitions[lang]; const e=exampleUi[lang];
 ---
-<Layout lang={lang} title={c.title} description={c.intro} route="">
-<section class="intro"><h1>{c.title} <em>{c.accent}</em></h1><p class="intro-copy">{c.intro}</p></section>
+<Layout lang={lang} title={seo.title} description={seo.description} route="">
+<section class="intro"><h1>{seo.heading} <em>{seo.accent}</em></h1><p class="intro-copy">{seo.description}</p></section>
 <div id="calculator-app" data-text={JSON.stringify(c)}>
 
 <div class="workspace calc-workspace"><div class="calc-left-column">

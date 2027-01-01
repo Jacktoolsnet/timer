@@ -1,10 +1,10 @@
 import {test,expect} from '@playwright/test';
 
 const labels={
- de:{about:'Über JackTools',games:'Games entdecken',intro:'Sammlung selbst entwickelter Browser-Tools und Spiele',feedback:'Feedback senden'},
- en:{about:'About JackTools',games:'Discover games',intro:'collection of browser tools and games we develop ourselves',feedback:'Send feedback'},
- es:{about:'Sobre JackTools',games:'Descubrir juegos',intro:'herramientas y juegos de navegador de desarrollo propio',feedback:'Enviar comentarios'},
- fr:{about:'À propos de JackTools',games:'Découvrir les jeux',intro:'des outils et des jeux par navigateur que nous développons nous-mêmes',feedback:'Envoyer un retour'},
+ de:{about:'Über JackTools',games:'Games entdecken',intro:'Plane Zeit mit Timer und Uhr',feedback:'Feedback senden'},
+ en:{about:'About JackTools',games:'Discover games',intro:'Plan your time with timers and clocks',feedback:'Send feedback'},
+ es:{about:'Sobre JackTools',games:'Descubrir juegos',intro:'Organiza tu tiempo con temporizadores y relojes',feedback:'Enviar comentarios'},
+ fr:{about:'À propos de JackTools',games:'Découvrir les jeux',intro:'Organisez votre temps avec minuteurs et horloges',feedback:'Envoyer un retour'},
 };
 
 test.beforeEach(async({page})=>{

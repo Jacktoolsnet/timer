@@ -21,7 +21,7 @@ for(const lang of languages){
   await card.click();
   await expect(page.locator('h1')).toHaveCount(1);
   await expect(page.locator('h1')).toHaveText(c.title);
-  await expect(page).toHaveTitle(c.title+' · Jacktools.net');
+  await expect(page).toHaveTitle(c.title+' · JackTools.Net');
   await expect(page.locator('html')).toHaveAttribute('lang',lang);
   await expect(page.locator('meta[name=description]')).toHaveAttribute('content',c.description);
   await expect(page.locator('link[rel=canonical]')).toHaveAttribute('href','https://jacktools.net'+post.path);

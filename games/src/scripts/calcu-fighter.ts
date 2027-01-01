@@ -6,7 +6,7 @@ import {fighterCopy} from '../lib/calcu-fighter-copy';
 import {fighterQuestions,fighterScore,fighterRandom,FIGHTER_LEVELS,FIGHTER_LIMITS,type FighterLevel,type FighterAnswer} from '../lib/calcu-fighter-engine';
 import {fighterApi,fighterRows,fighterTime,type FighterPeriod} from '../lib/calcu-fighter-api';
 import {FighterRenderer,type FighterScene} from '../lib/calcu-fighter-renderer';
-import {fighterMoveOrder,fighterDojoMoveOrder,fighterCombatEvents,fighterMove,fighterFinishEvents,fighterFinishStage,FIGHTER_FINISH_MS,FIGHTER_EXAM_INTRO_MS,FIGHTER_CEREMONY_MS} from '../lib/calcu-fighter-motion';
+import {fighterMoveOrder,fighterDojoMoveOrder,fighterCombatEvents,fighterMove,fighterFinishEvents,fighterFinishStage,FIGHTER_FINISH_MS,FIGHTER_EXAM_INTRO_MS,FIGHTER_CEREMONY_MS,FIGHTER_REFEREE_MS,FIGHTER_ROUND_GAP_MS} from '../lib/calcu-fighter-motion';
 import {FighterAudio} from '../lib/calcu-fighter-audio';
 import {createGameInformation} from '../lib/game-information';
 import {connectGameExit,gameExitOpen} from '../lib/game-viewport';
@@ -30,7 +30,7 @@ if(shell){
  const audio=new FighterAudio({sound:stored?.sound!==false,music:stored?.music!==false}),renderer=new FighterRenderer(el<HTMLCanvasElement>('canvas'));
  const reduced=matchMedia('(prefers-reduced-motion: reduce)'),answers=Array.from(shell.querySelectorAll<HTMLButtonElement>('[data-fighter-answer]'));
  const overlay=el('overlay'),roundIntro=el('round-intro'),countdown=el('countdown'),board=el<HTMLDialogElement>('leaderboard'),publish=el<HTMLDialogElement>('publish');
- type Phase='menu'|'paused'|'countdown'|'question'|'combat'|'finish'|'result'|'exam-intro'|'ceremony';
+ type Phase='menu'|'paused'|'countdown'|'question'|'combat'|'finish'|'result'|'exam-intro'|'ceremony'|'judging'|'round-gap';
  type Run={seed:number;level:FighterLevel;practice:boolean;questions:ReturnType<typeof fighterQuestions>|LearningQuestion[];dojo?:Training;moves:number[];answers:FighterAnswer[];ticket?:string;published?:string};
  let pausedMs=0,resumeMs=0,roundIntroMs=0,motionMs=0,combatCue=0,finishCue=0;
  let finishCounter=false,finishDraw=false,ceremonyPromoted=false,ceremonyCue=0;let dojoStage:DojoStage|undefined;
@@ -46,7 +46,7 @@ if(shell){
  function clearDojoSession(){try{localStorage.removeItem(DOJO_SESSION_KEY);}catch{}}
  function personal(){const best=bests[level];el('personal').textContent=best&&Number.isInteger(best.correct)&&Number.isFinite(best.responseMs)?`${best.correct} / 10 · ${fighterTime(best.responseMs,lang)}`:c.none;}
  function setPhase(next:Phase){phase=next;shell!.dataset.state=next;for(const button of answers)button.disabled=next!=='question';}
- function running(){return ['question','combat','countdown','finish','exam-intro','ceremony'].includes(phase);}
+ function running(){return ['question','combat','countdown','finish','exam-intro','ceremony','judging','round-gap'].includes(phase);}
  function renderHud(){
   if(!run)return;const score=fighterScore(run.questions,run.answers);el('round').textContent=String(Math.min(run.questions.length,round+1));
   renderLearningHud();
@@ -61,7 +61,7 @@ if(shell){
  function showQuestion(){
   if(!run)return;const q=run.questions[round];el('equation').textContent='missing' in q?dojoEquation(q):`${q.a} ${q.op} ${q.b} = ?`;
   answers.forEach((button,i)=>{button.querySelector('span')!.textContent=String(q.choices[i]);button.removeAttribute('data-correct');button.removeAttribute('data-wrong');button.setAttribute('aria-label',`${c.answer}: ${q.choices[i]}`);});
-  el('feedback').textContent='';questionMs=0;questionAt=performance.now();roundIntroMs=0;roundIntro.hidden=!!run.dojo&&!run.dojo.exam;renderHud();updateTimer();
+  el('round-card').hidden=false;el('feedback').textContent='';questionMs=0;questionAt=performance.now();roundIntroMs=0;roundIntro.hidden=!!run.dojo&&!run.dojo.exam;renderHud();updateTimer();
  }
  function updateTimer(){
   const limit=run?FIGHTER_LIMITS[run.level]:FIGHTER_LIMITS[level],remaining=run?.practice?1:Math.max(0,1-questionMs/limit);
@@ -70,7 +70,7 @@ if(shell){
  }
  function beginCountdown(target:Phase='question'){
   if(!run||document.querySelector('dialog[open]')||!information.accepted)return;
-  resumePhase=target;resumeMs=target==='question'?0:pausedMs;phaseMs=0;lastFrame=performance.now();countLabel='3';countdown.querySelector('strong')!.textContent='3';roundIntro.hidden=false;roundIntroMs=0;countdown.hidden=false;overlay.hidden=true;setPhase('countdown');audio.unlock();audio.setActive(true);audio.cue('count');if(dojoSaved)toast.hide();
+  resumePhase=target;resumeMs=target==='question'?0:pausedMs;phaseMs=0;lastFrame=performance.now();countLabel='3';countdown.querySelector('strong')!.textContent='3';roundIntro.hidden=false;roundIntroMs=0;countdown.hidden=false;el('round-card').hidden=!!run.dojo?.exam;overlay.hidden=true;setPhase('countdown');audio.unlock();audio.setActive(true);audio.cue('count');if(dojoSaved)toast.hide();
  }
  function start(training?:Training,withCountdown=true){
   if(document.querySelector('dialog[open]'))return;if(!information.accepted){information.request(()=>start(training));return;}
@@ -199,7 +199,7 @@ if(shell){
   if(phase==='question'){roundIntroMs+=dt;if(roundIntroMs>=1600)roundIntro.hidden=true;accrue(now);updateTimer();}
   else if(phase==='countdown'){
    phaseMs+=dt;const label=phaseMs>=3000?c.go:String(3-Math.floor(phaseMs/1000));if(label!==countLabel){countLabel=label;countdown.querySelector('strong')!.textContent=label;audio.cue(phaseMs>=3000?'go':'count');}
-   if(phaseMs>=3300){countdown.hidden=true;roundIntroMs=0;roundIntro.hidden=resumePhase!=='question'||!!run?.dojo&&!run.dojo.exam;phaseMs=resumeMs;setPhase(resumePhase);questionAt=now;}
+   if(phaseMs>=3300){countdown.hidden=true;roundIntroMs=0;roundIntro.hidden=resumePhase!=='question'||!!run?.dojo&&!run.dojo.exam;phaseMs=resumeMs;setPhase(resumePhase);if(resumePhase==='question')el('round-card').hidden=false;questionAt=now;}
   }
   else if(phase==='exam-intro'){
    phaseMs+=dt;if(phaseMs>=FIGHTER_EXAM_INTRO_MS){dojoStage=undefined;saveDojo();beginCountdown();}
@@ -211,7 +211,13 @@ if(shell){
   else if(phase==='combat'){
    phaseMs+=dt;const events=run?.dojo&&!run.dojo.exam&&!playerAttack?[]:fighterCombatEvents(move);
    while(combatCue<events.length&&phaseMs>=events[combatCue].at*1500){const event=events[combatCue++];if(phaseMs-event.at*1500<160)audio.fight(run?.dojo&&!run.dojo.exam&&playerAttack&&event.kind==='impact'?'bag':event.kind,event.heavy,event.variant);}
-   if(phaseMs>=1500)next();
+   if(phaseMs>=1500){if(run?.dojo?.exam){dojoStage='judging';phaseMs=0;setPhase('judging');saveDojo();}else next();}
+  }
+  else if(phase==='judging'){
+   phaseMs+=dt;if(phaseMs>=FIGHTER_REFEREE_MS){dojoStage='round-gap';phaseMs=0;setPhase('round-gap');saveDojo();}
+  }
+  else if(phase==='round-gap'){
+   phaseMs+=dt;if(phaseMs>=FIGHTER_ROUND_GAP_MS){dojoStage=undefined;saveDojo();next();}
   }
   else if(phase==='finish'){
    phaseMs+=dt;
@@ -220,8 +226,8 @@ if(shell){
   }
   const visualPhase=phase==='paused'?pausedFrom:phase==='countdown'?resumePhase:phase,visualMs=phase==='paused'?pausedMs:phase==='countdown'?resumeMs:phaseMs;
   const finalPose=visualPhase==='finish'||phase==='result';
-  const visualMode:FighterScene['mode']=visualPhase==='combat'?(run?.dojo&&!run.dojo.exam&&!playerAttack?'disappointed':'attack'):(visualPhase==='ceremony'||phase==='result'&&dojoStage==='ceremony')?'ceremony':finalPose?(finishDraw?'bow':'finish'):'idle';
-  renderer.draw({mode:visualMode,progress:phase==='result'?1:Math.min(1,visualMs/(visualPhase==='ceremony'?FIGHTER_CEREMONY_MS:finalPose?(finishDraw?2300:FIGHTER_FINISH_MS):1500)),playerAttacks:playerAttack,move,time:motionMs,reduced:reduced.matches,finishCounter,training:mode==='dojo'&&!run?.dojo?.exam,exam:!!run?.dojo?.exam,ceremonyBelt:run?.dojo?BELT_COLORS[run.dojo.belt]:undefined,trainingAward:!!run?.dojo&&run.answers.length===run.questions.length&&fighterScore(run.questions,run.answers).correct/run.questions.length>=.8,belts:DOJO_IDS.map(id=>BELT_COLORS[progress.belts[id]]),activeBelt:mode==='dojo'?BELT_COLORS[visualMode==='ceremony'?Math.max(0,run!.dojo!.belt-1):progress.belts[selectedDojo]]:undefined});
+  const visualMode:FighterScene['mode']=visualPhase==='combat'?(run?.dojo&&!run.dojo.exam&&!playerAttack?'disappointed':'attack'):visualPhase==='judging'?'judging':(visualPhase==='ceremony'||phase==='result'&&dojoStage==='ceremony')?'ceremony':finalPose?(finishDraw?'bow':'finish'):'idle';
+  renderer.draw({mode:visualMode,progress:phase==='result'?1:Math.min(1,visualMs/(visualPhase==='judging'?FIGHTER_REFEREE_MS:visualPhase==='ceremony'?FIGHTER_CEREMONY_MS:finalPose?(finishDraw?2300:FIGHTER_FINISH_MS):1500)),playerAttacks:playerAttack,move,time:motionMs,reduced:reduced.matches,finishCounter,training:mode==='dojo'&&!run?.dojo?.exam,exam:!!run?.dojo?.exam,ceremonyBelt:run?.dojo?BELT_COLORS[run.dojo.belt]:undefined,trainingAward:!!run?.dojo&&run.answers.length===run.questions.length&&fighterScore(run.questions,run.answers).correct/run.questions.length>=.8,belts:DOJO_IDS.map(id=>BELT_COLORS[progress.belts[id]]),activeBelt:mode==='dojo'?BELT_COLORS[visualMode==='ceremony'?Math.max(0,run!.dojo!.belt-1):progress.belts[selectedDojo]]:undefined});
   const intro=el('exam-intro'),introHidden=phase!=='exam-intro';if(intro.hidden!==introHidden)intro.hidden=introHidden;
   if(!introHidden){const color=BELT_COLORS[run!.dojo!.belt],label=el('exam-belt'),name=d.belts[run!.dojo!.belt];if(intro.style.getPropertyValue('--belt')!==color)intro.style.setProperty('--belt',color);if(label.textContent!==name)label.textContent=name;}
   const caption=el('ceremony-caption'),captionHidden=visualPhase!=='ceremony';if(caption.hidden!==captionHidden)caption.hidden=captionHidden;
@@ -289,9 +295,10 @@ if(shell){
   mode='dojo';selectedDojo=restored.dojo.id;selectedBelt=restored.dojo.belt;
   run={...restored,level,practice:true,moves:restored.dojo.exam?fighterMoveOrder(fighterRandom(restored.seed^0xca1c0)):fighterDojoMoveOrder(fighterRandom(restored.seed^0xca1c0),restored.dojo.belt)};shell.dataset.seed=String(run.seed);shell.dataset.practice='true';shell.dataset.difficulty=level;
   dojoStage=restored.stage;ceremonyPromoted=restored.stage==='ceremony';
-  if(restored.stage==='exam-intro'||restored.stage==='ceremony'){pausedFrom=restored.stage;pausedMs=0;setPhase('paused');}
+  if(restored.stage){if(restored.stage==='judging'||restored.stage==='round-gap'){round=run.answers.length-1;playerAttack=run.answers[round].choice===run.questions[round].value;move=run.moves[round];}pausedFrom=restored.stage;pausedMs=0;setPhase('paused');}
   else if(run.answers.length===run.questions.length){round=run.answers.length-1;playerAttack=run.answers[round].choice===run.questions[round].value;move=run.moves[round];combatCue=fighterCombatEvents(move).length;pausedFrom='combat';pausedMs=1500;setPhase('paused');}
   else{round=run.answers.length;showQuestion();pausedFrom='question';pausedMs=0;setPhase('paused');}
+  renderHud();
  }
  showMenu();frameId=requestAnimationFrame(frame);information.request(()=>{});
 }

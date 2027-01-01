@@ -75,7 +75,7 @@ test('German SEO with translated alternatives, public sources, image and sitemap
  await page.goto(post.path.replace(/\/$/,''));
  const url='https://jacktools.net'+post.path;
  await expect(page.locator('html')).toHaveAttribute('lang','de');
- await expect(page).toHaveTitle(post.title+' · Jacktools.net');
+ await expect(page).toHaveTitle(post.title+' · JackTools.Net');
  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href',url);
  await expect(page.locator('link[hreflang]')).toHaveCount(5);
  await expect(page.locator('meta[property="og:type"]')).toHaveAttribute('content','article');

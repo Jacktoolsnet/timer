@@ -47,3 +47,10 @@ test('exam announcement and award snapshots survive reload, reject invalid phase
  assert.equal(dojoSession(JSON.parse(JSON.stringify(award)),earned)!.stage,'ceremony');assert.equal(dojoComplete(earned,'plus',0,true,10).promoted,false);
  assert.equal(dojoSession({...award,stage:'invented'},earned),null);assert.equal(dojoSession({...award,answers:answers.slice(0,8)},earned),null);assert.equal(dojoSession({...award,dojo:{...dojo,exam:false}},earned),null);
 });
+
+
+test('the referee evaluation and one-second gap persist only after an exam answer, without awarding extra points',()=>{
+ let progress=dojoProgress(null);for(const q of dojoCurriculum('plus',0))progress=dojoLearn(progress,'plus',0,q.taskId,true,1);
+ const dojo={id:'plus' as const,belt:0,exam:true},questions=dojoQuestions(9,'plus',0),answers=[{choice:questions[0].value,ms:100}];
+ for(const stage of ['judging','round-gap'] as const){const raw=dojoSessionData(9,dojo,questions,answers,stage),saved=dojoSession(JSON.parse(JSON.stringify(raw)),progress)!;assert.equal(saved.stage,stage);assert.deepEqual(saved.answers,answers);assert.equal(dojoSession({...raw,answers:[]},progress),null);assert.equal(dojoSession({...raw,dojo:{...dojo,exam:false}},progress),null);}
+});

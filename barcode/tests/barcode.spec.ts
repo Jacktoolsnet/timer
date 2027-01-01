@@ -126,7 +126,7 @@ test('home is a lightweight format finder with localized uses and no generator',
 test('format descriptions explain a use and navigation opens the selected generator',async({page})=>{
  await page.goto('/de/');await page.locator('[data-format][href="/de/code128/"]').click();
  await expect(page.locator('[data-format-purpose]')).toContainText('Lagerplatz');await expect(page.locator('#generator')).toBeVisible();
- await expect(page).toHaveTitle('Code 128-Generator · Jacktools');await page.locator('#use-example').click();await expect(page.locator('#download-png')).toBeEnabled();
+ await expect(page).toHaveTitle('Code 128-Generator · JackTools.Net');await page.locator('#use-example').click();await expect(page.locator('#download-png')).toBeEnabled();
  await page.goto('/de/epc/');await expect(page.locator('[data-format-purpose]')).toContainText('Rechnungen');
 });
 
@@ -573,7 +573,7 @@ test('format descriptions explain actual symbologies without the removed generic
   const guide=page.locator(`[data-format-description="${type}"]`);
   await expect(guide).toContainText(term);await expect(guide).not.toContainText(barcodeText.de.usageIntro);await expect(guide).not.toContainText(barcodeText.de.support);
   await expect(guide.locator('a')).toHaveCount(1);
-  const title=await page.locator('h1').innerText();await expect(page).toHaveTitle(`${title} · Jacktools`);
+  const title=await page.locator('h1').innerText();await expect(page).toHaveTitle(`${title} · JackTools.Net`);
   await page.setViewportSize({width:320,height:800});
   await page.evaluate(async()=>{document.documentElement.style.setProperty('--font-scale','1.3');document.documentElement.dataset.theme='dark';await document.fonts.ready;});
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);

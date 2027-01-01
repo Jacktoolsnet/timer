@@ -173,13 +173,13 @@ test('a roundkick combination uses the same ankle orientation as a single roundh
 test('referee and master remain articulated; awards attach the new band only after the presentation gesture',async()=>{
  const {fighterRefereePose,fighterRefereePoint,fighterCeremonyPoses}=await import('../src/lib/calcu-fighter-motion.ts');
  for(let n=0;n<=100;n++){
-  const s={...scene,exam:true,progress:n/100},ceremony=fighterCeremonyPoses({...s,mode:'ceremony'});
+  const s={...scene,mode:'judging' as const,exam:true,progress:n/100},ceremony=fighterCeremonyPoses({...s,mode:'ceremony'});
   assert.equal(ceremony.attached,n>=60);
   for(const p of [fighterRefereePose(s),ceremony.player,ceremony.master])for(const [name,l] of Object.entries(p.limbs)){
    assert.ok(Number.isFinite(l.joint.x)&&Number.isFinite(l.joint.y));assert.ok(Math.abs(Math.hypot(l.joint.x-l.start.x,l.joint.y-l.start.y)-(name.endsWith('Arm')?48:79))<1e-6);assert.ok(Math.abs(Math.hypot(l.end.x-l.joint.x,l.end.y-l.joint.y)-(name.endsWith('Arm')?58:81))<1e-6);
   }
  }
- assert.equal(fighterRefereePoint({...scene,exam:true,progress:.82}),1);assert.equal(fighterRefereePoint({...scene,exam:false,progress:.82}),0);
+ assert.equal(fighterRefereePoint({...scene,mode:'judging',exam:true,progress:.6}),1);assert.equal(fighterRefereePoint({...scene,mode:'judging',exam:false,progress:.6}),0);
  assert.deepEqual(fighterCeremonyPoses({...scene,reduced:true,progress:.1}),fighterCeremonyPoses({...scene,reduced:true,progress:.9,time:99999}));
 });
 
@@ -188,10 +188,17 @@ test('referee faces the camera symmetrically and mirrors low, horizontal and rai
  const idle=fighterRefereePose({...scene,mode:'idle',exam:true});assert.equal(idle.hip.x,0);assert.equal(idle.shoulder.x,0);assert.equal(idle.head.x,0);assert.equal(idle.headTilt,0);assert.equal(idle.guard,0);
  for(const [a,b] of [['frontArm','backArm'],['frontLeg','backLeg']] as const)for(const part of ['start','joint','end'] as const){assert.ok(Math.abs(idle.limbs[a][part].x+idle.limbs[b][part].x)<1e-8);assert.ok(Math.abs(idle.limbs[a][part].y-idle.limbs[b][part].y)<1e-8);}
  for(const [move,gesture] of [[0,'low'],[8,'level'],[14,'raised']] as const){
-  const left=fighterRefereePose({...scene,exam:true,move,progress:.82,playerAttacks:true}),right=fighterRefereePose({...scene,exam:true,move,progress:.82,playerAttacks:false});assert.equal(fighterRefereeGesture({...scene,move}),gesture);
+  const left=fighterRefereePose({...scene,mode:'judging',exam:true,move,progress:.6,playerAttacks:true}),right=fighterRefereePose({...scene,mode:'judging',exam:true,move,progress:.6,playerAttacks:false});assert.equal(fighterRefereeGesture({...scene,move}),gesture);
   assert.ok(left.limbs.backArm.end.x<-90);assert.ok(right.limbs.frontArm.end.x>90);assert.ok(Math.abs(left.limbs.backArm.end.x+right.limbs.frontArm.end.x)<1e-8);assert.ok(Math.abs(left.limbs.backArm.end.y-right.limbs.frontArm.end.y)<1e-8);
   const y=left.limbs.backArm.end.y-left.shoulder.y;assert.ok(gesture==='low'?y>40:gesture==='level'?Math.abs(y)<1e-8:y<-60);
   assert.deepEqual(right.limbs.backArm,idle.limbs.backArm);
  }
- const chamber=fighterRefereePose({...scene,exam:true,progress:.67,playerAttacks:true});assert.ok(chamber.limbs.backArm.end.x>0);assert.ok(chamber.limbs.backArm.end.y<idle.limbs.backArm.end.y-40);
+ const chamber=fighterRefereePose({...scene,mode:'judging',exam:true,progress:.2,playerAttacks:true});assert.ok(chamber.limbs.backArm.end.x>0);assert.ok(chamber.limbs.backArm.end.y<idle.limbs.backArm.end.y-40);
+});
+
+
+test('referee is centred in every arena and only awards the point after the fighters have returned',async()=>{
+ const {fighterRefereeAnchor,FIGHTER_REFEREE_PLACEMENT,fighterRefereePoint}=await import('../src/lib/calcu-fighter-motion.ts');assert.equal(FIGHTER_REFEREE_PLACEMENT.x,0);
+ for(const [w,h] of [[1440,400],[390,400],[844,120],[320,160]]){const anchor=fighterRefereeAnchor(w,h);assert.equal(anchor.x,w/2);assert.ok(anchor.headTop>15&&anchor.headTop<h*.6);}
+ assert.equal(fighterRefereePoint({...scene,exam:true,progress:.6}),0);assert.equal(fighterRefereePoint({...scene,mode:'judging',exam:true,progress:.6}),1);assert.equal(fighterRefereePoint({...scene,mode:'judging',exam:true,progress:1}),0);
 });

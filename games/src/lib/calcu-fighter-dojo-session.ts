@@ -3,7 +3,7 @@ import {DOJO_CURRICULUM,dojoCurriculum,dojoLearningQuestion,type LearningQuestio
 import type {FighterAnswer} from './calcu-fighter-engine.ts';
 export const DOJO_SESSION_KEY='jacktools.calcu-fighter.dojo-session.v1';
 export type DojoTraining={id:DojoId;belt:number;exam:boolean};
-export type DojoStage='exam-intro'|'ceremony';
+export type DojoStage='exam-intro'|'ceremony'|'judging'|'round-gap';
 export type DojoSession={stage?:DojoStage;version:1;curriculum:typeof DOJO_CURRICULUM;seed:number;dojo:DojoTraining;taskIds:string[];answers:FighterAnswer[]};
 export function dojoSessionData(seed:number,dojo:DojoTraining,questions:readonly LearningQuestion[],answers:readonly FighterAnswer[],stage?:DojoStage):DojoSession{
  return {...(stage?{stage}:{}),version:1,curriculum:DOJO_CURRICULUM,seed,dojo:{...dojo},taskIds:questions.map(q=>q.taskId),answers:answers.map(a=>({...a}))};
@@ -20,6 +20,6 @@ export function dojoSession(raw:unknown,progress:DojoProgress):{stage?:DojoStage
   if(!a||!Number.isSafeInteger(a.choice)||!questions[i].choices.includes(a.choice!)||!Number.isSafeInteger(a.ms)||a.ms<1)return null;
   answers.push({choice:a.choice,ms:a.ms});
  }
- if(v.stage!==undefined&&(v.stage!=='exam-intro'&&v.stage!=='ceremony'||!d.exam||v.stage==='exam-intro'&&answers.length!==0||v.stage==='ceremony'&&(answers.length!==10||answers.filter((a,i)=>a.choice===questions[i].value).length<DOJO_PASS)))return null;
+ if(v.stage!==undefined&&(v.stage!=='exam-intro'&&v.stage!=='ceremony'&&v.stage!=='judging'&&v.stage!=='round-gap'||!d.exam||v.stage==='exam-intro'&&answers.length!==0||(v.stage==='judging'||v.stage==='round-gap')&&answers.length===0||v.stage==='ceremony'&&(answers.length!==10||answers.filter((a,i)=>a.choice===questions[i].value).length<DOJO_PASS)))return null;
  return {...(v.stage?{stage:v.stage}:{}),seed:v.seed!,dojo:{...d},questions,answers};
 }

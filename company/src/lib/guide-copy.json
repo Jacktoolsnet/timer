@@ -4178,5 +4178,55 @@
     "en": "No. The URL contains the encoded values and sends them to the backend when requested. It may appear in documents, browser history and server logs. Use a local PNG or SVG download for confidential input.",
     "es": "No. La URL contiene los valores codificados y los envía al servidor cuando se solicita. Puede aparecer en documentos, el historial del navegador y los registros del servidor. Para datos confidenciales, utiliza una descarga local PNG o SVG.",
     "fr": "Non. L’URL contient les valeurs encodées et les transmet au serveur lors de sa consultation. Elle peut apparaître dans les documents, l’historique du navigateur et les journaux du serveur. Pour les données confidentielles, utilisez un téléchargement local PNG ou SVG."
+  },
+  "Online-Uhr mit Datum und Zeitzonen: Anleitung": {
+    "en": "Online clock with date and time zones: guide",
+    "es": "Reloj online con fecha y zonas horarias: guía",
+    "fr": "Horloge en ligne avec date et fuseaux horaires : guide"
+  },
+  "Online-Stoppuhr: Rundenzeiten messen und exportieren": {
+    "en": "Online stopwatch: record and export lap times",
+    "es": "Cronómetro online: registrar y exportar vueltas",
+    "fr": "Chronomètre en ligne : mesurer et exporter les tours"
+  },
+  "Atemübungen mit Breathe: Muster und Bedienung": {
+    "en": "Breathing exercises with Breathe: patterns and controls",
+    "es": "Respiración con Breathe: patrones y uso",
+    "fr": "Respiration avec Breathe : rythmes et utilisation"
+  },
+  "Naturgeräusche mit Relax mischen: Anleitung": {
+    "en": "Mix nature sounds with Relax: guide",
+    "es": "Mezclar sonidos naturales con Relax: guía",
+    "fr": "Mixer les sons de la nature avec Relax : guide"
+  },
+  "MessageDrop: Ortsnachrichten entdecken und erstellen": {
+    "en": "MessageDrop: discover and create location-based messages",
+    "es": "MessageDrop: descubrir y crear mensajes por ubicación",
+    "fr": "MessageDrop : découvrir et créer des messages géolocalisés"
+  },
+  "Online-Uhr einstellen: Datum, Zeitzonen und Ansichten": {
+    "en": "Set up an online clock: date, time zones and views",
+    "es": "Configurar el reloj online: fecha, zonas horarias y vistas",
+    "fr": "Configurer une horloge en ligne : date, fuseaux et vues"
+  },
+  "Richte deine Online-Uhr ein: Anzeige, Datum und Zeitzonen anpassen, verschiedene Ansichten wählen und die Bildschirmübertragung nutzen.": {
+    "en": "Set up your online clock: adjust its display, date and time zones, choose different views and use browser-screen streaming.",
+    "es": "Configura tu reloj online: ajusta la pantalla, la fecha y las zonas horarias, elige vistas y utiliza la transmisión a otras pantallas.",
+    "fr": "Configurez votre horloge en ligne : affichage, date, fuseaux horaires, différentes vues et diffusion vers d’autres écrans."
+  },
+  "Anleitung für den Online-Rechner: Rechenschritte bearbeiten, Prozentwerte und Steuern berechnen und den Rechenstreifen als JSON, CSV oder Druck/PDF sichern.": {
+    "en": "Online calculator guide: edit calculation steps, calculate percentages and tax, and save your history as JSON, CSV or a print/PDF document.",
+    "es": "Guía de la calculadora online: edita pasos, calcula porcentajes e impuestos y guarda el historial como JSON, CSV o impresión/PDF.",
+    "fr": "Guide de la calculatrice en ligne : modifier les étapes, calculer pourcentages et taxes, puis enregistrer en JSON, CSV ou par impression/PDF."
+  },
+  "Metronom einstellen: Tempo, Takt und Lückenmodus": {
+    "en": "Set up a metronome: tempo, time signatures and gap practice",
+    "es": "Configurar el metrónomo: tempo, compás y práctica con silencios",
+    "fr": "Régler un métronome : tempo, mesure et pratique avec silences"
+  },
+  "Metronom-Anleitung: 20–300 BPM, Tap Tempo, Akzente und Lückenmodus einstellen. Mit Bedienhinweisen und Beispielen für deine Übungseinheit.": {
+    "en": "Metronome guide: set 20–300 BPM, tap tempo, accents and gap practice. With operating instructions and examples for your practice session.",
+    "es": "Guía del metrónomo: ajusta 20–300 BPM, tap tempo, acentos y práctica con silencios. Con instrucciones y ejemplos para tus sesiones.",
+    "fr": "Guide du métronome : régler 20–300 BPM, tap tempo, accents et silences. Avec des instructions et des exemples pour vos séances."
   }
 }

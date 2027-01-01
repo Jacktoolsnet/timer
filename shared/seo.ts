@@ -4,10 +4,10 @@ type Tool = 'metronome' | 'countdown' | 'pomodoro' | 'interval' | 'clock' | 'sto
 type Copy = { title: string; heading: string; description: string };
 export const toolSeo: Record<Tool, Record<Language, Copy>> = {
  metronome: {
-  de:{title:'Online-Metronom – kostenlos mit Tap Tempo',heading:'Online-Metronom für deinen Rhythmus',description:'Übe mit 20–300 BPM, Tap Tempo, eigenen Akzenten und Unterteilungen. Kostenloses Online-Metronom mit vier Ansichten, Lückenmodus und Fokusansicht. Ohne Anmeldung.'},
-  en:{title:'Free online metronome with tap tempo',heading:'Online metronome for your rhythm',description:'Practice at 20–300 BPM with tap tempo, custom accents and subdivisions. Free online metronome with four visual modes, gap practice and focus view. No sign-up.'},
-  es:{title:'Metrónomo online gratis con tap tempo',heading:'Metrónomo online para encontrar tu ritmo',description:'Practica entre 20 y 300 BPM con tap tempo, acentos y subdivisiones. Metrónomo online gratis con cuatro vistas, práctica con silencios y modo de enfoque. Sin registro.'},
-  fr:{title:'Métronome en ligne gratuit avec tap tempo',heading:'Métronome en ligne pour votre rythme',description:'Travaillez de 20 à 300 BPM avec tap tempo, accents et subdivisions. Métronome gratuit avec quatre vues, pratique avec silences et vue concentration. Sans inscription.'},
+  de:{"title":"Online-Metronom mit Tap Tempo & Lückenmodus","heading":"Online-Metronom mit Tap Tempo und Lückenmodus","description":"Übe mit 20–300 BPM, eigenen Akzenten und Unterteilungen. Tippe dein Tempo ein und trainiere mit dem Lückenmodus dein Taktgefühl. Direkt im Browser."},
+  en:{"title":"Online metronome with tap tempo & gap practice","heading":"Online metronome with tap tempo and gap practice","description":"Practice at 20–300 BPM with custom accents and subdivisions. Tap your tempo and train your timing with gap practice, directly in your browser."},
+  es:{"title":"Metrónomo online con tap tempo y silencios","heading":"Metrónomo online con tap tempo y práctica con silencios","description":"Practica entre 20 y 300 BPM con acentos y subdivisiones. Marca tu tempo y entrena el pulso con silencios, directamente en el navegador."},
+  fr:{"title":"Métronome en ligne avec tap tempo et silences","heading":"Métronome en ligne avec tap tempo et silences","description":"Travaillez de 20 à 300 BPM avec accents et subdivisions. Tapez votre tempo et entraînez votre régularité avec des silences, dans votre navigateur."},
  },
 
  lava: {
@@ -35,10 +35,10 @@ export const toolSeo: Record<Tool, Record<Language, Copy>> = {
   fr:{title:'Minuteur par intervalles en ligne',heading:'Minuteur pour activités et pauses par intervalles',description:'Réglez la préparation, les phases actives, les pauses et les tours. Les phases changent automatiquement, avec signaux sonores et vue concentration. Gratuit.'},
  },
  clock: {
-  de:{title:'Online-Uhr – Binär, Orbit & Sonnenuhr',heading:'Online-Uhr mit Datum und Zeitzonen',description:"Kostenlose Online-Uhr: analog, digital, binär, Orbit oder Sonnenuhr. Mit Klappzahlen, Zeitzonen und Fokusansicht. Auf andere Bildschirme streamen, ohne Konto."},
-  en:{title:'Online clock – binary, orbit & sundial',heading:'Online clock with date and time zones',description:"Free online clock: analog, digital, binary, orbit or sundial. Flip digits, time zones and focus view. Stream to other browser screens, no account needed."},
-  es:{title:'Reloj online – binario, orbital y solar',heading:'Reloj online con fecha y zonas horarias',description:"Reloj online gratis: analógico, digital, binario, orbital o solar. Láminas, zonas horarias y enfoque. Transmite a otras pantallas con navegador, sin cuenta."},
-  fr:{title:'Horloge en ligne – binaire, orbitale et solaire',heading:'Horloge en ligne avec date et fuseaux horaires',description:"Horloge gratuite : analogique, numérique, binaire, orbitale ou solaire. Palettes, fuseaux horaires et concentration. Diffusez vers d’autres écrans, sans compte."},
+  de:{"title":"Online-Uhr mit Datum und Zeitzonen","heading":"Online-Uhr mit Datum und Zeitzonen","description":"Zeige Uhrzeit und Datum analog, digital oder mit Klappzahlen an. Wähle eine Zeitzone, passe die Ansicht an oder übertrage die Uhr auf einen anderen Browser-Bildschirm."},
+  en:{"title":"Online clock with date and time zones","heading":"Online clock with date and time zones","description":"Display the time and date with analog, digital or flip-clock views. Choose a time zone, customise the display or stream the clock to another browser screen."},
+  es:{"title":"Reloj online con fecha y zonas horarias","heading":"Reloj online con fecha y zonas horarias","description":"Muestra la hora y la fecha con vistas analógica, digital o de láminas. Elige la zona horaria, personaliza la vista o transmite el reloj a otra pantalla con navegador."},
+  fr:{"title":"Horloge en ligne avec date et fuseaux horaires","heading":"Horloge en ligne avec date et fuseaux horaires","description":"Affichez heure et date avec des vues analogique, numérique ou à palettes. Choisissez un fuseau, personnalisez l’affichage ou diffusez vers un autre écran avec navigateur."},
  },
  stopwatch: {
   de:{title:'Online-Stoppuhr mit Rundenzeiten & CSV-Export',heading:'Online-Stoppuhr mit Rundenzeiten',description:'Miss deine Zeit, halte Runden- und Gesamtzeiten fest und exportiere sie als CSV. Analoge oder digitale Ansicht und Fokusmodus. Kostenlos ohne Anmeldung.'},

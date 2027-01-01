@@ -1,16 +1,16 @@
-import {fighterPose,fighterBagMotion,fighterStrikePoint,fighterMove,fighterFinishEvents,fighterRefereePose,fighterRefereePoint,fighterCeremonyPoses,type FighterScene,type FighterPose,type RigLimb,type LimbName,type Point} from './calcu-fighter-motion';
+import {fighterPose,fighterBagMotion,fighterStrikePoint,fighterMove,fighterFinishEvents,fighterRefereePose,fighterRefereePoint,fighterCeremonyPoses,fighterArenaScale,fighterRefereeAnchor,FIGHTER_REFEREE_PLACEMENT,type FighterScene,type FighterPose,type RigLimb,type LimbName,type Point} from './calcu-fighter-motion';
 export type {FighterScene} from './calcu-fighter-motion';
 /** Warm illustrated stick figures with a fixed-length, two-bone limb rig. */
 export class FighterRenderer {
  private ctx:CanvasRenderingContext2D;private observer:ResizeObserver;private lastDraw='';
  constructor(private canvas:HTMLCanvasElement){this.ctx=canvas.getContext('2d')!;this.observer=new ResizeObserver(()=>this.resize());this.observer.observe(canvas);this.resize();}
- private resize(){this.lastDraw='';const d=Math.min(devicePixelRatio||1,2),r=this.canvas.getBoundingClientRect();this.canvas.width=Math.max(1,Math.round(r.width*d));this.canvas.height=Math.max(1,Math.round(r.height*d));}
+ private resize(){this.lastDraw='';const d=Math.min(devicePixelRatio||1,2),r=this.canvas.getBoundingClientRect();this.canvas.width=Math.max(1,Math.round(r.width*d));this.canvas.height=Math.max(1,Math.round(r.height*d));this.canvas.parentElement?.style.setProperty('--referee-head-top',fighterRefereeAnchor(r.width,r.height).headTop+'px');}
  dispose(){this.observer.disconnect();}
  draw(scene:FighterScene){
   const stamp=scene.reduced?'still':`${Math.floor(scene.progress*100)}:${Math.floor(scene.time/33)}`;
   const key=`${scene.mode}:${scene.playerAttacks}:${scene.move}:${!!scene.finishCounter}:${!!scene.training}:${!!scene.exam}:${scene.ceremonyBelt}:${scene.belts?.join(',')}:${scene.activeBelt}:${stamp}`;if(key===this.lastDraw)return;this.lastDraw=key;
   const c=this.ctx,w=this.canvas.width,h=this.canvas.height;c.clearRect(0,0,w,h);
-  const scale=Math.min(w/(w/h<1.6?820:1450),h/510);c.save();c.translate(w/2,h*.87);c.scale(scale,scale);
+  const scale=fighterArenaScale(w,h);c.save();c.translate(w/2,h*.87);c.scale(scale,scale);
   if(scene.mode==='ceremony'){this.ceremony(c,scene);c.restore();return;}
   if(scene.exam)this.referee(c,scene);
   const left=fighterPose(scene,scene.playerAttacks),right=fighterPose(scene,!scene.playerAttacks,1.7);
@@ -25,7 +25,7 @@ export class FighterRenderer {
  }
  /** A dedicated front-facing official, rather than a side-on fighter skin. */
  private referee(c:CanvasRenderingContext2D,s:FighterScene){
-  const p=fighterRefereePose(s),power=fighterRefereePoint(s),direction=s.playerAttacks?-1:1;c.save();c.translate(150,-70);c.scale(.62,.62);
+  const p=fighterRefereePose(s),power=fighterRefereePoint(s),direction=s.playerAttacks?-1:1;c.save();c.translate(FIGHTER_REFEREE_PLACEMENT.x,FIGHTER_REFEREE_PLACEMENT.y);c.scale(FIGHTER_REFEREE_PLACEMENT.scale,FIGHTER_REFEREE_PLACEMENT.scale);
   c.fillStyle='#061d2445';c.beginPath();c.ellipse(0,0,66,9,0,0,Math.PI*2);c.fill();
   const line=(rig:RigLimb,arm=false)=>{c.lineJoin='round';c.lineCap='round';c.strokeStyle='#ead6a9';c.lineWidth=arm?19:21;c.beginPath();c.moveTo(rig.start.x,rig.start.y);c.lineTo(rig.joint.x,rig.joint.y);c.lineTo(rig.end.x,rig.end.y);c.stroke();c.strokeStyle='#1b2731';c.lineWidth=arm?15:17;c.stroke();c.fillStyle='#26363f';c.strokeStyle='#e2d3ab';c.lineWidth=1.2;c.beginPath();c.arc(rig.joint.x,rig.joint.y,arm?6:7,0,Math.PI*2);c.fill();c.stroke();};
   for(const name of ['backLeg','frontLeg'] as const){const leg=p.limbs[name];line(leg);c.save();c.translate(leg.end.x,leg.end.y);c.scale(name==='backLeg'?-1:1,1);c.fillStyle='#d5e8df';c.strokeStyle='#182a32';c.lineWidth=3;c.beginPath();c.roundRect(-13,-7,34,14,6);c.fill();c.stroke();c.strokeStyle='#fff4d8';c.lineWidth=2;c.beginPath();c.moveTo(-7,-3);c.lineTo(13,-3);c.stroke();c.restore();}

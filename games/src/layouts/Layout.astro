@@ -61,7 +61,7 @@ const alternateLanguages = twoLegalLanguages ? (['en', 'de'] as const) : languag
     <meta name="theme-color" content="#080e16" />
     <meta name="color-scheme" content="light dark" />
     {noindex && <meta name="robots" content="noindex, follow" />}
-    <title>{title} · Jacktools</title>
+    <title>{title} · JackTools.Net</title>
     <link rel="icon" type="image/svg+xml" href={fighterDocument?'/images/calcu-fighter/mark.svg':dokuDocument?'/images/jackdoku.svg':robbyDocument?'/images/robby-quest.svg':route.startsWith('jackinvaders') ? '/images/jackinvaders.svg' : route === 'jacktools-racer' ? '/images/jacktools-racer-mark.svg' : '/favicon.svg?v=brand-green-1'} />
     <link rel="canonical" href={canonical} />
     {alternateLanguages.map(l => <link rel="alternate" hreflang={l} href={new URL('/' + l + '/' + (route ? route + '/' : ''), Astro.site)} />)}

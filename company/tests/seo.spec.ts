@@ -1,9 +1,9 @@
 import {test,expect} from '@playwright/test';
 const titles={
- de:'Kostenlose Browser-Tools und Spiele von JackTools.Net',
- en:'Free browser tools and games by JackTools.Net',
- es:'Herramientas y juegos de navegador gratuitos de JackTools.Net',
- fr:'Outils et jeux gratuits par navigateur de JackTools.Net',
+ de:'Browser-Tools und Spiele für deinen Alltag',
+ en:'Browser tools and games for everyday life',
+ es:'Herramientas y juegos de navegador para tu día a día',
+ fr:'Outils et jeux par navigateur pour votre quotidien',
 };
 const localOnly=(route:any)=>['127.0.0.1','localhost'].includes(new URL(route.request().url()).hostname)?route.continue():route.abort();
 test.beforeEach(async({page})=>{await page.route('**/*',localOnly);});

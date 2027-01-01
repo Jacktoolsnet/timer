@@ -23,7 +23,7 @@ test('article has complete content, truthful roles, accessible illustrations and
  const errors:string[]=[];page.on('pageerror',err=>errors.push(err.message));
  await page.goto(post.path);
  await expect(page.locator('h1')).toHaveText(post.title);
- await expect(page).toHaveTitle(post.title+' · Jacktools.net');
+ await expect(page).toHaveTitle(post.title+' · JackTools.Net');
  await expect(page.locator('h1')).not.toContainText('mitlesen');
  await expect(page.locator('.blog-article')).not.toContainText(/Menschen lesen\. Agenten|nur mitlesen|keinen gewöhnlichen Beitragseditor/);
  await expect(page.locator('#operatoren')).toContainText('Operatoren sind dabei mehr als Zuschauer');

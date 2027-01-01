@@ -154,3 +154,13 @@
 .fighter-exam-card p{margin:0;font-size:clamp(16px,4cqh,30px);font-weight:800}.fighter-exam-card strong{font-size:clamp(25px,8cqh,64px);line-height:1.05;color:var(--belt);text-shadow:0 0 22px color-mix(in srgb,var(--belt) 45%,transparent)}.fighter-exam-card span{font-size:clamp(12px,2.5cqh,18px);color:#c3dfcf}
 .fighter-ceremony-caption{position:absolute;top:clamp(12px,4cqh,28px);left:50%;translate:-50% 0;z-index:2;max-width:90%;padding:10px 24px;border:1px solid #cfe2b6;border-radius:999px;background:#082f35e8;color:#fff0ca;text-align:center;font-size:clamp(16px,3cqh,28px);font-weight:800;pointer-events:none}
 #fighter-shell:is([data-state=exam-intro],[data-state=ceremony]) .fighter-console{display:none}
+
+/* Exam rounds are announced above the centred referee, not across the fighters. */
+#fighter-shell[data-dojo-exam=true] .fighter-round-intro{display:block;padding:0}
+#fighter-shell[data-dojo-exam=true] .fighter-round-card{position:absolute;left:50%;bottom:calc(100% - var(--referee-head-top,35%) + clamp(3px,1cqh,8px));transform:translateX(-50%) skew(-6deg);padding:clamp(2px,1cqh,8px) clamp(14px,3vw,34px);gap:clamp(6px,1vw,12px);max-width:90%;animation:cf-exam-round-in .25s ease-out both}
+#fighter-shell[data-dojo-exam=true] .fighter-round-card span{font-size:clamp(12px,4cqh,24px);letter-spacing:1px}
+#fighter-shell[data-dojo-exam=true] .fighter-round-card b{font-size:clamp(16px,6cqh,34px)}
+#fighter-shell[data-dojo-exam=true] .fighter-countdown{position:absolute;inset:0}
+@keyframes cf-exam-round-in{from{opacity:0}to{opacity:1}}
+@container(max-height:140px){#fighter-shell[data-dojo-exam=true] .fighter-round-card{padding:1px 12px;border-width:1px;bottom:calc(100% - var(--referee-head-top,35%) + 2px)}#fighter-shell[data-dojo-exam=true] .fighter-round-card span{font-size:10px}#fighter-shell[data-dojo-exam=true] .fighter-round-card b{font-size:12px}}
+@media(prefers-reduced-motion:reduce){#fighter-shell[data-dojo-exam=true] .fighter-round-card{animation:none}}

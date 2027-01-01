@@ -256,7 +256,7 @@ test('all format pages replace the generic guide with crawlable format-specific 
    const heading=decode(html.match(/<h1>(.*?)<\/h1>/s)![1]);
    const guide=html.match(/<section class="barcode-guide format-guide"[\s\S]*?<\/section>/)![0];
    titles.add(title);descriptions.add(description);bodies.add(guide);
-   assert.equal((html.match(/<h1\b/g)||[]).length,1);assert.equal(title,heading+' · Jacktools');
+   assert.equal((html.match(/<h1\b/g)||[]).length,1);assert.equal(title,heading+' · JackTools.Net');
    assert.ok(guide.includes(`data-format-description="${format}"`));assert.ok(guide.includes('id="format-description-title"'));
    assert.ok(!guide.includes(barcodeText[lang].usageIntro));assert.ok(!guide.includes(barcodeText[lang].support));
    assert.ok(!guide.includes(`href="/${lang}/usage/"`));assert.ok(!guide.includes('Gültigen Wert eingeben, den Code ansehen'));

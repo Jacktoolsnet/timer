@@ -79,7 +79,7 @@ export function fighterIK(start:Point,target:Point,upper:number,lower:number,ben
  const along=(upper*upper-lower*lower+reach*reach)/(2*reach),height=Math.sqrt(Math.max(0,upper*upper-along*along));
  return {start:{...start},joint:{x:start.x+ux*along-uy*height*bend,y:start.y+uy*along+ux*height*bend},end:{x:start.x+ux*reach,y:start.y+uy*reach},power:0};
 }
-export type FighterScene={mode:'idle'|'attack'|'finish'|'bow'|'disappointed'|'ceremony';progress:number;playerAttacks:boolean;move:number;time:number;reduced:boolean;finishCounter?:boolean;training?:boolean;trainingAward?:boolean;exam?:boolean;ceremonyBelt?:string;belts?:readonly string[];activeBelt?:string};
+export type FighterScene={mode:'idle'|'attack'|'finish'|'bow'|'disappointed'|'ceremony'|'judging';progress:number;playerAttacks:boolean;move:number;time:number;reduced:boolean;finishCounter?:boolean;training?:boolean;trainingAward?:boolean;exam?:boolean;ceremonyBelt?:string;belts?:readonly string[];activeBelt?:string};
 export type FighterPose={offset:Point;hip:Point;shoulder:Point;head:Point;limbs:Record<LimbName,RigLimb>;yaw:number;roll:number;recoil:number;blink:boolean;fallen:number;guard:number;disappointment?:number;headTilt?:number;feet?:{frontLeg:number;backLeg:number}};
 export type FighterBagMotion={swing:number;twist:number;depth:number;glow:number;hitY:number};
 /** Superposed impulses: each combo contact changes the still-moving bag. Low
@@ -288,7 +288,12 @@ export function fighterFinishEvents(counter:boolean){
 
 export const FIGHTER_EXAM_INTRO_MS=2600;
 export const FIGHTER_CEREMONY_MS=5600;
-export function fighterRefereePoint(scene:FighterScene){return scene.exam&&scene.mode==='attack'?(scene.reduced?1:smooth((scene.progress-.70)/.12)*(1-smooth((scene.progress-.94)/.06))):0;}
+export const FIGHTER_REFEREE_MS=1200;
+export const FIGHTER_ROUND_GAP_MS=1000;
+export const FIGHTER_REFEREE_PLACEMENT={x:0,y:-70,scale:.62,headRadius:48} as const;
+export function fighterArenaScale(width:number,height:number){return Math.min(width/(width/height<1.6?820:1450),height/510);}
+export function fighterRefereeAnchor(width:number,height:number){return {x:width/2,headTop:height*.87+(FIGHTER_REFEREE_PLACEMENT.y+(-305-FIGHTER_REFEREE_PLACEMENT.headRadius)*FIGHTER_REFEREE_PLACEMENT.scale)*fighterArenaScale(width,height)};}
+export function fighterRefereePoint(scene:FighterScene){return scene.exam&&scene.mode==='judging'?(scene.reduced?1:smooth((scene.progress-.22)/.23)*(1-smooth((scene.progress-.78)/.22))):0;}
 /** These are visual variants, not different score values: every answer still
  * awards exactly one point. backArm is screen-left, frontArm screen-right. */
 export function fighterRefereeGesture(scene:FighterScene):'low'|'level'|'raised'{
@@ -296,7 +301,7 @@ export function fighterRefereeGesture(scene:FighterScene):'low'|'level'|'raised'
 }
 export function fighterRefereePose(scene:FighterScene):FighterPose{
  const hip={x:0,y:-164},shoulder={x:0,y:-252},head={x:0,y:-305},point=fighterRefereePoint(scene),gesture=fighterRefereeGesture(scene);
- const prepare=scene.exam&&scene.mode==='attack'&&!scene.reduced?smooth((scene.progress-.52)/.13)*(1-smooth((scene.progress-.70)/.12)):0;
+ const prepare=scene.exam&&scene.mode==='judging'&&!scene.reduced?smooth(scene.progress/.15)*(1-smooth((scene.progress-.23)/.22)):0;
  const limbs={} as Record<LimbName,RigLimb>;
  for(const name of ['frontArm','backArm'] as const){
   const right=name==='frontArm',sign=right?1:-1,active=right?!scene.playerAttacks:scene.playerAttacks;

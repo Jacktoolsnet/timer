@@ -3,8 +3,8 @@
     "slug": "clock",
     "name": "Uhr",
     "tag": "UHRZEIT & DATUM",
-    "title": "Deine Uhr. Dein Blick auf die Zeit.",
-    "description": "Kostenlose Online-Uhr: analog, digital, binär, Orbit oder Sonnenuhr. Mit Klappzahlen, Zeitzonen und Fokusansicht. Auf andere Bildschirme streamen, ohne Konto.",
+    "title": "Online-Uhr mit Datum und Zeitzonen: Anleitung",
+    "description": "Richte deine Online-Uhr ein: Anzeige, Datum und Zeitzonen anpassen, verschiedene Ansichten wählen und die Bildschirmübertragung nutzen.",
     "lead": "Analog, digital, mit Klappzahlen oder binär: Die Jacktools Uhr zeigt die Gerätezeit in deiner gewählten Zeitzone. Orbit- und Sonnenuhr lassen sich ohne zusätzliche Uhrzeit, mit Digitalanzeige oder mit Klappzahlen nutzen. Datum, Form und Stil stellst du passend zur Ansicht ein. Kopple einen zweiten Browser per QR-Code oder Code, um deine Uhr auf einem anderen Bildschirm anzuzeigen und live anzupassen.",
     "url": "https://clock.jacktools.net/de/",
     "features": [
@@ -167,13 +167,14 @@
       }
     ],
     "end": "Wähle zuerst eine gut lesbare Ansicht und die richtige Zeitzone. Datum, Hintergründe und Wecker kannst du danach nach Bedarf ergänzen.",
-    "seoTitle": "Uhr: Binär, Orbit, Sonnenuhr & Streaming – Anleitung"
+    "seoTitle": "Online-Uhr einstellen: Datum, Zeitzonen und Ansichten",
+    "tagline": "Deine Uhr. Dein Blick auf die Zeit."
   },
   {
     "slug": "stopwatch",
     "name": "Stoppuhr",
     "tag": "ZEITMESSUNG & RUNDEN",
-    "title": "Jeder Moment zählt. Jede Runde bleibt sichtbar.",
+    "title": "Online-Stoppuhr: Rundenzeiten messen und exportieren",
     "description": "Anleitung zur Jacktools Stoppuhr: starten, pausieren, Runden erfassen und als CSV exportieren. Mit Rechenbeispiel und Hinweisen zur Datensicherung.",
     "lead": "Wie lange dauert ein Ablauf wirklich? Die Jacktools Stoppuhr misst verstrichene Zeit und hält einzelne Runden fest. Anders als beim Countdown musst du die Dauer nicht vorher kennen – du beginnst bei null und wertest anschließend aus.",
     "url": "https://stopwatch.jacktools.net/de/",
@@ -270,14 +271,15 @@
       }
     ],
     "end": "Lege Start- und Endpunkt deiner Messung fest. Wenn mehrere Abschnitte wichtig sind, nutze von Beginn an Runden und exportiere sie nach dem Durchlauf.",
-    "seoTitle": "Stoppuhr: Rundenzeiten messen & CSV exportieren"
+    "seoTitle": "Stoppuhr: Rundenzeiten messen & CSV exportieren",
+    "tagline": "Jeder Moment zählt. Jede Runde bleibt sichtbar."
   },
   {
     "slug": "calculator",
     "name": "Taschenrechner",
     "tag": "RECHNEN & NACHVOLLZIEHEN",
     "title": "Taschenrechner mit editierbarem Rechenstreifen",
-    "description": "Kostenloser Online-Taschenrechner mit editierbarem Rechenstreifen: Prozent, Aufschlag und Steuern schrittweise berechnen. JSON, CSV und Druck/PDF.",
+    "description": "Anleitung für den Online-Rechner: Rechenschritte bearbeiten, Prozentwerte und Steuern berechnen und den Rechenstreifen als JSON, CSV oder Druck/PDF sichern.",
     "lead": "Ein Betrag ändert sich, ein Aufschlag kommt hinzu oder ein Rechenschritt war falsch: Der Jacktools Taschenrechner hält den Rechenweg als bearbeitbaren Streifen fest. Du kannst Werte korrigieren und sehen, wie sich die nachfolgenden Ergebnisse ändern.",
     "url": "https://calculator.jacktools.net/de/",
     "features": [
@@ -394,7 +396,7 @@
     "slug": "breathe",
     "name": "Breathe",
     "tag": "ATEM & RUHE",
-    "title": "Ein ruhiger Moment. In deinem eigenen Rhythmus.",
+    "title": "Atemübungen mit Breathe: Muster und Bedienung",
     "description": "Breathe erklärt: Atemmuster, eigene Phasen, Pausen und sanfte Animationen. Anleitung zu Bedienung, Sitzungen, Ton und Grenzen des Browser-Tools.",
     "lead": "Breathe begleitet eine bewusste Atempause mit einer Kreisanimation und einer Phasenanzeige. Du kannst ein vorhandenes Muster wählen oder eigene Zeiten einstellen. Dabei geht es um eine angenehme Orientierung, nicht darum, Vorgaben um jeden Preis einzuhalten.",
     "url": "https://breathe.jacktools.net/de/",
@@ -487,13 +489,14 @@
       }
     ],
     "end": "Sieh dir zuerst das gewählte Muster an und lies die Hinweise. Wähle nur einen Ablauf, der sich für dich angenehm anfühlt; Beenden ist jederzeit möglich.",
-    "seoTitle": "Breathe: Atemmuster und Bedienung erklärt"
+    "seoTitle": "Breathe: Atemmuster und Bedienung erklärt",
+    "tagline": "Ein ruhiger Moment. In deinem eigenen Rhythmus."
   },
   {
     "slug": "relax",
     "name": "Relax",
     "tag": "KLÄNGE & ATMOSPHÄRE",
-    "title": "Deine Klanglandschaft. Schicht für Schicht.",
+    "title": "Naturgeräusche mit Relax mischen: Anleitung",
     "description": "Relax-Anleitung: Instrumente und Naturklänge mischen, eigene Lautstärken einstellen, Vorlagen nutzen und Sitzungen mit Ausblenden planen.",
     "lead": "Mit Relax kombinierst du sanfte Instrumentklänge, Regen, Wind, Lagerfeuer oder Meeresrauschen zu einer eigenen Klanglandschaft. Du bestimmst, welche Schichten zu hören sind und ob Animationen dazugehören. Die Klänge werden synthetisch erzeugt – es sind keine Naturaufnahmen.",
     "url": "https://relax.jacktools.net/de/",
@@ -587,14 +590,15 @@
       }
     ],
     "end": "Starte mit einer Vorlage, höre bei geringer Lautstärke hinein und ändere nur eine Schicht auf einmal. So findest du eine Mischung, die zu deinem Moment passt.",
-    "seoTitle": "Relax: Naturklänge und Instrumente mischen"
+    "seoTitle": "Relax: Naturklänge und Instrumente mischen",
+    "tagline": "Deine Klanglandschaft. Schicht für Schicht."
   },
   {
     "slug": "metronome",
     "name": "Metronom",
     "tag": "MUSIK & RHYTHMUS",
     "title": "Online-Metronom mit Tap Tempo und Lückenmodus",
-    "description": "Kostenloses Online-Metronom mit 20–300 BPM, Tap Tempo, Akzenten und Lückenmodus. Ohne Konto oder Mikrofon – mit Anleitung und Rhythmusbeispielen.",
+    "description": "Metronom-Anleitung: 20–300 BPM, Tap Tempo, Akzente und Lückenmodus einstellen. Mit Bedienhinweisen und Beispielen für deine Übungseinheit.",
     "lead": "Das Jacktools Metronom verbindet hörbare Schläge mit vier visuellen Ansichten. Du stellst Tempo, Taktakzente und Unterteilungen ein und kannst mit stummen Takten üben. Dafür braucht das Tool weder ein Mikrofon noch eine Aufnahme deines Spiels.",
     "url": "https://metronome.jacktools.net/de/",
     "features": [
@@ -690,7 +694,7 @@
       }
     ],
     "end": "Wähle zuerst Tempo und Takt, bevor du Unterteilungen oder Lücken hinzunimmst. Eine klare, einfache Einstellung ist zum Einstieg oft leichter zu kontrollieren.",
-    "seoTitle": "Online-Metronom: 20–300 BPM, Tap Tempo & Lückenmodus",
+    "seoTitle": "Metronom einstellen: Tempo, Takt und Lückenmodus",
     "tagline": "Höre den Puls. Sieh den ganzen Takt.",
     "facts": [
       {
@@ -715,7 +719,7 @@
     "slug": "messagedrop",
     "name": "MessageDrop",
     "tag": "ORTE & NACHRICHTEN",
-    "title": "Ein Ort. Eine Nachricht. Eine neue Perspektive.",
+    "title": "MessageDrop: Ortsnachrichten entdecken und erstellen",
     "description": "MessageDrop erklärt: Nachrichten auf einer Karte entdecken, eigene Beiträge vorbereiten, Orte speichern und öffentliche von privaten Inhalten unterscheiden.",
     "lead": "MessageDrop verbindet eine Karte mit Nachrichten und Informationen zu Orten. Du kannst Inhalte im sichtbaren Kartenausschnitt entdecken, eigene öffentliche Beiträge vorbereiten und Orte für später speichern. Anders als die reinen Browser-Helfer nutzt MessageDrop auch serverbasierte Funktionen und einen eigenen lokalen Benutzer.",
     "url": "https://app.messagedrop.de/",
@@ -813,7 +817,8 @@
       }
     ],
     "end": "Erkunde zuerst einen bekannten Kartenausschnitt. Wenn du selbst etwas veröffentlichen möchtest, prüfe Position, Inhalt und Sichtbarkeit vor dem Absenden.",
-    "seoTitle": "MessageDrop: Orte und Nachrichten entdecken"
+    "seoTitle": "MessageDrop: Orte und Nachrichten entdecken",
+    "tagline": "Ein Ort. Eine Nachricht. Eine neue Perspektive."
   },
   {
     "slug": "barcode",

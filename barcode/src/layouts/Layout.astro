@@ -50,7 +50,7 @@ const alternateLanguages = legal && route !== 'usage' && route !== 'licenses' ? 
     <meta name="theme-color" content="#080e16" />
     <meta name="color-scheme" content="light dark" />
     {noindex && <meta name="robots" content="noindex, follow" />}
-    <title>{title} · Jacktools</title>
+    <title>{title} · JackTools.Net</title>
     <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=brand-green-1" />
     <link rel="canonical" href={canonical} />
     {alternateLanguages.map(l => <link rel="alternate" hreflang={l} href={new URL('/' + l + '/' + (route ? route + '/' : ''), Astro.site)} />)}

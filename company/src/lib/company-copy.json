@@ -1253,5 +1253,20 @@
     "en": "JackTools.Net is a collection of browser tools and games we develop ourselves. Explore time tools, a calculator with an editable tape, a metronome, barcode, QR and GiroCode tools, Breathe and Relax, location-based messages with MessageDrop, and browser games.",
     "es": "JackTools.Net reúne herramientas y juegos de navegador de desarrollo propio. Descubre herramientas de tiempo, una calculadora con cinta editable, un metrónomo, códigos de barras, QR y GiroCode, Breathe y Relax, mensajes geolocalizados con MessageDrop y juegos de navegador.",
     "fr": "JackTools.Net réunit des outils et des jeux par navigateur que nous développons nous-mêmes. Découvrez des outils de temps, une calculatrice à ruban modifiable, un métronome, des codes-barres, QR et GiroCode, Breathe et Relax, des messages géolocalisés avec MessageDrop et des jeux par navigateur."
+  },
+  "Browser-Tools und Spiele für deinen Alltag": {
+    "en": "Browser tools and games for everyday life",
+    "es": "Herramientas y juegos de navegador para tu día a día",
+    "fr": "Outils et jeux par navigateur pour votre quotidien"
+  },
+  "Plane Zeit mit Timer und Uhr, rechne mit editierbarem Rechenstreifen und erstelle Barcode-, QR- und GiroCodes. Dazu kommen Metronom, Breathe und Relax, Ortsnachrichten mit MessageDrop und Browser-Spiele.": {
+    "en": "Plan your time with timers and clocks, work with editable calculation history, and create barcodes, QR codes and GiroCodes. Explore the metronome, Breathe and Relax, location-based messages with MessageDrop, and browser games.",
+    "es": "Organiza tu tiempo con temporizadores y relojes, calcula con un historial editable y crea códigos de barras, QR y GiroCode. Descubre también el metrónomo, Breathe y Relax, los mensajes por ubicación de MessageDrop y los juegos de navegador.",
+    "fr": "Organisez votre temps avec minuteurs et horloges, calculez avec un historique modifiable et créez des codes-barres, QR et GiroCode. Découvrez aussi le métronome, Breathe et Relax, les messages géolocalisés de MessageDrop et les jeux par navigateur."
+  },
+  "Countdowns planen, Rechenwege bearbeiten, QR-Codes erstellen oder Browser-Spiele entdecken. Dazu Anleitungen und Einblicke in die Entwicklung.": {
+    "en": "Plan countdowns, edit calculation steps, create QR codes or discover browser games. Explore guides and insights into how the projects are developed.",
+    "es": "Planifica cuentas atrás, edita cálculos, crea códigos QR o descubre juegos de navegador. Con guías y explicaciones sobre el desarrollo de los proyectos.",
+    "fr": "Planifiez des comptes à rebours, modifiez vos calculs, créez des codes QR ou découvrez des jeux par navigateur. Avec des guides et des récits de développement."
   }
 }
