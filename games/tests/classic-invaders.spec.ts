@@ -83,7 +83,7 @@ test('Invaders console shares Racer menu styling, icons and accessible independe
  const sizes=await menu.evaluate(node=>{const box=node.getBoundingClientRect(),stage=document.querySelector('#classic-stage')!.getBoundingClientRect(),start=node.querySelector('#classic-start')!.getBoundingClientRect(),grid=node.querySelector('.game-play-actions')!.getBoundingClientRect();return {contained:box.left>=stage.left&&box.right<=stage.right+1,button:start.width,grid:grid.width,columns:getComputedStyle(node.querySelector('.game-play-actions')!).gridTemplateColumns.split(' ').length};});
  // Long phone menus use one outer scroller instead of a clipped inner card.
  await expect(page.locator('#classic-overlay')).toHaveCSS('overflow-y','auto');await expect(menu).toHaveCSS('overflow-y','visible');
- expect(sizes.contained).toBe(true);expect(Math.abs(sizes.button*2+12-sizes.grid)).toBeLessThan(2);expect(sizes.columns).toBe(2);
+ expect(sizes.contained).toBe(true);expect(Math.abs(sizes.button-sizes.grid)).toBeLessThan(2);expect(sizes.columns).toBe(1);await expect(menu.locator('.game-play-actions button:visible')).toHaveCount(1);await expect(page.locator('#classic-restart')).toBeHidden();
  await page.locator('#classic-stage').screenshot({path:info.outputPath('invaders-start-menu.png')});
  await closeGameSettings(page);await page.locator('#classic-start').click();await expect(shell).toHaveAttribute('data-state','playing');await page.locator('#classic-pause').click();
  await expect(page.locator('#classic-start [data-label]')).toHaveText('Weiter');await expect(page.locator('#classic-start .race-icon')).toHaveCount(1);await expect(page.locator('#classic-restart .race-icon')).toHaveCount(1);

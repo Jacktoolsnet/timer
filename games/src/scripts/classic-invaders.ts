@@ -55,7 +55,7 @@ function menu(){
  const ended=run.phase==='gameover';
  el('wave-banner').hidden=true;el('title').textContent=failed?'WebGL':ended?t.finished:run.phase==='ready'?c.ready:t.paused;
  el('title').hidden=el('body').hidden=!failed&&!ended;el('body').textContent=failed?t.error:ended?(run.reason==='invasion'?c.invasion:c.lost):'';
- el('start').querySelector('[data-label]')!.textContent=ended||run.phase==='ready'?c.start:t.resume;el('restart').hidden=false;el('result').hidden=!ended;el('result-support').hidden=!ended;el('final-score').textContent=String(run.score);el('final-wave').textContent=String(run.wave);el('final-kills').textContent=String(run.kills);overlay.hidden=false;
+ el('start').querySelector('[data-label]')!.textContent=ended?t.restart:run.phase==='ready'?c.start:t.resume;el('restart').hidden=ended||run.phase==='ready';el('result').hidden=!ended;el('result-support').hidden=!ended;el('final-score').textContent=String(run.score);el('final-wave').textContent=String(run.wave);el('final-kills').textContent=String(run.kills);overlay.hidden=false;
 }
 function completeEnding(){if(!ending)return;ending=false;clearTimeout(endingTimer);endingTimer=undefined;damage.stopTransient();shell.dataset.state=failed?'error':'gameover';menu();el('start').focus({preventScroll:true});const result=invadersFinalResult(run);if(result&&!failed)leaderboard.finish(result);}
 function beginEnding(){running=false;ending=true;clear();hideCountdown();previous=accumulator=0;silence();overlay.hidden=true;shell.dataset.state='ending';damage.draw(run);endingTimer=setTimeout(completeEnding,damage.endDelay);}
