@@ -44,7 +44,7 @@ function updateClassification(){
 }
 function clear(){Object.assign(keyboard,emptyControls());analog=emptyControls();drivingInput?.reset();}
 function controls(){return {...mergeDriving(keyboard,drivingInput?.read()??analog),holdSpeed:hold};}
-function menu(){button('publish').hidden=run.phase!=='finished'||!!published;button('restart').hidden=run.phase==='finished';el('overlay').hidden=false;button('pause').disabled=true;el('title').textContent=run.phase==='finished'?t.finished:started?t.pause:t.ready;el('title').hidden=run.phase!=='finished';el('body').textContent=t.rules;button('start').querySelector('span')!.textContent=run.phase==='finished'?t.restart:started?t.resume:t.start;el('result').hidden=run.phase!=='finished';el('result-support').hidden=run.phase!=='finished';}
+function menu(){button('publish').hidden=run.phase!=='finished'||!!published;button('restart').hidden=!started||run.phase==='finished';el('overlay').hidden=false;button('pause').disabled=true;el('title').textContent=run.phase==='finished'?t.finished:started?t.pause:t.ready;el('title').hidden=run.phase!=='finished';el('body').textContent=t.rules;button('start').querySelector('span')!.textContent=run.phase==='finished'?t.restart:started?t.resume:t.start;el('result').hidden=run.phase!=='finished';el('result-support').hidden=run.phase!=='finished';}
 function pause(){if(!running)return;running=false;clear();audio.setPlaying(false);previous=0;accumulator=0;shell.dataset.state=run.phase==='finished'?'finished':'paused';binding=null;syncBindings();menu();scene?.draw(run,lineEnabled);button('start').focus({preventScroll:true});}
 function start(){
  if(failed||gameExitOpen())return;entry.request(()=>{

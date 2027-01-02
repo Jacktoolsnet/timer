@@ -40,7 +40,7 @@ const schema={'@context':'https://schema.org','@type':'VideoGame',name:'JackTool
     <GamePlayActions>
      <button type="button" id="circuit-publish" class="race-menu-button" hidden><RaceIcon name="trophy"/><span>{t.save}</span></button>
      <button type="button" class="race-menu-button race-menu-play" id="circuit-start" disabled><RaceIcon name="play"/><span>{t.start}</span></button>
-     <button type="button" class="race-menu-button" id="circuit-restart" disabled><RaceIcon name="restart"/><span>{t.restart}</span></button>
+     <button type="button" class="race-menu-button" id="circuit-restart" hidden disabled><RaceIcon name="restart"/><span>{t.restart}</span></button>
     </GamePlayActions>
     <p id="circuit-publish-status" role="status"></p>
     <GameResultSupport lang={lang} id="circuit-result-support" hidden/>
