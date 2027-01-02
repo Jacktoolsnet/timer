@@ -1,11 +1,12 @@
 ---
+import {calcuFighterEnabled} from '../../lib/game-release';
 import Layout from '../../layouts/Layout.astro';
 import RaceIcon from '../../components/RaceIcon.astro';
 import GameConfirmationDetails from '../../components/GameConfirmationDetails.astro';
 import {dojoCopy} from '../../lib/calcu-fighter-dojo-copy';
 import {fighterCopy} from '../../lib/calcu-fighter-copy';
 import {languages,type Language} from '../../lib/i18n';
-export function getStaticPaths(){return languages.flatMap(lang=>['info','privacy','terms','usage'].map(kind=>({params:{lang,kind},props:{lang,kind}})));}
+export function getStaticPaths(){return calcuFighterEnabled(import.meta.env)?languages.flatMap(lang=>['info','privacy','terms','usage'].map(kind=>({params:{lang,kind},props:{lang,kind}}))):[];}
 const {lang,kind}=Astro.props as {lang:Language;kind:'info'|'privacy'|'terms'|'usage'},c=fighterCopy[lang],d=dojoCopy[lang],legal=kind==='privacy'||kind==='terms',title=kind==='info'?'JackTools CalcuFighter':c[kind],portal=lang==='de'?'de':'en';
 ---
 <Layout lang={lang} title={title+' · JackTools'} description={c.description} route={'jacktools-calcu-fighter-'+kind} legal={legal} noindex={legal}>

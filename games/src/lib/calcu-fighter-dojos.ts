@@ -1,4 +1,4 @@
-import {dojoCurriculum,dojoExamQuestions,dojoLearningQuestion,type LearningQuestion} from './calcu-fighter-curriculum.ts';
+import {DOJO_CURRICULUM,DOJO_LEGACY_CURRICULUM,dojoCurriculum,dojoLegacyCurriculum,sameDojoTask,dojoExamQuestions,dojoLearningQuestion,type LearningQuestion} from './calcu-fighter-curriculum.ts';
 import {type FighterQuestion} from './calcu-fighter-engine.ts';
 export const DOJO_IDS=['plus','minus','multiply','divide','mixed'] as const;
 export type DojoId=typeof DOJO_IDS[number];
@@ -6,22 +6,27 @@ export const DOJO_SIGNS=['+','−','×','÷','✦'] as const;
 export const BELT_COLORS=['#fff5dc','#ffe052','#ff963c','#54c576','#3c9cf5','#b279ee','#a77449','#ed5765','#262c38'] as const;
 export const DOJO_PROGRESS_KEY='jacktools.calcu-fighter.dojos.v1';
 export const DOJO_PASS=8;
-export type DojoProgress={version:3;belts:Record<DojoId,number>;passed:Record<DojoId,number>;solved:Record<string,string[]>;restarts:Record<string,number>;activity:Record<string,{cursor:number;recent:string[];at:number}>};
+export type DojoProgress={version:3;curriculum:typeof DOJO_CURRICULUM;belts:Record<DojoId,number>;passed:Record<DojoId,number>;solved:Record<string,string[]>;restarts:Record<string,number>;activity:Record<string,{cursor:number;recent:string[];at:number}>};
 export type DojoQuestion=FighterQuestion&{result:number;missing:'result'|'a'|'b'};
 const object=(value:unknown):Record<string,unknown>=>value&&typeof value==='object'&&!Array.isArray(value)?value as Record<string,unknown>:{};
 export const dojoBankKey=(id:DojoId,belt:number)=>`${id}:${belt}`;
 export function dojoProgress(raw:unknown):DojoProgress{
- const value=object(raw),source=object(value.version===3||value.version===2?value.passed:value.version===1?value.belts:null);
+ const value=object(raw),current=value.curriculum===DOJO_CURRICULUM,legacy=value.curriculum===undefined||value.curriculum===DOJO_LEGACY_CURRICULUM,source=object(value.version===3||value.version===2?value.passed:value.version===1?value.belts:null);
  const passed=Object.fromEntries(DOJO_IDS.map(id=>{const n=source[id],rank=Number.isInteger(n)&&Number(n)>=-1&&Number(n)<=8?Number(n):-1;return [id,value.version===1&&rank===0?-1:rank];})) as Record<DojoId,number>;
  const solved:DojoProgress['solved']={},restarts:DojoProgress['restarts']={},activity:DojoProgress['activity']={},rawSolved=object(value.version===3?value.solved:null),rawRestarts=object(value.version===3?value.restarts:null),rawActivity=object(value.version===3?value.activity:null);
  for(const id of DOJO_IDS)for(let rank=0;rank<9;rank++){
-  const key=dojoBankKey(id,rank),saved=rawSolved[key],restart=rawRestarts[key];
+  const key=dojoBankKey(id,rank),saved=rawSolved[key],restart=rawRestarts[key],pool=dojoCurriculum(id,rank);
   if(Number.isSafeInteger(restart)&&Number(restart)>0)restarts[key]=Number(restart);
+  const old=legacy&&(Array.isArray(saved)&&saved.length>0||rawActivity[key]!==undefined)?new Map(dojoLegacyCurriculum(id,rank).map(task=>[task.taskId,task])):null;
+  const compatible=new Set(pool.filter(task=>current||old&&sameDojoTask(task,old.get(task.taskId))).map(task=>task.taskId));
   const completed=passed[id]>=rank&&!restarts[key];
-  if(completed||restarts[key]||Array.isArray(saved)&&saved.length){const ids=dojoCurriculum(id,rank).map(t=>t.taskId),valid=new Set(ids);solved[key]=completed?ids:[...new Set((Array.isArray(saved)?saved:[]).filter((x):x is string=>typeof x==='string'&&valid.has(x)))];}
-  const a=object(rawActivity[key]);if(Number.isInteger(a.cursor)&&Number(a.cursor)>=0&&Number(a.cursor)<dojoCurriculum(id,rank).length&&Number.isSafeInteger(a.at)&&Number(a.at)>=(restarts[key]??0)){const valid=new Set(dojoCurriculum(id,rank).map(t=>t.taskId));activity[key]={cursor:Number(a.cursor),at:Number(a.at),recent:Array.isArray(a.recent)?a.recent.filter((x):x is string=>typeof x==='string'&&valid.has(x)).slice(-3):[]};}
+  if(completed||restarts[key]||Array.isArray(saved)&&saved.length){solved[key]=completed?pool.map(task=>task.taskId):[...new Set((Array.isArray(saved)?saved:[]).filter((x):x is string=>typeof x==='string'&&compatible.has(x)))];}
+  const a=object(rawActivity[key]);if(Number.isInteger(a.cursor)&&Number(a.cursor)>=0&&Number(a.cursor)<pool.length&&Number.isSafeInteger(a.at)&&Number(a.at)>=(restarts[key]??0)){
+   const recent=Array.isArray(a.recent)?a.recent.filter((x):x is string=>typeof x==='string'&&compatible.has(x)).slice(-3):[],last=recent.at(-1),cursor=current?Number(a.cursor):last?(pool.findIndex(task=>task.taskId===last)+1)%pool.length:0;
+   activity[key]={cursor,at:Number(a.at),recent};
+  }
  }
- return {version:3,passed,solved,restarts,activity,belts:Object.fromEntries(DOJO_IDS.map(id=>[id,Math.max(0,passed[id])])) as Record<DojoId,number>};
+ return {version:3,curriculum:DOJO_CURRICULUM,passed,solved,restarts,activity,belts:Object.fromEntries(DOJO_IDS.map(id=>[id,Math.max(0,passed[id])])) as Record<DojoId,number>};
 }
 /** Solved tasks merge within one attempt only. A newer explicit restart wins
  * over old tabs/storage without removing any earned belt or another bank. */
@@ -33,7 +38,7 @@ export function mergeDojoProgress(a:DojoProgress,b:DojoProgress):DojoProgress{
   const aa=ar>=br?a.activity[key]:undefined,ba=br>=ar?b.activity[key]:undefined;
   if(aa||ba)activity[key]=aa&&(!ba||aa.at>ba.at)?aa:ba!;
  }
- return dojoProgress({version:3,passed:Object.fromEntries(DOJO_IDS.map(id=>[id,Math.max(a.passed[id],b.passed[id])])),solved,restarts,activity});
+ return dojoProgress({version:3,curriculum:DOJO_CURRICULUM,passed:Object.fromEntries(DOJO_IDS.map(id=>[id,Math.max(a.passed[id],b.passed[id])])),solved,restarts,activity});
 }
 /** Restart the selected learning bank, not the earned-belt/unlock history. */
 export function dojoRestart(progress:DojoProgress,id:DojoId,belt:number,now:number):DojoProgress{
@@ -67,6 +72,15 @@ export function dojoComplete(progress:DojoProgress,id:DojoId,belt:number,exam:bo
 }
 export function dojoLimit(belt:number){return belt===0?10:belt<3?20:belt===3?50:belt<6?100:belt===6?500:1000;}
 export const dojoQuestions=dojoExamQuestions;
+/** Runtime exam entry point: only the current belt's actually solved exercises,
+ * in exactly their trained form, can appear. A partial or stale bank is refused. */
+export function dojoPreparedExamQuestions(seed:number,id:DojoId,belt:number,progress:DojoProgress):LearningQuestion[]{
+ if(!dojoCanExamine(progress,id,belt))return [];
+ const solved=new Set(progress.solved[dojoBankKey(id,belt)]??[]),pool=dojoCurriculum(id,belt);
+ if(pool.some(task=>!solved.has(task.taskId)))return [];
+ const questions=dojoExamQuestions(seed,id,belt);
+ return questions.length===10&&questions.every(question=>solved.has(question.taskId)&&pool.some(task=>sameDojoTask(task,question)))?questions:[];
+}
 export function dojoEquation(q:DojoQuestion,reveal=false){return `${q.missing==='a'&&!reveal?'?':q.a} ${q.op} ${q.missing==='b'&&!reveal?'?':q.b} = ${q.missing==='result'&&!reveal?'?':q.result}`;}
 export function dojoImage(id:DojoId){return id==='plus'?'/images/calcu-fighter/dojo.webp':`/images/calcu-fighter/dojos/${id}.webp`;}
 export function dojoMusic(id:DojoId){return id==='plus'?'/audio/calcu-fighter/dojo.mp3':`/audio/calcu-fighter/dojos/${id}.mp3`;}

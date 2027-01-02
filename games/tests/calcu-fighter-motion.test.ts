@@ -1,7 +1,7 @@
 import test from 'node:test';
 import {fighterRandom} from '../src/lib/calcu-fighter-engine.ts';
 import assert from 'node:assert/strict';
-import {FIGHTER_MOVES,FIGHTER_BONES,DUEL_MOVE_IDS,DOJO_TECHNIQUES,DOJO_MOVE_IDS,fighterDojoMoveOrder,fighterMoveOrder,fighterMove,fighterPose,fighterBagReaction,fighterBagMotion,fighterStrikePoint,fighterIK,fighterCombatEvents,fighterFinishEvents,fighterFinishStage,type FighterScene} from '../src/lib/calcu-fighter-motion.ts';
+import {FIGHTER_MOVES,FIGHTER_BONES,DUEL_MOVE_IDS,DOJO_TECHNIQUES,DOJO_MOVE_IDS,fighterDojoMoveOrder,fighterMoveOrder,fighterMove,fighterPose,fighterBagReaction,fighterBagMotion,fighterStrikePoint,fighterIK,fighterCombatEvents,fighterFinishEvents,fighterFinishStage,FIGHTER_CEREMONY_MS,FIGHTER_CEREMONY_TIMING as CEREMONY,type FighterScene} from '../src/lib/calcu-fighter-motion.ts';
 const scene:FighterScene={mode:'attack',progress:0,playerAttacks:true,move:0,time:1200,reduced:false};
 test('the shared move catalog keeps 24 Duel profiles and adds bag techniques without changing the Duel deck; combos have ordered, bounded visual/audio contacts',()=>{
  assert.equal(FIGHTER_MOVES.length,28);assert.equal(new Set(FIGHTER_MOVES.map(m=>m.id)).size,28);
@@ -174,8 +174,8 @@ test('referee and master remain articulated; awards attach the new band only aft
  const {fighterRefereePose,fighterRefereePoint,fighterCeremonyPoses}=await import('../src/lib/calcu-fighter-motion.ts');
  for(let n=0;n<=100;n++){
   const s={...scene,mode:'judging' as const,exam:true,progress:n/100},ceremony=fighterCeremonyPoses({...s,mode:'ceremony'});
-  assert.equal(ceremony.attached,n>=60);
-  for(const p of [fighterRefereePose(s),ceremony.player,ceremony.master])for(const [name,l] of Object.entries(p.limbs)){
+  assert.equal(ceremony.attached,n/100*FIGHTER_CEREMONY_MS>=CEREMONY.attach);
+  for(const p of [fighterRefereePose(s),ceremony.player,ceremony.master,ceremony.opponent])for(const [name,l] of Object.entries(p.limbs)){
    assert.ok(Number.isFinite(l.joint.x)&&Number.isFinite(l.joint.y));assert.ok(Math.abs(Math.hypot(l.joint.x-l.start.x,l.joint.y-l.start.y)-(name.endsWith('Arm')?48:79))<1e-6);assert.ok(Math.abs(Math.hypot(l.end.x-l.joint.x,l.end.y-l.joint.y)-(name.endsWith('Arm')?58:81))<1e-6);
   }
  }
@@ -212,9 +212,43 @@ test('the player kneels on the mat while receiving a headband, then stands up be
   for(const name of ['frontLeg','backLeg'] as const){const leg=player.limbs[name];assert.ok(leg.end.y<=-7+1e-8);assert.ok(leg.joint.y<=-11);}
   assert.ok(Math.abs(player.limbs.frontLeg.end.y+7)<1e-8);
  }
- for(const p of [.32,.45,.60,.70]){
+ for(const p of [CEREMONY.kneeling,CEREMONY.presented,CEREMONY.attach,CEREMONY.release].map(t=>t/FIGHTER_CEREMONY_MS)){
   const {player,kneel}=poses(p);assert.equal(kneel,1);assert.ok(player.head.y>idle.head.y+50);assert.ok(player.hip.y>idle.hip.y+50);assert.ok(player.limbs.backLeg.joint.y>-20);assert.ok(Math.abs(player.limbs.backLeg.end.y-player.limbs.backLeg.joint.y)<5);
  }
- const kneeling=poses(.6),standing=poses(1);assert.equal(kneeling.attached,true);assert.equal(standing.kneel,0);assert.deepEqual(standing.player,idle);
+ const kneeling=poses(CEREMONY.attach/FIGHTER_CEREMONY_MS),standing=poses(1);assert.equal(kneeling.attached,true);assert.equal(standing.kneel,0);assert.deepEqual(standing.player,idle);
  assert.ok(kneeling.master.limbs.frontArm.end.y>idle.head.y+15);assert.ok(Math.abs(kneeling.master.limbs.frontArm.end.y-(kneeling.player.head.y-24))<5);
+});
+
+
+test('ceremony actors leave and enter in order, with two standing bows and an award only while kneeling',async()=>{
+ const {fighterCeremonyPoses}=await import('../src/lib/calcu-fighter-motion.ts');
+ const at=(t:number)=>fighterCeremonyPoses({...scene,mode:'ceremony',progress:t/FIGHTER_CEREMONY_MS});
+ const initial=at(0);assert.equal(initial.playerX,-245);assert.equal(initial.opponentX,245);assert.equal(initial.opponentVisible,true);assert.equal(initial.masterVisible,false);assert.equal(initial.kneel,0);assert.equal(initial.bow,0);
+ let previous=initial.opponentX;
+ for(let t=0;t<=CEREMONY.opponentOut;t+=50){const s=at(t);assert.ok(s.opponentX>=previous);assert.equal(s.masterVisible,false);assert.equal(s.kneel,0);assert.equal(s.playerX,initial.playerX);previous=s.opponentX;}
+ assert.equal(at(CEREMONY.opponentOut).opponentVisible,false);
+ let masterX=at(CEREMONY.masterEnter).masterX;
+ for(let t=CEREMONY.masterEnter;t<=CEREMONY.masterArrived;t+=50){const s=at(t);assert.equal(s.opponentVisible,false);assert.ok(s.masterX<=masterX);assert.equal(s.masterFacing,-1);assert.equal(s.kneel,0);assert.equal(s.bow,0);masterX=s.masterX;}
+ for(const t of [CEREMONY.bowDown,CEREMONY.thankDown]){const s=at(t);assert.equal(s.bow,1);assert.equal(s.kneel,0);assert.equal(s.masterVisible,true);assert.equal(s.masterX,15);assert.ok(s.player.head.y>initial.player.head.y+30);assert.ok(Math.hypot(s.masterX-s.master.head.x-s.playerX-s.player.head.x,s.master.head.y-s.player.head.y)>150);}
+ assert.equal(at(CEREMONY.kneeling).kneel,1);assert.equal(at(CEREMONY.attach-1).attached,false);
+ const award=at(CEREMONY.attach);assert.equal(award.attached,true);assert.equal(award.kneel,1);assert.equal(award.reach,1);
+ // The hands actually meet the kneeling player's headband in world space.
+ const hand=award.master.limbs.frontArm.end;assert.ok(Math.abs(award.masterX-hand.x-(award.playerX+award.player.head.x+42))<1e-6);assert.ok(Math.abs(hand.y-(award.player.head.y-24))<1e-6);
+ assert.equal(at(CEREMONY.standing).kneel,0);assert.equal(at(CEREMONY.turned).masterFacing,1);
+ for(let t=CEREMONY.turned;t<=CEREMONY.masterOut;t+=50){const s=at(t);assert.ok(s.masterX>=masterX);assert.equal(s.kneel,0);assert.equal(s.bow,0);assert.equal(s.attached,true);masterX=s.masterX;}
+ const end=at(FIGHTER_CEREMONY_MS);assert.equal(end.masterVisible,false);assert.equal(end.opponentVisible,false);assert.equal(end.stage,'complete');assert.deepEqual(end.player,initial.player);
+});
+
+test('ceremony exits clear wide arenas and every pose remains continuous at phase boundaries',async()=>{
+ const {fighterCeremonyPoses}=await import('../src/lib/calcu-fighter-motion.ts');
+ const at=(t:number,width=760)=>fighterCeremonyPoses({...scene,mode:'ceremony',progress:t/FIGHTER_CEREMONY_MS},width);
+ for(const width of [410,725,1800,2800]){assert.ok(at(CEREMONY.opponentOut,width).opponentX>width+100);assert.ok(at(CEREMONY.masterEnter,width).masterX>width+100);assert.ok(at(CEREMONY.masterOut,width).masterX>width+100);}
+ for(const t of Object.values(CEREMONY)){
+  const before=at(Math.max(0,t-.01)),after=at(Math.min(FIGHTER_CEREMONY_MS,t+.01));
+  for(const name of ['player','opponent','master'] as const){
+   for(const part of ['hip','shoulder','head'] as const)assert.ok(Math.hypot(before[name][part].x-after[name][part].x,before[name][part].y-after[name][part].y)<.1);
+   for(const limb of ['frontArm','backArm','frontLeg','backLeg'] as const)assert.ok(Math.hypot(before[name].limbs[limb].end.x-after[name].limbs[limb].end.x,before[name].limbs[limb].end.y-after[name].limbs[limb].end.y)<.1);
+  }
+  assert.ok(Math.abs(before.masterX-after.masterX)<.1);assert.ok(Math.abs(before.opponentX-after.opponentX)<.1);
+ }
 });

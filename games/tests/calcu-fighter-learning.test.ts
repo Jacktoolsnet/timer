@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {DOJO_IDS,dojoProgress,dojoLearn,dojoRestart,dojoLearning,dojoCanExamine,dojoUnlocked,dojoComplete,dojoTrainingQuestions,mergeDojoProgress,dojoQuestions} from '../src/lib/calcu-fighter-dojos.ts';
-import {DOJO_COUNTS,dojoCurriculum,dojoLearningQuestion} from '../src/lib/calcu-fighter-curriculum.ts';
+import {DOJO_IDS,dojoProgress,dojoLearn,dojoRestart,dojoLearning,dojoCanExamine,dojoUnlocked,dojoComplete,dojoTrainingQuestions,mergeDojoProgress,dojoQuestions,dojoPreparedExamQuestions} from '../src/lib/calcu-fighter-dojos.ts';
+import {DOJO_CURRICULUM,DOJO_LEGACY_CURRICULUM,DOJO_COUNTS,dojoCurriculum,dojoLegacyCurriculum,sameDojoTask,dojoLearningQuestion} from '../src/lib/calcu-fighter-curriculum.ts';
 import {dojoSessionData,dojoSession} from '../src/lib/calcu-fighter-dojo-session.ts';
 for(const id of DOJO_IDS)test(`${id}: fixed banks grow at every belt, contain unique exact arithmetic and no repeated base tasks`,()=>{
  const seen=new Set<string>();let count=0;
@@ -85,4 +85,49 @@ test('restart metadata is bounded, validates known banks and never makes a locke
  const empty=dojoProgress(null);for(const belt of [-1,1,1.5,9,NaN])assert.equal(dojoRestart(empty,'plus',belt,10),empty);
  const clean=dojoProgress({version:3,restarts:{'plus:0':NaN,'minus:0':-1,'mixed:0':Infinity,unknown:100,'plus:99':100},passed:{}});assert.deepEqual(clean,empty);
  const reset=dojoRestart(empty,'plus',0,NaN);assert.ok(Number.isSafeInteger(reset.restarts['plus:0']));assert.ok(reset.restarts['plus:0']>0);assert.equal(dojoUnlocked(dojoProgress(JSON.parse(JSON.stringify(reset))),'plus'),0);
+});
+
+
+const identity=(task:{a:number;b:number;op:string;result:number})=>task.op==='×'?task.a===1||task.b===1:task.op==='÷'?task.b===1||task.result===1:false;
+const exercise=(task:{a:number;b:number;op:string;result:number;missing:string;value:number})=>JSON.stringify([task.a,task.op,task.b,task.result,task.missing,task.value]);
+test('beginner multiplication and division mix identities with genuine calculations throughout all three early belts',()=>{
+ const white=dojoCurriculum('multiply',0);assert.equal(white.filter(task=>!identity(task)).length,5);assert.equal(new Set(white.map(task=>task.a)).size,3);assert.ok(white.slice(0,4).some(task=>task.a===2&&task.b===2));
+ assert.equal(dojoCurriculum('divide',0).filter(task=>!identity(task)).length,7);
+ for(const id of ['multiply','divide','mixed'] as const)for(let belt=0;belt<3;belt++)for(const op of id==='mixed'?['×','÷']:id==='multiply'?['×']:['÷']){
+  const tasks=dojoCurriculum(id,belt).filter(task=>task.op===op);assert.ok(tasks.some(task=>identity(task)));assert.ok(tasks.filter(task=>!identity(task)).length>=Math.floor(tasks.length/3));let streak=0;
+  for(const task of tasks){streak=identity(task)?streak+1:0;assert.ok(streak<=2,`${id}/${belt}: identities must not form a long run`);}
+ }
+});
+test('every exam in every dojo uses only the exact exercises actually solved during preparation, including missing-operand forms',()=>{
+ for(const id of DOJO_IDS)for(let belt=0;belt<9;belt++){
+  let progress=dojoProgress({version:2,passed:{[id]:belt-1}}),blocks=0,missed=false;const trained=new Set<string>();assert.deepEqual(dojoPreparedExamQuestions(42,id,belt,progress),[]);
+  while(!dojoLearning(progress,id,belt).ready){
+   assert.ok(blocks<100);const questions=dojoTrainingQuestions(blocks++,id,belt,progress);assert.ok(questions.length);
+   for(const question of questions){const correct=missed;missed=true;progress=dojoLearn(progress,id,belt,question.taskId,correct,blocks);if(correct)trained.add(exercise(question));}
+   if(!dojoLearning(progress,id,belt).ready)assert.deepEqual(dojoPreparedExamQuestions(42,id,belt,progress),[]);
+  }
+  for(let seed=0;seed<30;seed++){const questions=dojoPreparedExamQuestions(seed,id,belt,progress);assert.equal(questions.length,10);for(const question of questions)assert.ok(trained.has(exercise(question)),`${id}/${belt}: untrained exam exercise`);}
+ }
+});
+test('the runtime exam entry point rejects incomplete or forged solved-ID lists even if their length looks complete',()=>{
+ let progress=dojoProgress(null);const bank=dojoCurriculum('multiply',0);for(const task of bank)progress=dojoLearn(progress,'multiply',0,task.taskId,true,1);assert.equal(dojoPreparedExamQuestions(1,'multiply',0,progress).length,10);
+ const forged={...progress,solved:{...progress.solved,'multiply:0':[...bank.slice(1).map(task=>task.taskId),'not-trained']}};assert.equal(dojoLearning(forged,'multiply',0).ready,true);assert.deepEqual(dojoPreparedExamQuestions(1,'multiply',0,forged),[]);
+});
+test('legacy preparation migrates only matching exercises/forms, retains earned belts and cannot unlock an exam with new tasks',()=>{
+ const old=dojoLegacyCurriculum('multiply',0),current=dojoCurriculum('multiply',0),raw={version:3,passed:{multiply:-1,minus:2},solved:{'multiply:0':old.map(task=>task.taskId)},activity:{'multiply:0':{cursor:0,recent:[old[8].taskId,old[1].taskId],at:100}}};
+ const progress=dojoProgress(raw);assert.equal(progress.curriculum,DOJO_CURRICULUM);assert.equal(dojoLearning(progress,'multiply',0).done,6);assert.equal(progress.passed.minus,2);assert.equal(dojoCanExamine(progress,'multiply',0),false);assert.deepEqual(dojoPreparedExamQuestions(1,'multiply',0,progress),[]);assert.ok(progress.activity['multiply:0'].recent.every(id=>current.some(task=>task.taskId===id)));
+ assert.deepEqual(dojoProgress(JSON.parse(JSON.stringify(progress))),progress);
+ const earned=dojoProgress({...raw,passed:{...raw.passed,multiply:0}});assert.equal(earned.passed.multiply,0);assert.equal(dojoUnlocked(earned,'multiply'),1);assert.equal(dojoLearning(earned,'multiply',0).percent,100);
+ const legacy=dojoLegacyCurriculum('multiply',2),changed=dojoCurriculum('multiply',2).find(task=>legacy.some(old=>old.taskId===task.taskId&&!sameDojoTask(task,old)))!;assert.ok(changed);
+ const partial=dojoProgress({version:3,passed:{multiply:1},solved:{'multiply:2':[changed.taskId]}});assert.equal(dojoLearning(partial,'multiply',2).done,0);
+});
+test('compatible old sessions keep answer choices; changed banks safely resume as learning and never re-award a finished belt',()=>{
+ const seed=19,old=dojoLegacyCurriculum('multiply',0),questions=old.map((task,i)=>dojoLearningQuestion(seed,task,i,0)),raw={version:1,curriculum:DOJO_LEGACY_CURRICULUM,seed,dojo:{id:'multiply' as const,belt:0,exam:true},taskIds:questions.map(task=>task.taskId),answers:[{choice:questions[0].value,ms:100}],stage:'judging'};
+ const progress=dojoProgress({version:3,passed:{},solved:{'multiply:0':old.map(task=>task.taskId)}}),restored=dojoSession(raw,progress)!;assert.ok(restored);assert.equal(restored.dojo.exam,false);assert.equal(restored.stage,undefined);assert.deepEqual(restored.answers,[]);for(const task of restored.questions)assert.ok(dojoCurriculum('multiply',0).some(current=>sameDojoTask(task,current)));
+ const earned=dojoProgress({version:2,passed:{multiply:0}}),award=dojoSession({...raw,stage:'ceremony',answers:questions.map(task=>({choice:task.value,ms:100}))},earned)!;assert.deepEqual(award.dojo,{id:'multiply',belt:1,exam:false});assert.equal(earned.passed.multiply,0);
+ const plus=dojoLegacyCurriculum('plus',0).slice(0,10).map((task,i)=>dojoLearningQuestion(seed,task,i,0)),compatible=dojoSession({version:1,curriculum:DOJO_LEGACY_CURRICULUM,seed,dojo:{id:'plus',belt:0,exam:false},taskIds:plus.map(task=>task.taskId),answers:[{choice:plus[0].value,ms:100}]},dojoProgress(null))!;assert.deepEqual(compatible.questions,plus);assert.equal(compatible.answers.length,1);
+ assert.equal(dojoSession({...raw,stage:'invalid'},progress),null);assert.equal(dojoSession({...raw,answers:[{choice:999999,ms:1}]},progress),null);
+});
+test('addition/subtraction and all higher belts keep their previous exercise definitions unchanged',()=>{
+ for(const id of DOJO_IDS)for(let belt=id==='plus'||id==='minus'?0:3;belt<9;belt++)assert.deepEqual(dojoCurriculum(id,belt),dojoLegacyCurriculum(id,belt));
 });

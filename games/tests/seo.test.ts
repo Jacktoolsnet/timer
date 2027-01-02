@@ -14,7 +14,7 @@ test('all four languages have canonical, reciprocal alternates and real routes',
  }
 });
 test('legal pages exist, are excluded from sitemap and do not load ads',()=>{
- const sitemap=read('sitemap.xml');assert.equal((sitemap.match(/<loc>/g)||[]).length,72);
+ const sitemap=read('sitemap.xml');assert.equal((sitemap.match(/<loc>/g)||[]).length,existsSync(new URL('../dist/en/jacktools-calcu-fighter/index.html',import.meta.url))?84:72);
  for(const lang of ['de','en'])for(const route of ['legal','privacy','terms','jacktools-racer-privacy','jacktools-racer-terms']){
   const html=read(lang+'/'+route+'/index.html');assert.match(html,/noindex, follow/);assert.ok(!sitemap.includes('/'+route+'/'));assert.ok(!html.includes('googlesyndication.com/pagead/js'));
  }

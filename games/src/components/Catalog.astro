@@ -1,4 +1,5 @@
 ---
+import {calcuFighterEnabled} from '../lib/game-release';
 import FighterCatalogLeaderboard from './FighterCatalogLeaderboard.astro';
 import {fighterCopy} from '../lib/calcu-fighter-copy';
 import {robbyCopy} from '../lib/robby-copy';
@@ -13,9 +14,10 @@ import Layout from '../layouts/Layout.astro';
 import {copy} from '../lib/copy';
 import type {Language} from '../lib/i18n';
 const {lang}=Astro.props as {lang:Language};
+const fighterEnabled=calcuFighterEnabled(import.meta.env);
 const t=copy(lang),inv=invadersCopy[lang],classic=classicCopy[lang],robby=robbyCopy[lang];
 const doku=jackdokuCopy[lang],fighter=fighterCopy[lang];
-const schema={'@context':'https://schema.org','@type':'CollectionPage',name:t.title,description:t.description,inLanguage:lang,url:new URL('/'+lang+'/',Astro.site).href,mainEntity:{'@type':'ItemList',numberOfItems:5,itemListElement:[{'@type':'ListItem',position:1,name:'JackTools Racer',url:new URL('/'+lang+'/jacktools-racer/',Astro.site).href},{'@type':'ListItem',position:2,name:'JackInvaders',url:new URL('/'+lang+'/jackinvaders/',Astro.site).href},{'@type':'ListItem',position:3,name:'JackTools Robby Quest',url:new URL('/'+lang+'/jacktools-robby-quest/',Astro.site).href},{'@type':'ListItem',position:4,name:'JackDoku',url:new URL('/'+lang+'/jackdoku/',Astro.site).href},{'@type':'ListItem',position:5,name:'JackTools CalcuFighter',url:new URL('/'+lang+'/jacktools-calcu-fighter/',Astro.site).href}]}};
+const schema={'@context':'https://schema.org','@type':'CollectionPage',name:t.title,description:t.description,inLanguage:lang,url:new URL('/'+lang+'/',Astro.site).href,mainEntity:{'@type':'ItemList',numberOfItems:fighterEnabled?5:4,itemListElement:[{'@type':'ListItem',position:1,name:'JackTools Racer',url:new URL('/'+lang+'/jacktools-racer/',Astro.site).href},{'@type':'ListItem',position:2,name:'JackInvaders',url:new URL('/'+lang+'/jackinvaders/',Astro.site).href},{'@type':'ListItem',position:3,name:'JackTools Robby Quest',url:new URL('/'+lang+'/jacktools-robby-quest/',Astro.site).href},{'@type':'ListItem',position:4,name:'JackDoku',url:new URL('/'+lang+'/jackdoku/',Astro.site).href},...(fighterEnabled?[{'@type':'ListItem',position:5,name:'JackTools CalcuFighter',url:new URL('/'+lang+'/jacktools-calcu-fighter/',Astro.site).href}]:[])]}};
 ---
 <Layout lang={lang} title={t.title} description={t.description} route="">
  <script type="application/ld+json" set:html={JSON.stringify(schema).replaceAll('<','\\u003c')}/>
@@ -41,11 +43,11 @@ const schema={'@context':'https://schema.org','@type':'CollectionPage',name:t.ti
    <div class="game-tile-copy"><p class="eyebrow">{doku.genre}</p><h3><span class="invaders-catalog-brand"><img src="/images/jackdoku.svg" width="48" height="48" alt=""/>JackDoku</span></h3><p class="game-pitch">{doku.pitch}</p><p>{doku.description}</p><ul class="game-tags"><li>{doku.prototype}</li><li>{doku.local}</li></ul><a class="primary game-launch" href={'/'+lang+'/jackdoku/'}><RaceIcon name="play"/><span>{doku.play}</span></a><a class="game-more-info" href={'/'+lang+'/jackdoku-info/'}><svg class="catalog-info-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6m0-10v1"/></svg><span>{doku.more}</span></a></div>
    <CatalogLeaderboard lang={lang} game="doku"/>
   </article>
-  <article class="game-tile fighter-tile" aria-label="JackTools CalcuFighter">
+  {fighterEnabled&&<article class="game-tile fighter-tile" aria-label="JackTools CalcuFighter">
    <figure><img src="/images/calcu-fighter/preview.webp" width="1200" height="675" loading="lazy" alt={fighter.description}/></figure>
    <div class="game-tile-copy"><p class="eyebrow">{fighter.tag}</p><h3><span class="invaders-catalog-brand"><img src="/images/calcu-fighter/mark.svg" width="48" height="48" alt=""/>JackTools CalcuFighter</span></h3><p class="game-pitch">{fighter.pitch}</p><p>{fighter.description}</p><ul class="game-tags"><li>{fighter.free}</li><li>{fighter.duel}</li></ul><a class="primary game-launch" href={'/'+lang+'/jacktools-calcu-fighter/'}><RaceIcon name="play"/><span>{fighter.launch}</span></a><a class="game-more-info" href={'/'+lang+'/jacktools-calcu-fighter-info/'}><svg class="catalog-info-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6m0-10v1"/></svg><span>{fighter.more}</span></a></div>
    <FighterCatalogLeaderboard lang={lang}/>
-  </article>
+  </article>}
  </section>
 
 </Layout>

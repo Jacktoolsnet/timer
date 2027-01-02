@@ -287,7 +287,14 @@ export function fighterFinishEvents(counter:boolean){
 
 
 export const FIGHTER_EXAM_INTRO_MS=2600;
-export const FIGHTER_CEREMONY_MS=5600;
+/** One continuous farewell/presentation, not a cut to two replacement actors. */
+export const FIGHTER_CEREMONY_TIMING={opponentOut:1700,masterEnter:1900,masterArrived:3800,bow:3900,bowDown:4200,bowHold:4350,bowEnd:4650,kneel:4800,kneeling:5650,present:5900,approached:6150,presented:6650,attach:6900,release:7200,released:7700,stand:7900,withdrawn:8250,standing:8800,thank:9000,thankDown:9300,thankHold:9450,thankEnd:9750,turn:9900,turned:10200,masterOut:11800,end:12200} as const;
+export const FIGHTER_CEREMONY_MS=FIGHTER_CEREMONY_TIMING.end;
+export type FighterCeremonyStage='opponent-exit'|'master-enter'|'bow'|'kneel'|'award'|'stand'|'thank'|'master-exit'|'complete';
+export function fighterCeremonyStage(progress:number,reduced=false):FighterCeremonyStage{
+ const t=reduced?FIGHTER_CEREMONY_MS:Math.round(clamp(progress)*FIGHTER_CEREMONY_MS*1000)/1000,k=FIGHTER_CEREMONY_TIMING;
+ return t<k.masterEnter?'opponent-exit':t<k.bow?'master-enter':t<k.kneel?'bow':t<k.present?'kneel':t<k.stand?'award':t<k.thank?'stand':t<k.turn?'thank':t<k.masterOut?'master-exit':'complete';
+}
 export const FIGHTER_REFEREE_MS=1200;
 export const FIGHTER_ROUND_GAP_MS=1000;
 export const FIGHTER_REFEREE_PLACEMENT={x:0,y:-70,scale:.62,headRadius:48} as const;
@@ -315,29 +322,52 @@ export function fighterRefereePose(scene:FighterScene):FighterPose{
 }
 /** An independent presentation: awarding a band never grants another score or
  * changes the exam answers. Both articulated figures stay grounded. */
-export function fighterCeremonyPoses(scene:FighterScene){
- const p=scene.reduced?1:clamp(scene.progress),enter=smooth((p-.03)/.29),reach=smooth((p-.30)/.18)*(1-smooth((p-.65)/.14));
- const player=rigPose({...scene,mode:'idle',training:false,reduced:true},true,0,FIGHTER_MOVES[0]),master=rigPose({...scene,mode:'idle',training:false,reduced:true},false,0,FIGHTER_MOVES[0]);
+export function fighterCeremonyPoses(scene:FighterScene,arenaHalfWidth=760){
+ const t=scene.reduced?FIGHTER_CEREMONY_MS:Math.round(clamp(scene.progress)*FIGHTER_CEREMONY_MS*1000)/1000,k=FIGHTER_CEREMONY_TIMING;
+ const ease=(start:number,end:number)=>smooth((t-start)/(end-start));
+ const gesture=(start:number,down:number,hold:number,end:number)=>ease(start,down)*(1-ease(hold,end));
+ const enter=ease(k.masterEnter,k.masterArrived),leave=ease(k.turned,k.masterOut),reach=ease(k.present,k.presented)*(1-ease(k.release,k.released));
+ const stage=fighterCeremonyStage(scene.progress,scene.reduced),offstage=Math.max(760,arenaHalfWidth+140);
+ const playerX=-245,opponentX=mix(245,offstage,ease(0,k.opponentOut));
+ // Keep a respectful distance for both standing bows. Only step closer to
+ // tie the band after the player has knelt, then make room to stand again.
+ const close=ease(k.kneeling,k.approached)*(1-ease(k.released,k.withdrawn));
+ const masterX=mix(mix(offstage,15,enter)-125*close,offstage,leave);
+ const masterFacing=t<(k.turn+k.turned)/2?-1:1,turn=ease(k.turn,k.turned);
+ const neutral={...scene,mode:'idle' as const,training:false,reduced:true};
+ const player=rigPose(neutral,true,0,FIGHTER_MOVES[0]),master=rigPose(neutral,false,0,FIGHTER_MOVES[0]),opponent=rigPose(neutral,false,0,FIGHTER_MOVES[0]);
  // Lower the hips while folding the rear shin onto the mat; the front foot
  // stays planted. Re-solving both legs preserves their fixed bone lengths.
- const kneel=smooth((p-.08)/.22)*(1-smooth((p-.76)/.19));
+ const kneel=ease(k.kneel,k.kneeling)*(1-ease(k.stand,k.standing));
  player.hip.y+=52*kneel;player.shoulder.y+=52*kneel;player.head.y+=52*kneel;
- const bow=kneel*.28;
- player.shoulder.x+=bow*7;player.shoulder.y+=bow*10;player.head.x+=bow*13;player.head.y+=bow*17;player.headTilt=.025+bow*.18;
+ const bow=gesture(k.bow,k.bowDown,k.bowHold,k.bowEnd)+gesture(k.thank,k.thankDown,k.thankHold,k.thankEnd);
+ player.shoulder.x+=bow*26+kneel*2;player.shoulder.y+=bow*20+kneel*3;player.head.x+=bow*44+kneel*4;player.head.y+=bow*35+kneel*5;player.headTilt=.025+bow*.42+kneel*.05;
  for(const name of ['frontLeg','backLeg'] as const){
   const front=name==='frontLeg';
   player.limbs[name]=limbIK({x:player.hip.x+(front?5:-5),y:player.hip.y},{x:mix(front?62:-65,front?80:-40,kneel),y:mix(-7,front?-7:-18,kneel)},false);
  }
- for(const pose of [player,master])for(const name of ['frontArm','backArm'] as const){
+ const relax=ease(0,650)*(1-ease(k.masterOut,k.end));
+ player.guard=1-relax;master.guard=0;opponent.guard=1-ease(0,500);
+ for(const pose of [player,master,opponent])for(const name of ['frontArm','backArm'] as const){
   const front=name==='frontArm',grip=pose===master?reach:0;
   const rest={x:pose.shoulder.x+(front?14+25*(pose===player?kneel:0):-15),y:pose.shoulder.y+(front?94-15*(pose===player?kneel:0):88)};
   // The master's hands follow the lowered head rather than tying a band in mid-air.
-  const target={x:front?135-player.head.x:115-player.head.x,y:player.head.y-(front?24:16)};
-  pose.limbs[name]=limbIK({x:pose.shoulder.x+(front?9:-10),y:pose.shoulder.y+(front?-2:3)},{x:mix(rest.x,target.x,grip),y:mix(rest.y,target.y,grip)},true);
+  const target={x:masterX-playerX-player.head.x-(front?42:26),y:player.head.y-(front?24:16)};
+  const lowered=pose===player?relax:pose===opponent?ease(0,500):1,original=pose.limbs[name].end;
+  const hand={x:mix(original.x,rest.x,lowered),y:mix(original.y,rest.y,lowered)};
+  pose.limbs[name]=limbIK({x:pose.shoulder.x+(front?9:-10),y:pose.shoulder.y+(front?-2:3)},{x:mix(hand.x,target.x,grip),y:mix(hand.y,target.y,grip)},true);
  }
- if(!scene.reduced&&enter>0&&enter<1)for(const name of ['frontLeg','backLeg'] as const){
-  const front=name==='frontLeg',step=p*24+(front?0:Math.PI),weight=Math.sin(Math.PI*enter),old=master.limbs[name];master.limbs[name]=limbIK(old.start,{x:old.end.x+Math.sin(step)*22*weight,y:old.end.y-Math.max(0,Math.cos(step))*14*weight},false);
- }
- master.offset.x=mix(-530,0,enter); // Facing left: negative offset enters from the right.
- return {player,master,attached:p>=.60,reach,kneel};
+ const walking=(pose:FighterPose,start:number,end:number,backward=false)=>{
+  if(scene.reduced||t<=start||t>=end)return;
+  const progress=(t-start)/(end-start),weight=Math.sin(Math.PI*progress),step=progress*Math.PI*6;
+  for(const name of ['frontLeg','backLeg'] as const){
+   const front=name==='frontLeg',phase=step+(front?0:Math.PI),old=pose.limbs[name];
+   pose.limbs[name]=limbIK(old.start,{x:old.end.x+Math.sin(phase)*22*weight*(backward?-1:1),y:old.end.y-Math.max(0,Math.cos(phase))*14*weight},false);
+  }
+ };
+ walking(opponent,0,k.opponentOut,true);walking(master,k.masterEnter,k.masterArrived);walking(master,k.kneeling,k.approached);walking(master,k.released,k.withdrawn,true);walking(master,k.turned,k.masterOut);
+ // Turn on the spot before walking out; the rig narrows through the profile
+ // instead of flipping from left to right at full width.
+ master.yaw=Math.PI*turn;
+ return {player,master,opponent,playerX,masterX,opponentX,masterFacing,stage,opponentVisible:t<k.opponentOut,masterVisible:t>=k.masterEnter&&t<k.masterOut,refereeOpacity:1-ease(0,1000),attached:t>=k.attach,reach,kneel,bow,awardProgress:ease(k.present,k.attach),celebration:clamp((t-k.attach)/(k.end-k.attach))};
 }

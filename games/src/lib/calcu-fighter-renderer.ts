@@ -3,6 +3,7 @@ export type {FighterScene} from './calcu-fighter-motion';
 /** Warm illustrated stick figures with a fixed-length, two-bone limb rig. */
 export class FighterRenderer {
  private ctx:CanvasRenderingContext2D;private observer:ResizeObserver;private lastDraw='';
+ private previousMode?:FighterScene['mode'];private previousView?:{x:number;y:number;scale:number;width:number};private ceremonyView?:{x:number;y:number;scale:number;width:number};
  constructor(private canvas:HTMLCanvasElement){this.ctx=canvas.getContext('2d')!;this.observer=new ResizeObserver(()=>this.resize());this.observer.observe(canvas);this.resize();}
  private resize(){this.lastDraw='';const d=Math.min(devicePixelRatio||1,2),r=this.canvas.getBoundingClientRect();this.canvas.width=Math.max(1,Math.round(r.width*d));this.canvas.height=Math.max(1,Math.round(r.height*d));this.canvas.parentElement?.style.setProperty('--referee-head-top',fighterRefereeAnchor(r.width,r.height).headTop+'px');}
  dispose(){this.observer.disconnect();}
@@ -10,8 +11,15 @@ export class FighterRenderer {
   const stamp=scene.reduced?'still':`${Math.floor(scene.progress*100)}:${Math.floor(scene.time/33)}`;
   const key=`${scene.mode}:${scene.playerAttacks}:${scene.move}:${!!scene.finishCounter}:${!!scene.training}:${!!scene.exam}:${scene.ceremonyBelt}:${scene.belts?.join(',')}:${scene.activeBelt}:${stamp}`;if(key===this.lastDraw)return;this.lastDraw=key;
   const c=this.ctx,w=this.canvas.width,h=this.canvas.height;c.clearRect(0,0,w,h);
-  const scale=fighterArenaScale(w,h);c.save();c.translate(w/2,h*.87);c.scale(scale,scale);
-  if(scene.mode==='ceremony'){this.ceremony(c,scene);c.restore();return;}
+  const scale=fighterArenaScale(w,h),targetView={x:w/2,y:h*.87,scale,width:w};let view=targetView;
+  if(scene.mode==='ceremony'){
+   if(this.previousMode!=='ceremony')this.ceremonyView=this.previousView;
+   const from=this.ceremonyView;
+   if(!scene.reduced&&from?.width===w){const t=Math.max(0,Math.min(1,scene.progress/.16)),ease=t*t*(3-2*t);view={...targetView,y:from.y+(targetView.y-from.y)*ease,scale:from.scale+(scale-from.scale)*ease};}
+  }else this.ceremonyView=undefined;
+  this.previousMode=scene.mode;this.previousView=view;
+  c.save();c.translate(view.x,view.y);c.scale(view.scale,view.scale);
+  if(scene.mode==='ceremony'){this.ceremony(c,scene,w/(2*view.scale));c.restore();return;}
   if(scene.exam)this.referee(c,scene);
   const left=fighterPose(scene,scene.playerAttacks),right=fighterPose(scene,!scene.playerAttacks,1.7);
   if(!scene.training&&scene.mode==='attack'&&fighterMove(scene.move).throw&&!scene.playerAttacks){this.figure(c,245,-1,'#ffb32e',right,scene);this.figure(c,-245,1,'#16dce7',left,scene);}
@@ -46,17 +54,18 @@ export class FighterRenderer {
   if(power>0){const hand=p.limbs[s.playerAttacks?'backArm':'frontArm'].end;c.save();c.globalAlpha=power;c.translate(hand.x+direction*35,hand.y-35);c.fillStyle=s.playerAttacks?'#39e6ed':'#ffc452';c.strokeStyle='#17323a';c.lineWidth=2;c.beginPath();c.roundRect(-26,-18,52,32,9);c.fill();c.stroke();c.fillStyle='#092a30';c.textAlign='center';c.font='bold 25px Trebuchet MS';c.fillText('+1',0,6);c.restore();}
   c.restore();
  }
- private ceremony(c:CanvasRenderingContext2D,s:FighterScene){
-  const poses=fighterCeremonyPoses(s),p=s.reduced?1:s.progress,target=s.ceremonyBelt??'#ffe052',old=s.activeBelt===undefined?'#fff5dc':s.activeBelt;
-  this.figure(c,-180,1,'#16dce7',poses.player,{...s,training:true,belts:undefined,activeBelt:poses.attached?target:old});
-  this.figure(c,15,-1,'#eee8d2',poses.master,{...s,training:true,belts:undefined,activeBelt:'#18222b'},'master');
-  const head={x:-180+poses.player.head.x,y:poses.player.head.y};
-  if(p>.34&&p<.60&&!s.reduced){
-   const hand=poses.master.limbs.frontArm.end,x=15-poses.master.offset.x-hand.x,y=hand.y,t=Math.min(1,(p-.34)/.26);
+ private ceremony(c:CanvasRenderingContext2D,s:FighterScene,arenaHalfWidth:number){
+  const poses=fighterCeremonyPoses(s,arenaHalfWidth),target=s.ceremonyBelt??'#ffe052',old=s.activeBelt===undefined?'#fff5dc':s.activeBelt;
+  if(poses.refereeOpacity>0){c.save();c.globalAlpha=poses.refereeOpacity;this.referee(c,{...s,mode:'idle'});c.restore();}
+  this.figure(c,poses.playerX,1,'#16dce7',poses.player,{...s,training:true,belts:undefined,activeBelt:poses.attached?target:old});
+  if(poses.opponentVisible)this.figure(c,poses.opponentX,-1,'#ffb32e',poses.opponent,s);
+  if(poses.masterVisible)this.figure(c,poses.masterX,poses.masterFacing,'#eee8d2',poses.master,{...s,training:true,belts:undefined,activeBelt:'#18222b'},'master');
+  const head={x:poses.playerX+poses.player.head.x,y:poses.player.head.y};
+  if(poses.reach>0&&!poses.attached&&!s.reduced){
+   const hand=poses.master.limbs.frontArm.end,x=poses.masterX+poses.masterFacing*hand.x,y=hand.y,t=poses.awardProgress;
    c.save();c.strokeStyle=target;c.shadowColor=target;c.shadowBlur=10;c.lineWidth=13;c.lineCap='round';c.beginPath();c.moveTo(x,y);c.quadraticCurveTo(head.x+70,head.y-65,head.x+50-100*t,head.y-24);c.stroke();c.restore();
   }
-  if(p>=.60&&!s.reduced){const t=(p-.60)/.4;c.save();c.globalAlpha=(1-t)*.4;c.strokeStyle=target;c.lineWidth=4;c.shadowColor=target;c.shadowBlur=12;c.beginPath();c.ellipse(head.x,head.y,60+t*70,58+t*55,0,0,Math.PI*2);c.stroke();
-   for(let i=0;i<24;i++){c.fillStyle=i%2?target:'#ffe9ad';c.save();c.translate(head.x+Math.sin(i*2.399)*t*410,-300-Math.cos(i*1.7)*t*180+t*t*280);c.rotate(i+t*7);c.fillRect(-3,-5,6,10);c.restore();}c.restore();}
+  if(poses.attached&&!s.reduced){const t=Math.min(1,poses.celebration*4);c.save();c.globalAlpha=(1-t)*.3;c.strokeStyle=target;c.lineWidth=3;c.shadowColor=target;c.shadowBlur=12;c.beginPath();c.ellipse(head.x,head.y,60+t*35,58+t*30,0,0,Math.PI*2);c.stroke();c.restore();}
  }
  private combatEffects(c:CanvasRenderingContext2D,s:FighterScene){
   if(fighterMove(s.move).throw){this.throwEffects(c,s);return;}

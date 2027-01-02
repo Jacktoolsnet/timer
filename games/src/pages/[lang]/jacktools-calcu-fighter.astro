@@ -1,4 +1,5 @@
 ---
+import {calcuFighterEnabled} from '../../lib/game-release';
 import Layout from '../../layouts/Layout.astro';
 import RaceIcon from '../../components/RaceIcon.astro';
 import GameInformation from '../../components/GameInformation.astro';
@@ -12,7 +13,7 @@ import {fighterCopy} from '../../lib/calcu-fighter-copy';
 import {FIGHTER_LEVELS} from '../../lib/calcu-fighter-engine';
 import {languages,type Language} from '../../lib/i18n';
 import '../../styles/calcu-fighter.css';
-export function getStaticPaths(){return languages.map(lang=>({params:{lang},props:{lang}}));}
+export function getStaticPaths(){return calcuFighterEnabled(import.meta.env)?languages.map(lang=>({params:{lang},props:{lang}})):[];}
 const {lang}=Astro.props as {lang:Language},c=fighterCopy[lang],d=dojoCopy[lang];
 const api=import.meta.env.DEV?'':import.meta.env.PUBLIC_BACKEND_URL||'https://backend.jacktools.net';
 ---

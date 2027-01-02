@@ -2482,10 +2482,21 @@ Level, Strecken und Wertungsstände werden dabei strikt getrennt.
 
 ## JackTools CalcuFighter
 
+### Noch nicht veröffentlichen / später freischalten
+
+- `npm run dev`: CalcuFighter bleibt lokal in allen vier Sprachen sichtbar und spielbar.
+- `npm run build`: Standardmäßig **nicht veröffentlicht**. Kachel, Bestenlistenkomponente und SEO-Spieleliste enthalten nur die vier veröffentlichten Spiele. Spiel, Info, Anleitung, Datenschutz und Nutzungsbedingungen von CalcuFighter werden nicht als HTML erzeugt; Sitemap und IndexNow enthalten diese URLs ebenfalls nicht. CalcuFighter-Bild-/Musikordner werden nur aus `dist` entfernt, nie aus den Quelldateien.
+- Zum späteren Freischalten `PUBLIC_CALCU_FIGHTER_ENABLED=true` in `games/.env.production` setzen (oder als Build-Umgebungsvariable), anschließend neu bauen und das neue `games/dist/games-deploy.zip` hochladen. Der Schalter wirkt beim Bauen, nicht nachträglich auf dem Server. Ohne Schalter bzw. mit `false` bleibt es im Produktionsbuild verborgen.
+- Bereits hochgeladene alte Dateien: Die mitgepackte `.htaccess` enthält im verborgenen Build zusätzliche Apache-404-Regeln für alte Spiel-/Dokument- und Asset-URLs. Bei der Freigabe verschwinden diese Regeln aus dem neuen Archiv wieder. Auf anderen Webservern müssen alte `/en|de|es|fr/jacktools-calcu-fighter*/`-Ordner sowie `images/calcu-fighter/` und `audio/calcu-fighter/` beim Deployment entfernt bzw. entsprechende 404-Regeln eingerichtet werden. Das Archiv einschließlich `.htaccess` ins Document Root entpacken.
+- Dies ist eine Veröffentlichungssteuerung, kein Passwortschutz. Bereits heruntergeladene Kopien und bestehende Backend-Endpunkte werden dadurch nicht gesperrt.
+- Geprüft: 63 Logik-/Build-/SEO-Prüfungen sowie 18 Desktop-/Touch-Browsertests für Entwicklung, ausgeblendeten Produktionsbuild und explizite Freigabe. Der abschließende Build und das Upload-ZIP sind wieder ausgeblendet (vier Spiele, 124 Seiten, 72 IndexNow-URLs). Es wurde nichts auf einen Server hochgeladen.
+
+
 - Route: `/de/jacktools-calcu-fighter/` (EN/ES/FR ebenfalls enthalten).
 - Design/Assets und noch erforderliche Veröffentlichungsabnahme: `design/calcu-fighter/README.md` und `ASSETS.md`.
 - Fünf Dojos (Plus, Minus, Mal, Geteilt, Gemischt), je neun unabhängig erarbeitbare Gürtel. Üben ohne Zeitdruck auf freigeschalteten Stufen und aufeinander aufbauende Gürtelprüfungen (8/10); Weiß ist der Einstieg, jede bestandene Prüfung schaltet die nächste Farbe frei. Quadratische Gürtelkacheln zeigen gesperrte Farben mit Schloss; unbekannte Operanden bei Orange, Violett und Schwarz. Aufgehängter Sandsack mit zwölf Einzeltechniken und sechs kurzen Kombinationen, bei Fehlern Lösung und eine kurze enttäuschte Haltung statt Gegentreffer; einfarbiges Stirnband im Dojo bzw. fünfteiliger Fortschritts-Stirnbandstreifen im Duell, eigene Kulissen/Musik und lokale Speicherung ohne Konto.
 - Feste Lernpakete mit Prozentfortschritt pro Gürtel; Prüfung erst ab 100 %. Plus bis 20 deckt 100 Grundaufgaben ab (20/35/45). Höhere Zahlenräume verwenden wachsende, ausgewogene Pakete. Jede Antwort, der Lernstand und die laufende Dojorunde werden lokal gespeichert; nach Verlassen/Neuladen kann man pausiert fortsetzen. Bereits erarbeitete Gürtel bleiben erhalten.
+- Lernplan `learning-v2`: Frühe Mal-/Geteilt-Stufen sind zwischen einfachen Identitäten und echten Rechnungen gemischt. Prüfungen verwenden ausschließlich in dieser Stufe gelöste Aufgaben in derselben Frageform. Vorhandene Gürtel bleiben beim Aktualisieren erhalten; passende alte Lernschritte werden angerechnet, neue Aufgaben müssen vor der Prüfung trainiert werden.
 - Bisheriger Duellmodus: 10 Aufgaben, drei Schwierigkeitsstufen, optional ohne Zeitlimit. Unabhängige Musik-/Geräuschschalter. Ein eigener Turnierablauf folgt gesondert.
 - Anonyme Bestenlisten über das Company-Backend, getrennt nach Gürtel, mit Heute/Woche/Monat/Gesamt und letzten zehn veröffentlichten Duellen auf der Übersicht.
 - Backend-Neustart wendet Migration `011_calcu_fighter.sql` automatisch an. Bestehende `games`-Konfiguration und Proxy werden weiterverwendet.
