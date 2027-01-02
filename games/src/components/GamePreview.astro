@@ -1,0 +1,12 @@
+---
+import {gamePreviews,previewAsset,type GamePreview} from '../lib/game-previews';
+interface Props{game:GamePreview;alt:string;context?:'catalog'|'info';priority?:boolean}
+const {game,alt,context='catalog',priority=false}=Astro.props;
+const image=gamePreviews[game];
+const sizes=context==='info'?'(max-width: 700px) calc(100vw - 48px), (max-width: 1128px) calc(100vw - 128px), 1000px':'(max-width: 700px) calc(100vw - 48px), (max-width: 850px) calc(100vw - 128px), (max-width: 1280px) calc((100vw - 160px) * .535), 600px';
+---
+<picture>
+ <source type="image/webp" srcset={image.widths.map(width=>`${previewAsset(image.name,width)} ${width}w`).join(', ')} sizes={sizes}/>
+ <img src={'/images/'+image.name+'.png'} width={image.width} height={image.height} alt={alt} loading={context==='info'||priority?'eager':'lazy'} fetchpriority={priority?'high':undefined} decoding="async"/>
+</picture>
+<style>picture{display:contents}</style>

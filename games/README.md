@@ -582,16 +582,45 @@ Laufende Fahrten bleiben im Arbeitsspeicher; persönliche Bestwerte nur nach ges
 
 Eigene Titel/Beschreibungen, Canonicals, hreflang und x-default, Open Graph/Twitter,
 CollectionPage/ItemList sowie VideoGame-JSON-LD (ohne erfundene Bewertungen),
-`robots.txt`, Sitemap mit 12 indexierbaren Sprachseiten. Rechtsseiten noindex.
-`/` verhandelt nur dort die Browsersprache; Sprachseiten werden nicht umgeleitet.
+`robots.txt`, Sitemap mit **72 indexierbaren Sprachseiten** für die vier
+veröffentlichten Spiele. Rechtsseiten noindex. CalcuFighter bleibt im normalen
+Produktionsbuild ausgeblendet. `/` verhandelt nur dort die Browsersprache;
+Sprachseiten werden nicht umgeleitet.
+
+### Feinschliff vor dem Upload (2. Januar 2027)
+
+- `src/lib/seo.ts` unterscheidet in DE/EN/ES/FR zwischen sofort spielen,
+  Spiel kennenlernen und Anleitung. Layout und VideoGame-Daten nutzen dieselben
+  Metadaten; die vier Spiele haben keine wiederholten Meta-Beschreibungen mehr.
+- Die Racer-Beschreibung berücksichtigt Rennwagen, Motorrad, Endlosfahrt,
+  Neon-Ring und Speedway. Der sichtbare Katalog-/Infotext ist ebenfalls aktualisiert.
+- `GamePreview.astro` nutzt responsive WebP-Vorschauen für Katalog und alle vier
+  Infoseiten, feste Bildmaße gegen Layoutsprünge und Lazy Loading unterhalb des
+  ersten Katalogbilds. Das erste Bild und die Infoseiten-Cover haben hohe Priorität.
+  Die unveränderten PNGs bleiben für bestehende Links und Social Sharing erhalten.
+- Die WebP-Varianten liegen in `public/images/previews/`. Nach Austausch eines
+  Originalbilds `npm run images:optimize` ausführen; `game-previews.ts` enthält
+  Originalmaße und Zielbreiten. Der Befehl erzeugt ausschließlich lokale Ableitungen.
+- Größte WebP-Varianten: Racer ca. 169 KiB statt 1,9 MiB, Robby ca. 448 KiB
+  statt 2,6 MiB. Kleine Bildschirme laden passend kleinere Varianten.
+- Buildtests prüfen Metadaten, Social Tags, strukturierte Daten, vier Sprachen,
+  Bildformate und Bildbudgets. Browsertests prüfen die responsive Bildauswahl ohne
+  JavaScript und das unveränderte Layout auf Desktop und Smartphone.
 
 ```bash
 python3 ../scripts/check-seo.py games
-python3 ../scripts/check-sitemaps.py
+node --experimental-strip-types --test tests/seo.test.ts tests/game-previews.test.ts
 ```
 
-Nach dem Upload HTTPS und den Sitemap-Content-Type prüfen und die Subdomain in
-Search Console anmelden. Es wurde kein DNS geändert und nichts veröffentlicht.
+Nach dem Upload HTTPS, echte HTTP-404-Antworten, Weiterleitungen alter Racer-URLs,
+Komprimierung sowie den Sitemap-Content-Type prüfen. In Search Console die Property
+der Subdomain verwenden (oder eine bestehende DNS-Domain-Property für jacktools.net)
+und `https://games.jacktools.net/sitemap.xml` einreichen. Startseite und die vier
+Infoseiten per URL-Prüfung kontrollieren. Für einen Vorher-/Nachher-Vergleich Datum
+des Uploads notieren und Indexierung, Impressionen, Klicks und Suchanfragen über
+mehrere Wochen beobachten. Ladezeiten separat mobil mit PageSpeed Insights prüfen;
+lokale Buildtests ersetzen keine echten Core-Web-Vitals-Nutzerdaten.
+Es wurde nichts hochgeladen und kein IndexNow-/Search-Console-Aufruf ausgeführt.
 
 ## Hintergrundanimationen
 

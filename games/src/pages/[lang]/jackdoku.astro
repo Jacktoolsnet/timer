@@ -1,4 +1,5 @@
 ---
+import {seoCopy} from '../../lib/seo';
 import {dokuDailyCopy} from '../../lib/doku-daily-copy';
 import DokuLeaderboard from '../../components/DokuLeaderboard.astro';
 import DokuLeaderboardPreview from '../../components/DokuLeaderboardPreview.astro';
@@ -16,7 +17,7 @@ const {lang}=Astro.props as {lang:Language},c=jackdokuCopy[lang],daily=dokuDaily
 const base=import.meta.env.DEV?'':import.meta.env.PUBLIC_BACKEND_URL||'https://backend.jacktools.net';
 ---
 <Layout lang={lang} title="JackDoku — Sudoku" description={c.description} route="jackdoku">
- <script type="application/ld+json" set:html={JSON.stringify({'@context':'https://schema.org','@type':'VideoGame',name:'JackDoku',description:c.description,inLanguage:lang,url:new URL('/'+lang+'/jackdoku/',Astro.site).href,image:new URL('/images/jackdoku-preview.png',Astro.site).href,gamePlatform:'Web browser',playMode:'SinglePlayer',isAccessibleForFree:true,genre:'Logic puzzle'}).replaceAll('<','\u003c')}/>
+ <script type="application/ld+json" set:html={JSON.stringify({'@context':'https://schema.org','@type':'VideoGame',name:'JackDoku',description:seoCopy[lang].doku.play.description,inLanguage:lang,url:new URL('/'+lang+'/jackdoku/',Astro.site).href,image:new URL('/images/jackdoku-preview.png',Astro.site).href,gamePlatform:'Web browser',playMode:'SinglePlayer',isAccessibleForFree:true,genre:'Logic puzzle'}).replaceAll('<','\u003c')}/>
  <section id="jackdoku-shell" data-api-base={base} data-state="loading" aria-label="JackDoku">
   <div id="doku-backdrop" class="doku-backdrop" data-effect="none" data-motion="false" hidden aria-hidden="true">
    <div class="doku-background-images"></div><div class="doku-mist"></div>

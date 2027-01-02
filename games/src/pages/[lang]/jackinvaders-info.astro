@@ -1,4 +1,6 @@
 ---
+import GamePreview from '../../components/GamePreview.astro';
+import {seoCopy} from '../../lib/seo';
 import '../../styles/game-info.css';
 import InvadersPowerGuide from '../../components/InvadersPowerGuide.astro';
 import InvadersRoleGuide from '../../components/InvadersRoleGuide.astro';
@@ -17,8 +19,8 @@ const c=classicCopy[lang],t=invadersCopy[lang],board=invadersBoardCopy(lang),inf
 <Layout lang={lang} title={catalog.more+' — JackInvaders'} description={c.description} route="jackinvaders-info">
  <a slot="header-focus" class="primary header-launch" href={'/'+lang+'/jackinvaders/'}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 5 11 7-11 7Z"/></svg><span>{t.play}</span></a>
  <article class="invaders-info game-info">
-  <header class="info-heading"><p class="eyebrow">{c.tag}</p><h1>JackInvaders</h1><p class="game-pitch">{c.pitch}</p><p>{c.description}</p></header>
-  <figure class="info-art"><img src="/images/jackinvaders-classic-preview.png" alt={c.description} width="1150" height="780"/></figure>
+  <header class="info-heading"><p class="eyebrow">{c.tag}</p><h1>JackInvaders</h1><p class="game-pitch">{c.pitch}</p><p>{seoCopy[lang].invaders.info.description}</p></header>
+  <figure class="info-art"><GamePreview game="invaders" alt={c.description} context="info" priority/></figure>
   <div class="info-sections">
    <section><p class="eyebrow">01 / JACKINVADERS · {c.mode}</p><h2>{catalog.about}</h2><p>{c.intro}</p><InvadersRoleGuide lang={lang}/><InvadersPowerGuide lang={lang}/></section>
    <section><h2>{info.controls}</h2><p>{c.controls}</p><p>{c.guide}</p></section>

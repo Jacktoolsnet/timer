@@ -1,7 +1,30 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync,existsSync} from 'node:fs';
+import {pageSeo} from '../src/lib/seo.ts';
 const read=(file:string)=>readFileSync(new URL('../dist/'+file,import.meta.url),'utf8');
+const escapeHtml=(value:string)=>value.replaceAll('&','&amp;').replaceAll('"','&quot;').replaceAll('<','&lt;').replaceAll('>','&gt;');
+test('play, discovery and instructions have localized, distinct search and social metadata',()=>{
+ for(const lang of ['en','de','es','fr'] as const){
+  const titles=new Set<string>(),descriptions=new Set<string>();
+  for(const route of ['',...['jackdoku','jacktools-robby-quest','jackinvaders','jacktools-racer'].flatMap(game=>[game,game+'-info',game+'-usage'])]){
+   const meta=pageSeo(lang,route)!;assert.ok(meta,route);
+   const html=read(lang+'/'+(route?route+'/':'')+'index.html');
+   assert.ok(html.includes('<title>'+escapeHtml(meta.title+' · JackTools.Net')+'</title>'),route);
+   for(const attribute of ['name="description"','property="og:description"','name="twitter:description"'])assert.ok(html.includes(attribute+' content="'+escapeHtml(meta.description)+'"'),route+' '+attribute);
+   assert.ok(!titles.has(meta.title),route+' unique title');assert.ok(!descriptions.has(meta.description),route+' unique description');
+   assert.ok(meta.description.length>=70&&meta.description.length<=180,route+' concise description');
+   assert.ok(!/prototype|Prototyp|prototipo/i.test(meta.description),route+' current features');
+   titles.add(meta.title);descriptions.add(meta.description);
+   if(route&&!route.endsWith('-info')&&!route.endsWith('-usage')){
+    const data=[...html.matchAll(/<script type="application\/ld\+json">(.*?)<\/script>/gs)].map(match=>JSON.parse(match[1]));
+    assert.equal(data.find(schema=>schema['@type']==='VideoGame')?.description,meta.description,route+' schema agrees with metadata');
+   }
+  }
+ }
+ assert.equal(pageSeo('de','jackdoku-privacy'),undefined,'legal metadata stays independent');
+ assert.equal(pageSeo('en','jacktools-calcu-fighter'),undefined,'unreleased game is not added to public SEO');
+});
 test('all four languages have canonical, reciprocal alternates and real routes',()=>{
  for(const lang of ['en','de','es','fr'])for(const route of ['jackdoku/','jackdoku-info/','jackdoku-usage/','jacktools-robby-quest/','jacktools-robby-quest-info/','jacktools-robby-quest-usage/','jackinvaders/','jackinvaders-info/','jackinvaders-usage/','','usage/','jacktools-racer-usage/','jacktools-racer/','jacktools-racer-info/','jacktools-racer-modes/','jacktools-racer-circuits/','jacktools-racer-circuit/','jacktools-racer-speedway/']){
   const path=lang+'/'+route;const html=read(path+'index.html');

@@ -35,7 +35,7 @@ test('portal illustrations, cards and track previews follow all appearance combi
    Object.assign(root.dataset,{palette:'violet',theme:'light',style:'soft'});return errors;
   },{palettes,styles});expect(failures).toEqual([]);
   const preview=page.locator('img[src="/images/jacktools-racer-concept.png"]');
-  if(await preview.count())expect(await preview.evaluate((img:HTMLImageElement)=>img.complete&&img.naturalWidth===1672)).toBe(true);
+  if(await preview.count())expect(await preview.evaluate((img:HTMLImageElement)=>img.complete&&img.naturalWidth>0&&img.currentSrc.includes('/images/previews/jacktools-racer-concept-'))).toBe(true);
   if(await page.locator('.poster-car').count()){
    const art=(await page.locator('.portal-race-art').boundingBox())!,car=(await page.locator('.poster-car').boundingBox())!;
    expect(car.width).toBeLessThan(art.width*.55);expect(car.x+car.width).toBeLessThan(art.x+art.width);

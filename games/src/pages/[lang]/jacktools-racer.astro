@@ -1,4 +1,5 @@
 ---
+import {seoCopy} from '../../lib/seo';
 import GameResultSupport from '../../components/GameResultSupport.astro';
 import GameSettingsButton from '../../components/GameSettingsButton.astro';
 import RacerSettings from '../../components/RacerSettings.astro';
@@ -18,7 +19,7 @@ import {copy} from '../../lib/copy';
 export function getStaticPaths(){return languages.map(lang=>({params:{lang},props:{lang}}));}
 const {lang}=Astro.props as {lang:Language};
 const t=copy(lang);
-const schema={'@context':'https://schema.org','@type':'VideoGame',name:'JackTools Racer',description:t.gameDescription,inLanguage:lang,url:new URL('/'+lang+'/jacktools-racer/',Astro.site).href,genre:'Arcade racing',gamePlatform:'Web browser',playMode:'SinglePlayer',isAccessibleForFree:true,applicationCategory:'Game',operatingSystem:'Web browser',creativeWorkStatus:'Prototype',image:new URL('/images/jacktools-racer-concept.png',Astro.site).href};
+const schema={'@context':'https://schema.org','@type':'VideoGame',name:'JackTools Racer',description:seoCopy[lang].racer.play.description,inLanguage:lang,url:new URL('/'+lang+'/jacktools-racer/',Astro.site).href,genre:'Arcade racing',gamePlatform:'Web browser',playMode:'SinglePlayer',isAccessibleForFree:true,applicationCategory:'Game',operatingSystem:'Web browser',creativeWorkStatus:'Prototype',image:new URL('/images/jacktools-racer-concept.png',Astro.site).href};
 ---
 <Layout lang={lang} title={t.gameTitle} description={t.gameDescription} route="jacktools-racer">
  <script type="application/ld+json" set:html={JSON.stringify(schema).replaceAll('<','\\u003c')}/>

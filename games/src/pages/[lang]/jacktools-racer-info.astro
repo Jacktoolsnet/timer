@@ -1,4 +1,6 @@
 ---
+import GamePreview from '../../components/GamePreview.astro';
+import {seoCopy,racerOverview} from '../../lib/seo';
 import '../../styles/game-info.css';
 import {speedwayCopy} from '../../lib/speedway-copy';
 import {damageCopy} from '../../lib/damage-copy';
@@ -9,13 +11,13 @@ import {copy} from '../../lib/copy';
 import {circuitCopy} from '../../lib/circuit-copy';
 import {catalogCopy} from '../../lib/catalog-copy';
 export function getStaticPaths(){return languages.map(lang=>({params:{lang},props:{lang}}));}
-const {lang}=Astro.props as {lang:Language};const t=copy(lang),c=catalogCopy[lang];
+const {lang}=Astro.props as {lang:Language};const t={...copy(lang),...racerOverview[lang]},c=catalogCopy[lang];
 ---
 <Layout lang={lang} title={c.more+' — JackTools Racer'} description={t.gameDescription} route="jacktools-racer-info">
  <a slot="header-focus" class="primary header-launch" href={'/'+lang+'/jacktools-racer-modes/'}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 5 11 7-11 7Z"/></svg><span>{t.play}</span></a>
  <article class="racer-info game-info">
-  <header class="info-heading"><p class="eyebrow">{t.genre}</p><h1>JackTools Racer</h1><p class="game-pitch">{t.pitch}</p><p>{t.body}</p></header>
-  <figure class="info-art"><img src="/images/jacktools-racer-concept.png" alt={t.concept} width="1672" height="941"/></figure>
+  <header class="info-heading"><p class="eyebrow">{t.genre}</p><h1>JackTools Racer</h1><p class="game-pitch">{t.pitch}</p><p>{seoCopy[lang].racer.info.description}</p></header>
+  <figure class="info-art"><GamePreview game="racer" alt={t.concept} context="info" priority/></figure>
   <div class="info-sections">
    <section><p class="eyebrow">01 / JACKTOOLS RACER</p><h2>{c.about}</h2><p>{t.info}</p><p>{t.limitsBody}</p></section>
    <section><h2>{circuitCopy[lang].circuit}</h2><p>{circuitCopy[lang].circuitBody}</p><p>{speedwayCopy[lang].body}</p><p>{circuitCopy[lang].rules}</p><p>{circuitCopy[lang].local}</p></section>

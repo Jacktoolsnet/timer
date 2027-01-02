@@ -1,4 +1,5 @@
 ---
+import {seoCopy} from '../../lib/seo';
 import GameResultSupport from '../../components/GameResultSupport.astro';
 import GameSettingsButton from '../../components/GameSettingsButton.astro';
 import GameAudioSettings from '../../components/GameAudioSettings.astro';
@@ -20,7 +21,7 @@ import {invadersCopy} from '../../lib/invaders-copy';
 import {classicCopy} from '../../lib/classic-invaders-copy';
 export function getStaticPaths(){return languages.map(lang=>({params:{lang},props:{lang}}));}
 const {lang}=Astro.props,t=invadersCopy[lang],c=classicCopy[lang];
-const schema={'@context':'https://schema.org','@type':'VideoGame',name:'JackInvaders',description:c.description,inLanguage:lang,url:new URL('/'+lang+'/jackinvaders/',Astro.site).href,gamePlatform:'Web browser',playMode:'SinglePlayer',isAccessibleForFree:true,genre:'Arcade formation shooter'};
+const schema={'@context':'https://schema.org','@type':'VideoGame',name:'JackInvaders',description:seoCopy[lang].invaders.play.description,inLanguage:lang,url:new URL('/'+lang+'/jackinvaders/',Astro.site).href,gamePlatform:'Web browser',playMode:'SinglePlayer',isAccessibleForFree:true,genre:'Arcade formation shooter'};
 ---
 <Layout lang={lang} title="JackInvaders" description={c.description} route="jackinvaders">
  <script type="application/ld+json" set:html={JSON.stringify(schema).replaceAll('<','\\u003c')}/>

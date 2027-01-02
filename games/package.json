@@ -8,6 +8,7 @@
     "npm": ">=9.6.5"
   },
   "scripts": {
+    "images:optimize": "node --experimental-strip-types scripts/optimize-previews.mjs",
     "dev": "astro dev --host 127.0.0.1",
     "build": "astro check && astro build && python3 ../scripts/generate-indexnow.py games",
     "preview": "astro preview --host 127.0.0.1",
@@ -23,8 +24,9 @@
     "@astrojs/check": "^0.9.12",
     "@playwright/test": "^1.63.0",
     "@types/node": "^24.19.1",
-    "typescript": "^5.9.3",
-    "@types/three": "^0.183.0"
+    "@types/three": "^0.183.0",
+    "sharp": "0.35.5",
+    "typescript": "^5.9.3"
   },
   "overrides": {
     "@astrojs/language-server": "2.17.3",

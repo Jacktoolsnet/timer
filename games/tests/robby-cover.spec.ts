@@ -14,7 +14,7 @@ test('Robby uses the chapter 8 gameplay screenshot in the catalogue, description
    await expect(cover).toHaveAttribute('alt',/76/);
    await expect(cover).not.toHaveAttribute('alt',/concept|Konzept|Entwurf|conceptual/i);
    if(!route)expect(await cover.evaluate(el=>getComputedStyle(el).objectFit)).toBe('contain');
-   await expect.poll(()=>cover.evaluate((img:HTMLImageElement)=>img.complete&&img.naturalWidth===1920&&img.naturalHeight===1200)).toBe(true);
+   await expect.poll(()=>cover.evaluate((img:HTMLImageElement)=>img.complete&&img.naturalWidth>0&&Math.abs(img.naturalWidth/img.naturalHeight-1.6)<.01&&img.currentSrc.includes('/images/previews/robby-quest-chapter8-level76-'))).toBe(true);
    if(route)for(const property of ['og:image','twitter:image'])await expect(page.locator(`meta[property="${property}"],meta[name="${property}"]`)).toHaveAttribute('content','https://games.jacktools.net'+image);
   }
   await page.goto('/'+lang+'/jacktools-robby-quest/');

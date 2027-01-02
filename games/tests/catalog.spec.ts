@@ -5,7 +5,9 @@ test('catalogue shows read-only top ten, periods, errors, empty state and locali
  const requests:string[]=[];
  await page.route('**/api/v1/games/racer/**',async route=>{
   expect(route.request().method()).toBe('GET');
-  const url=new URL(route.request().url());requests.push(url.searchParams.get('period')!);
+  const url=new URL(route.request().url());
+  if(url.pathname.endsWith('/recent/')){await route.fulfill({json:{entries:[]}});return;}
+  requests.push(url.searchParams.get('period')!);
   if(url.searchParams.get('period')==='week'){await route.fulfill({status:503,json:{error:'unavailable'}});return;}
   const entries=url.searchParams.get('period')==='all'?[]:Array.from({length:15},(_,i)=>({rank:i+1,points:15000-i*100,distanceMm:10000000-i*1000,checkpoints:4,elapsedMs:100000,isOwn:false}));
   await route.fulfill({json:{entries,ownRun:null}});

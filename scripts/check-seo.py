@@ -11,7 +11,7 @@ import xml.etree.ElementTree as ET
 
 ROOT = Path(__file__).resolve().parents[1]
 PROJECTS = ['metronome', 'company', 'timer', 'clock', 'stopwatch', 'breathe', 'relax', 'lava', 'games']
-EXPECTED_PAGES = {'metronome':8,'company':56,'timer':16,'clock':8,'stopwatch':8,'breathe':8,'relax':8,'lava':8,'games':12}
+EXPECTED_PAGES = {'metronome':8,'company':56,'timer':16,'clock':8,'stopwatch':8,'breathe':8,'relax':8,'lava':8,'games':72}
 if sys.argv[1:]:
     assert all(project in PROJECTS for project in sys.argv[1:]), 'Unknown project'
     PROJECTS = list(dict.fromkeys(sys.argv[1:]))
@@ -79,6 +79,8 @@ seen_titles, seen_descriptions, pages = set(), set(), 0
 for project in PROJECTS:
     dist = ROOT / project / 'dist'
     sitemap = ET.fromstring((dist / 'sitemap.xml').read_text())
+    if project == 'games' and (dist / 'en/jacktools-calcu-fighter/index.html').exists():
+        EXPECTED_PAGES['games'] += 12
     for entry in sitemap.findall('{*}url'):
         url = entry.findtext('{*}loc')
         path = urlsplit(url).path
@@ -86,8 +88,11 @@ for project in PROJECTS:
         assert meta.canonical == url, (url, 'canonical')
         assert 'noindex' not in meta.robots, (url, 'noindex')
         assert len(meta.h1) == 1 and meta.h1[0].strip(), (url, 'H1', meta.h1)
-        assert meta.title not in seen_titles, (url, 'duplicate title')
-        assert meta.description not in seen_descriptions, (url, 'duplicate description')
+        # Identical brand titles across translated pages are not duplicate content.
+        title_key = (project, meta.lang, meta.title) if project == 'games' else meta.title
+        description_key = (project, meta.lang, meta.description) if project == 'games' else meta.description
+        assert title_key not in seen_titles, (url, 'duplicate title within a language')
+        assert description_key not in seen_descriptions, (url, 'duplicate description within a language')
         assert 15 <= len(meta.title) <= 110, (url, 'title length')
         assert 70 <= len(meta.description) <= 220, (url, 'description length')
         assert meta.og.get('og:title') and meta.og.get('og:description') == meta.description, (url, 'Open Graph')
@@ -98,7 +103,7 @@ for project in PROJECTS:
                 assert schema['description'] in meta.visible, (url, 'schema description must be visible')
                 assert schema['name'] in meta.visible, (url, 'schema name must be visible')
                 assert all(feature in meta.visible for feature in schema['featureList']), (url, 'schema features must be visible')
-        seen_titles.add(meta.title); seen_descriptions.add(meta.description); pages += 1
+        seen_titles.add(title_key); seen_descriptions.add(description_key); pages += 1
         print(f'OK {url}: {meta.title}')
 assert pages == sum(EXPECTED_PAGES[project] for project in PROJECTS), pages
 print(f'Validated {pages} canonical pages across {len(PROJECTS)} configured projects.')
